@@ -262,15 +262,14 @@ struct MainWindow: View {
                         }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(name).font(Theme.Font.title).lineLimit(1).truncationMode(.middle)
-                        Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
-                            .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
+                        // The battery goes first when the narrow sidebar has no room for it.
+                        ViewThatFits(in: .horizontal) {
+                            Text(cardStatus(live)).fixedSize()
+                            Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
+                        }
+                        .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    if let battery = live?.battery, Store.shared.syncBattery {
-                        Text("\(battery.level)%")
-                            .font(Theme.Font.label.weight(.medium).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
                 }
                 .padding(Theme.Space.small + 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
