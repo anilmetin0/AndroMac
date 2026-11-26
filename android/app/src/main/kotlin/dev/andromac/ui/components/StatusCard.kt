@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -23,9 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import dev.andromac.R
+import dev.andromac.ui.theme.AndroMacShapes
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * What the connection card shows. [dot] is the state colour; [detail] a second line (the Mac's
@@ -50,44 +49,44 @@ fun ConnectionCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val body: @Composable () -> Unit = {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(AndroMacSpacing.inCard), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
                 Box(
-                    Modifier.size(56.dp).clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLowest),
+                    Modifier.size(AndroMacSize.cardIcon).clip(AndroMacShapes.box).background(colors.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
-                ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(30.dp)) }
+                ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(AndroMacSize.icon)) }
                 Column(Modifier.weight(1f)) {
-                    Text(state.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), color = colors.onPrimaryContainer)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(state.dot))
+                        Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(state.dot))
                         Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
                     }
                     state.detail?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer.copy(alpha = 0.8f))
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer.copy(alpha = 0.8f))
                     }
                 }
             }
             if (state.primaryLabel != null || state.secondaryLabel != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                     state.primaryLabel?.let {
-                        Button(onClick = onPrimary, shape = CircleShape, modifier = Modifier.weight(1f).height(48.dp)) {
-                            Text(it, maxLines = 2)
+                        Button(onClick = onPrimary, shape = CircleShape, modifier = Modifier.weight(1f)) {
+                            Text(it)
                         }
                     }
                     state.secondaryLabel?.let {
                         Button(
-                            onClick = onSecondary, shape = CircleShape, modifier = Modifier.weight(1f).height(48.dp),
+                            onClick = onSecondary, shape = CircleShape, modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceContainerLowest, contentColor = colors.onPrimaryContainer),
-                        ) { Text(it, maxLines = 2) }
+                        ) { Text(it) }
                     }
                 }
             }
         }
     }
     if (onClick != null) {
-        Surface(onClick = onClick, color = colors.primaryContainer, shape = RoundedCornerShape(32.dp), modifier = modifier.fillMaxWidth(), content = body)
+        Surface(onClick = onClick, color = colors.primaryContainer, shape = AndroMacShapes.card, modifier = modifier.fillMaxWidth(), content = body)
     } else {
-        Surface(color = colors.primaryContainer, shape = RoundedCornerShape(32.dp), modifier = modifier.fillMaxWidth(), content = body)
+        Surface(color = colors.primaryContainer, shape = AndroMacShapes.card, modifier = modifier.fillMaxWidth(), content = body)
     }
 }

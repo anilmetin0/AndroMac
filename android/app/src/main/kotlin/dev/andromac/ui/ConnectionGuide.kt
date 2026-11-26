@@ -1,12 +1,10 @@
 package dev.andromac.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
@@ -14,6 +12,7 @@ import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
+import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * The connection guide, on the main screen while unpaired and as the last step of the setup
@@ -44,8 +43,8 @@ fun Context.guideState(): GuideState {
 
 @Composable
 fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
-    Column {
-        if (showHeader) SectionHeader(stringResource(R.string.onboarding_title), Modifier.padding(bottom = 10.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+        if (showHeader) SectionHeader(stringResource(R.string.onboarding_title))
         GroupCard {
             StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText)
             StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText)

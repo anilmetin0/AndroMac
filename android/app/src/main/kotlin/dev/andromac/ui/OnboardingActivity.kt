@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -42,12 +43,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.theme.AndroMacSpacing
+import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -121,7 +123,7 @@ class OnboardingActivity : ComponentActivity() {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.safeDrawingPadding()) {
                     Row(
-                        Modifier.fillMaxWidth().height(64.dp).padding(start = 32.dp, end = 12.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.screen),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Progress(index, steps.size, Modifier.weight(1f))
@@ -133,8 +135,8 @@ class OnboardingActivity : ComponentActivity() {
                     Button(
                         onClick = { if (step == Step.CONNECT) openMain(pair = true) else next() },
                         shape = CircleShape,
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).height(56.dp),
-                    ) { Text(stringResource(label), style = MaterialTheme.typography.titleMedium) }
+                        modifier = Modifier.fillMaxWidth().padding(start = AndroMacSpacing.l, end = AndroMacSpacing.l, top = AndroMacSpacing.s, bottom = AndroMacSpacing.l).heightIn(min = AndroMacSize.bottomAction),
+                    ) { Text(stringResource(label)) }
                 }
             }
         }
@@ -143,7 +145,7 @@ class OnboardingActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun StepPage(s: Step) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.xl)
                 .semantics { paneTitle = getString(s.titleRes) },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -152,25 +154,25 @@ class OnboardingActivity : ComponentActivity() {
                 // The app's own icon, masked to the launcher's shape (an adaptive icon has no Compose painter).
                 AndroidView(
                     factory = { ImageView(it).apply { setImageResource(R.mipmap.ic_launcher) } },
-                    modifier = Modifier.padding(bottom = 32.dp).size(88.dp),
+                    modifier = Modifier.padding(bottom = AndroMacSpacing.l).size(AndroMacSize.bottomAction),
                 )
             }
             Text(
-                stringResource(s.titleRes), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+                stringResource(s.titleRes), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
             )
             if (s.bodyRes != 0) {
                 Text(
                     stringResource(s.bodyRes), style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                    modifier = Modifier.padding(top = AndroMacSpacing.s),
                 )
             }
             if (s.kind != null) {
-                Box(Modifier.padding(top = 24.dp)) { GroupCard { PermissionRows(Permission.current(s.kind), tick) } }
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { PermissionRows(Permission.current(s.kind), tick) } }
             }
             if (s == Step.CONNECT) {
-                Box(Modifier.padding(top = 24.dp)) {
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) {
                     ConnectionGuide(guide, onHelp = { startActivity(Intent(this@OnboardingActivity, HelpActivity::class.java)) }, showHeader = false)
                 }
             }
@@ -181,13 +183,13 @@ class OnboardingActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun Progress(current: Int, count: Int, modifier: Modifier) {
         val description = stringResource(R.string.onboarding_progress, current + 1, count)
-        Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
             for (i in 0 until count) {
                 val color by androidx.compose.animation.animateColorAsState(
                     if (i <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                     MaterialTheme.motionScheme.defaultEffectsSpec(), label = "segment",
                 )
-                Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(color))
+                Box(Modifier.weight(1f).height(AndroMacSpacing.xs).clip(CircleShape).background(color))
             }
         }
     }

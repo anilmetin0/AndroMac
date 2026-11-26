@@ -32,11 +32,7 @@ import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.setAndroMacContent
 
-/**
- * Every detail screen in one place, each row with a one-line summary of what is set there:
- * Connection, Features, App, Help, then Reset. The main screen keeps state and the everyday
- * switches; Features repeats those switches so every feature is found in one list.
- */
+/** Settings grouped by device, sync, app and advanced options. */
 class SettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
@@ -59,12 +55,19 @@ class SettingsActivity : ComponentActivity() {
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.settings_title), onBack = ::finish) {
+                item { SectionHeader(stringResource(R.string.settings_devices)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.settings_connection), subtitle = state.connection) { open(ConnectionActivity::class.java) }
+                        NavRow(stringResource(R.string.settings_connection), subtitle = state.connection, icon = R.drawable.ic_laptop) {
+                            open(ConnectionActivity::class.java)
+                        }
+                        NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
+                            if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
+                            else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                        }
                     }
                 }
-                item { SectionHeader(stringResource(R.string.section_features)) }
+                item { SectionHeader(stringResource(R.string.settings_sync_sharing)) }
                 item {
                     GroupCard {
                         NavRow(stringResource(R.string.settings_notifications), subtitle = state.notifications, icon = R.drawable.ic_bell) {
@@ -80,15 +83,13 @@ class SettingsActivity : ComponentActivity() {
                                 MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
                             }
                             refresh()
-                        }, icon = R.drawable.ic_music)
-                        SwitchRow(stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() }, icon = R.drawable.ic_battery)
+                        }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
+                        SwitchRow(
+                            stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() },
+                            subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                        )
                         NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
                         NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
-                        // Missing, the row asks for Nearby devices; granted, it opens the Bluetooth pairings.
-                        NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
-                            if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
-                            else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
-                        }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.section_app)) }
@@ -96,19 +97,23 @@ class SettingsActivity : ComponentActivity() {
                     GroupCard {
                         NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions) { open(PermissionsActivity::class.java) }
                         // In-app language selection arrived with API 33; below that the row has nothing to open.
-                        state.language?.let {
-                            NavRow(stringResource(R.string.settings_language), subtitle = it) {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            NavRow(stringResource(R.string.settings_language), subtitle = state.language) {
                                 startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                             }
                         }
                         NavRow(stringResource(R.string.settings_updates), subtitle = state.updates) { open(UpdateSettingsActivity::class.java) }
+                        NavRow(stringResource(R.string.help_title), subtitle = stringResource(R.string.settings_help_note)) {
+                            open(HelpActivity::class.java)
+                        }
                     }
                 }
-                item { SectionHeader(stringResource(R.string.section_help)) }
+                item { SectionHeader(stringResource(R.string.settings_advanced)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.settings_setup)) { open(OnboardingActivity::class.java) }
-                        NavRow(stringResource(R.string.help_title)) { open(HelpActivity::class.java) }
+                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note)) {
+                            open(OnboardingActivity::class.java)
+                        }
                         ListItem(
                             supportingContent = { Text(state.version) },
                             trailingContent = {
@@ -118,10 +123,6 @@ class SettingsActivity : ComponentActivity() {
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         ) { Text(stringResource(R.string.settings_about)) }
-                    }
-                }
-                item {
-                    GroupCard {
                         NavRow(
                             stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
                             titleColor = MaterialTheme.colorScheme.error, chevron = false,

@@ -34,6 +34,8 @@ import dev.andromac.core.MacPick
 import dev.andromac.core.Store
 import dev.andromac.net.Discovery
 import dev.andromac.net.LinkService
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * Pair: one dialog that searches, then lists every Mac that answered with its address, and dials
@@ -95,8 +97,8 @@ fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.pair_choose_title)) },
         text = {
             when {
-                peers == null -> Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                peers == null -> Row(Modifier.padding(vertical = AndroMacSpacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.l)) {
+                    CircularProgressIndicator(Modifier.size(AndroMacSize.icon), strokeWidth = 3.dp)
                     Text(stringResource(R.string.pair_searching), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 peers.isEmpty() -> Text(stringResource(R.string.onboarding_step1_missing), color = MaterialTheme.colorScheme.onSurfaceVariant)

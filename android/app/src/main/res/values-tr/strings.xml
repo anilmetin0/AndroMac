@@ -47,9 +47,15 @@
     <!-- help screen -->
     <string name="help_title">Bağlantı yardımı</string>
     <string name="help_section_state">Şu anki durum</string>
-    <string name="help_section_common">Sık karşılaşılanlar</string>
     <string name="help_section_how">Nasıl çalışır</string>
-    <string name="help_troubleshooting">Mac ağda bulunamıyorsa:\n• Mac\'te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağı ya da cihaz izolasyonu açık olabilir; bu ağlarda cihazlar birbirini göremez.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.\n\nBağlanıyor ama kopuyorsa:\n• Pil optimizasyonundan muaf tut (Ayarlar → İzinler).\n• Router\'da \"AP izolasyonu\" kapalı olmalı.\n\nBildirimler gelmiyorsa:\n• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.\n\nBildirim erişimi anahtarı gri/kapalıysa:\nAndroid 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
+    <string name="help_mac_missing">Mac bulunamıyor</string>
+    <string name="help_mac_missing_steps">• Mac\'te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağı ya da cihaz izolasyonu açık olabilir; bu ağlarda cihazlar birbirini göremez.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
+    <string name="help_link_drops">Bağlantı kopuyor</string>
+    <string name="help_link_drops_steps">• Pil optimizasyonundan muaf tut (Ayarlar → İzinler).\n• Router\'da \"AP izolasyonu\" kapalı olmalı.</string>
+    <string name="help_notifications_missing">Bildirimler gelmiyor</string>
+    <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
+    <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
+    <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
     <string name="help_how_it_works">Mac, yerel ağda kendini duyurur; telefon onu bulup doğrudan bağlanır. Arada sunucu yoktur, veri internete çıkmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir (P-256 ECDH + AES-256-GCM). Her oturumda yeni anahtar üretilir.</string>
 
     <!-- header -->
@@ -62,7 +68,7 @@
     <!-- setup -->
     <string name="setup_notif_title">Bildirim erişimi</string>
     <string name="setup_notif_note">Bildirimleri Mac\'ine aktarır. Gri görünüyorsa: Uygulama bilgisi → ⋮ → Kısıtlı ayarlara izin ver</string>
-    <string name="permission_banner_title">AndroMac bir izin istiyor</string>
+    <string name="permission_banner_title">Gerekli izinleri ver</string>
     <string name="permission_banner_dismiss">Kapat</string>
     <string name="setup_local_network_title">Yerel ağ erişimi</string>
     <string name="setup_local_network_note">Mac\'ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
@@ -127,8 +133,13 @@
     <string name="settings_language">Dil</string>
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_setup">Kurulum rehberi</string>
-    <string name="section_features">Özellikler</string>
-    <string name="section_help">Yardım</string>
+    <string name="settings_devices">Cihazlar</string>
+    <string name="settings_sync_sharing">Eşitleme ve paylaşım</string>
+    <string name="settings_advanced">Gelişmiş</string>
+    <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
+    <string name="settings_battery_note">Telefon pilini Mac’te göster</string>
+    <string name="settings_help_note">Bağlantıyı kontrol et ve sorunları gider</string>
+    <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
     <string name="summary_off">Kapalı</string>
     <string name="calls_summary_ready">Yakındaki cihazlar izni verildi</string>
     <string name="calls_summary_allow">Yakındaki cihazlar iznini ver</string>
@@ -264,7 +275,7 @@
     <string name="apps_title">Uygulama filtresi</string>
     <string name="apps_forget">Listeyi sıfırla</string>
     <string name="apps_forget_confirm">Uygulama listesi ve tüm kademe seçimlerin silinir. Uygulamalar yeni bildirim gönderdikçe listeye geri gelir.</string>
-    <string name="apps_empty">Henüz hiçbir uygulama bildirim göndermedi.\n\nBildirim erişimi verdikten sonra gelen bildirimler burada listelenir; kademelerini buradan ayarlarsın.</string>
+    <string name="apps_empty">Henüz bildirim yok. Bildirim erişimi verdikten sonra bildirim gönderen uygulamalar burada görünür.</string>
     <string name="apps_summary_empty">Henüz uygulama yok</string>
     <string name="mode_off">Kapalı</string>
     <string name="mode_title_only">Sadece başlık</string>
@@ -368,7 +379,6 @@
     <string name="pairing_others">Bu ağda ayrıca: %1$s</string>
 
     <!-- clipboard history -->
-    <string name="section_clipboard">Pano</string>
     <string name="history_title">Pano geçmişi</string>
     <string name="history_empty">Henüz bir şey kopyalanmadı</string>
     <string name="history_note">Depolamaya hiç kaydedilmez</string>

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -26,8 +25,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import dev.andromac.R
+import dev.andromac.ui.theme.AndroMacShapes
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.LocalStatusColors
 
 /** The small caps-free label above a group of rows. */
@@ -37,7 +40,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = 8.dp),
+        modifier = modifier.padding(start = AndroMacSpacing.inCard, end = AndroMacSpacing.inCard, top = AndroMacSpacing.s).semantics { heading() },
     )
 }
 
@@ -50,9 +53,9 @@ fun GroupCard(
 ) {
     Surface(
         color = container,
-        shape = RoundedCornerShape(28.dp),
+        shape = AndroMacShapes.card,
         modifier = modifier.fillMaxWidth(),
-    ) { Column(Modifier.padding(vertical = 4.dp), content = content) }
+    ) { Column(content = content) }
 }
 
 /** Body text between sections: an intro or a footnote. */
@@ -62,7 +65,7 @@ fun NoteText(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = 8.dp),
+        modifier = modifier.padding(horizontal = AndroMacSpacing.inCard),
     )
 }
 
@@ -70,9 +73,9 @@ fun NoteText(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer) {
     Box(
-        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(AndroMacSize.rowIcon).clip(AndroMacShapes.box).background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(22.dp)) }
+    ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(AndroMacSize.icon)) }
 }
 
 private val transparentRow
