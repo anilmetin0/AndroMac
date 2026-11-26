@@ -299,23 +299,23 @@ section { scroll-margin-top: 89px; }
 .pair-shot { width: 100%; margin-top: auto; padding: 21px; border-radius: 21px; background: var(--stage); }
 .pair-shot img { width: 100%; border-radius: 13px; box-shadow: 0 16px 40px rgb(0 0 0 / .4); }
 .install > .meta + .pair-shot { margin-top: 34px; }
-.term { margin-top: 13px; background: var(--code-bg); color: #e4edf5; border-radius: 12px; }
+.term { width: 100%; margin-top: 13px; background: var(--code-bg); color: #e4edf5; border-radius: 12px; }
 .term pre { margin: 0; padding: 18px 20px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-.card p.label { margin-top: 0; font-weight: 600; font-size: 16px; color: var(--ink); }
+.card p.label { margin-top: 13px; font-weight: 600; font-size: 16px; color: var(--ink); }
 .copy-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 13px; }
 .copy { min-height: 44px; padding: 0 21px; font-size: 15px; }
 .copy .ok { display: none; }
 .copy.done .ok { display: block; animation: pop .3s var(--ease); }
 .copy.done .ic { display: none; }
-.more-body .note { margin-top: 13px; font-size: 15px; color: var(--muted); }
-.more-box { width: 100%; margin-top: 21px; border-top: 1px solid var(--line); }
-.more-box summary, .nightly-box summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 13px; font-weight: 700; }
-.more-box summary { padding: 17px 0 0; font-size: 16px; }
-.more-box summary::-webkit-details-marker, .nightly-box summary::-webkit-details-marker { display: none; }
-.more-box summary:hover, .nightly-box summary:hover { color: var(--mint); }
-.more-box summary svg, .nightly-box summary svg { width: 20px; height: 20px; flex: none; transition: transform .25s var(--ease); }
-.more-box[open] summary svg, .nightly-box[open] summary svg { transform: rotate(45deg); }
-.more-body { padding-top: 13px; }
+.install-alt { width: 100%; margin-top: 21px; padding-top: 21px; border-top: 1px solid var(--line); }
+.install-alt h4 { font-size: 16px; margin: 0; }
+.install-alt p { margin-top: 8px; }
+.install-alt .btn { margin-top: 13px; }
+.nightly-box summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 13px; font-weight: 700; }
+.nightly-box summary::-webkit-details-marker { display: none; }
+.nightly-box summary:hover { color: var(--mint); }
+.nightly-box summary svg { width: 20px; height: 20px; flex: none; transition: transform .25s var(--ease); }
+.nightly-box[open] summary svg { transform: rotate(45deg); }
 .qr-box { display: none; flex-direction: column; gap: 21px; align-items: flex-start; margin-top: 34px; }
 @media (pointer: fine) { .qr-box { display: flex; } }
 .qr { width: 144px; flex: none; background: #fff; padding: 10px; border-radius: 12px; }
@@ -330,8 +330,8 @@ section { scroll-margin-top: 89px; }
 /* nightly */
 .nightly-box { margin-top: 34px; border: 1px solid var(--line); border-radius: 21px; background: var(--surface); }
 .nightly-box summary { padding: 21px 34px; border-radius: 21px; }
-.nightly-box::details-content, .faq details::details-content, .more-box::details-content { block-size: 0; overflow: clip; transition: block-size .3s var(--ease), content-visibility .3s allow-discrete; }
-.nightly-box[open]::details-content, .faq details[open]::details-content, .more-box[open]::details-content { block-size: auto; }
+.nightly-box::details-content, .faq details::details-content { block-size: 0; overflow: clip; transition: block-size .3s var(--ease), content-visibility .3s allow-discrete; }
+.nightly-box[open]::details-content, .faq details[open]::details-content { block-size: auto; }
 .nightly-body { padding: 0 34px 34px; }
 .nightly-intro { color: var(--muted); max-width: 72ch; margin-bottom: 21px; font-size: 17px; }
 .nightly-intro strong { color: var(--ink); font-weight: 600; }

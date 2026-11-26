@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AndroMac: Android bildirimleri, SMS ve dosyalar Mac'te</title>
-  <meta name="description" content="Android telefonunu Wi-Fi üzerinden Mac'inle eşitleyen ücretsiz, açık kaynak uygulama: bildirimler, SMS, pano, dosyalar, aramalar ve ekran. Hesap ve bulut yok.">
+  <meta name="description" content="Android telefonunu Mac'inle eşitle. Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden bağlan. AndroMac ücretsiz ve açık kaynak.">
   <link rel="canonical" href="https://anilmetin0.github.io/AndroMac/tr/">
   <link rel="alternate" hreflang="en" href="https://anilmetin0.github.io/AndroMac/">
   <link rel="alternate" hreflang="tr" href="https://anilmetin0.github.io/AndroMac/tr/">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AndroMac">
   <meta property="og:title" content="AndroMac: Android bildirimleri, SMS ve dosyalar Mac'te">
-  <meta property="og:description" content="Android telefonunun bildirimleri, SMS'leri, panosu, dosyaları, aramaları ve ekranı Wi-Fi üzerinden Mac'inde. Ücretsiz ve açık kaynak.">
+  <meta property="og:description" content="Android telefonun Mac'inde. Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden bağlan. Ücretsiz ve açık kaynak.">
   <meta property="og:url" content="https://anilmetin0.github.io/AndroMac/tr/">
   <meta property="og:image" content="https://anilmetin0.github.io/AndroMac/images/og.png?v=3">
   <meta property="og:image:width" content="1200">
@@ -29,8 +29,8 @@
   <meta name="theme-color" content="#0c1622">
   <link rel="stylesheet" href="../site.css">
   <script src="../site.js" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/tr/", "description": "Android telefonunu Wi-Fi üzerinden Mac'inle eşitleyen ücretsiz, açık kaynak uygulama: bildirimler, SMS, pano, dosyalar, aramalar ve ekran. Hesap ve bulut yok.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/tr/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "tr", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Eylemli ve yanıtlanabilir bildirimler", "Mac'te SMS", "İki yönlü pano eşitleme", "İki yönlü dosya gönderme", "Bluetooth ile aramalar", "Ekran yansıtma", "Pil ve medya denetimi"]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "AndroMac ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İki uygulama da MIT lisansıyla ücretsiz ve açık kaynak; hesap, reklam ya da bulut hizmeti yok. Telefon ile Mac, Wi-Fi ağında doğrudan birbirleriyle konuşur."}}, {"@type": "Question", "name": "KDE Connect ya da Phone Link'ten farkı ne?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft'un Phone Link'i yalnızca Windows bilgisayarlarla çalışır. KDE Connect birçok sistem için yapılmış bir uygulama. AndroMac yalnızca Android ve Mac için yapıldı, bu yüzden Mac'in kendi parçalarını kullanır: menü çubuğu paneli, eylemli ve yanıtlanabilir bildirimlerle Bildirim Merkezi, Mesajlar penceresinden SMS yanıtı, Bluetooth ile aramalar ve bir pencerede telefon ekranı."}}, {"@type": "Question", "name": "Nasıl kurarım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te dört Homebrew satırını Terminal'e yapıştır. Homebrew yoksa DMG'yi aç, AndroMac'i Uygulamalar klasörüne sürükle ve xattr satırını çalıştır. Telefonda APK'yı indir, Android sorarsa tarayıcıya kurulum izni ver. Sonra iki cihazda da AndroMac'i açıp eşleştir."}}, {"@type": "Question", "name": "macOS, AndroMac hasarlı ya da açılamıyor diyor", "acceptedAnswer": {"@type": "Answer", "text": "Uygulama kendi sertifikasıyla imzalı ama Apple'ın noter onayından geçmedi, bu yüzden macOS ilk açılışı engeller. Terminal'de bir kez şunu çalıştır: xattr -dr com.apple.quarantine /Applications/AndroMac.app Ya da uygulamayı açmayı dene, macOS engelledikten sonra Sistem Ayarları → Gizlilik ve Güvenlik'te Yine de Aç'a bas."}}, {"@type": "Question", "name": "Güncellemeler nasıl geliyor?", "acceptedAnswer": {"@type": "Answer", "text": "İki uygulama da günde bir kez yeni sürüm var mı diye bakar ve bulursa kurabilir. İki tarafta da Ayarlar → Güncellemeler'de denetimi kapatma, otomatik kurulum ve Nightly sürümler seçenekleri var. Mac uygulamasını Homebrew ile kurduysan brew upgrade --cask andromac komutu da yeni sürüme geçirir."}}, {"@type": "Question", "name": "Ekran yansıtma için ne gerekiyor?", "acceptedAnswer": {"@type": "Answer", "text": "Telefonda Kablosuz hata ayıklama açık olmalı. Geliştirici seçeneklerini açmak için Derleme numarasına yedi kez dokun, sonra Kablosuz hata ayıklamayı aç. USB hata ayıklama açıksa USB kablosu da iş görür. İlk seferde Mac panelindeki yansıtma düğmesine bas, telefondaki Cihazı eşleme koduyla eşle ekranında çıkan kodu gir. İşin bitince Kablosuz hata ayıklamayı kapat."}}, {"@type": "Question", "name": "AndroMac'i nasıl kaldırırım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te brew uninstall --cask andromac komutunu çalıştır. DMG'den kurduysan uygulamayı Çöp Sepeti'ne sürükle. Telefonda da diğer uygulamalar gibi kaldır."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/tr/", "description": "Android telefonunu Mac'inle eşitle. Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden bağlan. AndroMac ücretsiz ve açık kaynak.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/tr/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "tr", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Eylemli ve yanıtlanabilir bildirimler", "Mac'te SMS", "İki yönlü pano eşitleme", "İki yönlü dosya gönderme", "Bluetooth ile aramalar", "Ekran yansıtma", "Pil ve medya denetimi"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "AndroMac ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İki uygulama da MIT lisansıyla ücretsiz ve açık kaynak; hesap, reklam ya da bulut hizmeti yok. Telefonunla Mac'in, Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden doğrudan bağlanır."}}, {"@type": "Question", "name": "KDE Connect ya da Phone Link'ten farkı ne?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft'un Phone Link'i yalnızca Windows bilgisayarlarla çalışır. KDE Connect birçok sistem için yapılmış bir uygulama. AndroMac yalnızca Android ve Mac için yapıldı, bu yüzden Mac'in kendi parçalarını kullanır: menü çubuğu paneli, eylemli ve yanıtlanabilir bildirimlerle Bildirim Merkezi, Mesajlar penceresinden SMS yanıtı, Bluetooth ile aramalar ve bir pencerede telefon ekranı."}}, {"@type": "Question", "name": "Nasıl kurarım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te Homebrew komutlarını Terminal'e yapıştır. Homebrew yoksa DMG'yi indir ve AndroMac'i Uygulamalar klasörüne sürükle. macOS ilk açılışı engellerse Sistem Ayarları'nda Yine de Aç'a bas. Telefonda APK'yı indir, Android sorarsa tarayıcıya kurulum izni ver. Sonra iki cihazda da AndroMac'i açıp eşleştir."}}, {"@type": "Question", "name": "macOS, AndroMac hasarlı ya da açılamıyor diyor", "acceptedAnswer": {"@type": "Answer", "text": "Uygulama kendi sertifikasıyla imzalı ama Apple'ın noter onayından geçmedi, bu yüzden macOS ilk açılışı engeller. Terminal'de bir kez şunu çalıştır: xattr -dr com.apple.quarantine /Applications/AndroMac.app Ya da uygulamayı açmayı dene, macOS engelledikten sonra Sistem Ayarları → Gizlilik ve Güvenlik'te Yine de Aç'a bas."}}, {"@type": "Question", "name": "Güncellemeler nasıl geliyor?", "acceptedAnswer": {"@type": "Answer", "text": "İki uygulama da günde bir kez yeni sürüm var mı diye bakar ve bulursa kurabilir. İki tarafta da Ayarlar → Güncellemeler'de denetimi kapatma, otomatik kurulum ve Nightly sürümler seçenekleri var. Mac uygulamasını Homebrew ile kurduysan brew upgrade --cask andromac komutu da yeni sürüme geçirir."}}, {"@type": "Question", "name": "Ekran yansıtma için ne gerekiyor?", "acceptedAnswer": {"@type": "Answer", "text": "Telefonda Kablosuz hata ayıklama açık olmalı. Geliştirici seçeneklerini açmak için Derleme numarasına yedi kez dokun, sonra Kablosuz hata ayıklamayı aç. USB hata ayıklama açıksa USB kablosu da iş görür. İlk seferde Mac panelindeki yansıtma düğmesine bas, telefondaki Cihazı eşleme koduyla eşle ekranında çıkan kodu gir. İşin bitince Kablosuz hata ayıklamayı kapat."}}, {"@type": "Question", "name": "AndroMac'i nasıl kaldırırım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te brew uninstall --cask andromac komutunu çalıştır. DMG'den kurduysan uygulamayı Çöp Sepeti'ne sürükle. Telefonda da diğer uygulamalar gibi kaldır."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -54,7 +54,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Mac ve Android için ücretsiz</p>
         <h1>Android telefonun, Mac'inde</h1>
-        <p class="lede">Mac'te menü çubuğunda duran bir uygulama ve telefonunda onun Android eşi. Bildirimler, mesajlar, aramalar, pano, dosyalar, müzik ve telefonun ekranı Wi-Fi üzerinden Mac'e gelir.</p>
+        <p class="lede">Telefonunun bildirimlerine, mesajlarına, dosyalarına ve ekranına Mac'inden eriş. AndroMac kendi Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden çalışır.</p>
         <div class="actions">
           <a class="btn" href="#mac">Mac için indir</a>
           <a class="btn ghost" href="#android">Android uygulaması</a>
@@ -155,7 +155,7 @@
         <li><h3>Ekran yansıtma</h3><p>Telefonun ekranını Mac'te bir pencerede fare, klavye ve sesiyle kullan. Bunu uygulamayla gelen scrcpy yapar.</p></li>
         <li><h3>Birden fazla telefon</h3><p>Bir Mac'e birden fazla telefon eşleştir, her birinin ayarları ayrı kalır.</p></li>
         <li><h3>Güncellemeler</h3><p>İki uygulama da kendini günceller. Mac'e Homebrew ile kurduysan güncelleme de Homebrew'dan gelir. Nightly sürümler isteğe bağlı.</p></li>
-        <li><h3>Gizli</h3><p>Kendi Wi-Fi ağında uçtan uca şifreli çalışır. Hesap yok, bulut yok.</p></li>
+        <li><h3>Gizli</h3><p>Wi-Fi ağında veya kendi VPN'in üzerinden uçtan uca şifreli çalışır. Hesap yok, bulut yok.</p></li>
         <li><h3>Açık kaynak</h3><p>Ücretsiz ve MIT lisanslı. İki uygulamanın da kodu GitHub'da.</p></li>
       </ul>
     </div>
@@ -164,7 +164,7 @@
   <section id="privacy" class="sec" aria-labelledby="privacy-h">
     <div class="wrap">
       <h2 id="privacy-h">Verilerin kendi ağında kalır</h2>
-      <p class="sub">Telefon ile Mac, Wi-Fi üzerinden uçtan uca şifreli olarak doğrudan bağlanır. Ağının dışına çıkan tek istek, GitHub'daki günlük güncelleme denetimi.</p>
+      <p class="sub">Telefonun ve Mac'in, Wi-Fi ağın veya Tailscale gibi kendi VPN'in üzerinden uçtan uca şifreli olarak doğrudan bağlanır. AndroMac günde bir kez GitHub'da güncelleme olup olmadığına bakar.</p>
       <div class="cards">
         <div class="card"><h3>Hesap yok</h3><p>İki cihazı bir kez, iki ekranda çıkan altı haneli kodu karşılaştırarak eşleştirirsin.</p></div>
         <div class="card"><h3>İzinler gerektiğinde</h3><p>SMS, kişiler ve erişilebilirlik hizmeti isteğe bağlı. Her biri, onu kullanan özelliği açtığında istenir.</p></div>
@@ -176,7 +176,7 @@
   <section id="permissions" class="sec tight" aria-labelledby="permissions-h">
     <div class="wrap">
       <div class="head"><div><h2 id="permissions-h">Uygulamaların istediği izinler</h2>
-        <p class="intro">Her izin, ona ihtiyaç duyan özelliği açtığında ve nedeniyle birlikte istenir. Verilerin yalnızca kendi ağındaki telefonunla Mac'in arasında dolaşır. Ayrıntılar <a href="../gizlilik/">gizlilik politikasında</a>.</p></div></div>
+        <p class="intro">Her izin, ona ihtiyaç duyan özelliği açtığında ve nedeniyle birlikte istenir. Verilerin Wi-Fi ağın veya kendi VPN'in üzerinden doğrudan telefonunla Mac'in arasında aktarılır. Ayrıntılar <a href="../gizlilik/">gizlilik politikasında</a>.</p></div></div>
       <ul class="cards">
         <li class="card"><h3>Bildirim erişimi</h3><p>Android: telefonun bildirimlerini okuyup Mac'te gösterir. Hangi uygulamaların gideceğini sen seçersin.</p></li>
         <li class="card"><h3>SMS ve kişiler</h3><p>Android, isteğe bağlı: Mac'teki Mesajlar için SMS okur ve gönderir. Kişiler yalnızca numaralara isim koyar. Mesajlar'ı açana kadar kapalıdır.</p></li>
@@ -195,13 +195,7 @@
         <div class="card install" id="mac">
           <span class="num" aria-hidden="true">1</span>
           <h3>Mac'e kur</h3>
-          <p>DMG'yi aç, AndroMac'i Uygulamalar'a sürükle. İlk açılışta Sistem Ayarları › Gizlilik ve Güvenlik'te Yine de Aç'a bas.</p>
-          <p class="meta">Apple Silicon, macOS 14 ya da üstü · Sürüm <span data-version>1.12.0</span></p>
-          <a class="btn" href="../download/AndroMac-macOS-arm64.dmg" download>Mac için indir · <span data-size="dmg">7,8 MB</span></a>
-          <details class="more-box">
-            <summary>Bunun yerine Homebrew ile kur<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-            <div class="more-body">
-<p class="label">Homebrew ile kurmak için Terminal'e yapıştır:</p>
+          <p class="label">Homebrew komutlarını Terminal'e yapıştır.</p>
           <div class="term"><pre id="brew" tabindex="0">brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac
@@ -215,8 +209,13 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           </div>
           <p class="note">Uygulama Apple'ın noter onayından geçmediği için son satır, macOS'un indirilen dosyaya koyduğu karantina işaretini kaldırır.</p>
           <p class="note">Uygulama kendini günceller. Homebrew ile elle güncellemek için: <code>brew upgrade --cask andromac</code>.</p>
-            </div>
-          </details>
+          <p class="meta">Apple Silicon, macOS 14 ya da üstü · Sürüm <span data-version>1.12.0</span></p>
+          <div class="install-alt">
+            <h4>Homebrew yoksa</h4>
+            <p>DMG'yi aç, AndroMac'i Uygulamalar'a sürükle. İlk açılışta Sistem Ayarları › Gizlilik ve Güvenlik'te Yine de Aç'a bas.</p>
+            <a class="btn ghost" href="../download/AndroMac-macOS-arm64.dmg" download>Mac için indir · <span data-size="dmg">7,8 MB</span></a>
+
+          </div>
         </div>
         <div class="card install" id="android">
           <span class="num" aria-hidden="true">2</span>
@@ -248,7 +247,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           <div class="downloads">
             <div class="card">
               <h3>Mac nightly</h3>
-              <p class="label">Homebrew ile kurmak için Terminal'e yapıştır:</p>
+              <p class="label">Homebrew komutlarını Terminal'e yapıştır.</p>
               <div class="term"><pre id="brew-nightly" tabindex="0">brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac@nightly
@@ -287,7 +286,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
         <details>
           <summary>AndroMac ücretsiz mi?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
-            <p>Evet. İki uygulama da MIT lisansıyla ücretsiz ve açık kaynak; hesap, reklam ya da bulut hizmeti yok. Telefon ile Mac, Wi-Fi ağında doğrudan birbirleriyle konuşur.</p>
+            <p>Evet. İki uygulama da MIT lisansıyla ücretsiz ve açık kaynak; hesap, reklam ya da bulut hizmeti yok. Telefonunla Mac'in, Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN'in üzerinden doğrudan bağlanır.</p>
           </div>
         </details>
         <details>
@@ -300,7 +299,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
         <details>
           <summary>Nasıl kurarım?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
-            <p>Mac'te dört <a href="#mac">Homebrew satırını</a> Terminal'e yapıştır. Homebrew yoksa DMG'yi aç, AndroMac'i Uygulamalar klasörüne sürükle ve <code>xattr</code> satırını çalıştır.</p>
+            <p>Mac'te <a href="#mac">Homebrew komutlarını</a> Terminal'e yapıştır. Homebrew yoksa DMG'yi indir ve AndroMac'i Uygulamalar klasörüne sürükle. macOS ilk açılışı engellerse Sistem Ayarları'nda Yine de Aç'a bas.</p>
             <p>Telefonda APK'yı indir, Android sorarsa tarayıcıya kurulum izni ver. Sonra iki cihazda da AndroMac'i açıp eşleştir.</p>
           </div>
         </details>
