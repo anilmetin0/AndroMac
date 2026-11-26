@@ -114,7 +114,13 @@ enum DemoMode {
         // ANDROMAC_DEMO_TAB picks which tab the window opens on, so each screenshot is one launch
         // rather than a click nobody can script reliably.
         // ANDROMAC_DEMO_SETTINGS=permissions picks the settings section the same way.
-        let section = SettingsSection(rawValue: ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] ?? "")
+        let settings = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] ?? ""
+        let section: SettingsSection? = switch settings {
+        case "files": .sharing
+        case "mirroring": .calls
+        case "permissions", "updates", "advanced": .privacy
+        default: SettingsSection(rawValue: settings)
+        }
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] {
         case "notifications": state.requestedTab = .notifications
         case "settings":

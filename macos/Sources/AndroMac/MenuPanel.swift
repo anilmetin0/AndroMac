@@ -49,7 +49,7 @@ struct MenuPanel: View {
     var body: some View {
         // One surface: sections are set apart by space and a hairline, never by plates, and every
         // row starts at the same inset from the panel's edge.
-        VStack(alignment: .leading, spacing: Theme.Space.medium) {
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Only when it says something the device list cannot: the app is not paired yet, or the
             // listener itself is down. Otherwise every phone reports its own state one row below,
             // and repeating it here was the same sentence twice.
@@ -65,17 +65,13 @@ struct MenuPanel: View {
             }
 
             if isPaired {
-                // The switcher and the card sit 4 pt nearer the edge than the sections' text, as drawn.
-                DeviceList().padding(.horizontal, -Theme.Space.tight)
+                DeviceList()
                 clipboard
                 Divider()
                 notifications
             } else {
                 onboarding
-                Divider()
             }
-
-            footer
         }
         .padding(Theme.panelInset)
         // Pinned to the top: the window takes its new height at once when a section opens, and
@@ -274,8 +270,13 @@ struct MenuPanel: View {
     /// this stage; the user's only job is to connect.
     private var onboarding: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
-            Text("Connect a phone")
-                .font(Theme.Font.heading)
+            HStack(spacing: Theme.Space.small) {
+                Text("Connect a phone").font(Theme.Font.heading)
+                Spacer(minLength: 0)
+                GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) {
+                    Self.appMenuItems(state)
+                }
+            }
             PairSteps()
         }
     }
@@ -290,13 +291,9 @@ struct MenuPanel: View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
-                          count: clipPool.isEmpty ? nil : clipPool.count,
-                          extra: {
-                              Button("Show all") { state.showMainWindow(.clipboard) }
-                                  .buttonStyle(.plain)
-                                  .font(Theme.Font.body)
-                                  .foregroundStyle(Color.accentColor)
-                          }) { state.showMainWindow(.clipboard) }
+                          count: clipPool.isEmpty ? nil : clipPool.count) {
+                state.showMainWindow(.clipboard)
+            }
             if rows.isEmpty {
                 Text("Nothing copied yet")
                     .font(Theme.Font.label)
@@ -457,35 +454,18 @@ struct MenuPanel: View {
         }
     }
 
-    // MARK: footer
-
-    /// The window, Settings and Quit as the panel's other controls: a glass capsule and two glass
-    /// circles.
-    private var footer: some View {
-        HStack(spacing: Theme.Space.small) {
-            Button {
+    static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {
+        [
+            .action(String(localized: "Open window"), symbol: "macwindow") {
                 state.showMainWindow(state.requestedTab)
-            } label: {
-                Text("Open window")
-                    .font(Theme.Font.label)
-            }
-            .buttonBorderShape(.capsule)
-            .secondaryAction()
-            .controlSize(.small)
-
-            Spacer(minLength: 0)
-
-            IconButton(symbol: "gearshape", label: String(localized: "Open Settings")) {
+            },
+            .action(String(localized: "Settings…"), symbol: "gearshape") {
                 state.showSettings()
-            }
-            .keyboardShortcut(",", modifiers: .command)
-            .help("Open Settings")
-
-            IconButton(symbol: "power", label: String(localized: "Quit AndroMac")) {
+            },
+            .separator,
+            .action(String(localized: "Quit AndroMac"), symbol: "power") {
                 NSApplication.shared.terminate(nil)
-            }
-        }
-        .glassGroup()
+            },
+        ]
     }
 }
-
