@@ -16,28 +16,49 @@ struct ClipboardList: View {
         return history.entries.filter { $0.text.lowercased().contains(q) }
     }
 
+    /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
+    private var days: [(day: Date, entries: [ClipboardHistory.Entry])] {
+        let calendar = Calendar.current
+        return Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.date) }
+            .map { (day: $0.key, entries: $0.value) }
+            .sorted { $0.day > $1.day }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            List(filtered) { entry in
-                ClipboardRow(entry: entry, justCopied: copied == entry.id) {
-                    Task {
-                        await ClipboardWatcher.shared.restore(entry.text)
-                        copied = entry.id
-                        try? await Task.sleep(for: .seconds(1.4))
-                        if copied == entry.id { copied = nil }
+            List {
+                ForEach(days, id: \.day) { group in
+                    Section {
+                        ForEach(group.entries) { entry in
+                            ClipboardRow(entry: entry, featured: entry.id == filtered.first?.id,
+                                         justCopied: copied == entry.id) {
+                                Task {
+                                    await ClipboardWatcher.shared.restore(entry.text)
+                                    copied = entry.id
+                                    try? await Task.sleep(for: .seconds(1.4))
+                                    if copied == entry.id { copied = nil }
+                                }
+                            }
+                            .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
+                                                      bottom: Theme.Space.tight, trailing: Theme.Space.small))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .contextMenu {
+                                Button("Copy to clipboard") {
+                                    Task { await ClipboardWatcher.shared.restore(entry.text) }
+                                }
+                                Button("Send to phone") {
+                                    Task { await ClipboardWatcher.shared.sendManually(entry.text) }
+                                }
+                                Divider()
+                                Button("Delete", role: .destructive) { history.remove(entry) }
+                            }
+                        }
+                    } header: {
+                        Text(HistoryList.heading(group.day))
+                            .font(Theme.Font.body.weight(.semibold))
+                            .foregroundStyle(.secondary)
                     }
-                }
-                .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
-                                          bottom: Theme.Space.tight, trailing: Theme.Space.small))
-                .contextMenu {
-                    Button("Copy to clipboard") {
-                        Task { await ClipboardWatcher.shared.restore(entry.text) }
-                    }
-                    Button("Send to phone") {
-                        Task { await ClipboardWatcher.shared.sendManually(entry.text) }
-                    }
-                    Divider()
-                    Button("Delete", role: .destructive) { history.remove(entry) }
                 }
             }
             .listStyle(.inset)
@@ -55,43 +76,51 @@ struct ClipboardList: View {
     }
 }
 
+/// The device's square, the text and when it was copied; the newest copy sits on a glass card.
 private struct ClipboardRow: View {
     let entry: ClipboardHistory.Entry
+    var featured = false
     let justCopied: Bool
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
-            HStack(alignment: .top, spacing: Theme.Space.small) {
-                Image(systemName: entry.direction.symbol)
-                    .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 14, height: 14)
-                    .padding(.top, Theme.Space.hair)
+            HStack(alignment: .center, spacing: 14) {
+                AppIconSquare(systemImage: entry.direction.symbol, tint: .blue, size: 32)
                     .help(entry.direction.label)
-                    .accessibilityLabel(entry.direction.label)
 
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                     Text(entry.preview)
-                        .font(Theme.Font.body)
+                        .font(.system(size: 13))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
-                    RelativeTime(date: entry.date)
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: Theme.Space.tight) {
+                        Text(entry.direction.label)
+                        Text(verbatim: "·")
+                        RelativeTime(date: entry.date)
+                    }
+                    .font(Theme.Font.body)
+                    .foregroundStyle(.secondary)
                 }
 
                 Spacer(minLength: Theme.Space.small)
 
                 // The one moment of feedback: a brief confirmation on click, then it fades away.
                 Image(systemName: justCopied ? "checkmark.circle.fill" : "doc.on.doc")
-                    .font(Theme.Font.label)
+                    .font(Theme.Font.body)
                     .foregroundStyle(justCopied ? Color.green : Color.secondary)
                     .accessibilityHidden(true)
                     .contentTransition(.symbolEffect(.replace))
                     .animation(.easeOut(duration: 0.18), value: justCopied)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, featured ? 14 : 8)
             .contentShape(Rectangle())
+            .background {
+                if featured {
+                    Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                }
+            }
         }
         .buttonStyle(.plain)
         .help("Copy to the Mac clipboard")

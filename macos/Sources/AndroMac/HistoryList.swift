@@ -118,7 +118,7 @@ struct HistoryList: View {
         }
     }
 
-    private static func heading(_ day: Date) -> String {
+    static func heading(_ day: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(day) { return String(localized: "Today") }
         if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
