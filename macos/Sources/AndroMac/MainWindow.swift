@@ -122,6 +122,7 @@ struct MainWindow: View {
                     ForEach(SettingsSection.sidebar) { row(.setting($0)) }
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { phoneCard }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: Self.sidebarMax)
         } detail: {
             Group {
@@ -235,6 +236,60 @@ struct MainWindow: View {
 
     private var nothingToClear: Bool {
         state.requestedTab == .clipboard ? clipboard.entries.isEmpty : notifications.entries.isEmpty
+    }
+
+    /// The phone the panel has open, on top of the sidebar: its name, whether it is here and the
+    /// battery. A click opens the Devices settings.
+    @ViewBuilder
+    private var phoneCard: some View {
+        let live = state.focusedDevice
+        let paired = Store.shared.pairedDevices.first { $0.id == (live?.id ?? state.focusedDeviceID) }
+            ?? Store.shared.pairedDevices.first
+        if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
+            Button { state.requestedTab = .setting(.devices) } label: {
+                HStack(spacing: Theme.Space.small + 2) {
+                    Image(systemName: "smartphone")
+                        .font(.system(size: 16))
+                        .foregroundStyle(live == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                        .frame(width: 36, height: 36)
+                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(alignment: .bottomTrailing) {
+                            Circle()
+                                .fill(live == nil ? Color.orange : Color.green)
+                                .frame(width: 10, height: 10)
+                                .overlay(Circle().stroke(.background, lineWidth: 2))
+                                .offset(x: 2, y: 2)
+                        }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(name).font(Theme.Font.title).lineLimit(1).truncationMode(.middle)
+                        Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
+                            .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if let battery = live?.battery, Store.shared.syncBattery {
+                        Text("\(battery.level)%")
+                            .font(Theme.Font.label.weight(.medium).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(Theme.Space.small + 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Theme.Space.small + 2)
+            .padding(.bottom, Theme.Space.small)
+            .help("Open device settings")
+            .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live))"))
+        }
+    }
+
+    private func cardStatus(_ live: AppState.DeviceState?) -> String {
+        guard let live else { return String(localized: "Offline") }
+        let connected = String(localized: "Connected")
+        guard let battery = live.battery, Store.shared.syncBattery else { return connected }
+        return "\(connected) · \(battery.level)%"
     }
 
     private func row(_ tab: Tab) -> some View {

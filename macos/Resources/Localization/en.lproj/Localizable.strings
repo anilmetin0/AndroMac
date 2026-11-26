@@ -26,6 +26,7 @@
 "Advanced" = "Advanced";
 "Alert me on low battery" = "Alert me on low battery";
 "Alert threshold" = "Alert threshold";
+"All" = "All";
 "Allow" = "Allow";
 "Allow access" = "Allow access";
 "Allow Do Not Disturb access on the phone to silence it" = "Allow Do Not Disturb access on the phone to silence it";
@@ -158,8 +159,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";
@@ -338,6 +339,7 @@
 "To use it again, click Connect." = "To use it again, click Connect.";
 "To use it with this Mac again, pair it again." = "To use it with this Mac again, pair it again.";
 "To:" = "To:";
+"Today" = "Today";
 "Traffic" = "Traffic";
 "Try again" = "Try again";
 "Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
@@ -360,6 +362,7 @@
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
+"Yesterday" = "Yesterday";
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone's notifications, clipboard, files and calls on your Mac" = "Your Android phone's notifications, clipboard, files and calls on your Mac";
