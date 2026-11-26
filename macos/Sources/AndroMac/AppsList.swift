@@ -28,6 +28,8 @@ struct AppsList: View {
                 AppColumns.row(app, modes: modes)
                     .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                               bottom: Theme.Space.tight, trailing: Theme.Space.small))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
             .listStyle(.inset)
             .scrollContentBackground(.hidden)
@@ -45,6 +47,8 @@ struct AppsList: View {
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Theme.Space.medium)
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                     .padding(.horizontal, Theme.inset)
                     .padding(.vertical, Theme.Space.small)
             }
@@ -91,9 +95,9 @@ private struct AppCell: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: app.pkg, fallback: app.label, size: 22)
+            AppIcon(pkg: app.pkg, fallback: app.label, size: 32)
             VStack(alignment: .leading, spacing: 0) {
-                Text(app.label).font(Theme.Font.heading).lineLimit(1)
+                Text(app.label).font(Theme.Font.title).lineLimit(1)
                 Text(app.pkg)
                     .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)
