@@ -45,6 +45,7 @@
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
+"Answer and place calls from this Mac." = "Answer and place calls from this Mac.";
 "Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
 "App" = "App";
 "Apps" = "Apps";
@@ -88,6 +89,7 @@
 "Connect your phone to send files" = "Connect your phone to send files";
 "Connected" = "Connected";
 "Connecting to %@…" = "Connecting to %@…";
+"Connection details and troubleshooting." = "Connection details and troubleshooting.";
 "Connects calls" = "Connects calls";
 "Content hidden" = "Content hidden";
 "Continue" = "Continue";
@@ -137,6 +139,8 @@
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
 "Holds this Mac's identity key" = "Holds this Mac's identity key";
+"How AndroMac keeps itself up to date." = "How AndroMac keeps itself up to date.";
+"How copies move between the phone and this Mac." = "How copies move between the phone and this Mac.";
 "Idle baseline is about 30 messages per hour for each connected phone." = "Idle baseline is about 30 messages per hour for each connected phone.";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
@@ -283,6 +287,7 @@
 "Send my clipboard here" = "Send my clipboard here";
 "Send to Android" = "Send to Android";
 "Send to phone" = "Send to phone";
+"Sending and receiving files." = "Sending and receiving files.";
 "Sending…" = "Sending…";
 "Sends when it connects" = "Sends when it connects";
 "Sent from phone" = "Sent from phone";
@@ -295,6 +300,7 @@
 "Show battery percentage in the menu bar" = "Show battery percentage in the menu bar";
 "Show less" = "Show less";
 "Show the phone's battery" = "Show the phone's battery";
+"Show the phone's screen on this Mac." = "Show the phone's screen on this Mac.";
 "Show welcome again" = "Show welcome again";
 "Show what's playing" = "Show what's playing";
 "Shows the whole notification" = "Shows the whole notification";
@@ -303,6 +309,7 @@
 "Silent" = "Silent";
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
+"Startup, language and the menu bar." = "Startup, language and the menu bar.";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
 "Stop" = "Stop";
@@ -322,6 +329,7 @@
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
+"The phones paired with this Mac." = "The phones paired with this Mac.";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
@@ -362,6 +370,8 @@
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
+"What macOS lets AndroMac do." = "What macOS lets AndroMac do.";
+"Which phone notifications reach this Mac." = "Which phone notifications reach this Mac.";
 "Yesterday" = "Yesterday";
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";

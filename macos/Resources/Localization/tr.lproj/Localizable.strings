@@ -409,3 +409,14 @@
 "All" = "Tümü";
 "Today" = "Bugün";
 "Yesterday" = "Dün";
+
+"Answer and place calls from this Mac." = "Aramaları bu Mac'ten yanıtla ve başlat.";
+"Connection details and troubleshooting." = "Bağlantı ayrıntıları ve sorun giderme.";
+"How AndroMac keeps itself up to date." = "AndroMac'in kendini nasıl güncel tuttuğu.";
+"How copies move between the phone and this Mac." = "Kopyalananların telefon ile bu Mac arasında nasıl taşındığı.";
+"Sending and receiving files." = "Dosya gönderme ve alma.";
+"Show the phone's screen on this Mac." = "Telefonun ekranını bu Mac'te göster.";
+"Startup, language and the menu bar." = "Açılış, dil ve menü çubuğu.";
+"The phones paired with this Mac." = "Bu Mac ile eşleşmiş telefonlar.";
+"What macOS lets AndroMac do." = "macOS'un AndroMac'e tanıdığı izinler.";
+"Which phone notifications reach this Mac." = "Telefon bildirimlerinden hangilerinin bu Mac'e ulaştığı.";

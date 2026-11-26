@@ -41,6 +41,11 @@ struct SettingsList: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsHeader(section: section)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
             switch section {
             case .general: general
             case .devices: devices
@@ -588,6 +593,46 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .updates: return "arrow.down.circle"
         case .advanced: return "gearshape.2"
         }
+    }
+}
+
+/// The top of every settings page, as System Settings has it: the sidebar row's icon square, the
+/// page's name and a line on what it holds.
+private struct SettingsHeader: View {
+    let section: SettingsSection
+
+    private var tab: MainWindow.Tab { .setting(section) }
+
+    private var summary: LocalizedStringKey {
+        switch section {
+        case .general: return "Startup, language and the menu bar."
+        case .devices: return "The phones paired with this Mac."
+        case .notifications: return "Which phone notifications reach this Mac."
+        case .clipboard: return "How copies move between the phone and this Mac."
+        case .files: return "Sending and receiving files."
+        case .calls: return "Answer and place calls from this Mac."
+        case .mirroring: return "Show the phone's screen on this Mac."
+        case .permissions: return "What macOS lets AndroMac do."
+        case .updates: return "How AndroMac keeps itself up to date."
+        case .advanced: return "Connection details and troubleshooting."
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: Theme.Space.medium) {
+            AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: 40)
+            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                Text(section.title).font(Theme.Font.title)
+                Text(summary)
+                    .font(Theme.Font.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, Theme.Space.small)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
