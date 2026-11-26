@@ -21,16 +21,13 @@
   <meta property="og:locale" content="tr_TR">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1622" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="../images/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="../images/icon.png" sizes="256x256" type="image/png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
   <link rel="preload" href="../fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../images/macos-panel-640.webp?v=4" as="image" type="image/webp" imagesrcset="../images/macos-panel-320.webp?v=4 320w, ../images/macos-panel-640.webp?v=4 640w" imagesizes="(max-width: 600px) 46vw, 320px" fetchpriority="high">
+  <meta name="theme-color" content="#0c1622">
   <link rel="stylesheet" href="../site.css">
-  <script>try{const t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch{}</script>
-  <script>if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const r=document.documentElement;r.classList.add("rv");addEventListener("load",()=>{if(!r.dataset.revealReady)r.classList.remove("rv")})}</script>
   <script src="../site.js" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/tr/", "description": "Android telefonunu Wi-Fi üzerinden Mac'inle eşitleyen ücretsiz, açık kaynak uygulama: bildirimler, SMS, pano, dosyalar, aramalar ve ekran. Hesap ve bulut yok.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/tr/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "tr", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Eylemli ve yanıtlanabilir bildirimler", "Mac'te SMS", "İki yönlü pano eşitleme", "İki yönlü dosya gönderme", "Bluetooth ile aramalar", "Ekran yansıtma", "Pil ve medya denetimi"]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "AndroMac ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İki uygulama da MIT lisansıyla ücretsiz ve açık kaynak; hesap, reklam ya da bulut hizmeti yok. Telefon ile Mac, Wi-Fi ağında doğrudan birbirleriyle konuşur."}}, {"@type": "Question", "name": "KDE Connect ya da Phone Link'ten farkı ne?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft'un Phone Link'i yalnızca Windows bilgisayarlarla çalışır. KDE Connect birçok sistem için yapılmış bir uygulama. AndroMac yalnızca Android ve Mac için yapıldı, bu yüzden Mac'in kendi parçalarını kullanır: menü çubuğu paneli, eylemli ve yanıtlanabilir bildirimlerle Bildirim Merkezi, Mesajlar penceresinden SMS yanıtı, Bluetooth ile aramalar ve bir pencerede telefon ekranı."}}, {"@type": "Question", "name": "Nasıl kurarım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te dört Homebrew satırını Terminal'e yapıştır. Homebrew yoksa DMG'yi aç, AndroMac'i Uygulamalar klasörüne sürükle ve xattr satırını çalıştır. Telefonda APK'yı indir, Android sorarsa tarayıcıya kurulum izni ver. Sonra iki cihazda da AndroMac'i açıp eşleştir."}}, {"@type": "Question", "name": "macOS, AndroMac hasarlı ya da açılamıyor diyor", "acceptedAnswer": {"@type": "Answer", "text": "Uygulama kendi sertifikasıyla imzalı ama Apple'ın noter onayından geçmedi, bu yüzden macOS ilk açılışı engeller. Terminal'de bir kez şunu çalıştır: xattr -dr com.apple.quarantine /Applications/AndroMac.app Ya da uygulamayı açmayı dene, macOS engelledikten sonra Sistem Ayarları → Gizlilik ve Güvenlik'te Yine de Aç'a bas."}}, {"@type": "Question", "name": "Güncellemeler nasıl geliyor?", "acceptedAnswer": {"@type": "Answer", "text": "İki uygulama da günde bir kez yeni sürüm var mı diye bakar ve bulursa kurabilir. İki tarafta da Ayarlar → Güncellemeler'de denetimi kapatma, otomatik kurulum ve Nightly sürümler seçenekleri var. Mac uygulamasını Homebrew ile kurduysan brew upgrade --cask andromac komutu da yeni sürüme geçirir."}}, {"@type": "Question", "name": "Ekran yansıtma için ne gerekiyor?", "acceptedAnswer": {"@type": "Answer", "text": "Telefonda Kablosuz hata ayıklama açık olmalı. Geliştirici seçeneklerini açmak için Derleme numarasına yedi kez dokun, sonra Kablosuz hata ayıklamayı aç. USB hata ayıklama açıksa USB kablosu da iş görür. İlk seferde Mac panelindeki yansıtma düğmesine bas, telefondaki Cihazı eşleme koduyla eşle ekranında çıkan kodu gir. İşin bitince Kablosuz hata ayıklamayı kapat."}}, {"@type": "Question", "name": "AndroMac'i nasıl kaldırırım?", "acceptedAnswer": {"@type": "Answer", "text": "Mac'te brew uninstall --cask andromac komutunu çalıştır. DMG'den kurduysan uygulamayı Çöp Sepeti'ne sürükle. Telefonda da diğer uygulamalar gibi kaldır."}}]}</script>
@@ -41,30 +38,31 @@
   <div class="wrap">
     <a class="brand" href="./" aria-label="AndroMac"><img src="../images/icon-68.png" alt="" width="34" height="34"><span class="brand-name">AndroMac</span></a>
     <nav aria-label="Ana menü">
-      <a href="#download">İndir</a>
-      <a href="#features">Özellikler</a>
-      <a href="#faq">SSS</a>
-      <a class="gh" href="https://github.com/anilmetin0/AndroMac"><span class="gh-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span></span><span class="stars" hidden><svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L.8 6.1l5-.7Z"/></svg><span data-stars></span><span class="sr"> yıldız</span></span></a>
-      <button class="theme" type="button" aria-label="Açık veya koyu temaya geç" title="Açık veya koyu temaya geç"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+      <a class="navlink" href="#how">Nasıl çalışır</a>
+      <a class="navlink" href="#privacy">Gizlilik</a>
+      <a class="navlink" href="#faq">SSS</a>
+      <a class="gh" href="https://github.com/anilmetin0/AndroMac"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span><span class="star" aria-hidden="true">★</span><span data-stars>7</span><span class="sr"> yıldız</span></a>
       <div class="lang" role="group" aria-label="Dil"><a href="../" hreflang="en" lang="en" aria-label="EN (English)">EN</a><span aria-current="page">TR</span></div>
+      <a class="btn sm" href="#download">İndir</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-  <div class="hero">
+  <section class="hero" id="top">
     <div class="wrap">
-      <div>
+      <div class="hero-copy">
+        <p class="eyebrow">Mac ve Android için ücretsiz</p>
         <h1>Android telefonun, Mac'inde</h1>
         <p class="lede">Mac'te menü çubuğunda duran bir uygulama ve telefonunda onun Android eşi. Bildirimler, mesajlar, aramalar, pano, dosyalar, müzik ve telefonun ekranı Wi-Fi üzerinden Mac'e gelir.</p>
-        <p class="reqs">Apple Silicon Mac ve macOS 14 ya da üstü. Android 10 ya da üstü.</p>
         <div class="actions">
-          <a class="btn" href="#mac">Mac'e kur</a>
-          <a class="btn ghost" href="#android">Android uygulamasını indir</a>
+          <a class="btn" href="#mac">Mac için indir</a>
+          <a class="btn ghost" href="#android">Android uygulaması</a>
         </div>
-        <p class="download-count"><a href="https://github.com/anilmetin0/AndroMac/releases"><span data-downloads></span>GitHub indirmesi</a></p>
+        <p class="reqs">Apple Silicon Mac ve macOS 14 ya da üstü. Android 10 ya da üstü.</p>
       </div>
-      <div class="stage">
+      <div class="hero-devices">
+        <div class="stage">
         <div class="stage-in">
         <picture>
           <source type="image/webp" srcset="../images/macos-panel-320.webp?v=4 320w, ../images/macos-panel-640.webp?v=4 640w" sizes="(max-width: 600px) 46vw, 320px">
@@ -88,18 +86,122 @@
         </div>
         </div>
       </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <section id="download" aria-labelledby="download-h">
+  <section class="stats" aria-label="Rakamlarla AndroMac">
     <div class="wrap">
-      <div class="head"><h2 id="download-h">İndir</h2></div>
-      <div class="downloads" data-stagger>
-        <div class="card" id="mac" data-reveal="rise">
-          <h3>Mac</h3>
-          <p class="sub">Apple Silicon, macOS 14 ya da üstü</p>
-          <p class="sub">Sürüm <span data-version>1.10.0</span></p>
-          <p class="label">Homebrew ile kurmak için Terminal'e yapıştır:</p>
+      <div class="stats-card">
+        <div class="stat"><b data-downloads>463</b><span>GitHub'dan indirme</span></div>
+        <div class="stat"><b><span class="star" aria-hidden="true">★</span> <span data-stars>7</span></b><span>GitHub yıldızı</span></div>
+        <div class="stat"><b data-version>1.12.0</b><span>son sürüm</span></div>
+        <div class="stat"><b>MIT</b><span>açık kaynak lisansı</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="sec story" data-step="0" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">Mac'ine neler gelir</h2>
+      <p class="sub">Aşağı kaydır ya da bir adım seç, iki ekranda da gör.</p>
+      <div class="story-grid">
+        <ol class="steps">
+          <li><button type="button" class="step" data-step="0" aria-current="step"><span class="n">01</span><span class="st">Bildirimler ve kodlar</span><span class="sb">Telefon bildirimleri, uygulamanın simgesi ve eylemleriyle Bildirim Merkezi'nde çıkar. Bankadan kod gelince tek tıkla kopyalarsın.</span></button></li>
+          <li><button type="button" class="step" data-step="1"><span class="n">02</span><span class="st">Ortak pano</span><span class="sb">Telefonda kopyaladığını Mac'te yapıştır, tersi de olur. Mac, içinde arama yapabileceğin bir geçmiş tutar.</span></button></li>
+          <li><button type="button" class="step" data-step="2"><span class="n">03</span><span class="st">İki yönlü dosya</span><span class="sb">Telefonda bir fotoğrafı AndroMac'e paylaş, Mac'te İndirilenler'e düşsün. Mac'ten de Finder'ın Paylaş menüsüyle gönderirsin.</span></button></li>
+          <li><button type="button" class="step" data-step="3"><span class="n">04</span><span class="st">Aramalar</span><span class="sb">Telefon çalınca Mac kimin aradığını gösterir, Bluetooth üzerinden açar ya da reddedersin.</span></button></li>
+        </ol>
+        <div class="story-pin">
+          <div class="story-stage">
+            <div class="mac">
+              <img src="../images/macos-panel-640.webp?v=4" width="640" height="1060" alt="Mac'te AndroMac menü çubuğu paneli." loading="lazy">
+              <div class="clip-hit v1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="txt">8'de iskelede buluşalım</span><span class="from">Pixel 9'dan</span></div>
+            </div>
+            <div class="phone" aria-hidden="true">
+              <div class="ph-status"><span>9:41</span><i></i></div>
+              <div class="screen v0"><div class="time">9:41</div><div class="date">26 Kasım Perşembe</div>
+                <div class="msg"><div class="msg-h"><span class="dotb"></span>Mesajlar · şimdi</div><b>Banka</b><div>Doğrulama kodunuz 123456</div></div></div>
+              <div class="screen v1"><div class="lbl">Notlar</div>
+                <div class="para"><mark>8'de iskelede buluşalım</mark> ve biletleri unutma.</div>
+                <div class="menu"><span class="on">Kopyala</span><span>Tümünü seç</span><span>Paylaş</span></div>
+                <div class="toast">Kopyalandı</div></div>
+              <div class="screen v2"><div class="photo"></div>
+                <div class="sheet"><i></i><div class="lbl">1 görsel paylaşılıyor</div>
+                  <div class="targets"><span><img src="../images/icon-68.png" alt="" width="68" height="68">AndroMac</span><span><u></u>Drive</span><span><u></u>Gmail</span><span><u></u>Nearby</span></div></div></div>
+              <div class="screen v3"><div class="avatar">A</div><div class="who">Annem</div><div class="lbl">Gelen arama · Mobil</div>
+                <div class="dial"><span class="no"></span><span class="yes"></span></div></div>
+            </div>
+            <div class="snote glass v0" aria-hidden="true"><span class="ic" style="background:#3b82f6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"/></svg></span><span class="body"><span class="meta"><b>Mesajlar</b><span>şimdi</span></span><b>Banka</b><br>Doğrulama kodunuz 123456<br><span class="chip">Kodu kopyala</span></span></div>
+            <div class="snote glass v2" aria-hidden="true"><span class="ic" style="background:#f59e0b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5z"/></svg></span><span class="body"><span class="meta"><b>AndroMac</b><span>şimdi</span></span><b>Dosya geldi</b><br>IMG_2048.jpg İndirilenler'e kaydedildi<span class="progress"><span></span></span></span></div>
+            <div class="snote glass v3" aria-hidden="true"><span class="ic" style="background:#22c55e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></span><span class="body"><span class="meta"><b>Telefon</b><span>şimdi</span></span><b>Gelen arama</b><br>Annem arıyor<span class="chips"><span class="chip red">Reddet</span><span class="chip green">Yanıtla</span></span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="sec" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="head"><h2 id="features-h">Neler yapıyor</h2></div>
+      <ul class="features">
+        <li><h3>Bildirimler</h3><p>Telefon bildirimleri uygulamanın simgesi, görseli ve eylemleriyle Bildirim Merkezi'ne düşer, oradan yanıt verebilirsin. Tek kullanımlık kodların yanında Kodu kopyala düğmesi çıkar.</p></li>
+        <li><h3>Pano</h3><p>Bir cihazda kopyala, ötekinde yapıştır. Mac, içinde arama yapabileceğin bir pano geçmişi tutar.</p></li>
+        <li><h3>Pil</h3><p>Pil düzeyi ve şarj durumu menü çubuğunda durur, pil azalınca uyarı gelir.</p></li>
+        <li><h3>Müzik ve ses</h3><p>Müziği oynat, duraklat, parça geç. Zil modunu ve ses düzeyini değiştir, kaybolan telefonu çaldır.</p></li>
+        <li><h3>Dosyalar</h3><p>İki yönde de dosya gönder: Finder'ın Paylaş menüsünden, ekranın üst kenarındaki bırakma alanından ya da telefonun paylaşım menüsünden. Her dosya SHA-256 ile doğrulandıktan sonra kaydedilir.</p></li>
+        <li><h3>Mesajlar</h3><p>SMS konuşmalarını Mac'te oku, yanıtla ya da yeni mesaj yaz; mesaj telefonun SIM'i üzerinden gider. Sen açana kadar kapalı.</p></li>
+        <li><h3>Aramalar</h3><p>Gelen arama Mac'te görünür, Bluetooth üzerinden yanıtlar ya da reddedersin. Sesin Mac'e gelmesi macOS'un desteğine bağlı.</p></li>
+        <li><h3>Ekran yansıtma</h3><p>Telefonun ekranını Mac'te bir pencerede fare, klavye ve sesiyle kullan. Bunu uygulamayla gelen scrcpy yapar.</p></li>
+        <li><h3>Birden fazla telefon</h3><p>Bir Mac'e birden fazla telefon eşleştir, her birinin ayarları ayrı kalır.</p></li>
+        <li><h3>Güncellemeler</h3><p>İki uygulama da kendini günceller. Mac'e Homebrew ile kurduysan güncelleme de Homebrew'dan gelir. Nightly sürümler isteğe bağlı.</p></li>
+        <li><h3>Gizli</h3><p>Kendi Wi-Fi ağında uçtan uca şifreli çalışır. Hesap yok, bulut yok.</p></li>
+        <li><h3>Açık kaynak</h3><p>Ücretsiz ve MIT lisanslı. İki uygulamanın da kodu GitHub'da.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="privacy" class="sec" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <h2 id="privacy-h">Verilerin kendi ağında kalır</h2>
+      <p class="sub">Telefon ile Mac, Wi-Fi üzerinden uçtan uca şifreli olarak doğrudan bağlanır. Ağının dışına çıkan tek istek, GitHub'daki günlük güncelleme denetimi.</p>
+      <div class="cards">
+        <div class="card"><h3>Hesap yok</h3><p>İki cihazı bir kez, iki ekranda çıkan altı haneli kodu karşılaştırarak eşleştirirsin.</p></div>
+        <div class="card"><h3>İzinler gerektiğinde</h3><p>SMS, kişiler ve erişilebilirlik hizmeti isteğe bağlı. Her biri, onu kullanan özelliği açtığında istenir.</p></div>
+        <div class="card"><h3>Açık kaynak</h3><p>İki uygulamanın kodu da MIT lisansıyla GitHub'da. <a href="../privacy/">Gizlilik politikasını oku</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="permissions" class="sec tight" aria-labelledby="permissions-h">
+    <div class="wrap">
+      <div class="head"><div><h2 id="permissions-h">Uygulamaların istediği izinler</h2>
+        <p class="intro">Her izin, ona ihtiyaç duyan özelliği açtığında ve nedeniyle birlikte istenir. Verilerin yalnızca kendi ağındaki telefonunla Mac'in arasında dolaşır. Ayrıntılar <a href="../gizlilik/">gizlilik politikasında</a>.</p></div></div>
+      <ul class="cards">
+        <li class="card"><h3>Bildirim erişimi</h3><p>Android: telefonun bildirimlerini okuyup Mac'te gösterir. Hangi uygulamaların gideceğini sen seçersin.</p></li>
+        <li class="card"><h3>SMS ve kişiler</h3><p>Android, isteğe bağlı: Mac'teki Mesajlar için SMS okur ve gönderir. Kişiler yalnızca numaralara isim koyar. Mesajlar'ı açana kadar kapalıdır.</p></li>
+        <li class="card"><h3>Erişilebilirlik</h3><p>Android, isteğe bağlı: Kopyala dokunuşunu ya da Kopyalandı mesajını fark eder, sonra panoyu bir kez okur. Ekran içeriği okunmaz.</p></li>
+        <li class="card"><h3>Aramalar ve Rahatsız Etmeyin</h3><p>Android, isteğe bağlı: aramaları Mac'ten Bluetooth ile yanıtlamak için Yakındaki cihazlar, telefonu Mac'ten sessize almak için Rahatsız Etmeyin erişimi.</p></li>
+        <li class="card"><h3>Arka planda çalışma</h3><p>Android: yerel ağ erişimi, sınırsız pil kullanımı ve yeniden başlatmada açılma, Mac bağlantısını açık tutar. Diğer uygulamaların üzerinde göster (isteğe bağlı) Mac'in panoyu dokunmadan okumasını sağlar. Uygulama yükleme izni yalnızca AndroMac'in kendi güncellemeleri içindir.</p></li>
+        <li class="card"><h3>Mac'te</h3><p>Telefonu bulmak için yerel ağ, göstermek için bildirimler, aramalar için Bluetooth ve mikrofon (isteğe bağlı), eşleştirme anahtarı için Anahtar Zinciri. <code>xattr</code> satırı yalnızca AndroMac'ten indirme işaretini kaldırır, hiçbir sistem ayarını değiştirmez.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="download" class="sec raised" aria-labelledby="download-h">
+    <div class="wrap">
+      <h2 id="download-h">İndir ve üç adımda kur</h2>
+      <div class="installs">
+        <div class="card install" id="mac">
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Mac'e kur</h3>
+          <p>DMG'yi aç, AndroMac'i Uygulamalar'a sürükle. İlk açılışta Sistem Ayarları › Gizlilik ve Güvenlik'te Yine de Aç'a bas.</p>
+          <p class="meta">Apple Silicon, macOS 14 ya da üstü · Sürüm <span data-version>1.12.0</span></p>
+          <a class="btn" href="../download/AndroMac-macOS-arm64.dmg" download>Mac için indir · <span data-size="dmg">7,8 MB</span></a>
+          <details class="more-box">
+            <summary>Bunun yerine Homebrew ile kur<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="more-body">
+<p class="label">Homebrew ile kurmak için Terminal'e yapıştır:</p>
           <div class="term"><pre id="brew" tabindex="0">brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac
@@ -113,25 +215,33 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           </div>
           <p class="note">Uygulama Apple'ın noter onayından geçmediği için son satır, macOS'un indirilen dosyaya koyduğu karantina işaretini kaldırır.</p>
           <p class="note">Uygulama kendini günceller. Homebrew ile elle güncellemek için: <code>brew upgrade --cask andromac</code>.</p>
-          <p class="alt">Homebrew yok mu? <a data-asset="dmg" href="../download/AndroMac-macOS-arm64.dmg" download>DMG'yi indir</a></p>
+            </div>
+          </details>
         </div>
-
-        <div class="card" id="android" data-reveal="rise">
-          <h3>Android</h3>
-          <p class="sub">Android 10 ya da üstü</p>
-          <p class="sub">Sürüm <span data-version>1.10.0</span></p>
+        <div class="card install" id="android">
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Telefona kur</h3>
+          <p>APK'yı telefona indirip aç. Android bir kez tarayıcından yükleme izni ister.</p>
+          <p class="meta">Android 10 ya da üstü · Sürüm <span data-version>1.12.0</span></p>
+          <a class="btn" href="../download/AndroMac-android.apk" download>Android uygulaması · <span data-size="apk">0,4 MB</span></a>
           <div class="qr-box">
             <img class="qr" src="../images/qr-apk.svg" width="168" height="168" loading="lazy" alt="Son AndroMac APK'sını indiren QR kod">
             <ol class="apk-steps"><li>Kodu telefonun kamerasıyla okut</li><li>İnen APK'yı aç</li><li>Android sorarsa tarayıcıya kurulum izni ver</li></ol>
           </div>
           <p class="note">Sonraki güncellemeleri uygulama kendisi indirir, Android her birinde onayını ister.</p>
-          <div class="touch-only">
-            <a class="btn" data-asset="apk" href="../download/AndroMac-android.apk" download>APK'yı indir</a>
-          </div>
-          <p class="alt">Ya da <a data-asset="apk" href="../download/AndroMac-android.apk" download>APK'yı buradan indir</a></p>
+        </div>
+        <div class="card install" id="pair">
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Eşleştir</h3>
+          <p>İki cihazda da AndroMac'i aç, telefonda Eşleştir'e dokun. Altı haneli kodlar aynıysa ikisinde de onayla.</p>
+          <p class="meta"><a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md">Tüm rehberi oku</a></p>
+          <div class="pair-shot"><picture>
+            <source type="image/webp" srcset="../images/macos-pairing-380.webp?v=3 380w, ../images/macos-pairing-760.webp?v=3 760w" sizes="(max-width: 600px) 70vw, 300px">
+            <img src="../images/macos-pairing.png" width="760" height="556" loading="lazy" alt="Mac'te eşleştirme penceresi: altı haneli kod, Reddet ve Eşleştir düğmeleri.">
+          </picture></div>
         </div>
       </div>
-      <details class="nightly-box">
+<details class="nightly-box">
         <summary>Nightly sürümleri mi arıyorsun?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
         <div class="nightly-body">
           <p class="nightly-intro">Her değişiklikten sonra, adını tarihinden ve commit'inden alan bir nightly sürüm çıkar. Bir sonraki sürümü önceden denersin, ama hata çıkma ihtimali daha yüksektir. Kurduktan sonra uygulama nightly sürümleri kendisi takip eder. <span class="nightly-name" hidden>Son nightly: <strong data-nightly></strong></span></p>
@@ -166,119 +276,14 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           </div>
         </div>
       </details>
+    
     </div>
   </section>
 
-  <section id="permissions" aria-labelledby="permissions-h">
-    <div class="wrap">
-      <div class="head"><div><h2 id="permissions-h">Uygulamaların istediği izinler</h2>
-        <p class="intro">Her izin, ona ihtiyaç duyan özelliği açtığında ve nedeniyle birlikte istenir. Verilerin yalnızca kendi ağındaki telefonunla Mac'in arasında dolaşır. Ayrıntılar <a href="../gizlilik/">gizlilik politikasında</a>.</p></div></div>
-      <ul class="features" data-stagger>
-        <li data-reveal="lift"><h3>Bildirim erişimi</h3><p>Android: telefonun bildirimlerini okuyup Mac'te gösterir. Hangi uygulamaların gideceğini sen seçersin.</p></li>
-        <li data-reveal="lift"><h3>SMS ve kişiler</h3><p>Android, isteğe bağlı: Mac'teki Mesajlar için SMS okur ve gönderir. Kişiler yalnızca numaralara isim koyar. Mesajlar'ı açana kadar kapalıdır.</p></li>
-        <li data-reveal="lift"><h3>Erişilebilirlik</h3><p>Android, isteğe bağlı: Kopyala dokunuşunu ya da Kopyalandı mesajını fark eder, sonra panoyu bir kez okur. Ekran içeriği okunmaz.</p></li>
-        <li data-reveal="lift"><h3>Aramalar ve Rahatsız Etmeyin</h3><p>Android, isteğe bağlı: aramaları Mac'ten Bluetooth ile yanıtlamak için Yakındaki cihazlar, telefonu Mac'ten sessize almak için Rahatsız Etmeyin erişimi.</p></li>
-        <li data-reveal="lift"><h3>Arka planda çalışma</h3><p>Android: yerel ağ erişimi, sınırsız pil kullanımı ve yeniden başlatmada açılma, Mac bağlantısını açık tutar. Diğer uygulamaların üzerinde göster (isteğe bağlı) Mac'in panoyu dokunmadan okumasını sağlar. Uygulama yükleme izni yalnızca AndroMac'in kendi güncellemeleri içindir.</p></li>
-        <li data-reveal="lift"><h3>Mac'te</h3><p>Telefonu bulmak için yerel ağ, göstermek için bildirimler, aramalar için Bluetooth ve mikrofon (isteğe bağlı), eşleştirme anahtarı için Anahtar Zinciri. <code>xattr</code> satırı yalnızca AndroMac'ten indirme işaretini kaldırır, hiçbir sistem ayarını değiştirmez.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="features" aria-labelledby="features-h">
-    <div class="wrap">
-      <div class="head"><h2 id="features-h">Neler yapıyor</h2></div>
-      <ul class="features" data-stagger>
-        <li data-reveal="lift"><h3>Bildirimler</h3><p>Telefon bildirimleri uygulamanın simgesi, görseli ve eylemleriyle Bildirim Merkezi'ne düşer, oradan yanıt verebilirsin. Tek kullanımlık kodların yanında Kodu kopyala düğmesi çıkar.</p></li>
-        <li data-reveal="lift"><h3>Pano</h3><p>Bir cihazda kopyala, ötekinde yapıştır. Mac, içinde arama yapabileceğin bir pano geçmişi tutar.</p></li>
-        <li data-reveal="lift"><h3>Pil</h3><p>Pil düzeyi ve şarj durumu menü çubuğunda durur, pil azalınca uyarı gelir.</p></li>
-        <li data-reveal="lift"><h3>Müzik ve ses</h3><p>Müziği oynat, duraklat, parça geç. Zil modunu ve ses düzeyini değiştir, kaybolan telefonu çaldır.</p></li>
-        <li data-reveal="lift"><h3>Dosyalar</h3><p>İki yönde de dosya gönder: Finder'ın Paylaş menüsünden, ekranın üst kenarındaki bırakma alanından ya da telefonun paylaşım menüsünden. Her dosya SHA-256 ile doğrulandıktan sonra kaydedilir.</p></li>
-        <li data-reveal="lift"><h3>Mesajlar</h3><p>SMS konuşmalarını Mac'te oku, yanıtla ya da yeni mesaj yaz; mesaj telefonun SIM'i üzerinden gider. Sen açana kadar kapalı.</p></li>
-        <li data-reveal="lift"><h3>Aramalar</h3><p>Gelen arama Mac'te görünür, Bluetooth üzerinden yanıtlar ya da reddedersin. Sesin Mac'e gelmesi macOS'un desteğine bağlı.</p></li>
-        <li data-reveal="lift"><h3>Ekran yansıtma</h3><p>Telefonun ekranını Mac'te bir pencerede fare, klavye ve sesiyle kullan. Bunu uygulamayla gelen scrcpy yapar.</p></li>
-        <li data-reveal="lift"><h3>Birden fazla telefon</h3><p>Bir Mac'e birden fazla telefon eşleştir, her birinin ayarları ayrı kalır.</p></li>
-        <li data-reveal="lift"><h3>Güncellemeler</h3><p>İki uygulama da kendini günceller. Mac'e Homebrew ile kurduysan güncelleme de Homebrew'dan gelir. Nightly sürümler isteğe bağlı.</p></li>
-        <li data-reveal="lift"><h3>Gizli</h3><p>Kendi Wi-Fi ağında uçtan uca şifreli çalışır. Hesap yok, bulut yok.</p></li>
-        <li data-reveal="lift"><h3>Açık kaynak</h3><p>Ücretsiz ve MIT lisanslı. İki uygulamanın da kodu GitHub'da.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="inside" aria-labelledby="inside-h">
-    <div class="wrap">
-      <div class="head"><h2 id="inside-h">Uygulamalardan kareler</h2></div>
-      <div class="gallery" data-stagger>
-        <figure class="tile wide" data-reveal="zoom">
-          <div class="fig">
-            <div class="pane"><picture>
-              <source type="image/webp" srcset="../images/macos-window-720.webp?v=3 720w, ../images/macos-window-1440.webp?v=3 1440w" sizes="(max-width: 900px) 90vw, 620px">
-              <img src="../images/macos-window.png" width="1440" height="1000" loading="lazy" alt="Mac'te bildirim geçmişi penceresi: Messages, Signal, Calendar, Photos ve Maps bildirimleri ve bir arama alanı.">
-            </picture></div>
-            <figcaption>Telefondan gelen her bildirim bir geçmişte birikir; uygulamaya, başlığa ya da metne göre ararsın</figcaption>
-          </div>
-        </figure>
-        <figure class="tile tall" data-reveal="zoom">
-          <div class="fig">
-            <div class="pane"><picture>
-              <source type="image/webp" srcset="../images/android-sync-dark-300.webp?v=3 300w, ../images/android-sync-dark-600.webp?v=3 600w, ../images/android-sync-dark-1080.webp?v=3 1080w" sizes="(max-width: 600px) 60vw, 280px">
-              <img src="../images/android-sync-dark.png" width="1080" height="1800" loading="lazy" alt="Koyu temada Android uygulaması: pil, pano, bildirimler ve medya anahtarları.">
-            </picture></div>
-            <figcaption>Telefonun Mac'le neyi paylaşacağını sen seçersin: pil, pano, bildirimler ve müzik</figcaption>
-          </div>
-        </figure>
-        <figure class="tile tall" data-reveal="zoom">
-          <div class="fig">
-            <div class="pane"><picture>
-              <source type="image/webp" srcset="../images/android-connection-300.webp?v=3 300w, ../images/android-connection-600.webp?v=3 600w, ../images/android-connection-1080.webp?v=3 1080w" sizes="(max-width: 600px) 60vw, 280px">
-              <img src="../images/android-connection.png" width="1080" height="1800" loading="lazy" alt="Android'de Bağlantı ekranı: eşlenen Mac, son adresi ve Otomatik yeniden bağlan anahtarı.">
-            </picture></div>
-            <figcaption>Mac aynı Wi-Fi'da göründüğünde telefon kendiliğinden yeniden bağlanır</figcaption>
-          </div>
-        </figure>
-        <figure class="tile wide" data-reveal="zoom">
-          <div class="fig">
-            <div class="pane"><picture>
-              <source type="image/webp" srcset="../images/macos-settings-sync-720.webp?v=3 720w, ../images/macos-settings-sync-1440.webp?v=3 1440w" sizes="(max-width: 900px) 90vw, 620px">
-              <img src="../images/macos-settings-sync.png" width="1440" height="1000" loading="lazy" alt="Mac'te Eşitleme ayarları: pil, pano, bildirim ve medya anahtarları ve yüzde 10, 15, 20 ya da 30 seçenekli düşük pil uyarı eşiği.">
-            </picture></div>
-            <figcaption>Nelerin eşitleneceğini ve pil kaça düşünce Mac'in uyaracağını seç</figcaption>
-          </div>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="pairing" aria-labelledby="pairing-h">
-    <div class="wrap pair">
-      <div>
-        <div class="head"><h2 id="pairing-h">Eşleştirme</h2></div>
-        <ol class="steps" data-stagger>
-          <li data-reveal="left"><div><h3>İki cihazda da AndroMac'i aç</h3><p>Mac ve telefon aynı Wi-Fi ağında olmalı.</p></div></li>
-          <li data-reveal="left"><div><h3>Telefonda Eşleştir'e dokun</h3><p>Telefon, aynı ağdaki Mac'i kendisi bulur.</p></div></li>
-          <li data-reveal="left"><div><h3>Kodu karşılaştır</h3><p>İki ekranda da altı haneli bir kod çıkar. Kodlar aynıysa iki cihazda da onayla.</p></div></li>
-        </ol>
-        <p class="more"><a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.tr.md">Rehberin tamamını oku</a></p>
-      </div>
-      <figure data-reveal="right">
-        <div class="frame">
-          <picture>
-            <source type="image/webp" srcset="../images/macos-pairing-380.webp?v=3 380w, ../images/macos-pairing-760.webp?v=3 760w" sizes="(max-width: 600px) 52vw, 340px">
-            <img src="../images/macos-pairing.png" width="760" height="556" loading="lazy" alt="Mac'te eşleştirme penceresi: altı haneli kod, Reject ve Pair düğmeleri.">
-          </picture>
-          <picture>
-            <source type="image/webp" srcset="../images/android-pairing-300.webp?v=3 300w, ../images/android-pairing-600.webp?v=3 600w, ../images/android-pairing-1080.webp?v=3 1080w" sizes="(max-width: 600px) 38vw, 240px">
-            <img class="ph" src="../images/android-pairing.png" width="1080" height="900" loading="lazy" alt="Android'de eşleştirme kodu penceresi, Reject ve Pair düğmeleriyle.">
-          </picture>
-        </div>
-        <figcaption>Mac'te ve telefonda çıkan eşleştirme pencereleri</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="faq" aria-labelledby="faq-h">
+<section id="faq" class="sec" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="head"><h2 id="faq-h">Sorular</h2></div>
-      <div class="faq" data-reveal="lift">
+      <div class="faq">
         <details>
           <summary>AndroMac ücretsiz mi?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
@@ -332,8 +337,8 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
     </div>
   </section>
 
-  <section id="changes" aria-labelledby="changes-h" hidden>
-    <div class="wrap" data-reveal="lift">
+<section id="changes" class="sec tight" aria-labelledby="changes-h" hidden>
+    <div class="wrap">
       <div class="head">
         <div>
           <h2 id="changes-h"><span data-changes-version></span> sürümündeki yenilikler</h2>
@@ -344,15 +349,28 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
       <div class="changes"></div>
     </div>
   </section>
+
+  <section class="sec closing" aria-labelledby="end-h">
+    <div class="wrap">
+      <div class="end-panel">
+        <h2 id="end-h">AndroMac'i Mac'ine ve telefonuna kur</h2>
+        <p class="sub">Kurulumu birkaç dakika sürer ve ücretsizdir.</p>
+        <div class="actions">
+          <a class="btn" href="#mac">Mac için indir</a>
+          <a class="btn ghost" href="#android">Android uygulaması</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/anilmetin0/AndroMac/blob/main/LICENSE">MIT lisansı</a> · <a href="../gizlilik/">Gizlilik</a></p>
-    <nav aria-label="Proje">
+    <p><a href="https://github.com/anilmetin0/AndroMac/blob/main/LICENSE">MIT Lisansı</a> · <a href="../privacy/">Gizlilik</a></p>
+    <nav aria-label="Project">
       <a href="https://github.com/anilmetin0/AndroMac/releases">Tüm sürümler</a>
-      <a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.tr.md">Rehber</a>
-      <a href="https://github.com/anilmetin0/AndroMac/blob/main/CHANGELOG.tr.md">Değişiklik günlüğü</a>
+      <a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md">Rehber</a>
+      <a href="https://github.com/anilmetin0/AndroMac/blob/main/CHANGELOG.md">Değişiklikler</a>
       <a href="https://github.com/anilmetin0/AndroMac/issues">Sorun bildir</a>
       <a href="https://github.com/anilmetin0/AndroMac">Kaynak kod</a>
       <a href="../" hreflang="en" lang="en">English</a>
