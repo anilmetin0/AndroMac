@@ -1,14 +1,15 @@
 package dev.andromac.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.Switch
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
@@ -16,9 +17,18 @@ import dev.andromac.core.Store
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
+import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
+import dev.andromac.ui.components.CardState
+import dev.andromac.ui.main.MainActions
+import dev.andromac.ui.main.MainScreen
+import dev.andromac.ui.main.MainUiState
+import dev.andromac.ui.main.PairingSheet
+import dev.andromac.ui.main.PairingUi
+import dev.andromac.ui.main.UpdateOfferDialog
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * The home screen.
@@ -28,64 +38,77 @@ import dev.andromac.net.LinkService
  * four sync switches and the clipboard. Everything else is behind the Settings icon; the guide
  * and diagnostics stay behind the info icon once paired.
  */
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
     private lateinit var store: Store
-    private lateinit var status: TextView
-    private lateinit var detail: TextView
-    private lateinit var statusDot: View
-    private lateinit var pairButton: Button
 
     private val listener: (Link.State) -> Unit = { state -> runOnUiThread { render(state) } }
-    private val historyChanged: () -> Unit = { runOnUiThread { renderClipboard() } }
+    private val historyChanged: () -> Unit = { runOnUiThread { render(Link.state) } }
     /** The update card follows the install's progress; Updater calls this on the main thread. */
-    private val installChanged: (UpdateCheck.Step) -> Unit = { renderUpdate() }
+    private val installChanged: (UpdateCheck.Step) -> Unit = { render(Link.state) }
+
+    /** What the screen draws; [render] rebuilds it. */
+    private var ui by mutableStateOf<MainUiState?>(null)
+    private var dialog by mutableStateOf<MainDialog?>(null)
+    private var search by mutableStateOf<MacSearch?>(null)
+
+    private sealed interface MainDialog {
+        class Pairing(val peer: String, val sas: String, val key: ByteArray) : MainDialog
+        class KeyChanged(val peer: String, val sas: String) : MainDialog
+        class Update(val release: UpdateCheck.Release) : MainDialog
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.scrollRoot).padForSystemBars()
         store = Store(this)
         fakeUpdateIfAsked()
-
-        findViewById<View>(R.id.actionHelp).setOnClickListener { open(HelpActivity::class.java) }
-        findViewById<View>(R.id.actionSettings).setOnClickListener { open(SettingsActivity::class.java) }
-
-        status = findViewById(R.id.status)
-        detail = findViewById(R.id.detail)
-        statusDot = findViewById(R.id.statusDot)
-        pairButton = findViewById(R.id.pair)
-        pairButton.setOnClickListener { onPairTapped() }
-        // Connected, the card opens the Macs (switch, forget); not connected, a tap connects,
-        // like Connect now there. The Macs stay one step away under Settings → Connection.
-        bindNavRow(R.id.statusCard) {
-            when {
-                !hasMacs() -> Unit
-                Link.state is Link.State.Connected -> open(ConnectionActivity::class.java)
-                else -> LinkService.start(this, LinkService.ACTION_CONNECT)
+        render(Link.state)
+        setAndroMacContent {
+            ui?.let { MainScreen(it, actions) }
+            when (val d = dialog) {
+                is MainDialog.Pairing -> PairingSheet(
+                    pairingUi(R.string.pairing_title, false, d.peer, d.sas, getString(R.string.pairing_question), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
+                    onConfirm = {
+                        dialog = null
+                        store.pairedKey = d.key
+                        store.pairedName = d.peer
+                        LinkService.start(this)
+                    },
+                    onDismiss = {
+                        dialog = null
+                        store.unpair()
+                        LinkService.start(this)      // otherwise the worker stays parked in await(0)
+                    },
+                    onBack = {},
+                )
+                is MainDialog.KeyChanged -> PairingSheet(
+                    pairingUi(R.string.key_changed_title, true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true),
+                    onConfirm = {
+                        dialog = null
+                        // The saved entry holds the old key: it goes, and the user picks the Mac again.
+                        store.activeMac?.let(store::forget)
+                        LinkService.start(this)
+                        openPicker()
+                    },
+                    onDismiss = { dialog = null },
+                    onBack = { dialog = null },
+                )
+                is MainDialog.Update -> UpdateOfferDialog(
+                    version = getString(R.string.update_dialog_version, d.release.label),
+                    notes = if (d.release.apk == null) androidx.compose.ui.text.AnnotatedString(getString(R.string.update_available_page))
+                        else releaseNotes(d.release).ifEmpty { androidx.compose.ui.text.AnnotatedString(getString(R.string.update_available_body)) },
+                    hasApk = d.release.apk != null,
+                    onInstall = {
+                        dialog = null
+                        if (d.release.apk == null) openReleasePage(d.release.url) else startUpdateInstall()
+                    },
+                    onLater = { dialog = null },
+                    onSkip = { store.updateSkipped = d.release.label; dialog = null },
+                )
+                null -> Unit
             }
+            search?.let { s -> MacPickerDialog(s, onDismiss = { s.close(); search = null }) }
         }
-
-        for ((permission, rowId) in permissionRows) {
-            bindNavRow(rowId) { grant(permission) }
-        }
-        findViewById<View>(R.id.permissionDismiss).setOnClickListener {
-            // Dismissal is remembered against what is missing right now, so the card stays gone
-            // for this problem and comes back if a different permission is revoked later.
-            store.permissionsDismissed = Permission.missingRequired(this).joinToString(",") { it.name }
-            renderPermissions()
-        }
-
-        bindConnectionGuide()
-        bindNavRow(R.id.updateCard) { open(UpdateSettingsActivity::class.java) }
-        bindNavRow(R.id.rowClipHistory) { open(ClipboardHistoryActivity::class.java) }
-        bindNavRow(R.id.rowSendClip) { sendClipboard() }
-
-        bindSwitchRow(R.id.rowClipboard, R.id.swClipboard, store.syncClipboard) { store.syncClipboard = it }
-        bindSwitchRow(R.id.rowNotifications, R.id.swNotifications, store.syncNotifications) {
-            store.syncNotifications = it
-        }
-        bindMediaAndBatterySwitches(store)
 
         // The setup flow asks for the permissions, once, on the first launch. A phone paired
         // before the flow existed has been through that already.
@@ -99,6 +122,45 @@ class MainActivity : Activity() {
         if (store.onboardingDone && savedInstanceState == null) askOnce(Permission.LOCAL_NETWORK)
         pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false)
         LinkService.start(this)
+    }
+
+    private val actions by lazy {
+        MainActions(
+            onHelp = { open(HelpActivity::class.java) },
+            onSettings = { open(SettingsActivity::class.java) },
+            // Connected, the card opens the Macs (switch, forget); not connected, a tap connects,
+            // like Connect now there. The Macs stay one step away under Settings → Connection.
+            onCardClick = {
+                when {
+                    !hasMacs() -> Unit
+                    Link.state is Link.State.Connected -> open(ConnectionActivity::class.java)
+                    else -> LinkService.start(this, LinkService.ACTION_CONNECT)
+                }
+            },
+            onPrimary = ::onPairTapped,
+            onDisconnect = { LinkService.start(this, LinkService.ACTION_DISCONNECT) },
+            onGrant = ::grant,
+            onDismissPermissions = {
+                // Dismissal is remembered against what is missing right now, so the card stays gone
+                // for this problem and comes back if a different permission is revoked later.
+                store.permissionsDismissed = Permission.missingRequired(this).joinToString(",") { it.name }
+                render(Link.state)
+            },
+            onUpdate = { open(UpdateSettingsActivity::class.java) },
+            onNotifications = { store.syncNotifications = it; render(Link.state) },
+            onClipboard = { store.syncClipboard = it; render(Link.state) },
+            onMedia = {
+                // render() moving the tile to a value set on the other screen is no change made here.
+                if (it != store.syncMedia) {
+                    store.syncMedia = it
+                    MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
+                }
+                render(Link.state)
+            },
+            onBattery = { store.syncBattery = it; render(Link.state) },
+            onHistory = { open(ClipboardHistoryActivity::class.java) },
+            onSendClip = ::sendClipboard,
+        )
     }
 
     /** The setup flow's last step comes back here to pick the Mac. */
@@ -115,9 +177,11 @@ class MainActivity : Activity() {
         Updater.addListener(installChanged)
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray,
+        requestCode: Int, permissions: Array<String>, grantResults: IntArray,
     ) {
+        @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         render(Link.state)
         onPermissionsResult(permissions, grantResults)
@@ -126,22 +190,17 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         FindPhone.stop(this)        // opening the app means they found the phone
-        render(Link.state)          // permissions may have changed while away in Settings
-        // The same switches are in Settings, Features: show what was set there.
-        findViewById<Switch>(R.id.swNotifications).isChecked = store.syncNotifications
-        findViewById<Switch>(R.id.swClipboard).isChecked = store.syncClipboard
-        findViewById<Switch>(R.id.swMedia).isChecked = store.syncMedia
-        findViewById<Switch>(R.id.swBattery).isChecked = store.syncBattery
+        render(Link.state)          // permissions and the same switches in Settings may have changed
         if (pairRequested) {
             pairRequested = false
             intent.removeExtra(EXTRA_PAIR)      // a rotation must not open the picker again
-            if (chooserDialog?.isShowing != true) pickMac(store) { chooserDialog = it }
+            openPicker()
         }
         // At most daily, and only when the app is opened: the phone never polls (ENERGY rule 1).
         // A check that starts now offers when it is done; the stored result may be stale.
         val checking = runUpdateCheckIfDue(store) {
             if (isFinishing) return@runUpdateCheckIfDue
-            renderUpdate()
+            render(Link.state)
             offerUpdate()
         }
         if (!checking) offerUpdate()
@@ -160,17 +219,12 @@ class MainActivity : Activity() {
         Link.removeListener(listener)
         ClipHistory.removeListener(historyChanged)
         Updater.removeListener(installChanged)
-        // On rotation the dialog stayed attached to the old activity and leaked its window.
-        pairingDialog?.dismiss()
-        pairingDialog = null
-        chooserDialog?.dismiss()
-        chooserDialog = null
-        keyDialog?.dismiss()
-        keyDialog = null
         // A rotation takes the unanswered offer along to the new screen; anything else counts as Later.
-        if (updateDialog?.isShowing == true && isChangingConfigurations) updateOffered = false
-        updateDialog?.dismiss()
-        updateDialog = null
+        if (dialog is MainDialog.Update && isChangingConfigurations) updateOffered = false
+        // The dialogs go with the screen; render() brings back the ones the state still asks for.
+        dialog = null
+        search?.close()
+        search = null
         super.onStop()
     }
 
@@ -180,32 +234,32 @@ class MainActivity : Activity() {
         val paired = store.isPaired
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
-        val dotColor = when (state) {
+        val dot = Color(getColor(when (state) {
             is Link.State.Connected -> R.color.am_state_ok
             is Link.State.Searching, is Link.State.NeedsPairing -> R.color.am_state_pending
             is Link.State.KeyChanged -> R.color.am_state_alert
             Link.State.Stopped -> R.color.am_state_idle
-        }
-        status.text = when (state) {
-            is Link.State.Connected -> getString(R.string.state_connected_to, state.peerName)
+        }))
+        val macName = if (state is Link.State.Connected) state.peerName else mac.ifEmpty { null }
+        val status = getString(when (state) {
+            is Link.State.Connected -> R.string.state_connected
             is Link.State.Searching -> when {
-                !paired -> getString(R.string.state_searching)
-                mac.isNotEmpty() -> getString(R.string.state_connecting_to, mac)
-                else -> getString(R.string.state_waiting_mac)
+                !paired -> R.string.state_searching
+                mac.isNotEmpty() -> R.string.state_connecting
+                else -> R.string.state_waiting_mac
             }
-            is Link.State.NeedsPairing -> getString(R.string.state_waiting_approval)
-            is Link.State.KeyChanged -> getString(R.string.state_key_changed)
-            Link.State.Stopped -> getString(when {
+            is Link.State.NeedsPairing -> R.string.state_waiting_approval
+            is Link.State.KeyChanged -> R.string.state_key_changed
+            Link.State.Stopped -> when {
                 !paired -> R.string.state_unpaired
                 !store.autoConnect -> R.string.state_auto_off
                 else -> R.string.state_offline
-            })
-        }
-        statusDot.background?.mutate()?.setTint(getColor(dotColor))
+            }
+        })
 
         // The active Mac's address, when one is known.
         val ip = store.lastEndpoint?.substringBeforeLast(':')
-        detail.text = when (state) {
+        val detail = when (state) {
             is Link.State.Connected -> ip.orEmpty()
             is Link.State.NeedsPairing -> getString(R.string.pair_code_with, state.peerName, state.sas.chunked(3).joinToString(" "))
             is Link.State.KeyChanged -> getString(R.string.key_changed_tap)
@@ -224,69 +278,50 @@ class MainActivity : Activity() {
                 else -> ""
             }
         }
-        detail.visibility = if (detail.text.isEmpty()) View.GONE else View.VISIBLE
 
         // The primary action only when there is something to do.
-        pairButton.visibility = when (state) {
-            is Link.State.Connected -> View.GONE
-            is Link.State.Searching -> if (paired) View.GONE else View.VISIBLE
-            Link.State.Stopped -> if (paired && store.autoConnect) View.GONE else View.VISIBLE
-            else -> View.VISIBLE
+        val showPrimary = when (state) {
+            is Link.State.Connected -> false
+            is Link.State.Searching -> !paired
+            Link.State.Stopped -> !(paired && store.autoConnect)
+            else -> true
         }
-        pairButton.setText(
-            when {
-                state is Link.State.NeedsPairing -> R.string.pairing_review
-                state is Link.State.KeyChanged -> R.string.key_changed_review
-                paired -> R.string.connection_now
-                else -> R.string.pair
-            }
-        )
-        findViewById<View>(R.id.statusCard).isClickable = hasMacs()
+        val primary = getString(when {
+            state is Link.State.NeedsPairing -> R.string.pairing_review
+            state is Link.State.KeyChanged -> R.string.key_changed_review
+            paired -> R.string.connection_now
+            else -> R.string.pair
+        })
 
-        renderOnboarding()
-        renderPermissions()
-        renderUpdate()
-        renderClipboard()
+        val missing = Permission.missingRequired(this)
+        val showPermissions = missing.isNotEmpty() && store.permissionsDismissed != missing.joinToString(",") { it.name }
+        val newer = newerRelease(store)
+
+        ui = MainUiState(
+            card = CardState(
+                title = macName ?: getString(R.string.app_name),
+                status = status,
+                dot = dot,
+                detail = detail.ifEmpty { null }?.takeIf { it != macName },
+                primaryLabel = if (showPrimary) primary else null,
+                secondaryLabel = if (state is Link.State.Connected) getString(R.string.link_disconnect) else null,
+            ),
+            cardClickable = hasMacs(),
+            missingPermissions = if (showPermissions) missing else emptyList(),
+            updateBody = newer?.let { updateCardBody(it) },
+            guide = if (paired) null else guideState(),
+            notifications = store.syncNotifications,
+            clipboard = store.syncClipboard,
+            media = store.syncMedia,
+            battery = store.syncBattery,
+            clipPreview = ClipHistory.list().firstOrNull()?.text?.lineSequence()?.first() ?: getString(R.string.history_empty),
+            canSendClip = Link.isConnected,
+        )
 
         if (state is Link.State.NeedsPairing) confirmPairing(state.peerName, state.sas, state.peerKey)
     }
 
     private fun hasMacs() = store.isPaired || store.savedMacs.isNotEmpty()
-
-    /** The connection guide, only while unpaired (ConnectionGuide.kt). */
-    private fun renderOnboarding() {
-        val visible = !store.isPaired
-        findViewById<View>(R.id.onboardingSection).visibility = if (visible) View.VISIBLE else View.GONE
-        if (visible) renderConnectionGuide()
-    }
-
-    private val permissionRows = mapOf(
-        Permission.LOCAL_NETWORK to R.id.rowLocalNetwork,
-        Permission.POST_NOTIFICATIONS to R.id.rowPostNotif,
-        Permission.NOTIFICATION_ACCESS to R.id.rowNotifAccess,
-    )
-
-    /**
-     * The permission card: only while a REQUIRED permission is missing, one row per missing one,
-     * tappable to grant it (the dialog where Android has one) and dismissible with the cross. A mirror that relays nothing is the one
-     * state worth interrupting for; the full list lives in Settings, Permissions.
-     */
-    private fun renderPermissions() {
-        val missing = Permission.missingRequired(this)
-        val show = missing.isNotEmpty() && store.permissionsDismissed != missing.joinToString(",") { it.name }
-        findViewById<View>(R.id.permissionCard).visibility = if (show) View.VISIBLE else View.GONE
-        for ((permission, rowId) in permissionRows) {
-            findViewById<View>(rowId).visibility = if (permission in missing) View.VISIBLE else View.GONE
-        }
-    }
-
-    /** The latest clipboard entry as a one-line preview; the send row only while connected. */
-    private fun renderClipboard() {
-        findViewById<TextView>(R.id.clipHistoryPreview).text =
-            ClipHistory.list().firstOrNull()?.text?.lineSequence()?.first()
-                ?: getString(R.string.history_empty)
-        findViewById<View>(R.id.rowSendClip).visibility = if (Link.isConnected) View.VISIBLE else View.GONE
-    }
 
     /** The app has focus right now, so the clipboard can be read here without the helper activity. */
     private fun sendClipboard() {
@@ -296,15 +331,6 @@ class MainActivity : Activity() {
 
     private fun open(screen: Class<out Activity>) = startActivity(Intent(this, screen))
 
-    /** The update card. It reads the stored result, no request here. */
-    private fun renderUpdate() {
-        val newer = newerRelease(store)
-        findViewById<View>(R.id.updateCard).visibility = if (newer == null) View.GONE else View.VISIBLE
-        if (newer != null) {
-            findViewById<TextView>(R.id.updateBody).text = updateCardBody(newer)
-        }
-    }
-
     /**
      * The notes with Install now, Later and Skip this version, or a silent install once the user
      * leaves the app when allowed. Once per process and once per release: Later holds until the
@@ -313,16 +339,14 @@ class MainActivity : Activity() {
      */
     private fun offerUpdate() {
         if (updateOffered || isFinishing) return
-        updateOffered = offerOrInstallUpdate(store) { updateDialog = it }
+        updateOffered = offerOrInstallUpdate(store) { dialog = MainDialog.Update(it) }
     }
-
-    private var updateDialog: AlertDialog? = null
 
     // ---------------------------------------------------------------- pairing
 
-    private var pairingDialog: AlertDialog? = null
-    private var chooserDialog: AlertDialog? = null
-    private var keyDialog: AlertDialog? = null
+    private fun openPicker() {
+        if (search == null) search = MacSearch(this, store).also { it.search() }
+    }
 
     private fun onPairTapped() {
         when (val s = Link.state) {
@@ -330,71 +354,36 @@ class MainActivity : Activity() {
             is Link.State.KeyChanged -> warnKeyChange(s.peerName, s.sas)
             else -> when {
                 store.isPaired -> LinkService.start(this, LinkService.ACTION_CONNECT)
-                chooserDialog?.isShowing != true -> pickMac(store) { chooserDialog = it }
+                else -> openPicker()
             }
         }
     }
 
     private fun confirmPairing(peerName: String, sas: String, key: ByteArray) {
-        if (pairingDialog?.isShowing == true) return
-        pairingDialog = AlertDialog.Builder(this)
-            .setView(pairingView(R.string.pairing_title, null, peerName, sas, getString(R.string.pairing_question)))
-            .setPositiveButton(R.string.pair) { _, _ ->
-                store.pairedKey = key
-                store.pairedName = peerName
-                LinkService.start(this)
-            }
-            .setNegativeButton(R.string.pairing_reject) { _, _ ->
-                store.unpair()
-                LinkService.start(this)      // otherwise the worker stays parked in await(0)
-            }
-            .setCancelable(false)
-            .show()
+        if (dialog is MainDialog.Pairing) return
+        dialog = MainDialog.Pairing(peerName, sas, key)
     }
 
     private fun warnKeyChange(peerName: String, sas: String) {
-        if (keyDialog?.isShowing == true) return
-        keyDialog = AlertDialog.Builder(this)
-            .setView(
-                pairingView(
-                    R.string.key_changed_title, R.color.am_state_alert, peerName, sas,
-                    getString(R.string.key_changed_body, peerName),
-                )
-            )
-            .setPositiveButton(R.string.key_changed_reset) { _, _ ->
-                // The saved entry holds the old key: it goes, and the user picks the Mac again.
-                store.activeMac?.let(store::forget)
-                LinkService.start(this)
-                pickMac(store) { chooserDialog = it }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        if (dialog is MainDialog.KeyChanged) return
+        dialog = MainDialog.KeyChanged(peerName, sas)
     }
 
-    /** Both dialogs share the same body; only the title text and color differ. */
-    @Suppress("InflateParams")      // the dialog body has no root, so a null parent is correct
-    private fun pairingView(
-        titleRes: Int, titleColor: Int?, peerName: String, sas: String, note: String,
-    ): View = layoutInflater.inflate(R.layout.dialog_pairing, null).apply {
-        findViewById<TextView>(R.id.pairTitle).apply {
-            setText(titleRes)
-            if (titleColor != null) setTextColor(getColor(titleColor))
-        }
-        findViewById<TextView>(R.id.pairPeer).text = peerName
+    /** Both screens share the body; only the title text and colour differ. */
+    private fun pairingUi(
+        titleRes: Int, warning: Boolean, peer: String, sas: String, note: String,
+        confirm: String, dismiss: String, cancelable: Boolean,
+    ): PairingUi {
         // Several Macs on this network: name the others, so it is clear which one this is. The
         // peer is named by its advertised `n`, the list by service name: either may match.
-        val others = Link.discoveredMacs.filter { (service, name) -> service != peerName && name != peerName }.keys
-        findViewById<TextView>(R.id.pairOthers).apply {
-            text = getString(R.string.pairing_others, others.joinToString(", "))
-            visibility = if (others.isEmpty()) View.GONE else View.VISIBLE
-        }
-        // "123456" -> "123 456": the eye reads three digits at a time, so comparing goes faster.
-        // A key-changed warning has no code (the attempt stops before one exists, PROTOCOL §3).
-        findViewById<TextView>(R.id.pairCode).apply {
-            text = sas.chunked(3).joinToString(" ")
-            visibility = if (sas.isEmpty()) View.GONE else View.VISIBLE
-        }
-        findViewById<TextView>(R.id.pairNote).text = note
+        val others = Link.discoveredMacs.filter { (service, name) -> service != peer && name != peer }.keys
+        return PairingUi(
+            title = getString(titleRes), isWarning = warning, peer = peer,
+            others = if (others.isEmpty()) null else getString(R.string.pairing_others, others.joinToString(", ")),
+            // "123456" is shown as "123 456": the eye reads three digits at a time, so comparing goes faster.
+            // A key-changed warning has no code (the attempt stops before one exists, PROTOCOL §3).
+            sas = sas, note = note, confirm = confirm, dismiss = dismiss, cancelable = cancelable,
+        )
     }
 
     /** The setup flow asked for the Mac picker; it opens once this screen is in front. */
