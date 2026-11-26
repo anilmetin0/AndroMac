@@ -15,7 +15,7 @@ object Link {
     sealed interface State {
         data object Stopped : State
         data object Searching : State
-        data class Connected(val peerName: String) : State
+        data class Connected(val peerName: String, val macBattery: Protocol.MacBattery? = null) : State
         data class NeedsPairing(val peerKey: ByteArray, val peerName: String, val sas: String) : State
         data class KeyChanged(val peerName: String, val sas: String) : State
     }

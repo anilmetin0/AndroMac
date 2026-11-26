@@ -68,6 +68,7 @@ class LinkService : Service() {
 
     private lateinit var store: Store
     private lateinit var battery: BatteryReporter
+    private lateinit var stopObservingShowMacBattery: () -> Unit
     private lateinit var clipboard: ClipboardBridge
     private lateinit var icons: IconProvider
     private lateinit var media: MediaBridge
@@ -106,6 +107,7 @@ class LinkService : Service() {
         system = SystemBridge(this)
         sms = SmsBridge(this, store)
         createChannels()
+        stopObservingShowMacBattery = store.observeShowMacBattery(::noteConnected)
         startForeground(FGS_ID, buildNotification(getString(R.string.fgs_starting), false))
         android.os.Handler(mainLooper).postDelayed({ CopyWatcher.warnIfStuck(this) }, 20_000)
         // A process death during the 30 s alarm leaves the alarm stream pinned at maximum.
@@ -175,6 +177,7 @@ class LinkService : Service() {
 
     override fun onDestroy() {
         running = false
+        stopObservingShowMacBattery()
         // The read blocks on the socket: running=false alone would not wake it for 300 s.
         current?.close()
         runCatching { connection?.socket?.close() }
@@ -448,7 +451,7 @@ class LinkService : Service() {
         // at the same moment would never be read (both sides stuck on a full socket buffer).
         Link.attach(session, Protocol.hello(store.deviceName, store.autoConnect, store.autoConnectChanged, connect))
         Link.setState(Link.State.Connected(peerName))
-        note(getString(R.string.fgs_connected, peerName), connected = true)
+        noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
         battery.start()
         media.start()
@@ -502,6 +505,12 @@ class LinkService : Service() {
                 macAsleep = true
                 session.close()              // the read below ends, and the loop parks at the ceiling
             }
+            Protocol.T_MAC_BATTERY -> {
+                val state = Link.state as? Link.State.Connected ?: return
+                val battery = Protocol.readMacBattery(msg) ?: return
+                Link.setState(state.copy(macBattery = battery))
+                noteConnected()
+            }
             Protocol.T_PING -> {
                 // The ping already woke the Wi-Fi radio: a held-back battery report rides along.
                 battery.flush()
@@ -541,7 +550,7 @@ class LinkService : Service() {
                 attempt = 0
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
                 Link.setState(Link.State.Connected(store.pairedName))
-                note(getString(R.string.fgs_connected, store.pairedName), connected = true)
+                noteConnected()
             }
             else -> Unit                     // unknown type: ignore silently (forward compatibility)
         }
@@ -786,6 +795,13 @@ class LinkService : Service() {
         return networkKey().let { it == null || it == known }
     }
 
+    @Synchronized
+    private fun noteConnected() {
+        val state = Link.state as? Link.State.Connected ?: return
+        note(store.macBatteryLabel(state) ?: getString(R.string.fgs_connected, state.peerName), connected = true)
+    }
+
+    @Synchronized
     private fun note(text: String, connected: Boolean = false) {
         if (lastNote == text to connected) return
         lastNote = text to connected

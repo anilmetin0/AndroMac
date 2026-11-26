@@ -4,10 +4,12 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import dev.andromac.R
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.FindPhone
 import dev.andromac.feature.UpdateCheck
@@ -267,6 +269,26 @@ class Store(context: Context) {
     var syncBattery: Boolean
         get() = prefs.getBoolean(K_SYNC_BATTERY, true)
         set(v) = prefs.edit().putBoolean(K_SYNC_BATTERY, v).apply()
+
+    var showMacBattery: Boolean
+        get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
+        set(v) = prefs.edit().putBoolean(K_SHOW_MAC_BATTERY, v).apply()
+
+    fun macBatteryLabel(state: Link.State.Connected, includeName: Boolean = true): String? =
+        state.macBattery?.takeIf { showMacBattery }?.label(
+            state.peerName.takeIf { includeName },
+            app.resources.configuration.locales[0],
+            app.getString(R.string.mac_battery_charging),
+            app.getString(R.string.mac_battery_plugged_in),
+        )
+
+    fun observeShowMacBattery(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == K_SHOW_MAC_BATTERY) onChange()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     var syncClipboard: Boolean
         get() = prefs.getBoolean(K_SYNC_CLIPBOARD, true)
@@ -584,6 +606,7 @@ class Store(context: Context) {
         const val K_MAC_NETWORK = "mac_network"
         const val K_SAVED_MACS = "saved_macs"
         const val K_SYNC_BATTERY = "sync_battery"
+        const val K_SHOW_MAC_BATTERY = "show_mac_battery"
         const val K_SYNC_CLIPBOARD = "sync_clipboard"
         const val K_SYNC_MEDIA = "sync_media"
         const val K_SYNC_NOTIF = "sync_notifications"

@@ -131,6 +131,9 @@
 
     <!-- sync switches -->
     <string name="sync_battery">Battery</string>
+    <string name="settings_show_mac_battery">Show the Mac\'s battery</string>
+    <string name="mac_battery_charging">charging</string>
+    <string name="mac_battery_plugged_in">plugged in</string>
     <string name="sync_clipboard">Clipboard</string>
     <string name="sync_notifications">Notifications</string>
     <string name="sync_media">Media</string>
