@@ -200,6 +200,7 @@ final class PanelMenu: NSObject {
     /// Kept until the next menu: the items' target must outlive the menu's tracking.
     private static var current: PanelMenu?
     private var actions: [() -> Void] = []
+    private var selection: Int?
 
     static func show(_ items: [Item], under anchor: NSView? = nil) {
         let target = PanelMenu()
@@ -237,10 +238,12 @@ final class PanelMenu: NSObject {
         } else {
             menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         }
+        // Opening a window during NSMenu tracking leaves MenuBarExtra unable to dismiss.
+        if let selection = target.selection { target.actions[selection]() }
     }
 
     @objc private func run(_ sender: NSMenuItem) {
-        actions[sender.tag]()
+        selection = sender.tag
     }
 }
 
