@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>AndroMac ana pencere</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#6CB4FF}a:hover{color:#9ACBFF}
+button,input{font:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1180px; height: 760px; box-sizing: border-box; border-radius: 26px; background: #1C1D20; border: 1px solid rgba(255,255,255,0.10); font-family: -apple-system, 'SF Pro Text', Inter, sans-serif; color: #F2F2F4; display: flex; padding: 10px; gap: 0; overflow: hidden">
+
+  <nav aria-label="Kenar çubuğu" style="width: 250px; flex: none; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05)); border: 1px solid rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); padding: 14px 10px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <div style="display: flex; gap: 8px; padding: 2px 6px" aria-hidden="true">
+      <span style="width: 12px; height: 12px; border-radius: 6px; background: #FF5F57"></span>
+      <span style="width: 12px; height: 12px; border-radius: 6px; background: #FEBC2E"></span>
+      <span style="width: 12px; height: 12px; border-radius: 6px; background: #28C840"></span>
+    </div>
+
+    <button style="border: 0; border-radius: 14px; background: rgba(255,255,255,0.08); color: #F2F2F4; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left">
+      <span style="position: relative; width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6E6EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>
+        <span style="position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 5px; background: #32D74B; border: 2px solid #2A2B2F"></span>
+      </span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 14px; font-weight: 600">Pixel 9</span>
+        <span style="font-size: 12px; color: #A9A9B0">Bağlı · %78</span>
+      </span>
+    </button>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{main}}" as="m" hint-placeholder-count="4">
+        <a href="#" aria-current="{{m.current}}" style="{{m.style}}">
+          <span style="width: 22px; height: 22px; border-radius: 6px; background: {{m.color}}; flex: none"></span>
+          {{m.label}}
+        </a>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 11px; font-weight: 600; color: #8E8E96; padding: 0 10px 4px">Ayarlar</div>
+      <sc-for list="{{settings}}" as="s" hint-placeholder-count="8">
+        <a href="#" style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 9px; color: #E6E6EA; text-decoration: none; font-size: 13px">
+          <span style="width: 22px; height: 22px; border-radius: 6px; background: {{s.color}}; flex: none"></span>
+          {{s.label}}
+        </a>
+      </sc-for>
+    </div>
+  </nav>
+
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 18px 0 26px">
+    <header style="display: flex; align-items: center; gap: 10px; height: 52px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700; flex: 1">Bildirimler</h1>
+      <label style="display: flex; align-items: center; gap: 8px; width: 300px; height: 34px; border-radius: 17px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); padding: 0 12px; box-sizing: border-box; color: #A9A9B0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span style="position: absolute; left: -9999px">Ara</span>
+        <input placeholder="Uygulama, başlık veya metin ara" style="flex: 1; border: 0; background: transparent; color: #F2F2F4; font-size: 13px; outline: none">
+      </label>
+      <button style="height: 34px; border: 1px solid rgba(255,255,255,0.08); border-radius: 17px; background: rgba(255,255,255,0.08); color: #F2F2F4; font-size: 13px; padding: 0 14px">Temizle</button>
+    </header>
+
+    <div style="display: flex; gap: 6px; padding: 8px 0 14px">
+      <button style="height: 28px; border: 0; border-radius: 14px; background: #0A84FF; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 0 12px">Tümü</button>
+      <button style="height: 28px; border: 0; border-radius: 14px; background: rgba(255,255,255,0.08); color: #E6E6EA; font-size: 12px; padding: 0 12px">Mesajlar</button>
+      <button style="height: 28px; border: 0; border-radius: 14px; background: rgba(255,255,255,0.08); color: #E6E6EA; font-size: 12px; padding: 0 12px">Signal</button>
+      <button style="height: 28px; border: 0; border-radius: 14px; background: rgba(255,255,255,0.08); color: #E6E6EA; font-size: 12px; padding: 0 12px">Takvim</button>
+    </div>
+
+    <div style="font-size: 12px; font-weight: 600; color: #8E8E96; padding: 0 4px 6px">Bugün</div>
+    <div style="display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+      <article style="border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); padding: 14px 16px; display: flex; gap: 14px; align-items: center">
+        <span style="width: 40px; height: 40px; border-radius: 11px; background: #30D158; flex: none"></span>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 12px; color: #A9A9B0">Mesajlar · şimdi</div>
+          <div style="font-size: 15px; font-weight: 600">Banka</div>
+          <div style="font-size: 13px; color: #D0D0D6">Doğrulama kodunuz 481902</div>
+        </div>
+        <button style="height: 30px; border: 0; border-radius: 15px; background: #0A84FF; color: #FFFFFF; font-size: 13px; font-weight: 600; padding: 0 14px">Kodu kopyala</button>
+      </article>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+        <article style="border-radius: 16px; padding: 12px 16px; display: flex; gap: 14px; align-items: center">
+          <span style="width: 40px; height: 40px; border-radius: 11px; background: {{r.color}}; flex: none"></span>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 12px; color: #A9A9B0">{{r.app}} · {{r.time}}</div>
+            <div style="font-size: 15px; font-weight: 600">{{r.title}}</div>
+            <div style="font-size: 13px; color: #D0D0D6">{{r.body}}</div>
+          </div>
+          <sc-if value="{{r.thumb}}" hint-placeholder-val="{{ false }}">
+            <span style="width: 56px; height: 56px; border-radius: 12px; background: {{r.thumbBg}}; flex: none"></span>
+          </sc-if>
+        </article>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const items = [['Bildirimler', '#FF453A'], ['Mesajlar', '#30D158'], ['Pano', '#0A84FF'], ['Uygulamalar', '#5E5CE6']];
+    const main = items.map(([label, color], i) => {
+      const on = this.state.sel === i;
+      return { label, color, current: on ? 'page' : 'false',
+        style: 'display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 9px; text-decoration: none; font-size: 13px; ' +
+          (on ? 'background: rgba(255,255,255,0.14); color: #FFFFFF; font-weight: 600' : 'color: #E6E6EA') };
+    });
+    return {
+      main,
+      settings: [
+        { label: 'Genel', color: '#8E8E93' }, { label: 'Eşitleme', color: '#0A84FF' },
+        { label: 'Dosyalar', color: '#64D2FF' }, { label: 'Ekran yansıtma', color: '#5E5CE6' },
+        { label: 'Cihazlar', color: '#636366' }, { label: 'İzinler', color: '#30B0C7' },
+        { label: 'Ağ', color: '#0A84FF' }, { label: 'Güncellemeler', color: '#FF9F0A' },
+        { label: 'Gizlilik', color: '#3A76F0' }
+      ],
+      rows: [
+        { app: 'Signal', time: '7 dk önce', title: 'Deniz', body: 'Fotoğraf', color: '#3A76F0', thumb: true, thumbBg: 'linear-gradient(180deg, #6FA8DC 0%, #3D6E9E 60%, #E8D3A6 100%)' },
+        { app: 'Takvim', time: '14 dk önce', title: 'Toplantı', body: '10 dakika sonra · Oda B', color: '#FF453A', thumb: false },
+        { app: 'Fotoğraflar', time: '21 dk önce', title: 'Anılar', body: 'Sahilde bir gün, bir yıl önce', color: '#FF9F0A', thumb: true, thumbBg: 'linear-gradient(180deg, #5B4A8B 0%, #E07A5F 70%, #2B2440 100%)' },
+        { app: 'Haritalar', time: '28 dk önce', title: 'Trafik', body: 'Eve 12 dk, trafik hafif', color: '#30D158', thumb: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
