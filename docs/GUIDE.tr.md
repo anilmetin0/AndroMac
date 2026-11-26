@@ -133,6 +133,18 @@ Mac'te Ayarlar → Gelişmiş, Mac'in adresini ve Bonjour hizmetini gösterir.
 Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir telefon ancak sen
 **Eşleştir**'e tıklayınca eşleşir.
 
+### Evden uzaktayken
+
+Önce aynı Wi-Fi ağında eşle. AndroMac bağlıyken iki cihazda da Tailscale veya kendi VPN’ini aç.
+Telefon böylece Mac’in VPN adreslerini öğrenir. Dışarıdayken iki cihazda da VPN açık olsun.
+Mac’in uyanık kalması ve AndroMac’in çalışması gerekir.
+
+Telefon otomatik bağlanamazsa Mac’te AndroMac’i aç ve **Ayarlar → Telefonlar** bölümüne git.
+**Bu Mac’in bağlantı adresleri** altında VPN adresini bağlantı noktasıyla birlikte kopyala.
+Telefonda **Ayarlar → Gelişmiş → Mac adresi** alanına yapıştır ve **Kaydet**’e dokun. MagicDNS
+adını da girebilirsin. IPv6 adresine bağlantı noktası eklemek için `[adres]:port` biçimini kullan.
+Otomatik adres bulmaya dönmek için alanı boş bırak.
+
 ### Birden fazla Mac
 
 Bir telefon birden fazla Mac ile eşleşebilir. Her birini aynı yolla eşleştir. Telefonda Ayarlar →
@@ -175,8 +187,8 @@ tarafa hemen, değilken bir sonraki bağlantıda geçer. Kapalıyken telefon yal
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |
 | Güncellemeler | İki taraf | İki uygulama da günde bir kez denetler ve güncellemeyi kendisi kurar. Bkz. [Güncellemeler](#güncellemeler). |
 
-Olmayanlar: MMS, RCS ve internet üzerinden erişim. Yerel ağ eşitlemesi için telefonla Mac'in aynı
-ağda olması gerekir. Bluetooth arama denetimleri ayrıdır ve telefonun Mac ile Bluetooth üzerinden eşleşmesini ister.
+Mesajlar özelliği SMS’i destekler. Eşitleme Wi-Fi veya kendi VPN’in üzerinden çalışır. Arama
+denetimleri için telefonu Mac’le Bluetooth üzerinden eşle.
 
 ### Mac'ten dosya gönderme
 
@@ -302,19 +314,20 @@ sayfanın ayarlarını listenin yanında açar.
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki her uygulama için Tam, Sadece başlık ya da Kapalı. |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
-| Cihazlar | Bu Mac'in adı, sonra eşleşmiş her telefon; durumu, yerel IP adresi ve en son ne zaman görüldüğüyle, **Otomatik bağlan** ve **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
+| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu, IP adresi ve en son ne zaman görüldüğü, **Otomatik bağlan** ve **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
 | Dosyalar | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
 | Aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Ekran yansıtma | Ses, telefon ekranını kapatma, uyanık tutma, çözünürlük sınırı. |
 | İzinler | Bildirimler, Yerel Ağ, Bluetooth, Mikrofon ve Anahtar Zinciri erişimi; her biri ilgili Sistem Ayarları bölmesini açan bir düğmeyle. |
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
-| Gelişmiş | Gizlilik notu: her şey yerel ağında, şifreli kalır; tek istisna isteğe bağlı güncelleme denetimi. **Ağ**'da Mac'in adresi, Bonjour hizmeti ve Yerel Ağ iznine bir kestirme var. **Ölçümler**'de her telefon için saatlik mesaj, trafik ve yeniden bağlanma. |
+| Gelişmiş | Gizlilik notu, eşitlemenin Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelendiğini açıklar. **Ağ**'da Mac'in adresi, Bonjour hizmeti ve Yerel Ağ iznine bir kestirme var. **Ölçümler**'de her telefon için saatlik mesaj, trafik ve yeniden bağlanma. |
 
 ## Sorun giderme
 
 | Sorun | Neye bakmalı |
 |---|---|
 | Telefon Mac'i bulamıyor | Mac'te AndroMac açık mı? İki cihaz da aynı Wi-Fi'da mı, misafir ağı ya da istemci izolasyonu olan bir ağ değil mi? Mac'te Yerel Ağ izni verildi mi (Ayarlar → İzinler)? Android 17 ve üstünde telefonda Yerel ağ erişimi verildi mi? |
+| VPN üzerinden yeniden bağlanamıyor | İki cihazın aynı VPN’de olduğunu ve VPN’in telefondan Mac’e erişime izin verdiğini kontrol et. Mac’te **Ayarlar → Telefonlar** bölümündeki VPN adresini ve bağlantı noktasını dene. |
 | Bağlanıyor, sonra kopuyor | Telefonda pil optimizasyonu muafiyeti ve modemdeki AP izolasyonu. |
 | Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Kapalı'ya ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
 | Telefon, Mac'in anahtarının değiştiğini söylüyor | Mac uygulamasını yeniden kurduysan normal: telefonda Mac'i unut ve yeniden eşleştir. Hiçbir şeyi yeniden kurmadıysan reddet. Yeniden kurulan bir telefon Mac'te yeni cihaz olarak görünür; eski kaydı Ayarlar → Cihazlar'dan unut. |
@@ -335,7 +348,7 @@ reddedilir. Kayıtlı bir anahtar değişirse AndroMac onu kabul etmez, seni uya
 
 Ne nereye gider:
 
-- Eşitlenen veriler yerel ağında doğrudan telefonla Mac arasında gider. GitHub'a yalnızca
+- Eşitlenen veriler Wi-Fi veya kendi VPN’in üzerinden doğrudan telefonla Mac arasında gider. GitHub’a
   güncelleme denetimi ve güncelleme indirmeleri gider.
 - Telefondan ne çıkacağını her uygulamanın bildirim ayarı belirler: her şey (Tam), yalnızca
   uygulamanın adı (Sadece başlık) ya da hiçbir şey (Kapalı). Parola yöneticisi gibi uygulamaların

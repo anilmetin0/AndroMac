@@ -135,6 +135,18 @@ version, and fixes for common problems. Settings → Advanced on the Mac shows t
 On the Mac, the pairing window always starts on **Reject**, so a phone can only pair after you
 click **Pair**.
 
+### Away from home
+
+Pair on the same Wi-Fi first. While AndroMac is connected, turn on Tailscale or your own VPN on
+both devices so the phone learns the Mac’s VPN addresses. When you are away, keep the VPN on
+both devices and leave the Mac awake with AndroMac running.
+
+If automatic reconnection fails, open AndroMac on the Mac and go to **Settings → Phones**. Under
+**Reach this Mac at**, copy the VPN address with its port. On your phone, go to **Settings →
+Advanced → Mac address**, paste it and tap **Save**. You can also enter a MagicDNS hostname.
+If you specify an IPv6 address with a port, use `[address]:port`. Clear the field to return to
+automatic discovery.
+
 ### Several Macs
 
 A phone can be paired with more than one Mac. Pair each one the same way. Settings → Connection
@@ -177,8 +189,8 @@ connects only when you tap **Connect** on it, so after turning it back on at the
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
 | Updates | Both | Each app checks once a day and installs updates itself. See [Updates](#updates). |
 
-Not included: MMS, RCS and access over the internet. LAN sync needs the phone and Mac on the same
-local network. Bluetooth call control is separate and needs the phone paired with the Mac over Bluetooth.
+The Messages feature supports SMS. Sync uses Wi-Fi or your own VPN. Bluetooth call control needs
+the phone paired with the Mac over Bluetooth.
 
 ### Send files from the Mac
 
@@ -303,19 +315,20 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Full, Title only or Off for every app on the phone. |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
-| Devices | This Mac's name, then every paired phone with its status, local IP address and when it was last seen, **Connect automatically** and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
+| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status, IP address and when it was last seen, **Connect automatically** and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
 | Files | **Receive files** and **Accept files automatically** (on by default). |
 | Calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
 | Screen mirroring | Sound, phone screen off, stay awake, resolution limit. |
 | Permissions | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
 | Updates | See [Updates](#updates). |
-| Advanced | The privacy note: everything stays on your local network, encrypted, and the optional update check is the only exception. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |
+| Advanced | The privacy note explains that sync is end-to-end encrypted over Wi-Fi or your own VPN. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |
 
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
 | The phone does not find the Mac | AndroMac is open on the Mac. Both devices are on the same Wi-Fi, not a guest network or one with client isolation. The Mac has the Local Network permission (Settings → Permissions). On Android 17 and later, the phone has Local network access. |
+| It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Phones**. |
 | It connects, then drops | Battery optimization exemption on the phone, and AP isolation on the router. |
 | Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Off. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
 | The phone warns that the Mac's key changed | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Devices. |
@@ -336,7 +349,7 @@ match is refused. If a saved key changes, AndroMac warns you instead of acceptin
 
 What goes where:
 
-- Sync data goes straight between the phone and the Mac on your local network. Only the update
+- Sync data goes directly between your phone and Mac over Wi-Fi or your own VPN. The update
   check and update downloads go to GitHub.
 - For each app, the notification setting decides what leaves the phone: everything (Full), only
   the app name (Title only), or nothing (Off). Clipboard text marked as sensitive, for example by

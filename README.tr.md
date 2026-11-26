@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
 </p>
-<p align="center">Android telefonun ve Mac'in, Wi-Fi üzerinden hep eşitlenmiş.</p>
+<p align="center">Android telefonun ve Mac’in Wi-Fi veya kendi VPN’in üzerinden eşitlenir.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -27,9 +27,9 @@
 
 # AndroMac nedir?
 
-AndroMac, bir Android telefonu bir Mac'e yerel ağ üzerinden bağlar. Mac, telefonun pilini,
-bildirimlerini, panosunu ve müziğini gösterir, iki yönde dosya gönderir ve telefonun ekranını bir
-pencerede gösterebilir.
+AndroMac, Android telefonunu Mac’ine Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN’in
+üzerinden bağlar. Hesap gerekmez, bulut hizmeti kullanılmaz. Telefonunun pilini, bildirimlerini,
+panosunu, müziğini ve ekranını Mac’inde gör, iki yönde dosya gönder.
 
 # Özellikler
 
@@ -98,6 +98,9 @@ adb install AndroMac-*-android.apk
 2. Telefonda kurulumun istediği izinleri ver, sonra Eşleştir'e dokun.
 3. Listeden Mac'ini seç. Her Mac adıyla ve IP adresiyle görünür.
 4. İki ekranda aynı altı hanenin çıktığını kontrol et ve ikisinde de onayla.
+
+Evden uzaktayken otomatik bağlanmak için Wi-Fi bağlantısı sırasında iki cihazda da VPN’i bir
+kez aç. Adresi elle girmek için [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzaktayken) bölümüne bak.
 
 Her adımın ayrıntısı ve telefon Mac'i bulamazsa ne yapacağın [rehberde](docs/GUIDE.tr.md#kurulum).
 
