@@ -219,8 +219,8 @@ struct MainWindow: View {
     /// The sidebar, then Messages' conversation list and a conversation that still reads.
     static let minWidth: CGFloat = 760
 
-    private static let sidebarMin: CGFloat = 190
-    private static let sidebarIdeal: CGFloat = 210
+    private static let sidebarMin: CGFloat = 210
+    private static let sidebarIdeal: CGFloat = 220
     static let sidebarMax: CGFloat = 240
     /// A page's settings beside its list: the inspector's ideal width, and what the list keeps.
     static let inspectorWidth: CGFloat = 280
@@ -285,7 +285,7 @@ struct MainWindow: View {
         guard let live else { return String(localized: "Offline") }
         let connected = String(localized: "Connected")
         guard let battery = live.battery, Store.shared.syncBattery else { return connected }
-        return "\(connected) · \(battery.level)%"
+        return "\(connected) · \(String(localized: "\(battery.level)%"))"
     }
 
     private func row(_ tab: Tab) -> some View {
