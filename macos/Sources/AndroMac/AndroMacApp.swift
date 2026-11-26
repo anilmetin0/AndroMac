@@ -35,17 +35,16 @@ struct AndroMacApp: App {
                     .keyboardShortcut(",", modifiers: .command)
             }
             // ⌘Q closes the windows like ⌘W, and AndroMac keeps running in the menu bar. Quitting is
-            // in the menu bar icon: the panel's power button or a right click. Logout, shutdown and
+            // in the menu bar icon: the panel's More menu or a right click. Logout, shutdown and
             // updates call `terminate` directly and are not affected.
             CommandGroup(replacing: .appTermination) {
                 Button("Close AndroMac Windows") { AppState.closeAppWindows() }
                     .keyboardShortcut("q", modifiers: .command)
             }
             // Messages is a page of the main window; ⌘⇧M still goes straight to it.
-            CommandGroup(before: .windowList) {
+            CommandGroup(after: .toolbar) {
                 Button("Messages") { state.showMessages() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
-                Divider()
             }
             CommandGroup(replacing: .help) {
                 Link("AndroMac Help", destination: URL(string: "https://github.com/anilmetin0/AndroMac#readme")!)

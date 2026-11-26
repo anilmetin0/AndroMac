@@ -74,12 +74,9 @@ struct MainWindow: View {
             case .apps: return "square.grid.2x2.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
-            case .setting(.files): return "folder.fill"
+            case .setting(.sharing): return "arrow.left.arrow.right"
             case .setting(.calls): return "phone.fill"
-            case .setting(.mirroring): return "macbook.and.iphone"
-            case .setting(.permissions): return "hand.raised.fill"
-            case .setting(.updates): return "arrow.down.to.line"
-            case .setting(.advanced): return "slider.horizontal.3"
+            case .setting(.privacy): return "hand.raised.fill"
             }
         }
 
@@ -90,11 +87,9 @@ struct MainWindow: View {
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
             case .setting(.devices): return .teal
-            case .setting(.files): return .cyan
+            case .setting(.sharing): return .cyan
             case .setting(.calls): return .green
-            case .setting(.mirroring): return .purple
-            case .setting(.permissions): return .orange
-            case .setting(.updates): return .pink
+            case .setting(.privacy): return .orange
             case .setting: return .gray
             }
         }

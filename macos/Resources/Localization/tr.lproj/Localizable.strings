@@ -420,3 +420,37 @@
 "The phones paired with this Mac." = "Bu Mac ile eşleşmiş telefonlar.";
 "What macOS lets AndroMac do." = "macOS'un AndroMac'e tanıdığı izinler.";
 "Which phone notifications reach this Mac." = "Telefon bildirimlerinden hangilerinin bu Mac'e ulaştığı.";
+
+/* macOS settings */
+"Accept files from paired phones without asking." = "Eşleşmiş telefonlardan gelen dosyaları sormadan kabul et.";
+"Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
+"Calls & screen" = "Aramalar ve ekran";
+"Choose the battery level that triggers the alert." = "Uyarının gösterileceği pil seviyesini seç.";
+"Choose the Bluetooth phone to use for calls." = "Aramalarda kullanacağın Bluetooth telefonu seç.";
+"Choose what moves between your phones and this Mac." = "Telefonların ve bu Mac arasında nelerin paylaşılacağını seç.";
+"Choose when the Mac sends copied text to your phones." = "Mac’in kopyalanan metni telefonlarına ne zaman göndereceğini seç.";
+"Fetch the latest copy when you open the menu bar panel." = "Menü çubuğu panelini açtığında telefondaki son kopyayı al.";
+"Get a notification when the phone needs charging." = "Telefonun şarja ihtiyacı olduğunda bildirim al.";
+"Keep copies marked as private on this Mac." = "Özel olarak işaretlenen kopyaları bu Mac’te tut.";
+"Keep the phone’s display dark while its screen is on the Mac." = "Telefonun ekranı Mac’te görünürken telefonun ekranı kapalı kalır.";
+"Look for new versions once a day." = "Günde bir kez yeni sürüm olup olmadığını denetle.";
+"Lower resolutions use less bandwidth." = "Düşük çözünürlük daha az ağ trafiği oluşturur.";
+"Manage macOS permissions and AndroMac updates." = "macOS izinlerini ve AndroMac güncellemelerini yönet.";
+"Pairing, connections, battery and media." = "Eşleştirme, bağlantı, pil ve medya.";
+"Phones" = "Telefonlar";
+"Play a sound when a phone notification appears." = "Telefondan bildirim geldiğinde ses çal.";
+"Prevent sleep while mirroring a phone connected to power." = "Şarjdaki telefonun ekranı yansıtılırken uykuya geçmesini önle.";
+"Privacy & updates" = "Gizlilik ve güncellemeler";
+"Reconnect when the phone and Mac are on the same network." = "Telefon ve Mac aynı ağdayken yeniden bağlan.";
+"Save files from paired phones to Downloads." = "Eşleşmiş telefonlardan gelen dosyaları İndirilenler’e kaydet.";
+"See the selected phone’s battery next to the AndroMac icon." = "Seçili telefonun pil yüzdesini AndroMac simgesinin yanında gör.";
+"Share copied text between this Mac and your phones." = "Kopyalanan metni bu Mac ile telefonların arasında paylaş.";
+"Show phone notifications on this Mac." = "Telefon bildirimlerini bu Mac’te göster.";
+"Show the charge level and charging status." = "Pil yüzdesini ve şarj durumunu göster.";
+"Show the current track and playback controls in the panel." = "Çalan parçayı ve oynatma denetimlerini panelde göster.";
+"Start AndroMac when you sign in to this Mac." = "Bu Mac’te oturum açtığında AndroMac’i başlat.";
+"Sync & sharing" = "Eşitleme ve paylaşım";
+"Use colored icons in the sidebar and menu bar panel." = "Kenar çubuğunda ve menü çubuğu panelinde renkli simgeler kullan.";
+"Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
+"Use the Mac’s speakers while mirroring." = "Yansıtma sırasında Mac’in hoparlörlerini kullan.";
+"Use your Mac for phone calls and screen mirroring." = "Bu Mac’te telefonla konuş ve telefonun ekranını yansıt.";
