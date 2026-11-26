@@ -211,8 +211,7 @@ struct OnboardingView: View {
             }
             .padding(Theme.Space.medium)
             .frame(maxWidth: .infinity)
-            .background(Color.primary.opacity(0.05),
-                        in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .padding(.horizontal, Theme.Space.medium)
         } else {
             HStack(alignment: .center, spacing: Theme.Space.large) {
@@ -227,8 +226,7 @@ struct OnboardingView: View {
                 }
             }
             .padding(Theme.Space.large)
-            .background(Color.primary.opacity(0.05),
-                        in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             // The same side margins as the grouped forms on the other pages.
             .padding(.horizontal, Theme.Space.medium)
         }
