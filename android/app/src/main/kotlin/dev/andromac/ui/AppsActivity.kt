@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
@@ -36,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -43,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -51,11 +51,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.theme.AndroMacSpacing
+import dev.andromac.ui.theme.AndroMacShapes
+import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -101,14 +104,11 @@ class AppsActivity : ComponentActivity() {
                         }
                     }
                 },
-                spacing = 2.dp,
+                spacing = AndroMacSpacing.xs,
             ) {
                 if (rows.isEmpty()) {
                     item {
-                        Text(
-                            stringResource(R.string.apps_empty), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp),
-                        )
+                        NoteText(stringResource(R.string.apps_empty))
                     }
                 } else {
                     // While empty the hint would repeat the empty-state text; it is shown only once the list has entries.
@@ -116,7 +116,7 @@ class AppsActivity : ComponentActivity() {
                         Text(
                             pluralStringResource(R.plurals.apps_hint, rows.size, rows.size),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 14.dp),
+                            modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.s),
                         )
                     }
                     itemsIndexed(rows, key = { _, row -> row.pkg }) { index, row ->
@@ -125,7 +125,7 @@ class AppsActivity : ComponentActivity() {
                             supportingContent = { Text(row.pkg, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                             leadingContent = {
                                 val icon = icons[row.pkg]
-                                if (icon != null) Image(icon, null, Modifier.size(40.dp)) else Box(Modifier.size(40.dp))
+                                if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
                             },
                             // The default (Full) reads quietly; restricted apps stand out in the accent colour.
                             trailingContent = {
@@ -135,12 +135,8 @@ class AppsActivity : ComponentActivity() {
                                 )
                             },
                             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                            // One rounded group: the first and last row carry the 28 dp corners, the rest 4 dp.
                             modifier = Modifier.animateItem().clip(
-                                RoundedCornerShape(
-                                    topStart = if (index == 0) 28.dp else 4.dp, topEnd = if (index == 0) 28.dp else 4.dp,
-                                    bottomStart = if (index == rows.lastIndex) 28.dp else 4.dp, bottomEnd = if (index == rows.lastIndex) 28.dp else 4.dp,
-                                )
+                                AndroMacShapes.listRow(first = index == 0, last = index == rows.lastIndex)
                             ).clickable(role = Role.Button) { picking = row },
                         ) { Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
@@ -160,11 +156,11 @@ class AppsActivity : ComponentActivity() {
                                         AppModeSync.push(store)          // keep the list on the Mac in sync too
                                         modes++
                                         picking = null
-                                    }.padding(vertical = 4.dp),
+                                    }.minimumInteractiveComponentSize().padding(vertical = AndroMacSpacing.xs),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     RadioButton(selected = which == current, onClick = null)
-                                    Text(stringResource(label), Modifier.padding(start = 16.dp))
+                                    Text(stringResource(label), Modifier.padding(start = AndroMacSpacing.l))
                                 }
                             }
                         }

@@ -7,15 +7,10 @@
 -->
 <resources>
     <color name="am_primary">#FF415F91</color>
-    <color name="am_on_primary">#FFFFFFFF</color>
 
     <color name="am_surface">#FFF9F9FF</color>
-    <color name="am_surface_container_high">#FFE7E8EE</color>
-    <color name="am_surface_container_highest">#FFE2E2E9</color>
     <color name="am_on_surface">#FF191C20</color>
     <color name="am_on_surface_variant">#FF44474E</color>
-    <color name="am_outline">#FF74777F</color>
-    <color name="am_outline_variant">#FFC4C6D0</color>
 
     <color name="am_error">#FFBA1A1A</color>
 

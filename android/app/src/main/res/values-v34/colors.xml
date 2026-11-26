@@ -4,9 +4,6 @@
      values-v31. -->
 <resources>
     <color name="am_surface">@android:color/system_surface_light</color>
-    <color name="am_surface_container_high">@android:color/system_surface_container_high_light</color>
-    <color name="am_surface_container_highest">@android:color/system_surface_container_highest_light</color>
     <color name="am_on_surface">@android:color/system_on_surface_light</color>
     <color name="am_on_surface_variant">@android:color/system_on_surface_variant_light</color>
-    <color name="am_outline">@android:color/system_outline_light</color>
 </resources>

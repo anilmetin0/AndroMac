@@ -1,13 +1,20 @@
 package dev.andromac.ui
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.ClipDescription
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogWindowProvider
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
@@ -15,10 +22,11 @@ import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.SharePreview
 import dev.andromac.net.LinkService
+import dev.andromac.ui.theme.AndroMacTheme
 
 /**
- * The share-sheet target ("Send to Mac"). Invisible: it takes what the sheet hands over,
- * shows a toast and finishes. Text without a stream goes out as a `clipboard` message
+ * The share-sheet target ("Send to Mac"). Files queue without opening a screen.
+ * Text without a stream goes out as a `clipboard` message
  * (PROTOCOL §5); streams are queued in [FileTransfer], which opens them right here while the
  * sheet's temporary read grant is still valid. Nothing is persisted.
  *
@@ -28,9 +36,7 @@ import dev.andromac.net.LinkService
  * sharing app's identity, so the two look the same here. Text therefore waits for one tap on
  * "Send to Mac": otherwise any app could overwrite the Mac's clipboard without the user knowing.
  */
-class ShareActivity : Activity() {
-
-    private var confirm: AlertDialog? = null
+class ShareActivity : ComponentActivity() {
 
     @Suppress("DEPRECATION")        // overridePendingTransition / getParcelableExtra: the replacements are above minSdk
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,22 +83,28 @@ class ShareActivity : Activity() {
 
     /** One tap sends; Cancel, Back or tapping outside sends nothing. */
     private fun confirmText(store: Store, text: String, description: ClipDescription?) {
-        var sent: Boolean? = null
-        val builder = AlertDialog.Builder(this)
-            .setTitle(R.string.share_text_title)
-            .setPositiveButton(R.string.share_target) { _, _ ->
-                sent = ClipboardBridge(this, store).sendText(text, description)
-            }
-            .setNegativeButton(R.string.file_cancel, null)
-            .setOnDismissListener {
-                val result = sent
-                done(result?.let { getString(if (it) R.string.clip_sent else R.string.clip_offline) })
-            }
         // A password manager's share keeps its text off the screen.
-        if (!ClipboardBridge.isSensitive(description)) builder.setMessage(SharePreview.of(text))
-        confirm = builder.show().apply {
-            // Tapjacking: a tap that went through another app's overlay does not count.
-            getButton(AlertDialog.BUTTON_POSITIVE)?.filterTouchesWhenObscured = true
+        val preview = if (ClipboardBridge.isSensitive(description)) null else SharePreview.of(text)
+        setContent {
+            AndroMacTheme {
+                AlertDialog(
+                    onDismissRequest = { done(null) },
+                    title = { Text(stringResource(R.string.share_text_title)) },
+                    text = preview?.let { { Text(it) } },
+                    confirmButton = {
+                        val dialogWindow = (LocalView.current.parent as DialogWindowProvider).window
+                        // Keep obscured taps from reaching the approval control.
+                        SideEffect { dialogWindow.decorView.filterTouchesWhenObscured = true }
+                        TextButton(onClick = {
+                            val sent = ClipboardBridge(this, store).sendText(text, description)
+                            done(getString(if (sent) R.string.clip_sent else R.string.clip_offline))
+                        }) { Text(stringResource(R.string.share_target)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { done(null) }) { Text(stringResource(R.string.file_cancel)) }
+                    },
+                )
+            }
         }
     }
 
@@ -102,11 +114,5 @@ class ShareActivity : Activity() {
         if (isFinishing) return
         finish()
         overridePendingTransition(0, 0)
-    }
-
-    override fun onDestroy() {
-        confirm?.setOnDismissListener(null)
-        confirm?.dismiss()
-        super.onDestroy()
     }
 }

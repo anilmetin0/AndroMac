@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark: light bar icons and the dark dialog base. Every colour is a role in colors.xml. -->
     <bool name="am_light_bars">false</bool>
-    <style name="AppDialogBase" parent="@android:style/Theme.DeviceDefault.Dialog.Alert" />
 </resources>
