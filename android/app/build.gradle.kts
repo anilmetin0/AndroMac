@@ -52,6 +52,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    // androidx.core arrives with Compose; the KTX hints would rewrite core/ and feature/, which stay as they are.
+    lint { disable += "UseKtx" }
+
     buildFeatures {
         resValues = true
         compose = true

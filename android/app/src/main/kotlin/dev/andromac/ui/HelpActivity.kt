@@ -1,12 +1,25 @@
 package dev.andromac.ui
 
-import android.app.Activity
 import android.os.Bundle
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * Connection help.
@@ -14,19 +27,41 @@ import dev.andromac.core.Store
  * The top of the screen carries LIVE diagnostics: instead of telling the user "cannot
  * connect" we show which condition is not met. The sections below it are static prose.
  */
-class HelpActivity : Activity() {
+class HelpActivity : ComponentActivity() {
 
     private lateinit var store: Store
+    private var diagnostics by mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_help, R.string.help_title)
         store = Store(this)
+        setAndroMacContent {
+            AndroMacScaffold(stringResource(R.string.help_title), onBack = ::finish) {
+                item { SectionHeader(stringResource(R.string.help_section_state)) }
+                item {
+                    GroupCard {
+                        Text(
+                            diagnostics, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                        )
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.help_section_common)) }
+                item { GroupCard { Prose(stringResource(R.string.help_troubleshooting)) } }
+                item { SectionHeader(stringResource(R.string.help_section_how)) }
+                item { GroupCard { Prose(stringResource(R.string.help_how_it_works)) } }
+            }
+        }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Prose(text: String) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
     }
 
     override fun onResume() {
         super.onResume()
-        findViewById<TextView>(R.id.diagnostics).text = diagnostics()
+        diagnostics = diagnostics()
     }
 
     private fun diagnostics(): String {

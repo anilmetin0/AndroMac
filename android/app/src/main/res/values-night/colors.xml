@@ -4,13 +4,8 @@
 <resources>
     <color name="am_primary">#FFAAC7FF</color>
     <color name="am_on_primary">#FF0A305F</color>
-    <color name="am_primary_container">#FF284777</color>
-    <color name="am_on_primary_container">#FFD6E3FF</color>
-    <color name="am_secondary_container">#FF3E4759</color>
-    <color name="am_on_secondary_container">#FFDAE2F9</color>
 
     <color name="am_surface">#FF111318</color>
-    <color name="am_surface_container">#FF1D2024</color>
     <color name="am_surface_container_high">#FF282A2F</color>
     <color name="am_surface_container_highest">#FF33353A</color>
     <color name="am_on_surface">#FFE2E2E9</color>
