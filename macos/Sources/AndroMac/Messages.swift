@@ -410,22 +410,22 @@ private struct ThreadRow: View {
     var selected = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: Theme.Space.small + 2) {
+        HStack(alignment: .center, spacing: Theme.Space.medium) {
             // The sender's initial on a round plate; the accent dot beside the time marks unread.
             Text(verbatim: String(thread.title.first(where: { $0.isLetter }) ?? thread.title.first ?? "?").uppercased())
-                .font(Theme.Font.title)
+                .font(Theme.Font.heading)
                 .foregroundStyle(.secondary)
-                .frame(width: 36, height: 36)
+                .frame(width: Theme.Size.rowIcon, height: Theme.Size.rowIcon)
                 .background(.primary.opacity(0.08), in: Circle())
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
                     Text(thread.title)
-                        .font(Theme.Font.title)
+                        .font(Theme.Font.heading)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: Theme.Space.tight)
                     if thread.unread > 0 {
-                        Circle().fill(Color.accentColor).frame(width: 8, height: 8)
+                        Circle().fill(Color.accentColor).frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
                     }
                     RelativeTime(date: thread.date)
                         .font(Theme.Font.label)
@@ -437,7 +437,7 @@ private struct ThreadRow: View {
                     .lineLimit(2)
             }
         }
-        .padding(.horizontal, Theme.Space.small + 2)
+        .padding(.horizontal, Theme.Space.medium)
         .padding(.vertical, Theme.Space.small)
         .background {
             if selected {
@@ -573,7 +573,7 @@ private struct Composer: View {
                     .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
                 Button(action: model.send) {
                     Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 24))
+                        .font(.title2)
                         .foregroundStyle(model.canSend ? Color.accentColor : Color.secondary.opacity(0.5))
                 }
                 .buttonStyle(.plain)
@@ -612,7 +612,7 @@ private struct BubbleView: View {
     var body: some View {
         VStack(alignment: outgoing ? .trailing : .leading, spacing: Theme.Space.hair) {
             Text(text)
-                .font(.system(size: 13))
+                .font(Theme.Font.body)
                 .textSelection(.enabled)
                 .foregroundStyle(outgoing ? Color.white : Color.primary)
                 .padding(.horizontal, Theme.Space.medium)

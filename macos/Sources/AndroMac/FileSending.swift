@@ -95,6 +95,8 @@ enum ShareExtension {
 final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
     private static var open: [UUID: ShareFilesWindow] = [:]
     private let id = UUID()
+    private static let singleFileHeight: CGFloat = 176
+    private static let multipleFilesHeight: CGFloat = 256
 
     static func show(_ urls: [URL]) {
         let controller = ShareFilesWindow(urls: urls)
@@ -104,7 +106,8 @@ final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
     }
 
     private init(urls: [URL]) {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: urls.count > 1 ? 320 : 220),
+        let height = urls.count > 1 ? Self.multipleFilesHeight : Self.singleFileHeight
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Theme.promptWidth, height: height),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.title = String(localized: "Send to Android")
         window.isReleasedWhenClosed = false
@@ -130,7 +133,7 @@ private struct ShareFilesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
             Text(urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"))
-                .font(Theme.Font.title).lineLimit(2).truncationMode(.middle)
+                .font(Theme.Font.heading).lineLimit(2).truncationMode(.middle)
             // Every name is listed: the window can be opened by any app, so nothing goes unseen.
             if urls.count > 1 {
                 ScrollView {
@@ -168,7 +171,7 @@ private struct ShareFilesView: View {
             }
         }
         .padding(Theme.Space.large)
-        .frame(width: 360, height: urls.count > 1 ? 320 : 220)
+        .frame(width: Theme.promptWidth)
         .onAppear(perform: selectPhone)
         .onChange(of: phones.map(\.id)) { _, _ in selectPhone() }
     }

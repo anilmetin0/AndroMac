@@ -10,13 +10,11 @@ enum Theme {
     /// Type scale. Every size in the UI is one of these; if a new one seems necessary, the layout
     /// is usually what needs fixing.
     enum Font {
-        /// The welcome window's page titles, the one place the app speaks above panel scale.
-        static let display: SwiftUI.Font = .system(size: 22, weight: .semibold)
-        static let title: SwiftUI.Font = .system(size: 15, weight: .semibold)
-        static let heading: SwiftUI.Font = .system(size: 13, weight: .semibold)
-        static let body: SwiftUI.Font = .system(size: 12)
-        static let label: SwiftUI.Font = .system(size: 11)
-        static let caption: SwiftUI.Font = .system(size: 10)
+        static let pageTitle: SwiftUI.Font = .title2.weight(.semibold)
+        static let heading: SwiftUI.Font = .headline
+        static let body: SwiftUI.Font = .body
+        static let label: SwiftUI.Font = .subheadline
+        static let caption: SwiftUI.Font = .caption
     }
 
     /// One spacing scale, 4-point based. Control Center density: tight inside a group, one step
@@ -27,10 +25,33 @@ enum Theme {
         static let small: CGFloat = 8
         static let medium: CGFloat = 12
         static let large: CGFloat = 16
+        static let xlarge: CGFloat = 20
+        static let xxlarge: CGFloat = 24
     }
 
-    /// Radii nest: a card inside the panel is the panel radius minus the panel inset, a control
-    /// inside a card is a capsule, so corners stay concentric at every level.
+    /// Row and control heights that repeat across the panel and the window.
+    enum Size {
+        /// A folded clipboard row in the panel.
+        static let panelRow: CGFloat = 26
+        /// A folded notification row in the panel: an icon and two lines.
+        static let notificationRow: CGFloat = 42
+        /// A section title line, with its icon square.
+        static let sectionTitle: CGFloat = 24
+        /// The icon square beside a section title or a sidebar label.
+        static let sectionIcon: CGFloat = 20
+        static let panelIcon: CGFloat = 26
+        static let headerIcon: CGFloat = 28
+        static let statusDot: CGFloat = 8
+        /// An action tile under the phone.
+        static let tile: CGFloat = 44
+        /// A capsule control: a chip, "Show more".
+        static let capsule: CGFloat = 22
+        /// The app icon in a window row, and the picture beside it.
+        static let rowIcon: CGFloat = 30
+        static let rowPicture: CGFloat = 40
+    }
+
+    /// Smaller radii for inset highlights, larger ones for standalone surfaces.
     enum Radius {
         static let small: CGFloat = 6
         /// A row's hover and open highlight on the panel: round enough to read as the system's
@@ -38,8 +59,8 @@ enum Theme {
         static let row: CGFloat = 10
         static let medium: CGFloat = 12
         static let large: CGFloat = 16
-        /// A glass card on the menu bar panel; the main window's cards use `large`.
-        static let card: CGFloat = 18
+        /// Glass tiles and featured rows in the panel.
+        static let tile: CGFloat = 14
         /// The menu bar panel's own corner before macOS 26.
         static let legacyPanel: CGFloat = 10
         /// The menu bar panel's window corner on macOS 26+, measured on a 2x capture of the real
@@ -48,12 +69,16 @@ enum Theme {
         static let panel: CGFloat = 16
     }
 
+    /// How far a row's hover highlight reaches past its text column.
+    static let highlightBleed: CGFloat = Space.tight + 2
     /// The window content inset.
     static let inset: CGFloat = Space.medium
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.
-    static let panelInset: CGFloat = Space.large
-    /// The panel width, as drawn in `docs/design/macos/Main.dc.html`.
-    static let panelWidth: CGFloat = 360
+    static let panelInset: CGFloat = Space.medium
+    /// The compact menu bar panel width.
+    static let panelWidth: CGFloat = 350
+    /// The width of a compact standalone confirmation window.
+    static let promptWidth: CGFloat = 360
 }
 
 extension View {
@@ -138,26 +163,12 @@ extension View {
 
 // MARK: - glass components
 
-/// A rounded glass card: the phone on the panel (radius 18), a notification in the window (16).
-struct GlassCard<Content: View>: View {
-    var radius: CGFloat = Theme.Radius.card
-    var padding: CGFloat = Theme.Space.medium
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-    }
-}
-
 /// A coloured rounded square with a white symbol, as the System Settings sidebar has. With the
 /// plain icon style on it is the bare symbol instead.
 struct AppIconSquare: View {
     let systemImage: String
     let tint: Color
-    var size: CGFloat = 22
+    var size: CGFloat = Theme.Size.sectionIcon
     @AppStorage("colorIcons") private var colorIcons = true
 
     var body: some View {
@@ -179,29 +190,27 @@ struct AppIconSquare: View {
     }
 }
 
-/// A section's name with its square icon, an optional count and one trailing control.
+/// A section's name with its square icon and an optional count.
 struct SectionTitle: View {
     let title: LocalizedStringKey
     var systemImage: String?
     var tint: Color = .gray
     var count: Int?
-    var trailing: AnyView?
     /// Makes the icon, name and count one button, to the section's page in the window.
     var action: (() -> Void)?
 
     init(_ title: LocalizedStringKey, systemImage: String? = nil, tint: Color = .gray, count: Int? = nil,
-         trailing: AnyView? = nil, action: (() -> Void)? = nil) {
+         action: (() -> Void)? = nil) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
         self.count = count
-        self.trailing = trailing
         self.action = action
     }
 
     private var leading: some View {
         HStack(spacing: Theme.Space.small) {
-            if let systemImage { AppIconSquare(systemImage: systemImage, tint: tint, size: 20) }
+            if let systemImage { AppIconSquare(systemImage: systemImage, tint: tint, size: Theme.Size.sectionIcon) }
             Text(title).font(Theme.Font.heading)
             if let count {
                 Text(verbatim: "\(count)")
@@ -223,8 +232,7 @@ struct SectionTitle: View {
                 leading
             }
             Spacer(minLength: Theme.Space.small)
-            trailing
         }
-        .frame(height: 28)
+        .frame(height: Theme.Size.sectionTitle)
     }
 }

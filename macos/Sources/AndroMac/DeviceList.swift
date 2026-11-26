@@ -195,7 +195,7 @@ private struct DeviceCard: View {
     private var title: String { Self.name(device, live) }
 
     var body: some View {
-        GlassCard { content }
+        content.padding(.vertical, Theme.Space.tight)
     }
 
     private var content: some View {
@@ -214,7 +214,7 @@ private struct DeviceCard: View {
                         }
                     }
                     .padding(Theme.Space.tight)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                     .glassMorph("media", in: glassNS, active: !reduceMotion)
                 }
             }
@@ -284,18 +284,18 @@ private struct DeviceCard: View {
                     Image(systemName: "smartphone")
                         .font(Theme.Font.body)
                         .foregroundStyle(connected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                        .frame(width: 40, height: 40)
+                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
                         .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
                                 .fill(Self.dotColor(device: device, connected: connected))
-                                .frame(width: 11, height: 11)
+                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
                                 .overlay(Circle().stroke(.background, lineWidth: 2))
                                 .offset(x: 2, y: 2)
                         }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title)
-                            .font(Theme.Font.title)
+                            .font(Theme.Font.heading)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text(statusLine)

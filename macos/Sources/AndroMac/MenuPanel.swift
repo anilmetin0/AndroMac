@@ -36,9 +36,10 @@ struct MenuPanel: View {
     private let recentCount = 4
     /// The tallest a grown section gets before it scrolls, so the panel stays on screen.
     private static let listMax: CGFloat = 300
+    private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
-    private static let highlightBleed = Theme.Space.tight + 2
+    private static let highlightBleed = Theme.highlightBleed
     /// The most a grown notifications section lists; the window has the rest.
     private static let notificationsMax = 50
     /// Quick and smooth, close to the system's own disclosure.
@@ -92,7 +93,7 @@ struct MenuPanel: View {
         // strip, so the panel is one uniform surface from edge to edge.
         .background {
             panelSurface
-                .padding(-28)
+                .padding(-Self.chromeBleed)
                 .allowsHitTesting(false)
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
@@ -248,10 +249,10 @@ struct MenuPanel: View {
             // carries the state; nothing here moves.
             Circle()
                 .fill(state.indicatorColor)
-                .frame(width: 9, height: 9)
+                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.headline)
-                    .font(Theme.Font.title)
+                    .font(Theme.Font.heading)
                     .lineLimit(1)
                 if let sub = state.subheadline {
                     Text(sub)
@@ -355,13 +356,10 @@ struct MenuPanel: View {
     }
 
 
-    /// A section's name as a button to its full history in the window, then the section's one
-    /// quiet action.
+    /// A section's name opens its full history in the window.
     private func sectionHeader(_ title: LocalizedStringKey, symbol: String, tint: Color, count: Int? = nil,
-                               @ViewBuilder extra: () -> some View = { EmptyView() },
                                openWindow: @escaping () -> Void) -> some View {
-        SectionTitle(title, systemImage: symbol, tint: tint, count: count,
-                     trailing: AnyView(extra()), action: openWindow)
+        SectionTitle(title, systemImage: symbol, tint: tint, count: count, action: openWindow)
     }
 
     /// Under a list that has more than it shows: "Show 3 more", or "Show less" once grown.
@@ -383,7 +381,7 @@ struct MenuPanel: View {
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, Theme.Space.medium)
-                    .frame(height: 24)
+                    .frame(height: Theme.Size.capsule)
                     .contentShape(Capsule())
                     .glassSurface(in: Capsule(), interactive: true)
                     .glassMorph(id, in: morph, active: !reduceMotion)
@@ -422,12 +420,8 @@ struct MenuPanel: View {
     private var notifications: some View {
         let rows = shownNotifications
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            sectionHeader("Notifications", symbol: "bell.fill", tint: .red, count: history.entries.isEmpty ? nil : history.entries.count,
-                          extra: {
-                              if !history.entries.isEmpty {
-                                  QuietButton(String(localized: "Clear")) { history.clear() }
-                              }
-                          }) {
+            sectionHeader("Notifications", symbol: "bell.fill", tint: .red,
+                          count: history.entries.isEmpty ? nil : history.entries.count) {
                 state.showMainWindow(.notifications)
             }
 
@@ -455,13 +449,21 @@ struct MenuPanel: View {
     }
 
     static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {
-        [
+        var items: [PanelMenu.Item] = [
             .action(String(localized: "Open window"), symbol: "macwindow") {
                 state.showMainWindow(state.requestedTab)
             },
             .action(String(localized: "Settings…"), symbol: "gearshape") {
                 state.showSettings()
             },
+        ]
+        let history = NotificationHistory.shared
+        if Store.shared.isPaired, !history.entries.isEmpty {
+            items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
+                history.clear()
+            })
+        }
+        return items + [
             .separator,
             .action(String(localized: "Quit AndroMac"), symbol: "power") {
                 NSApplication.shared.terminate(nil)

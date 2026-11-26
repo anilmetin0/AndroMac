@@ -52,7 +52,7 @@ struct PairingView: View {
                 }
                 // Both branches are literals: Text takes them as LocalizedStringKey, so they are translated.
                 Text(request.isFirstDevice ? "Pairing code" : "Another phone wants to pair")
-                    .font(Theme.Font.title)
+                    .font(Theme.Font.heading)
             }
 
             if let name = AppState.displayName(request.peerName) {
@@ -96,17 +96,17 @@ struct PairingView: View {
                 Button("Pair") { decide(true) }
                     .prominentAction()
             }
-            .controlSize(.large)
+            .controlSize(.regular)
         }
         .padding(Theme.Space.large)
-        .frame(width: 380)
+        .frame(width: Theme.promptWidth)
     }
 
     /// The six digits are read as three plus three: this grouping speeds up comparing them by eye
     /// with the code on the phone.
     private var code: some View {
         Text(grouped)
-            .font(.system(size: 34, weight: .medium, design: .monospaced))
+            .font(Theme.Font.pageTitle.monospacedDigit())
             .tracking(6)
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.Space.medium)
