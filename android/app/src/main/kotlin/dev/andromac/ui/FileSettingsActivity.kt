@@ -1,23 +1,45 @@
 package dev.andromac.ui
 
-import android.app.Activity
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Store
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.theme.setAndroMacContent
 
 /** File transfer: on/off, and whether an offer from the paired Mac is saved without asking. */
-class FileSettingsActivity : Activity() {
+class FileSettingsActivity : ComponentActivity() {
+
+    private var enabled by mutableStateOf(false)
+    private var auto by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_files, R.string.file_title)
         val store = Store(this)
-
-        bindSwitchRow(R.id.rowEnabled, R.id.swEnabled, store.fileTransfer) {
-            store.fileTransfer = it
-            setRowEnabled(R.id.rowAuto, it)
+        enabled = store.fileTransfer
+        auto = store.fileAutoAccept
+        setAndroMacContent {
+            AndroMacScaffold(stringResource(R.string.file_title), onBack = ::finish) {
+                item { NoteText(stringResource(R.string.file_intro)) }
+                item { SectionHeader(stringResource(R.string.file_section)) }
+                item {
+                    GroupCard {
+                        SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; store.fileTransfer = it }, subtitle = stringResource(R.string.file_enable_note))
+                        SwitchRow(
+                            stringResource(R.string.file_auto_accept), auto, { auto = it; store.fileAutoAccept = it },
+                            subtitle = stringResource(R.string.file_auto_accept_note), enabled = enabled,
+                        )
+                    }
+                }
+            }
         }
-        bindSwitchRow(R.id.rowAuto, R.id.swAuto, store.fileAutoAccept) { store.fileAutoAccept = it }
-        setRowEnabled(R.id.rowAuto, store.fileTransfer)
     }
 }
