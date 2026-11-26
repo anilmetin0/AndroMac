@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Version, build number and commit come from CI (.github/workflows/build.yml).
@@ -10,7 +11,8 @@ val andromacCommit = (project.findProperty("andromacCommit") as String?) ?: "loc
 
 android {
     namespace = "dev.andromac"
-    compileSdk = 37
+    // Compose 1.13 needs the 37.1 APIs or newer; the app still targets 37.
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "dev.andromac"
@@ -50,7 +52,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    buildFeatures { resValues = true }
+    buildFeatures {
+        resValues = true
+        compose = true
+    }
 }
 
-// No dependencies: org.json, javax.crypto and NsdManager all ship with the platform.
+// Only the screens use Compose (activity-compose, Material 3); org.json, javax.crypto and
+// NsdManager ship with the platform, so the link, features and receivers have no dependencies.
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
