@@ -183,6 +183,8 @@ private struct DeviceCard: View {
     let live: AppState.DeviceState?
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
+    @Namespace private var glassNS
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var connected: Bool { live != nil }
 
@@ -202,12 +204,23 @@ private struct DeviceCard: View {
 
             // The track while the phone has one, paused too, so Play is one click away; the volume
             // only while it plays.
-            if let media = live?.media, Store.shared.syncMedia {
-                MediaRow(media: media, deviceID: device.id)
-                if media.playing, let system = live?.system {
-                    PhoneControls(deviceID: device.id, system: system)
+            // The track sits on a glass plate that grows out of the card when something starts to
+            // play and folds back into it when it stops.
+            Group {
+                if let media = live?.media, Store.shared.syncMedia {
+                    VStack(alignment: .leading, spacing: Theme.Space.small) {
+                        MediaRow(media: media, deviceID: device.id)
+                        if media.playing, let system = live?.system {
+                            PhoneControls(deviceID: device.id, system: system)
+                        }
+                    }
+                    .padding(Theme.Space.small)
+                    .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .glassMorph("media", in: glassNS, active: !reduceMotion)
                 }
             }
+            .glassGroup(spacing: Theme.Space.medium)
+            .animation(reduceMotion ? nil : .smooth, value: live?.media != nil)
 
             if connected {
                 MirrorStatus(deviceID: device.id, name: title,

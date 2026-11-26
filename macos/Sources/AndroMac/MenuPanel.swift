@@ -12,6 +12,7 @@ struct MenuPanel: View {
     @Environment(\.dismiss) private var dismiss
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var morph
     @EnvironmentObject private var state: AppState
     @ObservedObject private var history = NotificationHistory.shared
 
@@ -313,7 +314,7 @@ struct MenuPanel: View {
                     }
                 }
             }
-            moreRow(hidden: clipPool.count - rows.count, grown: $allClips)
+            moreRow(id: "clips", hidden: clipPool.count - rows.count, grown: $allClips)
             if let progress = transfer.progress { files(progress) }
         }
         .background {
@@ -368,25 +369,32 @@ struct MenuPanel: View {
 
     /// Under a list that has more than it shows: "Show 3 more", or "Show less" once grown.
     @ViewBuilder
-    private func moreRow(hidden: Int, grown: Binding<Bool>) -> some View {
+    private func moreRow(id: String, hidden: Int, grown: Binding<Bool>) -> some View {
         if hidden > 0 || grown.wrappedValue {
-            Button {
-                withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
-            } label: {
-                HStack(spacing: Theme.Space.tight) {
-                    Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show \(hidden) more"))
-                    Image(systemName: grown.wrappedValue ? "chevron.up" : "chevron.down")
-                        .font(Theme.Font.caption.weight(.semibold))
-                        .contentTransition(.symbolEffect(.replace))
-                    Spacer(minLength: 0)
+            // A glass capsule that stays one shape while the list grows and folds: it morphs
+            // between "Show 2 more" and "Show less" instead of being swapped.
+            HStack(spacing: 0) {
+                Button {
+                    withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
+                } label: {
+                    HStack(spacing: Theme.Space.tight) {
+                        Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show \(hidden) more"))
+                        Image(systemName: grown.wrappedValue ? "chevron.up" : "chevron.down")
+                            .font(Theme.Font.caption.weight(.semibold))
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, Theme.Space.medium)
+                    .frame(height: 24)
+                    .contentShape(Capsule())
+                    .glassSurface(in: Capsule(), interactive: true)
+                    .glassMorph(id, in: morph, active: !reduceMotion)
                 }
-                .font(Theme.Font.label)
-                .foregroundStyle(.secondary)
-                .frame(height: 22)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
             }
-            .buttonStyle(.plain)
-            .hoverHighlight()
+            .glassGroup(spacing: Theme.Space.small)
         }
     }
 
@@ -445,7 +453,7 @@ struct MenuPanel: View {
                 // bottom, so the list keeps its height and the menu bar window never resizes.
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
             }
-            moreRow(hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
+            moreRow(id: "notifications", hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
         }
     }
 

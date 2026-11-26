@@ -110,6 +110,17 @@ extension View {
         }
     }
 
+    /// Names a glass surface so it morphs into and out of the others of its `GlassEffectContainer`
+    /// when it appears or goes. `active` is false under Reduce Motion; nothing before 26.
+    @ViewBuilder
+    func glassMorph(_ id: some Hashable & Sendable, in namespace: Namespace.ID, active: Bool = true) -> some View {
+        if #available(macOS 26.0, *), active {
+            self.glassEffectID(id, in: namespace)
+        } else {
+            self
+        }
+    }
+
     /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
     /// the glass (an active tile), `interactive` makes it react to the pointer.
     @ViewBuilder
