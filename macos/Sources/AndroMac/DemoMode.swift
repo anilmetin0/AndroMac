@@ -69,6 +69,11 @@ enum DemoMode {
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"] == "1" {
             state.devices.removeAll { $0.id == tablet.id }
         }
+        // ANDROMAC_DEMO_SINGLE=1 pairs only the phone: the panel without its phone switcher.
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SINGLE"] == "1" {
+            Store.shared.pairedDevices = [phone]
+            state.devices.removeAll { $0.id == tablet.id }
+        }
         state.focusedDeviceID = phone.id
         // ANDROMAC_DEMO_UNPAIRED=1 starts with nothing paired: the panel's setup card and the
         // welcome window's pairing steps.
@@ -82,11 +87,16 @@ enum DemoMode {
 
         // Oldest first: `add` puts each one on top, so the list ends up newest first, as it would be.
         let now = Date()
+        // ANDROMAC_DEMO_LONG=1 gives the second notification names that do not fit the panel.
+        let long = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LONG"] == "1"
         for (index, entry) in notifications.enumerated().reversed() {
             NotificationHistory.shared.add(
                 NotificationHistory.Entry(
-                    id: "demo-\(index)", app: entry.app, pkg: entry.pkg,
-                    title: entry.title, text: entry.text,
+                    id: "demo-\(index)",
+                    app: long && index == 1 ? "A messenger with a very long name" : entry.app, pkg: entry.pkg,
+                    title: long && index == 1 ? "Deniz and the whole family group chat" : entry.title,
+                    text: long && index == 1
+                        ? "A photo and a long description of where it was taken and why it matters" : entry.text,
                     date: now.addingTimeInterval(Double(index) * -420),
                     image: entry.image, peer: phone.id,
                     actions: index == 1 ? [NotificationAction(index: 0, title: "Reply", reply: true),

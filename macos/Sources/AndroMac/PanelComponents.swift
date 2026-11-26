@@ -48,32 +48,107 @@ struct IconButton: View {
     }
 }
 
-/// A labelled action under the phone: a small glass capsule with the symbol and a one-word name,
-/// so a row of them reads without hovering. The full description stays in the tooltip and the
-/// VoiceOver label.
+/// A labelled action under the phone: a 54 pt glass tile with a coloured icon square over a
+/// one-word name, so a row of them reads without hovering. The full description stays in the
+/// tooltip and the VoiceOver label.
 struct ActionTile: View {
     let symbol: String
     let title: String
+    var tint: Color = .blue
     let help: String
     var active = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label {
-                Text(title).lineLimit(1)
-            } icon: {
-                Image(systemName: symbol).contentTransition(.symbolEffect(.replace))
+            VStack(spacing: Theme.Space.tight) {
+                AppIconSquare(systemImage: symbol, tint: tint, size: 20)
+                    .contentTransition(.symbolEffect(.replace))
+                Text(title)
+                    .font(Theme.Font.label.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .font(Theme.Font.label)
             .foregroundStyle(active ? Color.accentColor : Color.primary)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true,
+                          tint: active ? Color.accentColor.opacity(0.3) : nil)
         }
-        .buttonBorderShape(.capsule)
-        .secondaryAction()
-        .controlSize(.small)
-        .fixedSize()
+        .buttonStyle(.plain)
         .help(help)
         .accessibilityLabel(help)
+    }
+}
+
+/// The battery as the phone card shows it: the percentage, then the level glyph; a bolt while it
+/// charges.
+struct BatteryBadge: View {
+    let percent: Int
+    let charging: Bool
+
+    var body: some View {
+        HStack(spacing: Theme.Space.tight) {
+            if charging {
+                Image(systemName: "bolt.fill")
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(.green)
+            }
+            Text("\(percent)%")
+                .font(Theme.Font.title.monospacedDigit())
+                .contentTransition(.numericText(value: Double(percent)))
+                .animation(.snappy(duration: 0.3), value: percent)
+            Image(systemName: symbol)
+                .font(Theme.Font.title)
+                .foregroundStyle(tint)
+        }
+        .fixedSize()
+    }
+
+    private var symbol: String {
+        switch percent {
+        case ..<13: return "battery.0percent"
+        case ..<38: return "battery.25percent"
+        case ..<63: return "battery.50percent"
+        case ..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+
+    private var tint: Color {
+        if charging { return .green }
+        switch percent {
+        case ..<15: return .red
+        case ..<30: return .orange
+        default: return .secondary
+        }
+    }
+}
+
+/// The one-time code on a prominent glass capsule: readable without opening anything, one click
+/// saves retyping it. Fixed at its own size, so the text column beside it is what gives way.
+struct CodeCopyPill: View {
+    let code: String
+    var copied = false
+    /// Says "Copy code 123456" instead of just the code; for rows with room, as in the window.
+    var wide = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Theme.Space.tight) {
+                Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                    .contentTransition(.symbolEffect(.replace))
+                if wide { Text("Copy code \(code)").monospacedDigit() } else { Text(verbatim: code).monospacedDigit() }
+            }
+            .font(Theme.Font.label.weight(.semibold))
+        }
+        .buttonBorderShape(.capsule)
+        .prominentAction()
+        .controlSize(.small)
+        .fixedSize()
+        .help("Copy this code to the Mac clipboard")
+        .accessibilityLabel("Copy code \(code)")
     }
 }
 
@@ -271,7 +346,7 @@ struct NotificationRow: View {
                 : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
             return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight + Theme.Space.small
         }
-        return 34
+        return 46
     }
 
     /// Side by side when they fit beside the indent, as Reply and Mark as read do.
@@ -280,14 +355,16 @@ struct NotificationRow: View {
     }
 
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
-    static let pictureSize: CGFloat = 26
-    private static let iconSize: CGFloat = 20
+    static let pictureSize: CGFloat = 32
+    private static let iconSize: CGFloat = 28
+    /// The row's own inset, so a glass card behind the newest code has room round its content.
+    private static let sideInset: CGFloat = 10
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 180
     /// The open text starts under the app name: the icon and the gap after it.
     private static let textIndent = iconSize + Theme.Space.small
-    /// The panel, less its inset on both sides, less the indent.
-    private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - textIndent
+    /// The panel, less its inset on both sides, less the row's inset and the indent.
+    private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - 2 * sideInset - textIndent
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
     private static func textHeight(_ entry: NotificationHistory.Entry) -> CGFloat {
@@ -311,17 +388,23 @@ struct NotificationRow: View {
 
     let entry: NotificationHistory.Entry
     var open = false
+    /// The newest notification with a code: set on a glass card, as the panel draws it.
+    var featured = false
     var onToggle: () -> Void = {}
 
-    private var summary: String {
+    private static func summary(_ entry: NotificationHistory.Entry) -> String {
         [entry.title, entry.text]
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
             .replacingOccurrences(of: "\n", with: " ")
     }
 
-    /// The one-time code in this notification, when there is one worth offering.
-    private var code: String? { VerificationCode.find(in: summary) }
+    private var summary: String { Self.summary(entry) }
+
+    /// The one-time code in a notification, when there is one worth offering.
+    static func code(_ entry: NotificationHistory.Entry) -> String? { VerificationCode.find(in: summary(entry)) }
+
+    private var code: String? { Self.code(entry) }
 
     @State private var copied: String?
     @State private var hovered = false
@@ -331,13 +414,18 @@ struct NotificationRow: View {
         Group {
             if open { openBody.transition(.opacity.combined(with: .offset(y: -6))) } else { foldedBody.transition(.opacity) }
         }
+        .padding(.horizontal, Self.sideInset)
         .frame(height: Self.height(entry, open: open), alignment: .top)
-        // The menu-item highlight macOS draws under the pointer, bled into the card's padding so
-        // the text column does not move.
+        // The newest code sits on its own glass card; every row has the menu-item highlight
+        // macOS draws under the pointer.
         .background {
-            RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
+            if featured && !open {
+                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+        .background {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.primary.opacity(hovered || open ? 0.06 : 0))
-                .padding(.horizontal, -Theme.Space.tight - 2)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -358,10 +446,10 @@ struct NotificationRow: View {
         HStack(alignment: .center, spacing: Theme.Space.small) {
             HStack(spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    Text(summary.isEmpty ? String(localized: "Content hidden") : summary)
-                        .font(Theme.Font.label)
+                VStack(alignment: .leading, spacing: 1) {
+                    foldedHeader
+                    Text(foldedText)
+                        .font(Theme.Font.body)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -433,6 +521,39 @@ struct NotificationRow: View {
         }
     }
 
+    /// The title in bold, then the app and the time; with no title the app takes its place.
+    private var foldedHeader: some View {
+        let primary = entry.title.isEmpty ? entry.app : entry.title
+        let title = Text(primary).font(Theme.Font.heading).lineLimit(1)
+        let time = RelativeTime(date: entry.date).foregroundStyle(.secondary).fixedSize()
+        let dot = Text(verbatim: "·").foregroundStyle(.secondary)
+        // The app name goes first when the line is too long; then the title gives way, the time never.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Theme.Space.tight) {
+                title.fixedSize()
+                if !entry.title.isEmpty {
+                    dot
+                    Text(entry.app).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                }
+                dot
+                time
+            }
+            HStack(spacing: Theme.Space.tight) {
+                title
+                dot
+                time
+            }
+        }
+        .font(Theme.Font.label)
+    }
+
+    /// The text under the header: the whole body on one line, or the title's place taken by what
+    /// the notification does say.
+    private var foldedText: String {
+        let text = NotificationMirror.tidy(entry.text).replacingOccurrences(of: "\n", with: " ")
+        return text.isEmpty ? (entry.title.isEmpty ? String(localized: "Content hidden") : "") : text
+    }
+
     private var header: some View {
         HStack(spacing: Theme.Space.tight) {
             Text(entry.app)
@@ -450,9 +571,7 @@ struct NotificationRow: View {
     /// The code itself on a small glass button: readable without opening anything, one click
     /// saves retyping it. Fixed at its own size, so the text column is what gives way.
     private func copyCode(_ code: String) -> some View {
-        copyButton(code, value: code, symbol: "doc.on.doc", monospaced: true)
-            .help("Copy this code to the Mac clipboard")
-            .accessibilityLabel("Copy code \(code)")
+        CodeCopyPill(code: code, copied: copied == code) { put(code) }
     }
 
     private func copyButton(_ title: String, value: String, symbol: String, monospaced: Bool = false) -> some View {
@@ -493,7 +612,7 @@ struct NotificationRow: View {
 /// unfolds the whole text, selectable, with Copy and Open link under it. One row is open at a
 /// time (MenuPanel), and the list's height is the sum of `height`.
 struct ClipRow: View {
-    static let foldedHeight: CGFloat = 26
+    static let foldedHeight: CGFloat = 30
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 160
     /// The open text starts under the folded text: the icon column and the gap after it.
@@ -529,27 +648,33 @@ struct ClipRow: View {
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// Which device the copy was made on.
+    private var source: String {
+        direction == .sent ? String(localized: "Mac") : String(localized: "Phone")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.tight) {
             HStack(spacing: Theme.Space.small) {
                 HStack(spacing: Theme.Space.small) {
-                    Image(systemName: copied ? "checkmark" : direction.symbol)
-                        .font(Theme.Font.label)
-                        .foregroundStyle(copied ? Color.green : Color.secondary)
-                        .frame(width: 20)
-                        .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.bounce, value: copied)
-                        .accessibilityLabel(direction.label)
+                    // The text starts under the section's title, past its icon.
+                    Color.clear.frame(width: Self.indent - Theme.Space.small, height: 1)
                     Group {
                         if open {
                             Text(direction.label).font(Theme.Font.label).foregroundStyle(.secondary)
                         } else {
-                            Text(trimmed.replacingOccurrences(of: "\n", with: " ")).font(Theme.Font.body)
+                            Text(trimmed.replacingOccurrences(of: "\n", with: " ")).font(Theme.Font.heading.weight(.regular))
                         }
                     }
                     .lineLimit(1)
                     .truncationMode(.tail)
                     Spacer(minLength: 0)
+                    if !open && !hovered && !copied {
+                        Text(source)
+                            .font(Theme.Font.label)
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                    }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onToggle)
@@ -634,10 +759,10 @@ struct MediaRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: media.pkg, fallback: media.app, size: 24)
+            AppIcon(pkg: media.pkg, fallback: media.app, size: 36)
             VStack(alignment: .leading, spacing: 0) {
                 Text(media.title)
-                    .font(Theme.Font.body)
+                    .font(Theme.Font.heading)
                     .lineLimit(1)
                 byline
             }
@@ -650,7 +775,7 @@ struct MediaRow: View {
             control("forward.fill", label: String(localized: "Next"), cmd: "next")
         }
         .glassGroup(spacing: Theme.Space.tight)
-        .frame(height: 30)
+        .frame(height: 36)
     }
 
     /// Players pad the artist field ("SELIN • Recommended for you"); the part before the first
@@ -702,43 +827,10 @@ struct BatteryLine: View {
     let battery: AppState.Battery
 
     var body: some View {
-        HStack(spacing: Theme.Space.tight) {
-            if battery.charging {
-                Image(systemName: "bolt.fill")
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.green)
-            }
-            Text("\(battery.level)%")
-                .font(Theme.Font.label.weight(.medium).monospacedDigit())
-                .contentTransition(.numericText(value: Double(battery.level)))
-                .animation(.snappy(duration: 0.3), value: battery.level)
-            Image(systemName: symbol)
-                .font(Theme.Font.body)
-                .foregroundStyle(tint)
-        }
-        .fixedSize()
-        .help(detail)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Battery \(battery.level)%, \(detail)"))
-    }
-
-    private var symbol: String {
-        switch battery.level {
-        case ..<13: return "battery.0percent"
-        case ..<38: return "battery.25percent"
-        case ..<63: return "battery.50percent"
-        case ..<88: return "battery.75percent"
-        default: return "battery.100percent"
-        }
-    }
-
-    private var tint: Color {
-        if battery.charging { return .green }
-        switch battery.level {
-        case ..<15: return .red
-        case ..<30: return .orange
-        default: return .secondary
-        }
+        BatteryBadge(percent: battery.level, charging: battery.charging)
+            .help(detail)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Battery \(battery.level)%, \(detail)"))
     }
 
     private var detail: String {

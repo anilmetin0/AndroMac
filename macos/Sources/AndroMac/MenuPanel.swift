@@ -13,7 +13,6 @@ struct MenuPanel: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var state: AppState
-    @AppStorage("colorIcons") private var colorIcons = true
     @ObservedObject private var history = NotificationHistory.shared
 
     @ObservedObject private var updates = UpdateCheck.shared
@@ -65,16 +64,16 @@ struct MenuPanel: View {
             }
 
             if isPaired {
-                DeviceList()
-                Divider()
+                // The switcher and the card sit 4 pt nearer the edge than the sections' text, as drawn.
+                DeviceList().padding(.horizontal, -Theme.Space.tight)
                 clipboard
                 Divider()
                 notifications
             } else {
                 onboarding
+                Divider()
             }
 
-            Divider()
             footer
         }
         .padding(Theme.panelInset)
@@ -290,7 +289,13 @@ struct MenuPanel: View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
-                          count: clipPool.isEmpty ? nil : clipPool.count) { state.showMainWindow(.clipboard) }
+                          count: clipPool.isEmpty ? nil : clipPool.count,
+                          extra: {
+                              Button("Show all") { state.showMainWindow(.clipboard) }
+                                  .buttonStyle(.plain)
+                                  .font(Theme.Font.body)
+                                  .foregroundStyle(Color.accentColor)
+                          }) { state.showMainWindow(.clipboard) }
             if rows.isEmpty {
                 Text("Nothing copied yet")
                     .font(Theme.Font.label)
@@ -351,41 +356,14 @@ struct MenuPanel: View {
         }
     }
 
-    /// A section's name as a button to its full history in the window, with a chevron as Control
-    /// Center's module titles have, then the section's one quiet action.
+
+    /// A section's name as a button to its full history in the window, then the section's one
+    /// quiet action.
     private func sectionHeader(_ title: LocalizedStringKey, symbol: String, tint: Color, count: Int? = nil,
                                @ViewBuilder extra: () -> some View = { EmptyView() },
                                openWindow: @escaping () -> Void) -> some View {
-        HStack(spacing: Theme.Space.small) {
-            Button(action: openWindow) {
-                HStack(spacing: Theme.Space.tight) {
-                    // A tinted glyph per section, as Control Center's modules have, so Clipboard and
-                    // Notifications tell apart at a glance and not only by their titles.
-                    Image(systemName: symbol)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(colorIcons ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                        .frame(width: 20, height: 20)
-                        .background(colorIcons ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.quaternary), in: Circle())
-                        .padding(.trailing, Theme.Space.tight)
-                        .accessibilityHidden(true)
-                    Text(title).font(Theme.Font.heading)
-                    if let count {
-                        Text(verbatim: "\(count)")
-                            .font(Theme.Font.label.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
-                    }
-                    Image(systemName: "chevron.right")
-                        .font(Theme.Font.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Open in window")
-            Spacer(minLength: Theme.Space.small)
-            extra()
-        }
+        SectionTitle(title, systemImage: symbol, tint: tint, count: count,
+                     trailing: AnyView(extra()), action: openWindow)
     }
 
     /// Under a list that has more than it shows: "Show 3 more", or "Show less" once grown.
@@ -456,8 +434,11 @@ struct MenuPanel: View {
             } else {
                 grownList(rows.map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +),
                           scrolls: allNotifications) {
+                    let featured = rows.first { NotificationRow.code($0) != nil }?.id
                     ForEach(rows) { entry in
-                        NotificationRow(entry: entry, open: openRow == entry.id) { toggle($openRow, entry.id) }
+                        NotificationRow(entry: entry, open: openRow == entry.id, featured: entry.id == featured) {
+                            toggle($openRow, entry.id)
+                        }
                     }
                 }
                 // A new notification slides in at the top while the oldest of the four leaves at the
@@ -470,22 +451,27 @@ struct MenuPanel: View {
 
     // MARK: footer
 
-    /// Settings and Quit as the panel's other controls: a glass capsule and a glass circle.
+    /// The window, Settings and Quit as the panel's other controls: a glass capsule and two glass
+    /// circles.
     private var footer: some View {
         HStack(spacing: Theme.Space.small) {
             Button {
-                state.showSettings()
+                state.showMainWindow(state.requestedTab)
             } label: {
-                Label("Settings", systemImage: "gearshape")
+                Text("Open window")
                     .font(Theme.Font.label)
             }
             .buttonBorderShape(.capsule)
             .secondaryAction()
             .controlSize(.small)
-            .keyboardShortcut(",", modifiers: .command)
-            .help("Open Settings")
 
             Spacer(minLength: 0)
+
+            IconButton(symbol: "gearshape", label: String(localized: "Open Settings")) {
+                state.showSettings()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+            .help("Open Settings")
 
             IconButton(symbol: "power", label: String(localized: "Quit AndroMac")) {
                 NSApplication.shared.terminate(nil)

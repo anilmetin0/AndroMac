@@ -193,7 +193,11 @@ private struct DeviceCard: View {
     private var title: String { Self.name(device, live) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
+        GlassCard { content }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
             header
 
             // The track while the phone has one, paused too, so Play is one click away; the volume
@@ -267,23 +271,24 @@ private struct DeviceCard: View {
                     // Control Center shows a device. The state moved under the name, which a
                     // phone's default name ("… adlı kişiye ait Galaxy S24+") needs whole.
                     Image(systemName: "smartphone")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(connected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                        .frame(width: 32, height: 32)
-                        .background(.primary.opacity(0.08), in: Circle())
+                        .frame(width: 40, height: 40)
+                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
                                 .fill(Self.dotColor(device: device, connected: connected))
-                                .frame(width: 9, height: 9)
-                                .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                                .frame(width: 11, height: 11)
+                                .overlay(Circle().stroke(.background, lineWidth: 2))
+                                .offset(x: 2, y: 2)
                         }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title)
-                            .font(Theme.Font.heading)
+                            .font(Theme.Font.title)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text(statusLine)
-                            .font(Theme.Font.label)
+                            .font(Theme.Font.body)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -330,24 +335,43 @@ private struct DeviceCard: View {
     /// Compact glass capsules, each with its name: icons alone left look-alike symbols side by
     /// side. More is the round button at the end, like the system's own overflow.
     private var actions: some View {
-        HStack(spacing: Theme.Space.tight + Theme.Space.hair) {
+        HStack(spacing: 6) {
             if live?.caps.contains("find_phone") == true {
-                ActionTile(symbol: "bell", title: String(localized: "Ring"),
+                ActionTile(symbol: "bell.fill", title: String(localized: "Ring"), tint: .orange,
                            help: String(localized: "Ring this phone")) {
                     Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
                 }
             }
             if live?.caps.contains("sms") == true {
-                ActionTile(symbol: "message", title: String(localized: "Messages"),
+                ActionTile(symbol: "message.fill", title: String(localized: "Messages"), tint: .green,
                            help: String(localized: "Open messages")) {
                     state.showMessages(for: device.id)
                 }
             }
             mirrorButton
-            Spacer(minLength: 0)
+            if live?.caps.contains("file") == true {
+                ActionTile(symbol: "folder.fill", title: String(localized: "Files"), tint: .blue,
+                           help: String(localized: "Send files to this phone")) {
+                    chooseFiles()
+                }
+            }
             more
         }
-        .glassGroup()
+        .glassGroup(spacing: 6)
+    }
+
+    /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
+    private func chooseFiles() {
+        NotificationCenter.default.post(name: AppState.closePanel, object: nil)
+        let picker = NSOpenPanel()
+        picker.allowsMultipleSelection = true
+        picker.canChooseDirectories = false
+        NSApp.activate(ignoringOtherApps: true)
+        let id = device.id
+        picker.begin { response in
+            guard response == .OK else { return }
+            FileSending.send(picker.urls, to: id)
+        }
     }
 
     private var mirrorButton: some View {
@@ -355,7 +379,7 @@ private struct DeviceCard: View {
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionTile(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
                           title: running ? String(localized: "Stop") : String(localized: "Screen"),
-                          help: label, active: running) {
+                          tint: .indigo, help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
