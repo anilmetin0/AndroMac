@@ -365,7 +365,10 @@ struct MessagesView: View {
     private var threadList: some View {
         List(selection: Binding(get: { model.selection }, set: { model.select($0) })) {
             ForEach(model.threads) { thread in
-                ThreadRow(thread: thread).tag(thread.id)
+                ThreadRow(thread: thread, selected: model.selection == thread.id)
+                    .tag(thread.id)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.inset)
@@ -403,20 +406,27 @@ struct MessagesView: View {
 
 private struct ThreadRow: View {
     let thread: SMS.Thread
+    /// The open conversation sits on a glass card.
+    var selected = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.Space.small) {
-            Circle()
-                .fill(thread.unread > 0 ? Color.accentColor : Color.clear)
-                .frame(width: 8, height: 8)
-                .padding(.top, Theme.Space.tight)
+        HStack(alignment: .center, spacing: Theme.Space.medium) {
+            // The sender's initial on a round plate; the accent dot beside the time marks unread.
+            Text(verbatim: String(thread.title.first(where: { $0.isLetter }) ?? thread.title.first ?? "?").uppercased())
+                .font(Theme.Font.heading)
+                .foregroundStyle(.secondary)
+                .frame(width: Theme.Size.rowIcon, height: Theme.Size.rowIcon)
+                .background(.primary.opacity(0.08), in: Circle())
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
                     Text(thread.title)
                         .font(Theme.Font.heading)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: Theme.Space.tight)
+                    if thread.unread > 0 {
+                        Circle().fill(Color.accentColor).frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
+                    }
                     RelativeTime(date: thread.date)
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
@@ -427,7 +437,13 @@ private struct ThreadRow: View {
                     .lineLimit(2)
             }
         }
-        .padding(.vertical, Theme.Space.tight)
+        .padding(.horizontal, Theme.Space.medium)
+        .padding(.vertical, Theme.Space.small)
+        .background {
+            if selected {
+                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
@@ -554,11 +570,10 @@ private struct Composer: View {
                              submit: model.send)
                     .frame(height: composeHeight)
                     .padding(.horizontal, Theme.Space.small)
-                    .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
-                        .strokeBorder(Color.secondary.opacity(0.35)))
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
                 Button(action: model.send) {
                     Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 24))
+                        .font(.title2)
                         .foregroundStyle(model.canSend ? Color.accentColor : Color.secondary.opacity(0.5))
                 }
                 .buttonStyle(.plain)
@@ -597,7 +612,7 @@ private struct BubbleView: View {
     var body: some View {
         VStack(alignment: outgoing ? .trailing : .leading, spacing: Theme.Space.hair) {
             Text(text)
-                .font(.system(size: 13))
+                .font(Theme.Font.body)
                 .textSelection(.enabled)
                 .foregroundStyle(outgoing ? Color.white : Color.primary)
                 .padding(.horizontal, Theme.Space.medium)

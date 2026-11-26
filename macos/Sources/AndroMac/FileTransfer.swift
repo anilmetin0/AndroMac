@@ -524,7 +524,7 @@ struct FileConsentView: View {
         // The pairing window's measurements, so the two prompts read as one family.
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             Text("Incoming file")
-                .font(Theme.Font.title)
+                .font(Theme.Font.heading)
 
             if let phone {
                 Text("\(phone) wants to send you a file")
@@ -537,7 +537,7 @@ struct FileConsentView: View {
                 Image(nsImage: NSWorkspace.shared.icon(
                     for: UTType(filenameExtension: (name as NSString).pathExtension) ?? .data))
                     .resizable()
-                    .frame(width: 32, height: 32)
+                    .frame(width: Theme.Size.headerIcon, height: Theme.Size.headerIcon)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
@@ -568,9 +568,9 @@ struct FileConsentView: View {
                     .prominentAction()
                     .keyboardShortcut(.defaultAction)
             }
-            .controlSize(.large)
+            .controlSize(.regular)
         }
         .padding(Theme.Space.large)
-        .frame(width: 380)
+        .frame(width: Theme.promptWidth)
     }
 }

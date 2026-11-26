@@ -70,6 +70,11 @@ enum DemoMode {
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"] == "1" {
             state.devices.removeAll { $0.id == tablet.id }
         }
+        // ANDROMAC_DEMO_SINGLE=1 pairs only the phone: the panel without its phone switcher.
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SINGLE"] == "1" {
+            Store.shared.pairedDevices = [phone]
+            state.devices.removeAll { $0.id == tablet.id }
+        }
         state.focusedDeviceID = phone.id
         // ANDROMAC_DEMO_UNPAIRED=1 starts with nothing paired: the panel's setup card and the
         // welcome window's pairing steps.
@@ -83,11 +88,16 @@ enum DemoMode {
 
         // Oldest first: `add` puts each one on top, so the list ends up newest first, as it would be.
         let now = Date()
+        // ANDROMAC_DEMO_LONG=1 gives the second notification names that do not fit the panel.
+        let long = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LONG"] == "1"
         for (index, entry) in notifications.enumerated().reversed() {
             NotificationHistory.shared.add(
                 NotificationHistory.Entry(
-                    id: "demo-\(index)", app: entry.app, pkg: entry.pkg,
-                    title: entry.title, text: entry.text,
+                    id: "demo-\(index)",
+                    app: long && index == 1 ? "A messenger with a very long name" : entry.app, pkg: entry.pkg,
+                    title: long && index == 1 ? "Deniz and the whole family group chat" : entry.title,
+                    text: long && index == 1
+                        ? "A photo and a long description of where it was taken and why it matters" : entry.text,
                     date: now.addingTimeInterval(Double(index) * -420),
                     image: entry.image, peer: phone.id,
                     actions: index == 1 ? [NotificationAction(index: 0, title: "Reply", reply: true),
@@ -98,6 +108,17 @@ enum DemoMode {
 
         NotificationHistory.shared.entries.forEach { NotificationHistory.shared.markActive($0.id) }
 
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_APPS_EMPTY"] != "1" {
+            let modes: [String: AppModes.Mode] = [
+                "org.thoughtcrime.securesms": .titleOnly,
+                "com.google.android.apps.photos": .off,
+            ]
+            AppModes.shared.replace(with: notifications.map { entry in
+                let mode = modes[entry.pkg] ?? .full
+                return ["pkg": entry.pkg, "label": entry.app, "mode": mode.rawValue]
+            }, from: phone.id)
+        }
+
         ClipboardHistory.shared.record("https://github.com/anilmetin0/AndroMac", direction: .sent)
         ClipboardHistory.shared.record("Meeting room B, 14:30", direction: .received)
         ClipboardHistory.shared.record("brew install --cask andromac", direction: .sent)
@@ -105,7 +126,13 @@ enum DemoMode {
         // ANDROMAC_DEMO_TAB picks which tab the window opens on, so each screenshot is one launch
         // rather than a click nobody can script reliably.
         // ANDROMAC_DEMO_SETTINGS=permissions picks the settings section the same way.
-        let section = SettingsSection(rawValue: ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] ?? "")
+        let settings = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] ?? ""
+        let section: SettingsSection? = switch settings {
+        case "files": .sharing
+        case "mirroring": .calls
+        case "permissions", "updates", "advanced": .privacy
+        default: SettingsSection(rawValue: settings)
+        }
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] {
         case "notifications": state.requestedTab = .notifications
         case "settings":
