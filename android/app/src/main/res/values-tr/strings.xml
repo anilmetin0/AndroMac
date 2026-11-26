@@ -388,4 +388,8 @@
     <string name="bt_pair_title">%1$s ile eşleştir</string>
     <string name="bt_pair_text">Mac\'te aramalar için dokunup eşleştir</string>
     <string name="share_text_title">Bu metin Mac\'in panosuna kopyalansın mı?</string>
+
+    <!-- redesign -->
+    <string name="tile_on">Açık</string>
+    <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
 </resources>

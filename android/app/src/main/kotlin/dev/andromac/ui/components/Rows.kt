@@ -1,0 +1,156 @@
+package dev.andromac.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import dev.andromac.R
+import dev.andromac.ui.theme.LocalStatusColors
+
+/** The small caps-free label above a group of rows. */
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 8.dp),
+    )
+}
+
+/** Rows inside one rounded surface. */
+@Composable
+fun GroupCard(
+    modifier: Modifier = Modifier,
+    container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        color = container,
+        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) { Column(Modifier.padding(vertical = 4.dp), content = content) }
+}
+
+/** Body text between sections: an intro or a footnote. */
+@Composable
+fun NoteText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 8.dp),
+    )
+}
+
+/** The tinted square a row's icon sits in. */
+@Composable
+fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer) {
+    Box(
+        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(22.dp)) }
+}
+
+private val transparentRow
+    @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+/** A row that opens something: [onClick] runs on tap; a chevron closes the row. */
+@Composable
+fun NavRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: Int? = null,
+    titleColor: Color = Color.Unspecified,
+    chevron: Boolean = true,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(title, color = titleColor) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        leadingContent = icon?.let { { IconBox(it) } },
+        trailingContent = if (chevron) {
+            { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else null,
+        colors = transparentRow,
+        modifier = modifier.alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    )
+}
+
+/** A row whose whole surface toggles; announced as the switch it is. */
+@Composable
+fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: Int? = null,
+    enabled: Boolean = true,
+) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        leadingContent = icon?.let { { IconBox(it) } },
+        // The row carries the semantics; the switch itself stays out of TalkBack's way.
+        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {}) },
+        colors = transparentRow,
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+    )
+}
+
+/** A label and a value on one line (the connection details). */
+@Composable
+fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
+    ListItem(
+        headlineContent = { Text(label) },
+        trailingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        colors = transparentRow,
+        modifier = modifier,
+    )
+}
+
+/** One step of a guide or a permission: a done mark or an open circle, the step, its live state. */
+@Composable
+fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+        leadingContent = {
+            Icon(
+                painterResource(if (done) R.drawable.ic_step_done else R.drawable.ic_step_pending),
+                contentDescription = null,
+                tint = if (done) LocalStatusColors.current.ok else MaterialTheme.colorScheme.outline,
+            )
+        },
+        colors = transparentRow,
+        modifier = modifier,
+    )
+}

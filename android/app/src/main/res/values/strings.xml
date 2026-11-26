@@ -399,4 +399,8 @@
     <string name="bt_pair_title">Pair with %1$s</string>
     <string name="bt_pair_text">Tap to pair for calls on your Mac</string>
     <string name="share_text_title">Copy this to your Mac\'s clipboard?</string>
+
+    <!-- redesign -->
+    <string name="tile_on">On</string>
+    <string name="pairing_secure">End-to-end encrypted, on this Wi-Fi only</string>
 </resources>
