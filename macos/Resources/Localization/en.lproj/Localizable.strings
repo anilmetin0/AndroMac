@@ -130,8 +130,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -164,6 +164,7 @@
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
+"Mac" = "Mac";
 "macOS could not open Bluetooth call audio. Continue the call on your phone." = "macOS could not open Bluetooth call audio. Continue the call on your phone.";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -221,6 +222,7 @@
 "Open on phone" = "Open on phone";
 "Open Settings" = "Open Settings";
 "Open the release page" = "Open the release page";
+"Open window" = "Open window";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Pair" = "Pair";
 "Pair once and the phone reconnects on its own" = "Pair once and the phone reconnects on its own";
@@ -276,6 +278,7 @@
 "Send" = "Send";
 "Send a test notification from this phone" = "Send a test notification from this phone";
 "Send automatically" = "Send automatically";
+"Send files to this phone" = "Send files to this phone";
 "Send my clipboard here" = "Send my clipboard here";
 "Send to Android" = "Send to Android";
 "Send to phone" = "Send to phone";
