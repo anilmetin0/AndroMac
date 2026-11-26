@@ -38,6 +38,8 @@ enum Theme {
         static let row: CGFloat = 10
         static let medium: CGFloat = 12
         static let large: CGFloat = 16
+        /// A glass card on the menu bar panel; the main window's cards use `large`.
+        static let card: CGFloat = 18
         /// The menu bar panel's own corner before macOS 26.
         static let legacyPanel: CGFloat = 10
         /// The menu bar panel's window corner on macOS 26+, measured on a 2x capture of the real
@@ -50,8 +52,8 @@ enum Theme {
     static let inset: CGFloat = Space.medium
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.
     static let panelInset: CGFloat = Space.large
-    /// The panel width, close to Control Center's.
-    static let panelWidth: CGFloat = 320
+    /// The panel width, as drawn in `docs/design/macos/Main.dc.html`.
+    static let panelWidth: CGFloat = 360
 }
 
 extension View {
@@ -106,5 +108,112 @@ extension View {
         } else {
             self
         }
+    }
+
+    /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
+    /// the glass (an active tile), `interactive` makes it react to the pointer.
+    @ViewBuilder
+    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
+        if #available(macOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            self.glassEffect(interactive ? base.interactive() : base, in: shape)
+        } else {
+            self
+                .background(tint.map { AnyShapeStyle($0.opacity(0.25)) } ?? AnyShapeStyle(.thinMaterial), in: shape)
+                .overlay(shape.stroke(Color.primary.opacity(0.08), lineWidth: 1))
+        }
+    }
+}
+
+// MARK: - glass components
+
+/// A rounded glass card: the phone on the panel (radius 18), a notification in the window (16).
+struct GlassCard<Content: View>: View {
+    var radius: CGFloat = Theme.Radius.card
+    var padding: CGFloat = Theme.Space.medium
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassSurface(in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// A coloured rounded square with a white symbol, as the System Settings sidebar has. With the
+/// plain icon style on it is the bare symbol instead.
+struct AppIconSquare: View {
+    let systemImage: String
+    let tint: Color
+    var size: CGFloat = 22
+    @AppStorage("colorIcons") private var colorIcons = true
+
+    var body: some View {
+        Group {
+            if colorIcons {
+                Image(systemName: systemImage)
+                    .font(.system(size: size * 0.5, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(tint, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+            } else {
+                Image(systemName: systemImage)
+                    .font(.system(size: size * 0.55, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: size, height: size)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A section's name with its square icon, an optional count and one trailing control.
+struct SectionTitle: View {
+    let title: LocalizedStringKey
+    var systemImage: String?
+    var tint: Color = .gray
+    var count: Int?
+    var trailing: AnyView?
+    /// Makes the icon, name and count one button, to the section's page in the window.
+    var action: (() -> Void)?
+
+    init(_ title: LocalizedStringKey, systemImage: String? = nil, tint: Color = .gray, count: Int? = nil,
+         trailing: AnyView? = nil, action: (() -> Void)? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tint = tint
+        self.count = count
+        self.trailing = trailing
+        self.action = action
+    }
+
+    private var leading: some View {
+        HStack(spacing: Theme.Space.small) {
+            if let systemImage { AppIconSquare(systemImage: systemImage, tint: tint, size: 20) }
+            Text(title).font(Theme.Font.heading)
+            if let count {
+                Text(verbatim: "\(count)")
+                    .font(Theme.Font.heading.weight(.medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    var body: some View {
+        HStack(spacing: Theme.Space.small) {
+            if let action {
+                Button(action: action) { leading }
+                    .buttonStyle(.plain)
+                    .help("Open in window")
+            } else {
+                leading
+            }
+            Spacer(minLength: Theme.Space.small)
+            trailing
+        }
+        .frame(height: 28)
     }
 }
