@@ -73,7 +73,7 @@ private enum AppColumns {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         // The list row's own insets plus its inset style's margin, so the titles sit over the cells.
-        .padding(.horizontal, Theme.Space.small + Theme.inset + Theme.Space.tight)
+        .padding(.horizontal, Theme.Space.xxlarge)
         .padding(.top, Theme.Space.small)
         .padding(.bottom, Theme.Space.tight)
     }
@@ -95,9 +95,9 @@ private struct AppCell: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: app.pkg, fallback: app.label, size: 32)
+            AppIcon(pkg: app.pkg, fallback: app.label, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: 0) {
-                Text(app.label).font(Theme.Font.title).lineLimit(1)
+                Text(app.label).font(Theme.Font.heading).lineLimit(1)
                 Text(app.pkg)
                     .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)

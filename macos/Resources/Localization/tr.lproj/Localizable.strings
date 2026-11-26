@@ -421,6 +421,8 @@
 "What macOS lets AndroMac do." = "macOS'un AndroMac'e tanıdığı izinler.";
 "Which phone notifications reach this Mac." = "Telefon bildirimlerinden hangilerinin bu Mac'e ulaştığı.";
 
+"Clear notification history" = "Bildirim geçmişini temizle";
+
 /* macOS settings */
 "Accept files from paired phones without asking." = "Eşleşmiş telefonlardan gelen dosyaları sormadan kabul et.";
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";

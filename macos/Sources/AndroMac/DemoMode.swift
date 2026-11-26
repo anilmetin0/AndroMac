@@ -107,6 +107,17 @@ enum DemoMode {
 
         NotificationHistory.shared.entries.forEach { NotificationHistory.shared.markActive($0.id) }
 
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_APPS_EMPTY"] != "1" {
+            let modes: [String: AppModes.Mode] = [
+                "org.thoughtcrime.securesms": .titleOnly,
+                "com.google.android.apps.photos": .off,
+            ]
+            AppModes.shared.replace(with: notifications.map { entry in
+                let mode = modes[entry.pkg] ?? .full
+                return ["pkg": entry.pkg, "label": entry.app, "mode": mode.rawValue]
+            }, from: phone.id)
+        }
+
         ClipboardHistory.shared.record("https://github.com/anilmetin0/AndroMac", direction: .sent)
         ClipboardHistory.shared.record("Meeting room B, 14:30", direction: .received)
         ClipboardHistory.shared.record("brew install --cask andromac", direction: .sent)

@@ -108,6 +108,8 @@ struct MainWindow: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $state.requestedTab) {
+                phoneCard
+                    .listRowBackground(Color.clear)
                 // What came from the phone, each page with its own settings beside it, then the
                 // settings that belong to no list.
                 Section {
@@ -117,8 +119,7 @@ struct MainWindow: View {
                     ForEach(SettingsSection.sidebar) { row(.setting($0)) }
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) { phoneCard }
-            .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: Self.sidebarMax)
+            .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
         } detail: {
             Group {
                 if state.requestedTab == .messages {
@@ -141,6 +142,7 @@ struct MainWindow: View {
                 if state.requestedTab == .notifications || state.requestedTab == .clipboard {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Clear") { clearTarget = state.requestedTab }
+                            .controlSize(.regular)
                             .disabled(nothingToClear)
                     }
                 }
@@ -217,6 +219,8 @@ struct MainWindow: View {
     /// The sidebar, then Messages' conversation list and a conversation that still reads.
     static let minWidth: CGFloat = 760
 
+    private static let sidebarMin: CGFloat = 190
+    private static let sidebarIdeal: CGFloat = 210
     static let sidebarMax: CGFloat = 240
     /// A page's settings beside its list: the inspector's ideal width, and what the list keeps.
     static let inspectorWidth: CGFloat = 280
@@ -242,21 +246,21 @@ struct MainWindow: View {
             ?? Store.shared.pairedDevices.first
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
             Button { state.requestedTab = .setting(.devices) } label: {
-                HStack(spacing: Theme.Space.small + 2) {
+                HStack(spacing: Theme.Space.medium) {
                     Image(systemName: "smartphone")
-                        .font(.system(size: 16))
+                        .font(Theme.Font.body)
                         .foregroundStyle(live == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                        .frame(width: 36, height: 36)
-                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
+                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
                                 .fill(live == nil ? Color.orange : Color.green)
-                                .frame(width: 10, height: 10)
+                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
                                 .overlay(Circle().stroke(.background, lineWidth: 2))
                                 .offset(x: 2, y: 2)
                         }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(name).font(Theme.Font.title).lineLimit(1).truncationMode(.middle)
+                        Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
                             Text(cardStatus(live)).fixedSize()
@@ -266,14 +270,12 @@ struct MainWindow: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(Theme.Space.small + 2)
+                .padding(Theme.Space.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
+                .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, Theme.Space.small + 2)
-            .padding(.bottom, Theme.Space.small)
             .help("Open device settings")
             .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live))"))
         }
@@ -293,11 +295,7 @@ struct MainWindow: View {
             Text(tab.title)
         } icon: {
             if colorIcons {
-                Image(systemName: tab.tileSymbol)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 22, height: 22)
-                    .background(tab.tint.gradient, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+                AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint)
             } else {
                 Image(systemName: tab.symbol)
             }
@@ -379,6 +377,7 @@ private struct PageSettings: ViewModifier {
                         Button(action: toggleSettings) {
                             Label("Settings", systemImage: "slider.horizontal.3")
                         }
+                        .controlSize(.regular)
                         .help("Settings")
                         .keyboardShortcut("i", modifiers: [.command, .option])
                     }

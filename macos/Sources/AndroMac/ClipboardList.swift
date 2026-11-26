@@ -58,6 +58,7 @@ struct ClipboardList: View {
                         Text(HistoryList.heading(group.day))
                             .font(Theme.Font.body.weight(.semibold))
                             .foregroundStyle(.secondary)
+                            .padding(.leading, Theme.Space.small)
                     }
                 }
             }
@@ -85,13 +86,13 @@ private struct ClipboardRow: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(alignment: .center, spacing: 14) {
-                AppIconSquare(systemImage: entry.direction.symbol, tint: .blue, size: 32)
+            HStack(alignment: .center, spacing: Theme.Space.medium) {
+                AppIconSquare(systemImage: entry.direction.symbol, tint: .blue, size: Theme.Size.rowIcon)
                     .help(entry.direction.label)
 
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                     Text(entry.preview)
-                        .font(.system(size: 13))
+                        .font(.body)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: Theme.Space.tight) {
@@ -99,7 +100,7 @@ private struct ClipboardRow: View {
                         Text(verbatim: "·")
                         RelativeTime(date: entry.date)
                     }
-                    .font(Theme.Font.body)
+                    .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)
                 }
 
@@ -113,8 +114,8 @@ private struct ClipboardRow: View {
                     .contentTransition(.symbolEffect(.replace))
                     .animation(.easeOut(duration: 0.18), value: justCopied)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, featured ? 14 : 8)
+            .padding(.horizontal, Theme.Space.large)
+            .padding(.vertical, Theme.Space.tight)
             .contentShape(Rectangle())
             .background {
                 if featured {

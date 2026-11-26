@@ -13,16 +13,17 @@ extension View {
 private struct HoverHighlight: ViewModifier {
     @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
             .background {
                 RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                     .fill(.primary.opacity(hovered && enabled ? 0.06 : 0))
-                    .padding(.horizontal, -Theme.Space.tight - 2)
+                    .padding(.horizontal, -Theme.highlightBleed)
             }
             .onHover { hovered = $0 }
-            .animation(.easeOut(duration: 0.12), value: hovered)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
     }
 }
 
@@ -48,7 +49,7 @@ struct IconButton: View {
     }
 }
 
-/// A labelled action under the phone: a 54 pt glass tile with a coloured icon square over a
+/// A labelled action under the phone: a compact glass tile with a coloured icon square over a
 /// one-word name, so a row of them reads without hovering. The full description stays in the
 /// tooltip and the VoiceOver label.
 struct ActionTile: View {
@@ -62,7 +63,7 @@ struct ActionTile: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: Theme.Space.tight) {
-                AppIconSquare(systemImage: symbol, tint: tint, size: 20)
+                AppIconSquare(systemImage: symbol, tint: tint, size: Theme.Size.sectionIcon)
                     .contentTransition(.symbolEffect(.replace))
                 Text(title)
                     .font(Theme.Font.label.weight(.medium))
@@ -70,9 +71,9 @@ struct ActionTile: View {
                     .minimumScaleFactor(0.8)
             }
             .foregroundStyle(active ? Color.accentColor : Color.primary)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true,
+            .frame(maxWidth: .infinity, minHeight: Theme.Size.tile)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true,
                           tint: active ? Color.accentColor.opacity(0.3) : nil)
         }
         .buttonStyle(.plain)
@@ -86,6 +87,7 @@ struct ActionTile: View {
 struct BatteryBadge: View {
     let percent: Int
     let charging: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: Theme.Space.tight) {
@@ -95,11 +97,11 @@ struct BatteryBadge: View {
                     .foregroundStyle(.green)
             }
             Text("\(percent)%")
-                .font(Theme.Font.title.monospacedDigit())
+                .font(Theme.Font.heading.monospacedDigit())
                 .contentTransition(.numericText(value: Double(percent)))
-                .animation(.snappy(duration: 0.3), value: percent)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: percent)
             Image(systemName: symbol)
-                .font(Theme.Font.title)
+                .font(Theme.Font.heading)
                 .foregroundStyle(tint)
         }
         .fixedSize()
@@ -346,7 +348,7 @@ struct NotificationRow: View {
                 : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
             return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight + Theme.Space.small
         }
-        return 46
+        return Theme.Size.notificationRow
     }
 
     /// Side by side when they fit beside the indent, as Reply and Mark as read do.
@@ -356,9 +358,9 @@ struct NotificationRow: View {
 
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
-    private static let iconSize: CGFloat = 28
+    private static let iconSize = Theme.Size.panelIcon
     /// The row's own inset, so a glass card behind the newest code has room round its content.
-    private static let sideInset: CGFloat = 10
+    private static let sideInset: CGFloat = Theme.Space.medium
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 180
     /// The open text starts under the app name: the icon and the gap after it.
@@ -368,7 +370,7 @@ struct NotificationRow: View {
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
     private static func textHeight(_ entry: NotificationHistory.Entry) -> CGFloat {
-        let font = NSFont.systemFont(ofSize: 11)
+        let font = NSFont.preferredFont(forTextStyle: .subheadline)
         let bounds = (fullText(entry) as NSString).boundingRect(
             with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
@@ -420,11 +422,11 @@ struct NotificationRow: View {
         // macOS draws under the pointer.
         .background {
             if featured && !open {
-                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             }
         }
         .background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
                 .fill(.primary.opacity(hovered || open ? 0.06 : 0))
         }
         .onHover { hovered = $0 }
@@ -612,12 +614,12 @@ struct NotificationRow: View {
 /// unfolds the whole text, selectable, with Copy and Open link under it. One row is open at a
 /// time (MenuPanel), and the list's height is the sum of `height`.
 struct ClipRow: View {
-    static let foldedHeight: CGFloat = 30
+    static let foldedHeight: CGFloat = Theme.Size.panelRow
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 160
     /// The open text starts under the folded text: the icon column and the gap after it.
     /// 20 wide, as the section's glyph above it: the text lines up under the section's title.
-    private static let indent: CGFloat = 20 + Theme.Space.small
+    private static let indent = Theme.Size.sectionIcon + Theme.Space.small
     private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - indent
 
     static func height(_ text: String, open: Bool) -> CGFloat {
@@ -630,7 +632,7 @@ struct ClipRow: View {
         let bounds = (text as NSString).boundingRect(
             with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: NSFont.systemFont(ofSize: 12)]
+            attributes: [.font: NSFont.preferredFont(forTextStyle: .body)]
         )
         return min(ceil(bounds.height) + 2, openTextMax)
     }
@@ -663,7 +665,7 @@ struct ClipRow: View {
                         if open {
                             Text(direction.label).font(Theme.Font.label).foregroundStyle(.secondary)
                         } else {
-                            Text(trimmed.replacingOccurrences(of: "\n", with: " ")).font(Theme.Font.heading.weight(.regular))
+                            Text(trimmed.replacingOccurrences(of: "\n", with: " ")).font(Theme.Font.body)
                         }
                     }
                     .lineLimit(1)
@@ -703,7 +705,7 @@ struct ClipRow: View {
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                 .fill(.primary.opacity(hovered || open ? 0.06 : 0))
-                .padding(.horizontal, -Theme.Space.tight - 2)
+                .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -759,7 +761,7 @@ struct MediaRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: media.pkg, fallback: media.app, size: 36)
+            AppIcon(pkg: media.pkg, fallback: media.app, size: Theme.Size.panelIcon)
             VStack(alignment: .leading, spacing: 0) {
                 Text(media.title)
                     .font(Theme.Font.heading)
@@ -775,7 +777,7 @@ struct MediaRow: View {
             control("forward.fill", label: String(localized: "Next"), cmd: "next")
         }
         .glassGroup(spacing: Theme.Space.tight)
-        .frame(height: 36)
+        .frame(height: Theme.Size.panelIcon)
     }
 
     /// Players pad the artist field ("SELIN • Recommended for you"); the part before the first

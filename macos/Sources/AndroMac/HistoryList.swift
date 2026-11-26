@@ -71,6 +71,7 @@ struct HistoryList: View {
                         Text(Self.heading(group.day))
                             .font(Theme.Font.body.weight(.semibold))
                             .foregroundStyle(.secondary)
+                            .padding(.leading, Theme.Space.small)
                     }
                 }
             }
@@ -91,26 +92,36 @@ struct HistoryList: View {
 
     /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
     private var chips: some View {
-        HStack(spacing: 6) {
-            chip(String(localized: "All"), selected: app == nil) { app = nil }
-            ForEach(apps, id: \.self) { name in
-                chip(name, selected: app == name) { app = name }
+        ScrollView(.horizontal) {
+            HStack(spacing: Theme.Space.small) {
+                chip(String(localized: "All"), selected: app == nil) { app = nil }
+                ForEach(apps, id: \.self) { name in
+                    chip(name, selected: app == name) { app = name }
+                }
             }
-            Spacer(minLength: 0)
+            .glassGroup()
+            .padding(.horizontal, Theme.Space.xxlarge)
         }
-        .glassGroup(spacing: 6)
-        .padding(.horizontal, Theme.inset + Theme.Space.tight)
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
         .padding(.top, Theme.Space.small)
         .padding(.bottom, Theme.Space.tight)
     }
 
+    private static let chipLabelWidth: CGFloat = 130
+
     @ViewBuilder
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         let button = Button(action: action) {
-            Text(verbatim: title).font(Theme.Font.body).lineLimit(1)
+            Text(verbatim: title)
+                .font(Theme.Font.label)
+                .lineLimit(1)
+                .frame(maxWidth: Self.chipLabelWidth)
         }
         .buttonBorderShape(.capsule)
-        .controlSize(.regular)
+        .controlSize(.small)
+        .fixedSize(horizontal: true, vertical: false)
+        .help(Text(verbatim: title))
         if selected {
             button.prominentAction().accessibilityAddTraits(.isSelected)
         } else {
@@ -136,23 +147,23 @@ private struct HistoryRow: View {
     private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            AppIcon(pkg: entry.pkg, fallback: entry.app, size: 40)
+        HStack(alignment: .center, spacing: Theme.Space.medium) {
+            AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(spacing: Theme.Space.tight) {
                     Text(entry.app).lineLimit(1)
                     Text(verbatim: "·")
                     RelativeTime(date: entry.date).fixedSize()
                 }
-                .font(Theme.Font.body)
+                .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
                 if !entry.title.isEmpty {
-                    Text(entry.title).font(Theme.Font.title)
+                    Text(entry.title).font(.headline).lineLimit(2)
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
                 if !entry.text.isEmpty {
                     Text(NotificationMirror.tidy(entry.text))
-                        .font(.system(size: 13))
+                        .font(.body)
                         .textSelection(.enabled)
                 }
                 if !entry.buttons.isEmpty {
@@ -164,11 +175,11 @@ private struct HistoryRow: View {
             if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
             else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
             if entry.image != nil {
-                NotificationPicture(entry: entry, size: 56)
+                NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, featured ? 14 : 8)
+        .padding(.horizontal, Theme.Space.large)
+        .padding(.vertical, Theme.Space.tight)
         .background {
             if featured {
                 Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))

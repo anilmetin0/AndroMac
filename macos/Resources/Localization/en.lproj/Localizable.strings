@@ -83,6 +83,7 @@
 "Choose what moves between your phones and this Mac." = "Choose what moves between your phones and this Mac.";
 "Choose when the Mac sends copied text to your phones." = "Choose when the Mac sends copied text to your phones.";
 "Clear" = "Clear";
+"Clear notification history" = "Clear notification history";
 "Clear the clipboard history?" = "Clear the clipboard history?";
 "Clear the notification history?" = "Clear the notification history?";
 "Clipboard" = "Clipboard";
@@ -170,8 +171,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";
