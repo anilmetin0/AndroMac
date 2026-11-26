@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>AndroMac eşleştirme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#00658B}a:hover{color:#004C69}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6FAFE; font-family: 'Roboto Flex', Roboto, sans-serif; color: #171C20; display: flex; flex-direction: column; padding: 16px 16px 24px">
+  <header style="display: flex; align-items: center; gap: 4px; height: 64px">
+    <button aria-label="Geri" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center; color: #171C20">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+    </button>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 500">Mac'le eşleştir</h1>
+  </header>
+
+  <ol aria-label="Adımlar" style="list-style: none; margin: 8px 8px 0; padding: 0; display: flex; gap: 6px">
+    <li style="flex: 1; height: 6px; border-radius: 3px; background: #00658B"><span style="position: absolute; left: -9999px">Mac bulundu</span></li>
+    <li style="flex: 1; height: 6px; border-radius: 3px; background: #00658B"><span style="position: absolute; left: -9999px">Kodu karşılaştır</span></li>
+    <li style="flex: 1; height: 6px; border-radius: 3px; background: #C3CCD3"><span style="position: absolute; left: -9999px">İzinler</span></li>
+  </ol>
+
+  <section style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 0 12px">
+    <div style="display: flex; align-items: center; gap: 14px; color: #00658B">
+      <div style="width: 64px; height: 64px; border-radius: 22px; background: #C5E7FF; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>
+      </div>
+      <svg width="40" height="12" viewBox="0 0 40 12" fill="none" stroke="#6F7980" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6" aria-hidden="true"><path d="M2 6h36"></path></svg>
+      <div style="width: 64px; height: 64px; border-radius: 22px; background: #C5E7FF; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"></rect><path d="M2 19h20"></path></svg>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.2px">Kodlar aynı mı?</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 24px; color: #40484E">MacBook Pro ekranındaki kodla karşılaştır. Aynıysa iki cihazda da onayla.</p>
+    </div>
+    <div aria-label="Eşleştirme kodu 482 915" style="display: flex; gap: 10px">
+      <span style="width: 92px; height: 76px; border-radius: 24px; background: #EAEEF2; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 600; letter-spacing: 2px; font-variant-numeric: tabular-nums">482</span>
+      <span style="width: 92px; height: 76px; border-radius: 24px; background: #EAEEF2; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 600; letter-spacing: 2px; font-variant-numeric: tabular-nums">915</span>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #556068; display: flex; align-items: center; gap: 6px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Uçtan uca şifreli, yalnız bu Wi‑Fi'de
+    </p>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <button style="height: 56px; border: 0; border-radius: 28px; background: #00658B; color: #FFFFFF; font-size: 16px; font-weight: 600">Aynı, eşleştir</button>
+    <button style="height: 56px; border: 0; border-radius: 28px; background: transparent; color: #00658B; font-size: 16px; font-weight: 600">Farklı, iptal et</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

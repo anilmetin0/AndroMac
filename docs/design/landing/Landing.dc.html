@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AndroMac: your Android phone, on your Mac</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&amp;family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0c1622}
+a{color:#7fe0cc}a:hover{color:#a6ecdd}
+*{box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;transition:transform .18s cubic-bezier(.2,.75,.2,1),background-color .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-mint{background:#7fe0cc;color:#08212a}
+.btn-mint:hover{background:#a6ecdd;color:#08212a;box-shadow:0 10px 24px rgb(127 224 204 / .25)}
+.btn-ghost{border:2px solid #25384c;color:#e8eef4}
+.btn-ghost:hover{border-color:#e8eef4;color:#e8eef4}
+.enter{animation:up .7s cubic-bezier(.2,.75,.2,1) backwards}
+.enter-2{animation-delay:.08s}.enter-3{animation-delay:.16s}.enter-4{animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes pop{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes live{50%{box-shadow:0 0 0 6px rgb(74 222 128 / .18)}}
+@keyframes fill{from{width:0}}
+.pop{animation:pop .55s cubic-bezier(.16,1,.3,1)}
+.rise{animation:rise .5s cubic-bezier(.16,1,.3,1)}
+.dot{animation:live 2.4s ease-in-out infinite}
+.bar{animation:fill 1.6s cubic-bezier(.4,0,.2,1)}
+.glass{background:linear-gradient(180deg,rgb(255 255 255 / .16),rgb(255 255 255 / .06)),rgb(30 40 54 / .5);border:1px solid rgb(255 255 255 / .22);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),0 18px 40px rgb(0 0 0 / .35);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.step{transition:opacity .35s,border-color .35s}
+.step:hover{opacity:1}
+.hero-devices{animation:drift linear both;animation-timeline:scroll();animation-range:0 700px}
+@keyframes drift{to{transform:translateY(60px) scale(.96);opacity:.5}}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)}
+.plus{transition:transform .25s}
+section{scroll-margin-top:72px}
+.dev{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 80% at 80% 0%,#24476d 0%,transparent 60%),#17304d}
+.mac{position:absolute;left:5%;width:44%;container-type:inline-size}
+.mac img{display:block;width:100%;border-radius:4.5cqi;box-shadow:0 24px 60px rgb(0 0 0 / .4)}
+.phone{position:absolute;left:52%;width:44.7%;aspect-ratio:1080/2424;border:5px solid #05101c;border-radius:12%/5.4%;background:#131418;box-shadow:0 0 0 2px #2a3442,0 24px 60px rgb(0 0 0 / .4);overflow:hidden;container-type:inline-size;font-family:Roboto,system-ui,sans-serif;color:#e6e8ec}
+.phone::before{content:"";position:absolute;top:4cqi;left:50%;width:4.4cqi;height:4.4cqi;margin-left:-2.2cqi;border-radius:50%;background:#05101c;z-index:2}
+.ph-st{display:flex;justify-content:space-between;align-items:center;font-size:3.4cqi;padding:4.4cqi 7cqi 0}
+.ph-st i{display:block;width:5.6cqi;height:2.8cqi;border-radius:.6cqi;background:#e6e8ec}
+.ph-in{padding:0 5cqi}
+.ph-title{font-size:5.6cqi;padding:7cqi 0 4.5cqi}
+.ph-card{display:flex;align-items:center;gap:3.5cqi;background:#222327;border-radius:4cqi;padding:4.5cqi}
+.ph-card .dot{width:3cqi;height:3cqi;border-radius:50%;background:#4ade80;flex:none}
+.ph-card b{display:block;font-weight:500;font-size:5.2cqi}
+.ph-card small{display:block;font-size:3.6cqi;color:#a9adb6;margin-top:1cqi}
+.ph-sec{color:#7cc8f8;font-size:3.6cqi;font-weight:500;margin:6cqi 2cqi 2.5cqi}
+.ph-list{background:#222327;border-radius:4cqi;padding:.5cqi 4cqi}
+.ph-row{display:flex;justify-content:space-between;align-items:center;padding:3.6cqi 0;font-size:4.1cqi}
+.ph-sw{width:13cqi;height:7.6cqi;border-radius:99px;background:#7cc8f8;position:relative}
+.ph-sw::after{content:"";position:absolute;right:.9cqi;top:.9cqi;width:5.8cqi;height:5.8cqi;border-radius:50%;background:#0b3a55}
+.note{position:absolute;right:4%;top:20px;width:46%;border-radius:18px;padding:12px 14px;display:flex;gap:11px;font-size:13px;line-height:1.38;color:#f2f4f7;z-index:3}
+.note .ic{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center}
+.note .meta{display:flex;justify-content:space-between;color:#c9d1db;font-size:12px}
+.chip{display:inline-block;margin-top:7px;padding:4px 11px;border-radius:999px;font-weight:600;font-size:12px}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+@media (max-width: 900px){
+.split{flex-direction:column !important}
+.sticky-col{top:64px !important;z-index:5;order:-1;width:100%}
+.dev-story{height:430px !important}
+.hero-devices{height:440px !important;width:100%}
+.note{width:60% !important}
+.steps-col{gap:0 !important}
+.step{min-height:auto !important;padding:28px 0 !important}
+.hero-grid{flex-direction:column !important}
+h1.big{font-size:52px !important}
+}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 34px}
+.h1{margin:0;font-size:76px;line-height:1.02;letter-spacing:-0.04em;font-weight:900}
+.h2{margin:0;font-size:47px;line-height:1.08;letter-spacing:-0.03em;font-weight:800}
+.h3{margin:0;font-size:29px;line-height:1.15;letter-spacing:-0.02em;font-weight:800}
+.lede{margin:21px 0 0;font-size:21px;line-height:1.55;color:#a3b1bf;max-width:36ch}
+.sub{margin:21px 0 0;font-size:18px;line-height:1.6;color:#a3b1bf;max-width:52ch}
+.sec{padding:144px 0}
+.card{background:#132131;border:1px solid #25384c;border-radius:21px;padding:34px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-2px);border-color:#35506b}
+.card p{margin:13px 0 0;color:#a3b1bf;line-height:1.6;font-size:17px}
+.lang{display:inline-flex;padding:3px;border:1px solid #25384c;border-radius:999px;font-size:13px;font-weight:700}
+.lang button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;color:#a3b1bf;min-width:21px;text-align:center}
+.lang button:hover{color:#e8eef4}
+.lang .on{background:#e8eef4;color:#0c1622}
+.stat{display:flex;flex-direction:column;gap:5px}
+.stat b{font-size:29px;font-weight:800;letter-spacing:-0.02em;color:#e8eef4;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:#a3b1bf}
+.navlink{color:#a3b1bf;text-decoration:none}
+.navlink:hover{color:#e8eef4}
+@media (max-width: 900px){.h1{font-size:47px}.h2{font-size:34px}.sec{padding:89px 0}.wrap{padding:0 21px}.stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+</style>
+</helmet>
+
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #e8eef4; background: #0c1622; min-height: 100vh">
+
+<header style="position: sticky; top: 0; z-index: 20; background: rgb(12 22 34 / .72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgb(37 56 76 / .7)">
+<div class="wrap" style="padding-top: 13px; padding-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 21px; flex-wrap: wrap">
+<a href="#top" style="display: flex; align-items: center; gap: 13px; color: #e8eef4; text-decoration: none; font-weight: 800; font-size: 19px"><img src="/_blob/dbee8a394598bcc8b4b10555662654cf" alt="" style="width: 34px; height: 34px; border-radius: 8px">AndroMac</a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 21px; flex-wrap: wrap; font-size: 15px">
+<a class="navlink" href="#how">{{ t.navHow }}</a>
+<a class="navlink" href="#privacy">{{ t.navPrivacy }}</a>
+<a class="navlink" href="#faq">{{ t.navFaq }}</a>
+<a class="navlink" href="https://github.com/anilmetin0/AndroMac" style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #25384c; border-radius: 999px; padding: 6px 13px; color: #e8eef4"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>GitHub<span style="color: #e3b341" aria-hidden="true">★</span>{{ stars }}</a>
+<div class="lang" role="group" aria-label="Language">
+<sc-if value="{{ isEn }}" hint-placeholder-val="{{ true }}"><button type="button" class="on" aria-pressed="true" onClick="{{ toEn }}">EN</button><button type="button" aria-pressed="false" onClick="{{ toTr }}">TR</button></sc-if>
+<sc-if value="{{ isTr }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="false" onClick="{{ toEn }}">EN</button><button type="button" class="on" aria-pressed="true" onClick="{{ toTr }}">TR</button></sc-if>
+</div>
+<a class="btn btn-mint" href="#install" style="min-height: 42px; padding: 0 21px; font-size: 15px">{{ t.navCta }}</a>
+</nav>
+</div>
+</header>
+
+<section id="top" style="position: relative; overflow: hidden; background: radial-gradient(90% 70% at 75% 10%, #1c3a5c 0%, transparent 60%), #0c1622">
+<div class="wrap hero-grid" style="padding-top: 89px; padding-bottom: 89px; display: flex; gap: 55px; align-items: center">
+<div style="flex: 382 1 380px; min-width: 0">
+<p class="enter" style="margin: 0 0 21px; color: #7fe0cc; font-weight: 700; font-size: 15px; letter-spacing: .02em">{{ t.eyebrow }}</p>
+<h1 class="h1 big enter enter-2">{{ t.h1 }}</h1>
+<p class="lede enter enter-3">{{ t.lede }}</p>
+<div class="enter enter-4" style="display: flex; gap: 13px; flex-wrap: wrap; margin-top: 34px">
+<a class="btn btn-mint" href="#install">{{ t.ctaMac }}</a>
+<a class="btn btn-ghost" href="#install">{{ t.ctaAndroid }}</a>
+</div>
+<p class="enter enter-4" style="margin: 21px 0 0; font-size: 14px; color: #a3b1bf">{{ t.reqs }}</p>
+</div>
+<div class="hero-devices" style="flex: 618 1 520px; min-width: 0; position: relative; height: 610px">
+<div class="dev" style="position: absolute; inset: 0">
+<div class="mac" style="top: 84px"><img src="/_blob/1dd56e92c6ad431e79af0663c7f48a3e" alt="{{ t.heroAlt }}"></div>
+<div class="phone" aria-hidden="true" style="top: 170px">
+<div class="ph-st"><span>9:41</span><i></i></div>
+<div class="ph-in">
+<div class="ph-title">AndroMac</div>
+<div class="ph-card"><span class="dot"></span><span><b>{{ t.connected }}</b><small>{{ t.connectedTo }}</small></span></div>
+<div class="ph-sec">{{ t.sync }}</div>
+<div class="ph-list"><div class="ph-row">{{ t.rowNotif }}<span class="ph-sw"></span></div><div class="ph-row">{{ t.rowClip }}<span class="ph-sw"></span></div><div class="ph-row">{{ t.rowMedia }}<span class="ph-sw"></span></div><div class="ph-row">{{ t.rowBattery }}<span class="ph-sw"></span></div></div>
+</div>
+</div>
+<div class="note glass pop">
+<span class="ic" style="background: #3b82f6"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"></path></svg></span>
+<span style="flex: 1"><span class="meta"><b>{{ t.msgApp }}</b><span>{{ t.now }}</span></span><b>{{ t.bank }}</b><br>{{ t.code }}</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="{{ t.statsLabel }}" style="border-top: 1px solid #25384c; border-bottom: 1px solid #25384c">
+<div class="wrap stats" style="padding-top: 34px; padding-bottom: 34px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px">
+<div class="stat"><b>{{ downloads }}</b><span>{{ t.statDownloads }}</span></div>
+<div class="stat"><b>★ {{ stars }}</b><span>{{ t.statStars }}</span></div>
+<div class="stat"><b>{{ version }}</b><span>{{ t.statVersion }}</span></div>
+<div class="stat"><b>MIT</b><span>{{ t.statLicense }}</span></div>
+</div>
+</section>
+
+<section id="how" class="sec" style="padding-bottom: 55px">
+<div class="wrap">
+<h2 class="h2" style="max-width: 18ch">{{ t.howTitle }}</h2>
+<p class="sub">{{ t.howSub }}</p>
+<div class="split" style="display: flex; gap: 55px; margin-top: 55px; align-items: flex-start">
+<div class="steps-col" style="flex: 382 1 340px; min-width: 0; display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+<sc-if value="{{ st.active }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="step" data-step="{{ st.i }}" onClick="{{ st.pick }}" aria-current="true" style="all: unset; cursor: pointer; display: block; min-height: 61.8vh; padding: 34px 0 34px 34px; border-left: 3px solid #7fe0cc; opacity: 1"><span style="display: block; color: #7fe0cc; font-weight: 700; font-size: 14px; letter-spacing: .06em">{{ st.num }}</span>
+<span class="h3" style="display: block; margin-top: 13px; color: #e8eef4">{{ st.title }}</span>
+<span style="display: block; margin-top: 13px; font-size: 18px; line-height: 1.6; color: #a3b1bf; max-width: 38ch">{{ st.body }}</span></button>
+</sc-if>
+<sc-if value="{{ st.idle }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="step" data-step="{{ st.i }}" onClick="{{ st.pick }}" style="all: unset; cursor: pointer; display: block; min-height: 61.8vh; padding: 34px 0 34px 34px; border-left: 3px solid #25384c; opacity: .45"><span style="display: block; color: #7fe0cc; font-weight: 700; font-size: 14px; letter-spacing: .06em">{{ st.num }}</span>
+<span class="h3" style="display: block; margin-top: 13px; color: #e8eef4">{{ st.title }}</span>
+<span style="display: block; margin-top: 13px; font-size: 18px; line-height: 1.6; color: #a3b1bf; max-width: 38ch">{{ st.body }}</span></button>
+</sc-if>
+</sc-for>
+</div>
+<div class="sticky-col" style="flex: 618 1 520px; min-width: 0; position: sticky; top: 104px">
+<div class="dev dev-story" style="height: 640px">
+<div class="mac" style="top: 96px">
+<img src="/_blob/1dd56e92c6ad431e79af0663c7f48a3e" alt="{{ t.panelAlt }}">
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="position: absolute; left: 2.5%; top: 49.2%; width: 95%; height: 12.5cqi; margin-top: -6.25cqi; border-radius: 3cqi; background: #2c2e33; box-shadow: 0 0 0 2px rgb(127 224 204 / .85); display: flex; align-items: center; gap: 3cqi; padding: 0 4cqi; font-size: 4.2cqi; color: #f2f4f7">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#a3a9b3" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+<span style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{ t.clipText }}</span>
+<span style="color: #7fe0cc; font-weight: 700; font-size: 3.6cqi">{{ t.fromPhone }}</span>
+</div>
+</sc-if>
+</div>
+
+<div class="phone" aria-hidden="true" style="top: 190px">
+<div class="ph-st"><span>9:41</span><i></i></div>
+
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div class="rise ph-in" style="padding-top: 10cqi">
+<div style="text-align: center; font-size: 20cqi; letter-spacing: -0.02em; line-height: 1">9:41</div>
+<div style="text-align: center; font-size: 3.8cqi; color: #a9adb6; margin-top: 2cqi">{{ t.date }}</div>
+<div style="margin-top: 9cqi; background: #2a2b30; border-radius: 6cqi; padding: 4.5cqi 5cqi">
+<div style="display: flex; gap: 2.5cqi; align-items: center; font-size: 3.4cqi; color: #a9adb6"><span style="width: 5cqi; height: 5cqi; border-radius: 50%; background: #3b82f6"></span>{{ t.msgApp }} · {{ t.now }}</div>
+<div style="margin-top: 2cqi; font-size: 4.4cqi; font-weight: 500">{{ t.bank }}</div>
+<div style="font-size: 4cqi; color: #cfd3da">{{ t.code }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div class="rise ph-in" style="padding-top: 8cqi">
+<div style="font-size: 3.8cqi; color: #a9adb6">{{ t.notes }}</div>
+<div style="margin-top: 4cqi; font-size: 5.2cqi; line-height: 1.5"><span style="background: #2f6aa8; border-radius: .8cqi; padding: 0 .6cqi">{{ t.clipText }}</span> {{ t.clipRest }}</div>
+<div style="margin-top: 4cqi; display: inline-flex; background: #2a2b30; border-radius: 3cqi; font-size: 3.8cqi; overflow: hidden"><span style="padding: 2.6cqi 3.4cqi; background: #3a3c42">{{ t.copy }}</span><span style="padding: 2.6cqi 3.4cqi">{{ t.selectAll }}</span><span style="padding: 2.6cqi 3.4cqi">{{ t.share }}</span></div>
+</div>
+<div class="pop" style="position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); background: #2a2b30; border-radius: 999px; padding: 2.8cqi 4.6cqi; font-size: 3.8cqi; white-space: nowrap">{{ t.copied }}</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="padding: 6cqi 3.5cqi 0">
+<div style="height: 60cqi; border-radius: 4cqi; background: linear-gradient(160deg, #e8b37a, #a35d3f 55%, #3b2a3f)"></div>
+</div>
+<div class="rise" style="position: absolute; left: 0; right: 0; bottom: 0; background: #202125; border-radius: 7cqi 7cqi 0 0; padding: 4cqi 5cqi 9cqi">
+<div style="width: 10cqi; height: 1.2cqi; border-radius: 1cqi; background: #5a5d65; margin: 0 auto 3.5cqi"></div>
+<div style="font-size: 3.8cqi; color: #a9adb6">{{ t.sharing }}</div>
+<div style="display: flex; justify-content: space-between; margin-top: 4.5cqi; font-size: 3.2cqi; text-align: center">
+<span style="width: 17cqi"><img src="/_blob/dbee8a394598bcc8b4b10555662654cf" alt="" style="width: 13cqi; height: 13cqi; border-radius: 50%; display: block; margin: 0 auto 1.8cqi; box-shadow: 0 0 0 .7cqi #7fe0cc">AndroMac</span>
+<span style="width: 17cqi"><span style="width: 13cqi; height: 13cqi; border-radius: 50%; display: block; margin: 0 auto 1.8cqi; background: #3a3c42"></span>Drive</span>
+<span style="width: 17cqi"><span style="width: 13cqi; height: 13cqi; border-radius: 50%; display: block; margin: 0 auto 1.8cqi; background: #3a3c42"></span>Gmail</span>
+<span style="width: 17cqi"><span style="width: 13cqi; height: 13cqi; border-radius: 50%; display: block; margin: 0 auto 1.8cqi; background: #3a3c42"></span>Nearby</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="padding-top: 22cqi; text-align: center">
+<div style="width: 25cqi; height: 25cqi; border-radius: 50%; background: #3a5a7c; margin: 0 auto; display: grid; place-items: center; font-size: 10cqi; font-weight: 500">M</div>
+<div style="margin-top: 5cqi; font-size: 7.6cqi">{{ t.mum }}</div>
+<div style="font-size: 4cqi; color: #a9adb6; margin-top: 1.2cqi">{{ t.incomingMobile }}</div>
+</div>
+<div class="rise" style="position: absolute; left: 0; right: 0; bottom: 14%; display: flex; justify-content: space-around">
+<span style="width: 17cqi; height: 17cqi; border-radius: 50%; background: #dc4a4a"></span>
+<span style="width: 17cqi; height: 17cqi; border-radius: 50%; background: #22a55a"></span>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div class="note glass pop"><span class="ic" style="background: #3b82f6"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"></path></svg></span><span style="flex: 1"><span class="meta"><b>{{ t.msgApp }}</b><span>{{ t.now }}</span></span><b>{{ t.bank }}</b><br>{{ t.code }}<br><span class="chip" style="background: rgb(255 255 255 / .16)">{{ t.copyCode }}</span></span></div>
+</sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="note glass pop"><span class="ic" style="background: #f59e0b"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5z"></path></svg></span><span style="flex: 1"><span class="meta"><b>AndroMac</b><span>{{ t.now }}</span></span><b>{{ t.fileTitle }}</b><br>{{ t.fileBody }}<span style="display: block; margin-top: 8px; height: 4px; border-radius: 4px; background: rgb(255 255 255 / .15); overflow: hidden"><span class="bar" style="display: block; height: 100%; width: 100%; background: #7fe0cc"></span></span></span></div>
+</sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div class="note glass pop"><span class="ic" style="background: #22c55e"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"></path></svg></span><span style="flex: 1"><span class="meta"><b>{{ t.phoneApp }}</b><span>{{ t.now }}</span></span><b>{{ t.incoming }}</b><br>{{ t.calling }}<span style="display: flex; gap: 6px"><span class="chip" style="background: rgb(220 74 74 / .85)">{{ t.decline }}</span><span class="chip" style="background: rgb(34 165 90 / .9)">{{ t.answer }}</span></span></span></div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="privacy" class="sec">
+<div class="wrap">
+<h2 class="h2">{{ t.privTitle }}</h2>
+<p class="sub">{{ t.privSub }}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 21px; margin-top: 55px">
+<div class="card"><h3 style="margin: 0; font-size: 21px">{{ t.p1t }}</h3><p>{{ t.p1b }}</p></div>
+<div class="card"><h3 style="margin: 0; font-size: 21px">{{ t.p2t }}</h3><p>{{ t.p2b }}</p></div>
+<div class="card"><h3 style="margin: 0; font-size: 21px">{{ t.p3t }}</h3><p>{{ t.p3b }} <a href="https://anilmetin0.github.io/AndroMac/privacy/">{{ t.privLink }}</a></p></div>
+</div>
+</div>
+</section>
+
+<section id="install" class="sec" style="background: #0f1d2c; border-top: 1px solid #25384c; border-bottom: 1px solid #25384c">
+<div class="wrap" style="display: flex; flex-wrap: wrap; gap: 55px; align-items: center">
+<div style="flex: 382 1 380px; min-width: 0">
+<h2 class="h2">{{ t.instTitle }}</h2>
+<ol style="list-style: none; padding: 0; margin: 34px 0 0; display: flex; flex-direction: column; gap: 34px">
+<li style="display: flex; gap: 21px"><span style="width: 44px; height: 44px; border-radius: 50%; background: #7fe0cc; color: #08212a; font-weight: 800; display: grid; place-items: center; flex: none">1</span><span><b style="font-size: 20px">{{ t.i1t }}</b><span style="display: block; color: #a3b1bf; margin-top: 5px; line-height: 1.55">{{ t.i1b }}</span></span></li>
+<li style="display: flex; gap: 21px"><span style="width: 44px; height: 44px; border-radius: 50%; background: #7fe0cc; color: #08212a; font-weight: 800; display: grid; place-items: center; flex: none">2</span><span><b style="font-size: 20px">{{ t.i2t }}</b><span style="display: block; color: #a3b1bf; margin-top: 5px; line-height: 1.55">{{ t.i2b }}</span></span></li>
+<li style="display: flex; gap: 21px"><span style="width: 44px; height: 44px; border-radius: 50%; background: #7fe0cc; color: #08212a; font-weight: 800; display: grid; place-items: center; flex: none">3</span><span><b style="font-size: 20px">{{ t.i3t }}</b><span style="display: block; color: #a3b1bf; margin-top: 5px; line-height: 1.55">{{ t.i3b }}</span></span></li>
+</ol>
+<div style="display: flex; gap: 13px; flex-wrap: wrap; margin-top: 55px">
+<a class="btn btn-mint" href="https://anilmetin0.github.io/AndroMac/download/AndroMac-macOS-arm64.dmg">{{ t.ctaMacSize }}</a>
+<a class="btn btn-ghost" href="https://anilmetin0.github.io/AndroMac/apk/">{{ t.ctaAndroidSize }}</a>
+</div>
+</div>
+<div style="flex: 618 1 480px; min-width: 0; border-radius: 34px; background: radial-gradient(120% 80% at 80% 0%, #24476d 0%, transparent 60%), #17304d; padding: 55px; display: grid; place-items: center">
+<img src="/_blob/1f76d92aa4959a102fcdd5512afbd040" alt="{{ t.pairAlt }}" style="width: 100%; max-width: 440px; border-radius: 13px; box-shadow: 0 24px 60px rgb(0 0 0 / .4)">
+</div>
+</div>
+</section>
+
+<section id="faq" class="sec">
+<div class="wrap" style="max-width: 860px">
+<h2 class="h2" style="margin-bottom: 34px">{{ t.faqTitle }}</h2>
+<details style="border-top: 1px solid #25384c; padding: 21px 0">
+<summary style="display: flex; justify-content: space-between; align-items: center; gap: 21px; font-size: 20px; font-weight: 700">{{ t.q1 }}<span class="plus" aria-hidden="true" style="font-size: 26px; color: #7fe0cc; line-height: 1">+</span></summary>
+<p style="margin: 13px 0 0; color: #a3b1bf; line-height: 1.6; font-size: 17px; max-width: 62ch">{{ t.a1 }}</p>
+</details>
+<details style="border-top: 1px solid #25384c; padding: 21px 0">
+<summary style="display: flex; justify-content: space-between; align-items: center; gap: 21px; font-size: 20px; font-weight: 700">{{ t.q2 }}<span class="plus" aria-hidden="true" style="font-size: 26px; color: #7fe0cc; line-height: 1">+</span></summary>
+<p style="margin: 13px 0 0; color: #a3b1bf; line-height: 1.6; font-size: 17px; max-width: 62ch">{{ t.a2 }}</p>
+</details>
+<details style="border-top: 1px solid #25384c; padding: 21px 0">
+<summary style="display: flex; justify-content: space-between; align-items: center; gap: 21px; font-size: 20px; font-weight: 700">{{ t.q3 }}<span class="plus" aria-hidden="true" style="font-size: 26px; color: #7fe0cc; line-height: 1">+</span></summary>
+<p style="margin: 13px 0 0; color: #a3b1bf; line-height: 1.6; font-size: 17px; max-width: 62ch">{{ t.a3 }}</p>
+</details>
+<details style="border-top: 1px solid #25384c; border-bottom: 1px solid #25384c; padding: 21px 0">
+<summary style="display: flex; justify-content: space-between; align-items: center; gap: 21px; font-size: 20px; font-weight: 700">{{ t.q4 }}<span class="plus" aria-hidden="true" style="font-size: 26px; color: #7fe0cc; line-height: 1">+</span></summary>
+<p style="margin: 13px 0 0; color: #a3b1bf; line-height: 1.6; font-size: 17px; max-width: 62ch">{{ t.a4 }}</p>
+</details>
+</div>
+</section>
+
+<section class="sec" style="text-align: center; background: radial-gradient(70% 90% at 50% 100%, #1c3a5c 0%, transparent 70%), #0c1622">
+<div class="wrap">
+<h2 class="h2" style="margin: 0 auto; max-width: 18ch">{{ t.endTitle }}</h2>
+<p class="sub" style="margin-left: auto; margin-right: auto">{{ t.endSub }}</p>
+<div style="display: flex; gap: 13px; flex-wrap: wrap; justify-content: center; margin-top: 34px">
+<a class="btn btn-mint" href="#install">{{ t.ctaMac }}</a>
+<a class="btn btn-ghost" href="#install">{{ t.ctaAndroid }}</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #25384c">
+<div class="wrap" style="padding-top: 34px; padding-bottom: 55px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 21px; color: #a3b1bf; font-size: 15px">
+<span><a href="https://github.com/anilmetin0/AndroMac/blob/main/LICENSE">{{ t.license }}</a> · <a href="https://anilmetin0.github.io/AndroMac/privacy/">{{ t.privacy }}</a></span>
+<span style="display: flex; gap: 21px; flex-wrap: wrap"><a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md">{{ t.guide }}</a><a href="https://github.com/anilmetin0/AndroMac/blob/main/CHANGELOG.md">{{ t.changelog }}</a><a href="https://github.com/anilmetin0/AndroMac">{{ t.source }}</a><a href="https://github.com/anilmetin0/AndroMac/issues">{{ t.issue }}</a></span>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["en","tr"],"default":"en","section":"Language"},"$preview":{"width":1440,"height":5600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, lang: null };
+  }
+  componentDidMount() {
+    // The step whose text crosses the middle of the window drives the devices.
+    if (!('IntersectionObserver' in window)) return;
+    this.io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) this.setState({ step: Number(e.target.getAttribute('data-step')) });
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    this.watch = setTimeout(() => {
+      document.querySelectorAll('[data-step]').forEach((el) => this.io.observe(el));
+    }, 300);
+  }
+  componentWillUnmount() {
+    clearTimeout(this.watch);
+    if (this.io) this.io.disconnect();
+  }
+  renderVals() {
+    const lang = this.state.lang || this.props.lang || 'en';
+    const T = {
+      en: {
+        navHow: 'How it works', navPrivacy: 'Privacy', navFaq: 'FAQ', navCta: 'Download',
+        eyebrow: 'Free for Mac and Android',
+        h1: 'Your Android phone, on your Mac',
+        lede: 'Notifications, texts, the clipboard, files and calls reach your Mac over your home Wi-Fi. There is no account to create, and your data stays on your network.',
+        ctaMac: 'Download for Mac', ctaAndroid: 'Get the Android app',
+        reqs: 'Needs a Mac with Apple silicon on macOS 14 or later, and Android 10 or later.',
+        heroAlt: 'The AndroMac menu bar panel on a Mac, showing a Pixel 9 at 78% and charging, a song playing, the clipboard and recent notifications.',
+        panelAlt: 'The AndroMac menu bar panel on the Mac.',
+        statsLabel: 'AndroMac in numbers', statDownloads: 'downloads from GitHub', statStars: 'stars on GitHub', statVersion: 'latest version', statLicense: 'open source license',
+        howTitle: 'What reaches your Mac', howSub: 'Scroll down, or pick a step to see it on both screens.',
+        steps: [
+          ['Notifications and codes', 'Phone notifications appear in Notification Center with the app’s icon and actions. When your bank texts you a code, one click copies it.'],
+          ['A shared clipboard', 'Copy something on the phone and paste it on the Mac, or the other way round. The Mac keeps a history you can search.'],
+          ['Files in both directions', 'Share a photo to AndroMac on the phone and it lands in Downloads on the Mac. From the Mac, send files with Finder’s Share menu.'],
+          ['Calls', 'When the phone rings, the Mac shows who is calling and you can answer or decline over Bluetooth.']
+        ],
+        date: 'Thursday, 26 November', msgApp: 'Messages', now: 'now', bank: 'Bank', code: 'Your verification code is 123456', copyCode: 'Copy code',
+        notes: 'Notes', clipText: 'Meet at 8 by the pier', clipRest: 'and bring the tickets.', fromPhone: 'From Pixel 9',
+        copy: 'Copy', selectAll: 'Select all', share: 'Share', copied: 'Copied', sharing: 'Sharing 1 image',
+        fileTitle: 'File received', fileBody: 'IMG_2048.jpg saved to Downloads',
+        phoneApp: 'Phone', incoming: 'Incoming call', calling: 'Mum is calling', mum: 'Mum', incomingMobile: 'Incoming call · Mobile', decline: 'Decline', answer: 'Answer',
+        connected: 'Connected', connectedTo: 'Connected to MacBook Pro', sync: 'Sync', rowNotif: 'Notifications', rowClip: 'Clipboard', rowMedia: 'Media', rowBattery: 'Battery',
+        privTitle: 'Your data stays on your network',
+        privSub: 'The phone and the Mac connect directly over your Wi-Fi with end-to-end encryption. The only request that leaves your network is the daily update check on GitHub.',
+        p1t: 'No account', p1b: 'You pair the two devices once by comparing a six-digit code on both screens.',
+        p2t: 'Permissions when you need them', p2b: 'SMS, contacts and the accessibility service are optional. Each is asked for when you turn on the feature that uses it.',
+        p3t: 'Open source', p3b: 'The code for both apps is on GitHub under the MIT license.', privLink: 'Read the privacy policy',
+        instTitle: 'Set up in three steps',
+        i1t: 'Install on the Mac', i1b: 'Open the DMG and drag AndroMac to Applications. The first time, open System Settings › Privacy & Security and press Open Anyway.',
+        i2t: 'Install on the phone', i2b: 'Download the APK on the phone and open it. Android asks once to allow installs from your browser.',
+        i3t: 'Pair', i3b: 'Open AndroMac on both and tap Pair on the phone. If the six-digit codes match, confirm on both.',
+        ctaMacSize: 'Download for Mac · 7.8 MB', ctaAndroidSize: 'Android app · 0.4 MB',
+        pairAlt: 'The pairing window on the Mac, with a six-digit code and Reject and Pair buttons.',
+        faqTitle: 'Questions',
+        q1: 'Is it free?', a1: 'Yes. There is no paid version, subscription or advertising, and both apps are open source.',
+        q2: 'How does it compare with KDE Connect or Phone Link?', a2: 'Phone Link works only with Windows PCs, and KDE Connect is made for many systems. AndroMac is made for the Mac alone, so it lives in the menu bar and uses Notification Center and the Keychain.',
+        q3: 'Will it work with an Intel Mac or an iPhone?', a3: 'No. You need a Mac with Apple silicon on macOS 14 or later and an Android phone on Android 10 or later.',
+        q4: 'How do I remove it?', a4: 'Drag the Mac app to the Trash and uninstall the phone app like any other.',
+        endTitle: 'Get AndroMac for your Mac and phone', endSub: 'It takes a few minutes to set up, and it costs nothing.',
+        license: 'MIT license', privacy: 'Privacy', guide: 'Guide', changelog: 'Changelog', source: 'Source code', issue: 'Report an issue'
+      },
+      tr: {
+        navHow: 'Nasıl çalışır', navPrivacy: 'Gizlilik', navFaq: 'SSS', navCta: 'İndir',
+        eyebrow: 'Mac ve Android için ücretsiz',
+        h1: 'Android telefonun, Mac’inde',
+        lede: 'Bildirimler, SMS’ler, pano, dosyalar ve aramalar ev Wi-Fi’n üzerinden Mac’ine gelir. Hesap açman gerekmez, verilerin kendi ağında kalır.',
+        ctaMac: 'Mac için indir', ctaAndroid: 'Android uygulaması',
+        reqs: 'Apple Silicon Mac ve macOS 14 ya da üstü, Android 10 ya da üstü gerekir.',
+        heroAlt: 'Mac’te AndroMac menü çubuğu paneli: yüzde 78 dolu ve şarj olan bir Pixel 9, çalan bir şarkı, pano ve son bildirimler.',
+        panelAlt: 'Mac’te AndroMac menü çubuğu paneli.',
+        statsLabel: 'Rakamlarla AndroMac', statDownloads: 'GitHub’dan indirme', statStars: 'GitHub yıldızı', statVersion: 'son sürüm', statLicense: 'açık kaynak lisansı',
+        howTitle: 'Mac’ine neler gelir', howSub: 'Aşağı kaydır ya da bir adım seç, iki ekranda da gör.',
+        steps: [
+          ['Bildirimler ve kodlar', 'Telefon bildirimleri, uygulamanın simgesi ve eylemleriyle Bildirim Merkezi’nde çıkar. Bankadan kod gelince tek tıkla kopyalarsın.'],
+          ['Ortak pano', 'Telefonda kopyaladığını Mac’te yapıştır, tersi de olur. Mac, içinde arama yapabileceğin bir geçmiş tutar.'],
+          ['İki yönlü dosya', 'Telefonda bir fotoğrafı AndroMac’e paylaş, Mac’te İndirilenler’e düşsün. Mac’ten de Finder’ın Paylaş menüsüyle gönderirsin.'],
+          ['Aramalar', 'Telefon çalınca Mac kimin aradığını gösterir, Bluetooth üzerinden açar ya da reddedersin.']
+        ],
+        date: '26 Kasım Perşembe', msgApp: 'Mesajlar', now: 'şimdi', bank: 'Banka', code: 'Doğrulama kodunuz 123456', copyCode: 'Kodu kopyala',
+        notes: 'Notlar', clipText: '8’de iskelede buluşalım', clipRest: 've biletleri unutma.', fromPhone: 'Pixel 9’dan',
+        copy: 'Kopyala', selectAll: 'Tümünü seç', share: 'Paylaş', copied: 'Kopyalandı', sharing: '1 görsel paylaşılıyor',
+        fileTitle: 'Dosya geldi', fileBody: 'IMG_2048.jpg İndirilenler’e kaydedildi',
+        phoneApp: 'Telefon', incoming: 'Gelen arama', calling: 'Annem arıyor', mum: 'Annem', incomingMobile: 'Gelen arama · Mobil', decline: 'Reddet', answer: 'Yanıtla',
+        connected: 'Bağlı', connectedTo: 'MacBook Pro ile bağlı', sync: 'Senkronizasyon', rowNotif: 'Bildirimler', rowClip: 'Pano', rowMedia: 'Medya', rowBattery: 'Pil durumu',
+        privTitle: 'Verilerin kendi ağında kalır',
+        privSub: 'Telefon ile Mac, Wi-Fi üzerinden uçtan uca şifreli olarak doğrudan bağlanır. Ağının dışına çıkan tek istek, GitHub’daki günlük güncelleme denetimi.',
+        p1t: 'Hesap yok', p1b: 'İki cihazı bir kez, iki ekranda çıkan altı haneli kodu karşılaştırarak eşleştirirsin.',
+        p2t: 'İzinler gerektiğinde', p2b: 'SMS, kişiler ve erişilebilirlik hizmeti isteğe bağlı. Her biri, onu kullanan özelliği açtığında istenir.',
+        p3t: 'Açık kaynak', p3b: 'İki uygulamanın kodu da MIT lisansıyla GitHub’da.', privLink: 'Gizlilik politikasını oku',
+        instTitle: 'Üç adımda kurulum',
+        i1t: 'Mac’e kur', i1b: 'DMG’yi aç, AndroMac’i Uygulamalar’a sürükle. İlk açılışta Sistem Ayarları › Gizlilik ve Güvenlik’te Yine de Aç’a bas.',
+        i2t: 'Telefona kur', i2b: 'APK’yı telefona indirip aç. Android bir kez tarayıcına yükleme izni ister.',
+        i3t: 'Eşleştir', i3b: 'İki cihazda da AndroMac’i aç, telefonda Eşleştir’e dokun. Altı haneli kodlar aynıysa ikisinde de onayla.',
+        ctaMacSize: 'Mac için indir · 7,8 MB', ctaAndroidSize: 'Android uygulaması · 0,4 MB',
+        pairAlt: 'Mac’te eşleştirme penceresi: altı haneli kod, Reddet ve Eşleştir düğmeleri.',
+        faqTitle: 'Sorular',
+        q1: 'Ücretsiz mi?', a1: 'Evet. Ücretli sürüm, abonelik ya da reklam yok, iki uygulama da açık kaynak.',
+        q2: 'KDE Connect ya da Phone Link’ten farkı ne?', a2: 'Phone Link yalnızca Windows bilgisayarlarla çalışır, KDE Connect ise birçok sistem için yapılmış. AndroMac yalnızca Mac için yapıldı; menü çubuğunda durur, Bildirim Merkezi’ni ve Anahtar Zinciri’ni kullanır.',
+        q3: 'Intel Mac ya da iPhone ile çalışır mı?', a3: 'Hayır. Apple Silicon bir Mac (macOS 14 ya da üstü) ve Android 10 ya da üstü bir telefon gerekir.',
+        q4: 'Nasıl kaldırırım?', a4: 'Mac uygulamasını Çöp Sepeti’ne sürükle, telefondakini diğer uygulamalar gibi kaldır.',
+        endTitle: 'AndroMac’i Mac’ine ve telefonuna kur', endSub: 'Kurulumu birkaç dakika sürer ve ücretsizdir.',
+        license: 'MIT lisansı', privacy: 'Gizlilik', guide: 'Rehber', changelog: 'Değişiklikler', source: 'Kaynak kod', issue: 'Sorun bildir'
+      }
+    };
+    const t = T[lang] || T.en;
+    const step = this.state.step;
+    const steps = t.steps.map((d, i) => ({
+      i: String(i), num: '0' + (i + 1), title: d[0], body: d[1],
+      pick: () => this.setState({ step: i }),
+      active: i === step, idle: i !== step
+    }));
+    return {
+      t, steps,
+      // Real numbers from the GitHub API on 26 November 2026; the live site fetches them.
+      stars: '7', downloads: '463', version: '1.12.0',
+      isEn: lang === 'en', isTr: lang === 'tr',
+      toEn: () => this.setState({ lang: 'en' }), toTr: () => this.setState({ lang: 'tr' }),
+      s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3
+    };
+  }
+}
+</script>
+</body>
+</html>
