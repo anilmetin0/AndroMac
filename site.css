@@ -267,7 +267,7 @@ section { scroll-margin-top: 89px; }
 .snote .body { flex: 1; min-width: 0; }
 .snote .meta { display: flex; justify-content: space-between; color: #c9d1db; font-size: 12px; }
 .snote .chip { display: inline-block; margin-top: 7px; padding: 4px 11px; border-radius: 999px; font-weight: 600; font-size: 12px; background: rgb(255 255 255 / .16); }
-.snote .chips { display: flex; gap: 6px; }
+.snote .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .snote .chip.red { background: rgb(220 74 74 / .85); }
 .snote .chip.green { background: rgb(34 165 90 / .9); }
 .snote .progress { display: block; margin-top: 8px; height: 4px; border-radius: 4px; background: rgb(255 255 255 / .15); overflow: hidden; }
@@ -301,7 +301,7 @@ section { scroll-margin-top: 89px; }
 .install > .meta + .pair-shot { margin-top: 34px; }
 .term { margin-top: 13px; background: var(--code-bg); color: #e4edf5; border-radius: 12px; }
 .term pre { margin: 0; padding: 18px 20px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-.label { margin-top: 0; font-weight: 600; font-size: 16px; }
+.card p.label { margin-top: 0; font-weight: 600; font-size: 16px; color: var(--ink); }
 .copy-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 13px; }
 .copy { min-height: 44px; padding: 0 21px; font-size: 15px; }
 .copy .ok { display: none; }
@@ -396,10 +396,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: 21px; }
   .stat { padding: 8px 21px; }
   .stat:nth-child(odd) { border-left: 0; }
   .story-grid { grid-template-columns: 1fr; gap: 21px; margin-top: 34px; }
-  .story-pin { position: sticky; top: 64px; z-index: 5; order: -1; }
+  .story-pin { position: sticky; top: 72px; z-index: 5; order: -1; }
   .story-stage { height: 430px; }
   .step { min-height: auto; padding: 21px 0 21px 21px; }
-  .snote { width: 60%; }
+  .snote { width: 50%; right: 3%; top: 14px; font-size: 12px; }
+  .story-stage .mac { left: 4%; width: 42%; }
   .features { grid-template-columns: 1fr 1fr; }
   .installs { grid-template-columns: 1fr; margin-top: 34px; }
   .downloads { grid-template-columns: 1fr; }
