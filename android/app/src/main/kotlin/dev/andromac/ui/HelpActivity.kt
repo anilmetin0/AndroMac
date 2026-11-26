@@ -10,8 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
@@ -19,6 +17,7 @@ import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -41,13 +40,19 @@ class HelpActivity : ComponentActivity() {
                 item {
                     GroupCard {
                         Text(
-                            diagnostics, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                            diagnostics, style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l),
                         )
                     }
                 }
-                item { SectionHeader(stringResource(R.string.help_section_common)) }
-                item { GroupCard { Prose(stringResource(R.string.help_troubleshooting)) } }
+                item { SectionHeader(stringResource(R.string.help_mac_missing)) }
+                item { GroupCard { Prose(stringResource(R.string.help_mac_missing_steps)) } }
+                item { SectionHeader(stringResource(R.string.help_link_drops)) }
+                item { GroupCard { Prose(stringResource(R.string.help_link_drops_steps)) } }
+                item { SectionHeader(stringResource(R.string.help_notifications_missing)) }
+                item { GroupCard { Prose(stringResource(R.string.help_notifications_missing_steps)) } }
+                item { SectionHeader(stringResource(R.string.help_notification_access)) }
+                item { GroupCard { Prose(stringResource(R.string.help_notification_access_steps)) } }
                 item { SectionHeader(stringResource(R.string.help_section_how)) }
                 item { GroupCard { Prose(stringResource(R.string.help_how_it_works)) } }
             }
@@ -56,7 +61,7 @@ class HelpActivity : ComponentActivity() {
 
     @androidx.compose.runtime.Composable
     private fun Prose(text: String) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l))
     }
 
     override fun onResume() {
@@ -80,14 +85,9 @@ class HelpActivity : ComponentActivity() {
         }
     }
 
-    /** Alignment is done in code: the column holds even when a translation changes the label length. */
-    private fun line(labelId: Int, value: String) =
-        "${getString(labelId).padEnd(LABEL_WIDTH)}: $value"
+    private fun line(labelId: Int, value: String) = "${getString(labelId)}: $value"
 
     private fun yesNo(value: Boolean) =
         getString(if (value) R.string.diag_yes else R.string.diag_no)
 
-    private companion object {
-        const val LABEL_WIDTH = 11
-    }
 }

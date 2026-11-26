@@ -22,9 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
+import dev.andromac.ui.theme.AndroMacShapes
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
- * A sync switch drawn as a tile. Off it is a 16 dp rounded tile, on it morphs to 28 dp corners
+ * A sync switch drawn as a tile. Off it is a 16 dp rounded tile, on it morphs to 24 dp corners
  * and the primary colour, with the springs of the theme's motion scheme.
  */
 @Composable
@@ -35,7 +38,7 @@ fun ToggleTile(
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
-    val corner by animateDpAsState(if (checked) 28.dp else 16.dp, motion.fastSpatialSpec(), label = "corner")
+    val corner by animateDpAsState(if (checked) AndroMacShapes.cardRadius else AndroMacShapes.tileOff, motion.fastSpatialSpec(), label = "corner")
     val container by animateColorAsState(
         if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
         motion.defaultEffectsSpec(), label = "container",
@@ -49,17 +52,17 @@ fun ToggleTile(
         contentColor = content,
         shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
         modifier = modifier
-            .heightIn(min = 84.dp)
+            .heightIn(min = AndroMacSize.toggleTile)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     ) {
         Column(
-            Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Bottom),
+            Modifier.padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs, Alignment.CenterVertically),
         ) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(if (checked) R.string.tile_on else R.string.summary_off),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

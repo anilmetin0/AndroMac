@@ -53,9 +53,15 @@
     <!-- help screen -->
     <string name="help_title">Connection help</string>
     <string name="help_section_state">Current state</string>
-    <string name="help_section_common">Common problems</string>
     <string name="help_section_how">How it works</string>
-    <string name="help_troubleshooting">If the Mac is not found on the network:\n• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• A guest network or client isolation may be on; devices cannot see each other on those.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy and Security → Local Network.\n\nIf it connects but keeps dropping:\n• Exempt the app from battery optimization (Settings → Permissions).\n• \"AP isolation\" must be off on your router.\n\nIf notifications never arrive:\n• Has notification access been granted?\n• That app may be set to Off in the app filter.\n• Silent notifications are not sent by default.\n\nIf the notification access switch is greyed out:\nAndroid 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
+    <string name="help_mac_missing">Mac not found</string>
+    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• A guest network or client isolation may be on; devices cannot see each other on those.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy and Security → Local Network.</string>
+    <string name="help_link_drops">Connection keeps dropping</string>
+    <string name="help_link_drops_steps">• Exempt the app from battery optimization (Settings → Permissions).\n• \"AP isolation\" must be off on your router.</string>
+    <string name="help_notifications_missing">Notifications are missing</string>
+    <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Off in the app filter.\n• Silent notifications are not sent by default.</string>
+    <string name="help_notification_access">Notification access is greyed out</string>
+    <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
     <string name="help_how_it_works">Your Mac announces itself on the local network; the phone finds it and connects directly. There is no server in between and no data leaves for the internet.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the Mac\'s key is pinned on the phone; if that key ever changes the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted (P-256 ECDH + AES-256-GCM). Fresh keys are derived for every session.</string>
 
     <!-- header -->
@@ -66,7 +72,7 @@
     <string name="section_sync">Sync</string>
 
     <!-- permission banner -->
-    <string name="permission_banner_title">AndroMac needs a permission</string>
+    <string name="permission_banner_title">Allow required permissions</string>
     <string name="permission_banner_dismiss">Dismiss</string>
 
     <!-- setup -->
@@ -135,8 +141,13 @@
     <string name="settings_language">Language</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_setup">Setup guide</string>
-    <string name="section_features">Features</string>
-    <string name="section_help">Help</string>
+    <string name="settings_devices">Devices</string>
+    <string name="settings_sync_sharing">Sync and sharing</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_media_note">Control playback from your Mac</string>
+    <string name="settings_battery_note">Show phone battery on Mac</string>
+    <string name="settings_help_note">Check your connection and fix problems</string>
+    <string name="settings_setup_note">Review setup and permissions</string>
     <string name="summary_off">Off</string>
     <string name="calls_summary_ready">Nearby devices allowed</string>
     <string name="calls_summary_allow">Allow Nearby devices</string>
@@ -274,7 +285,7 @@
     <string name="apps_title">App filter</string>
     <string name="apps_forget">Reset the list</string>
     <string name="apps_forget_confirm">The app list and all of your tier choices are deleted. Apps come back to the list as they send new notifications.</string>
-    <string name="apps_empty">No app has sent a notification yet.\n\nOnce notification access is granted, incoming notifications are listed here and you set their tiers from here.</string>
+    <string name="apps_empty">No notifications yet. After you allow notification access, apps that send notifications appear here.</string>
     <string name="apps_summary_empty">No apps yet</string>
     <string name="mode_off">Off</string>
     <string name="mode_title_only">Title only</string>
@@ -378,7 +389,6 @@
     <string name="pairing_others">Also on this network: %1$s</string>
 
     <!-- clipboard history -->
-    <string name="section_clipboard">Clipboard</string>
     <string name="history_title">Clipboard history</string>
     <string name="history_empty">Nothing copied yet</string>
     <string name="history_note">Never saved to storage</string>

@@ -12,7 +12,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -25,14 +24,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import dev.andromac.ui.theme.LocalStatusColors
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
 import dev.andromac.net.LinkService
+import dev.andromac.ui.theme.LocalStatusColors
 
 /**
  * Every permission the app can ask for, in the order they should be granted.
@@ -272,7 +270,7 @@ fun PermissionRows(permissions: List<Permission>, tick: Int) {
                         tint = LocalStatusColors.current.ok,
                     )
                 } else {
-                    FilledTonalButton(onClick = { activity.grant(permission) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    FilledTonalButton(onClick = { activity.grant(permission) }) {
                         Text(stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow))
                     }
                 }

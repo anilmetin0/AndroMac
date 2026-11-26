@@ -13,7 +13,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -36,7 +35,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -50,6 +48,7 @@ import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -103,22 +102,11 @@ class UpdateSettingsActivity : ComponentActivity() {
                         }, subtitle = stringResource(R.string.update_check_note))
                         SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
                             subtitle = stringResource(R.string.update_ready))
-                        SwitchRow(stringResource(R.string.update_beta), state.beta, {
-                            betaUpdates = it
-                            forgetFoundUpdate(store)
-                            // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
-                            Link.send(Protocol.updateChannel(it))
-                            // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
-                            // with the check on; stable never offers a lower build than the one running, so
-                            // switching back is never a downgrade. A check still running for the old channel
-                            // re-runs by itself ([runUpdateCheck]).
-                            if (it || store.updateCheck) check() else refresh()
-                        })
                     }
                 }
                 item {
                     GroupCard {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
                             // One line: what the install is doing or why it stopped, else what the last check found.
                             Text(
                                 state.summary, style = MaterialTheme.typography.bodyMedium,
@@ -132,8 +120,24 @@ class UpdateSettingsActivity : ComponentActivity() {
                             }
                             ReleaseNotes(state.notes)
                             Button(onClick = ::primary, enabled = state.buttonEnabled, shape = CircleShape,
-                                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text(state.button) }
+                                modifier = Modifier.align(Alignment.End)) { Text(state.button) }
                         }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.settings_advanced)) }
+                item {
+                    GroupCard {
+                        SwitchRow(stringResource(R.string.update_beta), state.beta, {
+                            betaUpdates = it
+                            forgetFoundUpdate(store)
+                            // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
+                            Link.send(Protocol.updateChannel(it))
+                            // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
+                            // with the check on; stable never offers a lower build than the one running, so
+                            // switching back is never a downgrade. A check still running for the old channel
+                            // re-runs by itself ([runUpdateCheck]).
+                            if (it || store.updateCheck) check() else refresh()
+                        })
                     }
                 }
             }
