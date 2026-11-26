@@ -1,39 +1,53 @@
 package dev.andromac.ui
 
-import android.app.Activity
 import android.os.Bundle
-import android.widget.LinearLayout
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import dev.andromac.R
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * Every permission with its live state, grouped as Required, Recommended and Optional. The main
  * screen shows only the required ones that are missing; this screen is the full list, so a user
  * can see what was granted and where to revoke it.
  */
-class PermissionsActivity : Activity() {
+class PermissionsActivity : ComponentActivity() {
 
-    private val lists by lazy {
-        mapOf(
-            Permission.Kind.REQUIRED to findViewById<LinearLayout>(R.id.permsRequired),
-            Permission.Kind.RECOMMENDED to findViewById(R.id.permsRecommended),
-            Permission.Kind.OPTIONAL to findViewById(R.id.permsOptional),
-        )
-    }
+    private var tick by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_permissions, R.string.permissions_title)
-        for ((kind, list) in lists) addPermissionRows(list, Permission.current(kind))
+        setAndroMacContent {
+            AndroMacScaffold(stringResource(R.string.permissions_title), onBack = ::finish) {
+                for ((kind, label) in listOf(
+                    Permission.Kind.REQUIRED to R.string.permission_required,
+                    Permission.Kind.RECOMMENDED to R.string.permission_recommended,
+                    Permission.Kind.OPTIONAL to R.string.permission_optional,
+                )) {
+                    item { SectionHeader(stringResource(label)) }
+                    item { GroupCard { PermissionRows(Permission.current(kind), tick) } }
+                }
+            }
+        }
     }
 
     /** States are re-read on return: the grant happens in Settings or a system dialog. */
     override fun onResume() {
         super.onResume()
-        lists.values.forEach(::renderPermissionRows)
+        tick++
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         onPermissionsResult(permissions, grantResults)
+        tick++
     }
 }

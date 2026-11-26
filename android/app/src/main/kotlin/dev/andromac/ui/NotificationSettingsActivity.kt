@@ -1,33 +1,58 @@
 package dev.andromac.ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Store
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.theme.setAndroMacContent
 
 /** Notification detail settings. Split out so the main screen stays uncluttered. */
-class NotificationSettingsActivity : Activity() {
+class NotificationSettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
+    private var appFilter by mutableStateOf("")
+    private var silent by mutableStateOf(false)
+    private var onlyLocked by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_notifications, R.string.notif_title)
         store = Store(this)
-
-        bindNavRow(R.id.rowAppFilter) { startActivity(Intent(this, AppsActivity::class.java)) }
-        bindSwitchRow(R.id.rowSilent, R.id.swSilent, store.syncSilentNotifications) {
-            store.syncSilentNotifications = it
-        }
-        bindSwitchRow(R.id.rowOnlyLocked, R.id.swOnlyLocked, store.onlyWhenLocked) {
-            store.onlyWhenLocked = it
+        silent = store.syncSilentNotifications
+        onlyLocked = store.onlyWhenLocked
+        setAndroMacContent {
+            AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
+                item { NoteText(stringResource(R.string.notif_intro)) }
+                item { SectionHeader(stringResource(R.string.notif_section_apps)) }
+                item {
+                    GroupCard {
+                        NavRow(stringResource(R.string.apps_button), subtitle = appFilter) { startActivity(Intent(this@NotificationSettingsActivity, AppsActivity::class.java)) }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.notif_section_which)) }
+                item {
+                    GroupCard {
+                        SwitchRow(stringResource(R.string.sync_silent), silent, { silent = it; store.syncSilentNotifications = it }, subtitle = stringResource(R.string.silent_note))
+                        SwitchRow(stringResource(R.string.only_when_locked), onlyLocked, { onlyLocked = it; store.onlyWhenLocked = it }, subtitle = stringResource(R.string.only_when_locked_note))
+                    }
+                }
+                item { NoteText(stringResource(R.string.notif_always_filtered)) }
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        findViewById<TextView>(R.id.appFilterSummary).text = store.appFilterSummary(this)
+        appFilter = store.appFilterSummary(this)
     }
 }

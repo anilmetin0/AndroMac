@@ -10,10 +10,23 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.andromac.ui.theme.LocalStatusColors
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
@@ -240,37 +253,35 @@ fun Activity.onPermissionsResult(permissions: Array<out String>, grantResults: I
 }
 
 /**
- * One row per permission from item_permission.xml: Allow while it is missing, a check once it is
- * granted. A tap on a granted row opens its settings screen, where it can be revoked.
+ * One row per permission: Allow while it is missing, a check once it is granted. A tap on a
+ * granted row opens its settings screen, where it can be revoked. [tick] changes whenever the
+ * states may have (back from a dialog or a settings screen), so the rows are read again.
  */
-fun Activity.addPermissionRows(list: LinearLayout, permissions: List<Permission>) {
-    list.removeAllViews()
+@Composable
+fun PermissionRows(permissions: List<Permission>, tick: Int) {
+    val activity = LocalActivity.current!!
     for (permission in permissions) {
-        val row = layoutInflater.inflate(R.layout.item_permission, list, false)
-        row.tag = permission
-        row.findViewById<TextView>(R.id.permTitle).setText(permission.titleRes)
-        row.findViewById<TextView>(R.id.permNote).setText(permission.noteRes)
-        row.findViewById<View>(R.id.permAllow).setOnClickListener { grant(permission) }
-        row.setOnClickListener {
-            if (!permission.granted(this)) grant(permission)
-            else runCatching { startActivity(permission.settingsIntent(this)) }
-        }
-        list.addView(row)
-    }
-    renderPermissionRows(list)
-}
-
-fun Activity.renderPermissionRows(list: LinearLayout) {
-    for (i in 0 until list.childCount) {
-        val row = list.getChildAt(i)
-        val permission = row.tag as Permission
-        val granted = permission.granted(this)
-        val stopped = !granted && permission.stopped(this)
-        row.findViewById<TextView>(R.id.permNote)
-            .setText(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes)
-        row.findViewById<Button>(R.id.permAllow)
-            .setText(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow)
-        row.findViewById<View>(R.id.permAllow).visibility = if (granted) View.GONE else View.VISIBLE
-        row.findViewById<View>(R.id.permGranted).visibility = if (granted) View.VISIBLE else View.GONE
+        val granted = remember(tick, permission) { permission.granted(activity) }
+        val stopped = remember(tick, permission) { !granted && permission.stopped(activity) }
+        ListItem(
+            supportingContent = { Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes)) },
+            trailingContent = {
+                if (granted) {
+                    Icon(
+                        painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted),
+                        tint = LocalStatusColors.current.ok,
+                    )
+                } else {
+                    FilledTonalButton(onClick = { activity.grant(permission) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow))
+                    }
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable(role = Role.Button) {
+                if (!permission.granted(activity)) activity.grant(permission)
+                else runCatching { activity.startActivity(permission.settingsIntent(activity)) }
+            },
+        ) { Text(stringResource(permission.titleRes)) }
     }
 }

@@ -1,111 +1,192 @@
 package dev.andromac.ui
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.app.LocaleManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
-import android.widget.Switch
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Store
+import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * Every detail screen in one place, each row with a one-line summary of what is set there:
  * Connection, Features, App, Help, then Reset. The main screen keeps state and the everyday
  * switches; Features repeats those switches so every feature is found in one list.
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
 
+    /** The one-line summaries and the two switches, read again whenever the screen comes back. */
+    private class Ui(
+        val connection: String, val notifications: String, val clipboard: String,
+        val media: Boolean, val battery: Boolean,
+        val files: String, val sms: String, val calls: String,
+        val permissions: String, val updates: String, val language: String?, val version: String,
+    )
+
+    private var ui by mutableStateOf<Ui?>(null)
+    private var confirmReset by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_settings, R.string.settings_title)
         store = Store(this)
-
-        bindNavRow(R.id.rowConnection) { open(ConnectionActivity::class.java) }
-        bindNavRow(R.id.rowNotifSettings) { open(NotificationSettingsActivity::class.java) }
-        bindNavRow(R.id.rowClipSettings) { open(ClipboardSettingsActivity::class.java) }
-        bindMediaAndBatterySwitches(store)
-        bindNavRow(R.id.rowFiles) { open(FileSettingsActivity::class.java) }
-        bindNavRow(R.id.rowSms) { open(SmsSettingsActivity::class.java) }
-        // Missing, the row asks for Nearby devices; granted, it opens the Bluetooth pairings.
-        bindNavRow(R.id.rowCalls) {
-            if (!Permission.BLUETOOTH_CONNECT.granted(this)) grant(Permission.BLUETOOTH_CONNECT)
-            else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
-        }
-        bindNavRow(R.id.rowPermissions) { open(PermissionsActivity::class.java) }
-        bindNavRow(R.id.rowUpdates) { open(UpdateSettingsActivity::class.java) }
-        // In-app language selection arrived with API 33; below that the row has nothing to open.
-        if (Build.VERSION.SDK_INT >= 33) {
-            bindNavRow(R.id.rowLanguage) {
-                startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
+        refresh()
+        setAndroMacContent {
+            val state = ui ?: return@setAndroMacContent
+            AndroMacScaffold(stringResource(R.string.settings_title), onBack = ::finish) {
+                item {
+                    GroupCard {
+                        NavRow(stringResource(R.string.settings_connection), subtitle = state.connection) { open(ConnectionActivity::class.java) }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.section_features)) }
+                item {
+                    GroupCard {
+                        NavRow(stringResource(R.string.settings_notifications), subtitle = state.notifications, icon = R.drawable.ic_bell) {
+                            open(NotificationSettingsActivity::class.java)
+                        }
+                        NavRow(stringResource(R.string.settings_clipboard), subtitle = state.clipboard, icon = R.drawable.ic_clipboard) {
+                            open(ClipboardSettingsActivity::class.java)
+                        }
+                        SwitchRow(stringResource(R.string.sync_media), state.media, {
+                            // refresh() moving the switch to a value set on the other screen is no change made here.
+                            if (it != store.syncMedia) {
+                                store.syncMedia = it
+                                MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
+                            }
+                            refresh()
+                        }, icon = R.drawable.ic_music)
+                        SwitchRow(stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() }, icon = R.drawable.ic_battery)
+                        NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
+                        NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
+                        // Missing, the row asks for Nearby devices; granted, it opens the Bluetooth pairings.
+                        NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
+                            if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
+                            else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                        }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.section_app)) }
+                item {
+                    GroupCard {
+                        NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions) { open(PermissionsActivity::class.java) }
+                        // In-app language selection arrived with API 33; below that the row has nothing to open.
+                        state.language?.let {
+                            NavRow(stringResource(R.string.settings_language), subtitle = it) {
+                                startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
+                            }
+                        }
+                        NavRow(stringResource(R.string.settings_updates), subtitle = state.updates) { open(UpdateSettingsActivity::class.java) }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.section_help)) }
+                item {
+                    GroupCard {
+                        NavRow(stringResource(R.string.settings_setup)) { open(OnboardingActivity::class.java) }
+                        NavRow(stringResource(R.string.help_title)) { open(HelpActivity::class.java) }
+                        ListItem(
+                            supportingContent = { Text(state.version) },
+                            trailingContent = {
+                                IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
+                                    Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        ) { Text(stringResource(R.string.settings_about)) }
+                    }
+                }
+                item {
+                    GroupCard {
+                        NavRow(
+                            stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
+                            titleColor = MaterialTheme.colorScheme.error, chevron = false,
+                        ) { confirmReset = true }
+                    }
+                }
             }
-        } else {
-            findViewById<View>(R.id.rowLanguage).visibility = View.GONE
-        }
-        bindNavRow(R.id.rowSetup) { open(OnboardingActivity::class.java) }
-        bindNavRow(R.id.rowHelp) { open(HelpActivity::class.java) }
-        findViewById<TextView>(R.id.versionSummary).text = getString(R.string.version_footer, versionLabel())
-        findViewById<View>(R.id.rowSource).setOnClickListener { openReleasePage("https://github.com/${UpdateCheck.REPO}") }
-        bindNavRow(R.id.rowReset) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.reset_title)
-                .setMessage(R.string.reset_confirm)
-                .setPositiveButton(R.string.reset_action) { _, _ -> Store.resetEverything(this) }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+            if (confirmReset) AlertDialog(
+                onDismissRequest = { confirmReset = false },
+                title = { Text(stringResource(R.string.reset_title)) },
+                text = { Text(stringResource(R.string.reset_confirm)) },
+                confirmButton = {
+                    TextButton(onClick = { confirmReset = false; Store.resetEverything(this@SettingsActivity) }) {
+                        Text(stringResource(R.string.reset_action))
+                    }
+                },
+                dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(android.R.string.cancel)) } },
+            )
         }
     }
 
     /** Summaries are re-read on return: a detail screen may have changed them. */
     override fun onResume() {
         super.onResume()
-        text(R.id.connectionSummary, when {
-            !store.isPaired -> getString(R.string.state_unpaired)
-            store.autoConnect -> getString(R.string.connection_summary_auto, store.pairedName)
-            else -> getString(R.string.connection_summary_manual, store.pairedName)
-        })
-        // The main switch off says so first: the details below it do nothing then.
-        text(R.id.notifSummary,
-            if (!store.syncNotifications) getString(R.string.summary_off) else store.appFilterSummary(this))
-        text(R.id.clipSummary, if (!store.syncClipboard) getString(R.string.summary_off) else buildList {
-            add(getString(if (store.clipboardAutoPaste) R.string.clip_summary_auto else R.string.clip_summary_notify_only))
-            if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))
-        }.joinToString(" · "))
-        findViewById<Switch>(R.id.swMedia).isChecked = store.syncMedia
-        findViewById<Switch>(R.id.swBattery).isChecked = store.syncBattery
-        text(R.id.fileSummary, getString(when {
-            !store.fileTransfer -> R.string.summary_off
-            store.fileAutoAccept -> R.string.file_summary_auto
-            else -> R.string.file_summary_ask
-        }))
-        text(R.id.smsSummary, getString(when {
-            !store.sms -> R.string.summary_off
-            !Permission.SMS.granted(this) -> R.string.sms_summary_allow
-            else -> R.string.sms_summary_on
-        }))
-        text(R.id.callsSummary, getString(
-            if (Permission.BLUETOOTH_CONNECT.granted(this)) R.string.calls_summary_ready else R.string.calls_summary_allow
-        ))
-        text(R.id.permissionsSummary, Permission.summary(this))
-        text(R.id.updatesSummary,
-            if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store))
-        if (Build.VERSION.SDK_INT >= 33) {
-            val locales = getSystemService(LocaleManager::class.java).applicationLocales
-            text(R.id.languageSummary,
-                if (locales.isEmpty) getString(R.string.language_system)
-                else locales[0].getDisplayName(locales[0]).replaceFirstChar(Char::uppercase))
-        }
+        refresh()
     }
 
-    private fun text(id: Int, value: String) { findViewById<TextView>(id).text = value }
+    private fun refresh() {
+        ui = Ui(
+            connection = when {
+                !store.isPaired -> getString(R.string.state_unpaired)
+                store.autoConnect -> getString(R.string.connection_summary_auto, store.pairedName)
+                else -> getString(R.string.connection_summary_manual, store.pairedName)
+            },
+            // The main switch off says so first: the details below it do nothing then.
+            notifications = if (!store.syncNotifications) getString(R.string.summary_off) else store.appFilterSummary(this),
+            clipboard = if (!store.syncClipboard) getString(R.string.summary_off) else buildList {
+                add(getString(if (store.clipboardAutoPaste) R.string.clip_summary_auto else R.string.clip_summary_notify_only))
+                if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))
+            }.joinToString(" · "),
+            media = store.syncMedia,
+            battery = store.syncBattery,
+            files = getString(when {
+                !store.fileTransfer -> R.string.summary_off
+                store.fileAutoAccept -> R.string.file_summary_auto
+                else -> R.string.file_summary_ask
+            }),
+            sms = getString(when {
+                !store.sms -> R.string.summary_off
+                !Permission.SMS.granted(this) -> R.string.sms_summary_allow
+                else -> R.string.sms_summary_on
+            }),
+            calls = getString(
+                if (Permission.BLUETOOTH_CONNECT.granted(this)) R.string.calls_summary_ready else R.string.calls_summary_allow
+            ),
+            permissions = Permission.summary(this),
+            updates = if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store),
+            language = if (Build.VERSION.SDK_INT >= 33) {
+                val locales = getSystemService(LocaleManager::class.java).applicationLocales
+                if (locales.isEmpty) getString(R.string.language_system)
+                else locales[0].getDisplayName(locales[0]).replaceFirstChar(Char::uppercase)
+            } else null,
+            version = getString(R.string.version_footer, versionLabel()),
+        )
+    }
 
-    private fun open(screen: Class<out Activity>) = startActivity(Intent(this, screen))
+    private fun open(screen: Class<out android.app.Activity>) = startActivity(Intent(this, screen))
 }
