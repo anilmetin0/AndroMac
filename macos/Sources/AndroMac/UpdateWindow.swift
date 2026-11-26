@@ -79,6 +79,9 @@ struct UpdateView: View {
     let dismiss: @MainActor () -> Void
     @ObservedObject private var updater = Updater.shared
     /// Long notes start folded, so the buttons are in view without scrolling.
+    private static let width: CGFloat = 420
+    private static let notesCollapsed: CGFloat = 144
+    private static let notesExpanded: CGFloat = 360
     @State private var showAll = false
 
     /// The Turkish notes when the app runs in Turkish, the English ones otherwise.
@@ -89,7 +92,7 @@ struct UpdateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             Text("AndroMac " + release.label)
-                .font(Theme.Font.title)
+                .font(Theme.Font.heading)
 
             if !notes.isEmpty {
                 ScrollView {
@@ -97,10 +100,10 @@ struct UpdateView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Theme.Space.medium)
                 }
-                .frame(height: showAll ? 480 : 180)
-                .background(Color.secondary.opacity(0.08))
+                .frame(height: showAll ? Self.notesExpanded : Self.notesCollapsed)
                 // Clipped too: scrolled notes would otherwise run past the rounded corners.
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 Button(showAll ? "Show less" : "Show all") { showAll.toggle() }
                     .buttonStyle(.link)
                     .font(Theme.Font.label)
@@ -145,10 +148,10 @@ struct UpdateView: View {
                     .keyboardShortcut(.defaultAction)
                 }
             }
-            .controlSize(.large)
+            .controlSize(.regular)
         }
         .padding(Theme.Space.large)
-        .frame(width: 460)
+        .frame(width: Self.width)
     }
 }
 

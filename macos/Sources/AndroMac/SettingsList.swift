@@ -41,21 +41,31 @@ struct SettingsList: View {
 
     var body: some View {
         Form {
+            Section {
+                SettingsHeader(section: section)
+                    .listRowBackground(Color.clear)
+            }
             switch section {
             case .general: general
             case .devices: devices
             case .notifications: notifications
             case .clipboard: clipboard
-            case .files: files
-            case .calls: BluetoothCallSettings()
-            case .mirroring: mirroring
-            case .permissions: permissions
-            case .updates: updatesSection
-            case .advanced: advanced
+            case .sharing:
+                notifications
+                clipboard
+                files
+            case .calls:
+                BluetoothCallSettings()
+                mirroring
+            case .privacy:
+                permissions
+                updatesSection
+                Section {
+                    DisclosureGroup("Advanced") { advanced }
+                }
             }
         }
         .formStyle(.grouped)
-        // The same soft edge under the toolbar as the lists, instead of a hard divider line.
         .softScrollEdges()
     }
 
@@ -65,38 +75,50 @@ struct SettingsList: View {
     @ViewBuilder
     private var general: some View {
         Section {
-            Toggle("Open at login", isOn: $launchAtLogin)
-                .onChange(of: launchAtLogin) { _, v in
-                    // Prevents a retry on the rollback pass (below we set the toggle back to
-                    // the system's real state).
-                    guard v != Store.shared.launchAtLogin else { return }
-                    if let error = Store.shared.setLaunchAtLogin(v) {
-                        launchError = error.localizedDescription
-                        launchAtLogin = Store.shared.launchAtLogin
-                    } else {
-                        launchError = nil
-                    }
+            Toggle(isOn: $launchAtLogin) {
+                Text("Open at login")
+                Text("Start AndroMac when you sign in to this Mac.")
+            }
+            .onChange(of: launchAtLogin) { _, v in
+                // Prevents a retry on the rollback pass (below we set the toggle back to
+                // the system's real state).
+                guard v != Store.shared.launchAtLogin else { return }
+                if let error = Store.shared.setLaunchAtLogin(v) {
+                    launchError = error.localizedDescription
+                    launchAtLogin = Store.shared.launchAtLogin
+                } else {
+                    launchError = nil
                 }
+            }
             if let launchError {
                 Text(launchError)
                     .font(Theme.Font.label)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Toggle("Show battery percentage in the menu bar", isOn: $showBatteryInMenuBar)
-                .onChange(of: showBatteryInMenuBar) { _, v in
-                    state.showBatteryInMenuBar = v
-                }
+            Toggle(isOn: $showBatteryInMenuBar) {
+                Text("Show battery percentage in the menu bar")
+                Text("See the selected phone’s battery next to the AndroMac icon.")
+            }
+            .onChange(of: showBatteryInMenuBar) { _, v in
+                state.showBatteryInMenuBar = v
+            }
 
-            Toggle("Colored icons", isOn: $colorIcons)
+            Toggle(isOn: $colorIcons) {
+                Text("Colored icons")
+                Text("Use colored icons in the sidebar and menu bar panel.")
+            }
 
-            Picker("Language", selection: $language) {
+            Picker(selection: $language) {
                 Text("System").tag("")
                 // The .lproj folders in the bundle determine the list: adding a new translation
                 // only means dropping in the file, no code changes here.
                 ForEach(SettingsList.languages, id: \.self) { code in
                     Text(SettingsList.languageName(code)).tag(code)
                 }
+            } label: {
+                Text("Language")
+                Text("Applies after restarting AndroMac.")
             }
             .onChange(of: language) { _, code in
                 // The language is read only at app launch; the change takes effect after a restart.
@@ -135,35 +157,41 @@ struct SettingsList: View {
         }
 
         Section {
-            Button("Reset AndroMac…", role: .destructive) { confirmReset = true }
-                .confirmationDialog("Reset AndroMac?", isPresented: $confirmReset) {
-                    Button("Reset AndroMac", role: .destructive) {
-                        Task {
-                            await Store.shared.resetEverything()
-                            // A demo relaunch would start the real app; it only resets in memory.
-                            if !DemoMode.isOn { SettingsList.relaunch() }
+            DisclosureGroup("Advanced") {
+                Button("Reset AndroMac…", role: .destructive) { confirmReset = true }
+                    .confirmationDialog("Reset AndroMac?", isPresented: $confirmReset) {
+                        Button("Reset AndroMac", role: .destructive) {
+                            Task {
+                                await Store.shared.resetEverything()
+                                // A demo relaunch would start the real app; it only resets in memory.
+                                if !DemoMode.isOn { SettingsList.relaunch() }
+                            }
                         }
+                    } message: {
+                        Text("Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.")
                     }
-                } message: {
-                    Text("Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.")
-                }
-        } footer: {
-            Text("Erases everything AndroMac keeps on this Mac, then restarts it.").formNote()
+                Text("Erases everything AndroMac keeps on this Mac, then restarts it.").formNote()
+            }
         }
     }
 
-    // Each page opens with its own sync switch: off, the phone never sends that kind of message.
-    // They used to share a "Sync" page, apart from the settings they turn off.
+    // These controls are also available beside their history lists.
     private var clipboard: some View {
         Section {
-            Toggle("Sync clipboard", isOn: $syncClipboard)
-                .onChange(of: syncClipboard) { _, v in
-                    Store.shared.syncClipboard = v
-                    Task { await ClipboardWatcher.shared.refresh() }
-                }
-            Picker("Send automatically", selection: $clipboardAutoSend) {
+            Toggle(isOn: $syncClipboard) {
+                Text("Sync clipboard")
+                Text("Share copied text between this Mac and your phones.")
+            }
+            .onChange(of: syncClipboard) { _, v in
+                Store.shared.syncClipboard = v
+                Task { await ClipboardWatcher.shared.refresh() }
+            }
+            Picker(selection: $clipboardAutoSend) {
                 Text("Automatically, when I copy").tag(true)
                 Text("Only when I ask").tag(false)
+            } label: {
+                Text("Send automatically")
+                Text("Choose when the Mac sends copied text to your phones.")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardAutoSend) { _, v in
@@ -171,13 +199,21 @@ struct SettingsList: View {
                 Task { await ClipboardWatcher.shared.refresh() }
             }
 
-            Toggle("Never send a concealed clipboard", isOn: $clipboardSkipSensitive)
-                .disabled(!syncClipboard)
-                .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
+            Toggle(isOn: $clipboardSkipSensitive) {
+                Text("Never send a concealed clipboard")
+                Text("Keep copies marked as private on this Mac.")
+            }
+            .disabled(!syncClipboard)
+            .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
 
-            Toggle("Ask the phone for its clipboard when the panel opens", isOn: $clipboardPull)
-                .disabled(!syncClipboard)
-                .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
+            Toggle(isOn: $clipboardPull) {
+                Text("Ask the phone for its clipboard when the panel opens")
+                Text("Fetch the latest copy when you open the menu bar panel.")
+            }
+            .disabled(!syncClipboard)
+            .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
+        } header: {
+            if section == .sharing { Text("Clipboard") }
         } footer: {
             // Being straight about the asymmetry is better than a symmetric-looking setting that
             // silently does nothing in one direction.
@@ -187,23 +223,39 @@ struct SettingsList: View {
 
     private var notifications: some View {
         Section {
-            Toggle("Mirror notifications", isOn: $syncNotifications)
-                .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
-            Toggle("Play a sound for mirrored notifications", isOn: $notificationSound)
-                .disabled(!syncNotifications)
-                .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
+            Toggle(isOn: $syncNotifications) {
+                Text("Mirror notifications")
+                Text("Show phone notifications on this Mac.")
+            }
+            .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
+            Toggle(isOn: $notificationSound) {
+                Text("Play a sound for mirrored notifications")
+                Text("Play a sound when a phone notification appears.")
+            }
+            .disabled(!syncNotifications)
+            .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
             LabeledContent("History",
                            value: String(localized: "\(NotificationHistory.shared.entries.count) entries"))
+        } header: {
+            if section == .sharing { Text("Notifications") }
         }
     }
 
     private var files: some View {
         Section {
-            Toggle("Receive files", isOn: $fileTransfer)
-                .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
-            Toggle("Accept files automatically", isOn: $fileAutoAccept)
-                .disabled(!fileTransfer)
-                .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
+            Toggle(isOn: $fileTransfer) {
+                Text("Receive files")
+                Text("Save files from paired phones to Downloads.")
+            }
+            .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
+            Toggle(isOn: $fileAutoAccept) {
+                Text("Accept files automatically")
+                Text("Accept files from paired phones without asking.")
+            }
+            .disabled(!fileTransfer)
+            .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
+        } header: {
+            Text("Files")
         } footer: {
             Text("Files are saved to Downloads. Auto-accept applies to every paired phone.").formNote()
         }
@@ -211,21 +263,36 @@ struct SettingsList: View {
 
     private var mirroring: some View {
         Section {
-            Toggle("Play the phone's sound on the Mac", isOn: $mirrorAudio)
-                .onChange(of: mirrorAudio) { _, v in Store.shared.mirrorAudio = v }
-            Toggle("Turn off the phone's screen while mirroring", isOn: $mirrorScreenOff)
-                .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
-            Toggle("Keep the phone awake while plugged in", isOn: $mirrorStayAwake)
-                .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
-            Picker("Resolution", selection: $mirrorMaxSize) {
+            Toggle(isOn: $mirrorAudio) {
+                Text("Play the phone's sound on the Mac")
+                Text("Use the Mac’s speakers while mirroring.")
+            }
+            .onChange(of: mirrorAudio) { _, v in Store.shared.mirrorAudio = v }
+            Toggle(isOn: $mirrorScreenOff) {
+                Text("Turn off the phone's screen while mirroring")
+                Text("Keep the phone’s display dark while its screen is on the Mac.")
+            }
+            .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
+            Toggle(isOn: $mirrorStayAwake) {
+                Text("Keep the phone awake while plugged in")
+                Text("Prevent sleep while mirroring a phone connected to power.")
+            }
+            .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
+            Picker(selection: $mirrorMaxSize) {
                 Text("Full").tag(0)
                 Text("1920").tag(1920)
                 Text("1280").tag(1280)
                 Text("1024").tag(1024)
+            } label: {
+                Text("Resolution")
+                Text("Lower resolutions use less bandwidth.")
             }
             .pickerStyle(.segmented)
+            .controlSize(.small)
             .onChange(of: mirrorMaxSize) { _, v in Store.shared.mirrorMaxSize = v }
             LabeledContent("scrcpy", value: mirrorTools)
+        } header: {
+            Text("Screen mirroring")
         } footer: {
             Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
         }
@@ -240,11 +307,14 @@ struct SettingsList: View {
 
     private var updatesSection: some View {
         Section {
-            Toggle("Check for updates", isOn: $updateCheck)
-                .onChange(of: updateCheck) { _, v in
-                    Store.shared.updateCheck = v
-                    if v { updates.checkIfDue() }
-                }
+            Toggle(isOn: $updateCheck) {
+                Text("Check for updates")
+                Text("Look for new versions once a day.")
+            }
+            .onChange(of: updateCheck) { _, v in
+                Store.shared.updateCheck = v
+                if v { updates.checkIfDue() }
+            }
             Toggle(isOn: $updateAutoInstall) {
                 Text("Install updates automatically")
                 // Homebrew only ever carries stable releases.
@@ -254,16 +324,19 @@ struct SettingsList: View {
                 Store.shared.updateAutoInstall = v
                 if !v { updater.cancelWaiting() }
             }
-            Toggle("Nightly builds", isOn: $updateBeta)
-                .onChange(of: updateBeta) { _, v in
-                    // Already stored: the phone moved its switch and this one followed.
-                    guard v != Store.shared.updateBeta else { return }
-                    Store.shared.updateBeta = v
-                    updates.channelChanged()
-                    // One channel on both sides: the phones move their own switch (PROTOCOL §5).
-                    Task { await Server.shared.send(["t": "update_channel", "nightly": v]) }
-                }
-                .onReceive(updates.$followedChannel) { _ in updateBeta = Store.shared.updateBeta }
+            Toggle(isOn: $updateBeta) {
+                Text("Nightly builds")
+                Text("Use development builds on this Mac and its paired phones.")
+            }
+            .onChange(of: updateBeta) { _, v in
+                // Already stored: the phone moved its switch and this one followed.
+                guard v != Store.shared.updateBeta else { return }
+                Store.shared.updateBeta = v
+                updates.channelChanged()
+                // One channel on both sides: the phones move their own switch (PROTOCOL §5).
+                Task { await Server.shared.send(["t": "update_channel", "nightly": v]) }
+            }
+            .onReceive(updates.$followedChannel) { _ in updateBeta = Store.shared.updateBeta }
             LabeledContent("Status", value: updateStatus)
             HStack {
                 Button("Check now") { Task { await updates.checkNow(manual: true) } }
@@ -299,6 +372,8 @@ struct SettingsList: View {
                     .foregroundStyle(installFailed ? .red : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        } header: {
+            Text("Updates")
         } footer: {
             Text("Asks api.github.com once a day, sending only the app version.").formNote()
         }
@@ -350,10 +425,13 @@ struct SettingsList: View {
                     }
                 }
                 // The phone's own switch, mirrored: flipping either flips both (PROTOCOL §3).
-                Toggle("Connect automatically", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { !device.paused },
                     set: { on in Task { await Server.shared.setAutoConnect(on, for: device.id) } }
-                ))
+                )) {
+                    Text("Connect automatically")
+                    Text("Reconnect when the phone and Mac are on the same network.")
+                }
                 // Messages follows the panel's phone, so opening it here selects this one.
                 if state.devices.first(where: { $0.id == device.id })?.caps.contains("sms") == true {
                     LabeledContent("Messages") {
@@ -386,24 +464,37 @@ struct SettingsList: View {
 
         // What every phone reports about itself; off, the phone never sends it.
         Section("Battery and media") {
-            Toggle("Show the phone's battery", isOn: $syncBattery)
-                .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
-            Toggle("Alert me on low battery", isOn: $lowBatteryAlert)
-                .disabled(!syncBattery)
-                .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
-            Picker("Alert threshold", selection: $lowBatteryThreshold) {
+            Toggle(isOn: $syncBattery) {
+                Text("Show the phone's battery")
+                Text("Show the charge level and charging status.")
+            }
+            .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
+            Toggle(isOn: $lowBatteryAlert) {
+                Text("Alert me on low battery")
+                Text("Get a notification when the phone needs charging.")
+            }
+            .disabled(!syncBattery)
+            .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
+            Picker(selection: $lowBatteryThreshold) {
                 ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
+            } label: {
+                Text("Alert threshold")
+                Text("Choose the battery level that triggers the alert.")
             }
             .pickerStyle(.segmented)
+            .controlSize(.small)
             .disabled(!syncBattery || !lowBatteryAlert)
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
-            Toggle("Show what's playing", isOn: $syncMedia)
-                .onChange(of: syncMedia) { _, v in
-                    Store.shared.syncMedia = v
-                    // The device card reads the switch from `Store`, which publishes nothing:
-                    // without this the last track stays on screen until something else redraws.
-                    if !v { state.objectWillChange.send() }
-                }
+            Toggle(isOn: $syncMedia) {
+                Text("Show what's playing")
+                Text("Show the current track and playback controls in the panel.")
+            }
+            .onChange(of: syncMedia) { _, v in
+                Store.shared.syncMedia = v
+                // The device card reads the switch from `Store`, which publishes nothing:
+                // without this the last track stays on screen until something else redraws.
+                if !v { state.objectWillChange.send() }
+            }
         }
 
         // The APK has to get onto the phone somehow, and typing a GitHub URL on a phone keyboard
@@ -424,6 +515,8 @@ struct SettingsList: View {
     private var permissions: some View {
         Section {
             PermissionList()
+        } header: {
+            Text("Permissions")
         } footer: {
             Text("Android permissions are on the phone, in AndroMac → Permissions").formNote()
         }
@@ -454,7 +547,7 @@ struct SettingsList: View {
         } header: {
             Text("Network")
         } footer: {
-            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices.").formNote()
+            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.").formNote()
         }
 
         MetricsSection()
@@ -570,29 +663,23 @@ extension View {
     }
 }
 
-/// The sidebar entries, in display order: the app, the phones, one page per feature, then the
-/// pages people rarely open.
+/// Sidebar pages and the two settings inspectors attached to history pages.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, devices, notifications, clipboard, files, calls, mirroring, permissions, updates,
-         advanced
+    case general, devices, sharing, calls, privacy, notifications, clipboard
 
     var id: String { rawValue }
 
-    /// The sections with a sidebar row; the rest open beside their list (`MainWindow.Tab.settings`).
-    static let sidebar = allCases.filter { MainWindow.Tab.setting($0).page == .setting($0) }
+    static let sidebar: [Self] = [.general, .devices, .sharing, .calls, .privacy]
 
     var title: LocalizedStringKey {
         switch self {
         case .general: return "General"
-        case .devices: return "Devices"
+        case .devices: return "Phones"
+        case .sharing: return "Sync & sharing"
+        case .calls: return "Calls & screen"
+        case .privacy: return "Privacy & updates"
         case .notifications: return "Notifications"
         case .clipboard: return "Clipboard"
-        case .files: return "Files"
-        case .calls: return "Calls"
-        case .mirroring: return "Screen mirroring"
-        case .permissions: return "Permissions"
-        case .updates: return "Updates"
-        case .advanced: return "Advanced"
         }
     }
 
@@ -600,15 +687,51 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .devices: return "iphone"
+        case .sharing: return "arrow.left.arrow.right"
+        case .calls: return "phone"
+        case .privacy: return "checkmark.shield"
         case .notifications: return "bell.badge"
         case .clipboard: return "clipboard"
-        case .files: return "arrow.up.doc"
-        case .calls: return "phone"
-        case .mirroring: return "rectangle.on.rectangle"
-        case .permissions: return "checkmark.shield"
-        case .updates: return "arrow.down.circle"
-        case .advanced: return "gearshape.2"
         }
+    }
+}
+
+/// The top of every settings page, as System Settings has it: the sidebar row's icon square, the
+/// page's name and a line on what it holds.
+private struct SettingsHeader: View {
+    let section: SettingsSection
+
+    private var tab: MainWindow.Tab { .setting(section) }
+
+    private var summary: LocalizedStringKey {
+        switch section {
+        case .general: return "Startup, language and the menu bar."
+        case .devices: return "Pairing, connections, battery and media."
+        case .sharing: return "Choose what moves between your phones and this Mac."
+        case .calls: return "Use your Mac for phone calls and screen mirroring."
+        case .privacy: return "Manage macOS permissions and AndroMac updates."
+        case .notifications: return "Which phone notifications reach this Mac."
+        case .clipboard: return "How copies move between the phone and this Mac."
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: Theme.Space.medium) {
+            AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
+            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                if section == .notifications || section == .clipboard {
+                    Text(section.title).font(Theme.Font.heading)
+                }
+                Text(summary)
+                    .font(Theme.Font.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, Theme.Space.small)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
