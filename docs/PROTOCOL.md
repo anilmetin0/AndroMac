@@ -11,24 +11,23 @@ against it.
 - TXT records: `n=<device name>`, `v=3`. No key material: the Mac's static key is only sent
   inside the handshake (§2), so a Bonjour browse does not identify the machine beyond its name.
 - Android is the client. It browses with `NsdManager`.
-- Android stores the last successful `ip:port` and tries that first. It starts an mDNS browse only
-  if that fails. A refusal (`ECONNREFUSED`: the host is up, the port is closed) browses at once,
-  the first time a cached address gives one.
-- The browse stops as soon as a connection is established, because continuous mDNS scanning
-  costs battery.
-- Knock: whenever the Mac's listener becomes ready (launch, network change) and after a wake, it
-  sends one UDP datagram with the ASCII payload `andromac-knock` to UDP port 47391 at the last
-  address of every paired, unpaused phone that is not connected, and again when auto-connect is
-  turned on for a phone there. A paired phone treats a knock from a private address like a network
-  event: the backoff ladder restarts, under the same 10 s flap guard. A phone with auto-connect off
-  dials once and parks again; its `hello` decides (§3). The knock carries nothing else and is never
-  answered; a forged one costs at most one dial every 10 s.
+- For an already paired Mac, Android tries the optional manual IP or hostname first, then the
+  last successful endpoint on the known LAN or when a VPN is active, then endpoints from
+  `mac_addresses` (§5). It retains these hints across failed attempts and checks the saved key on
+  every dial. A manual address without a port uses the last announced port, or the last
+  successful port when no announcement is available. An IPv6 literal with a port uses brackets.
+- Bonjour remains available for initial pairing and as a fallback on the LAN. The first
+  refusal from the cached endpoint can bring the browse forward, since the port may have changed.
+  The browse stops after discovery and stays off while connected.
+- Knock: whenever the Mac's listener becomes ready and after a wake, it sends the ASCII payload
+  `andromac-knock` to UDP port 47391 at the last address of every paired, unpaused phone that is
+  disconnected. It also knocks when auto-connect is turned on for a phone. Android accepts this
+  wake hint from site-local addresses, shared IPv4 space (100.64.0.0/10), and IPv6 ULA (fc00::/7).
+  The same 10 s rate limit applies. With auto-connect off, the phone dials once and parks again.
+  The knock is never answered and cannot authenticate a peer.
 
-Sync traffic never leaves the local network: macOS rejects any peer outside the private address
-ranges (§3). The only connections that leave the LAN are the update check (one HTTPS GET to
-api.github.com, `releases/latest`, or `releases?per_page=10` on the nightly channel), the update
-download from github.com, and `brew upgrade` on a Mac that Homebrew installed, when a new version
-installs.
+Sync traffic stays between the devices over the LAN or the user's own VPN. The Mac's inbound
+source filter still applies (§3). Update checks and downloads use GitHub or Homebrew as before.
 
 ## 2. Handshake
 
@@ -148,8 +147,8 @@ sees.
   that prompt is muted for 1, 2, 4 and up to 60 minutes (doubling per rejection, cleared by an
   approval or a restart). An established session is given up only after a new connection's
   handshake has succeeded, so another device on the network cannot drop a paired session by
-  opening a TCP connection. Connections from outside the private address ranges (not RFC 1918 /
-  link-local / ULA) are rejected before the handshake.
+  opening a TCP connection. The listener admits RFC 1918, link-local, loopback, IPv6 ULA, and
+  shared IPv4 space (100.64.0.0/10) to the handshake. It rejects other source ranges first.
 - The Mac trusts a set of phones and the phone trusts one Mac. macOS pins a list of static public
   keys and will hold a session with each of them at the same time, keyed by the device ID (the
   full SHA-256 over its static public key, in hex). The 8-hex fingerprint is only for display.
@@ -212,6 +211,20 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 
 The phone's `hello` also carries `"auto_connect":{"on":true,"ts":1750000000000}` (`ts` in ms, 0
 if the switch was never changed) and `"connect":true` after a tap on Connect (§3).
+
+### `mac_addresses`, macOS → Android
+
+```json
+{"t":"mac_addresses","port":47390,"addresses":["192.168.1.5","100.64.0.5","fd7a:115c:a1e0::5"]}
+```
+
+Sent encrypted after the Mac's hello on an admitted session and again when the address set
+or listener port changes. `port` is the integer TCP port (1–65535). `addresses` is an array of
+numeric IPv4 and IPv6 literals from up interfaces, including VPN interfaces. Unspecified,
+loopback, link-local, and multicast addresses are excluded. The phone replaces its previous
+announcement for that authenticated Mac, including when the new list is empty. An invalid
+announcement is ignored. This is an optional v3 message. Older phones ignore unknown types,
+and newer phones still work with Macs that send no announcement.
 
 ### `auto_connect`, bidirectional
 ```json
@@ -634,7 +647,7 @@ These rules are part of the protocol, and both implementations must follow them:
 3. `notification` is fully event driven (`NotificationListenerService`), with no polling.
 4. While a connection is up, the mDNS browse is off. A network event
    (`ConnectivityManager.NetworkCallback`) triggers reconnection; nothing polls.
-   Losing the LAN a socket is bound to closes it immediately, including during a handshake.
+   Losing the LAN or VPN used by a socket closes it immediately, including during a handshake.
 5. Reconnect backoff: 1s, 2s, 5s, 15s, 60s, then a 300s ceiling. While the screen is on and the
    phone is on the Mac's network, the ceiling is 60s.
 6. The notification filter and content redaction run on the phone. A notification from an app the

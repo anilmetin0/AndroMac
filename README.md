@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
 </p>
-<p align="center">Your Android phone and your Mac, kept in sync over Wi-Fi.</p>
+<p align="center">Your Android phone and your Mac, kept in sync over Wi-Fi or your own VPN.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -27,9 +27,9 @@
 
 # What is AndroMac?
 
-AndroMac connects an Android phone to a Mac over the local network. The Mac shows the
-phone's battery, notifications, clipboard and music, sends files both ways, and can show the
-phone's screen in a window.
+AndroMac connects an Android phone to a Mac over Wi-Fi or, away from home, through your own
+VPN such as Tailscale. No account or cloud service. See your phone’s battery, notifications,
+clipboard, music and screen on your Mac, and send files both ways.
 
 # Features
 
@@ -98,6 +98,10 @@ adb install AndroMac-*-android.apk
 2. On the phone, grant the permissions the setup asks for, then tap Pair.
 3. Pick your Mac from the list. It shows each Mac's name and IP address.
 4. Check that both screens show the same six digits, and confirm on both.
+
+For automatic reconnection away from home, turn on your VPN on both devices while they are
+connected on Wi-Fi once. See [Away from home](docs/GUIDE.md#away-from-home) for the manual
+address option.
 
 The [guide](docs/GUIDE.md#install) has every step in detail, and help if the phone cannot find
 the Mac.
