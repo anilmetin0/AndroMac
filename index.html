@@ -15,7 +15,7 @@
   <meta property="og:title" content="AndroMac: Android notifications, SMS and files on your Mac">
   <meta property="og:description" content="Your Android phone on your Mac. Connect over Wi-Fi or away from home through your own VPN, such as Tailscale. Free and open source.">
   <meta property="og:url" content="https://anilmetin0.github.io/AndroMac/">
-  <meta property="og:image" content="https://anilmetin0.github.io/AndroMac/images/og.png?v=3">
+  <meta property="og:image" content="https://anilmetin0.github.io/AndroMac/images/og.png?v=4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The AndroMac menu-bar panel on a Mac next to the AndroMac app on an Android phone.">
@@ -29,7 +29,7 @@
   <meta name="theme-color" content="#0c1622">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/", "description": "Sync your Android phone with your Mac over Wi-Fi or away from home through your own VPN, such as Tailscale. AndroMac is free and open source.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "en", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Notifications with actions and inline reply", "SMS on the Mac", "Clipboard sync both ways", "File transfer both ways", "Calls over Bluetooth", "Screen mirroring", "Battery and media controls"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/", "description": "Sync your Android phone with your Mac over Wi-Fi or away from home through your own VPN, such as Tailscale. AndroMac is free and open source.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "en", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=4", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Notifications with actions and inline reply", "SMS on the Mac", "Clipboard sync both ways", "File transfer both ways", "Calls over Bluetooth", "Screen mirroring", "Battery and media controls"]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is AndroMac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both apps are free and open source under the MIT License, with no account, no ads and no cloud service. Your phone and Mac connect directly on your Wi-Fi or anywhere through your own VPN, such as Tailscale."}}, {"@type": "Question", "name": "How is it different from KDE Connect or Phone Link?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems. AndroMac is built only for Android and the Mac, so it uses the Mac's own parts: a menu bar panel, Notification Center with actions and inline reply, SMS replies from a Messages window, calls over Bluetooth and the phone's screen in a window."}}, {"@type": "Question", "name": "How do I install it?", "acceptedAnswer": {"@type": "Answer", "text": "On your Mac, paste the Homebrew commands into Terminal. Without Homebrew, download the DMG and drag AndroMac to Applications. If macOS blocks the first launch, use Open Anyway in System Settings. On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them."}}, {"@type": "Question", "name": "macOS says AndroMac is damaged or can't be opened", "acceptedAnswer": {"@type": "Answer", "text": "The app is signed with its own certificate and is not notarized, so macOS blocks the first launch. Run this once in Terminal: xattr -dr com.apple.quarantine /Applications/AndroMac.app Or open the app, let macOS refuse it, then press Open Anyway in System Settings → Privacy & Security."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Both apps check once a day and can install what they find. Settings → Updates on either side has the check switch, Install updates automatically and Nightly builds. If Homebrew installed the Mac app, brew upgrade --cask andromac also moves it to the new version."}}, {"@type": "Question", "name": "What does screen mirroring need?", "acceptedAnswer": {"@type": "Answer", "text": "Wireless debugging on the phone. Tap Build number seven times to enable Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too. The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done."}}, {"@type": "Question", "name": "How do I remove AndroMac?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, run brew uninstall --cask andromac, or drag the app to the Trash if you installed it from the DMG. On the phone, uninstall it like any other app."}}]}</script>
 </head>
 <body>
@@ -75,27 +75,39 @@
         <div class="stage">
         <div class="stage-in">
         <div class="panel" role="img" aria-label="AndroMac menu bar panel on the Mac. It shows the phone switcher, battery level, media controls, shortcuts, clipboard history and recent notifications.">
-          <div class="mp-switch"><b>Pixel 9</b><span>Galaxy Tab S9</span></div>
-          <div class="mp-device"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v18H8zM11 18h2"/></svg></i><span><b>Pixel 9</b><small>Connected</small></span><b class="mp-battery"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 1 4 14h7l-1 9 10-13h-7z"/></svg>78%<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h17v10H2zM22 10v4M5 10h10v4H5z"/></svg></b><span class="mp-more">•••</span></div>
-          <div class="mp-media">
-            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9c4.5-2 10-1 14 1M6 13c3.5-1.5 7.5-1 11 1M7 16c3-1 6-.5 9 1"/></svg></i><span><b>Sunlight</b><small>Hozier · Spotify</small></span><span class="mp-player"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 6 12 12l9 6V6Zm-9 0-9 6 9 6V6Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m3 6 9 6-9 6V6Zm9 0 9 6-9 6V6Z"/></svg></span>
-            <div class="mp-volume"><span></span></div>
+          <div class="mp-content">
+            <div class="mp-switch"><b>Pixel 9</b><span>Galaxy Tab S9</span></div>
+            <div class="mp-device">
+              <i class="mp-phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 2.5h8a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Zm2 16.5h4"/></svg></i><span><b>Pixel 9</b><small>Connected</small></span>
+              <span class="mp-circle mp-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm-4 4a8 8 0 0 0 0 10m14-10a8 8 0 0 1 0 10M2.7 5.5a11 11 0 0 0 0 13m18.6-13a11 11 0 0 1 0 13"/></svg></span>
+              <b class="mp-battery"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="M13 1 4 14h7l-1 9 10-13h-7z"/></svg>78%<svg class="mp-cell" viewBox="0 0 34 18" fill="none" aria-hidden="true"><rect x="1" y="2" width="28" height="14" rx="5" stroke="currentColor"/><rect x="1" y="2" width="22" height="14" rx="4" fill="currentColor"/><path d="M31 5a4 4 0 0 1 0 8" fill="currentColor"/></svg></b>
+            </div>
+            <div class="mp-media">
+              <i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M5.7 9.4c4.5-1.4 9.5-.9 13.1 1.2M6.8 12.6c3.8-1 7.6-.6 10.8 1.1M7.7 15.5c3-.7 5.8-.4 8.5 1" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/></svg></i><span>Sunlight<small>Hozier · Spotify</small></span>
+              <span class="mp-player"><span class="mp-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="M23 5 12 12l11 7V5ZM12 5 1 12l11 7V5Z"/></svg></span><span class="mp-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg></span><span class="mp-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="m1 5 11 7-11 7V5Zm11 0 11 7-11 7V5Z"/></svg></span></span>
+              <div class="mp-volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="M3 9h4l6-5v16l-6-5H3z"/></svg><span class="mp-slider"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9h4l6-5v16l-6-5H1z" fill="currentColor"/><path d="M14 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12m2-15a14 14 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="mp-actions">
+              <span class="mp-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M10.5 3.7a1.5 1.5 0 0 1 3 0M6 10a6 6 0 0 1 12 0v3l2 3v1H4v-1l2-3Zm4 10a2 2 0 0 0 4 0"/></svg>Ring</span><span class="mp-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M22 11a10 8 0 0 1-10 8 13 13 0 0 1-4-.6L3 20l1.7-4A7 7 0 0 1 2 11a10 8 0 0 1 20 0Z"/></svg>Messages</span><span class="mp-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 7h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm-5 9a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2"/></svg>Screen</span><span class="mp-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span>
+            </div>
+            <div class="mp-section mp-clipboard">
+              <div class="mp-heading"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 2h7l4 4v13M15 2v5h4M5 6h6l5 5v11H5ZM11 6v5h5"/></svg></i><b>Clipboard</b><small>3</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 5 7 7-7 7"/></svg></div>
+              <div class="mp-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 2.5h8a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Zm2 16.5h4"/></svg><span>https://github.com/anilmetin0/AndroMac</span></div>
+              <div class="mp-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 18V6h16v12M1 18h22"/></svg><span>brew install --cask andromac</span></div>
+              <div class="mp-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 2.5h8a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Zm2 16.5h4"/></svg><span>Meeting room B, 14:30</span></div>
+            </div>
+            <div class="mp-section mp-notifications">
+              <div class="mp-heading"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ><path d="M12 2.5a1 1 0 0 0-1 1v.6c-3 .5-4.6 2.7-4.6 6.2v2.4L4 17v1h16v-1l-2.4-4.3v-2.4c0-3.5-1.6-5.7-4.6-6.2v-.6a1 1 0 0 0-1-1ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></i><b>Notifications</b><small>6</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 5 7 7-7 7"/></svg><span class="mp-clear">Clear</span></div>
+              <div class="mp-notices">
+              <div class="mp-notice"><i class="mp-app messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 6 0 0 1-8 6h-1v4l-5-5a6 6 0 0 1-3-5c0-4 4-7 9-7s8 3 8 7Z" fill="#8ec1ff"/><path d="M20 10c0 3.3-3 5.5-7 5.5h-1.5V19l-4.8-4.8A5 5 0 0 1 5 10c0-3 3.3-5.3 7.5-5.3S20 7 20 10Z" fill="#0566db"/><path d="M6 10c0-2.2 2.7-4.1 6.2-4.1 2.5 0 4.7.9 5.5 2.3-4.3-.7-8 0-11.7 1.8Z" fill="#0048af"/></svg></i><div><b>Messages</b><small> · now</small><span>Bank · Your verification code is 123456</span></div><span class="mp-pill mp-code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 2h7l4 4v13M15 2v5h4M5 6h6l5 5v11H5ZM11 6v5h5"/></svg>123456</span></div>
+              <div class="mp-notice"><i class="mp-app signal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8l-3 3v-3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" fill="#fff"/><path d="M12 8h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-1v3l-3-3h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z" fill="#fff" stroke="#707bfa"/></svg></i><div><b>Signal</b><small> · 6 min. ago</small><span>Deniz · Photo</span></div><i class="mp-preview beach"></i></div>
+              <div class="mp-notice"><i class="mp-app calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 5h18v14H3zM3 8h18M7 11v4m3-4v4m4-4v4m3-4v4"/></svg></i><div><b>Calendar</b><small> · 13 min. ago</small><span>Standup · In 10 minutes · Room B</span></div></div>
+              <div class="mp-notice"><i class="mp-app photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9 8h12v11H9zM6 15H3V4h12v1M9 17l4-4 2 2 2-1 4 4"/></svg></i><div><b>Photos</b><small> · 20 min. ago</small><span>Memories · A day at the coast, one year ago</span></div><i class="mp-preview sunset"></i></div>
+              </div>
+              <span class="mp-show">Show 2 more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m5 9 7 7 7-7"/></svg></span>
+            </div>
+            <div class="mp-section mp-footer"><span class="mp-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.7 3.2-2 .9-2.8-1.8-2.2 2.2 1.8 2.8-.9 2L0 12l.8 3 3.2.3 1.3 1.8-1 3.1L7 22l2.3-2.4 2.2.2 1.5 3 3-.7.4-3.3 1.9-1.2 3.1 1.1 1.6-2.7-2.3-2.4.2-2.2 2.8-1.5-.8-3-3.3-.3-1.2-1.8 1-3.1L17 .4l-2.4 2.3-2.1-.2Z" transform="translate(2 2) scale(.84)"/><circle cx="12" cy="12" r="3.1"/></svg>Settings</span><span class="mp-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></svg></span></div>
           </div>
-          <div class="mp-actions"><span><i class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 20a2 2 0 0 0 4 0"/></svg></i>Ring</span><span><i class="messages"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11a8 7 0 0 1-8 7 9 9 0 0 1-3-.5L4 20l1.5-4A7 7 0 0 1 4 11a8 7 0 0 1 16 0Z"/></svg></i>Messages</span><span><i class="mirror"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h12v11H9zM6 15H3V4h12v1"/></svg></i>Screen</span><span><i class="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg></i>Files</span></div>
-          <div class="mp-heading"><i class="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v12H9zM6 16H4V4h11v1"/></svg></i><b>Clipboard</b><small>3</small></div>
-          <div class="mp-clipboard">
-            <div class="mp-row"><span>github.com/anilmetin0/AndroMac</span><small>Phone</small></div>
-            <div class="mp-row"><span>brew install --cask andromac</span><small>Mac</small></div>
-            <div class="mp-row"><span>Meeting room B, 14:30</span><small>Phone</small></div>
-          </div>
-          <div class="mp-heading"><i class="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 20a2 2 0 0 0 4 0"/></svg></i><b>Notifications</b><small>6</small></div>
-          <div class="mp-notices">
-            <div class="mp-notice"><i class="files"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11a8 7 0 0 1-8 7 9 9 0 0 1-3-.5L4 20l1.5-4A7 7 0 0 1 4 11a8 7 0 0 1 16 0Z"/></svg></i><div><b>Bank</b> <small>Messages · now</small><span>Your verification code is 123456</span></div><span class="mp-code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v12H9zM6 16H4V4h11v1"/></svg>123456</span></div>
-            <div class="mp-notice"><i class="mirror"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11a8 7 0 0 1-8 7 9 9 0 0 1-3-.5L4 20l1.5-4A7 7 0 0 1 4 11a8 7 0 0 1 16 0Z"/></svg></i><div><b>Deniz and family</b> <small>6 min ago</small><span>Photo from the coast</span></div></div>
-            <div class="mp-notice"><i class="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 4v4m8-4v4M8 14h3m3 0h2m-8 3h3"/></svg></i><div><b>Standup</b> <small>Calendar · 13 min ago</small><span>In 10 minutes · Room B</span></div></div>
-            <div class="mp-notice"><i class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM5 17l4-4 3 3 3-4 4 5M9 9h.01"/></svg></i><div><b>Memories</b> <small>Photos · 20 min ago</small><span>A day at the coast, one year ago</span></div></div>
-          </div>
-          <span class="mp-show">Show 2 more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
         </div>
         <div class="phone live" role="img" aria-label="AndroMac on Android: connected to a MacBook Pro, with battery, clipboard, notifications and media sync on."><div class="scr">
           <div class="ph-status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
@@ -140,13 +152,7 @@
             <p>Phone notifications appear in Notification Center with the app's icon and actions. When your bank texts you a code, one click copies it.</p>
           </div>
           <div class="story-stage story-scene-1" aria-hidden="true">
-            <div class="story-mac">
-              <div class="story-toolbar"><i></i><i></i><i></i><b>Notifications</b></div>
-              <div class="story-event">
-                <span class="event-icon message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 7 0 0 1-8 7 9 9 0 0 1-3-.5L4 20l1.5-4A7 7 0 0 1 4 11a8 7 0 0 1 16 0Z"/></svg></span>
-                <div><b>Bank</b><p>Your verification code is 123456</p><span class="story-chip">Copy code</span></div>
-              </div>
-            </div>
+            <noscript><img class="story-panel-image" src="images/macos-panel-320.webp" width="320" height="583" loading="lazy" alt=""></noscript>
             <div class="phone">
               <div class="ph-status"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
               <div class="story-screen">
@@ -163,13 +169,7 @@
             <p>Copy something on the phone and paste it on the Mac, or the other way round. The Mac keeps a history you can search.</p>
           </div>
           <div class="story-stage story-scene-2" aria-hidden="true">
-            <div class="story-mac">
-              <div class="story-toolbar"><i></i><i></i><i></i><b>Clipboard</b></div>
-              <div class="story-event">
-                <span class="event-icon clipboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v12H9zM6 16H4V4h11v1"/></svg></span>
-                <div><b>Meet at 8 by the pier</b><p>From Pixel 9</p></div>
-              </div>
-            </div>
+            <noscript><img class="story-panel-image" src="images/macos-panel-320.webp" width="320" height="583" loading="lazy" alt=""></noscript>
             <div class="phone">
               <div class="ph-status"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
               <div class="story-screen">
@@ -186,13 +186,8 @@
             <p>Share a photo to AndroMac on the phone and it lands in Downloads on the Mac. From the Mac, send files with Finder's Share menu.</p>
           </div>
           <div class="story-stage story-scene-3" aria-hidden="true">
-            <div class="story-mac">
-              <div class="story-toolbar"><i></i><i></i><i></i><b>File transfer</b></div>
-              <div class="story-event">
-                <span class="event-icon file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 15l2 2 4-4"/></svg></span>
-                <div><b>IMG_2048.jpg</b><p>Sent to Pixel 9</p></div>
-              </div>
-            </div>
+            <noscript><img class="story-panel-image" src="images/macos-panel-320.webp" width="320" height="583" loading="lazy" alt=""></noscript>
+            <template><div class="mp-row mp-transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M14 2H5v20h14V7Zm0 0v5h5m-7 3v8m-4-4 4 4 4-4"/></svg><span>IMG_2048.jpg</span><small>78%</small><small>Cancel</small></div></template>
             <div class="phone">
               <div class="ph-status"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
               <div class="story-screen">
@@ -209,13 +204,12 @@
             <p>When the phone rings, the Mac shows who is calling and you can answer or decline over Bluetooth.</p>
           </div>
           <div class="story-stage story-scene-4" aria-hidden="true">
-            <div class="story-mac">
-              <div class="story-toolbar"><i></i><i></i><i></i><b>Phone</b></div>
-              <div class="story-event">
-                <span class="event-icon call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2 2c1 2 3 4 5 5l2-2 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/></svg></span>
-                <div><b>Incoming call</b><p>Mum is calling</p><span class="story-chip">Answer</span></div>
-              </div>
-            </div>
+            <noscript><img class="story-panel-image" src="images/macos-panel-320.webp" width="320" height="583" loading="lazy" alt=""></noscript>
+            <template><div class="mp-call">
+              <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 3h4l2 5-2 2c1 2 3 4 5 5l2-2 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/></svg>Pixel 9</b>
+              <span>Mum</span>
+              <div class="mp-actions"><span class="mp-pill">Answer</span><span class="mp-pill">Decline</span></div>
+            </div></template>
             <div class="phone">
               <div class="ph-status"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
               <div class="story-screen">

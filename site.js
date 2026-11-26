@@ -95,8 +95,24 @@ for (const link of langLinks) {
   for (const type of ["pointerdown", "focus", "click"]) link.addEventListener(type, () => { link.hash = here(); });
 }
 
-// Use a one-pixel horizontal band so the same chapter wins in either scroll direction.
 const story = document.querySelector(".story");
+if (story) {
+  // Reuse the localized hero panel, then show the app state for each chapter.
+  const heroPanel = document.querySelector(".stage .panel");
+  const stages = story.querySelectorAll(".story-stage");
+  for (const stage of stages) {
+    const panel = heroPanel.cloneNode(true);
+    panel.removeAttribute("role");
+    panel.removeAttribute("aria-label");
+    stage.prepend(panel);
+  }
+  const [, clipboard, files, calls] = stages;
+  clipboard.querySelector(".mp-row span").textContent = clipboard.querySelector(".phone-card.selected span").textContent.trim();
+  files.querySelector(".mp-clipboard").append(files.querySelector("template").content.cloneNode(true));
+  calls.querySelector(".mp-content").prepend(calls.querySelector("template").content.cloneNode(true));
+}
+
+// Use a one-pixel horizontal band so the same chapter wins in either scroll direction.
 if (story && "IntersectionObserver" in window) {
   const desktop = matchMedia("(min-width: 901px)");
   const chapters = [...story.querySelectorAll(".story-chapter")];
