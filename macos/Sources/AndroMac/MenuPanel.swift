@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 struct MenuPanel: View {
     /// Closes the menu bar panel the way a click outside does, so the icon is ready for the next click.
     @Environment(\.dismiss) private var dismiss
+    @State private var panelAnchor = MenuAnchor.Box()
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var morph
@@ -81,8 +82,16 @@ struct MenuPanel: View {
         .frame(maxHeight: .infinity, alignment: .top)
         // A click that opens a window closes the panel, as a click outside it does; left up, it
         // covered the window it had just opened.
+        .background(alignment: .topLeading) {
+            MenuAnchor(box: panelAnchor).frame(width: 0, height: 0)
+        }
         .onReceive(NotificationCenter.default.publisher(for: AppState.closePanel)) { _ in
-            dismiss()
+            // A MenuBarExtra window is owned by AppKit, outside SwiftUI's dismiss presentation.
+            if let window = panelAnchor.view?.window, !window.styleMask.contains(.titled) {
+                window.close()
+            } else {
+                dismiss()
+            }
         }
         // `.menuBarExtraStyle(.window)` gives the panel a chrome band above and below the content
         // that our view does not reach — verified by filling the content with a flat colour and
