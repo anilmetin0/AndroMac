@@ -2,6 +2,7 @@ import AndroMacKit
 import AppKit
 import CryptoKit
 import Foundation
+import IOKit.ps
 import Network
 import SystemConfiguration
 
@@ -15,6 +16,9 @@ actor Server {
     private var listener: NWListener?
     private var addressWatch: SCDynamicStore?
     private var addressAnnouncement: MacAddresses?
+    private var powerSource: CFRunLoopSource?
+    // A key joins after hello. A nil value means no battery report has gone to that phone yet.
+    private var batteryPeers: [String: MacBattery?] = [:]
     /// Every live session, keyed by the peer's device fingerprint (`PairedDevice.id`).
     ///
     /// The Mac is the listener, so holding several phones at once is natural at the socket level;
@@ -168,6 +172,8 @@ actor Server {
         pingTasks.removeAll(); serveTasks.removeAll()
         // Out of the table before the first `await`, so a read loop ending meanwhile finds no row
         // of its own and does not run `closeSession` on top of this.
+        batteryPeers.removeAll()
+        stopWatchingBattery()
         let closing = sessions
         sessions.removeAll()
         for id in closing.keys { Store.shared.updateDevice(id: id) { $0.lastSeen = Date() } }
@@ -567,6 +573,8 @@ actor Server {
             "proto": 3,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file"],
         ], to: deviceID)
+        guard sessions[deviceID] === session else { return }
+        await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
         // The hello a paused phone was let in on was read before this loop existed.
         if let first { await handle(first, bytes: 0, from: deviceID) }
@@ -610,6 +618,8 @@ actor Server {
         probeTasks[deviceID]?.cancel(); probeTasks[deviceID] = nil
         probes[deviceID] = nil
         let session = sessions.removeValue(forKey: deviceID)
+        batteryPeers.removeValue(forKey: deviceID)
+        if batteryPeers.isEmpty { stopWatchingBattery() }
         serveTasks[deviceID] = nil
         // "Last seen" is when it left, not when it came: a phone connected all day was seen just now.
         // Only for a session that existed, so pausing an offline phone does not stamp it.
@@ -632,6 +642,35 @@ actor Server {
         }
         // The poller exists to feed phones; with none left it is just a timer burning cycles.
         if sessions.isEmpty { await ClipboardWatcher.shared.stopWatching() }
+    }
+
+    private func startReportingBattery(to deviceID: String) async {
+        batteryPeers.updateValue(nil, forKey: deviceID)
+        if powerSource == nil,
+           let source = IOPSNotificationCreateRunLoopSource({ _ in
+               Task { await Server.shared.macPowerChanged() }
+           }, nil)?.takeRetainedValue() {
+            powerSource = source
+            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        }
+        await reportBattery(to: deviceID)
+    }
+
+    private func stopWatchingBattery() {
+        if let powerSource { CFRunLoopSourceInvalidate(powerSource) }
+        powerSource = nil
+    }
+
+    private func macPowerChanged() async {
+        for deviceID in Array(batteryPeers.keys) { await reportBattery(to: deviceID) }
+    }
+
+    private func reportBattery(to deviceID: String) async {
+        // Read after each suspension so a newer event cannot be followed by an older sample.
+        guard let last = batteryPeers[deviceID], let battery = MacPowerSource.battery(),
+              last != battery, let json = try? JSONEncoder().encode(battery) else { return }
+        batteryPeers[deviceID] = battery
+        _ = await send(json: json, to: deviceID)
     }
 
     // MARK: incoming messages

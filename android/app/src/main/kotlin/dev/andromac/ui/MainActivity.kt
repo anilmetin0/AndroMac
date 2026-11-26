@@ -300,7 +300,10 @@ class MainActivity : ComponentActivity() {
         ui = MainUiState(
             card = CardState(
                 title = macName ?: getString(R.string.connection_title),
-                status = status,
+                status = listOfNotNull(
+                    status,
+                    (state as? Link.State.Connected)?.let { store.macBatteryLabel(it, includeName = false) },
+                ).joinToString(" · "),
                 dot = dot,
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,

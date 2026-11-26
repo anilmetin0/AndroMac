@@ -247,6 +247,20 @@ the link was down stays as it is on the other side.
 ```
 `status` is one of `charging|discharging|full|not_charging|unknown`. `temp` is in °C and optional.
 
+### `mac_battery`, macOS → Android
+```json
+{"t":"mac_battery","level":64,"charging":true,"on_ac":true}
+```
+`level` is an integer percentage from 0 to 100. `charging` reports active charging, and `on_ac`
+reports external power, including while charging is paused or the battery is full.
+The Mac sends the report after its hello on an admitted session, then when the level changes by
+at least one percentage point or either power flag changes. IOKit delivers the events without
+polling. Macs without an internal battery send no report.
+
+This is an optional encrypted v3 message. Older phones ignore the unknown type. Android keeps
+the latest valid report only for the current connection. **Show the Mac's battery** controls
+its display on the connection card and ongoing notification and defaults to on.
+
 ### `clipboard`, bidirectional
 ```json
 {"t":"clipboard","text":"copied text","ts":1750000000000,"sensitive":true}

@@ -2,6 +2,8 @@ package dev.andromac.core
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.NumberFormat
+import java.util.Locale
 
 /** The docs/PROTOCOL.md §5 message builders. Unknown types are dropped silently by the caller. */
 object Protocol {
@@ -12,6 +14,7 @@ object Protocol {
     const val KNOCK = "andromac-knock"
 
     const val T_MAC_ADDRESSES = "mac_addresses"
+    const val T_MAC_BATTERY = "mac_battery"
     const val T_HELLO = "hello"
     const val T_BATTERY = "battery"
     const val T_CLIPBOARD = "clipboard"
@@ -107,6 +110,33 @@ object Protocol {
             NetworkInfo.reachableAddress(host) ?: return null
         }
         return MacAddresses(port.toInt(), hosts.distinctBy { it.second }.map { it.first })
+    }
+
+    data class MacBattery(val level: Int, val charging: Boolean, val onAC: Boolean) {
+        fun json() = JSONObject()
+            .put("t", T_MAC_BATTERY)
+            .put("level", level)
+            .put("charging", charging)
+            .put("on_ac", onAC)
+
+        fun label(name: String?, locale: Locale, chargingLabel: String, pluggedInLabel: String): String {
+            val percent = NumberFormat.getPercentInstance(locale).format(level / 100.0)
+            val power = when {
+                charging -> chargingLabel
+                onAC -> pluggedInLabel
+                else -> null
+            }
+            return listOfNotNull(name, percent, power).joinToString(" · ")
+        }
+    }
+
+    fun readMacBattery(message: JSONObject): MacBattery? {
+        if (message.opt("t") != T_MAC_BATTERY) return null
+        val level = (message.opt("level") as? Number)?.toDouble() ?: return null
+        if (level !in 0.0..100.0 || level != level.toInt().toDouble()) return null
+        val charging = message.opt("charging") as? Boolean ?: return null
+        val onAC = message.opt("on_ac") as? Boolean ?: return null
+        return MacBattery(level.toInt(), charging, onAC)
     }
 
     fun autoConnect(on: Boolean, changed: Long) = JSONObject()

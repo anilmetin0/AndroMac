@@ -46,7 +46,7 @@ class SettingsActivity : ComponentActivity() {
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
     private class Ui(
         val connection: String, val notifications: String, val clipboard: String,
-        val media: Boolean, val battery: Boolean,
+        val media: Boolean, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
         val permissions: String, val updates: String, val language: String?, val version: String,
     )
@@ -95,6 +95,10 @@ class SettingsActivity : ComponentActivity() {
                         SwitchRow(
                             stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() },
                             subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                        )
+                        SwitchRow(
+                            stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
+                            { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_battery,
                         )
                         NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
                         NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
@@ -223,6 +227,7 @@ class SettingsActivity : ComponentActivity() {
             }.joinToString(" · "),
             media = store.syncMedia,
             battery = store.syncBattery,
+            showMacBattery = store.showMacBattery,
             files = getString(when {
                 !store.fileTransfer -> R.string.summary_off
                 store.fileAutoAccept -> R.string.file_summary_auto

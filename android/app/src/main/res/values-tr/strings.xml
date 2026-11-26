@@ -123,6 +123,9 @@
 
     <!-- sync switches -->
     <string name="sync_battery">Pil durumu</string>
+    <string name="settings_show_mac_battery">Mac’in pil durumunu göster</string>
+    <string name="mac_battery_charging">şarj oluyor</string>
+    <string name="mac_battery_plugged_in">prize takılı</string>
     <string name="sync_clipboard">Pano</string>
     <string name="sync_notifications">Bildirimler</string>
     <string name="sync_media">Medya</string>
