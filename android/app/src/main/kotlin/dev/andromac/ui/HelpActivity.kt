@@ -47,6 +47,8 @@ class HelpActivity : ComponentActivity() {
                 }
                 item { SectionHeader(stringResource(R.string.help_mac_missing)) }
                 item { GroupCard { Prose(stringResource(R.string.help_mac_missing_steps)) } }
+                item { SectionHeader(stringResource(R.string.help_away)) }
+                item { GroupCard { Prose(stringResource(R.string.help_away_steps)) } }
                 item { SectionHeader(stringResource(R.string.help_link_drops)) }
                 item { GroupCard { Prose(stringResource(R.string.help_link_drops_steps)) } }
                 item { SectionHeader(stringResource(R.string.help_notifications_missing)) }

@@ -13,16 +13,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import dev.andromac.R
+import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
+import dev.andromac.net.LinkService
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
@@ -47,6 +53,8 @@ class SettingsActivity : ComponentActivity() {
 
     private var ui by mutableStateOf<Ui?>(null)
     private var confirmReset by mutableStateOf(false)
+    private var editMacAddress by mutableStateOf(false)
+    private var activeMac by mutableStateOf<Store.SavedMac?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,6 +119,14 @@ class SettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.settings_advanced)) }
                 item {
                     GroupCard {
+                        val mac = activeMac
+                        NavRow(
+                            stringResource(R.string.settings_mac_address),
+                            subtitle = mac?.manualAddress ?: stringResource(
+                                if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
+                            ),
+                            enabled = mac != null,
+                        ) { editMacAddress = true }
                         NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note)) {
                             open(OnboardingActivity::class.java)
                         }
@@ -130,6 +146,7 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
             }
+            if (editMacAddress) MacAddressDialog()
             if (confirmReset) AlertDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.reset_title)) },
@@ -145,12 +162,53 @@ class SettingsActivity : ComponentActivity() {
     }
 
     /** Summaries are re-read on return: a detail screen may have changed them. */
+    @androidx.compose.runtime.Composable
+    private fun MacAddressDialog() {
+        val mac = activeMac ?: return
+        var text by remember(mac.key) { mutableStateOf(mac.manualAddress.orEmpty()) }
+        val knownPort = mac.addresses?.port ?: mac.endpoint?.let(NetworkInfo::parseLastEndpoint)?.port
+        val valid = text.isBlank() || NetworkInfo.parseEndpoint(text, knownPort)?.port != null
+        AlertDialog(
+            onDismissRequest = { editMacAddress = false },
+            title = { Text(stringResource(R.string.settings_mac_address)) },
+            text = {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.settings_mac_address_label)) },
+                    supportingText = {
+                        val hint = if (valid) R.string.settings_mac_address_hint else R.string.settings_mac_address_invalid
+                        Text(stringResource(hint))
+                    },
+                    isError = !valid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = valid, onClick = {
+                    val address = text.trim().ifEmpty { null }
+                    editMacAddress = false
+                    if (address != mac.manualAddress) {
+                        store.setManualMacAddress(address)
+                        refresh()
+                        LinkService.start(this@SettingsActivity, LinkService.ACTION_CONNECT)
+                    }
+                }) { Text(stringResource(R.string.settings_mac_address_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editMacAddress = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         refresh()
     }
 
     private fun refresh() {
+        activeMac = store.activeMac
         ui = Ui(
             connection = when {
                 !store.isPaired -> getString(R.string.state_unpaired)

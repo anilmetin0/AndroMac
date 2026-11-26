@@ -1,4 +1,6 @@
+import AndroMacKit
 import Foundation
+import SystemConfiguration
 
 /// This Mac's local network address.
 ///
@@ -6,35 +8,53 @@ import Foundation
 /// the phone and the Mac are on DIFFERENT networks, and the phone shows its own address. Reading the Wi-Fi name requires location permission on macOS; reading the IP does not.
 enum NetworkInfo {
 
+    static func reachableAddresses() -> [String] {
+        MacAddresses.reachable(interfaceAddresses(ipv4OnLANOnly: false))
+    }
+
+    /// Observe address changes even when the default path is unchanged (e.g. a split-tunnel VPN).
+    static func watchAddresses(on queue: DispatchQueue) -> SCDynamicStore? {
+        guard let store = SCDynamicStoreCreate(nil, "AndroMac" as CFString, { _, _, _ in
+            Task { await Server.shared.refreshAddresses() }
+        }, nil) else { return nil }
+        let patterns = ["State:/Network/(Interface|Service|Global)/[^/]+/(IPv4|IPv6|Link)",
+                        "State:/Network/Global/(IPv4|IPv6)"]
+        guard SCDynamicStoreSetNotificationKeys(store, nil, patterns as CFArray),
+              SCDynamicStoreSetDispatchQueue(store, queue) else { return nil }
+        return store
+    }
+
     /// E.g. "192.168.1.5", or nil if there is no local network.
     static func localIPv4() -> String? {
-        var address: String?
+        interfaceAddresses(ipv4OnLANOnly: true).first { !$0.hasPrefix("169.254.") }
+    }
+
+    private static func interfaceAddresses(ipv4OnLANOnly: Bool) -> [String] {
+        var addresses: [String] = []
         var head: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&head) == 0, let first = head else { return nil }
+        guard getifaddrs(&head) == 0, let first = head else { return [] }
         defer { freeifaddrs(head) }
 
         for pointer in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let interface = pointer.pointee
-            guard interface.ifa_addr.pointee.sa_family == UInt8(AF_INET) else { continue }
+            guard let address = interface.ifa_addr else { continue }
+            let family = Int32(address.pointee.sa_family)
+            guard family == AF_INET || !ipv4OnLANOnly && family == AF_INET6 else { continue }
 
             let flags = Int32(interface.ifa_flags)
             guard flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0 else { continue }
 
-            let name = String(cString: interface.ifa_name)
-            // en0/en1 are Wi-Fi and Ethernet; awdl/llw are peer-to-peer and of no interest to us.
-            guard name.hasPrefix("en") else { continue }
+            if ipv4OnLANOnly && !String(cString: interface.ifa_name).hasPrefix("en") { continue }
 
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             let result = getnameinfo(
-                interface.ifa_addr, socklen_t(interface.ifa_addr.pointee.sa_len),
+                address, socklen_t(address.pointee.sa_len),
                 &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST
             )
             guard result == 0 else { continue }
             let candidate = String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
-            guard !candidate.hasPrefix("169.254") else { continue }   // link-local, not a real network
-            address = candidate
-            break
+            addresses.append(candidate)
         }
-        return address
+        return addresses
     }
 }

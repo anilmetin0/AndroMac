@@ -309,6 +309,27 @@ struct SettingsList: View {
         Section {
             LabeledContent("This Mac", value: Store.shared.deviceName)
         }
+        if !state.macEndpoints.isEmpty {
+            Section("Reach this Mac at") {
+                ForEach(state.macEndpoints, id: \.self) { endpoint in
+                    LabeledContent {
+                        Button {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(endpoint, forType: .string)
+                        } label: {
+                            Label("Copy address", systemImage: "doc.on.doc")
+                                .labelStyle(.iconOnly)
+                        }
+                        .controlSize(.small)
+                        .help("Copy address")
+                    } label: {
+                        Text(endpoint)
+                            .monospaced()
+                            .textSelection(.enabled)
+                    }
+                }
+            }
+        }
 
         // One section per pairing, so several phones are as visible here as in the panel, each
         // with its own switch. Trust is per device, so removing it is per device too; "Forget all"
@@ -417,7 +438,7 @@ struct SettingsList: View {
             // It used to appear on the panel, in the footer and twice in this section, which is
             // three times more often than anyone needs to read it.
             Label {
-                Text("Everything stays on your local network, end-to-end encrypted. The optional update check is the only exception.")
+                Text("Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.")
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "lock.shield").foregroundStyle(.secondary)
@@ -433,7 +454,7 @@ struct SettingsList: View {
         } header: {
             Text("Network")
         } footer: {
-            Text("Both devices must be on the same subnet.").formNote()
+            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices.").formNote()
         }
 
         MetricsSection()

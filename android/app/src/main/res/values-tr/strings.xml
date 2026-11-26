@@ -36,7 +36,7 @@
     <string name="onboarding_done">Bitti</string>
     <string name="onboarding_progress">Adım %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Telefonun, Mac\'inde</string>
-    <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar, yerel ağında</string>
+    <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar Wi-Fi veya kendi VPN’in üzerinden Mac’inde</string>
     <string name="onboarding_required_title">Gerekli izinler</string>
     <string name="onboarding_required_body">Bunlar olmadan AndroMac bağlanamaz, bildirimleri de aktaramaz</string>
     <string name="onboarding_recommended_title">Önerilen</string>
@@ -56,7 +56,7 @@
     <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
-    <string name="help_how_it_works">Mac, yerel ağda kendini duyurur; telefon onu bulup doğrudan bağlanır. Arada sunucu yoktur, veri internete çıkmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir (P-256 ECDH + AES-256-GCM). Her oturumda yeni anahtar üretilir.</string>
+    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir (P-256 ECDH + AES-256-GCM). Her oturumda yeni anahtar üretilir.</string>
 
     <!-- header -->
     <string name="back">Geri</string>
@@ -135,6 +135,15 @@
     <string name="settings_setup">Kurulum rehberi</string>
     <string name="settings_devices">Cihazlar</string>
     <string name="settings_sync_sharing">Eşitleme ve paylaşım</string>
+    <string name="settings_mac_address">Mac adresi</string>
+    <string name="settings_mac_address_auto">Otomatik</string>
+    <string name="settings_mac_address_pair">Önce bir Mac eşle</string>
+    <string name="settings_mac_address_label">IP adresi veya ana makine adı</string>
+    <string name="settings_mac_address_hint">Otomatik bulma için boş bırak. IPv6 adresine bağlantı noktası eklemek için [IPv6]:port biçimini kullan.</string>
+    <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
+    <string name="settings_mac_address_save">Kaydet</string>
+    <string name="help_away">Evden uzaktayken</string>
+    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşle. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_battery_note">Telefon pilini Mac’te göster</string>
