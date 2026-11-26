@@ -28,8 +28,6 @@ struct AppsList: View {
                 AppColumns.row(app, modes: modes)
                     .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                               bottom: Theme.Space.tight, trailing: Theme.Space.small))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
             }
             .listStyle(.inset)
             .scrollContentBackground(.hidden)
@@ -47,8 +45,6 @@ struct AppsList: View {
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Theme.Space.medium)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                     .padding(.horizontal, Theme.inset)
                     .padding(.vertical, Theme.Space.small)
             }
@@ -73,7 +69,7 @@ private enum AppColumns {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         // The list row's own insets plus its inset style's margin, so the titles sit over the cells.
-        .padding(.horizontal, Theme.Space.xxlarge)
+        .padding(.horizontal, Theme.Space.small + Theme.inset + Theme.Space.tight)
         .padding(.top, Theme.Space.small)
         .padding(.bottom, Theme.Space.tight)
     }
@@ -95,7 +91,7 @@ private struct AppCell: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: app.pkg, fallback: app.label, size: Theme.Size.rowIcon)
+            AppIcon(pkg: app.pkg, fallback: app.label, size: 22)
             VStack(alignment: .leading, spacing: 0) {
                 Text(app.label).font(Theme.Font.heading).lineLimit(1)
                 Text(app.pkg)

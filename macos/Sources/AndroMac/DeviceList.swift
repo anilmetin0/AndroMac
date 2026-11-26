@@ -183,8 +183,6 @@ private struct DeviceCard: View {
     let live: AppState.DeviceState?
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
-    @Namespace private var glassNS
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var connected: Bool { live != nil }
 
@@ -195,31 +193,17 @@ private struct DeviceCard: View {
     private var title: String { Self.name(device, live) }
 
     var body: some View {
-        content.padding(.vertical, Theme.Space.tight)
-    }
-
-    private var content: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             header
 
             // The track while the phone has one, paused too, so Play is one click away; the volume
             // only while it plays.
-            // The playback controls share one surface and morph in together.
-            Group {
-                if let media = live?.media, Store.shared.syncMedia {
-                    VStack(alignment: .leading, spacing: Theme.Space.small) {
-                        MediaRow(media: media, deviceID: device.id)
-                        if media.playing, let system = live?.system {
-                            PhoneControls(deviceID: device.id, system: system)
-                        }
-                    }
-                    .padding(Theme.Space.tight)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                    .glassMorph("media", in: glassNS, active: !reduceMotion)
+            if let media = live?.media, Store.shared.syncMedia {
+                MediaRow(media: media, deviceID: device.id)
+                if media.playing, let system = live?.system {
+                    PhoneControls(deviceID: device.id, system: system)
                 }
             }
-            .glassGroup(spacing: Theme.Space.medium)
-            .animation(reduceMotion ? nil : .smooth, value: live?.media != nil)
 
             if connected {
                 MirrorStatus(deviceID: device.id, name: title,
@@ -259,6 +243,7 @@ private struct DeviceCard: View {
                                 .secondaryAction()
                                 .controlSize(.small)
                         }
+                        more
                     }
                     .fixedSize()
                     .glassGroup()
@@ -282,16 +267,15 @@ private struct DeviceCard: View {
                     // Control Center shows a device. The state moved under the name, which a
                     // phone's default name ("… adlı kişiye ait Galaxy S24+") needs whole.
                     Image(systemName: "smartphone")
-                        .font(Theme.Font.body)
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(connected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
-                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+                        .frame(width: 32, height: 32)
+                        .background(.primary.opacity(0.08), in: Circle())
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
                                 .fill(Self.dotColor(device: device, connected: connected))
-                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
-                                .overlay(Circle().stroke(.background, lineWidth: 2))
-                                .offset(x: 2, y: 2)
+                                .frame(width: 9, height: 9)
+                                .overlay(Circle().stroke(.background, lineWidth: 1.5))
                         }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title)
@@ -299,7 +283,7 @@ private struct DeviceCard: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text(statusLine)
-                            .font(Theme.Font.body)
+                            .font(Theme.Font.label)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -311,12 +295,19 @@ private struct DeviceCard: View {
             .help(address.map { Text("Open device settings") + Text(verbatim: " · \($0)") } ?? Text("Open device settings"))
             .accessibilityLabel("\(title), \(statusLine)")
             Spacer(minLength: Theme.Space.tight)
+            // The ringer one click away, showing the mode it is in: in More it was three lines of
+            // a long menu.
+            if connected, let system = live?.system {
+                GlassMenuButton(symbol: PhoneControls.symbol(system.ringer), label: String(localized: "Ringer")) {
+                    [.header(String(localized: "Ringer"))] + PhoneControls.ringerItems(deviceID: device.id, system: system)
+                }
+                .accessibilityValue(Text(PhoneControls.label(system.ringer)))
+            }
             // The battery belongs to the device, not to the panel: with two phones, one line at
             // the bottom could only ever describe one of them.
             if let battery = live?.battery, Store.shared.syncBattery {
                 BatteryLine(battery: battery)
             }
-            more
         }
     }
 
@@ -336,44 +327,27 @@ private struct DeviceCard: View {
         return device.paused ? .secondary.opacity(0.5) : .orange
     }
 
-    /// The four shortcuts follow the selected phone's available features.
+    /// Compact glass capsules, each with its name: icons alone left look-alike symbols side by
+    /// side. More is the round button at the end, like the system's own overflow.
     private var actions: some View {
-        HStack(spacing: Theme.Space.small) {
+        HStack(spacing: Theme.Space.tight + Theme.Space.hair) {
             if live?.caps.contains("find_phone") == true {
-                ActionTile(symbol: "bell.fill", title: String(localized: "Ring"), tint: .orange,
+                ActionTile(symbol: "bell", title: String(localized: "Ring"),
                            help: String(localized: "Ring this phone")) {
                     Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
                 }
             }
             if live?.caps.contains("sms") == true {
-                ActionTile(symbol: "message.fill", title: String(localized: "Messages"), tint: .green,
+                ActionTile(symbol: "message", title: String(localized: "Messages"),
                            help: String(localized: "Open messages")) {
                     state.showMessages(for: device.id)
                 }
             }
             mirrorButton
-            if live?.caps.contains("file") == true {
-                ActionTile(symbol: "folder.fill", title: String(localized: "Files"), tint: .blue,
-                           help: String(localized: "Send files to this phone")) {
-                    chooseFiles()
-                }
-            }
+            Spacer(minLength: 0)
+            more
         }
-        .glassGroup(spacing: Theme.Space.small)
-    }
-
-    /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
-    private func chooseFiles() {
-        NotificationCenter.default.post(name: AppState.closePanel, object: nil)
-        let picker = NSOpenPanel()
-        picker.allowsMultipleSelection = true
-        picker.canChooseDirectories = false
-        NSApp.activate(ignoringOtherApps: true)
-        let id = device.id
-        picker.begin { response in
-            guard response == .OK else { return }
-            FileSending.send(picker.urls, to: id)
-        }
+        .glassGroup()
     }
 
     private var mirrorButton: some View {
@@ -381,45 +355,51 @@ private struct DeviceCard: View {
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionTile(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
                           title: running ? String(localized: "Stop") : String(localized: "Screen"),
-                          tint: .indigo, help: label, active: running) {
+                          help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
     }
 
+    /// The per-phone switches, Disconnect and Forget: reachable, but out of the way of a glance.
+    /// Disconnect only while the phone is connected.
     private var more: some View {
         GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) { moreItems }
     }
 
     private var moreItems: [PanelMenu.Item] {
-        var items: [PanelMenu.Item] = [
-            .header(String(localized: "Phone")),
+        var items: [PanelMenu.Item] = []
+        // Proves the whole notification chain in one click: the phone posts a notification to
+        // itself, its listener picks it up and it comes back here.
+        if connected, live?.caps.contains("system") == true {
+            items += [.action(String(localized: "Send a test notification from this phone"), symbol: "app.badge") {
+                Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
+            }, .separator]
+        }
+        items += [
+            // Which phones get the Mac's clipboard is a per-device answer, so it belongs here.
             .action(String(localized: "Send my clipboard here"), symbol: "doc.on.clipboard",
                     checked: device.receivesClipboard) {
                 Store.shared.updateDevice(id: device.id) { $0.receivesClipboard.toggle() }
             },
+            // The same switch as on the phone: flipping either flips both (PROTOCOL §3).
             .action(String(localized: "Connect automatically"), symbol: "arrow.triangle.2.circlepath",
                     checked: !device.paused) {
-                Task { await Server.shared.setAutoConnect(device.paused, for: device.id) }
+                let on = device.paused
+                Task { await Server.shared.setAutoConnect(on, for: device.id) }
             },
             .action(String(localized: "Device settings…"), symbol: "gearshape") {
                 state.showMainWindow(.setting(.devices))
             },
+            .separator,
         ]
+        // Only a phone on the line can be hung up on; offline, Disconnect did nothing visible.
         if connected {
-            if live?.caps.contains("system") == true {
-                items.append(.action(String(localized: "Send a test notification from this phone"), symbol: "app.badge") {
-                    Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
-                })
-            }
             items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle", run: disconnect))
         }
+        // The same as Forget in Settings, asked first: undoing it means pairing again.
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: confirmForget))
-        if let system = live?.system {
-            items += [.separator, .header(String(localized: "Ringer"))]
-            items += PhoneControls.ringerItems(deviceID: device.id, system: system)
-        }
-        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state)
+        return items
     }
 
     private func confirmForget() {
@@ -551,7 +531,7 @@ private struct PhoneControls: View {
     /// put a hundred messages on the wire for one gesture.
     @State private var dragging: Double?
 
-    /// The volume, while something plays.
+    /// The volume, while something plays. The ringer mode is its own button on the phone's line.
     var body: some View {
         HStack(spacing: Theme.Space.small) {
             Image(systemName: "speaker.fill")
@@ -589,6 +569,14 @@ private struct PhoneControls: View {
         ("vibrate", "iphone.radiowaves.left.and.right", "Vibrate"),
         ("silent", "bell.slash", "Silent"),
     ]
+
+    static func symbol(_ ringer: String) -> String {
+        (modes.first { $0.mode == ringer } ?? modes[0]).symbol
+    }
+
+    static func label(_ ringer: String) -> String {
+        String(localized: (modes.first { $0.mode == ringer } ?? modes[0]).label)
+    }
 
     /// The ringer modes as menu items, the current one checked.
     static func ringerItems(deviceID: String, system: AppState.PhoneSystem) -> [PanelMenu.Item] {
