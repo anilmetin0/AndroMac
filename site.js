@@ -1,23 +1,6 @@
 const root = document.documentElement;
 const tr = root.lang === "tr";
 
-// Scroll reveals. The inline script in <head> adds .rv; this marks that the observer took over.
-const targets = document.querySelectorAll("[data-reveal]");
-if (root.classList.contains("rv")) {
-  root.dataset.revealReady = "1";
-  for (const group of document.querySelectorAll("[data-stagger]")) {
-    group.querySelectorAll(":scope > [data-reveal]").forEach((el, i) => el.style.setProperty("--i", i));
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add("in");
-      io.unobserve(e.target);
-    }
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-  targets.forEach((el) => io.observe(el));
-}
-
 // Copy the Homebrew commands
 for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.querySelector(".lbl");
@@ -38,14 +21,91 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// Downloads are served from this site; only the version number comes from GitHub
-fetch("https://api.github.com/repos/anilmetin0/AndroMac/releases/latest")
-  .then((r) => (r.ok ? r.json() : Promise.reject()))
-  .then((release) => {
-    const version = release.tag_name.replace(/^v/, "");
-    for (const el of document.querySelectorAll("[data-version]")) el.textContent = version;
-  })
-  .catch(() => {});
+// Live numbers from the GitHub API, kept for an hour in sessionStorage. The page already holds the
+// values from the day it was written, so a blocked, offline or rate-limited API changes nothing.
+// SHA256SUMS.txt is left out of the download count: the apps fetch it on every update to check
+// the download, so it is not a download of AndroMac.
+const API = "https://api.github.com/repos/anilmetin0/AndroMac";
+const STATS_KEY = "andromac-stats";
+
+/** @returns {Promise<{stars: number, downloads: number, version: string, size: {dmg?: number, apk?: number}, nightly?: string} | null>} */
+async function loadStats() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(STATS_KEY));
+    if (cached && Date.now() - cached.at < 36e5) return cached.data;
+  } catch {}
+  try {
+    const [repo, releases] = await Promise.all([API, API + "/releases?per_page=100"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject()))));
+    if (!Number.isFinite(repo.stargazers_count) || !Array.isArray(releases)) return null;
+    let downloads = 0;
+    for (const release of releases) {
+      for (const asset of release.assets || []) {
+        if (/\.(apk|dmg)$/.test(asset.name)) downloads += asset.download_count;
+      }
+    }
+    const stable = releases.find((r) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag_name));
+    if (!stable || !downloads) return null;
+    const size = {};
+    for (const asset of stable.assets || []) {
+      if (asset.name.endsWith(".dmg")) size.dmg = asset.size;
+      if (asset.name.endsWith(".apk")) size.apk = asset.size;
+    }
+    const nightly = releases.find((r) => r.tag_name === "nightly")?.name?.replace(/^AndroMac nightly\s*/i, "");
+    const data = { stars: repo.stargazers_count, downloads, version: stable.tag_name.replace(/^v/, ""), size, nightly };
+    try { sessionStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data })); } catch {}
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+loadStats().then((stats) => {
+  if (!stats) return;
+  const set = (attr, text) => document.querySelectorAll("[data-" + attr + "]").forEach((el) => { el.textContent = text; });
+  set("stars", stats.stars.toLocaleString(root.lang));
+  set("downloads", stats.downloads.toLocaleString(root.lang));
+  set("version", stats.version);
+  const mb = (bytes) => (bytes / 1e6).toLocaleString(root.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
+  document.querySelectorAll("[data-size]").forEach((el) => { const bytes = stats.size[el.dataset.size]; if (bytes) el.textContent = mb(bytes); });
+  const box = document.querySelector(".nightly-name");
+  if (box && stats.nightly) { box.querySelector("[data-nightly]").textContent = stats.nightly; box.hidden = false; }
+});
+
+// The other language's link keeps the section you are reading.
+const langLinks = document.querySelectorAll("a[hreflang]");
+const sections = [...document.querySelectorAll("main section[id]")];
+const here = () => {
+  const current = sections.filter((s) => s.offsetParent && s.getBoundingClientRect().top <= innerHeight * 0.4).pop();
+  return current && current.id !== "top" ? "#" + current.id : "";
+};
+for (const link of langLinks) {
+  for (const type of ["pointerdown", "focus", "click"]) link.addEventListener(type, () => { link.hash = here(); });
+}
+
+// The story: the step that crosses the middle of the window drives both screens.
+const story = document.querySelector(".story");
+if (story) {
+  const steps = [...story.querySelectorAll(".step")];
+  const show = (i) => {
+    story.dataset.step = i;
+    steps.forEach((s, j) => (j === i ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
+  };
+  steps.forEach((s, i) => s.addEventListener("click", () => show(i)));
+  if ("IntersectionObserver" in window) {
+    // Narrow screens pin the devices over the top of the window, so the band sits lower
+    const narrow = matchMedia("(max-width: 900px)");
+    let io;
+    const watch = () => {
+      io?.disconnect();
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) show(Number(e.target.dataset.step));
+      }, { rootMargin: narrow.matches ? "-65% 0px -25% 0px" : "-45% 0px -45% 0px" });
+      steps.forEach((s) => io.observe(s));
+    };
+    watch();
+    narrow.addEventListener("change", watch);
+  }
+}
 
 // "What's new": the first versioned section of the changelog, bold leads only
 const changes = document.getElementById("changes");
@@ -90,57 +150,6 @@ if (changes) {
     })
     .catch(() => {});
 }
-
-// APK and DMG downloads across every release, updates included. SHA256SUMS.txt is left out:
-// the apps fetch it on every update to check the download, so it is not a download of AndroMac.
-// One request: there are far fewer than 100 releases. Keep the releases link usable without it.
-fetch("https://api.github.com/repos/anilmetin0/AndroMac/releases?per_page=100")
-  .then((r) => (r.ok ? r.json() : Promise.reject()))
-  .then((releases) => {
-    if (!Array.isArray(releases)) return;
-    let total = 0;
-    for (const release of releases) {
-      for (const asset of release.assets || []) {
-        if (/\.(apk|dmg)$/.test(asset.name)) total += asset.download_count;
-      }
-    }
-    if (!total) return;
-    for (const el of document.querySelectorAll("[data-downloads]")) {
-      el.textContent = total.toLocaleString(document.documentElement.lang || undefined) + " ";
-    }
-  })
-  .catch(() => {});
-
-// Star count next to the GitHub link; the link works without it.
-// Shields caches the count without using the visitor's anonymous GitHub API quota.
-fetch("https://img.shields.io/github/stars/anilmetin0/AndroMac.json")
-  .then((r) => (r.ok ? r.json() : Promise.reject()))
-  .then((badge) => {
-    const box = document.querySelector(".stars");
-    if (!box || typeof badge.message !== "string" || !/^\d+(?:[.,]\d+)?[kMGTB]?$/.test(badge.message)) return;
-    box.querySelector("[data-stars]").textContent = badge.message;
-    box.hidden = false;
-  })
-  .catch(() => {});
-
-// Theme switch; the choice is remembered, otherwise the system setting applies.
-document.querySelector(".theme")?.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  try { localStorage.setItem("theme", next); } catch {}
-});
-
-// Name of the current nightly build inside the nightly panel.
-fetch("https://api.github.com/repos/anilmetin0/AndroMac/releases/tags/nightly")
-  .then((r) => (r.ok ? r.json() : Promise.reject()))
-  .then((release) => {
-    const box = document.querySelector(".nightly-name");
-    const name = release.name?.replace(/^AndroMac nightly\s*/i, "");
-    if (!box || !name) return;
-    box.querySelector("[data-nightly]").textContent = name;
-    box.hidden = false;
-  })
-  .catch(() => {});
 
 // Hero: notifications reach the Mac one after another and stack above the Mac panel, newest on top, two at most;
 // the run ends with the verification code on top. Copy code shows the code travelling from the
