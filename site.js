@@ -1,21 +1,8 @@
 const root = document.documentElement;
 const tr = root.lang === "tr";
 
-const menu = document.querySelector(".mobile-menu");
-if (menu) {
-  menu.addEventListener("click", (event) => {
-    if (event.target.closest("a")) menu.open = false;
-  });
-  menu.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !menu.open) return;
-    menu.open = false;
-    menu.querySelector("summary").focus();
-  });
-}
-
 // Copy the Homebrew commands
 for (const btn of document.querySelectorAll("[data-copy]")) {
-  btn.hidden = false;
   const label = btn.querySelector(".lbl");
   btn.addEventListener("click", async () => {
     const text = document.getElementById(btn.dataset.copy).textContent.trim();
@@ -95,80 +82,29 @@ for (const link of langLinks) {
   for (const type of ["pointerdown", "focus", "click"]) link.addEventListener(type, () => { link.hash = here(); });
 }
 
+// The story: the step that crosses the middle of the window drives both screens.
 const story = document.querySelector(".story");
 if (story) {
-  // Reuse the localized hero panel, then show the app state for each chapter.
-  const heroPanel = document.querySelector(".stage .panel");
-  const stages = story.querySelectorAll(".story-stage");
-  for (const stage of stages) {
-    const panel = heroPanel.cloneNode(true);
-    panel.removeAttribute("role");
-    panel.removeAttribute("aria-label");
-    stage.prepend(panel);
-  }
-  const [, clipboard, files, calls] = stages;
-  clipboard.querySelector(".mp-row span").textContent = clipboard.querySelector(".phone-card.selected span").textContent.trim();
-  files.querySelector(".mp-clipboard").append(files.querySelector("template").content.cloneNode(true));
-  calls.querySelector(".mp-content").prepend(calls.querySelector("template").content.cloneNode(true));
-}
-
-// Use a one-pixel horizontal band so the same chapter wins in either scroll direction.
-if (story && "IntersectionObserver" in window) {
-  const desktop = matchMedia("(min-width: 901px)");
-  const chapters = [...story.querySelectorAll(".story-chapter")];
-  const steps = chapters.map((chapter) => chapter.querySelector(".story-step"));
-  const stages = chapters.map((chapter) => chapter.querySelector(".story-stage"));
-  const headings = steps.map((step) => step.querySelector("h3"));
-  const buttons = headings.map((heading, i) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "story-jump";
-    button.textContent = heading.textContent;
-    button.addEventListener("click", () => {
-      const rect = steps[i].getBoundingClientRect();
-      scrollBy({ top: rect.top + rect.height / 2 - band, behavior: "instant" });
-      show(i);
-    });
-    return button;
-  });
-  let band;
-  let observer;
-  let active = -1;
-
-  function show(index) {
-    if (index === active) return;
-    if (active >= 0) {
-      stages[active].classList.remove("active");
-      buttons[active].removeAttribute("aria-current");
-    }
-    stages[index].classList.add("active");
-    buttons[index].setAttribute("aria-current", "step");
-    active = index;
-  }
-
-  function watch() {
-    observer?.disconnect();
-    if (!desktop.matches) return;
-    const height = document.documentElement.clientHeight;
-    band = Math.round(height * .48);
-    const sync = () => {
-      const index = steps.findIndex((step) => step.getBoundingClientRect().bottom > band);
-      show(index < 0 ? steps.length - 1 : index);
+  const steps = [...story.querySelectorAll(".step")];
+  const show = (i) => {
+    story.dataset.step = i;
+    steps.forEach((s, j) => (j === i ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
+  };
+  steps.forEach((s, i) => s.addEventListener("click", () => show(i)));
+  if ("IntersectionObserver" in window) {
+    // Narrow screens pin the devices over the top of the window, so the band sits lower
+    const narrow = matchMedia("(max-width: 900px)");
+    let io;
+    const watch = () => {
+      io?.disconnect();
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) show(Number(e.target.dataset.step));
+      }, { rootMargin: narrow.matches ? "-65% 0px -25% 0px" : "-45% 0px -45% 0px" });
+      steps.forEach((s) => io.observe(s));
     };
-    sync();
-    observer = new IntersectionObserver(sync, { rootMargin: `-${band}px 0px -${height - band - 1}px 0px` });
-    steps.forEach((step) => observer.observe(step));
-  }
-
-  function layout() {
-    story.classList.toggle("interactive", desktop.matches);
-    headings.forEach((heading, i) => heading.replaceChildren(desktop.matches ? buttons[i] : buttons[i].textContent));
     watch();
+    narrow.addEventListener("change", watch);
   }
-
-  layout();
-  desktop.addEventListener("change", layout);
-  window.addEventListener("resize", watch);
 }
 
 // "What's new": the first versioned section of the changelog, bold leads only
@@ -221,7 +157,6 @@ if (changes) {
 const notes = document.querySelector(".notes");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (notes) {
-  notes.querySelector(".code").hidden = false;
   const codeCard = notes.querySelector(".banner").innerHTML;
   const icons = {
     chat: "M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z",
@@ -281,27 +216,26 @@ if (notes) {
     const box = stage.getBoundingClientRect();
     const at = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; };
     const phone = at(stage.querySelector(".phone"));
-    const target = stage.querySelector(".mp-row");
-    const row = at(target);
-    const rowFont = getComputedStyle(target).fontSize;
+    const panel = at(stage.querySelector(".panel"));
+    // The panel's clipboard row: 49% down the screenshot, 95% of its width, 12.5% of its width tall.
+    const row = { x: panel.x + panel.w * 0.025, y: panel.y + panel.h * 0.492, w: panel.w * 0.95, h: panel.w * 0.125 };
     const chip = document.createElement("span");
     chip.className = "fly"; chip.setAttribute("aria-hidden", "true"); chip.textContent = "123456";
     const landed = document.createElement("span");
     landed.className = "landed"; landed.setAttribute("aria-hidden", "true");
     landed.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="txt">123456</span><span class="ok">${tr ? "Kopyalandı" : "Copied"}</span>`;
-    Object.assign(landed.style, { left: `${row.x}px`, top: `${row.y}px`, width: `${row.w}px`, height: `${row.h}px`, fontSize: rowFont });
+    Object.assign(landed.style, { left: `${row.x}px`, top: `${row.y - row.h / 2}px`, width: `${row.w}px`, height: `${row.h}px`, fontSize: `${panel.w * 0.042}px` });
     const finish = () => {
       chip.remove(); stage.append(landed);
       setTimeout(() => {
-        if (still) landed.remove();
-        else landed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => landed.remove());
+        landed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => landed.remove());
         btn.textContent = label; btn.disabled = false;
       }, 2400);
     };
     if (still) return finish();
     stage.append(chip);
     const from = { x: phone.x + phone.w / 2, y: phone.y + phone.h * 0.14 };
-    const to = { x: row.x + row.w * 0.3, y: row.y + row.h / 2 };
+    const to = { x: row.x + row.w * 0.3, y: row.y };
     const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 60 };
     chip.animate([
       { transform: `translate(${from.x}px, ${from.y}px) translate(-50%, -50%) scale(.6)`, opacity: 0 },
