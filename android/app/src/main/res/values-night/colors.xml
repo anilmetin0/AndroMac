@@ -3,15 +3,10 @@
      lighter than the surface under it, never a shadow. -->
 <resources>
     <color name="am_primary">#FFAAC7FF</color>
-    <color name="am_on_primary">#FF0A305F</color>
 
     <color name="am_surface">#FF111318</color>
-    <color name="am_surface_container_high">#FF282A2F</color>
-    <color name="am_surface_container_highest">#FF33353A</color>
     <color name="am_on_surface">#FFE2E2E9</color>
     <color name="am_on_surface_variant">#FFC4C6D0</color>
-    <color name="am_outline">#FF8E9099</color>
-    <color name="am_outline_variant">#FF44474E</color>
 
     <color name="am_error">#FFFFB4AB</color>
 
