@@ -1,8 +1,21 @@
 const root = document.documentElement;
 const tr = root.lang === "tr";
 
+const menu = document.querySelector(".mobile-menu");
+if (menu) {
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) menu.open = false;
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+}
+
 // Copy the Homebrew commands
 for (const btn of document.querySelectorAll("[data-copy]")) {
+  btn.hidden = false;
   const label = btn.querySelector(".lbl");
   btn.addEventListener("click", async () => {
     const text = document.getElementById(btn.dataset.copy).textContent.trim();
@@ -192,6 +205,7 @@ if (changes) {
 const notes = document.querySelector(".notes");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (notes) {
+  notes.querySelector(".code").hidden = false;
   const codeCard = notes.querySelector(".banner").innerHTML;
   const icons = {
     chat: "M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z",

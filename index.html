@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/", "description": "Sync your Android phone with your Mac over Wi-Fi or away from home through your own VPN, such as Tailscale. AndroMac is free and open source.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "en", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Notifications with actions and inline reply", "SMS on the Mac", "Clipboard sync both ways", "File transfer both ways", "Calls over Bluetooth", "Screen mirroring", "Battery and media controls"]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is AndroMac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both apps are free and open source under the MIT License, with no account, no ads and no cloud service. Your phone and Mac connect directly on your Wi-Fi or anywhere through your own VPN, such as Tailscale."}}, {"@type": "Question", "name": "How is it different from KDE Connect or Phone Link?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems. AndroMac is built only for Android and the Mac, so it uses the Mac's own parts: a menu bar panel, Notification Center with actions and inline reply, SMS replies from a Messages window, calls over Bluetooth and the phone's screen in a window."}}, {"@type": "Question", "name": "How do I install it?", "acceptedAnswer": {"@type": "Answer", "text": "On your Mac, paste the Homebrew commands into Terminal. Without Homebrew, download the DMG and drag AndroMac to Applications. If macOS blocks the first launch, use Open Anyway in System Settings. On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them."}}, {"@type": "Question", "name": "macOS says AndroMac is damaged or can't be opened", "acceptedAnswer": {"@type": "Answer", "text": "The app is signed with its own certificate and is not notarized, so macOS blocks the first launch. Run this once in Terminal: xattr -dr com.apple.quarantine /Applications/AndroMac.app Or open the app, let macOS refuse it, then press Open Anyway in System Settings → Privacy & Security."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Both apps check once a day and can install what they find. Settings → Updates on either side has the check switch, Install updates automatically and Nightly builds. If Homebrew installed the Mac app, brew upgrade --cask andromac also moves it to the new version."}}, {"@type": "Question", "name": "What does screen mirroring need?", "acceptedAnswer": {"@type": "Answer", "text": "Wireless debugging on the phone. Tap Build number seven times to unlock Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too. The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done."}}, {"@type": "Question", "name": "How do I remove AndroMac?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, run brew uninstall --cask andromac, or drag the app to the Trash if you installed it from the DMG. On the phone, uninstall it like any other app."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is AndroMac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both apps are free and open source under the MIT License, with no account, no ads and no cloud service. Your phone and Mac connect directly on your Wi-Fi or anywhere through your own VPN, such as Tailscale."}}, {"@type": "Question", "name": "How is it different from KDE Connect or Phone Link?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems. AndroMac is built only for Android and the Mac, so it uses the Mac's own parts: a menu bar panel, Notification Center with actions and inline reply, SMS replies from a Messages window, calls over Bluetooth and the phone's screen in a window."}}, {"@type": "Question", "name": "How do I install it?", "acceptedAnswer": {"@type": "Answer", "text": "On your Mac, paste the Homebrew commands into Terminal. Without Homebrew, download the DMG and drag AndroMac to Applications. If macOS blocks the first launch, use Open Anyway in System Settings. On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them."}}, {"@type": "Question", "name": "macOS says AndroMac is damaged or can't be opened", "acceptedAnswer": {"@type": "Answer", "text": "The app is signed with its own certificate and is not notarized, so macOS blocks the first launch. Run this once in Terminal: xattr -dr com.apple.quarantine /Applications/AndroMac.app Or open the app, let macOS refuse it, then press Open Anyway in System Settings → Privacy & Security."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Both apps check once a day and can install what they find. Settings → Updates on either side has the check switch, Install updates automatically and Nightly builds. If Homebrew installed the Mac app, brew upgrade --cask andromac also moves it to the new version."}}, {"@type": "Question", "name": "What does screen mirroring need?", "acceptedAnswer": {"@type": "Answer", "text": "Wireless debugging on the phone. Tap Build number seven times to enable Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too. The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done."}}, {"@type": "Question", "name": "How do I remove AndroMac?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, run brew uninstall --cask andromac, or drag the app to the Trash if you installed it from the DMG. On the phone, uninstall it like any other app."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,16 @@
       <a class="gh" href="https://github.com/anilmetin0/AndroMac"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span><span class="star" aria-hidden="true">★</span><span data-stars>7</span><span class="sr"> stars</span></a>
       <div class="lang" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="tr/" hreflang="tr" lang="tr" aria-label="TR (Türkçe)">TR</a></div>
       <a class="btn sm" href="#download">Download</a>
+      <details class="mobile-menu">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+        <div class="mobile-links">
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/anilmetin0/AndroMac">GitHub</a>
+          <a href="#download">Download</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
@@ -101,7 +111,7 @@
           <div class="banner">
           <span class="app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"/></svg></span>
           <span><span class="meta"><b>Messages</b><span>now</span></span><b>Bank</b><br>Your verification code is 123456</span>
-          <button class="code" type="button">Copy code</button>
+          <button class="code" type="button" hidden>Copy code</button>
         </div>
         </div>
       </div>
@@ -280,7 +290,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac
 xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           <div class="copy-row">
-            <button class="btn copy" type="button" data-copy="brew" data-label="Copy commands">
+            <button class="btn copy" type="button" hidden data-copy="brew" data-label="Copy commands">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
               <span class="lbl" aria-live="polite">Copy commands</span>
@@ -293,7 +303,6 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
             <h4>Without Homebrew</h4>
             <p>Open the DMG and drag AndroMac to Applications. The first time, open System Settings › Privacy & Security and press Open Anyway.</p>
             <a class="btn ghost" href="download/AndroMac-macOS-arm64.dmg" download>Download for Mac · <span data-size="dmg">7.8 MB</span></a>
-
           </div>
         </div>
         <div class="card install" id="android">
@@ -332,7 +341,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac@nightly
 xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
               <div class="copy-row">
-                <button class="btn copy" type="button" data-copy="brew-nightly" data-label="Copy commands">
+                <button class="btn copy" type="button" hidden data-copy="brew-nightly" data-label="Copy commands">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                   <span class="lbl" aria-live="polite">Copy commands</span>
@@ -400,7 +409,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
         <details>
           <summary>What does screen mirroring need?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
-            <p>Wireless debugging on the phone. Tap Build number seven times to unlock Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too.</p>
+            <p>Wireless debugging on the phone. Tap Build number seven times to enable Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too.</p>
             <p>The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done.</p>
           </div>
         </details>

@@ -43,6 +43,16 @@
       <a class="gh" href="https://github.com/anilmetin0/AndroMac"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span><span class="star" aria-hidden="true">★</span><span data-stars>7</span><span class="sr"> yıldız</span></a>
       <div class="lang" role="group" aria-label="Dil"><a href="../" hreflang="en" lang="en" aria-label="EN (English)">EN</a><span aria-current="page">TR</span></div>
       <a class="btn sm" href="#download">İndir</a>
+      <details class="mobile-menu">
+        <summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+        <div class="mobile-links">
+          <a href="#how">Nasıl çalışır</a>
+          <a href="#privacy">Gizlilik</a>
+          <a href="#faq">SSS</a>
+          <a href="https://github.com/anilmetin0/AndroMac">GitHub</a>
+          <a href="#download">İndir</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
@@ -100,7 +110,7 @@
           <div class="banner">
           <span class="app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"/></svg></span>
           <span><span class="meta"><b>Mesajlar</b><span>şimdi</span></span><b>Banka</b><br>Doğrulama kodunuz 123456</span>
-          <button class="code" type="button">Kodu kopyala</button>
+          <button class="code" type="button" hidden>Kodu kopyala</button>
         </div>
         </div>
       </div>
@@ -246,7 +256,7 @@
       <div class="cards">
         <div class="card"><h3>Hesap yok</h3><p>İki cihazı bir kez, iki ekranda çıkan altı haneli kodu karşılaştırarak eşleştirirsin.</p></div>
         <div class="card"><h3>İzinler gerektiğinde</h3><p>SMS, kişiler ve erişilebilirlik hizmeti isteğe bağlı. Her biri, onu kullanan özelliği açtığında istenir.</p></div>
-        <div class="card"><h3>Açık kaynak</h3><p>İki uygulamanın kodu da MIT lisansıyla GitHub'da. <a href="../privacy/">Gizlilik politikasını oku</a></p></div>
+        <div class="card"><h3>Açık kaynak</h3><p>İki uygulamanın kodu da MIT lisansıyla GitHub'da. <a href="../gizlilik/">Gizlilik politikasını oku</a></p></div>
       </div>
     </div>
   </section>
@@ -279,7 +289,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac
 xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           <div class="copy-row">
-            <button class="btn copy" type="button" data-copy="brew" data-label="Komutları kopyala">
+            <button class="btn copy" type="button" hidden data-copy="brew" data-label="Komutları kopyala">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
               <span class="lbl" aria-live="polite">Komutları kopyala</span>
@@ -292,7 +302,6 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
             <h4>Homebrew yoksa</h4>
             <p>DMG'yi aç, AndroMac'i Uygulamalar'a sürükle. İlk açılışta Sistem Ayarları › Gizlilik ve Güvenlik'te Yine de Aç'a bas.</p>
             <a class="btn ghost" href="../download/AndroMac-macOS-arm64.dmg" download>Mac için indir · <span data-size="dmg">7,8 MB</span></a>
-
           </div>
         </div>
         <div class="card install" id="android">
@@ -331,7 +340,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac@nightly
 xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
               <div class="copy-row">
-                <button class="btn copy" type="button" data-copy="brew-nightly" data-label="Komutları kopyala">
+                <button class="btn copy" type="button" hidden data-copy="brew-nightly" data-label="Komutları kopyala">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                   <span class="lbl" aria-live="polite">Komutları kopyala</span>
@@ -443,7 +452,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/anilmetin0/AndroMac/blob/main/LICENSE">MIT Lisansı</a> · <a href="../privacy/">Gizlilik</a></p>
+    <p><a href="https://github.com/anilmetin0/AndroMac/blob/main/LICENSE">MIT Lisansı</a> · <a href="../gizlilik/">Gizlilik</a></p>
     <nav aria-label="Project">
       <a href="https://github.com/anilmetin0/AndroMac/releases">Tüm sürümler</a>
       <a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md">Rehber</a>
