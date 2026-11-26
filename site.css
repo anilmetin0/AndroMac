@@ -208,10 +208,11 @@ section { scroll-margin-top: 89px; }
 
 /* the story: the step in the middle of the window drives both screens */
 .story-grid { display: grid; grid-template-columns: 38.2fr 61.8fr; gap: 55px; margin-top: 55px; align-items: start; }
-.steps { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.steps { list-style: none; margin: 0; padding: 0 0 13vh; min-width: 0; }
 .step {
   appearance: none; display: block; width: 100%; margin: 0; border: 0; border-left: 3px solid var(--line); background: none;
-  font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 61.8vh; padding: 34px 0 34px 34px;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 44vh; padding: 34px 0 34px 34px;
+  display: flex; flex-direction: column; justify-content: center;
   transition: border-color .35s;
 }
 .step .n { display: block; color: var(--mint); font-weight: 700; font-size: 14px; letter-spacing: .06em; }
@@ -244,9 +245,10 @@ section { scroll-margin-top: 89px; }
 .screen .menu { margin-top: 4cqi; display: inline-flex; background: #2a2b30; border-radius: 3cqi; font-size: 3.8cqi; overflow: hidden; }
 .screen .menu span { padding: 2.6cqi 3.4cqi; }
 .screen .menu .on { background: #3a3c42; }
-.screen .toast { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); background: #2a2b30; border-radius: 999px; padding: 2.8cqi 4.6cqi; font-size: 3.8cqi; white-space: nowrap; animation: pop .55s cubic-bezier(.16, 1, .3, 1); }
-.v2.screen .photo { margin: 12cqi 3.5cqi 0; height: 60cqi; border-radius: 4cqi; background: linear-gradient(160deg, #e8b37a, #a35d3f 55%, #3b2a3f); }
+.screen .toast { position: absolute; left: 50%; top: 52%; transform: translateX(-50%); background: #2a2b30; border-radius: 999px; padding: 2.8cqi 4.6cqi; font-size: 3.8cqi; white-space: nowrap; animation: pop .55s cubic-bezier(.16, 1, .3, 1); }
+.v2.screen .photo { margin: 12cqi 3.5cqi 0; height: 44cqi; border-radius: 4cqi; background: linear-gradient(160deg, #e8b37a, #a35d3f 55%, #3b2a3f); }
 .screen .sheet { position: absolute; inset: auto 0 0; background: #202125; border-radius: 7cqi 7cqi 0 0; padding: 4cqi 5cqi 9cqi; }
+.v2.screen .sheet { position: relative; inset: auto; margin-top: 5cqi; }
 .screen .sheet i { display: block; width: 10cqi; height: 1.2cqi; border-radius: 1cqi; background: #5a5d65; margin: 0 auto 3.5cqi; }
 .screen .targets { display: flex; justify-content: space-between; margin-top: 4.5cqi; font-size: 3.2cqi; text-align: center; }
 .screen .targets span { width: 17cqi; }
@@ -256,7 +258,7 @@ section { scroll-margin-top: 89px; }
 .screen .avatar { width: 25cqi; height: 25cqi; border-radius: 50%; background: #3a5a7c; margin: 0 auto; display: grid; place-items: center; font-size: 10cqi; font-weight: 500; }
 .screen .who { margin-top: 5cqi; font-size: 7.6cqi; }
 .screen .lbl { margin-top: 1.2cqi; }
-.screen .dial { position: absolute; inset: auto 0 14% 0; display: flex; justify-content: space-around; }
+.screen .dial { position: absolute; inset: 50% 0 auto 0; display: flex; justify-content: space-around; }
 .screen .dial span { width: 17cqi; height: 17cqi; border-radius: 50%; }
 .screen .dial .no { background: #dc4a4a; }
 .screen .dial .yes { background: #22a55a; }
