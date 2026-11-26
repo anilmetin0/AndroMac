@@ -1,25 +1,43 @@
 package dev.andromac.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.graphics.Typeface
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.BulletSpan
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
-import android.view.View
-import android.widget.Button
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -27,13 +45,19 @@ import dev.andromac.core.Store
 import dev.andromac.core.Version
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
+import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.ReleaseNotes
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * The update check: on/off, automatic install, beta, and one button that does what the moment
  * needs ([UpdateCheck.action]): check, download and install with its progress, install what is
  * ready, or retry what failed. The release notes show while a newer build is known.
  */
-class UpdateSettingsActivity : Activity() {
+class UpdateSettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
     private var checking = false
@@ -44,30 +68,20 @@ class UpdateSettingsActivity : Activity() {
     private var installAfterCheck = false
     private val installChanged: (UpdateCheck.Step) -> Unit = { if (!isFinishing) refresh() }
 
+    /** What the screen shows; [refresh] rebuilds it from the stores. */
+    private data class Ui(
+        val check: Boolean, val auto: Boolean, val beta: Boolean,
+        val summary: String, val percent: Int?, val downloading: Boolean,
+        val notes: AnnotatedString, val buttonEnabled: Boolean, val button: String,
+    )
+
+    private var ui by mutableStateOf<Ui?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupDetailScreen(R.layout.activity_updates, R.string.update_title)
         store = Store(this)
         // The permission screen can cost the process its life; the intent to install survives.
         awaitingPermission = savedInstanceState?.getBoolean(KEY_AWAITING) == true
-
-        bindSwitchRow(R.id.rowCheck, R.id.swCheck, store.updateCheck) {
-            store.updateCheck = it
-            if (it) check() else refresh()
-        }
-        bindSwitchRow(R.id.rowAuto, R.id.swAuto, autoInstallUpdates) { autoInstallUpdates = it }
-        bindSwitchRow(R.id.rowBeta, R.id.swBeta, betaUpdates) {
-            betaUpdates = it
-            forgetFoundUpdate(store)
-            // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
-            Link.send(Protocol.updateChannel(it))
-            // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
-            // with the check on; stable never offers a lower build than the one running, so
-            // switching back is never a downgrade. A check still running for the old channel
-            // re-runs by itself ([runUpdateCheck]).
-            if (it || store.updateCheck) check() else refresh()
-        }
-        findViewById<Button>(R.id.download).setOnClickListener { primary() }
 
         fakeUpdateIfAsked()
         when {
@@ -77,6 +91,53 @@ class UpdateSettingsActivity : Activity() {
             !checkedThisProcess && store.updateFound != null -> check()
         }
         refresh()
+        setAndroMacContent {
+            val state = ui ?: return@setAndroMacContent
+            AndroMacScaffold(stringResource(R.string.update_title), onBack = ::finish) {
+                item { SectionHeader(stringResource(R.string.update_section_check)) }
+                item {
+                    GroupCard {
+                        SwitchRow(stringResource(R.string.update_check), state.check, {
+                            store.updateCheck = it
+                            if (it) check() else refresh()
+                        }, subtitle = stringResource(R.string.update_check_note))
+                        SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
+                            subtitle = stringResource(R.string.update_ready))
+                        SwitchRow(stringResource(R.string.update_beta), state.beta, {
+                            betaUpdates = it
+                            forgetFoundUpdate(store)
+                            // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
+                            Link.send(Protocol.updateChannel(it))
+                            // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
+                            // with the check on; stable never offers a lower build than the one running, so
+                            // switching back is never a downgrade. A check still running for the old channel
+                            // re-runs by itself ([runUpdateCheck]).
+                            if (it || store.updateCheck) check() else refresh()
+                        })
+                    }
+                }
+                item {
+                    GroupCard {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            // One line: what the install is doing or why it stopped, else what the last check found.
+                            Text(
+                                state.summary, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                            if (state.downloading) {
+                                val percent = state.percent
+                                if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                            }
+                            ReleaseNotes(state.notes)
+                            Button(onClick = ::primary, enabled = state.buttonEnabled, shape = CircleShape,
+                                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text(state.button) }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -159,23 +220,18 @@ class UpdateSettingsActivity : Activity() {
         val step = Updater.state
         val newer = newerRelease(store)
         val action = UpdateCheck.action(checking, newer, step)
-
-        findViewById<TextView>(R.id.checkSummary).text = when {
-            checking -> getString(R.string.update_status_checking)
-            permissionRefused && step !is UpdateCheck.Step.Downloading -> getString(R.string.update_permission)
-            else -> updateStatus(store)
-        }
-        findViewById<ProgressBar>(R.id.progress).apply {
-            val percent = (step as? UpdateCheck.Step.Downloading)?.percent
-            visibility = if (step is UpdateCheck.Step.Downloading) View.VISIBLE else View.GONE
-            isIndeterminate = percent == null
-            if (percent != null) progress = percent
-        }
-
-        showNotes(findViewById(R.id.notes), findViewById(R.id.notesToggle), newer?.let { releaseNotes(it) })
-        findViewById<Button>(R.id.download).apply {
-            isEnabled = action != UpdateCheck.Action.WAIT
-            text = when (action) {
+        val percent = (step as? UpdateCheck.Step.Downloading)?.percent
+        ui = Ui(
+            check = store.updateCheck, auto = autoInstallUpdates, beta = betaUpdates,
+            summary = when {
+                checking -> getString(R.string.update_status_checking)
+                permissionRefused && step !is UpdateCheck.Step.Downloading -> getString(R.string.update_permission)
+                else -> updateStatus(store)
+            },
+            percent = percent, downloading = step is UpdateCheck.Step.Downloading,
+            notes = newer?.let { releaseNotes(it) } ?: AnnotatedString(""),
+            buttonEnabled = action != UpdateCheck.Action.WAIT,
+            button = when (action) {
                 UpdateCheck.Action.CHECK ->
                     getString(if (lastUpdateError != null) R.string.update_retry else R.string.update_check)
                 UpdateCheck.Action.WAIT -> if (checking) getString(R.string.update_status_checking) else installLine() ?: ""
@@ -183,8 +239,8 @@ class UpdateSettingsActivity : Activity() {
                 UpdateCheck.Action.DOWNLOAD -> getString(R.string.update_download_install)
                 UpdateCheck.Action.INSTALL -> getString(R.string.update_install_now)
                 UpdateCheck.Action.RETRY -> getString(R.string.update_retry)
-            }
-        }
+            },
+        )
     }
 
     companion object {
@@ -416,12 +472,12 @@ private fun Activity.announceIfUpdated() {
 /**
  * At app open, for the release the last check found: with automatic install on (Android 12+,
  * install permission granted, not on a metered network, no failed attempt in this process) it
- * downloads now and installs once the app is left; otherwise the dialog with the release notes,
- * Install now, Later and Skip this version, handed to [onDialog] so the caller can dismiss it.
+ * downloads now and installs once the app is left; otherwise [onOffer] gets the release for the
+ * dialog with the release notes, Install now, Later and Skip this version.
  * False when there is nothing to offer yet (checking is off, or a check is still running), so
  * the caller can try again later.
  */
-fun Activity.offerOrInstallUpdate(store: Store, onDialog: (AlertDialog) -> Unit): Boolean {
+fun Activity.offerOrInstallUpdate(store: Store, onOffer: (UpdateCheck.Release) -> Unit): Boolean {
     if (!store.updateCheck || checksInFlight > 0) return false
     val release = newerRelease(store) ?: return false
     if (release.label == store.updateSkipped) return false
@@ -434,28 +490,7 @@ fun Activity.offerOrInstallUpdate(store: Store, onDialog: (AlertDialog) -> Unit)
         Updater.install(this, release, whenAway = true)
         return true
     }
-    val view = layoutInflater.inflate(R.layout.dialog_update, null)
-    val dialog = AlertDialog.Builder(this).setView(view).create()
-    view.findViewById<TextView>(R.id.updateVersion).text = getString(R.string.update_dialog_version, release.label)
-    showNotes(
-        view.findViewById(R.id.notes), view.findViewById(R.id.notesToggle),
-        if (release.apk == null) getString(R.string.update_available_page)
-        else releaseNotes(release).ifEmpty { getString(R.string.update_available_body) },
-    )
-    view.findViewById<Button>(R.id.updateInstall).apply {
-        setText(if (release.apk == null) R.string.update_open_page else R.string.update_install_now)
-        setOnClickListener {
-            dialog.dismiss()
-            if (release.apk == null) openReleasePage(release.url) else startUpdateInstall()
-        }
-    }
-    view.findViewById<Button>(R.id.updateLater).setOnClickListener { dialog.dismiss() }
-    view.findViewById<Button>(R.id.updateSkip).setOnClickListener {
-        store.updateSkipped = release.label
-        dialog.dismiss()
-    }
-    dialog.show()
-    onDialog(dialog)
+    onOffer(release)
     return true
 }
 
@@ -465,66 +500,25 @@ fun Activity.offerOrInstallUpdate(store: Store, onDialog: (AlertDialog) -> Unit)
  * card already say it. The Turkish block when the app runs in Turkish and the release has one,
  * the English notes otherwise.
  */
-fun Activity.releaseNotes(release: UpdateCheck.Release): CharSequence {
+fun Activity.releaseNotes(release: UpdateCheck.Release): AnnotatedString {
     val turkish = resources.configuration.locales[0].language == "tr"
-    val bullet = obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
-        .run { getColor(0, 0).also { recycle() } }
-    val out = SpannableStringBuilder()
-    fun span(what: Any, start: Int) = out.setSpan(what, start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    for (line in UpdateCheck.notes(release.body, turkish).lines()) {
-        val t = line.trim()
-        if (out.isEmpty() && (t.isEmpty() || t == "## What's new" || t == "## Yenilikler")) continue
-        if (out.isNotEmpty()) out.append('\n')
-        val start = out.length
-        when {
-            t.isEmpty() -> { out.append(' '); span(RelativeSizeSpan(0.5f), start) }
-            t.startsWith("#") -> {
-                out.append(UpdateCheck.inline(t.trimStart('#').trim()))
-                span(StyleSpan(Typeface.BOLD), start)
+    return buildAnnotatedString {
+        for (line in UpdateCheck.notes(release.body, turkish).lines()) {
+            val t = line.trim()
+            if (length == 0 && (t.isEmpty() || t == "## What's new" || t == "## Yenilikler")) continue
+            if (length > 0) append('\n')
+            when {
+                t.isEmpty() -> withStyle(SpanStyle(fontSize = 7.sp)) { append(' ') }
+                t.startsWith("#") -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(UpdateCheck.inline(t.trimStart('#').trim()))
+                }
+                t.startsWith("- ") || t.startsWith("* ") -> withStyle(ParagraphStyle(textIndent = TextIndent(0.sp, 14.sp))) {
+                    append("\u2022  ")
+                    append(UpdateCheck.inline(t.substring(2)))
+                }
+                else -> append(UpdateCheck.inline(t))
             }
-            t.startsWith("- ") || t.startsWith("* ") -> {
-                out.append(UpdateCheck.inline(t.substring(2)))
-                span(BulletSpan(dp(10), bullet, dp(2)), start)
-            }
-            else -> out.append(UpdateCheck.inline(t))
         }
-    }
-    return out
-}
-
-private fun Activity.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-/** Long notes show this many lines until Show all. */
-private const val NOTES_FOLDED = 6
-
-/**
- * The notes, folded to [NOTES_FOLDED] lines with Show all / Show less under them when they are
- * longer; short notes show whole and the toggle stays hidden. The same text again (a refresh on
- * download progress) keeps whatever the user opened.
- */
-fun showNotes(notes: TextView, toggle: Button, text: CharSequence?) {
-    if (text.isNullOrEmpty()) {
-        notes.visibility = View.GONE
-        toggle.visibility = View.GONE
-        notes.text = null
-        return
-    }
-    if (notes.visibility == View.VISIBLE && notes.text.toString() == text.toString()) return
-    notes.visibility = View.VISIBLE
-    notes.text = text
-    var folded = true
-    fun apply() {
-        notes.maxLines = if (folded) NOTES_FOLDED else Int.MAX_VALUE
-        toggle.setText(if (folded) R.string.update_notes_more else R.string.update_notes_less)
-    }
-    apply()
-    toggle.visibility = View.GONE
-    toggle.setOnClickListener { folded = !folded; apply() }
-    // Only a folded text that was cut short needs the toggle; the layout knows after measuring.
-    notes.post {
-        val layout = notes.layout ?: return@post
-        val cut = layout.lineCount >= NOTES_FOLDED && layout.getEllipsisCount(layout.lineCount - 1) > 0
-        toggle.visibility = if (cut || !folded) View.VISIBLE else View.GONE
     }
 }
 

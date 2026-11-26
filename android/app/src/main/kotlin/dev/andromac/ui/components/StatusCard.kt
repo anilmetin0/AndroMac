@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 
@@ -56,7 +57,7 @@ fun ConnectionCard(
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(30.dp)) }
                 Column(Modifier.weight(1f)) {
-                    Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
+                    Text(state.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), color = colors.onPrimaryContainer)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
                         Box(Modifier.size(8.dp).clip(CircleShape).background(state.dot))

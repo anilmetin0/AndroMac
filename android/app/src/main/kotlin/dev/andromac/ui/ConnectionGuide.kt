@@ -1,40 +1,56 @@
 package dev.andromac.ui
 
-import android.app.Activity
-import android.content.Intent
-import android.widget.ImageView
-import android.widget.TextView
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.StepRow
 
 /**
- * The connection guide (view_onboarding.xml), on the main screen while unpaired and as the last
- * step of the setup flow. Every step shows its LIVE state: which step is stuck, rather than
- * "cannot connect".
+ * The connection guide, on the main screen while unpaired and as the last step of the setup
+ * flow. Every step shows its LIVE state: which step is stuck, rather than "cannot connect".
  */
-fun Activity.bindConnectionGuide() {
-    bindNavRow(R.id.rowHelp) { startActivity(Intent(this, HelpActivity::class.java)) }
-}
+data class GuideState(
+    val macSeen: Boolean,
+    val macText: String,
+    val wifiOk: Boolean,
+    val wifiText: String,
+    val ready: Boolean,
+    val readyText: String,
+)
 
-fun Activity.renderConnectionGuide() {
+fun Context.guideState(): GuideState {
     val macSeen = Link.macSeenOnNetwork
-    guideStep(R.id.step1Icon, R.id.step1Status, macSeen,
-        getString(if (macSeen) R.string.onboarding_step1_found else R.string.onboarding_step1_missing))
-
     val ip = NetworkInfo.localIpv4()
-    guideStep(R.id.step2Icon, R.id.step2Status, ip != null,
-        if (ip != null) getString(R.string.onboarding_step2_ok, ip)
-        else getString(R.string.onboarding_step2_none))
-
     val ready = macSeen && ip != null
-    guideStep(R.id.step3Icon, R.id.step3Status, false,
-        getString(if (ready) R.string.onboarding_step3_ready else R.string.onboarding_step3_waiting))
+    return GuideState(
+        macSeen = macSeen,
+        macText = getString(if (macSeen) R.string.onboarding_step1_found else R.string.onboarding_step1_missing),
+        wifiOk = ip != null,
+        wifiText = if (ip != null) getString(R.string.onboarding_step2_ok, ip) else getString(R.string.onboarding_step2_none),
+        ready = false,
+        readyText = getString(if (ready) R.string.onboarding_step3_ready else R.string.onboarding_step3_waiting),
+    )
 }
 
-private fun Activity.guideStep(iconId: Int, statusId: Int, done: Boolean, status: String) {
-    findViewById<ImageView>(iconId).setImageResource(
-        if (done) R.drawable.ic_step_done else R.drawable.ic_step_pending
-    )
-    findViewById<TextView>(statusId).text = status
+@Composable
+fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
+    Column {
+        if (showHeader) SectionHeader(stringResource(R.string.onboarding_title), Modifier.padding(bottom = 10.dp))
+        GroupCard {
+            StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText)
+            StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText)
+            StepRow(state.ready, stringResource(R.string.onboarding_step3), state.readyText)
+            NavRow(stringResource(R.string.onboarding_help), icon = R.drawable.ic_help, onClick = onHelp)
+        }
+    }
 }

@@ -91,7 +91,6 @@ fun NavRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, color = titleColor) },
         supportingContent = subtitle?.let { { Text(it) } },
         leadingContent = icon?.let { { IconBox(it) } },
         trailingContent = if (chevron) {
@@ -99,7 +98,7 @@ fun NavRow(
         } else null,
         colors = transparentRow,
         modifier = modifier.alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-    )
+    ) { Text(title, color = titleColor) }
 }
 
 /** A row whose whole surface toggles; announced as the switch it is. */
@@ -114,7 +113,6 @@ fun SwitchRow(
     enabled: Boolean = true,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = subtitle?.let { { Text(it) } },
         leadingContent = icon?.let { { IconBox(it) } },
         // The row carries the semantics; the switch itself stays out of TalkBack's way.
@@ -123,25 +121,23 @@ fun SwitchRow(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-    )
+    ) { Text(title) }
 }
 
 /** A label and a value on one line (the connection details). */
 @Composable
 fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
     ListItem(
-        headlineContent = { Text(label) },
         trailingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         colors = transparentRow,
         modifier = modifier,
-    )
+    ) { Text(label) }
 }
 
 /** One step of a guide or a permission: a done mark or an open circle, the step, its live state. */
 @Composable
 fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         leadingContent = {
             Icon(
@@ -152,5 +148,5 @@ fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier 
         },
         colors = transparentRow,
         modifier = modifier,
-    )
+    ) { Text(title) }
 }

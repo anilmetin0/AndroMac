@@ -363,8 +363,6 @@
     <string name="reset_action">Sıfırla</string>
 
     <!-- main screen: status with the Mac\'s name -->
-    <string name="state_connected_to">%1$s ile bağlı</string>
-    <string name="state_connecting_to">%1$s ile bağlanılıyor…</string>
     <string name="pair_code_with">%1$s · kod %2$s</string>
     <string name="macs_found">Bulunan: %1$s</string>
     <string name="pairing_others">Bu ağda ayrıca: %1$s</string>
@@ -392,4 +390,5 @@
     <!-- redesign -->
     <string name="tile_on">Açık</string>
     <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
+    <string name="state_connecting">Bağlanıyor…</string>
 </resources>

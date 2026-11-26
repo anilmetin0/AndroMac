@@ -373,8 +373,6 @@
     <string name="reset_action">Reset</string>
 
     <!-- main screen: status with the Mac\'s name -->
-    <string name="state_connected_to">Connected to %1$s</string>
-    <string name="state_connecting_to">Connecting to %1$s…</string>
     <string name="pair_code_with">%1$s · code %2$s</string>
     <string name="macs_found">Found: %1$s</string>
     <string name="pairing_others">Also on this network: %1$s</string>
@@ -403,4 +401,5 @@
     <!-- redesign -->
     <string name="tile_on">On</string>
     <string name="pairing_secure">End-to-end encrypted, on this Wi-Fi only</string>
+    <string name="state_connecting">Connecting…</string>
 </resources>

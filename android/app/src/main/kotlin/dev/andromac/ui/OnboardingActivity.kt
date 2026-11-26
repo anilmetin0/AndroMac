@@ -1,23 +1,54 @@
 package dev.andromac.ui
 
-import android.animation.ValueAnimator
-import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
+import android.widget.ImageView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * The setup flow: a welcome, the permissions in their three groups, then the connection guide.
@@ -28,7 +59,7 @@ import dev.andromac.core.Store
  * all granted is passed over, and one the user completes moves on by itself. Nothing here runs
  * on a timer: the states are re-read when the user comes back from a dialog or a settings screen.
  */
-class OnboardingActivity : Activity() {
+class OnboardingActivity : ComponentActivity() {
 
     /** [bodyRes] 0: the step has no line under its title. */
     private enum class Step(val titleRes: Int, val bodyRes: Int, val kind: Permission.Kind? = null) {
@@ -43,12 +74,11 @@ class OnboardingActivity : Activity() {
 
     private lateinit var store: Store
     private lateinit var steps: List<Step>
-    private var index = 0
+    private var index by mutableIntStateOf(0)
     private val step get() = steps[index]
-
-    private val title by lazy { findViewById<TextView>(R.id.onboardingTitle) }
-    private val list by lazy { findViewById<LinearLayout>(R.id.onboardingList) }
-    private val nextButton by lazy { findViewById<Button>(R.id.onboardingNext) }
+    /** Changes whenever permission states may have, so the screen reads them again. */
+    private var tick by mutableIntStateOf(0)
+    private var guide by mutableStateOf(GuideState(false, "", false, "", false, ""))
 
     /** One delayed step forward after the last grant, so the check is seen before the page turns. */
     private val handler = Handler(Looper.getMainLooper())
@@ -60,29 +90,106 @@ class OnboardingActivity : Activity() {
     private val listener: (Link.State) -> Unit = { s ->
         runOnUiThread {
             if (s is Link.State.NeedsPairing) openMain(pair = false)
-            else if (step == Step.CONNECT) renderConnectionGuide()
+            else if (step == Step.CONNECT) guide = guideState()
         }
     }
 
-    /** Back walks the steps; on the first one it is the system's, so the predictive animation stays. */
-    private var backCallback: Any? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_onboarding)
-        findViewById<View>(R.id.onboardingRoot).padForSystemBars()
         store = Store(this)
         // Seen once is enough: it never opens on its own again, however it is left.
         store.onboardingDone = true
         // A paired phone has nothing to connect; its flow ends with the permissions.
         steps = Step.entries.filter { it != Step.CONNECT || !store.isPaired }
+        index = savedInstanceState?.getInt(KEY_STEP)?.coerceIn(steps.indices) ?: 0
+        wasComplete = isComplete(step)
+        guide = guideState()
 
-        findViewById<View>(R.id.guideLabel).visibility = View.GONE
-        bindConnectionGuide()
-        findViewById<View>(R.id.onboardingSkip).setOnClickListener { finish() }
-        nextButton.setOnClickListener { if (step == Step.CONNECT) openMain(pair = true) else next() }
+        setAndroMacContent {
+            BackHandler(enabled = index > 0) { previous() }
+            val pager = rememberPagerState { steps.size }
+            LaunchedEffect(index) { pager.animateScrollToPage(index) }
+            val label = tick.let {
+                when {
+                    step == Step.WELCOME -> R.string.onboarding_start
+                    step == Step.CONNECT -> R.string.pair
+                    // Steps already complete are passed over, so this may be the last one shown.
+                    (index + 1 until steps.size).all { isComplete(steps[it]) } -> R.string.onboarding_done
+                    else -> R.string.onboarding_next
+                }
+            }
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.safeDrawingPadding()) {
+                    Row(
+                        Modifier.fillMaxWidth().height(64.dp).padding(start = 32.dp, end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Progress(index, steps.size, Modifier.weight(1f))
+                        TextButton(onClick = ::finish) { Text(stringResource(R.string.onboarding_skip)) }
+                    }
+                    HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = false, beyondViewportPageCount = 0) { page ->
+                        StepPage(steps[page])
+                    }
+                    Button(
+                        onClick = { if (step == Step.CONNECT) openMain(pair = true) else next() },
+                        shape = CircleShape,
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).height(56.dp),
+                    ) { Text(stringResource(label), style = MaterialTheme.typography.titleMedium) }
+                }
+            }
+        }
+    }
 
-        show(savedInstanceState?.getInt(KEY_STEP)?.coerceIn(steps.indices) ?: 0, animate = false)
+    @androidx.compose.runtime.Composable
+    private fun StepPage(s: Step) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp)
+                .semantics { paneTitle = getString(s.titleRes) },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            if (s == Step.WELCOME) {
+                // The app's own icon, masked to the launcher's shape (an adaptive icon has no Compose painter).
+                AndroidView(
+                    factory = { ImageView(it).apply { setImageResource(R.mipmap.ic_launcher) } },
+                    modifier = Modifier.padding(bottom = 32.dp).size(88.dp),
+                )
+            }
+            Text(
+                stringResource(s.titleRes), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+            )
+            if (s.bodyRes != 0) {
+                Text(
+                    stringResource(s.bodyRes), style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                )
+            }
+            if (s.kind != null) {
+                Box(Modifier.padding(top = 24.dp)) { GroupCard { PermissionRows(Permission.current(s.kind), tick) } }
+            }
+            if (s == Step.CONNECT) {
+                Box(Modifier.padding(top = 24.dp)) {
+                    ConnectionGuide(guide, onHelp = { startActivity(Intent(this@OnboardingActivity, HelpActivity::class.java)) }, showHeader = false)
+                }
+            }
+        }
+    }
+
+    /** One segment per step: done and current in primary, the rest outlined. */
+    @androidx.compose.runtime.Composable
+    private fun Progress(current: Int, count: Int, modifier: Modifier) {
+        val description = stringResource(R.string.onboarding_progress, current + 1, count)
+        Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (i in 0 until count) {
+                val color by androidx.compose.animation.animateColorAsState(
+                    if (i <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    MaterialTheme.motionScheme.defaultEffectsSpec(), label = "segment",
+                )
+                Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(color))
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -98,9 +205,8 @@ class OnboardingActivity : Activity() {
     /** Back from a dialog or a settings screen: re-read the states, and move on if this finished the step. */
     override fun onResume() {
         super.onResume()
-        renderPermissionRows(list)
-        renderNext()
-        if (step == Step.CONNECT) renderConnectionGuide()
+        tick++
+        if (step == Step.CONNECT) guide = guideState()
         val complete = isComplete(step)
         if (complete && !wasComplete) handler.postDelayed(advance, ADVANCE_DELAY_MS)
         wasComplete = complete
@@ -116,16 +222,12 @@ class OnboardingActivity : Activity() {
         super.onStop()
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         onPermissionsResult(permissions, grantResults)
-    }
-
-    /** API 29-32 only: from 33 the platform callback in [updateBack] gets the gesture instead. */
-    @SuppressLint("GestureBackNavigation")
-    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
-    override fun onBackPressed() {
-        if (index > 0) previous() else super.onBackPressed()
+        tick++
     }
 
     // ---------------------------------------------------------------- steps
@@ -147,82 +249,11 @@ class OnboardingActivity : Activity() {
         show(i.coerceAtLeast(0))
     }
 
-    private fun show(i: Int, animate: Boolean = true) {
+    private fun show(i: Int) {
         index = i
-        val s = step
-        title.setText(s.titleRes)
-        findViewById<TextView>(R.id.onboardingBody).apply {
-            if (s.bodyRes != 0) setText(s.bodyRes)
-            visibility = if (s.bodyRes != 0) View.VISIBLE else View.GONE
-        }
-        findViewById<View>(R.id.onboardingIcon).visibility = if (s == Step.WELCOME) View.VISIBLE else View.GONE
-
-        if (s.kind != null) addPermissionRows(list, Permission.current(s.kind))
-        list.visibility = if (s.kind != null) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.onboardingSectionGuide).visibility = if (s == Step.CONNECT) View.VISIBLE else View.GONE
-        if (s == Step.CONNECT) renderConnectionGuide()
-        wasComplete = isComplete(s)
-
-        renderNext()
-        renderProgress()
-        updateBack()
-
-        val scroll = findViewById<ScrollView>(R.id.onboardingScroll)
-        scroll.scrollTo(0, 0)
-        // TalkBack reads the new step's title, as it would for a new screen.
-        scroll.accessibilityPaneTitle = title.text
-        if (animate && ValueAnimator.areAnimatorsEnabled()) {
-            val content = findViewById<View>(R.id.onboardingContent)
-            content.alpha = 0f
-            content.translationY = resources.displayMetrics.density * 16
-            content.animate().alpha(1f).translationY(0f).setDuration(220).start()
-        }
-    }
-
-    private fun renderNext() {
-        nextButton.setText(when {
-            step == Step.WELCOME -> R.string.onboarding_start
-            step == Step.CONNECT -> R.string.pair
-            // Steps already complete are passed over, so this may be the last one shown.
-            (index + 1 until steps.size).all { isComplete(steps[it]) } -> R.string.onboarding_done
-            else -> R.string.onboarding_next
-        })
-    }
-
-    /** One pill per step: done and current in primary, the current one wider, the rest outlined. */
-    private fun renderProgress() {
-        val bar = findViewById<LinearLayout>(R.id.onboardingProgress)
-        val dp = resources.displayMetrics.density
-        if (bar.childCount != steps.size) {
-            bar.removeAllViews()
-            repeat(steps.size) {
-                bar.addView(View(this).apply {
-                    setBackgroundResource(R.drawable.bg_progress_dot)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                })
-            }
-        }
-        for (i in 0 until bar.childCount) {
-            bar.getChildAt(i).apply {
-                layoutParams = LinearLayout.LayoutParams(((if (i == index) 24 else 8) * dp).toInt(), (8 * dp).toInt())
-                    .apply { marginEnd = (6 * dp).toInt() }
-                background.mutate().setTint(getColor(if (i <= index) R.color.am_primary else R.color.am_outline_variant))
-            }
-        }
-        bar.contentDescription = getString(R.string.onboarding_progress, index + 1, steps.size)
-    }
-
-    private fun updateBack() {
-        if (Build.VERSION.SDK_INT < 33) return
-        val registered = backCallback as OnBackInvokedCallback?
-        if (index > 0 && registered == null) {
-            val callback = OnBackInvokedCallback { previous() }
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-            backCallback = callback
-        } else if (index == 0 && registered != null) {
-            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(registered)
-            backCallback = null
-        }
+        if (step == Step.CONNECT) guide = guideState()
+        wasComplete = isComplete(step)
+        tick++
     }
 
     /** Back to the main screen, under which this flow usually runs; [pair] opens the Mac picker there. */
