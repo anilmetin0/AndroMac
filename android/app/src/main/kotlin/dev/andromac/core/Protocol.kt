@@ -11,6 +11,7 @@ object Protocol {
     const val KNOCK_PORT = 47391
     const val KNOCK = "andromac-knock"
 
+    const val T_MAC_ADDRESSES = "mac_addresses"
     const val T_HELLO = "hello"
     const val T_BATTERY = "battery"
     const val T_CLIPBOARD = "clipboard"
@@ -88,6 +89,25 @@ object Protocol {
                 )
             ),
         )
+
+    data class MacAddresses(val port: Int, val addresses: List<String>) {
+        fun json() = JSONObject()
+            .put("t", T_MAC_ADDRESSES)
+            .put("port", port)
+            .put("addresses", JSONArray(addresses))
+    }
+
+    fun readMacAddresses(message: JSONObject): MacAddresses? {
+        if (message.opt("t") != T_MAC_ADDRESSES) return null
+        val port = (message.opt("port") as? Number)?.toDouble() ?: return null
+        if (port !in 1.0..65535.0 || port != port.toInt().toDouble()) return null
+        val addresses = message.optJSONArray("addresses") ?: return null
+        val hosts = (0 until addresses.length()).map { i ->
+            val host = addresses.opt(i) as? String ?: return null
+            NetworkInfo.reachableAddress(host) ?: return null
+        }
+        return MacAddresses(port.toInt(), hosts.distinctBy { it.second }.map { it.first })
+    }
 
     fun autoConnect(on: Boolean, changed: Long) = JSONObject()
         .put("t", T_AUTO_CONNECT)

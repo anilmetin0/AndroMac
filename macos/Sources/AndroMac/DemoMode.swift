@@ -41,6 +41,7 @@ enum DemoMode {
         Store.shared.pairedDevices = [phone, tablet]
 
         let state = AppState.shared
+        state.macEndpoints = ["192.168.1.20:47390", "100.64.0.20:47390", "[fd7a:115c:a1e0::20]:47390"]
         state.status = .connected(phone.name)
         state.devices = [
             AppState.DeviceState(

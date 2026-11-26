@@ -42,7 +42,7 @@
     <string name="onboarding_done">Done</string>
     <string name="onboarding_progress">Step %1$d of %2$d</string>
     <string name="onboarding_welcome_title">Your phone, on your Mac</string>
-    <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, on your local network</string>
+    <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, over Wi-Fi or your own VPN</string>
     <string name="onboarding_required_title">Required permissions</string>
     <string name="onboarding_required_body">AndroMac can\'t connect or mirror notifications without these</string>
     <string name="onboarding_recommended_title">Recommended</string>
@@ -62,7 +62,7 @@
     <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Off in the app filter.\n• Silent notifications are not sent by default.</string>
     <string name="help_notification_access">Notification access is greyed out</string>
     <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
-    <string name="help_how_it_works">Your Mac announces itself on the local network; the phone finds it and connects directly. There is no server in between and no data leaves for the internet.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the Mac\'s key is pinned on the phone; if that key ever changes the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted (P-256 ECDH + AES-256-GCM). Fresh keys are derived for every session.</string>
+    <string name="help_how_it_works">The phone and Mac connect directly over Wi-Fi or your own VPN, such as Tailscale. AndroMac uses no account or cloud service.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the Mac\'s key is pinned on the phone; if that key ever changes the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted (P-256 ECDH + AES-256-GCM). Fresh keys are derived for every session.</string>
 
     <!-- header -->
     <string name="back">Back</string>
@@ -143,6 +143,15 @@
     <string name="settings_setup">Setup guide</string>
     <string name="settings_devices">Devices</string>
     <string name="settings_sync_sharing">Sync and sharing</string>
+    <string name="settings_mac_address">Mac address</string>
+    <string name="settings_mac_address_auto">Automatic</string>
+    <string name="settings_mac_address_pair">Pair a Mac first</string>
+    <string name="settings_mac_address_label">IP address or hostname</string>
+    <string name="settings_mac_address_hint">Leave blank for automatic discovery. Use [IPv6]:port to specify a port.</string>
+    <string name="settings_mac_address_invalid">Enter an address and a valid port. You can omit the port if it is already known.</string>
+    <string name="settings_mac_address_save">Save</string>
+    <string name="help_away">Away from home</string>
+    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Phones and enter it in Settings → Advanced → Mac address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from your Mac</string>
     <string name="settings_battery_note">Show phone battery on Mac</string>

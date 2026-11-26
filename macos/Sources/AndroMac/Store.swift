@@ -375,8 +375,8 @@ final class Store: @unchecked Sendable {
 
     // MARK: updates
 
-    /// Default ON. This is the single thing that ever leaves the local network: one request to
-    /// api.github.com at launch and when the panel opens, at most once a day (`UpdateCheck.swift`).
+    /// Default ON. One request to api.github.com at launch and when the panel opens,
+    /// at most once a day (`UpdateCheck.swift`).
     ///
     /// It was opt-in until 1.0. An app distributed outside the App Store has no other way to tell
     /// its user that a fix exists, and a stale build of something that holds a long-lived key on

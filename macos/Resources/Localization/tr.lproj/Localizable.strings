@@ -130,7 +130,7 @@
 "Forget" = "Unut";
 "Forget all devices" = "Bütün cihazları unut";
 
-"Both devices must be on the same subnet." = "İki cihaz da aynı alt ağda olmalı.";
+"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices." = "Bonjour Mac’i Wi‑Fi’de bulur. VPN adresleri için Ayarlar → Cihazlar’a bak.";
 "Files are saved to Downloads. Auto-accept applies to every paired phone." = "Dosyalar İndirilenler'e kaydedilir. Otomatik kabul, eşleşmiş bütün telefonlar için geçerlidir.";
 "Idle baseline is about 30 messages per hour for each connected phone." = "Boştaki taban, bağlı her telefon için saatte yaklaşık 30 mesaj.";
 "Send automatically" = "Otomatik gönder";
@@ -171,7 +171,7 @@
 "Alert me on low battery" = "Düşük pilde uyar";
 "Alert threshold" = "Uyarı eşiği";
 "Allowed" = "İzin verildi";
-"Everything stays on your local network, end-to-end encrypted. The optional update check is the only exception." = "Her şey yerel ağında kalır ve uçtan uca şifrelidir. Tek istisna, isteğe bağlı güncelleme denetimi.";
+"Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Eşitleme, Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.";
 "History" = "Geçmiş";
 "Keychain" = "Anahtar Zinciri";
 "Local Network" = "Yerel Ağ";
@@ -339,7 +339,7 @@
 "Mirror notifications" = "Bildirimleri yansıt";
 "None paired over Bluetooth" = "Bluetooth ile eşlenmiş telefon yok";
 "Not set up" = "Kurulmadı";
-"Pair once and the phone reconnects on its own" = "Bir kez eşleştir, telefon sonra kendisi bağlanır";
+"Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Wi-Fi ağında bir kez eşle. Wi-Fi veya kendi VPN’in üzerinden yeniden bağlan.";
 "Paired" = "Eşlendi";
 "Pairs with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşir";
 "Ready" = "Hazır";
@@ -403,3 +403,6 @@
 "Show %lld more" = "%lld tane daha göster";
 
 "Colored icons" = "Renkli simgeler";
+
+"Copy address" = "Adresi kopyala";
+"Reach this Mac at" = "Bu Mac’e şuradan ulaşılır";

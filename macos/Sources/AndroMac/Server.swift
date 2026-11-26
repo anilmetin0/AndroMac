@@ -3,6 +3,7 @@ import AppKit
 import CryptoKit
 import Foundation
 import Network
+import SystemConfiguration
 
 /// Advertises itself over Bonjour, waits for the phones to connect, and maintains one session each.
 /// docs/PROTOCOL.md §1 and §6.
@@ -12,6 +13,8 @@ actor Server {
 
     private let queue = DispatchQueue(label: "dev.andromac.net")
     private var listener: NWListener?
+    private var addressWatch: SCDynamicStore?
+    private var addressAnnouncement: MacAddresses?
     /// Every live session, keyed by the peer's device fingerprint (`PairedDevice.id`).
     ///
     /// The Mac is the listener, so holding several phones at once is natural at the socket level;
@@ -115,7 +118,7 @@ actor Server {
         txt["n"] = store.deviceName
 
         let params = NWParameters.tcp
-        params.includePeerToPeer = false          // local network only; no AWDL/peer-to-peer
+        params.includePeerToPeer = false          // no AWDL/peer-to-peer discovery
         params.allowLocalEndpointReuse = true     // the saved port again right after a restart
         (params.defaultProtocolStack.transportProtocol as? NWProtocolTCP.Options)?.noDelay = true
 
@@ -135,6 +138,7 @@ actor Server {
                 Task { await self?.onListenerState(state, of: l) }
             }
             listener = l
+            if addressWatch == nil { addressWatch = NetworkInfo.watchAddresses(on: queue) }
             l.start(queue: queue)
         } catch {
             await MainActor.run { AppState.shared.status = .failed(error.localizedDescription) }
@@ -145,6 +149,9 @@ actor Server {
     /// main thread on a semaphore, so hopping to the MainActor from here would deadlock.
     func stop(updateUI: Bool = true) async {
         stopping = true
+        if let addressWatch { SCDynamicStoreSetDispatchQueue(addressWatch, nil) }
+        addressWatch = nil
+        addressAnnouncement = nil
         keychainRetry?.cancel(); keychainRetry = nil
         if let sleepObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
@@ -174,6 +181,7 @@ actor Server {
         // hop to it never returns and every quit used to sit out the full 2 s timeout.
         if updateUI {
             await MainActor.run {
+                AppState.shared.macEndpoints = []
                 for id in closing.keys {
                     FileTransfer.shared.sessionEnded(id)
                     NotificationHistory.shared.disconnected(id)
@@ -206,6 +214,7 @@ actor Server {
             restartDelay = .seconds(3)
             if let port = source.port { preferredPort = port }
             await MainActor.run { AppState.shared.status = .listening }
+            await refreshAddresses()
             knockPhones()
         case .failed(let e):
             // Most likely the saved port is taken now: the next listener takes any free one.
@@ -223,6 +232,20 @@ actor Server {
         default:
             break
         }
+    }
+
+    func refreshAddresses() async {
+        guard !stopping, let port = listener?.port,
+              let announcement = MacAddresses(port: Int(port.rawValue), addresses: NetworkInfo.reachableAddresses()),
+              announcement != addressAnnouncement else { return }
+        addressAnnouncement = announcement
+        await MainActor.run { AppState.shared.macEndpoints = announcement.endpoints }
+        for deviceID in Array(sessions.keys) { await announceAddresses(to: deviceID) }
+    }
+
+    private func announceAddresses(to deviceID: String) async {
+        guard let addressAnnouncement, let json = try? JSONEncoder().encode(addressAnnouncement) else { return }
+        _ = await send(json: json, to: deviceID)
     }
 
     private func restartListener(reason: String) async {
@@ -309,9 +332,8 @@ actor Server {
     /// was closed as soon as a new connection arrived: anyone on the network could drop the phone
     /// with a single TCP connection. Now only an authenticated peer can take over.
     private func accept(_ conn: NWConnection) async {
-        guard case .hostPort(let host, _) = conn.endpoint, Self.isPrivate(host) else {
-            // PROTOCOL §3 — local network only. A connection from a routable address does not even
-            // enter the handshake; this app is not a service exposed to the internet.
+        guard case .hostPort(let host, _) = conn.endpoint, MacAddresses.isPrivate(host) else {
+            // PROTOCOL §3 — accept private and overlay source ranges before the pinned handshake.
             NSLog("AndroMac: rejected a connection from outside the local network")   // the address is not logged
             conn.cancel()
             return
@@ -386,7 +408,10 @@ actor Server {
 
             sessions[deviceID] = session
             let address = Self.ipv4(host)
-            Store.shared.updateDevice(id: deviceID) { $0.lastSeen = Date(); $0.lastAddress = address }
+            Store.shared.updateDevice(id: deviceID) {
+                $0.lastSeen = Date()
+                $0.lastAddress = address ?? String(describing: host)
+            }
             serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, first: first) }
         } catch let WireError.untrusted(key, name, sas, isFirstDevice) {
             // An untrusted peer does not touch the current session; the user is simply asked.
@@ -458,44 +483,9 @@ actor Server {
         await disconnect(deviceID)
     }
 
-    /// RFC 1918 / link-local / ULA / loopback. A peer that gives a name (DNS) is not assumed to be
-    /// local: on incoming connections the endpoint is always an IP.
-    private static func isPrivate(_ host: NWEndpoint.Host) -> Bool {
-        if let v4 = v4Bytes(host) { return isPrivateV4(v4) }
-        guard case .ipv6(let a) = host else { return false }
-        if a.isLoopback || a.isLinkLocal { return true }
-        let b = [UInt8](a.rawValue)
-        return b.count == 16 && (b[0] & 0xFE) == 0xFC     // fc00::/7 (ULA)
-    }
-
-    /// The four IPv4 bytes, also when the peer arrives as `::ffff:a.b.c.d`, which is how an IPv4
-    /// peer can appear on a dual-stack listener. Nil for a real IPv6 address.
-    private static func v4Bytes(_ host: NWEndpoint.Host) -> [UInt8]? {
-        switch host {
-        case .ipv4(let a):
-            let b = [UInt8](a.rawValue)
-            return b.count == 4 ? b : nil
-        case .ipv6(let a):
-            let b = [UInt8](a.rawValue)
-            guard b.count == 16, b[0..<10].allSatisfy({ $0 == 0 }), b[10] == 0xFF, b[11] == 0xFF else { return nil }
-            return Array(b[12...])
-        default:
-            return nil
-        }
-    }
-
-    /// The peer's IPv4 address as text, unwrapping `::ffff:a.b.c.d`. adb lists phones by IPv4.
+    /// The peer's IPv4 address as text, unwrapping ::ffff:a.b.c.d. adb uses IPv4 here.
     private static func ipv4(_ host: NWEndpoint.Host) -> String? {
-        v4Bytes(host)?.map(String.init).joined(separator: ".")
-    }
-
-    private static func isPrivateV4(_ b: [UInt8]) -> Bool {
-        guard b.count == 4 else { return false }
-        return b[0] == 10
-            || (b[0] == 172 && (16...31).contains(b[1]))
-            || (b[0] == 192 && b[1] == 168)
-            || (b[0] == 169 && b[1] == 254)               // link-local (APIPA)
-            || b[0] == 127                                // loopback (testing on the same Mac)
+        MacAddresses.ipv4Bytes(host)?.map(String.init).joined(separator: ".")
     }
 
     /// Races the handshake against a timeout. Without it a half-finished handshake (a peer that
@@ -577,6 +567,7 @@ actor Server {
             "proto": 3,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file"],
         ], to: deviceID)
+        await announceAddresses(to: deviceID)
         // The hello a paused phone was let in on was read before this loop existed.
         if let first { await handle(first, bytes: 0, from: deviceID) }
 

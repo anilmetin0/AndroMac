@@ -59,8 +59,8 @@
 "Bluetooth" = "Bluetooth";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
+"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices." = "Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices.";
 "Bonjour service" = "Bonjour service";
-"Both devices must be on the same subnet." = "Both devices must be on the same subnet.";
 "Calls" = "Calls";
 "Calls on your Mac" = "Calls on your Mac";
 "Can't connect" = "Can't connect";
@@ -92,6 +92,7 @@
 "Continue" = "Continue";
 "Copied" = "Copied";
 "Copy" = "Copy";
+"Copy address" = "Copy address";
 "Copy code" = "Copy code";
 "Copy code %@" = "Copy code %@";
 "Copy notification text" = "Copy notification text";
@@ -120,7 +121,6 @@
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
-"Everything stays on your local network, end-to-end encrypted. The optional update check is the only exception." = "Everything stays on your local network, end-to-end encrypted. The optional update check is the only exception.";
 "File received" = "File received";
 "Files" = "Files";
 "Files are saved to Downloads. Auto-accept applies to every paired phone." = "Files are saved to Downloads. Auto-accept applies to every paired phone.";
@@ -158,8 +158,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";
@@ -223,7 +223,7 @@
 "Open the release page" = "Open the release page";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Pair" = "Pair";
-"Pair once and the phone reconnects on its own" = "Pair once and the phone reconnects on its own";
+"Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
 "Paired" = "Paired";
@@ -243,6 +243,7 @@
 "Previous" = "Previous";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Quit AndroMac" = "Quit AndroMac";
+"Reach this Mac at" = "Reach this Mac at";
 "Ready" = "Ready";
 "Ready for calls" = "Ready for calls";
 "Ready to install. AndroMac restarts into it when it is not in use." = "Ready to install. AndroMac restarts into it when it is not in use.";
@@ -305,6 +306,7 @@
 "Stop mirroring" = "Stop mirroring";
 "Stored only on this Mac. Cleared when you forget all devices." = "Stored only on this Mac. Cleared when you forget all devices.";
 "Sync clipboard" = "Sync clipboard";
+"Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.";
 "System" = "System";
 "Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";

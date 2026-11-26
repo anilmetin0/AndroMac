@@ -48,6 +48,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
@@ -86,7 +87,7 @@ class LinkService : Service() {
     /** The Bonjour instance the user picked; pairing never dials a Mac nobody picked. */
     @Volatile private var pairTarget: String? = null
 
-    private var netCallback: ConnectivityManager.NetworkCallback? = null
+    private val netCallbacks = mutableListOf<ConnectivityManager.NetworkCallback>()
     /** The open session. If onDestroy does not close the socket, the read loop lives on for another 300 s. */
     @Volatile private var current: Session? = null
     /** Includes an in-progress TCP connect or handshake, so network loss can interrupt it too. */
@@ -182,7 +183,8 @@ class LinkService : Service() {
         battery.stop()
         system.close()
         sms.close()
-        netCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
+        val cm = getSystemService(ConnectivityManager::class.java)
+        netCallbacks.forEach { runCatching { cm.unregisterNetworkCallback(it) } }
         screenReceiver?.let { runCatching { unregisterReceiver(it) } }
         knockSocket?.close()
         Link.detach()
@@ -203,12 +205,6 @@ class LinkService : Service() {
     private var lastConnectRefused = false
     /** The cached address that has already been refused once; a second refusal does not browse. */
     private var refusedEndpoint: String? = null
-    /** True when the socket in hand came from [Store.lastEndpoint] rather than from mDNS. */
-    private var dialedFromCache = false
-    /** Browsed Macs not dialled yet this round, best first ([MacPick.dialOrder]). Link thread only. */
-    private val pending = ArrayDeque<MacPick.Peer>()
-    /** The browsed Mac the socket in hand leads to; null for the cached address. */
-    private var dialedPeer: MacPick.Peer? = null
     /**
      * Macs on this network that proved they are somebody else's ([MacPick.Peer.id]). They are
      * not dialled again until the network changes or a new pairing starts. Memory only.
@@ -226,16 +222,10 @@ class LinkService : Service() {
     @Volatile private var knocked = false
     private var screenReceiver: BroadcastReceiver? = null
 
-    /**
-     * The Wi-Fi and Ethernet networks that are up right now. With none, nothing is dialled: the
-     * Mac is only ever on a LAN, and a SYN to its private address over mobile data would wake the
-     * cellular radio (seconds of high-power tail) for a connection that cannot succeed. Sockets are
-     * also bound to one of these, so a Wi-Fi without internet access, where Android keeps mobile
-     * data as the default route, still reaches the Mac.
-     */
+    // Bind Bonjour dials to an available LAN, even if cellular is the default route.
     private val lanNetworks: MutableSet<Network> = ConcurrentHashMap.newKeySet()
-    /** LAN networks whose first IPv4 address has already triggered a dial. */
-    private val addressed: MutableSet<Network> = ConcurrentHashMap.newKeySet()
+    // Discover the VPN even when its underlying network is cellular.
+    private val vpnNetworks: MutableSet<Network> = ConcurrentHashMap.newKeySet()
 
     /** False if the network callback could not be registered: then nothing is gated on it. */
     @Volatile private var watchingNetworks = false
@@ -268,7 +258,7 @@ class LinkService : Service() {
         val (priv, pub) = store.identity()
         val discovery = Discovery(this)
 
-        while (running) {
+        reconnect@ while (running) {
             if (!store.isPaired && !pairingRequested) {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.fgs_no_pair))
@@ -281,7 +271,7 @@ class LinkService : Service() {
                 await(0)                     // indefinite: wakes on "Connect now" or the switch
                 continue
             }
-            if (watchingNetworks && lanNetworks.isEmpty()) {
+            if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
                 Link.setState(Link.State.Searching)
                 note(getString(R.string.onboarding_step2_none))
                 await(0)                     // indefinite: the network callback wakes it
@@ -294,149 +284,116 @@ class LinkService : Service() {
             Link.setState(Link.State.Searching)
             note(getString(if (store.isPaired) R.string.state_waiting_mac else R.string.state_searching))
 
-            val dialed = dial(discovery)
-            if (dialed == null) {
-                // The picked Mac did not answer: park until the user picks again.
-                if (!store.isPaired && !pairingRequested) continue
-                sleepBackoff()
-                continue
-            }
-            val (socket, peerName) = dialed
-
-            try {
-                socket.use { s ->
-                    // A host that accepts the connection and then stays silent must not pin
-                    // the only link thread for the whole read timeout. macOS enforces the same
-                    // 10 s on its side (PROTOCOL §3); the long timeout starts once we are up.
-                    s.soTimeout = HANDSHAKE_TIMEOUT_MS
-                    // The pin is ALWAYS checked. Tapping "Pair" does NOT discard it: a changed
-                    // key must surface as a KeyChanged warning rather than as a first contact
-                    // (PROTOCOL §3). pairingRequested only allows the attempt when nothing is
-                    // paired yet; for a deliberate re-pair, "Reset pairing" already calls unpair().
-                    val session = Session.connect(
-                        s, priv, pub, peerName, pinnedKeyFor = { store.pairedKey },
-                    )
-                    s.soTimeout = READ_TIMEOUT_MS
-                    // The handshake gave a definitive answer, so the flag has done its job.
-                    // Leaving it set kept the loop dialling forever after a later unpair.
+            val expectedKey = store.pairedKey
+            for (dialed in dial(discovery)) {
+                val (socket, peerName, peer, otherPeers) = dialed
+                try {
+                    socket.use { s ->
+                        s.soTimeout = HANDSHAKE_TIMEOUT_MS
+                        // Numeric addresses and DNS are only hints. Every paired dial checks the pin.
+                        val session = Session.connect(
+                            s, priv, pub, peerName, pinnedKeyFor = { expectedKey },
+                        )
+                        if (!expectedKey.contentEquals(store.pairedKey)) return@use
+                        s.soTimeout = READ_TIMEOUT_MS
+                        pairingRequested = false
+                        pairTarget = null
+                        Link.macSeenOnNetwork = true
+                        val host = s.inetAddress.hostAddress.orEmpty()
+                        val endpoint = NetworkInfo.Endpoint(host, s.port).toString()
+                        refusedEndpoint = null
+                        store.seenMac(session.peerStaticPub, host, endpoint, networkKey())
+                        serve(session, peerName)
+                        store.seenMac(session.peerStaticPub, host)
+                    }
+                    // Restart the ladder only once the Mac's hello admitted the link.
+                    if (store.autoConnect || connectRequested) {
+                        if (macAsleep) backoffIndex = backoff.lastIndex
+                        sleepBackoff()
+                    }
+                    continue@reconnect
+                } catch (e: UntrustedPeerException) {
+                    if (!expectedKey.contentEquals(store.pairedKey)) continue@reconnect
+                    // A stale IP can belong to anyone. Only Bonjour supplies the name used for key-change warnings.
+                    if (e.pinMismatch && peer == null) continue
+                    if (e.pinMismatch && peer != null && MacPick.skipOnMismatch(peer, store.pairedName, otherPeers)) {
+                        notOurs += peer.id
+                        continue
+                    }
                     pairingRequested = false
                     pairTarget = null
-                    pending.clear()
-                    Link.macSeenOnNetwork = true
-                    val host = s.inetAddress.hostAddress.orEmpty()
-                    store.lastEndpoint = "$host:${s.port}"
-                    refusedEndpoint = null
-                    store.macNetwork = networkKey()
-                    store.seenMac(session.peerStaticPub, host)
-                    serve(session, peerName)
-                    // Last seen is when the session ended, for the Mac it was with.
-                    store.seenMac(session.peerStaticPub, host)
+                    if (!e.pinMismatch) notOurs.clear()
+                    Link.setState(
+                        if (e.pinMismatch) Link.State.KeyChanged(e.peerName, e.sas)
+                        else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas)
+                    )
+                    note(
+                        if (e.pinMismatch) getString(R.string.fgs_key_changed)
+                        else getString(R.string.fgs_waiting, e.sas)
+                    )
+                    await(0)
+                    continue@reconnect
+                } catch (e: IOException) {
+                    Log.i(Link.TAG, "connection failed: ${e.message}")
+                } catch (e: Exception) {
+                    Log.w(Link.TAG, "unexpected connection error", e)
+                } finally {
+                    if (connection?.socket === socket) connection = null
                 }
-                // Turned off during the link, here or by a Mac that kept us out: park now (the
-                // top of the loop does it) rather than after a rung of the ladder.
-                if (!store.autoConnect && !connectRequested) continue
-                // The ladder is reset by the Mac's hello, not by the handshake: a Mac that
-                // completes the handshake and then hangs up (this phone is disconnected there,
-                // or not approved yet) must not be redialled in a tight loop (PROTOCOL §3).
-                if (macAsleep) backoffIndex = backoff.lastIndex
-                sleepBackoff()
-            } catch (e: UntrustedPeerException) {
-                val peer = dialedPeer
-                if (e.pinMismatch && dialedFromCache) {
-                    // The key is unproven on a bare address: the browse decides by the name the
-                    // Mac advertises there, right away (no cached address means it runs).
-                    store.lastEndpoint = null
-                    continue
-                }
-                if (e.pinMismatch && peer != null && MacPick.skipOnMismatch(peer, store.pairedName, pending)) {
-                    // Somebody else's Mac on this Wi-Fi (another name, or ours is still to be
-                    // tried under the same name), not a key change: skip it quietly and for good
-                    // on this network. The next candidate goes now, otherwise the ladder.
-                    notOurs += peer.id
-                    if (pending.isEmpty()) sleepBackoff()
-                    continue
-                }
-                pairingRequested = false
-                pairTarget = null
-                pending.clear()
-                if (!e.pinMismatch) notOurs.clear()   // a new pin is about to be saved
-                Link.setState(
-                    if (e.pinMismatch) Link.State.KeyChanged(e.peerName, e.sas)
-                    else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas)
-                )
-                note(
-                    if (e.pinMismatch) getString(R.string.fgs_key_changed)
-                    else getString(R.string.fgs_waiting, e.sas)
-                )
-                await(0)                     // hold until the user confirms
-                continue
-            } catch (e: IOException) {
-                Log.i(Link.TAG, "connection failed: ${e.message}")
-                forgetCachedEndpoint()
-                sleepBackoff()
-                continue
-            } catch (e: Exception) {
-                Log.w(Link.TAG, "unexpected connection error", e)
-                forgetCachedEndpoint()
-                sleepBackoff()
-                continue
-            } finally {
-                if (connection?.socket === socket) connection = null
+                if (!running || !expectedKey.contentEquals(store.pairedKey) || connectRequested) continue@reconnect
             }
+            if (store.isPaired || pairingRequested) sleepBackoff()
         }
     }
 
-    /**
-     * A connected socket plus the peer name. The last known address is tried first and the
-     * SUCCESSFUL SOCKET IS REUSED: the old version opened a probe socket, closed it, and then
-     * dialled again — ENERGY §6 promises exactly one handshake per reconnect. If that address
-     * does not work, it falls back to mDNS (PROTOCOL §1). Macs left over from the last browse
-     * are dialled before anything else, without a new browse.
-     */
-    private fun dial(discovery: Discovery): Pair<Socket, String>? {
-        dialedFromCache = false
-        dialedPeer = null
-        // "Not ours" holds for one network: somebody else's Mac on this Wi-Fi.
-        networkKey().let { if (it != notOursNet) { notOurs.clear(); pending.clear(); notOursNet = it } }
-        if (attempt == 0) pending.clear()    // a network event or a request: browse afresh
-        if (pending.isNotEmpty()) return dialPending()
-        val cached = store.lastEndpoint
-        lastConnectRefused = false
-        // The cached address belongs to the Mac's own LAN; on another network it is somebody
-        // else's host, or nobody's.
-        cached?.takeIf { onMacNetwork() }?.let { ep ->
-            runCatching {
-                val i = ep.lastIndexOf(':')
-                val port = ep.substring(i + 1).toInt()
-                java.net.InetAddress.getByName(ep.substring(0, i)) to port
-            }.getOrNull()?.let { (host, port) ->
-                connect(host, port)?.let {
-                    dialedFromCache = true
-                    return it to store.pairedName
+    private data class Dial(
+        val socket: Socket, val name: String, val peer: MacPick.Peer? = null,
+        val otherPeers: List<MacPick.Peer> = emptyList(),
+    )
+
+    /** A full attempt, including pin checks before moving on to the next address. */
+    private fun dial(discovery: Discovery) = sequence {
+        val lan = lanNetwork()
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val active = cm.activeNetwork
+        val vpn = active?.takeIf { it in vpnNetworks } ?: vpnNetworks.firstOrNull()
+        val knownLAN = onMacNetwork()
+        networkKey().let { if (it != notOursNet) { notOurs.clear(); notOursNet = it } }
+        val mac = store.activeMac
+        val name = store.pairedName
+        val cached = store.lastEndpoint ?: mac?.endpoint
+        // A LAN endpoint on another Wi-Fi may be a stranger's address. A VPN can route it correctly.
+        val includeLast = knownLAN || vpn != null
+        val direct = NetworkInfo.dialOrder(mac?.manualAddress, cached, mac?.addresses, includeLast)
+        val last = cached?.takeIf { includeLast }?.let(NetworkInfo::parseLastEndpoint)
+        val useDefaultRoute = vpn != null
+        val tried = mutableSetOf<Pair<InetAddress, Int>>()
+        var refused = false
+        for (endpoint in direct) {
+            if (!running || connectRequested) return@sequence
+            if (pairingRequested && pairTarget != null) break
+            val port = endpoint.port ?: continue
+            val hosts = runCatching {
+                if (useDefaultRoute || lan == null) InetAddress.getAllByName(endpoint.host)
+                else lan.getAllByName(endpoint.host)
+            }.getOrNull() ?: continue
+            for (host in hosts) {
+                if (!tried.add(host to port)) continue
+                val socket = connect(host, port, vpn ?: lan, bind = !useDefaultRoute)
+                if (socket != null) yield(Dial(socket, name))
+                if (endpoint.identity() == last?.identity() && lastConnectRefused && cached != refusedEndpoint) {
+                    refused = true
                 }
+                if (!running || connectRequested) return@sequence
             }
         }
-        // ENERGY rule 15. The cached-address SYN above is cheap and runs every cycle; the 8 s
-        // multicast-locked browse is not, so it runs only on the first attempt after a network
-        // event or a pairing request, then on every BROWSE_EVERY-th attempt. With no cached
-        // address it runs every cycle: there is nothing cheaper left that could make progress.
-        // On a network where the Mac has never answered (the office, a café) the browse runs once
-        // per network event, not every 4th attempt: the Mac is very likely not there at all.
-        // A first refusal on the cached address means the Mac's host is up and its port moved:
-        // find the new one right away instead of up to 20 minutes later. A refusal repeated on
-        // the same address (the app is not running) waits for the schedule again, and the one
-        // refusal-triggered browse is only spent when nothing else would have browsed.
-        val scheduled = ReconnectPolicy.shouldBrowse(cached != null, attempt, onMacNetwork())
-        val refused = cached != null && lastConnectRefused && cached != refusedEndpoint
-        if (refused && !scheduled) refusedEndpoint = cached
-        val browse = scheduled || refused
+
+        // Keep the existing mDNS schedule and immediate browse on the first cached-port refusal.
+        val scheduled = ReconnectPolicy.shouldBrowse(cached != null, attempt, knownLAN)
         attempt++
-        if (!browse) return null
-        val paired = store.isPaired
-        val name = store.pairedName
-        val target = pairTarget.takeUnless { paired }
-        // Paired: a moment more after the first Mac with our Mac's name, so a neighbour's Mac of the
-        // same name does not hide ours.
+        if ((lan == null && watchingNetworks) || (!scheduled && !refused)) return@sequence
+        if (refused && !scheduled) refusedEndpoint = cached
+        val target = pairTarget.takeUnless { store.isPaired }
         val settle = if (target != null) 0L else PAIRED_SETTLE_MS
         val peers = discovery.browse(settleMs = settle) { found ->
             if (target != null) found.any { it.service == target }
@@ -444,43 +401,28 @@ class LinkService : Service() {
         }
         Link.macSeenOnNetwork = peers.isNotEmpty()
         if (target != null && peers.none { it.service == target }) {
-            // The Mac picked in the chooser did not answer: stop, and let Pair offer the list again.
             pairingRequested = false
             pairTarget = null
             Link.setState(Link.State.Stopped)
-            return null
+            return@sequence
         }
-        pending.addAll(MacPick.dialOrder(peers, name, notOurs, target))
-        return dialPending()
-    }
-
-    private fun dialPending(): Pair<Socket, String>? {
-        while (true) {
-            val peer = pending.removeFirstOrNull() ?: return null
-            connect(peer.host, peer.port)?.let {
-                dialedPeer = peer
-                return it to peer.name
+        val ordered = MacPick.dialOrder(peers, name, notOurs, target)
+        for ((index, peer) in ordered.withIndex()) {
+            if (!running || connectRequested) return@sequence
+            // A known Bonjour name can diagnose a changed pin even if its cached IP was tried.
+            connect(peer.host, peer.port, lan)?.let {
+                yield(Dial(it, peer.name, peer, ordered.subList(index + 1, ordered.size)))
             }
         }
     }
 
-    /**
-     * The cached address answered TCP but no session came out of it: it is not the Mac any
-     * more (DHCP moved it, another service took the port). Drop it, otherwise every cycle
-     * fails in the handshake and the mDNS browse is never reached again.
-     */
-    private fun forgetCachedEndpoint() {
-        if (dialedFromCache) store.lastEndpoint = null
-    }
-
-    private fun connect(host: java.net.InetAddress, port: Int): Socket? {
+    private fun connect(host: InetAddress, port: Int, network: Network?, bind: Boolean = true): Socket? {
         lastConnectRefused = false
         if (!running) return null
         val socket = Socket()
         return try {
-            val network = lanNetwork()
             connection = BoundSocket(socket, network)
-            network?.bindSocket(socket)
+            if (bind) network?.bindSocket(socket)
             socket.tcpNoDelay = true
             socket.keepAlive = true
             socket.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
@@ -553,6 +495,9 @@ class LinkService : Service() {
         val t = msg.optString("t")
         if (t.startsWith("file_")) { FileTransfer.handle(this, msg); return }
         when (t) {
+            Protocol.T_MAC_ADDRESSES -> Protocol.readMacAddresses(msg)?.let {
+                store.rememberMacAddresses(session.peerStaticPub, it)
+            }
             Protocol.T_SLEEP -> {
                 macAsleep = true
                 session.close()              // the read below ends, and the loop parks at the ceiling
@@ -615,7 +560,7 @@ class LinkService : Service() {
         if (backoffIndex < backoff.lastIndex) backoffIndex++
         // The short ceiling is for "the Mac was just opened, the phone is in my hand". It only
         // makes sense on the network the Mac was last reached on.
-        if (onMacNetwork() && getSystemService(PowerManager::class.java).isInteractive) {
+        if (lanNetworks.isNotEmpty() && onMacNetwork() && getSystemService(PowerManager::class.java).isInteractive) {
             ms = ms.coerceAtMost(SCREEN_ON_CEILING_MS)
         }
         await(ms)
@@ -644,43 +589,50 @@ class LinkService : Service() {
             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
             .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
             .build()
-        val cb = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                val first = lanNetworks.isEmpty()
-                lanNetworks += network
-                // The loop may be parked waiting for any LAN; the flap guard must not swallow that.
-                if (first) wake()
-                onEvent()
-            }
+        val vpnRequest = NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+            .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+            .build()
 
-            override fun onLost(network: Network) {
-                lanNetworks -= network
-                addressed -= network
-                val lost = connection?.takeIf { it.network == network }
-                if (lost != null) {
-                    // A socket bound to a vanished LAN cannot recover on the new one. Closing it
-                    // unblocks receive immediately instead of waiting out the 300 s read timeout.
-                    runCatching { lost.socket.close() }
-                    restartLadder()
-                } else if (lanNetworks.isEmpty()) {
-                    wake()
-                }
-            }
-
-            override fun onLinkPropertiesChanged(network: Network, properties: android.net.LinkProperties) {
-                // DHCP can finish after onAvailable: retry a failed early dial once, when the network
-                // first has an IPv4 address. Later address, route and DNS updates (IPv6 RAs, lease
-                // renewals) are not a new chance to reach the Mac and must not reset the ladder.
-                if (current == null && network in lanNetworks && network !in addressed &&
-                    properties.linkAddresses.any { it.address is java.net.Inet4Address }
-                ) {
-                    addressed += network
+        fun watch(request: NetworkRequest, networks: MutableSet<Network>): Boolean {
+            val addressed = mutableSetOf<Network>()
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    val first = lanNetworks.isEmpty() && vpnNetworks.isEmpty()
+                    networks += network
+                    // An indefinite wait must wake even when the flap guard suppresses a reset.
+                    if (first) wake()
                     onEvent()
                 }
+
+                override fun onLost(network: Network) {
+                    networks -= network
+                    addressed -= network
+                    val lost = connection?.takeIf { it.network == network }
+                    if (lost != null) {
+                        runCatching { lost.socket.close() }
+                        restartLadder()
+                    } else if (lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
+                        wake()
+                    }
+                }
+
+                override fun onLinkPropertiesChanged(network: Network, properties: android.net.LinkProperties) {
+                    // DHCP or the tunnel address may arrive after onAvailable.
+                    if (network in networks && properties.linkAddresses.any {
+                            !it.address.isLinkLocalAddress
+                        } && addressed.add(network) && current == null
+                    ) onEvent()
+                }
             }
+            return runCatching {
+                cm.registerNetworkCallback(request, callback)
+                netCallbacks += callback
+            }.isSuccess
         }
-        netCallback = cb
-        watchingNetworks = runCatching { cm.registerNetworkCallback(req, cb) }.isSuccess
+        val lanWatched = watch(req, lanNetworks)
+        val vpnWatched = watch(vpnRequest, vpnNetworks)
+        watchingNetworks = lanWatched && vpnWatched
 
         // Picking the phone up is the other event worth a dial: "Mac started later" is the
         // common case, and the user should not wait out a 300 s ceiling with the phone in hand.
@@ -690,7 +642,7 @@ class LinkService : Service() {
                 if (current != null) battery.flush()
                 // Only where the Mac was last seen: at the office every unlock would otherwise
                 // cost a SYN and an 8 s browse.
-                else if (store.isPaired && store.autoConnect && onMacNetwork()) onEvent()
+                else if (lanNetworks.isNotEmpty() && store.isPaired && store.autoConnect && onMacNetwork()) onEvent()
             }
         }
         screenReceiver = screen
@@ -723,9 +675,10 @@ class LinkService : Service() {
         val buf = ByteArray(32)
         val packet = DatagramPacket(buf, buf.size)
         while (true) {
+            packet.length = buf.size
             try { socket.receive(packet) } catch (_: IOException) { return }   // closed in onDestroy
             val knock = String(buf, 0, packet.length) == Protocol.KNOCK
-            if (knock && packet.address.isSiteLocalAddress && current == null && store.isPaired) {
+            if (knock && NetworkInfo.isKnockSource(packet.address) && current == null && store.isPaired) {
                 // Parked: the Mac may have turned auto-connect back on, and only a dial can ask it.
                 // Its own 10 s limit, not the flap guard: that one would swallow the wake.
                 if (store.autoConnect) onEvent()

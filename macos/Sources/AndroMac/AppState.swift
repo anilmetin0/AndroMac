@@ -94,6 +94,7 @@ final class AppState: ObservableObject {
     /// Paired-but-offline devices are NOT here — they live in `Store.pairedDevices`. That is the
     /// same split KDE Connect makes and for the same reason: trust is on disk and outlives any
     /// connection, reachability is a property of the moment. The panel joins the two lists.
+    @Published var macEndpoints: [String] = []
     @Published var devices: [DeviceState] = []
 
     /// The device the single-peer parts of the UI are talking about: the most recent one to connect.
