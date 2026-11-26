@@ -10,11 +10,10 @@ import UniformTypeIdentifiers
 struct MenuPanel: View {
     /// Closes the menu bar panel the way a click outside does, so the icon is ready for the next click.
     @Environment(\.dismiss) private var dismiss
-    @State private var panelAnchor = MenuAnchor.Box()
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var morph
     @EnvironmentObject private var state: AppState
+    @AppStorage("colorIcons") private var colorIcons = false
     @ObservedObject private var history = NotificationHistory.shared
 
     @ObservedObject private var updates = UpdateCheck.shared
@@ -37,10 +36,9 @@ struct MenuPanel: View {
     private let recentCount = 4
     /// The tallest a grown section gets before it scrolls, so the panel stays on screen.
     private static let listMax: CGFloat = 300
-    private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
-    private static let highlightBleed = Theme.highlightBleed
+    private static let highlightBleed = Theme.Space.tight + 2
     /// The most a grown notifications section lists; the window has the rest.
     private static let notificationsMax = 50
     /// Quick and smooth, close to the system's own disclosure.
@@ -51,7 +49,7 @@ struct MenuPanel: View {
     var body: some View {
         // One surface: sections are set apart by space and a hairline, never by plates, and every
         // row starts at the same inset from the panel's edge.
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
             // Only when it says something the device list cannot: the app is not paired yet, or the
             // listener itself is down. Otherwise every phone reports its own state one row below,
             // and repeating it here was the same sentence twice.
@@ -68,12 +66,16 @@ struct MenuPanel: View {
 
             if isPaired {
                 DeviceList()
+                Divider()
                 clipboard
                 Divider()
                 notifications
             } else {
                 onboarding
             }
+
+            Divider()
+            footer
         }
         .padding(Theme.panelInset)
         // Pinned to the top: the window takes its new height at once when a section opens, and
@@ -82,16 +84,8 @@ struct MenuPanel: View {
         .frame(maxHeight: .infinity, alignment: .top)
         // A click that opens a window closes the panel, as a click outside it does; left up, it
         // covered the window it had just opened.
-        .background(alignment: .topLeading) {
-            MenuAnchor(box: panelAnchor).frame(width: 0, height: 0)
-        }
         .onReceive(NotificationCenter.default.publisher(for: AppState.closePanel)) { _ in
-            // A MenuBarExtra window is owned by AppKit, outside SwiftUI's dismiss presentation.
-            if let window = panelAnchor.view?.window, !window.styleMask.contains(.titled) {
-                window.close()
-            } else {
-                dismiss()
-            }
+            dismiss()
         }
         // `.menuBarExtraStyle(.window)` gives the panel a chrome band above and below the content
         // that our view does not reach — verified by filling the content with a flat colour and
@@ -102,7 +96,7 @@ struct MenuPanel: View {
         // strip, so the panel is one uniform surface from edge to edge.
         .background {
             panelSurface
-                .padding(-Self.chromeBleed)
+                .padding(-28)
                 .allowsHitTesting(false)
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
@@ -258,10 +252,10 @@ struct MenuPanel: View {
             // carries the state; nothing here moves.
             Circle()
                 .fill(state.indicatorColor)
-                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
+                .frame(width: 9, height: 9)
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.headline)
-                    .font(Theme.Font.heading)
+                    .font(Theme.Font.title)
                     .lineLimit(1)
                 if let sub = state.subheadline {
                     Text(sub)
@@ -280,13 +274,8 @@ struct MenuPanel: View {
     /// this stage; the user's only job is to connect.
     private var onboarding: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
-            HStack(spacing: Theme.Space.small) {
-                Text("Connect a phone").font(Theme.Font.heading)
-                Spacer(minLength: 0)
-                GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) {
-                    Self.appMenuItems(state)
-                }
-            }
+            Text("Connect a phone")
+                .font(Theme.Font.heading)
             PairSteps()
         }
     }
@@ -301,9 +290,7 @@ struct MenuPanel: View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
-                          count: clipPool.isEmpty ? nil : clipPool.count) {
-                state.showMainWindow(.clipboard)
-            }
+                          count: clipPool.isEmpty ? nil : clipPool.count) { state.showMainWindow(.clipboard) }
             if rows.isEmpty {
                 Text("Nothing copied yet")
                     .font(Theme.Font.label)
@@ -321,7 +308,7 @@ struct MenuPanel: View {
                     }
                 }
             }
-            moreRow(id: "clips", hidden: clipPool.count - rows.count, grown: $allClips)
+            moreRow(hidden: clipPool.count - rows.count, grown: $allClips)
             if let progress = transfer.progress { files(progress) }
         }
         .background {
@@ -364,41 +351,64 @@ struct MenuPanel: View {
         }
     }
 
-
-    /// A section's name opens its full history in the window.
+    /// A section's name as a button to its full history in the window, with a chevron as Control
+    /// Center's module titles have, then the section's one quiet action.
     private func sectionHeader(_ title: LocalizedStringKey, symbol: String, tint: Color, count: Int? = nil,
+                               @ViewBuilder extra: () -> some View = { EmptyView() },
                                openWindow: @escaping () -> Void) -> some View {
-        SectionTitle(title, systemImage: symbol, tint: tint, count: count, action: openWindow)
+        HStack(spacing: Theme.Space.small) {
+            Button(action: openWindow) {
+                HStack(spacing: Theme.Space.tight) {
+                    // A tinted glyph per section, as Control Center's modules have, so Clipboard and
+                    // Notifications tell apart at a glance and not only by their titles.
+                    Image(systemName: symbol)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(colorIcons ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                        .frame(width: 20, height: 20)
+                        .background(colorIcons ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.quaternary), in: Circle())
+                        .padding(.trailing, Theme.Space.tight)
+                        .accessibilityHidden(true)
+                    Text(title).font(Theme.Font.heading)
+                    if let count {
+                        Text(verbatim: "\(count)")
+                            .font(Theme.Font.label.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .contentTransition(.numericText())
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(Theme.Font.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Open in window")
+            Spacer(minLength: Theme.Space.small)
+            extra()
+        }
     }
 
     /// Under a list that has more than it shows: "Show 3 more", or "Show less" once grown.
     @ViewBuilder
-    private func moreRow(id: String, hidden: Int, grown: Binding<Bool>) -> some View {
+    private func moreRow(hidden: Int, grown: Binding<Bool>) -> some View {
         if hidden > 0 || grown.wrappedValue {
-            // A glass capsule that stays one shape while the list grows and folds: it morphs
-            // between "Show 2 more" and "Show less" instead of being swapped.
-            HStack(spacing: 0) {
-                Button {
-                    withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
-                } label: {
-                    HStack(spacing: Theme.Space.tight) {
-                        Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show \(hidden) more"))
-                        Image(systemName: grown.wrappedValue ? "chevron.up" : "chevron.down")
-                            .font(Theme.Font.caption.weight(.semibold))
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Theme.Space.medium)
-                    .frame(height: Theme.Size.capsule)
-                    .contentShape(Capsule())
-                    .glassSurface(in: Capsule(), interactive: true)
-                    .glassMorph(id, in: morph, active: !reduceMotion)
+            Button {
+                withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
+            } label: {
+                HStack(spacing: Theme.Space.tight) {
+                    Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show \(hidden) more"))
+                    Image(systemName: grown.wrappedValue ? "chevron.up" : "chevron.down")
+                        .font(Theme.Font.caption.weight(.semibold))
+                        .contentTransition(.symbolEffect(.replace))
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                Spacer(minLength: 0)
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .frame(height: 22)
+                .contentShape(Rectangle())
             }
-            .glassGroup(spacing: Theme.Space.small)
+            .buttonStyle(.plain)
+            .hoverHighlight()
         }
     }
 
@@ -429,8 +439,12 @@ struct MenuPanel: View {
     private var notifications: some View {
         let rows = shownNotifications
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            sectionHeader("Notifications", symbol: "bell.fill", tint: .red,
-                          count: history.entries.isEmpty ? nil : history.entries.count) {
+            sectionHeader("Notifications", symbol: "bell.fill", tint: .red, count: history.entries.isEmpty ? nil : history.entries.count,
+                          extra: {
+                              if !history.entries.isEmpty {
+                                  QuietButton(String(localized: "Clear")) { history.clear() }
+                              }
+                          }) {
                 state.showMainWindow(.notifications)
             }
 
@@ -442,41 +456,42 @@ struct MenuPanel: View {
             } else {
                 grownList(rows.map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +),
                           scrolls: allNotifications) {
-                    let featured = rows.first { NotificationRow.code($0) != nil }?.id
                     ForEach(rows) { entry in
-                        NotificationRow(entry: entry, open: openRow == entry.id, featured: entry.id == featured) {
-                            toggle($openRow, entry.id)
-                        }
+                        NotificationRow(entry: entry, open: openRow == entry.id) { toggle($openRow, entry.id) }
                     }
                 }
                 // A new notification slides in at the top while the oldest of the four leaves at the
                 // bottom, so the list keeps its height and the menu bar window never resizes.
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
             }
-            moreRow(id: "notifications", hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
+            moreRow(hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
         }
     }
 
-    static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {
-        var items: [PanelMenu.Item] = [
-            .action(String(localized: "Open window"), symbol: "macwindow") {
-                state.showMainWindow(state.requestedTab)
-            },
-            .action(String(localized: "Settings…"), symbol: "gearshape") {
+    // MARK: footer
+
+    /// Settings and Quit as the panel's other controls: a glass capsule and a glass circle.
+    private var footer: some View {
+        HStack(spacing: Theme.Space.small) {
+            Button {
                 state.showSettings()
-            },
-        ]
-        let history = NotificationHistory.shared
-        if Store.shared.isPaired, !history.entries.isEmpty {
-            items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
-                history.clear()
-            })
-        }
-        return items + [
-            .separator,
-            .action(String(localized: "Quit AndroMac"), symbol: "power") {
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .font(Theme.Font.label)
+            }
+            .buttonBorderShape(.capsule)
+            .secondaryAction()
+            .controlSize(.small)
+            .keyboardShortcut(",", modifiers: .command)
+            .help("Open Settings")
+
+            Spacer(minLength: 0)
+
+            IconButton(symbol: "power", label: String(localized: "Quit AndroMac")) {
                 NSApplication.shared.terminate(nil)
-            },
-        ]
+            }
+        }
+        .glassGroup()
     }
 }
+

@@ -98,10 +98,6 @@ struct OnboardingView: View {
     /// Which way the last page turn went, so Back slides the other way.
     @State private var forward = true
 
-    private static let width: CGFloat = 480
-    private static let height: CGFloat = 450
-    private static let welcomeIcon: CGFloat = 72
-
     var body: some View {
         VStack(spacing: 0) {
             page
@@ -112,7 +108,7 @@ struct OnboardingView: View {
                        alignment: step == .welcome ? .center : .top)
             footer
         }
-        .frame(width: Self.width, height: Self.height)
+        .frame(width: 560, height: 540)
         .clipped()
     }
 
@@ -130,7 +126,7 @@ struct OnboardingView: View {
             case .done: form { summary }
             }
         }
-        .padding(.top, step == .welcome ? 0 : Theme.Space.xxlarge)
+        .padding(.top, step == .welcome ? 0 : 40)
         .padding(.horizontal, Theme.Space.large)
     }
 
@@ -138,13 +134,13 @@ struct OnboardingView: View {
         VStack(spacing: Theme.Space.small) {
             hero.padding(.bottom, Theme.Space.tight)
             Text(title)
-                .font(Theme.Font.pageTitle)
+                .font(Theme.Font.display)
             Text(subtitle)
                 .font(Theme.Font.body)
                 .foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.center)
-        .frame(maxWidth: Self.width - Theme.Space.large * 2)
+        .frame(maxWidth: 420)
     }
 
     @ViewBuilder
@@ -152,14 +148,14 @@ struct OnboardingView: View {
         if step == .welcome {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: Self.welcomeIcon, height: Self.welcomeIcon)
+                .frame(width: 112, height: 112)
                 .accessibilityHidden(true)
         } else {
             Image(systemName: symbol)
-                .font(.title2)
+                .font(.system(size: 34, weight: .regular))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(step == .done ? Color.green : Color.accentColor)
-                .frame(height: Theme.Size.headerIcon)
+                .frame(height: 44)
                 .accessibilityHidden(true)
         }
     }
@@ -215,7 +211,8 @@ struct OnboardingView: View {
             }
             .padding(Theme.Space.medium)
             .frame(maxWidth: .infinity)
-            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            .background(Color.primary.opacity(0.05),
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
             .padding(.horizontal, Theme.Space.medium)
         } else {
             HStack(alignment: .center, spacing: Theme.Space.large) {
@@ -230,7 +227,8 @@ struct OnboardingView: View {
                 }
             }
             .padding(Theme.Space.large)
-            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            .background(Color.primary.opacity(0.05),
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
             // The same side margins as the grouped forms on the other pages.
             .padding(.horizontal, Theme.Space.medium)
         }
@@ -281,16 +279,16 @@ struct OnboardingView: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .controlSize(.regular)
+        .controlSize(.large)
         .padding(Theme.Space.large)
     }
 
     private var dots: some View {
-        HStack(spacing: Theme.Space.small) {
+        HStack(spacing: 6) {
             ForEach(Step.allCases, id: \.self) { item in
                 Circle()
                     .fill(item == step ? Color.primary : Color.secondary.opacity(0.35))
-                    .frame(width: Theme.Radius.small, height: Theme.Radius.small)
+                    .frame(width: 6, height: 6)
             }
         }
         .accessibilityElement()

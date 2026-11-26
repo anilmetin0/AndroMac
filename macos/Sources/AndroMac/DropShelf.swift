@@ -18,7 +18,7 @@ enum DropShelf {
         @Published var target: String?
     }
 
-    static let rowHeight = Theme.Size.notificationRow
+    static let rowHeight: CGFloat = 44
     static let padding: CGFloat = Theme.Space.tight
     static let width: CGFloat = 240
 
@@ -75,16 +75,10 @@ enum DropShelf {
         watch = nil
         guard let panel else { return }
         self.panel = nil
-        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            panel.orderOut(nil)
-            return
-        }
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.15
             panel.animator().alphaValue = 0
-        }, completionHandler: {
-            Task { @MainActor in panel.orderOut(nil) }
-        })
+        }, completionHandler: { panel.orderOut(nil) })
     }
 
     /// The row under a point in the shelf's own, top-down coordinates.
@@ -145,7 +139,7 @@ struct ShelfView: View {
         }
         .padding(DropShelf.padding)
         .frame(width: DropShelf.width)
-        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
         .scaleEffect(shown || reduceMotion ? 1 : 0.92, anchor: .top)
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: shown)
         .onAppear { shown = true }
@@ -155,11 +149,11 @@ struct ShelfView: View {
         let targeted = model.target == phone.id
         return HStack(spacing: Theme.Space.small) {
             Image(systemName: targeted ? "iphone.gen3.radiowaves.left.and.right" : "iphone.gen3")
-                .font(Theme.Font.body)
+                .font(.system(size: 18))
                 .foregroundStyle(targeted ? Color.accentColor : .secondary)
-                .frame(width: Theme.Size.panelIcon)
+                .frame(width: 24)
                 .contentTransition(.symbolEffect(.replace))
-            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(phone.name).font(Theme.Font.body.weight(.medium)).lineLimit(1)
                 Text(phone.connected ? String(localized: "Connected") : String(localized: "Sends when it connects"))
                     .font(Theme.Font.caption)

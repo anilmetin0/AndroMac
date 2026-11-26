@@ -74,9 +74,12 @@ struct MainWindow: View {
             case .apps: return "square.grid.2x2.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
-            case .setting(.sharing): return "arrow.left.arrow.right"
+            case .setting(.files): return "folder.fill"
             case .setting(.calls): return "phone.fill"
-            case .setting(.privacy): return "hand.raised.fill"
+            case .setting(.mirroring): return "macbook.and.iphone"
+            case .setting(.permissions): return "hand.raised.fill"
+            case .setting(.updates): return "arrow.down.to.line"
+            case .setting(.advanced): return "slider.horizontal.3"
             }
         }
 
@@ -87,16 +90,18 @@ struct MainWindow: View {
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
             case .setting(.devices): return .teal
-            case .setting(.sharing): return .cyan
+            case .setting(.files): return .cyan
             case .setting(.calls): return .green
-            case .setting(.privacy): return .orange
+            case .setting(.mirroring): return .purple
+            case .setting(.permissions): return .orange
+            case .setting(.updates): return .pink
             case .setting: return .gray
             }
         }
     }
 
     @EnvironmentObject private var state: AppState
-    @AppStorage("colorIcons") private var colorIcons = true
+    @AppStorage("colorIcons") private var colorIcons = false
     @ObservedObject private var notifications = NotificationHistory.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
     @State private var query = ""
@@ -108,8 +113,6 @@ struct MainWindow: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $state.requestedTab) {
-                phoneCard
-                    .listRowBackground(Color.clear)
                 // What came from the phone, each page with its own settings beside it, then the
                 // settings that belong to no list.
                 Section {
@@ -119,7 +122,7 @@ struct MainWindow: View {
                     ForEach(SettingsSection.sidebar) { row(.setting($0)) }
                 }
             }
-            .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
+            .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: Self.sidebarMax)
         } detail: {
             Group {
                 if state.requestedTab == .messages {
@@ -142,7 +145,6 @@ struct MainWindow: View {
                 if state.requestedTab == .notifications || state.requestedTab == .clipboard {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Clear") { clearTarget = state.requestedTab }
-                            .controlSize(.regular)
                             .disabled(nothingToClear)
                     }
                 }
@@ -219,8 +221,6 @@ struct MainWindow: View {
     /// The sidebar, then Messages' conversation list and a conversation that still reads.
     static let minWidth: CGFloat = 760
 
-    private static let sidebarMin: CGFloat = 210
-    private static let sidebarIdeal: CGFloat = 220
     static let sidebarMax: CGFloat = 240
     /// A page's settings beside its list: the inspector's ideal width, and what the list keeps.
     static let inspectorWidth: CGFloat = 280
@@ -237,57 +237,6 @@ struct MainWindow: View {
         state.requestedTab == .clipboard ? clipboard.entries.isEmpty : notifications.entries.isEmpty
     }
 
-    /// The phone the panel has open, on top of the sidebar: its name, whether it is here and the
-    /// battery. A click opens the Devices settings.
-    @ViewBuilder
-    private var phoneCard: some View {
-        let live = state.focusedDevice
-        let paired = Store.shared.pairedDevices.first { $0.id == (live?.id ?? state.focusedDeviceID) }
-            ?? Store.shared.pairedDevices.first
-        if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
-            Button { state.requestedTab = .setting(.devices) } label: {
-                HStack(spacing: Theme.Space.medium) {
-                    Image(systemName: "smartphone")
-                        .font(Theme.Font.body)
-                        .foregroundStyle(live == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
-                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                        .overlay(alignment: .bottomTrailing) {
-                            Circle()
-                                .fill(live == nil ? Color.orange : Color.green)
-                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
-                                .overlay(Circle().stroke(.background, lineWidth: 2))
-                                .offset(x: 2, y: 2)
-                        }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
-                        // The battery goes first when the narrow sidebar has no room for it.
-                        ViewThatFits(in: .horizontal) {
-                            Text(cardStatus(live)).fixedSize()
-                            Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
-                        }
-                        .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(Theme.Space.small)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true)
-            }
-            .buttonStyle(.plain)
-            .help("Open device settings")
-            .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live))"))
-        }
-    }
-
-    private func cardStatus(_ live: AppState.DeviceState?) -> String {
-        guard let live else { return String(localized: "Offline") }
-        let connected = String(localized: "Connected")
-        guard let battery = live.battery, Store.shared.syncBattery else { return connected }
-        return "\(connected) · \(String(localized: "\(battery.level)%"))"
-    }
-
     private func row(_ tab: Tab) -> some View {
         // Colour: tinted tiles as System Settings has, in the menu bar panel's section colours.
         // Plain: the system's own sidebar symbols, as Mail and Music have.
@@ -295,7 +244,11 @@ struct MainWindow: View {
             Text(tab.title)
         } icon: {
             if colorIcons {
-                AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint)
+                Image(systemName: tab.tileSymbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(tab.tint.gradient, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
             } else {
                 Image(systemName: tab.symbol)
             }
@@ -377,7 +330,6 @@ private struct PageSettings: ViewModifier {
                         Button(action: toggleSettings) {
                             Label("Settings", systemImage: "slider.horizontal.3")
                         }
-                        .controlSize(.regular)
                         .help("Settings")
                         .keyboardShortcut("i", modifiers: [.command, .option])
                     }

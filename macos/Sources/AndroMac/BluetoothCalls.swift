@@ -378,11 +378,8 @@ struct BluetoothCallSettings: View {
             if calls.phones.isEmpty {
                 LabeledContent("Phone", value: String(localized: "None paired over Bluetooth"))
             } else {
-                Picker(selection: $calls.selectedID) {
+                Picker("Phone", selection: $calls.selectedID) {
                     ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
-                } label: {
-                    Text("Phone")
-                    Text("Choose the Bluetooth phone to use for calls.")
                 }
                 .disabled(calls.connected || calls.connecting)
             }

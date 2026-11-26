@@ -69,7 +69,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.title2)
+                .font(.system(size: 26))
                 .foregroundStyle(.tertiary)
             Text(message)
                 .foregroundStyle(.secondary)
