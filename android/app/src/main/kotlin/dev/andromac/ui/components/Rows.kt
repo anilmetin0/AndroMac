@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
@@ -100,8 +102,11 @@ fun NavRow(
             { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else null,
         colors = transparentRow,
-        modifier = modifier.alpha(if (enabled) 1f else 0.4f).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-    ) { Text(title, color = titleColor) }
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .semantics { text = AnnotatedString(title) }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    ) { Text(title, color = titleColor, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
 /** A row whose whole surface toggles; announced as the switch it is. */
@@ -123,8 +128,9 @@ fun SwitchRow(
         colors = transparentRow,
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
+            .semantics { text = AnnotatedString(title) }
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-    ) { Text(title) }
+    ) { Text(title, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
 /** A label and a value on one line (the connection details). */

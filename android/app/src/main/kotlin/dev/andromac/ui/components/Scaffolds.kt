@@ -5,8 +5,8 @@ package dev.andromac.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,7 +18,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,13 +53,13 @@ fun AndroMacScaffold(
             )
         },
     ) { inner ->
-        val direction = LocalLayoutDirection.current
         LazyColumn(
+            modifier = Modifier.padding(inner).consumeWindowInsets(inner),
             contentPadding = PaddingValues(
-                start = inner.calculateStartPadding(direction) + AndroMacSpacing.screen,
-                end = inner.calculateEndPadding(direction) + AndroMacSpacing.screen,
-                top = inner.calculateTopPadding() + AndroMacSpacing.s,
-                bottom = inner.calculateBottomPadding() + AndroMacSpacing.xl,
+                start = AndroMacSpacing.screen,
+                end = AndroMacSpacing.screen,
+                top = AndroMacSpacing.s,
+                bottom = AndroMacSpacing.xl,
             ),
             verticalArrangement = Arrangement.spacedBy(spacing),
             content = content,
