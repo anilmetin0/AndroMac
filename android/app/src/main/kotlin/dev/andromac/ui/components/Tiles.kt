@@ -5,12 +5,16 @@ package dev.andromac.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -33,6 +38,7 @@ import dev.andromac.ui.theme.AndroMacSpacing
 @Composable
 fun ToggleTile(
     label: String,
+    @DrawableRes icon: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -55,15 +61,20 @@ fun ToggleTile(
             .heightIn(min = AndroMacSize.toggleTile)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     ) {
-        Column(
-            Modifier.padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.s),
-            verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs, Alignment.CenterVertically),
+        // Icon first, as the system's Quick Settings tiles put it, so the four read at a glance.
+        Row(
+            Modifier.padding(horizontal = AndroMacSpacing.m, vertical = AndroMacSpacing.s),
+            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(if (checked) R.string.tile_on else R.string.summary_off),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon))
+            Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(if (checked) R.string.tile_on else R.string.summary_off),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }

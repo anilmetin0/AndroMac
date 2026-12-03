@@ -115,12 +115,12 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                 SectionHeader(stringResource(R.string.section_sync))
                 Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    ToggleTile(stringResource(R.string.sync_battery), ui.battery, actions.onBattery, Modifier.weight(1f))
-                    ToggleTile(stringResource(R.string.sync_clipboard), ui.clipboard, actions.onClipboard, Modifier.weight(1f))
+                    ToggleTile(stringResource(R.string.sync_battery), R.drawable.ic_battery, ui.battery, actions.onBattery, Modifier.weight(1f))
+                    ToggleTile(stringResource(R.string.sync_clipboard), R.drawable.ic_clipboard, ui.clipboard, actions.onClipboard, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    ToggleTile(stringResource(R.string.sync_notifications), ui.notifications, actions.onNotifications, Modifier.weight(1f))
-                    ToggleTile(stringResource(R.string.sync_media), ui.media, actions.onMedia, Modifier.weight(1f))
+                    ToggleTile(stringResource(R.string.sync_notifications), R.drawable.ic_bell, ui.notifications, actions.onNotifications, Modifier.weight(1f))
+                    ToggleTile(stringResource(R.string.sync_media), R.drawable.ic_music, ui.media, actions.onMedia, Modifier.weight(1f))
                 }
             }
         }
