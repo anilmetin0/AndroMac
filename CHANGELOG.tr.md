@@ -27,6 +27,9 @@ derlemeler bunun yerine commit'lerini listeler.
   gelir: odağı alır, Dock'ta, ⌘-Tab'de ve App Exposé'de görünür.
 - Menü çubuğu paneli bir pencere açınca kapanır; zaten açık olan pencere nerede olduğunu
   gösterir.
+- Telefonda kopyalanan metin, paneli açmadan daha sık Mac'e gelir: "Bağlantı adresini kopyala",
+  "Copy link address" gibi düğmeler de kopya sayılır; telefon yeniden bağlanırken yapılan kopya
+  bağlantı gelince gider.
 
 ## 1.12.0 - 2026-11-24
 

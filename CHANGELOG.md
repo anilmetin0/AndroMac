@@ -28,6 +28,9 @@ raised. Nightly builds list their commits instead.
   focus and show in the Dock, ⌘-Tab and App Exposé.
 - The menu bar panel closes when it opens a window, and a window that was already open shows
   where it is.
+- A copy on the phone reaches the Mac without opening the panel more often: buttons such as
+  "Copy link address" and "Kodu kopyala" count as a copy, and a copy made while the phone was
+  still reconnecting goes once the link is back.
 
 ## 1.12.0 - 2026-11-24
 
