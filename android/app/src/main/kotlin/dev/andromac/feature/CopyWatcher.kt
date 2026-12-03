@@ -33,8 +33,15 @@ class CopyWatcher : AccessibilityService() {
     /** When the helper last read the clipboard. */
     private var lastRead = 0L
 
+    /** When a copy was seen with no link up; it is read once the link comes back. 0 when none. */
+    @Volatile private var missedAt = 0L
+
     private val read = Runnable {
-        if (!Link.isConnected || !Store(this).syncClipboard) return@Runnable
+        if (!Store(this).syncClipboard) return@Runnable
+        // The link often drops while the phone dozes and is back a few seconds after it wakes:
+        // the copy made in between is read then, not lost.
+        if (!Link.isConnected) { missedAt = SystemClock.elapsedRealtime(); return@Runnable }
+        missedAt = 0L
         lastRead = SystemClock.elapsedRealtime()
         runCatching { startActivity(ClipHelperActivity.getIntent(this, quiet = true)) }
             .onFailure { Log.i(Link.TAG, "copy watcher could not take focus: ${it.message}") }
@@ -62,7 +69,7 @@ class CopyWatcher : AccessibilityService() {
         val words = (event.text.filterNotNull() + listOfNotNull(event.contentDescription)).map { it.toString().lowercase().trim() }
         val copyLabel = getString(android.R.string.copy).lowercase()
         return when (event.eventType) {
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> words.any { it.matches(copyWord) || it == copyLabel }
+            AccessibilityEvent.TYPE_VIEW_CLICKED -> words.any { isCopyLabel(it) || it == copyLabel }
             // Not Android 13+'s "Copied" overlay: it reports only a bare FrameLayout, and on a Galaxy
             // S24 other SystemUI windows did too, several times an hour, each read taking focus.
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED ->
@@ -71,8 +78,15 @@ class CopyWatcher : AccessibilityService() {
         }
     }
 
+    private val onLink: (Link.State) -> Unit = { state ->
+        if (state is Link.State.Connected && missedAt != 0L &&
+            SystemClock.elapsedRealtime() - missedAt < MISSED_MS
+        ) handler.post(read)
+    }
+
     override fun onServiceConnected() {
         running = true
+        Link.addListener(onLink)
         getSystemService(NotificationManager::class.java).cancel(STUCK_ID)
         LinkService.startIfPaired(this)
     }
@@ -86,11 +100,14 @@ class CopyWatcher : AccessibilityService() {
         val app = applicationContext
         if (isEnabled(app)) Handler(Looper.getMainLooper()).postDelayed({ warnIfStuck(app) }, 10_000)
         handler.removeCallbacks(read)
+        Link.removeListener(onLink)
         super.onDestroy()
     }
 
     companion object {
         private const val QUIET_MS = 8_000L
+        /** A copy missed while offline still goes if the link is back within this. */
+        private const val MISSED_MS = 60_000L
         private const val STUCK_ID = 12
 
         /** True while Android has this service bound in this process. */
@@ -129,8 +146,15 @@ class CopyWatcher : AccessibilityService() {
                 .contains(ComponentName(ctx, CopyWatcher::class.java).flattenToString())
 
 
+        /**
+         * A button that copies: "Copy", "Copy link address", "Kodu kopyala", "Copy 123456". Long
+         * labels are left out: a clicked list row reports all its text, and a chat message that
+         * mentions copying is not a copy.
+         */
+        internal fun isCopyLabel(label: String): Boolean = label.length <= 40 && copyWord.containsMatchIn(label)
+
         // shortcut: English and Turkish words only, plus the system's own "Copy"; add a locale when someone needs it.
-        private val copyWord = Regex("""(copy|kopyala)( (link|text|metni|bağlantıyı))?""")
+        private val copyWord = Regex("""(?<![\p{L}\d])(copy|kopyala)(?![\p{L}\d])""")
         private val copied = Regex("""copied|kopyaland""")
     }
 }
