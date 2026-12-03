@@ -464,11 +464,22 @@ struct NotificationRow: View {
     /// scrolls inside the row past `openTextMax`.
     static func height(_ entry: NotificationHistory.Entry, open: Bool = false) -> CGFloat {
         if open {
-            let buttons = entry.buttons.isEmpty ? 0
+            let buttons = entry.buttons.isEmpty || oneRow(entry) ? 0
                 : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
             return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight + Theme.Space.small
         }
         return Theme.Size.notificationRow
+    }
+
+    /// The phone's actions and Copy text on one line when they all fit, as Notification Center
+    /// lines its buttons up; split over two lines they looked like two unrelated groups.
+    private static func oneRow(_ entry: NotificationHistory.Entry) -> Bool {
+        guard !entry.buttons.isEmpty else { return false }
+        // Copy text, and Copy code and Open link when the row has them, at the small button size.
+        var extras: CGFloat = 96
+        if code(entry) != nil { extras += 96 }
+        if NotificationHistory.link(entry) != nil { extras += 100 }
+        return NotificationActions.fitsInline(entry, width: textWidth - extras)
     }
 
     /// Side by side when they fit beside the indent, as Reply and Mark as read do.
@@ -481,7 +492,8 @@ struct NotificationRow: View {
     private static let iconSize = Theme.Size.panelIcon
     /// The row's own inset, so a glass card behind the newest code has room round its content.
     private static let sideInset: CGFloat = Theme.Space.medium
-    private static let actionsHeight: CGFloat = 22
+    /// A small capsule button: the phone's actions and the copy buttons share the line.
+    private static let actionsHeight: CGFloat = 24
     private static let openTextMax: CGFloat = 180
     /// The open text starts under the app name: the icon and the gap after it.
     private static let textIndent = iconSize + Theme.Space.small
@@ -560,11 +572,15 @@ struct NotificationRow: View {
                         .font(.system(size: 8, weight: .bold))
                         .foregroundStyle(.secondary)
                         .frame(width: 16, height: 16)
-                        .background(Circle().fill(.regularMaterial))
+                        .background(Circle().fill(.thickMaterial))
                         .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
+                        .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .offset(x: Self.sideInset - 6, y: (Theme.Size.notificationRow - Self.iconSize) / 2 - 6)
+                // Inside the row: the list clips anything past its edge, and half a button read as broken.
+                .padding(.leading, 2)
+                .padding(.top, 2)
                 .help("Clear")
                 .accessibilityLabel("Clear")
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
@@ -645,6 +661,7 @@ struct NotificationRow: View {
             .padding(.leading, Self.textIndent)
 
             HStack(spacing: Theme.Space.tight) {
+                if Self.oneRow(entry) { NotificationActions(entry: entry, inline: true) }
                 if let code { copyCode(code) }
                 copyButton(String(localized: "Copy text"), value: Self.fullText(entry), symbol: "doc.on.doc")
                 if let link = NotificationHistory.link(entry) {
@@ -664,7 +681,7 @@ struct NotificationRow: View {
             .frame(height: Self.actionsHeight)
             .padding(.leading, Self.textIndent)
 
-            if !entry.buttons.isEmpty {
+            if !entry.buttons.isEmpty && !Self.oneRow(entry) {
                 NotificationActions(entry: entry, inline: Self.actionsInline(entry))
                     .padding(.leading, Self.textIndent)
             }
