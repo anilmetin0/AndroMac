@@ -60,8 +60,9 @@ struct HistoryList: View {
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
                             HistoryRow(entry: entry, featured: entry.id == featured) { remove(entry) }
+                                // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                 .listRowInsets(EdgeInsets(
-                                    top: Theme.Space.tight, leading: Theme.Space.small,
+                                    top: 0, leading: 0,
                                     bottom: Theme.Space.tight, trailing: Theme.Space.small
                                 ))
                                 .listRowBackground(Color.clear)
@@ -151,12 +152,14 @@ struct HistoryList: View {
 /// A notification as Notification Center draws one: its own glass card, the icon, then app and
 /// time on one line over the title and text, the code to copy and the picture at the trailing
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
-private struct HistoryRow: View {
+struct HistoryRow: View {
     let entry: NotificationHistory.Entry
     var featured = false
     let onClear: () -> Void
     @State private var copied = false
     @State private var hovered = false
+    /// Half the × button: how far it reaches past the card's corner.
+    static let closeRoom: CGFloat = 10
 
     private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
 
@@ -198,6 +201,10 @@ private struct HistoryRow: View {
             Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous),
                                      tint: featured ? Color.accentColor.opacity(0.15) : nil)
         }
+        // Room for the × to sit over the card's corner: the list clips each row at its own
+        // bounds, and a button reaching past them lost its top half.
+        .padding(.top, Self.closeRoom)
+        .padding(.leading, Self.closeRoom)
         .overlay(alignment: .topLeading) {
             if hovered {
                 Button(action: onClear) {
@@ -209,7 +216,6 @@ private struct HistoryRow: View {
                         .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
-                .offset(x: -6, y: -6)
                 .help("Clear")
                 .accessibilityLabel("Clear")
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
