@@ -31,6 +31,8 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Düzeltilenler
 
+- Ayarlar ve öbür pencereler, ilk açılışta biraz geç gelseler de, o an kullandığın uygulamanın
+  önünde açılır.
 - Güncelleme, eşleştirme, dosya ve paylaşım pencereleri normal uygulama pencereleri gibi öne
   gelir: odağı alır, Dock'ta, ⌘-Tab'de ve App Exposé'de görünür.
 - Menü çubuğu paneli bir pencere açınca kapanır; zaten açık olan pencere nerede olduğunu
