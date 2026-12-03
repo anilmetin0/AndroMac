@@ -31,6 +31,11 @@ raised. Nightly builds list their commits instead.
 - A copy on the phone reaches the Mac without opening the panel more often: buttons such as
   "Copy link address" and "Kodu kopyala" count as a copy, and a copy made while the phone was
   still reconnecting goes once the link is back.
+- Copies made a few seconds apart on a Galaxy phone all reach the Mac, and a copy goes as soon
+  as the phone shows "Copied". Before, a second copy within 8 seconds was dropped.
+- Stopping AndroMac from the phone's Active apps list no longer turns off copy sync until
+  Accessibility is toggled. With the permission granted once over adb (`adb shell pm grant
+  dev.andromac android.permission.WRITE_SECURE_SETTINGS`), the app turns it back on itself.
 
 ## 1.12.0 - 2026-11-24
 

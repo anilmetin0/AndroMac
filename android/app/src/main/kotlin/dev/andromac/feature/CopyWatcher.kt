@@ -33,6 +33,12 @@ class CopyWatcher : AccessibilityService() {
     /** When the helper last read the clipboard. */
     private var lastRead = 0L
 
+    /** SystemUI's toast for the copy a tap already read is skipped until then. */
+    private var skipToastUntil = 0L
+
+    /** This phone's SystemUI has announced a copy with a toast. */
+    private var systemAnnounces = false
+
     /** When a copy was seen with no link up; it is read once the link comes back. 0 when none. */
     @Volatile private var missedAt = 0L
 
@@ -49,19 +55,31 @@ class CopyWatcher : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.packageName == packageName || !looksLikeCopy(event)) return
-        // A tap on Copy is the user. A "Copied" toast also follows every clipboard
-        // write, the Mac's and the copy just read included, up to 4.4 s later on a Galaxy S24
-        // (Link to Windows: "Copied to your connected devices"). Reading again would take focus
-        // from whatever the user is doing, so those signals wait out a quiet period.
         val now = SystemClock.elapsedRealtime()
-        if (event.eventType != AccessibilityEvent.TYPE_VIEW_CLICKED &&
-            now - maxOf(lastRead, ClipboardBridge.lastFromMacAt) < QUIET_MS
-        ) return
+        val click = event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
+        // A Galaxy S24's SystemUI shows one "Copied" toast for every clipboard write, whichever
+        // app made it. An app may add its own ("Message copied"); the two share one toast queue
+        // and came up to 9 s apart there.
+        val systemToast = !click && event.packageName == SYSTEM_UI
+        if (systemToast) systemAnnounces = true
+        when {
+            // A tap on Copy is the user; the toast for this same copy follows it.
+            click -> skipToastUntil = now + QUIET_MS
+            // The Mac's text written here gets the same toasts as a copy.
+            now - ClipboardBridge.lastFromMacAt < QUIET_MS -> return
+            // One toast per copy: a second copy a few seconds later is read too.
+            systemToast -> if (now < skipToastUntil) { skipToastUntil = 0L; return }
+            // Where SystemUI announces copies, an app's toast is only a second one for the same copy.
+            systemAnnounces -> return
+            // Elsewhere an app's toast is the only signal, and one may follow the copy just read.
+            now - lastRead < QUIET_MS -> return
+        }
         // Which signal fired, never what it said: enough to tell a missed copy from a stray read.
         Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)} from ${event.packageName}")
-        // The app writes the clip right after the tap; a burst of events is one read.
+        // The app writes the clip right after the tap; a toast already follows the write. A burst
+        // of events is one read.
         handler.removeCallbacks(read)
-        handler.postDelayed(read, 250)
+        handler.postDelayed(read, if (click) 250 else 0)
     }
 
     private fun looksLikeCopy(event: AccessibilityEvent): Boolean {
@@ -109,6 +127,7 @@ class CopyWatcher : AccessibilityService() {
         /** A copy missed while offline still goes if the link is back within this. */
         private const val MISSED_MS = 60_000L
         private const val STUCK_ID = 12
+        private const val SYSTEM_UI = "com.android.systemui"
 
         /** True while Android has this service bound in this process. */
         @Volatile
@@ -125,6 +144,36 @@ class CopyWatcher : AccessibilityService() {
         /** Tell the user, after giving Android time to bind it again on its own. */
         fun warnIfStuck(ctx: Context) {
             if (!isStuck(ctx)) return
+            if (heal(ctx)) {
+                Handler(Looper.getMainLooper()).postDelayed({ if (isStuck(ctx)) notifyStuck(ctx) }, 5_000)
+                return
+            }
+            notifyStuck(ctx)
+        }
+
+        /**
+         * Turns this service off and on again, as the user would in Settings, where the app holds
+         * WRITE_SECURE_SETTINGS (granted over adb, see the manifest). False without it.
+         */
+        private fun heal(ctx: Context): Boolean {
+            if (ctx.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) return false
+            val cr = ctx.contentResolver
+            val key = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            val all = Settings.Secure.getString(cr, key).orEmpty()
+            val me = ComponentName(ctx, CopyWatcher::class.java)
+            val others = all.split(':').filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != me }
+            if (runCatching { Settings.Secure.putString(cr, key, others.joinToString(":")) }.isFailure) return false
+            Log.i(Link.TAG, "copy watcher was stuck; turning it off and on again")
+            // Android reads the setting through an observer, which may fold two quick writes into one.
+            Handler(Looper.getMainLooper()).postDelayed({
+                runCatching { Settings.Secure.putString(cr, key, all) }
+            }, 1_000)
+            return true
+        }
+
+        private fun notifyStuck(ctx: Context) {
             val open = PendingIntent.getActivity(
                 ctx, STUCK_ID, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

@@ -54,6 +54,15 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!--
+        Never granted by a dialog: only `adb shell pm grant dev.andromac
+        android.permission.WRITE_SECURE_SETTINGS`. With it the app turns its own copy watcher off
+        and on again when Android leaves it enabled but unbound (CopyWatcher.heal), which a Galaxy
+        S24 does after every force stop. It writes no other setting.
+    -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!--
         API 30+ package visibility: by default we cannot read another app's label or icon (on
         a LinkedIn notification the label fell back to the package name). Instead of
         QUERY_ALL_PACKAGES we query only the apps visible in the launcher — almost every app
