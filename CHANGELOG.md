@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- The phone app moves at the Mac app's speed: shorter, less bouncy animations.
 - The phone asks for local network access when you tap Pair or Connect, not as soon as the app opens: Android 17 shows it as a list of devices to choose from.
 - Settings on the phone has a Developer section that shares a bug report: versions, connection state and the app's recent log.
 - On the phone, the sync tiles and every Settings row have an icon.

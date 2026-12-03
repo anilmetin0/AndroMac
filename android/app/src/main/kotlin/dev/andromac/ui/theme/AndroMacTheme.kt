@@ -7,6 +7,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -77,6 +81,22 @@ fun AndroMacTheme(content: @Composable () -> Unit) {
     val status = if (dark) StatusColors(Color(0xFF6DD58C), Color(0xFFFFB95A), Color(0xFF8A9298))
     else StatusColors(Color(0xFF1E7A3C), Color(0xFF8B5000), Color(0xFF6F7980))
     androidx.compose.runtime.CompositionLocalProvider(LocalStatusColors provides status) {
-        MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), content = content)
+        MaterialExpressiveTheme(colorScheme = colors, motionScheme = MacMotion, content = content)
     }
+}
+
+/**
+ * The Mac app's timings, so both apps move alike: SwiftUI's snappy(0.2/0.3) and spring(0.35,
+ * bounce 0.15) for things that move, and the 0.12/0.18/0.3 s fades for colour and opacity.
+ * A SwiftUI spring of duration d and bounce b is stiffness (2π/d)² and damping 1 − b; the fades
+ * are the same easeOut curves.
+ */
+private object MacMotion : MotionScheme {
+    private const val BOUNCE = 0.85f
+    override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = spring(BOUNCE, 987f)
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = spring(BOUNCE, 439f)
+    override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = spring(BOUNCE, 322f)
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = tween(120, easing = EaseOut)
+    override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = tween(180, easing = EaseOut)
+    override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = tween(300, easing = EaseOut)
 }
