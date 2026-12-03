@@ -36,6 +36,7 @@ raised. Nightly builds list their commits instead.
 
 ### Fixed
 
+- Clicking a received file's notification shows the file in Finder without also opening the AndroMac window.
 - Settings and the other windows open in front of the app you were in, also when they take a
   moment to appear the first time.
 - Update, pairing, file and share windows come forward as an app's windows do: they take the

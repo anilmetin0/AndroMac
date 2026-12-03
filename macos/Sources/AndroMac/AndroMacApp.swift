@@ -194,9 +194,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// click itself: the window waits a moment, and stays shut if it was a notification click.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         guard !flag else { return true }
+        // The click's own handler can come well after the reopen (a received file then showed the
+        // window over the Finder window it had opened), so watch for it for a while.
+        let reopened = Date()
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard Date().timeIntervalSince(NotificationMirror.lastClick) > 1 else { return }
+            for _ in 0..<16 {
+                try? await Task.sleep(for: .milliseconds(50))
+                if NotificationMirror.lastClick > reopened.addingTimeInterval(-1) { return }
+            }
             AppState.shared.showMainWindow(.notifications)
         }
         return true
