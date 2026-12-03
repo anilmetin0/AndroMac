@@ -121,6 +121,15 @@ class SettingsActivity : ComponentActivity() {
                         }
                     }
                 }
+                item { SectionHeader(stringResource(R.string.settings_developer)) }
+                item {
+                    GroupCard {
+                        NavRow(
+                            stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
+                            icon = R.drawable.ic_send, chevron = false,
+                        ) { BugReport.share(this@SettingsActivity) }
+                    }
+                }
                 item { SectionHeader(stringResource(R.string.settings_advanced)) }
                 item {
                     GroupCard {

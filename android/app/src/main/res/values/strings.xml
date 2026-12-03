@@ -424,4 +424,7 @@
     <string name="tile_on">On</string>
     <string name="pairing_secure">End-to-end encrypted, on this Wi-Fi only</string>
     <string name="state_connecting">Connecting…</string>
+    <string name="settings_developer">Developer</string>
+    <string name="settings_bug_report">Share bug report</string>
+    <string name="settings_bug_report_note">Version, connection state and the app\'s recent log, to send with a bug</string>
 </resources>
