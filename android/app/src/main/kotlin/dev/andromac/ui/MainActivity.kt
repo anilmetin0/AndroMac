@@ -116,10 +116,8 @@ class MainActivity : ComponentActivity() {
             if (store.isPaired) store.onboardingDone = true
             else if (savedInstanceState == null) open(OnboardingActivity::class.java)
         }
-        // A phone set up before Android required local network access (an OS update to 17) never
-        // saw that dialog, and without it the link cannot reach the Mac. Asked once, as a dialog
-        // only; after a "no" the permission card stays the way to Settings.
-        if (store.onboardingDone && savedInstanceState == null) askOnce(Permission.LOCAL_NETWORK)
+        // Local network access is not asked for here: on Android 17 its dialog is a device picker,
+        // which only makes sense once the user asks to pair or connect (needsLocalNetwork).
         pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false)
         LinkService.start(this)
     }
@@ -134,6 +132,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     !hasMacs() -> Unit
                     Link.state is Link.State.Connected -> open(ConnectionActivity::class.java)
+                    needsLocalNetwork() -> Unit
                     else -> LinkService.start(this, LinkService.ACTION_CONNECT)
                 }
             },
@@ -185,6 +184,10 @@ class MainActivity : ComponentActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         render(Link.state)
         onPermissionsResult(permissions, grantResults)
+        if (pickAfterGrant) {
+            pickAfterGrant = false
+            if (Permission.LOCAL_NETWORK.granted(this)) openPicker()
+        }
     }
 
     override fun onResume() {
@@ -347,7 +350,21 @@ class MainActivity : ComponentActivity() {
 
     // ---------------------------------------------------------------- pairing
 
+    /**
+     * Asks for local network access when it is missing, at the moment the user pairs or connects:
+     * Android 17 shows it as a list of devices to choose from. Granting it starts the link again
+     * (onPermissionsResult); [pickAfterGrant] then opens the Mac picker too.
+     */
+    private fun needsLocalNetwork(): Boolean {
+        val p = Permission.LOCAL_NETWORK
+        if (!p.applies || p.granted(this)) return false
+        grant(p)
+        return true
+    }
+    private var pickAfterGrant = false
+
     private fun openPicker() {
+        if (needsLocalNetwork()) { pickAfterGrant = true; return }
         if (search == null) search = MacSearch(this, store).also { it.search() }
     }
 
@@ -356,6 +373,7 @@ class MainActivity : ComponentActivity() {
             is Link.State.NeedsPairing -> confirmPairing(s.peerName, s.sas, s.peerKey)
             is Link.State.KeyChanged -> warnKeyChange(s.peerName, s.sas)
             else -> when {
+                needsLocalNetwork() -> pickAfterGrant = !store.isPaired
                 store.isPaired -> LinkService.start(this, LinkService.ACTION_CONNECT)
                 else -> openPicker()
             }

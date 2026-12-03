@@ -11,6 +11,8 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Telefon yerel ağ iznini uygulama açılır açılmaz değil, Eşle ya da Bağlan'a basınca ister; Android 17 bu izni seçilecek cihazların listesi olarak gösterir.
+- Telefondaki Ayarlar'da hata raporu paylaşan bir Geliştirici bölümü var: sürümler, bağlantı durumu ve uygulamanın son kayıtları.
 - Telefonda eşitleme kutucuklarının ve Ayarlar'daki her satırın bir simgesi var.
 - **Yeni menü çubuğu paneli.** Tek bir cam yüzey, her yerde aynı kenar boşluğu. Telefonun adı,
   durumu ve pili tek satırda; zil modu hemen yanında, tek tıkla değişir. Zil, Mesajlar ve Ekran

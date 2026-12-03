@@ -169,7 +169,7 @@ class OnboardingActivity : ComponentActivity() {
                 )
             }
             if (s.kind != null) {
-                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { PermissionRows(Permission.current(s.kind), tick) } }
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { PermissionRows(stepPermissions(s), tick) } }
             }
             if (s == Step.CONNECT) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) {
@@ -235,8 +235,12 @@ class OnboardingActivity : ComponentActivity() {
     // ---------------------------------------------------------------- steps
 
     /** A permission step with nothing left to grant. The others are never complete on their own. */
+    /** Local network access is asked for at Pair, where Android 17 shows it as a device picker. */
+    private fun stepPermissions(s: Step): List<Permission> =
+        Permission.current(s.kind!!).filter { it != Permission.LOCAL_NETWORK }
+
     private fun isComplete(s: Step): Boolean =
-        s.kind != null && Permission.current(s.kind).all { it.granted(this) }
+        s.kind != null && stepPermissions(s).all { it.granted(this) }
 
     private fun next() {
         handler.removeCallbacks(advance)

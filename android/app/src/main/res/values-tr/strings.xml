@@ -413,4 +413,7 @@
     <string name="tile_on">Açık</string>
     <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
     <string name="state_connecting">Bağlanıyor…</string>
+    <string name="settings_developer">Geliştirici</string>
+    <string name="settings_bug_report">Hata raporunu paylaş</string>
+    <string name="settings_bug_report_note">Sürüm, bağlantı durumu ve uygulamanın son kayıtları; bir hatayı bildirirken gönder</string>
 </resources>
