@@ -30,6 +30,11 @@ derlemeler bunun yerine commit'lerini listeler.
 - Telefonda kopyalanan metin, paneli açmadan daha sık Mac'e gelir: "Bağlantı adresini kopyala",
   "Copy link address" gibi düğmeler de kopya sayılır; telefon yeniden bağlanırken yapılan kopya
   bağlantı gelince gider.
+- Galaxy telefonda birkaç saniye arayla yapılan kopyaların hepsi Mac'e gelir ve kopya, telefon
+  "Kopyalandı" gösterdiği anda gider. Önceden 8 saniye içindeki ikinci kopya kayboluyordu.
+- AndroMac telefonun Etkin uygulamalar listesinden durdurulunca kopya senkronu, Erişilebilirlik
+  kapatılıp açılana kadar kapalı kalmaz. İzin bir kez adb ile verilirse (`adb shell pm grant
+  dev.andromac android.permission.WRITE_SECURE_SETTINGS`) uygulama onu kendisi yeniden açar.
 
 ## 1.12.0 - 2026-11-24
 
