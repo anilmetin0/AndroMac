@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Telefon uygulaması Mac uygulamasıyla aynı hızda hareket eder: animasyonlar daha kısa ve daha az sekmeli.
 - Telefon yerel ağ iznini uygulama açılır açılmaz değil, Eşle ya da Bağlan'a basınca ister; Android 17 bu izni seçilecek cihazların listesi olarak gösterir.
 - Telefondaki Ayarlar'da hata raporu paylaşan bir Geliştirici bölümü var: sürümler, bağlantı durumu ve uygulamanın son kayıtları.
 - Telefonda eşitleme kutucuklarının ve Ayarlar'daki her satırın bir simgesi var.
