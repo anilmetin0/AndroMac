@@ -207,7 +207,7 @@ final class AppState: ObservableObject {
         // waits below are for a window still being made; spent on this one they held the pulse
         // back by most of a second.
         if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
-            window.makeKeyAndOrderFront(nil)
+            Self.bringForward(window)
             // A beat after the activation, or the growing half ran in one step.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Self.pulse(window) }
             return
@@ -215,10 +215,15 @@ final class AppState: ObservableObject {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(100))
             open()
-            try? await Task.sleep(for: .milliseconds(200))
-            let window = NSApp.windows.first { $0.identifier?.rawValue.contains(id) == true }
-            window?.makeKeyAndOrderFront(nil)
-            NSApp.activate()
+            // A window made for the first time can take longer than a fixed wait: one that was not
+            // there yet at 200 ms stayed behind the app in front.
+            for _ in 0..<20 {
+                try? await Task.sleep(for: .milliseconds(50))
+                if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
+                    Self.bringForward(window)
+                    return
+                }
+            }
         }
     }
 
@@ -271,6 +276,10 @@ final class AppState: ObservableObject {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        // Activation is cooperative since macOS 14 and is refused once the click that asked for
+        // the window has been handled: the window then opened behind the app in front. This puts
+        // it on top either way.
+        window.orderFrontRegardless()
     }
     /// Published separately so the menu bar label is redrawn.
     @Published var showBatteryInMenuBar: Bool = Store.shared.showBatteryInMenuBar {

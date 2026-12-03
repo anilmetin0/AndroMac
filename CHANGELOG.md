@@ -32,6 +32,8 @@ raised. Nightly builds list their commits instead.
 
 ### Fixed
 
+- Settings and the other windows open in front of the app you were in, also when they take a
+  moment to appear the first time.
 - Update, pairing, file and share windows come forward as an app's windows do: they take the
   focus and show in the Dock, ⌘-Tab and App Exposé.
 - The menu bar panel closes when it opens a window, and a window that was already open shows
