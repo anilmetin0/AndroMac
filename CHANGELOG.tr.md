@@ -35,6 +35,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Düzeltilenler
 
+- Gelen dosyanın bildirimine tıklayınca dosya Finder'da gösterilir, AndroMac penceresi ayrıca açılmaz.
 - Ayarlar ve öbür pencereler, ilk açılışta biraz geç gelseler de, o an kullandığın uygulamanın
   önünde açılır.
 - Güncelleme, eşleştirme, dosya ve paylaşım pencereleri normal uygulama pencereleri gibi öne
