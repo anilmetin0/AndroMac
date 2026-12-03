@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Telefonda eşitleme kutucuklarının ve Ayarlar'daki her satırın bir simgesi var.
 - **Yeni menü çubuğu paneli.** Tek bir cam yüzey, her yerde aynı kenar boşluğu. Telefonun adı,
   durumu ve pili tek satırda; zil modu hemen yanında, tek tıkla değişir. Zil, Mesajlar ve Ekran
   küçük cam butonlar; gerisi altında açılan Diğer menüsünde. Telefon değiştirmek için ada

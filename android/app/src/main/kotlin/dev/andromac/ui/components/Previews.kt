@@ -26,8 +26,8 @@ private fun ComponentsPreview() {
                     onPrimary = {}, onSecondary = {},
                 )
                 Row(Modifier.padding(vertical = 16.dp)) {
-                    ToggleTile("Battery", true, {}, Modifier.weight(1f).padding(end = 8.dp))
-                    ToggleTile("Media", false, {}, Modifier.weight(1f))
+                    ToggleTile("Battery", R.drawable.ic_battery, true, {}, Modifier.weight(1f).padding(end = 8.dp))
+                    ToggleTile("Media", R.drawable.ic_music, false, {}, Modifier.weight(1f))
                 }
                 GroupCard {
                     SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell)

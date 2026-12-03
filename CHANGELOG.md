@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- On the phone, the sync tiles and every Settings row have an icon.
 - **A new menu bar panel.** It is one glass surface with the same margins everywhere. The phone's
   name, state and battery share a line, with the ringer one click away beside them. Ring,
   Messages and Screen are small glass buttons; the rest is under More, which opens below it.

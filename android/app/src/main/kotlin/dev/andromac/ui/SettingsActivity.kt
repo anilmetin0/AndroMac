@@ -33,6 +33,7 @@ import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
@@ -98,7 +99,7 @@ class SettingsActivity : ComponentActivity() {
                         )
                         SwitchRow(
                             stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
-                            { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_battery,
+                            { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_laptop,
                         )
                         NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
                         NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
@@ -107,15 +108,15 @@ class SettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.section_app)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions) { open(PermissionsActivity::class.java) }
+                        NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) }
                         // In-app language selection arrived with API 33; below that the row has nothing to open.
                         if (Build.VERSION.SDK_INT >= 33) {
-                            NavRow(stringResource(R.string.settings_language), subtitle = state.language) {
+                            NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_language) {
                                 startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                             }
                         }
-                        NavRow(stringResource(R.string.settings_updates), subtitle = state.updates) { open(UpdateSettingsActivity::class.java) }
-                        NavRow(stringResource(R.string.help_title), subtitle = stringResource(R.string.settings_help_note)) {
+                        NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) }
+                        NavRow(stringResource(R.string.help_title), subtitle = stringResource(R.string.settings_help_note), icon = R.drawable.ic_help) {
                             open(HelpActivity::class.java)
                         }
                     }
@@ -129,12 +130,14 @@ class SettingsActivity : ComponentActivity() {
                             subtitle = mac?.manualAddress ?: stringResource(
                                 if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
                             ),
+                            icon = R.drawable.ic_wifi,
                             enabled = mac != null,
                         ) { editMacAddress = true }
-                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note)) {
+                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
                             open(OnboardingActivity::class.java)
                         }
                         ListItem(
+                            leadingContent = { IconBox(R.drawable.ic_info) },
                             supportingContent = { Text(state.version) },
                             trailingContent = {
                                 IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
@@ -145,7 +148,7 @@ class SettingsActivity : ComponentActivity() {
                         ) { Text(stringResource(R.string.settings_about)) }
                         NavRow(
                             stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
-                            titleColor = MaterialTheme.colorScheme.error, chevron = false,
+                            icon = R.drawable.ic_delete, titleColor = MaterialTheme.colorScheme.error, chevron = false,
                         ) { confirmReset = true }
                     }
                 }
