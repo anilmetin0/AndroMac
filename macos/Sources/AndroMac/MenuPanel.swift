@@ -300,9 +300,12 @@ struct MenuPanel: View {
     private var clipboard: some View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
-                          count: clipPool.isEmpty ? nil : clipPool.count) {
-                state.showMainWindow(.clipboard)
+            HStack(spacing: 0) {
+                sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
+                              count: clipPool.isEmpty ? nil : clipPool.count) {
+                    state.showMainWindow(.clipboard)
+                }
+                moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
             }
             if rows.isEmpty {
                 Text("Nothing copied yet")
@@ -322,7 +325,6 @@ struct MenuPanel: View {
                     }
                 }
             }
-            moreRow(id: "clips", hidden: clipPool.count - rows.count, grown: $allClips)
             if let progress = transfer.progress { files(progress) }
         }
         .background {
@@ -381,34 +383,31 @@ struct MenuPanel: View {
         SectionTitle(title, systemImage: symbol, tint: tint, count: count, action: openWindow)
     }
 
-    /// Under a list that has more than it shows: "Show 3 more", or "Show less" once grown.
+    /// At the trailing end of a section's title, as Notification Center puts Show Less: grows
+    /// the list in place and folds it again. The count stays in the title alone; a second number
+    /// here, capped at what the panel lists, disagreed with it.
     @ViewBuilder
-    private func moreRow(id: String, hidden: Int, grown: Binding<Bool>) -> some View {
+    private func moreToggle(hidden: Int, grown: Binding<Bool>) -> some View {
         if hidden > 0 || grown.wrappedValue {
-            // A glass capsule that stays one shape while the list grows and folds: it morphs
-            // between "Show 2 more" and "Show less" instead of being swapped.
-            HStack(spacing: 0) {
-                Button {
-                    withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
-                } label: {
-                    HStack(spacing: Theme.Space.tight) {
-                        Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show \(hidden) more"))
-                        Image(systemName: grown.wrappedValue ? "chevron.up" : "chevron.down")
-                            .font(Theme.Font.caption.weight(.semibold))
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Theme.Space.medium)
-                    .frame(height: Theme.Size.capsule)
-                    .contentShape(Capsule())
-                    .glassSurface(in: Capsule(), interactive: true)
-                    .glassMorph(id, in: morph, active: !reduceMotion)
+            Button {
+                withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
+            } label: {
+                HStack(spacing: 3) {
+                    Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show more"))
+                        .contentTransition(.opacity)
+                    Image(systemName: "chevron.down")
+                        .font(Theme.Font.caption.weight(.semibold))
+                        .rotationEffect(.degrees(grown.wrappedValue ? 180 : 0))
                 }
-                .buttonStyle(.plain)
-                Spacer(minLength: 0)
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, Theme.Space.small)
+                .frame(height: Theme.Size.capsule)
+                .contentShape(Capsule())
+                .hoverHighlight()
             }
-            .glassGroup(spacing: Theme.Space.small)
+            .buttonStyle(.plain)
+            .fixedSize()
         }
     }
 
@@ -439,9 +438,13 @@ struct MenuPanel: View {
     private var notifications: some View {
         let rows = shownNotifications
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            sectionHeader("Notifications", symbol: "bell.fill", tint: .red,
-                          count: history.entries.isEmpty ? nil : history.entries.count) {
-                state.showMainWindow(.notifications)
+            HStack(spacing: 0) {
+                sectionHeader("Notifications", symbol: "bell.fill", tint: .red,
+                              count: history.entries.isEmpty ? nil : history.entries.count) {
+                    state.showMainWindow(.notifications)
+                }
+                moreToggle(hidden: min(history.entries.count, Self.notificationsMax) - rows.count,
+                           grown: $allNotifications)
             }
 
             if rows.isEmpty {
@@ -468,7 +471,6 @@ struct MenuPanel: View {
             }
             // The last line of the panel: Settings at its trailing corner, where a window keeps it.
             HStack(spacing: 0) {
-                moreRow(id: "notifications", hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
                 Spacer(minLength: 0)
                 IconButton(symbol: "gearshape", label: String(localized: "Settings…")) { state.showSettings() }
             }
