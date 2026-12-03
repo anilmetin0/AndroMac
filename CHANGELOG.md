@@ -21,6 +21,14 @@ raised. Nightly builds list their commits instead.
   panel; the section title opens the full history in the window.
 - **A page's settings open beside it without moving anything.** The window widens by the
   settings' width and the list keeps its place.
+- **Notifications look and clear as in Notification Center.** In the window each one sits on its
+  own glass card, with the app and time above the title. Swipe one left, in the window or the
+  panel, and Clear appears beside it; a swipe across the whole row clears it at once. × on a
+  card's corner under the pointer and Clear in the right-click menu do the same. Copies in the
+  panel swipe away too, and a double click copies one, or a notification's code.
+- Settings is one click away: a gear sits at the panel's bottom-right corner.
+- While the phone charges, the menu bar shows a bolt beside its percentage, and the panel shows
+  the battery with the bolt inside, as macOS does for its own.
 
 ### Fixed
 

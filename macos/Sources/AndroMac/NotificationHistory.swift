@@ -125,6 +125,15 @@ final class NotificationHistory: ObservableObject {
         scheduleSave()
     }
 
+    /// One notification out of the history, its picture with it. The phone keeps its own.
+    func remove(id: String) {
+        let dropped = entries.filter { $0.id == id }
+        entries.removeAll { $0.id == id }
+        activeIDs.remove(id)
+        deleteImages(Set(dropped.compactMap(\.image)))
+        scheduleSave()
+    }
+
     private func deleteImages(_ names: Set<String>) {
         guard !DemoMode.isOn else { return }
         for url in names.compactMap(imageURL(named:)) { try? FileManager.default.removeItem(at: url) }

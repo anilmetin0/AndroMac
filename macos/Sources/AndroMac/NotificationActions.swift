@@ -52,12 +52,14 @@ struct NotificationActions: View {
                         send(action)
                     }
                 } label: {
+                    // The icon leads, as on every Mac button; once sent it turns into a check.
                     HStack(spacing: Theme.Space.tight) {
                         if sentIndex == action.index {
                             Image(systemName: "checkmark").transition(.scale.combined(with: .opacity))
+                        } else if action.reply {
+                            Image(systemName: "arrowshape.turn.up.left").transition(.scale.combined(with: .opacity))
                         }
                         Text(verbatim: action.title).lineLimit(1)
-                        if action.reply { Image(systemName: "arrowshape.turn.up.left") }
                     }
                 }
                 .buttonBorderShape(.capsule)
