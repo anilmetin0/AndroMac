@@ -399,7 +399,6 @@
 
 "Ringer" = "Zil modu";
 
-"Show %lld more" = "%lld tane daha göster";
 
 "Colored icons" = "Renkli simgeler";
 
@@ -453,3 +452,4 @@
 "Use your Mac for phone calls and screen mirroring." = "Bu Mac’te telefonla konuş ve telefonun ekranını yansıt.";
 
 "Remove" = "Kaldır";
+"Show more" = "Daha fazla";
