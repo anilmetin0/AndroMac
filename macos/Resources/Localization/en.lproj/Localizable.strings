@@ -62,7 +62,7 @@
 "Bluetooth" = "Bluetooth";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
-"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices." = "Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Devices.";
+"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones." = "Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.";
 "Bonjour service" = "Bonjour service";
 "Calls" = "Calls";
 "Calls & screen" = "Calls & screen";
@@ -139,8 +139,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get a notification when the phone needs charging." = "Get a notification when the phone needs charging.";
 "Get the app on the phone" = "Get the app on the phone";
@@ -276,6 +276,7 @@
 "Reconnects" = "Reconnects";
 "Refresh" = "Refresh";
 "Reject" = "Reject";
+"Remove" = "Remove";
 "Reply" = "Reply";
 "Report a Problem" = "Report a Problem";
 "Reset AndroMac" = "Reset AndroMac";

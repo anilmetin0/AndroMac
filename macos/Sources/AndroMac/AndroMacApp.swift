@@ -72,6 +72,10 @@ private struct MenuBarLabel: View {
             if let battery = state.battery, state.showBatteryInMenuBar {
                 Text("\(battery.level)")
                     .font(.system(size: 11).monospacedDigit())
+                // The bolt macOS puts on its own battery while it charges.
+                if battery.charging {
+                    Image(systemName: "bolt.fill").font(.system(size: 8, weight: .semibold))
+                }
             }
         }
         // The icon on its own said nothing under VoiceOver.

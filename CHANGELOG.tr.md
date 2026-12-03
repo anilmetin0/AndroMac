@@ -20,6 +20,14 @@ derlemeler bunun yerine commit'lerini listeler.
   içinde büyütür; bölüm başlığı tam geçmişi pencerede açar.
 - **Sayfanın ayarları hiçbir şeyi kaydırmadan yanında açılır.** Pencere ayarların genişliği kadar
   büyür, liste yerinde kalır.
+- **Bildirimler Bildirim Merkezi'ndeki gibi görünür ve temizlenir.** Pencerede her biri kendi cam
+  kartında durur; uygulama ve saat başlığın üstündedir. Pencerede ya da panelde bir bildirimi sola
+  kaydırınca yanında Temizle çıkar; satırın sonuna kadar kaydırınca hemen temizlenir. Üzerine
+  gelince köşede çıkan × ve sağ tık menüsündeki Temizle de aynı işi yapar. Paneldeki kopyalar da
+  kaydırılarak silinir; çift tıklama kopyayı ya da bildirimdeki kodu kopyalar.
+- Ayarlar bir tık uzakta: panelin sağ alt köşesinde çark var.
+- Telefon şarj olurken menü çubuğunda yüzdenin yanında şimşek, panelde içinde şimşek olan pil
+  görünür; macOS kendi pilini böyle gösterir.
 
 ### Düzeltilenler
 

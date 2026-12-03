@@ -27,6 +27,125 @@ private struct HoverHighlight: ViewModifier {
     }
 }
 
+extension View {
+    /// Notification Center's swipe: swiped left, with two fingers or dragged with the pointer, the
+    /// row uncovers a Clear button and stays there; Clear removes it, a swipe back or a click on
+    /// the row covers it again. Only a swipe across most of the row removes it at once.
+    func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View { modifier(SwipeToRemove(onRemove: onRemove)) }
+}
+
+private struct SwipeToRemove: ViewModifier {
+    let onRemove: () -> Void
+    /// Where the row rests: 0, or `-reveal` with Clear showing.
+    @State private var rest: CGFloat = 0
+    /// The live swipe on top of it.
+    @State private var delta: CGFloat = 0
+    @State private var monitor: Any?
+    @State private var removing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var offset: CGFloat { min(0, rest + delta) }
+    /// The Clear button's width plus its margin.
+    private static let reveal: CGFloat = 76
+    /// Let go past this and the row goes without Clear being clicked, as a full swipe does.
+    private static let full: CGFloat = Theme.panelWidth * 0.6
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: offset)
+            // While open, a click on the row closes it instead of acting on it.
+            .overlay {
+                if rest != 0 {
+                    Color.clear.contentShape(Rectangle())
+                        .offset(x: offset)
+                        .onTapGesture { close() }
+                }
+            }
+            .background(alignment: .trailing) {
+                Button(action: remove) {
+                    Text("Clear")
+                        .font(Theme.Font.label.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .frame(width: max(Self.reveal - Theme.Space.small, -offset - Theme.Space.small))
+                        .frame(maxHeight: .infinity)
+                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous),
+                                      interactive: true)
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, 2)
+                .opacity(min(1, -offset / Self.reveal))
+                .accessibilityHidden(rest == 0)
+            }
+            // The pointer: a drag that starts sideways. A vertical one is left to the list's scroll.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 10)
+                    .onChanged { value in
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        delta = value.translation.width
+                    }
+                    .onEnded { _ in settle() }
+            )
+            // Two fingers on the trackpad send scroll events, not a drag: only while the pointer is
+            // over this row, and only mostly sideways ones, so the list still scrolls.
+            .onHover { inside in
+                if inside, monitor == nil {
+                    monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
+                        scrolled(event) ? nil : event
+                    }
+                } else if !inside, let m = monitor {
+                    NSEvent.removeMonitor(m)
+                    monitor = nil
+                    if delta != 0 && !removing { settle() }
+                }
+            }
+            .onDisappear {
+                if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
+            }
+            .accessibilityAction(named: Text("Clear")) { onRemove() }
+    }
+
+    /// True when the event moved the row and is not passed on.
+    private func scrolled(_ event: NSEvent) -> Bool {
+        guard event.hasPreciseScrollingDeltas, !removing else { return false }
+        // Momentum after the fingers lift is the scroll coasting, not the user.
+        if event.momentumPhase != [] { return delta != 0 }
+        if event.phase == .ended || event.phase == .cancelled {
+            guard delta != 0 else { return false }
+            settle()
+            return true
+        }
+        guard delta != 0 || abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) * 1.5 else { return false }
+        // The fingers' own direction: natural scrolling (inverted) reports it as is.
+        delta += event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
+        return true
+    }
+
+    private func settle() {
+        let end = offset
+        delta = 0
+        rest = end
+        if -end >= Self.full { remove(); return }
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) {
+            rest = -end >= Self.reveal / 2 ? -Self.reveal : 0
+        }
+    }
+
+    private func close() {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) { rest = 0 }
+    }
+
+    private func remove() {
+        removing = true
+        withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -Theme.panelWidth }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { onRemove() }
+        }
+    }
+}
+
+/// True when the click being handled is the second of a double click.
+@MainActor var isDoubleClick: Bool { (NSApp.currentEvent?.clickCount ?? 1) >= 2 }
+
 /// A round glass icon button with its tooltip and VoiceOver label, the one shape every panel
 /// action takes.
 struct IconButton: View {
@@ -91,11 +210,6 @@ struct BatteryBadge: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.tight) {
-            if charging {
-                Image(systemName: "bolt.fill")
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.green)
-            }
             Text("\(percent)%")
                 .font(Theme.Font.heading.monospacedDigit())
                 .contentTransition(.numericText(value: Double(percent)))
@@ -103,11 +217,14 @@ struct BatteryBadge: View {
             Image(systemName: symbol)
                 .font(Theme.Font.heading)
                 .foregroundStyle(tint)
+                .contentTransition(.symbolEffect(.replace))
         }
         .fixedSize()
     }
 
     private var symbol: String {
+        // The glyph macOS shows for its own battery on power: the bolt inside the battery.
+        if charging { return "battery.100percent.bolt" }
         switch percent {
         case ..<13: return "battery.0percent"
         case ..<38: return "battery.25percent"
@@ -396,6 +513,7 @@ struct NotificationRow: View {
     /// The newest notification with a code: set on a glass card, as the panel draws it.
     var featured = false
     var onToggle: () -> Void = {}
+    var onRemove: () -> Void = {}
 
     private static func summary(_ entry: NotificationHistory.Entry) -> String {
         [entry.title, entry.text]
@@ -434,6 +552,24 @@ struct NotificationRow: View {
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
+        // The close button Notification Center shows on its corner, on the icon's.
+        .overlay(alignment: .topLeading) {
+            if hovered && !open {
+                Button(action: onRemove) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 16, height: 16)
+                        .background(Circle().fill(.regularMaterial))
+                        .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .offset(x: Self.sideInset - 6, y: (Theme.Size.notificationRow - Self.iconSize) / 2 - 6)
+                .help("Clear")
+                .accessibilityLabel("Clear")
+                .transition(.opacity.combined(with: .scale(scale: 0.6)))
+            }
+        }
         .contextMenu {
             if let code {
                 Button(String(localized: "Copy code \(code)")) { put(code) }
@@ -441,7 +577,16 @@ struct NotificationRow: View {
             if !summary.isEmpty {
                 Button("Copy notification text") { put(Self.fullText(entry)) }
             }
+            Divider()
+            Button("Clear", role: .destructive, action: onRemove)
         }
+        .swipeToRemove(onRemove)
+    }
+
+    /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
+    private func tapped() {
+        onToggle()
+        if isDoubleClick, let code { onToggle(); put(code) }
     }
 
     /// App and time on the first line, the text on the second, and a trailing slot of its own for
@@ -462,7 +607,7 @@ struct NotificationRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .contentShape(Rectangle())
-            .onTapGesture(perform: onToggle)
+            .onTapGesture(perform: tapped)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Shows the whole notification"))
@@ -647,6 +792,7 @@ struct ClipRow: View {
     let onToggle: () -> Void
     let onCopy: () -> Void
     let onOpenHistory: () -> Void
+    let onRemove: () -> Void
 
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -682,7 +828,12 @@ struct ClipRow: View {
                     }
                 }
                 .contentShape(Rectangle())
-                .onTapGesture(perform: onToggle)
+                // A double click copies, as a double click opens elsewhere; the first click's
+                // unfolding is undone.
+                .onTapGesture {
+                    onToggle()
+                    if isDoubleClick { onToggle(); onCopy() }
+                }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(Text("Shows the whole text"))
@@ -716,7 +867,10 @@ struct ClipRow: View {
         .contextMenu {
             Button("Copy", action: onCopy)
             Button("Open clipboard history", action: onOpenHistory)
+            Divider()
+            Button("Remove", role: .destructive, action: onRemove)
         }
+        .swipeToRemove(onRemove)
     }
 
     @ViewBuilder

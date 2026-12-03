@@ -317,7 +317,8 @@ struct MenuPanel: View {
                                 copied: copiedClip == clip.id,
                                 onToggle: { toggle($openClip, clip.id) },
                                 onCopy: { copy(clip) },
-                                onOpenHistory: { state.showMainWindow(.clipboard) })
+                                onOpenHistory: { state.showMainWindow(.clipboard) },
+                                onRemove: { remove(clip) })
                     }
                 }
             }
@@ -353,6 +354,15 @@ struct MenuPanel: View {
             copiedClip = clip.id
             try? await Task.sleep(for: .milliseconds(1200))
             if copiedClip == clip.id { copiedClip = nil }
+        }
+    }
+
+    /// Out of the panel and the history; the phone keeps its own clipboard.
+    private func remove(_ clip: Clip) {
+        if openClip == clip.id { openClip = nil }
+        for entry in clips.entries where entry.text == clip.text { clips.remove(entry) }
+        if clip.id == "last", let id = state.focusedDevice?.id {
+            state.update(deviceID: id, name: state.focusedDevice?.name ?? "") { $0.lastClipboard = "" }
         }
     }
 
@@ -444,16 +454,24 @@ struct MenuPanel: View {
                           scrolls: allNotifications) {
                     let featured = rows.first { NotificationRow.code($0) != nil }?.id
                     ForEach(rows) { entry in
-                        NotificationRow(entry: entry, open: openRow == entry.id, featured: entry.id == featured) {
-                            toggle($openRow, entry.id)
-                        }
+                        NotificationRow(entry: entry, open: openRow == entry.id, featured: entry.id == featured,
+                                        onToggle: { toggle($openRow, entry.id) },
+                                        onRemove: {
+                                            if openRow == entry.id { openRow = nil }
+                                            history.remove(id: entry.id)
+                                        })
                     }
                 }
                 // A new notification slides in at the top while the oldest of the four leaves at the
                 // bottom, so the list keeps its height and the menu bar window never resizes.
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
             }
-            moreRow(id: "notifications", hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
+            // The last line of the panel: Settings at its trailing corner, where a window keeps it.
+            HStack(spacing: 0) {
+                moreRow(id: "notifications", hidden: min(history.entries.count, Self.notificationsMax) - rows.count, grown: $allNotifications)
+                Spacer(minLength: 0)
+                IconButton(symbol: "gearshape", label: String(localized: "Settings…")) { state.showSettings() }
+            }
         }
     }
 

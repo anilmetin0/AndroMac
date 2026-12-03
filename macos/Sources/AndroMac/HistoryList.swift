@@ -59,13 +59,20 @@ struct HistoryList: View {
                 ForEach(days, id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
-                            HistoryRow(entry: entry, featured: entry.id == featured)
+                            HistoryRow(entry: entry, featured: entry.id == featured) { remove(entry) }
                                 .listRowInsets(EdgeInsets(
                                     top: Theme.Space.tight, leading: Theme.Space.small,
                                     bottom: Theme.Space.tight, trailing: Theme.Space.small
                                 ))
                                 .listRowBackground(Color.clear)
                                 .listRowSeparator(.hidden)
+                                // The system's own swipe: Clear is uncovered, a full swipe clears.
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button("Clear", role: .destructive) { remove(entry) }
+                                }
+                                .contextMenu {
+                                    Button("Clear", role: .destructive) { remove(entry) }
+                                }
                         }
                     } header: {
                         Text(Self.heading(group.day))
@@ -88,6 +95,10 @@ struct HistoryList: View {
         }
         // A count says something only while a search narrows the list.
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(filtered.count) / \(history.entries.count)"))
+    }
+
+    private func remove(_ entry: NotificationHistory.Entry) {
+        withAnimation(.snappy(duration: 0.25)) { history.remove(id: entry.id) }
     }
 
     /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
@@ -137,12 +148,15 @@ struct HistoryList: View {
     }
 }
 
-/// Icon, then one text column (app and time, title, text), then the code to copy and the picture
-/// as a trailing square. The newest notification with a code sits on a glass card.
+/// A notification as Notification Center draws one: its own glass card, the icon, then app and
+/// time on one line over the title and text, the code to copy and the picture at the trailing
+/// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 private struct HistoryRow: View {
     let entry: NotificationHistory.Entry
     var featured = false
+    let onClear: () -> Void
     @State private var copied = false
+    @State private var hovered = false
 
     private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
 
@@ -152,7 +166,7 @@ private struct HistoryRow: View {
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(spacing: Theme.Space.tight) {
                     Text(entry.app).lineLimit(1)
-                    Text(verbatim: "·")
+                    Spacer(minLength: Theme.Space.small)
                     RelativeTime(date: entry.date).fixedSize()
                 }
                 .font(Theme.Font.caption)
@@ -179,12 +193,30 @@ private struct HistoryRow: View {
             }
         }
         .padding(.horizontal, Theme.Space.large)
-        .padding(.vertical, Theme.Space.tight)
+        .padding(.vertical, Theme.Space.medium)
         .background {
-            if featured {
-                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous),
+                                     tint: featured ? Color.accentColor.opacity(0.15) : nil)
+        }
+        .overlay(alignment: .topLeading) {
+            if hovered {
+                Button(action: onClear) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(.regularMaterial))
+                        .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .offset(x: -6, y: -6)
+                .help("Clear")
+                .accessibilityLabel("Clear")
+                .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
         }
+        .onHover { hovered = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
     }
 
