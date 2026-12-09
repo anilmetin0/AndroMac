@@ -38,7 +38,8 @@ derlemeler bunun yerine commit'lerini listeler.
   kaydırınca yanında Temizle çıkar; satırın sonuna kadar kaydırınca hemen temizlenir. Üzerine
   gelince köşede çıkan × ve sağ tık menüsündeki Temizle de aynı işi yapar. Paneldeki kopyalar da
   kaydırılarak silinir; çift tıklama kopyayı ya da bildirimdeki kodu kopyalar.
-- Ayarlar bir tık uzakta: panel, sistem menülerindeki gibi AndroMac Ayarları… satırıyla biter.
+- Ayarlar bir tık uzakta: paneldeki telefon adının yanında çark var. Oradaki ad ve pencerenin kenar
+  çubuğunun üstündeki telefon kartı telefonun kendi sayfasını açar.
 - Telefon şarj olurken menü çubuğunda yüzdenin yanında şimşek, panelde içinde şimşek olan pil
   görünür; macOS kendi pilini böyle gösterir.
 

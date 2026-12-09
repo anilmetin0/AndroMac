@@ -37,7 +37,8 @@ raised. Nightly builds list their commits instead.
   panel, and Clear appears beside it; a swipe across the whole row clears it at once. × on a
   card's corner under the pointer and Clear in the right-click menu do the same. Copies in the
   panel swipe away too, and a double click copies one, or a notification's code.
-- Settings is one click away: AndroMac Settings… ends the panel, as in the system's menus.
+- Settings is one click away: a gear sits beside the phone's name in the panel. The phone's name
+  there, and its card on top of the window's sidebar, open the phone's own page.
 - While the phone charges, the menu bar shows a bolt beside its percentage, and the panel shows
   the battery with the bolt inside, as macOS does for its own.
 

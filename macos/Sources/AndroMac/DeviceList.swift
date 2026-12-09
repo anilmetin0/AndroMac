@@ -177,10 +177,12 @@ private struct PhoneSwitcher: View {
 
 /// The selected phone, top to bottom: who, state and battery on one line, the track and volume,
 /// then one row of actions. Everything secondary is one click further, in the More menu.
-private struct DeviceCard: View {
+struct DeviceCard: View {
 
     let device: PairedDevice
     let live: AppState.DeviceState?
+    /// On the phone's page in the window, where Settings is already in the sidebar.
+    var inWindow = false
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -258,7 +260,7 @@ private struct DeviceCard: View {
     private var header: some View {
         HStack(spacing: Theme.Space.small) {
             Button {
-                state.showMainWindow(.setting(.devices))
+                state.showMainWindow(.phone)
             } label: {
                 // As the Battery menu heads itself: the name in bold, the state under it in grey,
                 // a dot before it in the state's colour.
@@ -281,13 +283,17 @@ private struct DeviceCard: View {
             }
             .buttonStyle(.plain)
             // The address only on hover: it tells two phones apart without crowding the line.
-            .help(address.map { Text("Open device settings") + Text(verbatim: " · \($0)") } ?? Text("Open device settings"))
+            .help(address.map { Text("Open this phone") + Text(verbatim: " · \($0)") } ?? Text("Open this phone"))
             .accessibilityLabel("\(title), \(statusLine)")
             Spacer(minLength: Theme.Space.tight)
             // The battery belongs to the device, not to the panel: with two phones, one line at
             // the bottom could only ever describe one of them.
             if let battery = live?.battery, Store.shared.syncBattery {
                 BatteryLine(battery: battery)
+            }
+            // Settings one click away, as Control Center's modules end with theirs.
+            if !inWindow {
+                IconButton(symbol: "gearshape", label: String(localized: "Settings")) { state.showSettings() }
             }
             more
         }
@@ -573,6 +579,34 @@ struct PhoneControls: View {
             if let mode { msg["mode"] = mode }
             if let level { msg["level"] = level }
             await Server.shared.send(msg, to: deviceID)
+        }
+    }
+}
+
+/// The phone's own page in the window: the panel's card with room around it, then the way to its
+/// settings. The window's sidebar card opens it, and so does the phone's name in the panel.
+struct PhonePage: View {
+    @EnvironmentObject private var state: AppState
+
+    var body: some View {
+        _ = state.pairedDevicesChanged
+        let paired = Store.shared.pairedDevices
+        let device = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
+        return ScrollView {
+            if let device {
+                VStack(alignment: .leading, spacing: Theme.Space.medium) {
+                    DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
+                        .padding(Theme.Space.medium)
+                        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+                    Button("Phone settings…") { state.requestedTab = .setting(.devices) }
+                        .buttonStyle(.link)
+                }
+                .frame(maxWidth: 460)
+                .padding(Theme.Space.large)
+                .frame(maxWidth: .infinity)
+            } else {
+                EmptyState(symbol: "smartphone", message: String(localized: "No phone paired"))
+            }
         }
     }
 }

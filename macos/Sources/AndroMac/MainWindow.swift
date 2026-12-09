@@ -10,6 +10,8 @@ import SwiftUI
 struct MainWindow: View {
 
     enum Tab: Hashable {
+        /// The phone on top of the sidebar: the panel's card at window size.
+        case phone
         case messages, notifications, clipboard, apps
         case setting(SettingsSection)
 
@@ -37,6 +39,7 @@ struct MainWindow: View {
 
         var title: LocalizedStringKey {
             switch self {
+            case .phone: return "Phone"
             case .messages: return "Messages"
             case .notifications: return "Notifications"
             case .clipboard: return "Clipboard"
@@ -57,6 +60,7 @@ struct MainWindow: View {
 
         var symbol: String {
             switch self {
+            case .phone: return "smartphone"
             case .messages: return "message"
             case .notifications: return "bell"
             case .clipboard: return "doc.on.clipboard"
@@ -68,6 +72,7 @@ struct MainWindow: View {
         /// A glyph that reads at tile size: some outline symbols turned into blobs once filled.
         var tileSymbol: String {
             switch self {
+            case .phone: return "smartphone"
             case .messages: return "message.fill"
             case .notifications, .setting(.notifications): return "bell.fill"
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
@@ -83,6 +88,7 @@ struct MainWindow: View {
         var tint: Color {
             switch self {
             case .messages: return .green
+            case .phone: return .teal
             case .notifications, .setting(.notifications): return .red
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
@@ -238,14 +244,14 @@ struct MainWindow: View {
     }
 
     /// The phone the panel has open, on top of the sidebar: its name, whether it is here and the
-    /// battery. A click opens the Devices settings.
+    /// battery. A click opens the phone's own page.
     @ViewBuilder
     private var phoneCard: some View {
         let live = state.focusedDevice
         let paired = Store.shared.pairedDevices.first { $0.id == (live?.id ?? state.focusedDeviceID) }
             ?? Store.shared.pairedDevices.first
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
-            Button { state.requestedTab = .setting(.devices) } label: {
+            Button { state.requestedTab = .phone } label: {
                 HStack(spacing: Theme.Space.medium) {
                     Image(systemName: "smartphone")
                         .font(Theme.Font.body)
@@ -276,7 +282,7 @@ struct MainWindow: View {
                 .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true)
             }
             .buttonStyle(.plain)
-            .help("Open device settings")
+            .help("Open this phone")
             .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live))"))
         }
     }
@@ -306,6 +312,7 @@ struct MainWindow: View {
     @ViewBuilder
     private var content: some View {
         switch state.requestedTab {
+        case .phone: PhonePage()
         case .messages: MessagesView()
         case .notifications: HistoryList(query: query)
         case .clipboard: ClipboardList(query: query)
