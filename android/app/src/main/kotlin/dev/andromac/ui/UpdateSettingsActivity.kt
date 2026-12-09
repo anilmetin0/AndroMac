@@ -95,47 +95,55 @@ class UpdateSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.update_section_check)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.update_check), state.check, {
-                            store.updateCheck = it
-                            if (it) check() else refresh()
-                        }, subtitle = stringResource(R.string.update_check_note))
-                        SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
-                            subtitle = stringResource(R.string.update_ready))
+                        item {
+                            SwitchRow(stringResource(R.string.update_check), state.check, {
+                                store.updateCheck = it
+                                if (it) check() else refresh()
+                            }, subtitle = stringResource(R.string.update_check_note))
+                        }
+                        item {
+                            SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
+                                subtitle = stringResource(R.string.update_ready))
+                        }
                     }
                 }
                 item {
                     GroupCard {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
-                            // One line: what the install is doing or why it stopped, else what the last check found.
-                            Text(
-                                state.summary, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                            if (state.downloading) {
-                                val percent = state.percent
-                                if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                        block {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                                // One line: what the install is doing or why it stopped, else what the last check found.
+                                Text(
+                                    state.summary, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                )
+                                if (state.downloading) {
+                                    val percent = state.percent
+                                    if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                    else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                                }
+                                ReleaseNotes(state.notes)
+                                Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.align(Alignment.End)) { Text(state.button) }
                             }
-                            ReleaseNotes(state.notes)
-                            Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.align(Alignment.End)) { Text(state.button) }
                         }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_advanced)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.update_beta), state.beta, {
-                            betaUpdates = it
-                            forgetFoundUpdate(store)
-                            // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
-                            Link.send(Protocol.updateChannel(it))
-                            // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
-                            // with the check on; stable never offers a lower build than the one running, so
-                            // switching back is never a downgrade. A check still running for the old channel
-                            // re-runs by itself ([runUpdateCheck]).
-                            if (it || store.updateCheck) check() else refresh()
-                        })
+                        item {
+                            SwitchRow(stringResource(R.string.update_beta), state.beta, {
+                                betaUpdates = it
+                                forgetFoundUpdate(store)
+                                // One channel on both sides: the Mac moves its own switch (PROTOCOL §5).
+                                Link.send(Protocol.updateChannel(it))
+                                // Turning Beta on asks the beta channel at once: the switch is the consent. Off, only
+                                // with the check on; stable never offers a lower build than the one running, so
+                                // switching back is never a downgrade. A check still running for the old channel
+                                // re-runs by itself ([runUpdateCheck]).
+                                if (it || store.updateCheck) check() else refresh()
+                            })
+                        }
                     }
                 }
             }

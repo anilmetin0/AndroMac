@@ -6,8 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.andromac.R
@@ -25,6 +22,7 @@ import dev.andromac.net.LinkService
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.ValueRow
@@ -72,47 +70,50 @@ class ConnectionActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.connection_section_macs)) }
                 item {
                     GroupCard {
-                        for (item in state.macs) {
+                        for (row in state.macs) item {
                             // The Mac in use says the link's state under its name: one place, no separate Status.
-                            val detail = if (item.active) listOfNotNull(state.state, state.lastSeen).joinToString(" · ") else item.detail
-                            ListItem(
+                            val detail = if (row.active) listOfNotNull(state.state, state.lastSeen).joinToString(" · ") else row.detail
+                            SegmentRow(
                                 supportingContent = detail.ifEmpty { null }?.let { { Text(it) } },
                                 leadingContent = { IconBox(R.drawable.ic_laptop) },
-                                trailingContent = if (item.active && state.macs.size > 1) {
+                                trailingContent = if (row.active && state.macs.size > 1) {
                                     { Text(stringResource(R.string.mac_in_use), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
                                 } else null,
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.combinedClickable(
+                                interaction = Modifier.combinedClickable(
                                     role = Role.Button,
-                                    onLongClick = { forgetting = item.mac },
+                                    onLongClick = { forgetting = row.mac },
                                     onClick = {
-                                        if (item.active) {
+                                        if (row.active) {
                                             if (!state.connected) LinkService.start(this@ConnectionActivity, LinkService.ACTION_CONNECT)
                                         } else {
-                                            store.activate(item.mac)
+                                            store.activate(row.mac)
                                             LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
                                             render()
                                         }
                                     },
                                 ),
-                            ) { Text(item.name) }
+                            ) { Text(row.name) }
                         }
-                        if (state.paired && !state.connected) {
+                        if (state.paired && !state.connected) item {
                             NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false) {
                                 LinkService.start(this@ConnectionActivity, LinkService.ACTION_CONNECT)
                             }
                         }
-                        NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false) {
-                            if (search == null) search = MacSearch(this@ConnectionActivity, store).also { it.search() }
+                        item {
+                            NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false) {
+                                if (search == null) search = MacSearch(this@ConnectionActivity, store).also { it.search() }
+                            }
                         }
                     }
                 }
                 if (state.paired) item {
                     GroupCard {
-                        NavRow(
-                            stringResource(R.string.unpair), chevron = false,
-                            titleColor = MaterialTheme.colorScheme.error,
-                        ) { store.activeMac?.let { forgetting = it } }
+                        item {
+                            NavRow(
+                                stringResource(R.string.unpair), chevron = false,
+                                titleColor = MaterialTheme.colorScheme.error,
+                            ) { store.activeMac?.let { forgetting = it } }
+                        }
                     }
                 }
             }

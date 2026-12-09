@@ -35,14 +35,14 @@ class NotificationSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.notif_section_apps)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.apps_button), subtitle = appFilter) { startActivity(Intent(this@NotificationSettingsActivity, AppsActivity::class.java)) }
+                        item { NavRow(stringResource(R.string.apps_button), subtitle = appFilter) { startActivity(Intent(this@NotificationSettingsActivity, AppsActivity::class.java)) } }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.notif_section_which)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.sync_silent), silent, { silent = it; store.syncSilentNotifications = it }, subtitle = stringResource(R.string.silent_note))
-                        SwitchRow(stringResource(R.string.only_when_locked), onlyLocked, { onlyLocked = it; store.onlyWhenLocked = it }, subtitle = stringResource(R.string.only_when_locked_note))
+                        item { SwitchRow(stringResource(R.string.sync_silent), silent, { silent = it; store.syncSilentNotifications = it }, subtitle = stringResource(R.string.silent_note)) }
+                        item { SwitchRow(stringResource(R.string.only_when_locked), onlyLocked, { onlyLocked = it; store.onlyWhenLocked = it }, subtitle = stringResource(R.string.only_when_locked_note)) }
                     }
                 }
                 item { NoteText(stringResource(R.string.notif_always_filtered)) }

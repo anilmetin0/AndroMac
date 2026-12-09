@@ -39,20 +39,20 @@ class HelpActivity : ComponentActivity() {
             AndroMacScaffold(stringResource(R.string.help_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.help_section_state)) }
                 item {
-                    GroupCard { for ((label, value) in diagnostics) ValueRow(label, value) }
+                    GroupCard { for ((label, value) in diagnostics) item { ValueRow(label, value) } }
                 }
                 item { SectionHeader(stringResource(R.string.help_mac_missing)) }
-                item { GroupCard { Prose(stringResource(R.string.help_mac_missing_steps)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_mac_missing_steps)) } } }
                 item { SectionHeader(stringResource(R.string.help_away)) }
-                item { GroupCard { Prose(stringResource(R.string.help_away_steps)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_away_steps)) } } }
                 item { SectionHeader(stringResource(R.string.help_link_drops)) }
-                item { GroupCard { Prose(stringResource(R.string.help_link_drops_steps)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_link_drops_steps)) } } }
                 item { SectionHeader(stringResource(R.string.help_notifications_missing)) }
-                item { GroupCard { Prose(stringResource(R.string.help_notifications_missing_steps)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_notifications_missing_steps)) } } }
                 item { SectionHeader(stringResource(R.string.help_notification_access)) }
-                item { GroupCard { Prose(stringResource(R.string.help_notification_access_steps)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_notification_access_steps)) } } }
                 item { SectionHeader(stringResource(R.string.help_section_how)) }
-                item { GroupCard { Prose(stringResource(R.string.help_how_it_works)) } }
+                item { GroupCard { block { Prose(stringResource(R.string.help_how_it_works)) } } }
             }
         }
     }

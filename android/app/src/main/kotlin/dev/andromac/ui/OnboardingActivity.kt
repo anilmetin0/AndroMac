@@ -168,7 +168,7 @@ class OnboardingActivity : ComponentActivity() {
                 )
             }
             if (s.kind != null) {
-                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { PermissionRows(stepPermissions(s), tick) } }
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { permissionRows(stepPermissions(s), tick) } }
             }
             if (s == Step.CONNECT) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) {

@@ -14,13 +14,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,6 +27,8 @@ import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
 import dev.andromac.net.LinkService
+import dev.andromac.ui.components.GroupScope
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.LocalStatusColors
 
 /**
@@ -241,31 +240,32 @@ fun Activity.onPermissionsResult(permissions: Array<out String>, grantResults: I
  * granted row opens its settings screen, where it can be revoked. [tick] changes whenever the
  * states may have (back from a dialog or a settings screen), so the rows are read again.
  */
+fun GroupScope.permissionRows(permissions: List<Permission>, tick: Int) {
+    for (permission in permissions) item { PermissionRow(permission, tick) }
+}
+
 @Composable
-fun PermissionRows(permissions: List<Permission>, tick: Int) {
+private fun PermissionRow(permission: Permission, tick: Int) {
     val activity = LocalActivity.current!!
-    for (permission in permissions) {
-        val granted = remember(tick, permission) { permission.granted(activity) }
-        val stopped = remember(tick, permission) { !granted && permission.stopped(activity) }
-        ListItem(
-            supportingContent = { Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes)) },
-            trailingContent = {
-                if (granted) {
-                    Icon(
-                        painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted),
-                        tint = LocalStatusColors.current.ok,
-                    )
-                } else {
-                    FilledTonalButton(onClick = { activity.grant(permission) }) {
-                        Text(stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow))
-                    }
+    val granted = remember(tick, permission) { permission.granted(activity) }
+    val stopped = remember(tick, permission) { !granted && permission.stopped(activity) }
+    SegmentRow(
+        supportingContent = { Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes)) },
+        trailingContent = {
+            if (granted) {
+                Icon(
+                    painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted),
+                    tint = LocalStatusColors.current.ok,
+                )
+            } else {
+                FilledTonalButton(onClick = { activity.grant(permission) }) {
+                    Text(stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow))
                 }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable(role = Role.Button) {
-                if (!permission.granted(activity)) activity.grant(permission)
-                else runCatching { activity.startActivity(permission.settingsIntent(activity)) }
-            },
-        ) { Text(stringResource(permission.titleRes)) }
-    }
+            }
+        },
+        interaction = Modifier.clickable(role = Role.Button) {
+            if (!permission.granted(activity)) activity.grant(permission)
+            else runCatching { activity.startActivity(permission.settingsIntent(activity)) }
+        },
+    ) { Text(stringResource(permission.titleRes)) }
 }

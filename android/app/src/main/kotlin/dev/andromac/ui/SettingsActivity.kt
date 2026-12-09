@@ -10,8 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +32,7 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.setAndroMacContent
@@ -67,98 +65,123 @@ class SettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.settings_devices)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.settings_connection), subtitle = state.connection, icon = R.drawable.ic_laptop) {
-                            open(ConnectionActivity::class.java)
+                        item {
+                            NavRow(stringResource(R.string.settings_connection), subtitle = state.connection, icon = R.drawable.ic_laptop) {
+                                open(ConnectionActivity::class.java)
+                            }
                         }
-                        NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
-                            if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
-                            else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                        item {
+                            NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
+                                if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
+                                else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                            }
                         }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_sync_sharing)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.settings_notifications), subtitle = state.notifications, icon = R.drawable.ic_bell) {
-                            open(NotificationSettingsActivity::class.java)
-                        }
-                        NavRow(stringResource(R.string.settings_clipboard), subtitle = state.clipboard, icon = R.drawable.ic_clipboard) {
-                            open(ClipboardSettingsActivity::class.java)
-                        }
-                        NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
-                        NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
-                        SwitchRow(stringResource(R.string.sync_media), state.media, {
-                            // refresh() moving the switch to a value set on the other screen is no change made here.
-                            if (it != store.syncMedia) {
-                                store.syncMedia = it
-                                MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
+                        item {
+                            NavRow(stringResource(R.string.settings_notifications), subtitle = state.notifications, icon = R.drawable.ic_bell) {
+                                open(NotificationSettingsActivity::class.java)
                             }
-                            refresh()
-                        }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
-                        SwitchRow(
-                            stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() },
-                            subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
-                        )
-                        SwitchRow(
-                            stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
-                            { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_laptop,
-                        )
+                        }
+                        item {
+                            NavRow(stringResource(R.string.settings_clipboard), subtitle = state.clipboard, icon = R.drawable.ic_clipboard) {
+                                open(ClipboardSettingsActivity::class.java)
+                            }
+                        }
+                        item { NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) } }
+                        item { NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) } }
+                        item {
+                            SwitchRow(stringResource(R.string.sync_media), state.media, {
+                                // refresh() moving the switch to a value set on the other screen is no change made here.
+                                if (it != store.syncMedia) {
+                                    store.syncMedia = it
+                                    MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
+                                }
+                                refresh()
+                            }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
+                        }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() },
+                                subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                            )
+                        }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
+                                { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_laptop,
+                            )
+                        }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.section_app)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) }
+                        item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
                         // In-app language selection arrived with API 33; below that the row has nothing to open.
-                        if (Build.VERSION.SDK_INT >= 33) {
+                        if (Build.VERSION.SDK_INT >= 33) item {
                             NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_language) {
                                 startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                             }
                         }
-                        NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) }
+                        item { NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) } }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_support)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
-                            open(HelpActivity::class.java)
+                        item {
+                            NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
+                                open(HelpActivity::class.java)
+                            }
                         }
-                        NavRow(
-                            stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
-                            icon = R.drawable.ic_send, chevron = false,
-                        ) { BugReport.share(this@SettingsActivity) }
-                        ListItem(
-                            leadingContent = { IconBox(R.drawable.ic_info) },
-                            supportingContent = { Text(state.version) },
-                            trailingContent = {
-                                IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
-                                    Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))
-                                }
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        ) { Text(stringResource(R.string.settings_about)) }
+                        item {
+                            NavRow(
+                                stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
+                                icon = R.drawable.ic_send, chevron = false,
+                            ) { BugReport.share(this@SettingsActivity) }
+                        }
+                        item {
+                            SegmentRow(
+                                leadingContent = { IconBox(R.drawable.ic_info) },
+                                supportingContent = { Text(state.version) },
+                                trailingContent = {
+                                    IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
+                                        Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))
+                                    }
+                                },
+                            ) { Text(stringResource(R.string.settings_about)) }
+                        }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_advanced)) }
                 item {
                     GroupCard {
                         val mac = activeMac
-                        NavRow(
-                            stringResource(R.string.settings_mac_address),
-                            subtitle = mac?.manualAddress ?: stringResource(
-                                if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
-                            ),
-                            icon = R.drawable.ic_wifi,
-                            enabled = mac != null,
-                        ) { editMacAddress = true }
-                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
-                            open(OnboardingActivity::class.java)
+                        item {
+                            NavRow(
+                                stringResource(R.string.settings_mac_address),
+                                subtitle = mac?.manualAddress ?: stringResource(
+                                    if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
+                                ),
+                                icon = R.drawable.ic_wifi,
+                                enabled = mac != null,
+                            ) { editMacAddress = true }
                         }
-                        NavRow(
-                            stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
-                            icon = R.drawable.ic_delete, titleColor = MaterialTheme.colorScheme.error, chevron = false,
-                        ) { confirmReset = true }
+                        item {
+                            NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
+                                open(OnboardingActivity::class.java)
+                            }
+                        }
+                        item {
+                            NavRow(
+                                stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
+                                icon = R.drawable.ic_delete, titleColor = MaterialTheme.colorScheme.error, chevron = false,
+                            ) { confirmReset = true }
+                        }
                     }
                 }
             }

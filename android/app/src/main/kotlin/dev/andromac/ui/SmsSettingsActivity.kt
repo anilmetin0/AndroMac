@@ -36,18 +36,20 @@ class SmsSettingsActivity : ComponentActivity() {
                 item { NoteText(stringResource(R.string.sms_intro)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.sms_enable), enabled, {
-                            enabled = it
-                            if (it != store.sms) {    // onResume re-reading it is no change
-                                store.sms = it
-                                SmsBridge.settingChanged()        // a live link starts or stops listening now
-                                if (it) grant(listOf(Permission.SMS, Permission.CONTACTS))
-                            }
-                        }, subtitle = stringResource(R.string.sms_enable_note))
+                        item {
+                            SwitchRow(stringResource(R.string.sms_enable), enabled, {
+                                enabled = it
+                                if (it != store.sms) {    // onResume re-reading it is no change
+                                    store.sms = it
+                                    SmsBridge.settingChanged()        // a live link starts or stops listening now
+                                    if (it) grant(listOf(Permission.SMS, Permission.CONTACTS))
+                                }
+                            }, subtitle = stringResource(R.string.sms_enable_note))
+                        }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.sms_access)) }
-                item { GroupCard { PermissionRows(listOf(Permission.SMS, Permission.CONTACTS), tick) } }
+                item { GroupCard { permissionRows(listOf(Permission.SMS, Permission.CONTACTS), tick) } }
             }
         }
     }

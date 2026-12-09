@@ -30,9 +30,9 @@ private fun ComponentsPreview() {
                     ActionTile("Files", R.drawable.ic_folder, {}, Modifier.weight(1f), enabled = false)
                 }
                 GroupCard {
-                    SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell)
-                    NavRow("Clipboard", subtitle = "Auto-paste", icon = R.drawable.ic_clipboard, onClick = {})
-                    StepRow(true, "Open AndroMac on your Mac", "Mac seen on the network")
+                    item { SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell) }
+                    item { NavRow("Clipboard", subtitle = "Auto-paste", icon = R.drawable.ic_clipboard, onClick = {}) }
+                    item { StepRow(true, "Open AndroMac on your Mac", "Mac seen on the network") }
                 }
             }
         }

@@ -32,11 +32,13 @@ class FileSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.file_section)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; store.fileTransfer = it }, subtitle = stringResource(R.string.file_enable_note))
-                        SwitchRow(
-                            stringResource(R.string.file_auto_accept), auto, { auto = it; store.fileAutoAccept = it },
-                            subtitle = stringResource(R.string.file_auto_accept_note), enabled = enabled,
-                        )
+                        item { SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; store.fileTransfer = it }, subtitle = stringResource(R.string.file_enable_note)) }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.file_auto_accept), auto, { auto = it; store.fileAutoAccept = it },
+                                subtitle = stringResource(R.string.file_auto_accept_note), enabled = enabled,
+                            )
+                        }
                     }
                 }
             }

@@ -42,18 +42,20 @@ class ClipboardSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.clip_section_incoming)) }
                 item {
                     GroupCard {
-                        SwitchRow(stringResource(R.string.clip_auto_paste), autoPaste, { autoPaste = it; store.clipboardAutoPaste = it }, subtitle = stringResource(R.string.clip_auto_paste_note))
+                        item { SwitchRow(stringResource(R.string.clip_auto_paste), autoPaste, { autoPaste = it; store.clipboardAutoPaste = it }, subtitle = stringResource(R.string.clip_auto_paste_note)) }
                         // With auto-paste off, the notification is the only way in: it must not be turned off.
-                        SwitchRow(stringResource(R.string.clip_notify), notify, { notify = it; store.clipboardNotify = it }, subtitle = stringResource(R.string.clip_notify_note), enabled = autoPaste)
+                        item { SwitchRow(stringResource(R.string.clip_notify), notify, { notify = it; store.clipboardNotify = it }, subtitle = stringResource(R.string.clip_notify_note), enabled = autoPaste) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.clip_section_outgoing)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
-                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        item {
+                            NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
+                                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                            }
                         }
-                        SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note))
+                        item { SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note)) }
                     }
                 }
                 item { NoteText(stringResource(R.string.clip_limitation)) }

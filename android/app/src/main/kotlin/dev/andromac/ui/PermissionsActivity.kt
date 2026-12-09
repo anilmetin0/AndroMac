@@ -31,7 +31,7 @@ class PermissionsActivity : ComponentActivity() {
                     Permission.Kind.OPTIONAL to R.string.permission_optional,
                 )) {
                     item { SectionHeader(stringResource(label)) }
-                    item { GroupCard { PermissionRows(Permission.current(kind), tick) } }
+                    item { GroupCard { permissionRows(Permission.current(kind), tick) } }
                 }
             }
         }
