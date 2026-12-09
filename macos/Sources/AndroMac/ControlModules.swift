@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 // The phone's controls, plain as the system's own menu bar menus: rows on the panel's material,
@@ -54,10 +55,63 @@ struct NowPlaying: View {
     let media: AppState.Media
     let deviceID: String
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Decoded once per cover: the body runs on every play and pause.
+    private var cover: NSImage? { media.art.flatMap(Self.decoded) }
+
+    private static let cache = NSCache<NSData, NSImage>()
+    private static func decoded(_ data: Data) -> NSImage? {
+        if let image = cache.object(forKey: data as NSData) { return image }
+        guard let image = NSImage(data: data) else { return nil }
+        cache.setObject(image, forKey: data as NSData)
+        return image
+    }
+
     var body: some View {
+        if let cover {
+            // With a cover, as Now Playing shows it: the art, and behind everything the same art
+            // blurred into a backdrop, dimmed so the title and the controls stay legible.
+            content(cover)
+                .padding(Theme.Space.small + 2)
+                .background {
+                    // Filled into the card's own frame: a bare scaledToFill image grows past it.
+                    Color.clear
+                        .overlay {
+                            Image(nsImage: cover)
+                                .resizable()
+                                .scaledToFill()
+                                .blur(radius: 28, opaque: true)
+                                .saturation(1.3)
+                        }
+                        .overlay(colorScheme == .dark ? Color.black.opacity(0.35) : Color.white.opacity(0.35))
+                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                        .animation(.easeInOut(duration: 0.4), value: media.art)
+                }
+                .transition(.opacity)
+        } else {
+            content(nil)
+        }
+    }
+
+    private func content(_ cover: NSImage?) -> some View {
         VStack(spacing: Theme.Space.small) {
             HStack(spacing: Theme.Space.small + 2) {
-                AppIcon(pkg: media.pkg, fallback: media.app, size: 36)
+                if let cover {
+                    Image(nsImage: cover)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                        // The player's icon on the cover's corner, as macOS badges a document.
+                        .overlay(alignment: .bottomTrailing) {
+                            AppIcon(pkg: media.pkg, fallback: media.app, size: 16).offset(x: 4, y: 4)
+                        }
+                        .accessibilityHidden(true)
+                } else {
+                    AppIcon(pkg: media.pkg, fallback: media.app, size: 36)
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(media.title)
                         .font(Theme.Font.heading)

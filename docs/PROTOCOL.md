@@ -486,6 +486,12 @@ with a 300 ms coalescing window, and identical content is not sent twice. Positi
 not synced because that would require a timer (§6.10). If media sync is switched off
 (`sync_media`), nothing is sent at all.
 
+`art` (optional) is the track's cover: base64 JPEG, at most 256 px on the long side and 32 KiB,
+from `METADATA_KEY_ART`, `ALBUM_ART` or `DISPLAY_ICON`. It goes once per track (package, title,
+artist and album) and again after a reconnect or after `active:false`; a message without it
+keeps the cover the Mac has for the same title, artist and `pkg`, and drops it for another
+track. The Mac checks and re-encodes it as it does a notification's `img`.
+
 ### `media_control`, macOS → Android
 ```json
 {"t":"media_control","cmd":"play"}

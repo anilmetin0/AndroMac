@@ -50,7 +50,10 @@ enum DemoMode {
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
                                           temperature: 29.4, updated: Date()),
                 media: AppState.Media(playing: true, title: "Sunlight", artist: "Hozier", app: "Spotify",
-                                      pkg: "com.spotify.music"),
+                                      pkg: "com.spotify.music",
+                                      art: picture(named: "demo-sunset").flatMap {
+                                          NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
+                                      }),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 system: AppState.PhoneSystem(ringer: "vibrate", volume: 9, volumeMax: 15,

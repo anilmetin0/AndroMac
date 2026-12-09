@@ -744,15 +744,20 @@ actor Server {
                 }
                 break
             }
-            let m = AppState.Media(
+            var m = AppState.Media(
                 playing: msg["playing"] as? Bool ?? false,
                 title: clip(msg["title"]),
                 artist: clip(msg["artist"]),
                 app: clip(msg["app"]),
                 pkg: clip(msg["pkg"])
             )
+            // Untrusted like a notification's picture: checked and re-encoded before it is shown.
+            let art = NotificationImage.sanitize(base64: msg["art"], kind: "picture")?.data
             await MainActor.run {
-                AppState.shared.update(deviceID: deviceID, name: mediaName) { $0.media = m }
+                AppState.shared.update(deviceID: deviceID, name: mediaName) { device in
+                    m.art = art ?? (m.sameTrack(device.media) ? device.media?.art : nil)
+                    device.media = m
+                }
             }
 
         case "system":

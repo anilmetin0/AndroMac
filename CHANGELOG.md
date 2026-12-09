@@ -15,7 +15,9 @@ raised. Nightly builds list their commits instead.
   than the panel in both light and dark mode; several from one app stack, the cards under the top
   one edging out below it, and a click on them opens the stack under the app's name with Show less.
 - **The panel grows and shrinks smoothly** when a list opens or a row unfolds, instead of jumping
-  to its new height. Rows scrolled under a section title fade out instead of being cut.
+  to its new height. Rows scrolled under a section title fade and blur instead of being cut.
+- **Album art on the Mac.** What is playing shows the track's cover, with the player's icon on its
+  corner, over the same cover blurred into a backdrop. The phone sends it once per track.
 - The round Ring, Screen, Messages and Files buttons light up less under the pointer.
 - Settings → Advanced opens from its title too, not only from its arrow; Reset AndroMac sits on a
   row with what it does.

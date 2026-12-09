@@ -619,6 +619,17 @@ private struct GrownList<Header: View, Rows: View>: View {
     let max: CGFloat
     let header: Header
     let rows: Rows
+    private func edgeBlur(_ edge: VerticalEdge) -> some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .mask(LinearGradient(colors: [.black, .clear],
+                                 startPoint: edge == .top ? .top : .bottom,
+                                 endPoint: edge == .top ? .bottom : .top))
+            .frame(height: 22)
+            .padding(.horizontal, -Self.bleed)
+            .allowsHitTesting(false)
+    }
+
     /// Whether rows lie past the top and the bottom edge, each faded there.
     @State private var edges = ScrollEdges.Hidden()
 
@@ -649,6 +660,10 @@ private struct GrownList<Header: View, Rows: View>: View {
                 // The view's own frame is the text column; the rows' cards reach past it.
                 .padding(.horizontal, -Self.bleed)
             }
+            // Over the faded rows, a strip of material that blurs them as well, as the system's
+            // scroll edge effect does under a toolbar; strongest at the very edge.
+            .overlay(alignment: .top) { edgeBlur(.top).opacity(edges.top ? 1 : 0) }
+            .overlay(alignment: .bottom) { edgeBlur(.bottom).opacity(edges.bottom ? 1 : 0) }
             .modifier(ScrollEdges(value: $edges))
             // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
             .scrollDisabled(height <= max)

@@ -15,7 +15,9 @@ derlemeler bunun yerine commit'lerini listeler.
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
 - **Panel yumuşakça büyüyüp küçülür:** bir liste ya da satır açılınca yeni boyuna atlamaz.
-  Bölüm başlığının altına kayan satırlar kesilmez, silikleşir.
+  Bölüm başlığının altına kayan satırlar kesilmez, silikleşip bulanıklaşır.
+- **Mac'te albüm kapağı.** Çalan şarkı kapağıyla görünür; kapağın köşesinde çalan uygulamanın
+  simgesi, arkada aynı kapak bulanık zemin olarak durur. Telefon kapağı her şarkıda bir kez gönderir.
 - Yuvarlak Çaldır, Ekran, Mesajlar ve Dosyalar düğmeleri fareyle üstüne gelince daha az parlar.
 - Ayarlar → Gelişmiş artık yalnız okuyla değil başlığından da açılır; AndroMac'i Sıfırla ne
   yaptığını söyleyen satırında durur.
