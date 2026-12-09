@@ -201,7 +201,16 @@ struct DeviceCard: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
-            header
+            // In the panel the phone heads it on a tile of its own, as Weather heads its menu.
+            if inWindow {
+                header
+            } else {
+                header
+                    .padding(.horizontal, Theme.Space.small + 2)
+                    .padding(.vertical, Theme.Space.small)
+                    .background(.primary.opacity(0.06),
+                                in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+            }
             if connected {
                 actions
                 if (Store.shared.syncMedia && live?.media != nil) || live?.system != nil {
@@ -530,6 +539,8 @@ struct PhoneControls: View {
                 }
             )
             .controlSize(.small)
+            // In a grouped Form an unlabeled slider still takes the label column and starts mid-row.
+            .labelsHidden()
             .accessibilityLabel("Phone volume")
             .accessibilityValue("\(percent)%")
             Image(systemName: "speaker.wave.3.fill")
@@ -585,22 +596,28 @@ struct PhoneControls: View {
 struct PhonePage: View {
     @EnvironmentObject private var state: AppState
 
+    /// The phone, then its calls, in the grouped form every settings page uses, so edges and
+    /// widths line up with the rest of the window.
     var body: some View {
         _ = state.pairedDevicesChanged
         let paired = Store.shared.pairedDevices
         let device = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
-        return ScrollView {
+        return Group {
             if let device {
-                VStack(alignment: .leading, spacing: Theme.Space.medium) {
-                    DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
-                        .padding(Theme.Space.medium)
-                        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                    Button("Phone settings…") { state.requestedTab = .setting(.devices) }
-                        .buttonStyle(.link)
+                Form {
+                    Section {
+                        DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
+                    } footer: {
+                        HStack {
+                            Spacer()
+                            Button("Phone settings…") { state.requestedTab = .setting(.devices) }
+                                .buttonStyle(.link)
+                        }
+                    }
+                    BluetoothCallSettings()
                 }
-                .frame(maxWidth: 460)
-                .padding(Theme.Space.large)
-                .frame(maxWidth: .infinity)
+                .formStyle(.grouped)
+                .softScrollEdges()
             } else {
                 EmptyState(symbol: "smartphone", message: String(localized: "No phone paired"))
             }

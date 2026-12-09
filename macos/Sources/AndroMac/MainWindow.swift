@@ -166,6 +166,8 @@ struct MainWindow: View {
             }
             .onChange(of: state.requestedTab) { query = "" }
         }
+        // The desktop shows through, blurred, as in Notification Center and Control Center.
+        .translucentWindow()
         // With a page's settings open the window may not get narrower than its three columns:
         // at the old 760 the split view clipped the sidebar and the inspector, and pushed the
         // sidebar off the leading edge and back while it laid out.
@@ -390,5 +392,12 @@ private struct PageSettings: ViewModifier {
                     }
                 }
             }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func translucentWindow() -> some View {
+        if #available(macOS 15.0, *) { containerBackground(.thinMaterial, for: .window) } else { self }
     }
 }

@@ -357,8 +357,8 @@ struct BluetoothCallSettings: View {
     /// Sections for a grouped `Form`: Settings → Calls, and the calls page of the welcome window.
     var body: some View {
         // The automatic route first: the phone bonds on its own when it advertises `bt_pair`.
-        if let phone = pairable, !calls.connected, !calls.connecting {
-            Section {
+        Section {
+            if let phone = pairable, !calls.connected, !calls.connecting {
                 LabeledContent {
                     HStack(spacing: Theme.Space.small) {
                         if calls.pairing { ProgressView().controlSize(.small) }
@@ -369,12 +369,7 @@ struct BluetoothCallSettings: View {
                     Text(phone.name)
                     Text("Pairs with this Mac over Bluetooth")
                 }
-            } footer: {
-                if let note = calls.pairNote { Text(note).formNote() }
             }
-        }
-
-        Section {
             if calls.phones.isEmpty {
                 LabeledContent("Phone", value: String(localized: "None paired over Bluetooth"))
             } else {
@@ -406,8 +401,11 @@ struct BluetoothCallSettings: View {
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        } header: {
+            Text("Calls")
         } footer: {
-            Text("If macOS can't open the call audio, the call stays on the phone").formNote()
+            if let note = calls.pairNote { Text(note).formNote() }
+            else { Text("If macOS can't open the call audio, the call stays on the phone").formNote() }
         }
         // Listing paired devices raises the Bluetooth prompt, so it runs on its own only once
         // that is answered; the Refresh button asks for it.

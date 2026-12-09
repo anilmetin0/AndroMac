@@ -46,6 +46,9 @@ derlemeler bunun yerine commit'lerini listeler.
   Mac'te bildirime tıklayınca hepsi Finder'da seçili açılır.
 - Bildirim kartlarında saat hep aynı köşede durur; düğmeler yalnız bildirim telefonda hâlâ
   duruyorsa görünür. Kopyalanan metindeki uzun tire dizileri listelerde kısalır.
+- Penceredeki telefon sayfası aramaları da içerir, ayar sayfalarıyla aynı düzende; pencerenin
+  arkasında masaüstü bulanık görünür. Panelde telefon başlığı kendi kutusunda durur, bildirimin ×
+  düğmesi satırın sağ köşesindedir, kaydırınca tam boy Temizle çıkar.
 
 ### Düzeltilenler
 
