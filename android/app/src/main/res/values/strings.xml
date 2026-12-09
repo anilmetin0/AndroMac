@@ -230,6 +230,10 @@
     <string name="file_sending">Sending %1$s</string>
     <string name="file_received">File received</string>
     <string name="file_received_tap">Tap to open</string>
+    <plurals name="files_received">
+        <item quantity="one">%d file received</item>
+        <item quantity="other">%d files received</item>
+    </plurals>
     <string name="file_sent">Sent to your Mac</string>
     <string name="file_declined">Declined on the Mac</string>
     <string name="file_failed_send">Could not send</string>

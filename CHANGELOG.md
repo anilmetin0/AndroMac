@@ -41,6 +41,10 @@ raised. Nightly builds list their commits instead.
   there, and its card on top of the window's sidebar, open the phone's own page.
 - While the phone charges, the menu bar shows a bolt beside its percentage, and the panel shows
   the battery with the bolt inside, as macOS does for its own.
+- Files sent together arrive under one notification that names them all, on the Mac and on the
+  phone; clicking it on the Mac selects every one of them in Finder.
+- Notification cards keep the time in the same corner, and show their buttons only while the
+  phone still has the notification. Long lines of dashes in a copied text shrink in the lists.
 
 ### Fixed
 

@@ -334,18 +334,44 @@ object FileTransfer {
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        ctx.getSystemService(NotificationManager::class.java).notify(
-            // One notification per file, so an earlier one is not overwritten before it was seen.
-            NOTIF_RECEIVED_BASE + (ContentUris.parseId(item) % 1000).toInt(),
-            builder(ctx)
+        // Files that arrive within a minute of each other share one notification naming them all;
+        // a lone file keeps its own, so an earlier one is not overwritten before it was seen.
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val now = SystemClock.elapsedRealtime()
+        if (now - batchAt > BATCH_MS) batch.clear()
+        batchAt = now
+        batch += i.name
+        if (batch.size == 1) {
+            batchNotif = NOTIF_RECEIVED_BASE + (ContentUris.parseId(item) % 1000).toInt()
+            nm.notify(batchNotif, builder(ctx)
                 .setContentTitle(ctx.getString(R.string.file_received))
                 .setContentText(i.name)
                 .setSubText(ctx.getString(R.string.file_received_tap))
                 .setContentIntent(view)
                 .setAutoCancel(true)
-                .build()
+                .build())
+            return
+        }
+        val downloads = PendingIntent.getActivity(
+            ctx, REQ_VIEW,
+            Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val title = ctx.resources.getQuantityString(R.plurals.files_received, batch.size, batch.size)
+        nm.notify(batchNotif, builder(ctx)
+            .setContentTitle(title)
+            .setContentText(batch.joinToString(", "))
+            .setStyle(Notification.InboxStyle().also { st -> batch.forEach { st.addLine(it) } })
+            .setOnlyAlertOnce(true)
+            .setContentIntent(downloads)
+            .setAutoCancel(true)
+            .build())
     }
+
+    /** The names under the current "received" notification, when the last one came, and its id. */
+    private val batch = mutableListOf<String>()
+    private var batchAt = 0L
+    private var batchNotif = 0
 
     private fun cancelIn(ctx: Context, reason: String) {
         val i = inc ?: return
@@ -540,6 +566,7 @@ object FileTransfer {
     private const val NOTIF_IN = 10
     private const val NOTIF_OUT = 11
     private const val NOTIF_RECEIVED_BASE = 1000
+    private const val BATCH_MS = 60_000L
     private const val REQ_VIEW = 6
     private const val APK_MIME = "application/vnd.android.package-archive"
     private const val MAX_QUEUE = 50

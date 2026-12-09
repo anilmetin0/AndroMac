@@ -472,15 +472,16 @@ struct MenuPanel: View {
         }
     }
 
-    static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {
+    /// `settings: false` where a gear beside the menu already opens Settings.
+    static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {
         var items: [PanelMenu.Item] = [
             .action(String(localized: "Open window"), symbol: "macwindow") {
                 state.showMainWindow(state.requestedTab)
             },
-            .action(String(localized: "Settings…"), symbol: "gearshape") {
-                state.showSettings()
-            },
         ]
+        if settings {
+            items.append(.action(String(localized: "Settings…"), symbol: "gearshape") { state.showSettings() })
+        }
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {
             items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {

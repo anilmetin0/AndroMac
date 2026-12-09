@@ -40,8 +40,10 @@ final class ClipboardHistory: ObservableObject {
 
         /// The single-line rendering used in the list.
         var preview: String {
-            text.trimmingCharacters(in: .whitespacesAndNewlines)
-                .replacingOccurrences(of: "\n", with: " ")
+            // One line of words: newlines, runs of spaces and long rules (----) collapse.
+            text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+                .replacingOccurrences(of: "([-=_*])\\1{3,}", with: "$1$1$1", options: .regularExpression)
+                .trimmingCharacters(in: .whitespaces)
         }
     }
 
