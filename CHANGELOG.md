@@ -11,6 +11,16 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
+  than the panel in both light and dark mode; several from one app stack, the cards under the top
+  one edging out below it, and a click on them opens the stack under the app's name with Show less.
+- **The panel grows and shrinks smoothly** when a list opens or a row unfolds, instead of jumping
+  to its new height. Rows scrolled under a section title fade out instead of being cut.
+- The round Ring, Screen, Messages and Files buttons light up less under the pointer.
+- Settings → Advanced opens from its title too, not only from its arrow; Reset AndroMac sits on a
+  row with what it does.
+- **On the phone, Material 3 lists and corners.** Grouped settings rows use Material's segmented
+  list, and cards take the theme's corner size.
 - The phone app moves at the Mac app's speed: shorter, less bouncy animations.
 - The phone asks for local network access when you tap Pair or Connect, not as soon as the app opens: Android 17 shows it as a list of devices to choose from.
 - Settings on the phone has a Developer section that shares a bug report: versions, connection state and the app's recent log.

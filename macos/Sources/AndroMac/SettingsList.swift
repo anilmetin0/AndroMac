@@ -63,7 +63,7 @@ struct SettingsList: View {
                 permissions
                 updatesSection
                 Section {
-                    DisclosureGroup("Advanced") { advanced }
+                    TitleDisclosure("Advanced") { advanced }
                 }
             }
         }
@@ -156,8 +156,9 @@ struct SettingsList: View {
         }
 
         Section {
-            DisclosureGroup("Advanced") {
-                Button("Reset AndroMac…", role: .destructive) { confirmReset = true }
+            TitleDisclosure("Advanced") {
+                LabeledContent {
+                    Button("Reset AndroMac…", role: .destructive) { confirmReset = true }
                     .confirmationDialog("Reset AndroMac?", isPresented: $confirmReset) {
                         Button("Reset AndroMac", role: .destructive) {
                             Task {
@@ -169,7 +170,10 @@ struct SettingsList: View {
                     } message: {
                         Text("Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.")
                     }
-                Text("Erases everything AndroMac keeps on this Mac, then restarts it.").formNote()
+                } label: {
+                    Text("Reset AndroMac")
+                    Text("Erases everything AndroMac keeps on this Mac, then restarts it.")
+                }
             }
         }
     }
@@ -716,6 +720,31 @@ private struct MetricsSection: View {
         } header: {
             Text("Metrics")
         } footer: {
+        }
+    }
+}
+
+/// A disclosure group whose whole title row opens it, as in System Settings; SwiftUI's own
+/// opens only from its chevron on macOS.
+struct TitleDisclosure<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
+    @State private var open = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) { content() } label: {
+            Button {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { open.toggle() }
+            } label: {
+                Text(title).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 }

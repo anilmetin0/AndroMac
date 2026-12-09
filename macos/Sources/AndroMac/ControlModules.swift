@@ -44,7 +44,7 @@ struct ActionCircle: View {
 
     private var fill: AnyShapeStyle {
         if active { return AnyShapeStyle(Color.accentColor) }
-        return AnyShapeStyle(.primary.opacity(hovered && enabled ? 0.16 : 0.09))
+        return AnyShapeStyle(.primary.opacity(hovered && enabled ? 0.12 : 0.08))
     }
 }
 

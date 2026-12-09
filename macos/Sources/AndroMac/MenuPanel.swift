@@ -139,6 +139,15 @@ struct MenuPanel: View {
                     }
                 }
             }
+            // ANDROMAC_DEMO_PANEL=grow opens the notification list two seconds in, then folds it
+            // two seconds later, so the window's resize can be measured.
+            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "grow" {
+                for delay in [2.0, 4.0] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        withAnimation(Self.unfold) { allNotifications.toggle() }
+                    }
+                }
+            }
             NotificationMirror.shared.refreshAuthorization()
             updates.checkIfDue()
             // Android cannot push a copy on its own, so opening the panel is when the Mac asks.
@@ -312,22 +321,23 @@ struct MenuPanel: View {
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private var clipboard: some View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
-        return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            HStack(spacing: 0) {
-                sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count) {
-                    state.showMainWindow(.clipboard)
-                }
-                moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
+        let header = HStack(spacing: 0) {
+            sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count) {
+                state.showMainWindow(.clipboard)
             }
-            .openSectionBar(allClips)
+            moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
+        }
+        .openSectionBar(allClips)
+        return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             if rows.isEmpty {
+                header
                 Text("Nothing copied yet")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
                 grownList(rows.map { ClipRow.height($0.text, open: openClip == $0.id) }.reduce(0, +),
-                          scrolls: allClips) {
+                          header: header) {
                     ForEach(rows, id: \.id) { clip in
                         ClipRow(text: clip.text, direction: clip.direction, date: clip.date, open: openClip == clip.id,
                                 copied: copiedClip == clip.id,
@@ -425,20 +435,8 @@ struct MenuPanel: View {
     /// A list at its own height, scrolling once grown past `listMax`. Fixed height: inside
     /// `.menuBarExtraStyle(.window)` a list with a flexible height collapses the second time the
     /// panel is opened.
-    private func grownList(_ height: CGFloat, scrolls: Bool, @ViewBuilder rows: () -> some View) -> some View {
-        // Room at the sides inside the scroll view for the rows' highlight, which reaches past the
-        // text column: the scroll view clips, and it squared the highlight's corners off.
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) { rows() }
-                .padding(.horizontal, Self.highlightBleed)
-        }
-        .padding(.horizontal, -Self.highlightBleed)
-        // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
-        .scrollDisabled(height <= Self.listMax)
-        .scrollIndicators(.automatic)
-        .swipeContainer()
-        .softScrollEdges()
-        .frame(height: min(height, Self.listMax), alignment: .top)
+    private func grownList(_ height: CGFloat, header: some View, @ViewBuilder rows: () -> some View) -> some View {
+        GrownList(height: height, max: Self.listMax, header: header, rows: rows())
     }
 
     // MARK: notifications
@@ -473,40 +471,55 @@ struct MenuPanel: View {
 
     private static let stackLineHeight: CGFloat = 22
 
+    /// How many cards a closed stack holds under the one it shows.
+    private func stacked(_ stack: Stack, _ entry: NotificationHistory.Entry) -> Int {
+        openStacks.contains(stack.id) || entry.id != stack.id ? 0 : stack.entries.count - 1
+    }
+
+    private func setStack(_ id: String, open: Bool) {
+        withAnimation(reduceMotion ? nil : Self.unfold) {
+            if open { openStacks.insert(id) } else { openStacks.remove(id) }
+        }
+    }
+
     private var notifications: some View {
         let all = stacks
         let shown = shownStacks
         let height = shown.reduce(CGFloat(0)) { sum, stack in
-            sum + rows(of: stack).map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +)
-                + (stack.entries.count > 1 ? Self.stackLineHeight : 0)
+            sum + rows(of: stack).map {
+                NotificationRow.height($0, open: openRow == $0.id, stacked: stacked(stack, $0))
+            }.reduce(0, +)
+                + (openStacks.contains(stack.id) ? Self.stackLineHeight : 0)
         }
-        return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            HStack(spacing: 0) {
-                sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count) {
-                    state.showMainWindow(.notifications)
-                }
-                moreToggle(hidden: all.count - shown.count, grown: $allNotifications)
+        let header = HStack(spacing: 0) {
+            sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count) {
+                state.showMainWindow(.notifications)
             }
-            .openSectionBar(allNotifications)
-
+            moreToggle(hidden: all.count - shown.count, grown: $allNotifications)
+        }
+        .openSectionBar(allNotifications)
+        return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             if shown.isEmpty {
+                header
                 Text("No notifications yet")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(height, scrolls: allNotifications) {
+                grownList(height, header: header) {
                     ForEach(shown) { stack in
+                        if openStacks.contains(stack.id) { stackLine(stack) }
                         ForEach(rows(of: stack)) { entry in
                             NotificationRow(entry: entry, open: openRow == entry.id,
+                                            stacked: stacked(stack, entry),
                                             onToggle: { toggle($openRow, entry.id) },
                                             onRemove: {
                                                 if openRow == entry.id { openRow = nil }
                                                 history.remove(id: entry.id)
-                                            })
+                                            },
+                                            onOpenStack: { setStack(stack.id, open: true) })
                             .transition(.opacity)
                         }
-                        if stack.entries.count > 1 { stackLine(stack) }
                     }
                 }
                 // A new notification slides in at the top while the oldest leaves at the bottom,
@@ -519,24 +532,30 @@ struct MenuPanel: View {
 
     /// Under a stack: how many more it holds, and the switch that opens or closes it.
     private func stackLine(_ stack: Stack) -> some View {
-        let open = openStacks.contains(stack.id)
-        return Button {
-            if open { openStacks.remove(stack.id) } else { openStacks.insert(stack.id) }
-        } label: {
-            HStack(spacing: 3) {
-                Text(open ? String(localized: "Show less")
-                          : String(localized: "\(stack.entries.count - 1) more from \(stack.entries[0].app)"))
-                Image(systemName: "chevron.down")
-                    .font(Theme.Font.caption.weight(.semibold))
-                    .rotationEffect(.degrees(open ? 180 : 0))
+        // An opened stack under its app's name, Show Less at the other end, as on macOS.
+        HStack(spacing: Theme.Space.small) {
+            Text(stack.entries[0].app)
+                .font(Theme.Font.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            Button {
+                setStack(stack.id, open: false)
+            } label: {
+                HStack(spacing: 3) {
+                    Text("Show less")
+                    Image(systemName: "chevron.up").font(Theme.Font.caption.weight(.semibold))
+                }
+                .font(Theme.Font.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, Theme.Space.small)
+                .frame(height: Self.stackLineHeight - 4)
+                .background(Capsule().fill(.primary.opacity(0.07)))
+                .contentShape(Capsule())
             }
-            .font(Theme.Font.caption)
-            .foregroundStyle(.secondary)
-            .padding(.leading, Theme.Size.panelIcon + Theme.Space.small)
-            .frame(maxWidth: .infinity, minHeight: Self.stackLineHeight, maxHeight: Self.stackLineHeight, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+        .frame(height: Self.stackLineHeight)
     }
 
     /// `settings: false` where a gear beside the menu already opens Settings.
@@ -567,9 +586,95 @@ struct MenuPanel: View {
 private extension View {
     /// An opened section's title on a faint bar, as Other Networks sits in the Wi-Fi menu.
     func openSectionBar(_ open: Bool) -> some View {
-        padding(.leading, Theme.Space.small)
+        // The same reach as a row's highlight, so the bar and the rows under it share both edges.
+        padding(.horizontal, Theme.highlightBleed)
             .background(.primary.opacity(open ? 0.06 : 0),
                         in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-            .padding(.horizontal, -Theme.Space.small)
+            .padding(.horizontal, -Theme.highlightBleed)
+    }
+}
+
+/// A height that animates in layout, not just on screen: `frame(height:)` hands the window its
+/// final size at once, so the menu bar window jumped while the rows were still sliding. A layout's
+/// animatable data is stepped every frame, and the window follows it down and up.
+private struct AnimatedHeight: ViewModifier, Animatable {
+    var height: CGFloat
+    nonisolated var animatableData: CGFloat {
+        get { height }
+        set { height = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        // Whole points: a fractional height kept AppKit re-solving the window's constraints until
+        // it gave up and aborted (the 70.5 pt crash).
+        // Clipped to the height only: the rows' highlight and cards reach past the sides.
+        content.frame(height: height.rounded(), alignment: .top)
+            .mask { Rectangle().padding(.horizontal, -Theme.highlightBleed - 8) }
+    }
+}
+
+/// A section's rows under its title, scrolling past `max`.
+private struct GrownList<Header: View, Rows: View>: View {
+    let height: CGFloat
+    let max: CGFloat
+    let header: Header
+    let rows: Rows
+    /// Whether rows lie past the top and the bottom edge, each faded there.
+    @State private var edges = ScrollEdges.Hidden()
+
+    private static var bleed: CGFloat { Theme.highlightBleed }
+
+    var body: some View {
+        // Room at the sides inside the scroll view for the rows' highlight, which reaches past the
+        // text column: the scroll view clips, and it squared the highlight's corners off.
+        VStack(alignment: .leading, spacing: Theme.Space.tight) {
+            header
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { rows }
+                    .padding(.horizontal, Self.bleed)
+            }
+            .padding(.horizontal, -Self.bleed)
+            // Rows leaving under the title fade out instead of being cut, as the system's soft
+            // scroll edge does (`scrollEdgeEffectStyle` draws nothing in a menu bar extra).
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.black.opacity(edges.top ? 0 : 1), .black],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 16)
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(edges.bottom ? 0 : 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 24)
+                }
+                // The view's own frame is the text column; the rows' cards reach past it.
+                .padding(.horizontal, -Self.bleed)
+            }
+            .modifier(ScrollEdges(value: $edges))
+            // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
+            .scrollDisabled(height <= max)
+            .scrollIndicators(.automatic)
+            .swipeContainer()
+            // ANDROMAC_DEMO_MANY=1 starts the lists scrolled to the end, rows under their titles.
+            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" ? .center : nil)
+        }
+        .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + min(height, max)))
+    }
+}
+
+/// Which edges have rows past them. macOS 14 has no scroll geometry; there the edges stay sharp.
+private struct ScrollEdges: ViewModifier {
+    struct Hidden: Equatable { var top = false; var bottom = false }
+    @Binding var value: Hidden
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            content.onScrollGeometryChange(for: Hidden.self) { g in
+                Hidden(top: g.contentOffset.y + g.contentInsets.top > 1,
+                       bottom: g.contentOffset.y + g.containerSize.height < g.contentSize.height - 1)
+            } action: { _, edges in
+                withAnimation(.easeOut(duration: 0.15)) { value = edges }
+            }
+        } else {
+            content
+        }
     }
 }

@@ -497,14 +497,28 @@ struct NotificationRow: View {
     /// The panel list's height is the sum of these (MenuPanel), so the numbers live in one place.
     /// A row with a picture is taller by what the thumbnail needs; an open row by its text, which
     /// scrolls inside the row past `openTextMax`.
-    static func height(_ entry: NotificationHistory.Entry, open: Bool = false) -> CGFloat {
+    static func height(_ entry: NotificationHistory.Entry, open: Bool = false, stacked: Int = 0) -> CGFloat {
+        cardHeight(entry, open: open) + peekHeight(stacked) + cardGap
+    }
+
+    /// The card alone, without the stack's edges under it or the gap to the next card.
+    private static func cardHeight(_ entry: NotificationHistory.Entry, open: Bool) -> CGFloat {
         if open {
             let buttons = entry.buttons.isEmpty || oneRow(entry) ? 0
                 : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
-            return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight + Theme.Space.small
+            return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight
+                + Theme.Space.small + 2 * cardPadV
         }
-        return Theme.Size.notificationRow
+        return Theme.Size.notificationRow + 2 * cardPadV
     }
+
+    /// Notification Center's card: its own rounded surface, a little room inside it, a gap after.
+    private static let cardPadH: CGFloat = 4
+    private static let cardPadV: CGFloat = 5
+    static let cardGap: CGFloat = 6
+    static let cardRadius: CGFloat = 14
+    /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
+    private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * 5 }
 
     /// The phone's actions and Copy text on one line when they all fit, as Notification Center
     /// lines its buttons up; split over two lines they looked like two unrelated groups.
@@ -533,7 +547,7 @@ struct NotificationRow: View {
     /// The open text starts under the app name: the icon and the gap after it.
     private static let textIndent = iconSize + Theme.Space.small
     /// The panel, less its inset on both sides, less the row's inset and the indent.
-    private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - 2 * sideInset - textIndent
+    private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - 2 * sideInset - 2 * cardPadH - textIndent
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
     private static func textHeight(_ entry: NotificationHistory.Entry) -> CGFloat {
@@ -557,8 +571,11 @@ struct NotificationRow: View {
 
     let entry: NotificationHistory.Entry
     var open = false
+    /// The other notifications of a closed stack, drawn as cards edging out under this one.
+    var stacked = 0
     var onToggle: () -> Void = {}
     var onRemove: () -> Void = {}
+    var onOpenStack: () -> Void = {}
 
     private static func summary(_ entry: NotificationHistory.Entry) -> String {
         [entry.title, entry.text]
@@ -577,18 +594,18 @@ struct NotificationRow: View {
     @State private var copied: String?
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group {
             if open { openBody.transition(.opacity.combined(with: .offset(y: -6))) } else { foldedBody.transition(.opacity) }
         }
-        .padding(.horizontal, Self.sideInset)
-        .frame(height: Self.height(entry, open: open), alignment: .top)
-        // The menu-item highlight macOS draws under the pointer.
+        .padding(.horizontal, Self.sideInset + Self.cardPadH)
+        .padding(.vertical, Self.cardPadV)
+        .frame(height: Self.cardHeight(entry, open: open), alignment: .top)
+        // Notification Center's card, a shade lighter under the pointer.
         .background {
-            RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                .fill(.primary.opacity(hovered || open ? Theme.hoverFill : 0))
-                .padding(.horizontal, -Theme.highlightBleed)
+            card(hovered || open ? 0.11 : 0.07).padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -626,6 +643,40 @@ struct NotificationRow: View {
             NotificationAppMenu(entry: entry, onClear: onRemove)
         }
         .swipeToRemove(onRemove)
+        // The rest of a closed stack: the edges of the cards under this one, narrower each time.
+        // A click on them opens the stack, as on macOS.
+        .background(alignment: .bottom) {
+            if stacked > 0 && !open {
+                ZStack(alignment: .bottom) {
+                    ForEach((1...min(stacked, 2)).reversed(), id: \.self) { depth in
+                        card(0.07 - Double(depth) * 0.015)
+                            .padding(.horizontal, -Theme.highlightBleed + CGFloat(depth) * 8)
+                            .frame(height: Self.cardHeight(entry, open: false))
+                            // Only the edge that shows below the card in front: the cards are
+                            // translucent, and the whole of one showed through the other.
+                            .mask(alignment: .bottom) {
+                                Rectangle().frame(height: 5).padding(.horizontal, -Theme.highlightBleed)
+                            }
+                            .offset(y: CGFloat(depth) * 5)
+                    }
+                }
+                .onTapGesture(perform: onOpenStack)
+                .transition(.opacity)
+            }
+        }
+        .padding(.bottom, Self.peekHeight(open ? 0 : stacked) + Self.cardGap)
+        .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
+    }
+
+    /// Dark mode lifts the card with a little white; light mode whitens it, as Notification
+    /// Center's cards sit lighter than what is behind them in both.
+    private func card(_ fill: Double) -> some View {
+        RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
+            .fill(Color.white.opacity(colorScheme == .dark ? fill : fill * 6))
+            .overlay {
+                RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
+                    .strokeBorder(.primary.opacity(0.06), lineWidth: 0.5)
+            }
     }
 
     /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
