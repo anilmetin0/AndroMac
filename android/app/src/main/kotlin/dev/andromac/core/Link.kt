@@ -1,5 +1,6 @@
 package dev.andromac.core
 
+import android.os.SystemClock
 import android.util.Log
 import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArrayList
@@ -79,6 +80,12 @@ object Link {
     internal fun attach(s: Session, hello: JSONObject) {
         io.execute { write(s, hello) }
         session = s
+        // A copy the dead link swallowed goes again, first thing on the new one: only to the Mac it
+        // was meant for, and only while it is still the latest thing the user copied.
+        unconfirmed?.let { (key, msg, at) ->
+            unconfirmed = null
+            if (key.contentEquals(s.peerStaticPub) && SystemClock.elapsedRealtime() - at < RESEND_MS) sendConfirmed(msg)
+        }
     }
     internal fun detach() { session = null }
 
@@ -123,6 +130,38 @@ object Link {
         return true
     }
 
+    @Volatile private var lastPongAt = 0L
+    /** The last copy sent and not yet followed by a pong: the Mac's key, the copy, when. */
+    @Volatile private var unconfirmed: Triple<ByteArray, JSONObject, Long>? = null
+
+    /**
+     * A copy the user just made, which must reach the Mac. A Mac that went away without closing
+     * the socket (sleep, a restart, Wi-Fi roaming) leaves it looking open here: writes are taken
+     * and never answered, and the phone noticed only at the 300 s read timeout, so copies made in
+     * between were lost until the panel was opened. A ping follows the copy; without a pong in
+     * [PROBE_MS] the link is closed, the service reconnects, and [attach] sends the copy again.
+     */
+    fun sendConfirmed(msg: JSONObject): Boolean {
+        val s = session ?: return false
+        val sentAt = SystemClock.elapsedRealtime()
+        unconfirmed = Triple(s.peerStaticPub, msg, sentAt)
+        send(msg)
+        send(Protocol.ping())
+        timer.schedule({
+            if (session === s && lastPongAt < sentAt) {
+                Log.i(TAG, "no pong after a copy, the link is half-open; reconnecting")
+                s.close()
+            }
+        }, PROBE_MS, TimeUnit.MILLISECONDS)
+        return true
+    }
+
+    /** The Mac answered: everything sent before the ping arrived. */
+    fun pongReceived() {
+        lastPongAt = SystemClock.elapsedRealtime()
+        unconfirmed = null
+    }
+
     private fun write(s: Session, msg: JSONObject) {
         try {
             s.send(msg)
@@ -133,5 +172,9 @@ object Link {
     }
 
     private const val HANG_UP_GRACE_MS = 1_000L
+    /** A Mac on the same Wi-Fi answers in milliseconds; a phone waking its radio, well under this. */
+    private const val PROBE_MS = 4_000L
+    /** A copy older than this is not sent again after a reconnect (CopyWatcher uses the same window). */
+    private const val RESEND_MS = 60_000L
     const val TAG = "AndroMac"
 }

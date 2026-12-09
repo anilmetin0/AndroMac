@@ -20,6 +20,8 @@ raised. Nightly builds list their commits instead.
   Messages and Screen are small glass buttons; the rest is under More, which opens below it.
   To switch phones, click a name or drag the glass between them. The track shows while the phone
   has one, the volume while it plays.
+- **Auto-connect is always on.** The phone and the Mac connect by themselves whenever they share a
+  network; the switch and Disconnect are gone on both sides. A phone that had it off comes back.
 - **More from the panel itself.** Clipboard rows and notifications open in place, with the
   whole text to select and Copy or Open link under it. "Show 2 more" grows a list inside the
   panel; the section title opens the full history in the window.
@@ -36,6 +38,11 @@ raised. Nightly builds list their commits instead.
 
 ### Fixed
 
+- Copies made on the phone reach the Mac again without opening the panel. A link the network had
+  silently dropped now reconnects within four seconds of the next copy, and a phone left with
+  auto-connect off no longer stays away.
+- Away from the Mac's network the phone stops retrying every few minutes and waits for a network
+  change instead.
 - Clicking a received file's notification shows the file in Finder without also opening the AndroMac window.
 - Settings and the other windows open in front of the app you were in, also when they take a
   moment to appear the first time.

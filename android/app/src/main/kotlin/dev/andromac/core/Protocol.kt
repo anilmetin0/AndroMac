@@ -256,6 +256,7 @@ object Protocol {
         .put("active", false)
 
     fun pong() = JSONObject().put("t", T_PONG)
+    fun ping() = JSONObject().put("t", T_PING)
 
     /** [name]: the phone's Bluetooth name, so the Mac can tell it apart in its paired list. */
     fun btPairResult(state: String, name: String) = JSONObject()

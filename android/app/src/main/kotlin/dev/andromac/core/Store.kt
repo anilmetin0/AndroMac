@@ -423,8 +423,9 @@ class Store(context: Context) {
      * "Connect now": the phone-side twin of the Mac's Disconnect.
      */
     var autoConnect: Boolean
-        get() = prefs.getBoolean(K_AUTO_CONNECT, true)
-        set(v) = adoptAutoConnect(v, System.currentTimeMillis())
+        // Always on since 1.13: a phone kept away was the usual reason copies stopped arriving.
+        get() = true
+        set(@Suppress("UNUSED_PARAMETER") v) = adoptAutoConnect(true, System.currentTimeMillis())
 
     /** When the switch last changed, here or on the Mac; 0 if never. The newer side wins (PROTOCOL §3). */
     val autoConnectChanged: Long get() = prefs.getLong(K_AUTO_CONNECT_CHANGED, 0)
@@ -439,7 +440,7 @@ class Store(context: Context) {
         if (on == autoConnect) return
         val theirs = changed.coerceIn(0, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
         val mine = autoConnectChanged
-        if (theirs > mine || theirs == mine && !on) adoptAutoConnect(on, theirs)
+        if (on && (theirs > mine)) adoptAutoConnect(true, theirs)
     }
 
     private fun adoptAutoConnect(on: Boolean, changed: Long) =

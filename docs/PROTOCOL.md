@@ -20,10 +20,12 @@ against it.
   refusal from the cached endpoint can bring the browse forward, since the port may have changed.
   The browse stops after discovery and stays off while connected.
 - Knock: whenever the Mac's listener becomes ready and after a wake, it sends the ASCII payload
-  `andromac-knock` to UDP port 47391 at the last address of every paired, unpaused phone that is
-  disconnected. It also knocks when auto-connect is turned on for a phone. Android accepts this
+  `andromac-knock` to UDP port 47391 at the last address of every paired phone that is
+  disconnected. Android accepts this
   wake hint from site-local addresses, shared IPv4 space (100.64.0.0/10), and IPv6 ULA (fc00::/7).
-  The same 10 s rate limit applies. With auto-connect off, the phone dials once and parks again.
+  The same 10 s rate limit applies. Away from the network the Mac was last reached on, with no
+  VPN up, the phone does not retry on a timer; it waits for a network change, a knock, or the app
+  being opened.
   The knock is never answered and cannot authenticate a peer.
 
 Sync traffic stays between the devices over the LAN or the user's own VPN. The Mac's inbound
@@ -162,23 +164,11 @@ sees.
     with no message, which leaves a device listed as paired that never connects again and cannot
     be recovered inside the app.
   - Approving a phone never drops another. Unpairing removes one device and leaves the rest.
-  - A paused device stays paired, and its handshake still succeeds, but the Mac reads every
-    `hello` before letting the phone in. Refusing it there is the only way to make a disconnect stick, because
-    closing the socket only starts the phone's reconnect ladder.
-  - Paused on the Mac and auto-connect off on the phone are one switch. Each side stamps the time
-    of its last change, and the newer change wins on both; with neither newer, off wins. A `ts`
-    more than a day ahead of the receiver's clock counts as one day ahead. The phone sends its
-    switch in `hello` and in `auto_connect` when it changes; the Mac answers with `auto_connect`
-    when its own is newer, and when it changes. A phone is let in after its `hello` if that
-    `hello` has `"connect":true` (the user tapped Connect there), or if the switch that wins is on.
-    Otherwise the Mac sends `auto_connect` off and closes, and the phone stops dialling until
-    someone taps Connect there or the Mac's switch is turned on. The `hello` is therefore the first message the phone sends. The Mac checks
-    again, against its list as it is then, right before the session goes live: a phone forgotten
-    while its `hello` was awaited is refused, and so is one let in by `connect` whose switch was
-    turned off again on the Mac meanwhile. Turning the switch off keeps a live link up;
-    Disconnect turns it off and hangs up. Turning it on at the Mac knocks (§1), so a parked
-    phone on the same network dials in and takes the newer switch. The phone has one switch for all its Macs and each Mac one per phone,
-    so a switch turned off by one Mac is also off when the phone moves to another.
+  - Auto-connect is always on (1.13). The phone still sends `"auto_connect":{"on":true,"ts":…}` in
+    `hello`; a phone from before 1.13 may send `on:false`. The Mac lets it in anyway and answers
+    with `auto_connect` on, which that phone adopts as the newer switch. `"connect":true` in
+    `hello` still marks a dial the user asked for. The Mac checks its list again right before the
+    session goes live, so a phone forgotten while its `hello` was awaited is refused.
 - The Bonjour record carries no key; the phone makes its pin decision only from the key proven
   during the handshake.
 
@@ -230,8 +220,8 @@ and newer phones still work with Macs that send no announcement.
 ```json
 {"t":"auto_connect","on":false,"ts":1750000000000}
 ```
-The auto-connect switch and when it last changed (§3). The receiver keeps the newer one, and off
-when neither is newer.
+Always `on:true` since 1.13 (§3). The Mac sends it to a phone that still reports off; the phone
+adopts it. Neither side turns auto-connect off any more.
 
 ### `update_channel`, bidirectional
 ```json

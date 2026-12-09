@@ -19,6 +19,8 @@ derlemeler bunun yerine commit'lerini listeler.
   durumu ve pili tek satırda; zil modu hemen yanında, tek tıkla değişir. Zil, Mesajlar ve Ekran
   küçük cam butonlar; gerisi altında açılan Diğer menüsünde. Telefon değiştirmek için ada
   tıklayın ya da camı sürükleyin. Şarkı telefonda varken, ses ayarı çalarken görünür.
+- **Otomatik bağlanma hep açık.** Telefon ve Mac aynı ağdayken kendiliğinden bağlanır; iki tarafta
+  da anahtar ve Bağlantıyı kes kalktı. Kapalı kalmış bir telefon geri gelir.
 - **Panelden daha fazlası.** Pano satırları ve bildirimler yerinde açılır; metnin tamamı
   seçilebilir, altında Kopyala ya da Bağlantıyı aç vardır. "2 tane daha göster" listeyi panelin
   içinde büyütür; bölüm başlığı tam geçmişi pencerede açar.
@@ -35,6 +37,11 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Düzeltilenler
 
+- Telefonda kopyalananlar paneli açmadan yine Mac'e gelir. Ağın sessizce kopardığı bağlantı bir
+  sonraki kopyalamadan sonra dört saniye içinde yeniden kurulur; otomatik bağlanması kapalı kalan
+  telefon artık uzak durmaz.
+- Telefon, Mac'in ağından uzaktayken birkaç dakikada bir yeniden denemeyi bırakır, ağ değişimini
+  bekler.
 - Gelen dosyanın bildirimine tıklayınca dosya Finder'da gösterilir, AndroMac penceresi ayrıca açılmaz.
 - Ayarlar ve öbür pencereler, ilk açılışta biraz geç gelseler de, o an kullandığın uygulamanın
   önünde açılır.
