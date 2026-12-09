@@ -14,7 +14,6 @@
     <string name="state_key_changed">Mac anahtarı değişti</string>
     <string name="state_waiting_approval">Onay bekleniyor</string>
     <string name="state_waiting_mac">Mac bekleniyor</string>
-    <string name="state_auto_off">Otomatik bağlanma kapalı</string>
 
     <!-- onboarding -->
     <string name="onboarding_title">Bağlanmak için</string>
@@ -56,13 +55,18 @@
     <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
-    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir (P-256 ECDH + AES-256-GCM). Her oturumda yeni anahtar üretilir.</string>
+    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
 
     <!-- header -->
     <string name="back">Geri</string>
     <string name="more">Diğer</string>
 
     <!-- main screen sections -->
+    <string name="home_section_actions">Mac\'e gönder</string>
+    <string name="home_files">Dosyalar</string>
+    <string name="home_send_files">Mac\'e dosya gönder</string>
+    <string name="home_notifications_note">Mac\'te görünür</string>
+    <string name="home_clipboard_note">İki yönde kopyala, yapıştır</string>
     <string name="section_sync">Senkronizasyon</string>
 
     <!-- setup -->
@@ -104,22 +108,12 @@
     <!-- bağlantı ekranı -->
     <string name="settings_connection">Bağlantı</string>
     <string name="connection_title">Bağlantı</string>
-    <string name="connection_section_status">Durum</string>
-    <string name="connection_section_options">Seçenekler</string>
-    <string name="connection_state">Durum</string>
-    <string name="connection_mac">Mac</string>
-    <string name="connection_address">Son adres</string>
-    <string name="connection_last_seen">Son görülme</string>
     <string name="connection_section_macs">Mac\'ler</string>
     <string name="mac_add">Başka bir Mac eşleştir</string>
     <string name="mac_in_use">Kullanımda</string>
-    <string name="mac_last_seen">son görülme %1$s</string>
+    <string name="mac_last_seen">Son görülme %1$s</string>
     <string name="mac_forget_confirm">%1$s bu telefondan kaldırılacak. Yeniden kullanmak için tekrar eşleştirmen gerekir.</string>
-    <string name="connection_auto">Otomatik bağlan</string>
-    <string name="connection_auto_note">Mac bu Wi-Fi ağında erişilebilir olduğunda.</string>
     <string name="connection_now">Şimdi bağlan</string>
-    <string name="connection_summary_auto">%1$s · otomatik</string>
-    <string name="connection_summary_manual">%1$s · elle</string>
 
     <!-- sync switches -->
     <string name="sync_battery">Pil durumu</string>
@@ -149,8 +143,7 @@
     <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşle. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
-    <string name="settings_battery_note">Telefon pilini Mac’te göster</string>
-    <string name="settings_help_note">Bağlantıyı kontrol et ve sorunları gider</string>
+    <string name="settings_battery_note">Telefon pili Mac’te</string>
     <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
     <string name="summary_off">Kapalı</string>
     <string name="calls_summary_ready">Yakındaki cihazlar izni verildi</string>
@@ -162,7 +155,7 @@
     <string name="update_title">Güncellemeler</string>
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
-    <string name="update_check_note">Yeni sürüm için günde bir kez api.github.com\'a sorar; yalnızca uygulama sürümünü gönderir. İndirilen dosya, kurulmadan önce sürümle yayınlanan sağlama toplamına göre doğrulanır.</string>
+    <string name="update_check_note">Günde bir kez GitHub\'a bakar, yalnızca sürümü gönderir</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
@@ -214,7 +207,7 @@
     <string name="file_intro">Dosyalar İndirilenler klasörüne kaydedilir. Otomatik kabul yalnızca eşleştirdiğin Mac için geçerlidir.</string>
     <string name="file_section">Alma</string>
     <string name="file_enable">Mac\'ten dosya al</string>
-    <string name="file_enable_note">Paylaşım menüsünde “Mac\'e gönder” de görünür.</string>
+    <string name="file_enable_note">Paylaşım menüsünde “Mac\'e gönder” de görünür</string>
     <string name="file_auto_accept">Dosyaları otomatik kabul et</string>
     <string name="file_auto_accept_note">Sormadan kaydet</string>
     <string name="share_target">Mac\'e gönder</string>
@@ -248,27 +241,25 @@
 
 
     <!-- notification settings screen -->
-    <string name="notif_title">Bildirim ayarları</string>
-    <string name="notif_intro">Bildirimler telefonda elenir. Gönderilmeyen bir bildirim için radyo hiç uyanmaz.</string>
+    <string name="notif_title">Bildirimler</string>
     <string name="notif_section_apps">Uygulamalar</string>
     <string name="notif_section_which">Hangi bildirimler</string>
-    <string name="notif_always_filtered">Grup başlıkları, kalıcı bildirimler ve ön plan servisleri her zaman elenir; bunlar Mac\'te kopya ya da gürültüden başka bir şey üretmez.</string>
+    <string name="notif_always_filtered">Kalıcı ve gruplanmış bildirimler hiç gönderilmez.</string>
     <string name="sync_silent">Sessiz bildirimler</string>
-    <string name="silent_note">Telefonda da ses ya da banner çıkarmayan düşük öncelikli bildirimler.</string>
+    <string name="silent_note">Düşük öncelikli, sessiz bildirimler</string>
     <string name="only_when_locked">Sadece telefon kilitliyken</string>
-    <string name="only_when_locked_note">Telefonu kullanırken gelen bildirimler Mac\'e gönderilmez.</string>
+    <string name="only_when_locked_note">Telefonu kullanırken gönderilmez</string>
 
     <!-- clipboard settings screen -->
-    <string name="clip_title">Pano ayarları</string>
+    <string name="clip_title">Pano</string>
     <string name="clip_section_incoming">Mac\'ten telefona</string>
     <string name="clip_section_outgoing">Telefondan Mac\'e</string>
-    <string name="clip_section_send">Şimdi gönder</string>
     <string name="clip_auto_paste">Panoya otomatik yaz</string>
-    <string name="clip_auto_paste_note">Mac\'te kopyaladığın metin telefonun panosuna doğrudan geçer.</string>
+    <string name="clip_auto_paste_note">Mac\'te kopyalanan metin buraya gelir</string>
     <string name="clip_notify">Bildirim göster</string>
-    <string name="clip_notify_note">Gelen metni bildirimde göster; dokununca panoya yazar.</string>
+    <string name="clip_notify_note">Dokununca metin kopyalanır</string>
     <string name="clip_sensitive">Hassas içeriği gönderme</string>
-    <string name="clip_sensitive_note">Parola yöneticilerinin ve OTP alanlarının hassas işaretlediği panolar Mac\'e gitmez.</string>
+    <string name="clip_sensitive_note">Parolalar ve tek kullanımlık kodlar telefonda kalır</string>
     <string name="setup_accessibility_title">Erişilebilirlik</string>
     <string name="copy_watcher_label">AndroMac</string>
     <string name="copy_watcher_description">AndroMac\'ı açmadan çalıştırır: kopyaladığın hemen Mac\'e gider, Mac de panoyu isteyebilir. Yalnızca Kopyala dokunuşunu ya da Kopyalandı mesajını fark eder, sonra panoyu bir kez okur. Ekran içeriği okunmaz.</string>
@@ -278,9 +269,7 @@
     <string name="copy_watcher_stuck_title">Kopyalar otomatik gönderilmiyor</string>
     <string name="copy_watcher_stuck_body">Android Erişilebilirlik\'teki AndroMac\'ı durdurdu. Orada kapatıp yeniden aç</string>
     <string name="clip_send_now">Panoyu Mac\'e gönder</string>
-    <string name="clip_send_ready">Dokun; pano okunup gönderilir</string>
-    <string name="clip_send_offline">Mac bağlı değil</string>
-    <string name="clip_limitation">Daha hızlısı: Hızlı Ayarlar\'a "Panoyu Mac\'e gönder" karesini ekle ya da Paylaş → AndroMac\'i kullan.</string>
+    <string name="clip_limitation">Hızlı Ayarlar karesinden ya da Paylaş → AndroMac ile de gönderilir.</string>
 
     <!-- app filter -->
     <string name="apps_button">Uygulama filtresi</string>
@@ -322,8 +311,6 @@
     <!-- service -->
     <string name="tile_clip">Panoyu Mac\'e gönder</string>
     <string name="tile_link">AndroMac bağlantısı</string>
-    <string name="link_disconnect">Bağlantıyı kes</string>
-    <string name="link_resume">Bağlan</string>
     <string name="notif_listener_label">AndroMac bildirim aynası</string>
     <string name="version_footer">AndroMac %1$s</string>
 
@@ -352,7 +339,7 @@
     <string name="clip_sent_from_clipboard">Pano Mac\'e gönderildi</string>
     <string name="clip_pasted">Panoya kopyalandı</string>
     <string name="clip_offline">Mac bağlı değil</string>
-    <string name="clip_sensitive_blocked">Hassas içerik gönderilmedi, Pano ayarlarından izin verebilirsin</string>
+    <string name="clip_sensitive_blocked">Hassas içerik gönderilmedi, Ayarlar → Pano\'dan izin verebilirsin</string>
     <string name="tile_sub_ready">Mac\'e gönder</string>
 
     <!-- main screen details -->
@@ -410,10 +397,9 @@
     <string name="share_text_title">Bu metin Mac\'in panosuna kopyalansın mı?</string>
 
     <!-- redesign -->
-    <string name="tile_on">Açık</string>
     <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
     <string name="state_connecting">Bağlanıyor…</string>
-    <string name="settings_developer">Geliştirici</string>
+    <string name="settings_support">Destek</string>
     <string name="settings_bug_report">Hata raporunu paylaş</string>
-    <string name="settings_bug_report_note">Sürüm, bağlantı durumu ve uygulamanın son kayıtları; bir hatayı bildirirken gönder</string>
+    <string name="settings_bug_report_note">Sürüm, durum ve son kayıtlar</string>
 </resources>

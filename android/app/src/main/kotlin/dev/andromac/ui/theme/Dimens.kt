@@ -19,7 +19,6 @@ object AndroMacSpacing {
 
 object AndroMacShapes {
     val box = RoundedCornerShape(12.dp)
-    val tileOff = 16.dp
     val cardRadius = 24.dp
     val card = RoundedCornerShape(cardRadius)
     private val seam = 4.dp
@@ -37,5 +36,5 @@ object AndroMacSize {
     val rowIcon = 40.dp
     val cardIcon = 48.dp
     val bottomAction = 56.dp
-    val toggleTile = 72.dp
+    val actionTile = 56.dp
 }

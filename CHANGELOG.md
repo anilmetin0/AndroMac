@@ -22,6 +22,8 @@ raised. Nightly builds list their commits instead.
   has one, the volume while it plays.
 - **Auto-connect is always on.** The phone and the Mac connect by themselves whenever they share a
   network; the switch and Disconnect are gone on both sides. A phone that had it off comes back.
+- **A tidier phone app.** The home screen fits on one screen when connected: smaller Send to Mac
+  buttons, one-line sync rows, no raw addresses. Settings screens drop developer terms.
 - **More from the panel itself.** Clipboard rows and notifications open in place, with the
   whole text to select and Copy or Open link under it. "Show 2 more" grows a list inside the
   panel; the section title opens the full history in the window.

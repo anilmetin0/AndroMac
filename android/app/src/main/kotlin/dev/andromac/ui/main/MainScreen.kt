@@ -1,6 +1,5 @@
 package dev.andromac.ui.main
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,25 +10,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.ui.ConnectionGuide
 import dev.andromac.ui.GuideState
 import dev.andromac.ui.Permission
+import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
@@ -37,7 +32,7 @@ import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
-import dev.andromac.ui.components.ToggleTile
+import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /** What the home screen shows; [dev.andromac.ui.MainActivity] rebuilds it whenever something changes. */
@@ -55,6 +50,8 @@ data class MainUiState(
     val battery: Boolean,
     val clipPreview: String,
     val canSendClip: Boolean,
+    /** Paired with file transfer on; offline the files wait in the queue for the Mac. */
+    val canSendFiles: Boolean,
 )
 
 class MainActions(
@@ -62,7 +59,6 @@ class MainActions(
     val onSettings: () -> Unit,
     val onCardClick: () -> Unit,
     val onPrimary: () -> Unit,
-    val onDisconnect: () -> Unit,
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
     val onUpdate: () -> Unit,
@@ -72,6 +68,7 @@ class MainActions(
     val onBattery: (Boolean) -> Unit,
     val onHistory: () -> Unit,
     val onSendClip: () -> Unit,
+    val onSendFiles: () -> Unit,
 )
 
 @Composable
@@ -86,49 +83,54 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
     ) {
         item {
             ConnectionCard(
-                ui.card, onPrimary = actions.onPrimary, onSecondary = actions.onDisconnect,
+                ui.card, onPrimary = actions.onPrimary,
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
         }
         if (ui.missingPermissions.isNotEmpty()) item { PermissionCard(ui.missingPermissions, actions) }
         if (ui.guide != null) item { ConnectionGuide(ui.guide, onHelp = actions.onHelp) }
+        if (ui.updateBody != null) item {
+            GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+                NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate)
+            }
+        }
+        item { SectionHeader(stringResource(R.string.home_section_actions)) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+                ActionTile(
+                    stringResource(R.string.sync_clipboard), R.drawable.ic_send, actions.onSendClip,
+                    Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
+                )
+                ActionTile(
+                    stringResource(R.string.home_files), R.drawable.ic_folder, actions.onSendFiles,
+                    Modifier.weight(1f), enabled = ui.canSendFiles, description = stringResource(R.string.home_send_files),
+                )
+            }
+        }
         item {
             GroupCard {
-                ListItem(
-                    supportingContent = { Text(ui.clipPreview, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingContent = { Icon(painterResource(R.drawable.ic_clipboard), null) },
-                    trailingContent = {
-                        if (ui.canSendClip) {
-                            IconButton(onClick = actions.onSendClip) {
-                                Icon(painterResource(R.drawable.ic_send), stringResource(R.string.clip_send_now))
-                            }
-                        } else {
-                            Icon(painterResource(R.drawable.ic_chevron), null)
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable(role = Role.Button, onClick = actions.onHistory),
-                ) { Text(stringResource(R.string.history_title)) }
+                NavRow(stringResource(R.string.history_title), subtitle = ui.clipPreview, subtitleLines = 1, icon = R.drawable.ic_clipboard, onClick = actions.onHistory)
             }
         }
+        item { SectionHeader(stringResource(R.string.section_sync)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                SectionHeader(stringResource(R.string.section_sync))
-                Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    ToggleTile(stringResource(R.string.sync_battery), R.drawable.ic_battery, ui.battery, actions.onBattery, Modifier.weight(1f))
-                    ToggleTile(stringResource(R.string.sync_clipboard), R.drawable.ic_clipboard, ui.clipboard, actions.onClipboard, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    ToggleTile(stringResource(R.string.sync_notifications), R.drawable.ic_bell, ui.notifications, actions.onNotifications, Modifier.weight(1f))
-                    ToggleTile(stringResource(R.string.sync_media), R.drawable.ic_music, ui.media, actions.onMedia, Modifier.weight(1f))
-                }
-            }
-        }
-        ui.updateBody?.let { body ->
-            item {
-                GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
-                    NavRow(stringResource(R.string.update_card_title), subtitle = body, onClick = actions.onUpdate)
-                }
+            GroupCard {
+                SwitchRow(
+                    stringResource(R.string.sync_notifications), ui.notifications, actions.onNotifications,
+                    subtitle = stringResource(R.string.home_notifications_note), icon = R.drawable.ic_bell,
+                )
+                SwitchRow(
+                    stringResource(R.string.sync_clipboard), ui.clipboard, actions.onClipboard,
+                    subtitle = stringResource(R.string.home_clipboard_note), icon = R.drawable.ic_clipboard,
+                )
+                SwitchRow(
+                    stringResource(R.string.sync_media), ui.media, actions.onMedia,
+                    subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music,
+                )
+                SwitchRow(
+                    stringResource(R.string.sync_battery), ui.battery, actions.onBattery,
+                    subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                )
             }
         }
     }
@@ -185,4 +187,22 @@ fun UpdateOfferDialog(
             }
         },
     )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "home, connected", widthDp = 411, heightDp = 891, showSystemUi = false)
+@androidx.compose.ui.tooling.preview.Preview(name = "home, tr", widthDp = 411, heightDp = 891, locale = "tr")
+@Composable
+private fun MainScreenPreview() {
+    val noop = {}
+    dev.andromac.ui.theme.AndroMacTheme {
+        MainScreen(
+            MainUiState(
+                card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok),
+                cardClickable = true, missingPermissions = emptyList(), updateBody = null, guide = null,
+                notifications = true, clipboard = true, media = false, battery = true,
+                clipPreview = "https://example.com/a/fairly/long/link", canSendClip = true, canSendFiles = false,
+            ),
+            MainActions(noop, noop, noop, noop, {}, noop, noop, {}, {}, {}, {}, noop, noop, noop),
+        )
+    }
 }

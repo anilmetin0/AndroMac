@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
@@ -89,6 +90,7 @@ fun NavRow(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleLines: Int = Int.MAX_VALUE,
     icon: Int? = null,
     titleColor: Color = Color.Unspecified,
     chevron: Boolean = true,
@@ -96,7 +98,7 @@ fun NavRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        supportingContent = subtitle?.let { { Text(it) } },
+        supportingContent = subtitle?.let { { Text(it, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis) } },
         leadingContent = icon?.let { { IconBox(it) } },
         trailingContent = if (chevron) {
             { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }

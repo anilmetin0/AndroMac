@@ -39,7 +39,7 @@ import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.setAndroMacContent
 
-/** Settings grouped by device, sync, app and advanced options. */
+/** Settings grouped by device, sync, app, support and advanced options. */
 class SettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
@@ -85,6 +85,8 @@ class SettingsActivity : ComponentActivity() {
                         NavRow(stringResource(R.string.settings_clipboard), subtitle = state.clipboard, icon = R.drawable.ic_clipboard) {
                             open(ClipboardSettingsActivity::class.java)
                         }
+                        NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
+                        NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
                         SwitchRow(stringResource(R.string.sync_media), state.media, {
                             // refresh() moving the switch to a value set on the other screen is no change made here.
                             if (it != store.syncMedia) {
@@ -101,8 +103,6 @@ class SettingsActivity : ComponentActivity() {
                             stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
                             { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_laptop,
                         )
-                        NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) }
-                        NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.section_app)) }
@@ -116,18 +116,28 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) }
-                        NavRow(stringResource(R.string.help_title), subtitle = stringResource(R.string.settings_help_note), icon = R.drawable.ic_help) {
-                            open(HelpActivity::class.java)
-                        }
                     }
                 }
-                item { SectionHeader(stringResource(R.string.settings_developer)) }
+                item { SectionHeader(stringResource(R.string.settings_support)) }
                 item {
                     GroupCard {
+                        NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
+                            open(HelpActivity::class.java)
+                        }
                         NavRow(
                             stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
                             icon = R.drawable.ic_send, chevron = false,
                         ) { BugReport.share(this@SettingsActivity) }
+                        ListItem(
+                            leadingContent = { IconBox(R.drawable.ic_info) },
+                            supportingContent = { Text(state.version) },
+                            trailingContent = {
+                                IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
+                                    Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        ) { Text(stringResource(R.string.settings_about)) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_advanced)) }
@@ -145,16 +155,6 @@ class SettingsActivity : ComponentActivity() {
                         NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
                             open(OnboardingActivity::class.java)
                         }
-                        ListItem(
-                            leadingContent = { IconBox(R.drawable.ic_info) },
-                            supportingContent = { Text(state.version) },
-                            trailingContent = {
-                                IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
-                                    Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))
-                                }
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        ) { Text(stringResource(R.string.settings_about)) }
                         NavRow(
                             stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
                             icon = R.drawable.ic_delete, titleColor = MaterialTheme.colorScheme.error, chevron = false,
@@ -226,11 +226,7 @@ class SettingsActivity : ComponentActivity() {
     private fun refresh() {
         activeMac = store.activeMac
         ui = Ui(
-            connection = when {
-                !store.isPaired -> getString(R.string.state_unpaired)
-                store.autoConnect -> getString(R.string.connection_summary_auto, store.pairedName)
-                else -> getString(R.string.connection_summary_manual, store.pairedName)
-            },
+            connection = if (store.isPaired) store.pairedName else getString(R.string.state_unpaired),
             // The main switch off says so first: the details below it do nothing then.
             notifications = if (!store.syncNotifications) getString(R.string.summary_off) else store.appFilterSummary(this),
             clipboard = if (!store.syncClipboard) getString(R.string.summary_off) else buildList {

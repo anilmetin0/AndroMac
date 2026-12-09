@@ -32,7 +32,6 @@ class NotificationSettingsActivity : ComponentActivity() {
         onlyLocked = store.onlyWhenLocked
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
-                item { NoteText(stringResource(R.string.notif_intro)) }
                 item { SectionHeader(stringResource(R.string.notif_section_apps)) }
                 item {
                     GroupCard {

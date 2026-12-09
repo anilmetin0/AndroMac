@@ -22,12 +22,12 @@ private fun ComponentsPreview() {
         Surface {
             Column(Modifier.padding(16.dp)) {
                 ConnectionCard(
-                    CardState("MacBook Pro", "Connected", LocalStatusColors.current.ok, "192.168.1.20", "Connect now", "Disconnect"),
-                    onPrimary = {}, onSecondary = {},
+                    CardState("MacBook Pro", "Offline", LocalStatusColors.current.idle, null, "Connect now"),
+                    onPrimary = {},
                 )
                 Row(Modifier.padding(vertical = 16.dp)) {
-                    ToggleTile("Battery", R.drawable.ic_battery, true, {}, Modifier.weight(1f).padding(end = 8.dp))
-                    ToggleTile("Media", R.drawable.ic_music, false, {}, Modifier.weight(1f))
+                    ActionTile("Clipboard", R.drawable.ic_send, {}, Modifier.weight(1f).padding(end = 8.dp))
+                    ActionTile("Files", R.drawable.ic_folder, {}, Modifier.weight(1f), enabled = false)
                 }
                 GroupCard {
                     SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell)
