@@ -16,7 +16,6 @@
 "%lld files received" = "%lld files received";
 "%lld h %lld min" = "%lld h %lld min";
 "%lld min" = "%lld min";
-"%lld more from %@" = "%lld more from %@";
 "%lld of %lld allowed" = "%lld of %lld allowed";
 "%lld sent · %lld received" = "%lld sent · %lld received";
 "%lld%%" = "%lld%%";
@@ -136,8 +135,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -164,8 +163,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";
@@ -307,6 +306,7 @@
 "Settings…" = "Settings…";
 "Setup" = "Setup";
 "Show all" = "Show all";
+"Show all from %@" = "Show all from %@";
 "Show battery percentage in the menu bar" = "Show battery percentage in the menu bar";
 "Show less" = "Show less";
 "Show more" = "Show more";

@@ -11,6 +11,16 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
+  modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
+  kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- **Panel yumuşakça büyüyüp küçülür:** bir liste ya da satır açılınca yeni boyuna atlamaz.
+  Bölüm başlığının altına kayan satırlar kesilmez, silikleşir.
+- Yuvarlak Çaldır, Ekran, Mesajlar ve Dosyalar düğmeleri fareyle üstüne gelince daha az parlar.
+- Ayarlar → Gelişmiş artık yalnız okuyla değil başlığından da açılır; AndroMac'i Sıfırla ne
+  yaptığını söyleyen satırında durur.
+- **Telefonda Material 3 listeleri ve köşeleri.** Gruplu ayar satırları Material'in parçalı
+  listesini kullanır, kartlar temanın köşe ölçüsünü alır.
 - Telefon uygulaması Mac uygulamasıyla aynı hızda hareket eder: animasyonlar daha kısa ve daha az sekmeli.
 - Telefon yerel ağ iznini uygulama açılır açılmaz değil, Eşle ya da Bağlan'a basınca ister; Android 17 bu izni seçilecek cihazların listesi olarak gösterir.
 - Telefondaki Ayarlar'da hata raporu paylaşan bir Geliştirici bölümü var: sürümler, bağlantı durumu ve uygulamanın son kayıtları.

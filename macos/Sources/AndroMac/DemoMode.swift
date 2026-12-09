@@ -90,20 +90,27 @@ enum DemoMode {
         let now = Date()
         // ANDROMAC_DEMO_LONG=1 gives the second notification names that do not fit the panel.
         let long = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LONG"] == "1"
+        // ANDROMAC_DEMO_MANY=1 repeats them, enough for the grown list to scroll.
+        let rounds = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" ? 4 : 1
+        for round in (0..<rounds).reversed() {
         for (index, entry) in notifications.enumerated().reversed() {
             NotificationHistory.shared.add(
                 NotificationHistory.Entry(
-                    id: "demo-\(index)",
-                    app: long && index == 1 ? "A messenger with a very long name" : entry.app, pkg: entry.pkg,
+                    id: round == 0 ? "demo-\(index)" : "demo-\(round)-\(index)",
+                    // The second round all from one app, so the list shows a stack.
+                    app: long && index == 1 ? "A messenger with a very long name"
+                        : round == 1 ? notifications[0].app : entry.app,
+                    pkg: round == 1 ? notifications[0].pkg : entry.pkg,
                     title: long && index == 1 ? "Deniz and the whole family group chat" : entry.title,
                     text: long && index == 1
                         ? "A photo and a long description of where it was taken and why it matters" : entry.text,
-                    date: now.addingTimeInterval(Double(index) * -420),
+                    date: now.addingTimeInterval(Double(round * notifications.count + index) * -420),
                     image: entry.image, peer: phone.id,
                     actions: index == 1 ? [NotificationAction(index: 0, title: "Reply", reply: true),
                                           NotificationAction(index: 1, title: "Mark as read", reply: false)] : []
                 )
             )
+        }
         }
 
         NotificationHistory.shared.entries.forEach { NotificationHistory.shared.markActive($0.id) }
