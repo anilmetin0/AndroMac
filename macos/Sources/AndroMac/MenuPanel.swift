@@ -72,8 +72,6 @@ struct MenuPanel: View {
                 clipboard
                 Divider()
                 notifications
-                Divider()
-                footer
             } else {
                 onboarding
             }
@@ -472,18 +470,6 @@ struct MenuPanel: View {
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
             }
         }
-    }
-
-    /// The last line, as every system menu ends with its settings ("Battery Settings…").
-    private var footer: some View {
-        Button { state.showSettings() } label: {
-            Text("AndroMac Settings…")
-                .font(Theme.Font.body)
-                .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
-                .contentShape(Rectangle())
-                .hoverHighlight()
-        }
-        .buttonStyle(.plain)
     }
 
     static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {

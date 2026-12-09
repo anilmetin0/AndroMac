@@ -142,6 +142,7 @@ enum DemoMode {
         case "clipboard": state.requestedTab = .clipboard
         case "apps": state.requestedTab = .apps
         case "messages": state.requestedTab = .messages
+        case "phone": state.requestedTab = .phone
         default: break
         }
 
