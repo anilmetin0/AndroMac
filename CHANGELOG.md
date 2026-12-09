@@ -48,6 +48,13 @@ raised. Nightly builds list their commits instead.
 - The phone's page in the window holds its calls too, laid out as the settings pages are; the
   window lets the desktop show through, blurred. In the panel the phone heads it on a tile, the ×
   on a notification sits on the row's far corner, and a swipe uncovers a full-height Clear.
+- Notifications from one app stack in the panel, as in Notification Center, with "2 more from …"
+  under the newest. A right click offers Mute for 1 Hour, Mute for Today, Deliver Quietly, Turn
+  Off and Notification Settings; a banner offers Mute for 1 Hour and Turn Off. A muted or quiet
+  app's notifications still reach the list, with no banner and no sound.
+- The panel's sections open like Other Networks in the Wi-Fi menu: a chevron that turns, the
+  opened title on a faint bar. The Apps page picks Banner, Quietly or Off per app on this Mac, and
+  shows a moon while an app is muted. The panel ends on an AndroMac Settings… row, as system menus do; a notification's × is back on its top-left corner with a bigger target, and rows fade as a list opens. In the window no row sits apart on its own card, and rows in the panel and the window light up under the pointer as brightly as a menu item. Long rules (-----) shrink in the panel's clipboard rows too.
 
 ### Fixed
 

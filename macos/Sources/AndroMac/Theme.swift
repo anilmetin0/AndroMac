@@ -71,6 +71,8 @@ enum Theme {
 
     /// How far a row's hover highlight reaches past its text column.
     static let highlightBleed: CGFloat = Space.tight + 2
+    /// A row under the pointer, as bright as a menu item's in the Wi-Fi or Sound menu.
+    static let hoverFill: Double = 0.1
     /// The window content inset.
     static let inset: CGFloat = Space.medium
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.

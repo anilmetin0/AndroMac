@@ -49,7 +49,6 @@
 "Messages / hour" = "Mesaj / saat";
 "Metrics" = "Ölçümler";
 "Most frequent" = "En sık";
-"Mute this app" = "Bu uygulamayı sustur";
 "Network" = "Ağ";
 "Never checked" = "Hiç denetlenmedi";
 "Next" = "Sonraki";
@@ -384,7 +383,6 @@
 "Open messages" = "Mesajları aç";
 "Screen" = "Ekran";
 "Sent from phone" = "Telefondan gönderim";
-"Title only leaves the content on the phone; Off keeps the whole notification there. Banner and History apply on this Mac." = "Sadece başlık, içeriği telefonda bırakır; Kapalı, bildirimin tamamını telefonda tutar. Bildirim ve Geçmiş bu Mac için geçerlidir.";
 "Sends when it connects" = "Bağlanınca gönderilir";
 
 "Copied" = "Kopyalandı";
@@ -427,3 +425,20 @@
 "This Mac’s addresses" = "Bu Mac’in adresleri";
 
 "%lld files received" = "%lld dosya alındı";
+
+"%@ Notifications" = "%@ bildirimleri";
+"%lld more from %@" = "%2$@ uygulamasından %1$lld tane daha";
+"Deliver Quietly" = "Sessiz Teslim Et";
+"Mute for 1 Hour" = "1 Saat Sessize Al";
+"Mute for Today" = "Bugün İçin Sessize Al";
+"Notification Settings…" = "Bildirim Ayarları…";
+"Turn Off" = "Kapat";
+"Turn On" = "Aç";
+"Unmute" = "Sesi Aç";
+
+"Muted. Click to unmute" = "Sessizde. Açmak için tıkla";
+"On this Mac" = "Bu Mac’te";
+"Quietly" = "Sessizce";
+"Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound." = "Sadece başlık, içeriği telefonda bırakır; Kapalı, bildirimin tamamını telefonda tutar. Sessizce, bildirimi afiş ve ses olmadan Bildirim Merkezi’ne gönderir.";
+
+"AndroMac Settings…" = "AndroMac Ayarları…";

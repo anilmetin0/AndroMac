@@ -296,6 +296,15 @@ final class Store: @unchecked Sendable {
         get { Set(defaults.stringArray(forKey: "bannerOffApps") ?? []) }
         set { write(newValue.sorted(), "bannerOffApps") }
     }
+    /// Apps muted for a while (package → end, seconds since 1970) and apps delivered quietly.
+    var mutedApps: [String: Double] {
+        get { defaults.dictionary(forKey: "mutedApps") as? [String: Double] ?? [:] }
+        set { write(newValue, "mutedApps") }
+    }
+    var quietApps: Set<String> {
+        get { Set(defaults.stringArray(forKey: "quietApps") ?? []) }
+        set { write(newValue.sorted(), "quietApps") }
+    }
     var historyOffApps: Set<String> {
         get { Set(defaults.stringArray(forKey: "historyOffApps") ?? []) }
         set { write(newValue.sorted(), "historyOffApps") }

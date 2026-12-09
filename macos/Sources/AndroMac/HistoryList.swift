@@ -42,11 +42,6 @@ struct HistoryList: View {
             .sorted { $0.day > $1.day }
     }
 
-    /// The newest notification when it carries a code: it is set on a glass card.
-    private var featured: String? {
-        guard let first = filtered.first, VerificationCode.find(in: first.title + " " + first.text) != nil else { return nil }
-        return first.id
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,7 +54,7 @@ struct HistoryList: View {
                 ForEach(days, id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
-                            HistoryRow(entry: entry, featured: entry.id == featured) { remove(entry) }
+                            HistoryRow(entry: entry) { remove(entry) }
                                 // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                 .listRowInsets(EdgeInsets(
                                     top: 0, leading: 0,
@@ -69,11 +64,10 @@ struct HistoryList: View {
                                 .listRowSeparator(.hidden)
                                 // The system's own swipe: Clear is uncovered, a full swipe clears.
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button("Clear", role: .destructive) { remove(entry) }
+                                    // Grey, as Notification Center's: clearing is not a deletion on the phone.
+                                    Button("Clear") { remove(entry) }.tint(.gray)
                                 }
-                                .contextMenu {
-                                    Button("Clear", role: .destructive) { remove(entry) }
-                                }
+                                .contextMenu { NotificationAppMenu(entry: entry) { remove(entry) } }
                         }
                     } header: {
                         Text(Self.heading(group.day))
@@ -154,7 +148,6 @@ struct HistoryList: View {
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
-    var featured = false
     let onClear: () -> Void
     @State private var copied = false
     @State private var hovered = false
@@ -205,7 +198,7 @@ struct HistoryRow: View {
         .padding(.vertical, Theme.Space.medium)
         .background {
             Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous),
-                                     tint: featured ? Color.accentColor.opacity(0.15) : nil)
+                                     tint: nil)
         }
         // Room for the × to sit over the card's corner: the list clips each row at its own
         // bounds, and a button reaching past them lost its top half.

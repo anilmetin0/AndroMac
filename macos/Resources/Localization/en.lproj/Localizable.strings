@@ -2,6 +2,7 @@
 
 "%@ available · checked %@" = "%@ available · checked %@";
 "%@ is connected" = "%@ is connected";
+"%@ Notifications" = "%@ Notifications";
 "%@ wants to send you a file" = "%@ wants to send you a file";
 "%@'s battery is low" = "%@'s battery is low";
 "%@, %@" = "%@, %@";
@@ -15,6 +16,7 @@
 "%lld files received" = "%lld files received";
 "%lld h %lld min" = "%lld h %lld min";
 "%lld min" = "%lld min";
+"%lld more from %@" = "%lld more from %@";
 "%lld of %lld allowed" = "%lld of %lld allowed";
 "%lld sent · %lld received" = "%lld sent · %lld received";
 "%lld%%" = "%lld%%";
@@ -43,6 +45,7 @@
 "AndroMac Help" = "AndroMac Help";
 "AndroMac is in the menu bar" = "AndroMac is in the menu bar";
 "AndroMac on GitHub" = "AndroMac on GitHub";
+"AndroMac Settings…" = "AndroMac Settings…";
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
@@ -112,6 +115,7 @@
 "Could not send the action. Reconnect your phone and try again." = "Could not send the action. Reconnect your phone and try again.";
 "Decline" = "Decline";
 "Delete" = "Delete";
+"Deliver Quietly" = "Deliver Quietly";
 "Device %@" = "Device %@";
 "Device %@ · %@" = "Device %@ · %@";
 "Disconnect" = "Disconnect";
@@ -177,7 +181,9 @@
 "Mirror this phone's screen" = "Mirror this phone's screen";
 "More" = "More";
 "Most frequent" = "Most frequent";
-"Mute this app" = "Mute this app";
+"Mute for 1 Hour" = "Mute for 1 Hour";
+"Mute for Today" = "Mute for Today";
+"Muted. Click to unmute" = "Muted. Click to unmute";
 "Network" = "Network";
 "Never checked" = "Never checked";
 "Never send a concealed clipboard" = "Never send a concealed clipboard";
@@ -202,6 +208,7 @@
 "Not sent" = "Not sent";
 "Not set up" = "Not set up";
 "Nothing copied yet" = "Nothing copied yet";
+"Notification Settings…" = "Notification Settings…";
 "Notifications" = "Notifications";
 "Notifications are off for AndroMac" = "Notifications are off for AndroMac";
 "Notifications from your phone appear here." = "Notifications from your phone appear here.";
@@ -209,6 +216,7 @@
 "Offline" = "Offline";
 "OK" = "OK";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
+"On this Mac" = "On this Mac";
 "Only when I ask" = "Only when I ask";
 "Open" = "Open";
 "Open AndroMac" = "Open AndroMac";
@@ -251,6 +259,7 @@
 "Previous" = "Previous";
 "Privacy & updates" = "Privacy & updates";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
+"Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
 "Ready" = "Ready";
 "Ready for calls" = "Ready for calls";
@@ -343,7 +352,7 @@
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
 "This release has no macOS build to install." = "This release has no macOS build to install.";
 "Title only" = "Title only";
-"Title only leaves the content on the phone; Off keeps the whole notification there. Banner and History apply on this Mac." = "Title only leaves the content on the phone; Off keeps the whole notification there. Banner and History apply on this Mac.";
+"Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound." = "Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound.";
 "To" = "To";
 "To use it again, click Connect." = "To use it again, click Connect.";
 "To use it with this Mac again, pair it again." = "To use it with this Mac again, pair it again.";
@@ -351,13 +360,16 @@
 "Today" = "Today";
 "Traffic" = "Traffic";
 "Try again" = "Try again";
+"Turn Off" = "Turn Off";
 "Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
+"Turn On" = "Turn On";
 "Turn on Bluetooth on your Mac, then try again." = "Turn on Bluetooth on your Mac, then try again.";
 "Turn on Bluetooth on your phone, then try again." = "Turn on Bluetooth on your phone, then try again.";
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "unknown" = "unknown";
+"Unmute" = "Unmute";
 "Up to date · checked %@" = "Up to date · checked %@";
 "Updates" = "Updates";
 "Updates itself" = "Updates itself";

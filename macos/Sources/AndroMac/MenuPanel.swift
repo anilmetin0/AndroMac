@@ -33,6 +33,8 @@ struct MenuPanel: View {
     @State private var allNotifications = DemoMode.panelOpen
     /// The notification row unfolded to its whole text; one at a time.
     @State private var openRow: String?
+    /// Notification stacks the user opened, by their newest entry.
+    @State private var openStacks: Set<String> = []
 
     private let recentCount = 3
     /// The tallest a grown section gets before it scrolls, so the panel stays on screen.
@@ -75,6 +77,16 @@ struct MenuPanel: View {
             } else {
                 onboarding
             }
+            Divider()
+            // As every system menu ends: "Sound Settings…", "Battery Settings…".
+            Button { state.showMainWindow(.setting(.general)) } label: {
+                Text("AndroMac Settings…")
+                    .font(Theme.Font.body)
+                    .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .hoverHighlight()
+            }
+            .buttonStyle(.plain)
         }
         .padding(Theme.panelInset)
         // Pinned to the top: the window takes its new height at once when a section opens, and
@@ -307,6 +319,7 @@ struct MenuPanel: View {
                 }
                 moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
             }
+            .openSectionBar(allClips)
             if rows.isEmpty {
                 Text("Nothing copied yet")
                     .font(Theme.Font.label)
@@ -322,6 +335,7 @@ struct MenuPanel: View {
                                 onCopy: { copy(clip) },
                                 onOpenHistory: { state.showMainWindow(.clipboard) },
                                 onRemove: { remove(clip) })
+                            .transition(.opacity)
                     }
                 }
             }
@@ -393,20 +407,16 @@ struct MenuPanel: View {
             Button {
                 withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
             } label: {
-                HStack(spacing: 3) {
-                    Text(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show more"))
-                        .contentTransition(.opacity)
-                    Image(systemName: "chevron.down")
-                        .font(Theme.Font.caption.weight(.semibold))
-                        .rotationEffect(.degrees(grown.wrappedValue ? 180 : 0))
-                }
-                .font(Theme.Font.label)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, Theme.Space.small)
-                .frame(height: Theme.Size.capsule)
-                .contentShape(Capsule())
-                .hoverHighlight()
+                // The Wi-Fi menu's Other Networks: a chevron that turns down as the list opens.
+                Image(systemName: "chevron.right")
+                    .font(Theme.Font.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(grown.wrappedValue ? 90 : 0))
+                    .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                    .contentShape(Circle())
+                    .hoverHighlight()
             }
+            .accessibilityLabel(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show more"))
             .buttonStyle(.plain)
             .fixedSize()
         }
@@ -433,43 +443,100 @@ struct MenuPanel: View {
 
     // MARK: notifications
 
-    private var shownNotifications: [NotificationHistory.Entry] {
-        Array(history.entries.prefix(allNotifications ? Self.notificationsMax : recentCount))
+    /// Consecutive notifications from one app, stacked as Notification Center stacks them.
+    private struct Stack: Identifiable {
+        let entries: [NotificationHistory.Entry]
+        var id: String { entries[0].id }
     }
 
+    private var stacks: [Stack] {
+        var out: [[NotificationHistory.Entry]] = []
+        for entry in history.entries.prefix(Self.notificationsMax) {
+            let key = entry.pkg.isEmpty ? entry.app : entry.pkg
+            if let last = out.last?.first, (last.pkg.isEmpty ? last.app : last.pkg) == key {
+                out[out.count - 1].append(entry)
+            } else {
+                out.append([entry])
+            }
+        }
+        return out.map(Stack.init)
+    }
+
+    private var shownStacks: [Stack] {
+        Array(stacks.prefix(allNotifications ? Self.notificationsMax : recentCount))
+    }
+
+    /// The rows a stack shows: all of them once opened, else its newest.
+    private func rows(of stack: Stack) -> [NotificationHistory.Entry] {
+        openStacks.contains(stack.id) ? stack.entries : [stack.entries[0]]
+    }
+
+    private static let stackLineHeight: CGFloat = 22
+
     private var notifications: some View {
-        let rows = shownNotifications
+        let all = stacks
+        let shown = shownStacks
+        let height = shown.reduce(CGFloat(0)) { sum, stack in
+            sum + rows(of: stack).map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +)
+                + (stack.entries.count > 1 ? Self.stackLineHeight : 0)
+        }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             HStack(spacing: 0) {
                 sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count) {
                     state.showMainWindow(.notifications)
                 }
-                moreToggle(hidden: min(history.entries.count, Self.notificationsMax) - rows.count,
-                           grown: $allNotifications)
+                moreToggle(hidden: all.count - shown.count, grown: $allNotifications)
             }
+            .openSectionBar(allNotifications)
 
-            if rows.isEmpty {
+            if shown.isEmpty {
                 Text("No notifications yet")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(rows.map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +),
-                          scrolls: allNotifications) {
-                    ForEach(rows) { entry in
-                        NotificationRow(entry: entry, open: openRow == entry.id,
-                                        onToggle: { toggle($openRow, entry.id) },
-                                        onRemove: {
-                                            if openRow == entry.id { openRow = nil }
-                                            history.remove(id: entry.id)
-                                        })
+                grownList(height, scrolls: allNotifications) {
+                    ForEach(shown) { stack in
+                        ForEach(rows(of: stack)) { entry in
+                            NotificationRow(entry: entry, open: openRow == entry.id,
+                                            onToggle: { toggle($openRow, entry.id) },
+                                            onRemove: {
+                                                if openRow == entry.id { openRow = nil }
+                                                history.remove(id: entry.id)
+                                            })
+                            .transition(.opacity)
+                        }
+                        if stack.entries.count > 1 { stackLine(stack) }
                     }
                 }
-                // A new notification slides in at the top while the oldest of the four leaves at the
-                // bottom, so the list keeps its height and the menu bar window never resizes.
-                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
+                // A new notification slides in at the top while the oldest leaves at the bottom,
+                // so the list keeps its height and the menu bar window never resizes.
+                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.id))
+                .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: openStacks)
             }
         }
+    }
+
+    /// Under a stack: how many more it holds, and the switch that opens or closes it.
+    private func stackLine(_ stack: Stack) -> some View {
+        let open = openStacks.contains(stack.id)
+        return Button {
+            if open { openStacks.remove(stack.id) } else { openStacks.insert(stack.id) }
+        } label: {
+            HStack(spacing: 3) {
+                Text(open ? String(localized: "Show less")
+                          : String(localized: "\(stack.entries.count - 1) more from \(stack.entries[0].app)"))
+                Image(systemName: "chevron.down")
+                    .font(Theme.Font.caption.weight(.semibold))
+                    .rotationEffect(.degrees(open ? 180 : 0))
+            }
+            .font(Theme.Font.caption)
+            .foregroundStyle(.secondary)
+            .padding(.leading, Theme.Size.panelIcon + Theme.Space.small)
+            .frame(maxWidth: .infinity, minHeight: Self.stackLineHeight, maxHeight: Self.stackLineHeight, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// `settings: false` where a gear beside the menu already opens Settings.
@@ -494,5 +561,15 @@ struct MenuPanel: View {
                 NSApplication.shared.terminate(nil)
             },
         ]
+    }
+}
+
+private extension View {
+    /// An opened section's title on a faint bar, as Other Networks sits in the Wi-Fi menu.
+    func openSectionBar(_ open: Bool) -> some View {
+        padding(.leading, Theme.Space.small)
+            .background(.primary.opacity(open ? 0.06 : 0),
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+            .padding(.horizontal, -Theme.Space.small)
     }
 }
