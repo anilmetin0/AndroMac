@@ -506,8 +506,9 @@ struct NotificationRow: View {
         if open {
             let buttons = entry.buttons.isEmpty || oneRow(entry) ? 0
                 : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
-            return iconSize + textHeight(entry) + actionsHeight + buttons + 2 * Theme.Space.tight
-                + Theme.Space.small + 2 * cardPadV
+            let top = max(headerHeight + 2 + textHeight(entry), entry.image == nil ? 0 : pictureSize)
+            return top + Theme.Space.small + actionsHeight + buttons
+                + 2 * cardPadV
         }
         return Theme.Size.notificationRow + 2 * cardPadV
     }
@@ -524,11 +525,18 @@ struct NotificationRow: View {
     /// lines its buttons up; split over two lines they looked like two unrelated groups.
     private static func oneRow(_ entry: NotificationHistory.Entry) -> Bool {
         guard !entry.buttons.isEmpty else { return false }
-        // Copy text, and Copy code and Open link when the row has them, at the small button size.
-        var extras: CGFloat = 96
-        if code(entry) != nil { extras += 96 }
-        if NotificationHistory.link(entry) != nil { extras += 100 }
-        return NotificationActions.fitsInline(entry, width: textWidth - extras)
+        // The buttons share the card's width equally; three are as many as read whole at 330 pt.
+        let extras = 1 + (code(entry) == nil ? 0 : 1) + (NotificationHistory.link(entry) == nil ? 0 : 1)
+        return entry.buttons.count + extras <= 3
+    }
+
+    /// One button's label width in the open card's button row, all of them equal.
+    private static func buttonWidth(_ entry: NotificationHistory.Entry) -> CGFloat {
+        let extras = 1 + (code(entry) == nil ? 0 : 1) + (NotificationHistory.link(entry) == nil ? 0 : 1)
+        let count = CGFloat(extras + (oneRow(entry) ? entry.buttons.count : 0))
+        let row = textWidth + textIndent
+        // Less the small bordered button's own padding on each side.
+        return floor((row - (count - 1) * Theme.Space.tight) / count) - 16
     }
 
     /// Side by side when they fit beside the indent, as Reply and Mark as read do.
@@ -552,15 +560,27 @@ struct NotificationRow: View {
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
     private static func textHeight(_ entry: NotificationHistory.Entry) -> CGFloat {
         let font = NSFont.preferredFont(forTextStyle: .subheadline)
-        let bounds = (fullText(entry) as NSString).boundingRect(
-            with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
+        let text = bodyText(entry)
+        if text.isEmpty { return 0 }
+        // The picture, when there is one, sits beside the text and narrows it.
+        let width = textWidth - (entry.image == nil ? 0 : pictureSize + Theme.Space.small)
+        let bounds = (text as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             attributes: [.font: font]
         )
         return min(ceil(bounds.height) + 2, openTextMax)
     }
 
-    /// Title and text as the open row shows them, blank lines folded away.
+    /// The open card's first line: title, app and time, as when folded.
+    private static let headerHeight: CGFloat = 20
+
+    /// The text under the open card's title: the whole of it, blank lines folded away.
+    private static func bodyText(_ entry: NotificationHistory.Entry) -> String {
+        NotificationMirror.tidy(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// Title and text as one, for Copy text.
     private static func fullText(_ entry: NotificationHistory.Entry) -> String {
         [entry.title, entry.text]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -714,56 +734,59 @@ struct NotificationRow: View {
         .frame(maxHeight: .infinity)
     }
 
+    /// Opened as Notification Center opens one: the same icon and title line, the whole text
+    /// under it, and the buttons in one row across the card, sharing its width.
     private var openBody: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            HStack(spacing: Theme.Space.small) {
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
+            HStack(alignment: .top, spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
-                header
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.up")
-                    .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    foldedHeader
+                        .frame(height: Self.headerHeight)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: onToggle)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint(Text("Folds the notification"))
+                    if !Self.bodyText(entry).isEmpty {
+                        ScrollView {
+                            Text(Self.bodyText(entry))
+                                .font(Theme.Font.label)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .scrollIndicators(.automatic)
+                        .frame(height: Self.textHeight(entry))
+                    }
+                }
+                if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onToggle)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-
-            ScrollView {
-                Text(Self.fullText(entry))
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.primary)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollIndicators(.automatic)
-            .frame(height: Self.textHeight(entry))
-            .padding(.leading, Self.textIndent)
 
             HStack(spacing: Theme.Space.tight) {
-                if Self.oneRow(entry) { NotificationActions(entry: entry, inline: true) }
-                if let code { copyCode(code) }
+                if Self.oneRow(entry) {
+                    NotificationActions(entry: entry, inline: true, buttonWidth: Self.buttonWidth(entry))
+                }
+                if let code { copyButton(code, value: code, symbol: "doc.on.doc", monospaced: true) }
                 copyButton(String(localized: "Copy text"), value: Self.fullText(entry), symbol: "doc.on.doc")
                 if let link = NotificationHistory.link(entry) {
                     Button {
                         NSWorkspace.shared.open(link)
                     } label: {
                         Label("Open link", systemImage: "arrow.up.right.square")
+                            .frame(width: Self.buttonWidth(entry))
                     }
                     .help(link.absoluteString)
-                    .buttonBorderShape(.capsule)
+                    .buttonBorderShape(.roundedRectangle)
                     .secondaryAction()
                     .controlSize(.small)
                 }
-                Spacer(minLength: 0)
             }
             .font(Theme.Font.label)
             .frame(height: Self.actionsHeight)
-            .padding(.leading, Self.textIndent)
 
             if !entry.buttons.isEmpty && !Self.oneRow(entry) {
                 NotificationActions(entry: entry, inline: Self.actionsInline(entry))
-                    .padding(.leading, Self.textIndent)
             }
         }
     }
@@ -832,11 +855,11 @@ struct NotificationRow: View {
             }
             .font(Theme.Font.label)
             .foregroundStyle(copied == value ? Color.green : Color.primary)
+            .frame(width: Self.buttonWidth(entry))
         }
-        .buttonBorderShape(.capsule)
+        .buttonBorderShape(.roundedRectangle)
         .secondaryAction()
         .controlSize(.small)
-        .fixedSize()
     }
 
     /// Put it on the Mac clipboard WITHOUT sending it back to the phone.

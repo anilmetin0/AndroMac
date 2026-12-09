@@ -14,6 +14,8 @@ derlemeler bunun yerine commit'lerini listeler.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- Açılan bildirim simgesini ve başlık satırını korur, metnin tamamını resminin yanında gösterir,
+  düğmelerini Bildirim Merkezi'ndeki gibi tek sırada eşit genişlikte dizer.
 - **Panel yumuşakça büyüyüp küçülür:** bir liste ya da satır açılınca yeni boyuna atlamaz.
   Bölüm başlığının altına kayan satırlar kesilmez, silikleşip bulanıklaşır.
 - **Mac'te albüm kapağı.** Çalan şarkı kapağıyla görünür; kapağın köşesinde çalan uygulamanın
