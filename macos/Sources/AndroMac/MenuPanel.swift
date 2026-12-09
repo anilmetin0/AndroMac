@@ -34,7 +34,7 @@ struct MenuPanel: View {
     /// The notification row unfolded to its whole text; one at a time.
     @State private var openRow: String?
 
-    private let recentCount = 4
+    private let recentCount = 3
     /// The tallest a grown section gets before it scrolls, so the panel stays on screen.
     private static let listMax: CGFloat = 300
     private static let chromeBleed: CGFloat = 28
@@ -68,9 +68,12 @@ struct MenuPanel: View {
 
             if isPaired {
                 DeviceList()
+                Divider()
                 clipboard
                 Divider()
                 notifications
+                Divider()
+                footer
             } else {
                 onboarding
             }
@@ -301,8 +304,7 @@ struct MenuPanel: View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             HStack(spacing: 0) {
-                sectionHeader("Clipboard", symbol: "doc.on.clipboard.fill", tint: .blue,
-                              count: clipPool.isEmpty ? nil : clipPool.count) {
+                sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count) {
                     state.showMainWindow(.clipboard)
                 }
                 moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
@@ -316,7 +318,7 @@ struct MenuPanel: View {
                 grownList(rows.map { ClipRow.height($0.text, open: openClip == $0.id) }.reduce(0, +),
                           scrolls: allClips) {
                     ForEach(rows, id: \.id) { clip in
-                        ClipRow(text: clip.text, direction: clip.direction, open: openClip == clip.id,
+                        ClipRow(text: clip.text, direction: clip.direction, date: clip.date, open: openClip == clip.id,
                                 copied: copiedClip == clip.id,
                                 onToggle: { toggle($openClip, clip.id) },
                                 onCopy: { copy(clip) },
@@ -338,14 +340,15 @@ struct MenuPanel: View {
         }
     }
 
-    private typealias Clip = (id: String, text: String, direction: ClipboardHistory.Direction)
+    private typealias Clip = (id: String, text: String, direction: ClipboardHistory.Direction, date: Date?)
 
     /// The phone's last clipboard, then the copies before it from the history.
     private var clipPool: [Clip] {
         let last = state.lastClipboard
-        var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received)]
+        let lastDate = clips.entries.first { $0.text == last }?.date
+        var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received, lastDate)]
         rows += clips.entries.filter { $0.text != last }.prefix(Self.clipPoolSize - rows.count)
-            .map { ($0.id.uuidString, $0.text, $0.direction) }
+            .map { ($0.id.uuidString, $0.text, $0.direction, $0.date) }
         return rows
     }
 
@@ -378,9 +381,9 @@ struct MenuPanel: View {
 
 
     /// A section's name opens its full history in the window.
-    private func sectionHeader(_ title: LocalizedStringKey, symbol: String, tint: Color, count: Int? = nil,
+    private func sectionHeader(_ title: LocalizedStringKey, count: Int? = nil,
                                openWindow: @escaping () -> Void) -> some View {
-        SectionTitle(title, systemImage: symbol, tint: tint, count: count, action: openWindow)
+        SectionTitle(title, count: count, action: openWindow)
     }
 
     /// At the trailing end of a section's title, as Notification Center puts Show Less: grows
@@ -425,6 +428,7 @@ struct MenuPanel: View {
         // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
         .scrollDisabled(height <= Self.listMax)
         .scrollIndicators(.automatic)
+        .swipeContainer()
         .softScrollEdges()
         .frame(height: min(height, Self.listMax), alignment: .top)
     }
@@ -439,8 +443,7 @@ struct MenuPanel: View {
         let rows = shownNotifications
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             HStack(spacing: 0) {
-                sectionHeader("Notifications", symbol: "bell.fill", tint: .red,
-                              count: history.entries.isEmpty ? nil : history.entries.count) {
+                sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count) {
                     state.showMainWindow(.notifications)
                 }
                 moreToggle(hidden: min(history.entries.count, Self.notificationsMax) - rows.count,
@@ -455,9 +458,8 @@ struct MenuPanel: View {
             } else {
                 grownList(rows.map { NotificationRow.height($0, open: openRow == $0.id) }.reduce(0, +),
                           scrolls: allNotifications) {
-                    let featured = rows.first { NotificationRow.code($0) != nil }?.id
                     ForEach(rows) { entry in
-                        NotificationRow(entry: entry, open: openRow == entry.id, featured: entry.id == featured,
+                        NotificationRow(entry: entry, open: openRow == entry.id,
                                         onToggle: { toggle($openRow, entry.id) },
                                         onRemove: {
                                             if openRow == entry.id { openRow = nil }
@@ -469,12 +471,19 @@ struct MenuPanel: View {
                 // bottom, so the list keeps its height and the menu bar window never resizes.
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: rows.map(\.id))
             }
-            // The last line of the panel: Settings at its trailing corner, where a window keeps it.
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                IconButton(symbol: "gearshape", label: String(localized: "Settings…")) { state.showSettings() }
-            }
         }
+    }
+
+    /// The last line, as every system menu ends with its settings ("Battery Settings…").
+    private var footer: some View {
+        Button { state.showSettings() } label: {
+            Text("AndroMac Settings…")
+                .font(Theme.Font.body)
+                .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
+                .contentShape(Rectangle())
+                .hoverHighlight()
+        }
+        .buttonStyle(.plain)
     }
 
     static func appMenuItems(_ state: AppState) -> [PanelMenu.Item] {
