@@ -170,7 +170,9 @@ final class Store: @unchecked Sendable {
             forget("peerName")
             NSLog("AndroMac: migrated the single paired phone into the device list")
         }
-        if PairedDevice.dateUndatedPauses(&devices, now: Date()) {
+        // Auto-connect is always on since 1.13: a phone paused by an older version comes back.
+        if devices.contains(where: \.paused) {
+            for i in devices.indices { devices[i].paused = false }
             write(try? JSONEncoder().encode(devices), "pairedDevices")
         }
         return devices

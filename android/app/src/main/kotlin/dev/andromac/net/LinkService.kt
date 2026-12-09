@@ -148,12 +148,10 @@ class LinkService : Service() {
                 restartLadder()
             }
             // The notification action and the QS tile: the auto-connect switch, one tap away.
+            // Auto-connect is always on: Disconnect only drops this link, which comes back by
+            // itself. Kept so a notification from an older version still does something sane.
             ACTION_DISCONNECT -> {
-                store.autoConnect = false
-                connectRequested = false     // a Connect now not dialled yet is overruled too
-                knocked = false
-                // The Mac's switch follows; the read ends and the loop parks on auto-connect off.
-                if (!Link.hangUp(Protocol.autoConnect(false, store.autoConnectChanged))) current?.close()
+                current?.close()
                 wake()
             }
             ACTION_RESUME -> {
@@ -266,12 +264,6 @@ class LinkService : Service() {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.fgs_no_pair))
                 await(0)                     // indefinite: wakes when the user starts pairing
-                continue
-            }
-            if (store.isPaired && !store.autoConnect && !connectRequested && !knocked) {
-                Link.setState(Link.State.Stopped)
-                note(getString(R.string.state_auto_off))
-                await(0)                     // indefinite: wakes on "Connect now" or the switch
                 continue
             }
             if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
@@ -511,6 +503,7 @@ class LinkService : Service() {
                 Link.setState(state.copy(macBattery = battery))
                 noteConnected()
             }
+            Protocol.T_PONG -> Link.pongReceived()
             Protocol.T_PING -> {
                 // The ping already woke the Wi-Fi radio: a held-back battery report rides along.
                 battery.flush()
@@ -565,6 +558,13 @@ class LinkService : Service() {
      * notification keeps its state text: a countdown there was noise, and it wakes nothing.
      */
     private fun sleepBackoff() {
+        // Away from the Mac's network with no VPN to reach it: retrying only spends battery. Wait
+        // for a network change, the Mac's knock or the app being opened instead (PROTOCOL §6.4).
+        if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork()) {
+            Log.i(Link.TAG, "not on the Mac's network; waiting for a change")
+            await(0)
+            return
+        }
         var ms = backoff[backoffIndex.coerceAtMost(backoff.lastIndex)]
         if (backoffIndex < backoff.lastIndex) backoffIndex++
         // The short ceiling is for "the Mac was just opened, the phone is in my hand". It only
@@ -760,9 +760,6 @@ class LinkService : Service() {
                     null as android.graphics.drawable.Icon?, getString(R.string.tile_clip), send,
                 ).build()
             )
-            builder.addAction(serviceAction(REQ_DISCONNECT, ACTION_DISCONNECT, R.string.link_disconnect))
-        } else if (store.isPaired && !store.autoConnect) {
-            builder.addAction(serviceAction(REQ_RESUME, ACTION_RESUME, R.string.link_resume))
         }
         return builder.build()
     }

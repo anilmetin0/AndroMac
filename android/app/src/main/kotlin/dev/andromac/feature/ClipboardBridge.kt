@@ -141,7 +141,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     fun sendText(text: String, description: ClipDescription? = null): Boolean {
         if (text.isEmpty() || !store.syncClipboard) return false
         if (sensitiveBlocked(description)) return false
-        val queued = Link.send(Protocol.clipboard(text, isSensitive(description)))
+        val queued = Link.sendConfirmed(Protocol.clipboard(text, isSensitive(description)))
         if (queued) lastSent = text
         // Sent anyway with the protection off, but a password never lands in the history.
         if (queued && !isSensitive(description)) ClipHistory.add(text, fromMac = false)

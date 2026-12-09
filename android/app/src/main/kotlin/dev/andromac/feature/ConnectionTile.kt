@@ -18,15 +18,13 @@ class ConnectionTile : TileService() {
         qsTile?.apply {
             state = when {
                 !store.isPaired -> Tile.STATE_UNAVAILABLE
-                store.autoConnect -> Tile.STATE_ACTIVE
-                else -> Tile.STATE_INACTIVE
+                else -> Tile.STATE_ACTIVE
             }
             subtitle = getString(
                 when {
                     !store.isPaired -> R.string.state_unpaired
                     Link.isConnected -> R.string.state_connected
-                    store.autoConnect -> R.string.state_waiting_mac
-                    else -> R.string.state_auto_off
+                    else -> R.string.state_waiting_mac
                 }
             )
             updateTile()
@@ -36,9 +34,8 @@ class ConnectionTile : TileService() {
     override fun onClick() {
         val store = Store(this)
         if (!store.isPaired) return
-        val off = store.autoConnect
-        store.autoConnect = !off             // written here too, so the redraw below sees it
-        LinkService.start(this, if (off) LinkService.ACTION_DISCONNECT else LinkService.ACTION_RESUME)
+        // Auto-connect is always on, so the tile is "Connect now".
+        LinkService.start(this, LinkService.ACTION_CONNECT)
         onStartListening()
     }
 }

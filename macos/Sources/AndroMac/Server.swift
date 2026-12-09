@@ -380,19 +380,13 @@ actor Server {
                 return
             }
             device = current
-            let phone = Self.autoConnect(hello["auto_connect"])
-            guard hello["t"] as? String == "hello",
-                  device.admits(phoneOn: phone?.0, changed: phone?.1, connect: hello["connect"] as? Bool == true)
-            else {
-                NSLog("AndroMac: a phone with auto-connect off tried to connect, declining")
-                // Turned off on the phone while this Mac was not listening: the panel says so too.
-                if let (on, changed) = phone, device.syncAutoConnect(phoneOn: on, changed: changed) == .adopt {
-                    Store.shared.updateDevice(id: deviceID) { $0.paused = !on; $0.autoConnectChanged = changed }
-                    device = Store.shared.device(id: deviceID) ?? device
-                }
-                _ = try? await session.send(Self.autoConnectMessage(device))
+            guard hello["t"] as? String == "hello" else {
                 await session.close()
                 return
+            }
+            // A phone that still has its old switch off is let in and told auto-connect is on.
+            if Self.autoConnect(hello["auto_connect"])?.0 == false {
+                _ = try? await session.send(Self.autoConnectMessage(device))
             }
             let first: [String: Any]? = hello
             // Let in although its switch is off here: only for as long as nobody changes it again.
@@ -460,19 +454,18 @@ actor Server {
 
     /// The phone's switch against ours: the newer change wins on both sides (PROTOCOL §3).
     private func syncAutoConnect(_ value: Any?, from deviceID: String) async {
-        guard let (on, changed) = Self.autoConnect(value),
+        guard let (on, _) = Self.autoConnect(value),
               let device = Store.shared.device(id: deviceID) else { return }
-        switch device.syncAutoConnect(phoneOn: on, changed: changed) {
-        case .adopt: Store.shared.updateDevice(id: deviceID) { $0.paused = !on; $0.autoConnectChanged = changed }
-        case .tell: _ = await send(Self.autoConnectMessage(device), to: deviceID)
-        case .keep: break
-        }
+        // Always on since 1.13: a phone still reporting off is told otherwise, never followed.
+        if !on { _ = await send(Self.autoConnectMessage(device), to: deviceID) }
     }
 
     /// This Mac's auto-connect switch for one phone. Off keeps the link up, like the phone's own
     /// switch, and refuses the next attempt; the phone hears of it now, or when it next dials.
     func setAutoConnect(_ on: Bool, for deviceID: String) async {
-        Store.shared.updateDevice(id: deviceID) { $0.paused = !on; $0.autoConnectChanged = Date() }
+        // Always on since 1.13: a phone kept away was the usual reason copies stopped arriving.
+        let on = true
+        Store.shared.updateDevice(id: deviceID) { $0.paused = false; $0.autoConnectChanged = Date() }
         guard let device = Store.shared.device(id: deviceID) else { return }
         _ = await send(Self.autoConnectMessage(device), to: deviceID)
         // A phone parked with its own switch off hears of this one by dialling in once (PROTOCOL §1).
