@@ -21,6 +21,9 @@ derlemeler bunun yerine commit'lerini listeler.
   tıklayın ya da camı sürükleyin. Şarkı telefonda varken, ses ayarı çalarken görünür.
 - **Otomatik bağlanma hep açık.** Telefon ve Mac aynı ağdayken kendiliğinden bağlanır; iki tarafta
   da anahtar ve Bağlantıyı kes kalktı. Kapalı kalmış bir telefon geri gelir.
+- **Daha düzenli telefon uygulaması.** Bağlıyken ana ekran tek ekrana sığar: daha küçük Mac'e
+  gönder düğmeleri, tek satırlık eşitleme satırları, ham adres yok. Ayar ekranlarında geliştirici
+  terimleri kalktı.
 - **Panelden daha fazlası.** Pano satırları ve bildirimler yerinde açılır; metnin tamamı
   seçilebilir, altında Kopyala ya da Bağlantıyı aç vardır. "2 tane daha göster" listeyi panelin
   içinde büyütür; bölüm başlığı tam geçmişi pencerede açar.

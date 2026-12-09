@@ -17,6 +17,7 @@ import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.ValueRow
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -29,7 +30,7 @@ import dev.andromac.ui.theme.setAndroMacContent
 class HelpActivity : ComponentActivity() {
 
     private lateinit var store: Store
-    private var diagnostics by mutableStateOf("")
+    private var diagnostics by mutableStateOf<List<Pair<String, String>>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,12 +39,7 @@ class HelpActivity : ComponentActivity() {
             AndroMacScaffold(stringResource(R.string.help_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.help_section_state)) }
                 item {
-                    GroupCard {
-                        Text(
-                            diagnostics, style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l),
-                        )
-                    }
+                    GroupCard { for ((label, value) in diagnostics) ValueRow(label, value) }
                 }
                 item { SectionHeader(stringResource(R.string.help_mac_missing)) }
                 item { GroupCard { Prose(stringResource(R.string.help_mac_missing_steps)) } }
@@ -71,23 +67,21 @@ class HelpActivity : ComponentActivity() {
         diagnostics = diagnostics()
     }
 
-    private fun diagnostics(): String {
+    private fun diagnostics(): List<Pair<String, String>> {
         val ip = NetworkInfo.localIpv4()
         val subnet = NetworkInfo.subnetOf(ip)
         val none = getString(R.string.diag_none)
-        return buildString {
-            appendLine(line(R.string.diag_ip, ip ?: getString(R.string.diag_no_network)))
-            if (subnet != null) appendLine(line(R.string.diag_subnet, "$subnet.*"))
-            appendLine(line(R.string.diag_mac_seen, yesNo(Link.macSeenOnNetwork)))
-            appendLine(line(R.string.diag_pairing, if (store.isPaired) store.pairedName else none))
-            appendLine(
-                line(R.string.diag_link, if (Link.isConnected) getString(R.string.diag_up) else none)
-            )
-            append(line(R.string.diag_version, versionLabel()))
-        }
+        return listOfNotNull(
+            getString(R.string.diag_ip) to (ip ?: getString(R.string.diag_no_network)),
+            subnet?.let { getString(R.string.diag_subnet) to "$it.*" },
+            getString(R.string.diag_mac_seen) to yesNo(Link.macSeenOnNetwork),
+            // The only screen with addresses: the one a bug report or a manual address needs.
+            getString(R.string.settings_mac_address) to (store.lastEndpoint ?: store.activeMac?.host?.ifEmpty { null } ?: none),
+            getString(R.string.diag_pairing) to (if (store.isPaired) store.pairedName else none),
+            getString(R.string.diag_link) to (if (Link.isConnected) getString(R.string.diag_up) else none),
+            getString(R.string.diag_version) to versionLabel(),
+        )
     }
-
-    private fun line(labelId: Int, value: String) = "${getString(labelId)}: $value"
 
     private fun yesNo(value: Boolean) =
         getString(if (value) R.string.diag_yes else R.string.diag_no)

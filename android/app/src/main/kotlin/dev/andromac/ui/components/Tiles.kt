@@ -1,80 +1,57 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package dev.andromac.ui.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import dev.andromac.R
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
- * A sync switch drawn as a tile. Off it is a 16 dp rounded tile, on it morphs to 24 dp corners
- * and the primary colour, with the springs of the theme's motion scheme.
+ * A one-tap action on the home screen: an icon and a one-word label in a tonal tile. Disabled it
+ * turns grey and stops taking taps, but the label stays readable. [description] is what TalkBack
+ * says, since the short label leans on the section title.
  */
 @Composable
-fun ToggleTile(
+fun ActionTile(
     label: String,
     @DrawableRes icon: Int,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    description: String = label,
 ) {
-    val motion = MaterialTheme.motionScheme
-    val corner by animateDpAsState(if (checked) AndroMacShapes.cardRadius else AndroMacShapes.tileOff, motion.fastSpatialSpec(), label = "corner")
-    val container by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-        motion.defaultEffectsSpec(), label = "container",
-    )
-    val content by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        motion.defaultEffectsSpec(), label = "content",
-    )
+    val colors = MaterialTheme.colorScheme
     Surface(
-        color = container,
-        contentColor = content,
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
-        modifier = modifier
-            .heightIn(min = AndroMacSize.toggleTile)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        onClick = onClick,
+        enabled = enabled,
+        color = if (enabled) colors.secondaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (enabled) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        shape = AndroMacShapes.card,
+        modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description },
     ) {
-        // Icon first, as the system's Quick Settings tiles put it, so the four read at a glance.
         Row(
-            Modifier.padding(horizontal = AndroMacSpacing.m, vertical = AndroMacSpacing.s),
-            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+            Modifier.padding(horizontal = AndroMacSpacing.l).clearAndSetSemantics {},
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
         ) {
             Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon))
-            Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(if (checked) R.string.tile_on else R.string.summary_off),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

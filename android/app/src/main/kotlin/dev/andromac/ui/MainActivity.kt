@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -137,7 +138,6 @@ class MainActivity : ComponentActivity() {
                 }
             },
             onPrimary = ::onPairTapped,
-            onDisconnect = { LinkService.start(this, LinkService.ACTION_DISCONNECT) },
             onGrant = ::grant,
             onDismissPermissions = {
                 // Dismissal is remembered against what is missing right now, so the card stays gone
@@ -159,6 +159,7 @@ class MainActivity : ComponentActivity() {
             onBattery = { store.syncBattery = it; render(Link.state) },
             onHistory = { open(ClipboardHistoryActivity::class.java) },
             onSendClip = ::sendClipboard,
+            onSendFiles = { pickFiles.launch("*/*") },
         )
     }
 
@@ -253,17 +254,12 @@ class MainActivity : ComponentActivity() {
             }
             is Link.State.NeedsPairing -> R.string.state_waiting_approval
             is Link.State.KeyChanged -> R.string.state_key_changed
-            Link.State.Stopped -> when {
-                !paired -> R.string.state_unpaired
-                !store.autoConnect -> R.string.state_auto_off
-                else -> R.string.state_offline
-            }
+            Link.State.Stopped -> if (paired) R.string.state_offline else R.string.state_unpaired
         })
 
-        // The active Mac's address, when one is known.
-        val ip = store.lastEndpoint?.substringBeforeLast(':')
+        // The Mac's address is a diagnostic detail: Settings → Connection shows it, the home screen does not.
         val detail = when (state) {
-            is Link.State.Connected -> ip.orEmpty()
+            is Link.State.Connected -> ""
             is Link.State.NeedsPairing -> getString(R.string.pair_code_with, state.peerName, state.sas.chunked(3).joinToString(" "))
             is Link.State.KeyChanged -> getString(R.string.key_changed_tap)
             // While pairing, every Mac the browse saw, so it is clear which one answers.
@@ -275,18 +271,17 @@ class MainActivity : ComponentActivity() {
             }
             // Unpaired: the Macs the last browse saw, never a prompt for one of them.
             Link.State.Stopped -> when {
-                paired -> listOfNotNull(mac.ifEmpty { null }, ip).joinToString(" · ")
+                paired -> ""
                 Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
                 else -> ""
             }
         }
 
-        // The primary action only when there is something to do.
+        // The primary action only when there is something to do: while connected or connecting, none.
         val showPrimary = when (state) {
             is Link.State.Connected -> false
             is Link.State.Searching -> !paired
-            Link.State.Stopped -> !(paired && store.autoConnect)
             else -> true
         }
         val primary = getString(when {
@@ -310,7 +305,6 @@ class MainActivity : ComponentActivity() {
                 dot = dot,
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,
-                secondaryLabel = if (state is Link.State.Connected) getString(R.string.link_disconnect) else null,
             ),
             cardClickable = hasMacs(),
             missingPermissions = if (showPermissions) missing else emptyList(),
@@ -322,6 +316,7 @@ class MainActivity : ComponentActivity() {
             battery = store.syncBattery,
             clipPreview = ClipHistory.list().firstOrNull()?.text?.lineSequence()?.first() ?: getString(R.string.history_empty),
             canSendClip = Link.isConnected,
+            canSendFiles = store.isPaired && store.fileTransfer,
         )
 
         if (state is Link.State.NeedsPairing) confirmPairing(state.peerName, state.sas, state.peerKey)
@@ -336,6 +331,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun open(screen: Class<out Activity>) = startActivity(Intent(this, screen))
+
+    /** Picked files go through the share target, so they queue exactly as a share from another app does. */
+    private val pickFiles = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        startActivity(
+            Intent(this, ShareActivity::class.java)
+                .setAction(Intent.ACTION_SEND_MULTIPLE)
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+        )
+    }
 
     /**
      * The notes with Install now, Later and Skip this version, or a silent install once the user

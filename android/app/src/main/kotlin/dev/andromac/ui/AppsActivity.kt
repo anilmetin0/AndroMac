@@ -122,7 +122,6 @@ class AppsActivity : ComponentActivity() {
                     itemsIndexed(rows, key = { _, row -> row.pkg }) { index, row ->
                         val mode = modes.let { store.modeFor(row.pkg) }
                         ListItem(
-                            supportingContent = { Text(row.pkg, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                             leadingContent = {
                                 val icon = icons[row.pkg]
                                 if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))

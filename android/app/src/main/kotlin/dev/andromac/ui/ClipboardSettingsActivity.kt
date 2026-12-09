@@ -3,7 +3,6 @@ package dev.andromac.ui
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -11,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
-import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.ui.components.AndroMacScaffold
@@ -29,7 +27,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
     private var autoPaste by mutableStateOf(false)
     private var notify by mutableStateOf(false)
     private var sensitive by mutableStateOf(false)
-    /** Bumped on return: the auto-send state and the link state live outside this screen. */
+    /** Bumped on return: the auto-send state lives outside this screen. */
     private var tick by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +37,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
         notify = store.clipboardNotify
         sensitive = store.clipboardSkipSensitive
         setAndroMacContent {
-            val state = tick.let { autoSendSummary() to Link.isConnected }
+            val autoSend = tick.let { autoSendSummary() }
             AndroMacScaffold(stringResource(R.string.clip_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.clip_section_incoming)) }
                 item {
@@ -52,25 +50,10 @@ class ClipboardSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.clip_section_outgoing)) }
                 item {
                     GroupCard {
-                        NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(state.first)) {
+                        NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
                             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         }
                         SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note))
-                    }
-                }
-                item { SectionHeader(stringResource(R.string.clip_section_send)) }
-                item {
-                    GroupCard {
-                        NavRow(
-                            stringResource(R.string.clip_send_now),
-                            subtitle = stringResource(if (state.second) R.string.clip_send_ready else R.string.clip_send_offline),
-                        ) {
-                            if (!Link.isConnected) {
-                                Toast.makeText(this@ClipboardSettingsActivity, R.string.clip_send_offline, Toast.LENGTH_SHORT).show()
-                            } else {
-                                startActivity(ClipHelperActivity.getIntent(this@ClipboardSettingsActivity))
-                            }
-                        }
                     }
                 }
                 item { NoteText(stringResource(R.string.clip_limitation)) }

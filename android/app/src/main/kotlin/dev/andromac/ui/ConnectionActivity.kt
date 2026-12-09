@@ -20,23 +20,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.andromac.R
 import dev.andromac.core.Link
-import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
+import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.SectionHeader
-import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.ValueRow
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
- * The link to the Mac: its state, the saved Macs to switch between, whether the phone
- * reconnects on its own, and the way out.
- *
- * Reconnecting is the service's job and needs no switch to work; the switch exists for the
- * person who wants the phone to stay off the Mac for a while without forgetting it.
+ * The link to the Mac: its state, the saved Macs to switch between, and the way out. The phone
+ * always reconnects on its own; Connect now only asks for an attempt right away. Addresses stay
+ * in the diagnostics of the help screen.
  */
 class ConnectionActivity : ComponentActivity() {
 
@@ -47,8 +44,8 @@ class ConnectionActivity : ComponentActivity() {
     private class MacItem(val mac: Store.SavedMac, val name: String, val detail: String, val active: Boolean)
 
     private class Ui(
-        val state: String, val mac: String, val address: String, val lastSeen: String?,
-        val macs: List<MacItem>, val auto: Boolean, val connected: Boolean, val paired: Boolean,
+        val state: String, val lastSeen: String?,
+        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
@@ -72,22 +69,16 @@ class ConnectionActivity : ComponentActivity() {
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.connection_title), onBack = ::finish) {
-                item { SectionHeader(stringResource(R.string.connection_section_status)) }
-                item {
-                    GroupCard {
-                        ValueRow(stringResource(R.string.connection_state), state.state)
-                        ValueRow(stringResource(R.string.connection_mac), state.mac)
-                        ValueRow(stringResource(R.string.connection_address), state.address)
-                        state.lastSeen?.let { ValueRow(stringResource(R.string.connection_last_seen), it) }
-                    }
-                }
                 item { SectionHeader(stringResource(R.string.connection_section_macs)) }
                 item {
                     GroupCard {
                         for (item in state.macs) {
+                            // The Mac in use says the link's state under its name: one place, no separate Status.
+                            val detail = if (item.active) listOfNotNull(state.state, state.lastSeen).joinToString(" · ") else item.detail
                             ListItem(
-                                supportingContent = item.detail.ifEmpty { null }?.let { { Text(it) } },
-                                trailingContent = if (item.active) {
+                                supportingContent = detail.ifEmpty { null }?.let { { Text(it) } },
+                                leadingContent = { IconBox(R.drawable.ic_laptop) },
+                                trailingContent = if (item.active && state.macs.size > 1) {
                                     { Text(stringResource(R.string.mac_in_use), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
                                 } else null,
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -106,34 +97,13 @@ class ConnectionActivity : ComponentActivity() {
                                 ),
                             ) { Text(item.name) }
                         }
-                        NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_laptop, chevron = false) {
-                            if (search == null) search = MacSearch(this@ConnectionActivity, store).also { it.search() }
+                        if (state.paired && !state.connected) {
+                            NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false) {
+                                LinkService.start(this@ConnectionActivity, LinkService.ACTION_CONNECT)
+                            }
                         }
-                    }
-                }
-                item { SectionHeader(stringResource(R.string.connection_section_options)) }
-                item {
-                    GroupCard {
-                        SwitchRow(
-                            stringResource(R.string.connection_auto), state.auto, {
-                                // render() moving the switch to a value set elsewhere is no change made here; stamped
-                                // now, an old value would become the newest on both sides.
-                                if (it != store.autoConnect) {
-                                    store.autoConnect = it
-                                    Link.send(Protocol.autoConnect(it, store.autoConnectChanged))  // the Mac's switch follows
-                                    LinkService.start(this@ConnectionActivity)          // wakes the loop so the new value applies now
-                                }
-                                render()
-                            },
-                            subtitle = stringResource(R.string.connection_auto_note),
-                        )
-                        // Connected, the row is the way off: the same Disconnect as the notification and the tile.
-                        // It acts on the state its label was drawn from, so a tap does what the row says.
-                        NavRow(
-                            stringResource(if (state.connected) R.string.link_disconnect else R.string.connection_now),
-                            chevron = false, enabled = state.paired,
-                        ) {
-                            LinkService.start(this@ConnectionActivity, if (state.connected) LinkService.ACTION_DISCONNECT else LinkService.ACTION_CONNECT)
+                        NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false) {
+                            if (search == null) search = MacSearch(this@ConnectionActivity, store).also { it.search() }
                         }
                     }
                 }
@@ -196,21 +166,18 @@ class ConnectionActivity : ComponentActivity() {
                     state is Link.State.Connected -> R.string.state_connected
                     state is Link.State.Searching -> R.string.state_waiting_mac
                     !paired -> R.string.state_unpaired
-                    !store.autoConnect -> R.string.state_auto_off
                     else -> R.string.state_offline
                 }
             ),
-            mac = store.pairedName.ifEmpty { none },
-            address = store.lastEndpoint?.substringBeforeLast(':') ?: active?.host?.ifEmpty { null } ?: none,
             lastSeen = seen?.let { ago(it).toString() },
-            // One row per saved Mac: name, address and last seen, the active one marked.
+            // One row per saved Mac: name and last seen, the active one marked.
             macs = store.savedMacs.map { mac ->
                 val isActive = mac.key == active?.key
                 val lastSeen = if (isActive && connected || mac.lastSeen <= 0) null
                     else getString(R.string.mac_last_seen, ago(mac.lastSeen))
-                MacItem(mac, mac.name.ifEmpty { none }, listOfNotNull(mac.host.ifEmpty { null }, lastSeen).joinToString(" · "), isActive)
+                MacItem(mac, mac.name.ifEmpty { none }, lastSeen.orEmpty(), isActive)
             },
-            auto = store.autoConnect, connected = connected, paired = paired,
+            connected = connected, paired = paired,
         )
     }
 }

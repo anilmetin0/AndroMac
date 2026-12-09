@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,7 +27,7 @@ import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * What the connection card shows. [dot] is the state colour; [detail] a second line (the Mac's
- * address, or the code to compare). Both buttons are optional: only what there is to do is shown.
+ * name, or the code to compare). The button is optional: only what there is to do is shown.
  */
 data class CardState(
     val title: String,
@@ -36,14 +35,12 @@ data class CardState(
     val dot: Color,
     val detail: String? = null,
     val primaryLabel: String? = null,
-    val secondaryLabel: String? = null,
 )
 
 @Composable
 fun ConnectionCard(
     state: CardState,
     onPrimary: () -> Unit,
-    onSecondary: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
@@ -67,20 +64,9 @@ fun ConnectionCard(
                     }
                 }
             }
-            if (state.primaryLabel != null || state.secondaryLabel != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    state.primaryLabel?.let {
-                        Button(onClick = onPrimary, shape = CircleShape, modifier = Modifier.weight(1f)) {
-                            Text(it)
-                        }
-                    }
-                    state.secondaryLabel?.let {
-                        Button(
-                            onClick = onSecondary, shape = CircleShape, modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceContainerLowest, contentColor = colors.onPrimaryContainer),
-                        ) { Text(it) }
-                    }
-                }
+            // A standard-size button under the text, only while there is something to do.
+            state.primaryLabel?.let {
+                Button(onClick = onPrimary, modifier = Modifier.align(Alignment.End)) { Text(it) }
             }
         }
     }

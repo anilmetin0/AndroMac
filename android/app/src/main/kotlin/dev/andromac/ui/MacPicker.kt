@@ -38,7 +38,7 @@ import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
- * Pair: one dialog that searches, then lists every Mac that answered with its address, and dials
+ * Pair: one dialog that searches, then lists every Mac that answered, and dials
  * only the one the user picks, even when it is the only one. A Mac saved on this phone under the
  * same name is switched to instead of paired again. Search again searches in the same dialog.
  *
@@ -105,7 +105,10 @@ fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
                 else -> androidx.compose.foundation.layout.Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     for (peer in peers) {
                         ListItem(
-                            supportingContent = { Text(peer.host.hostAddress.orEmpty()) },
+                            // The address only tells two Macs with the same name apart.
+                            supportingContent = if (peers.count { it.name == peer.name } > 1) {
+                                { Text(peer.host.hostAddress.orEmpty().substringBefore('%')) }
+                            } else null,
                             leadingContent = { Icon(painterResource(R.drawable.ic_laptop), null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable(role = Role.Button) { search.pick(peer); onDismiss() },
