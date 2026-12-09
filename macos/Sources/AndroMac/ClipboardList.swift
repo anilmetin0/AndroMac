@@ -30,7 +30,7 @@ struct ClipboardList: View {
                 ForEach(days, id: \.day) { group in
                     Section {
                         ForEach(group.entries) { entry in
-                            ClipboardRow(entry: entry, featured: entry.id == filtered.first?.id,
+                            ClipboardRow(entry: entry,
                                          justCopied: copied == entry.id) {
                                 Task {
                                     await ClipboardWatcher.shared.restore(entry.text)
@@ -77,10 +77,9 @@ struct ClipboardList: View {
     }
 }
 
-/// The device's square, the text and when it was copied; the newest copy sits on a glass card.
+/// The device's square, the text and when it was copied; the row lights up under the pointer.
 private struct ClipboardRow: View {
     let entry: ClipboardHistory.Entry
-    var featured = false
     let justCopied: Bool
     let onTap: () -> Void
 
@@ -117,11 +116,7 @@ private struct ClipboardRow: View {
             .padding(.horizontal, Theme.Space.large)
             .padding(.vertical, Theme.Space.tight)
             .contentShape(Rectangle())
-            .background {
-                if featured {
-                    Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                }
-            }
+            .hoverHighlight()
         }
         .buttonStyle(.plain)
         .help("Copy to the Mac clipboard")

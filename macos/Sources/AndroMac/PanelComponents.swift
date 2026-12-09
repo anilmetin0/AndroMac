@@ -34,7 +34,7 @@ private struct HoverHighlight: ViewModifier {
         content
             .background {
                 RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                    .fill(.primary.opacity(hovered && enabled ? 0.06 : 0))
+                    .fill(.primary.opacity(hovered && enabled ? Theme.hoverFill : 0))
                     .padding(.horizontal, -Theme.highlightBleed)
             }
             .onHover { hovered = $0 }
@@ -587,13 +587,13 @@ struct NotificationRow: View {
         // The menu-item highlight macOS draws under the pointer.
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                .fill(.primary.opacity(hovered || open ? 0.06 : 0))
+                .fill(.primary.opacity(hovered || open ? Theme.hoverFill : 0))
                 .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
-        // The close button, on the row's far corner: on the icon's corner it covered the icon.
-        .overlay(alignment: .topTrailing) {
+        // The close button on the top-left corner, where Notification Center puts it.
+        .overlay(alignment: .topLeading) {
             if hovered && !open {
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
@@ -603,11 +603,13 @@ struct NotificationRow: View {
                         .background(Circle().fill(.thickMaterial))
                         .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
                         .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
+                        // A bigger target than the glyph: 16 points is hard to hit.
+                        .frame(width: 24, height: 24)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                // Inside the row: the list clips anything past its edge, and half a button read as broken.
-                .padding(.top, 2)
+                // Over the icon's corner, still inside the room the list keeps for the highlight.
+                .offset(x: -Theme.highlightBleed - 3, y: -4)
                 .help("Clear")
                 .accessibilityLabel("Clear")
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
@@ -621,7 +623,7 @@ struct NotificationRow: View {
                 Button("Copy notification text") { put(Self.fullText(entry)) }
             }
             Divider()
-            Button("Clear", role: .destructive, action: onRemove)
+            NotificationAppMenu(entry: entry, onClear: onRemove)
         }
         .swipeToRemove(onRemove)
     }
@@ -860,7 +862,7 @@ struct ClipRow: View {
                         if open {
                             Text(direction.label).font(Theme.Font.label).foregroundStyle(.secondary)
                         } else {
-                            Text(trimmed.replacingOccurrences(of: "\n", with: " ")).font(Theme.Font.body)
+                            Text(ClipboardHistory.Entry.oneLine(trimmed)).font(Theme.Font.body)
                         }
                     }
                     .lineLimit(1)
@@ -906,7 +908,7 @@ struct ClipRow: View {
         .clipped()
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                .fill(.primary.opacity(hovered || open ? 0.06 : 0))
+                .fill(.primary.opacity(hovered || open ? Theme.hoverFill : 0))
                 .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
@@ -1064,5 +1066,41 @@ struct BatteryLine: View {
         case "not_charging": return String(localized: "not charging")
         default: return String(localized: "unknown")
         }
+    }
+}
+
+/// Notification Center's menu for a notification: mute its app for a while, deliver it quietly or
+/// turn its banners off on this Mac, then Clear and the per-app settings.
+struct NotificationAppMenu: View {
+    let entry: NotificationHistory.Entry
+    let onClear: () -> Void
+    @ObservedObject private var modes = AppModes.shared
+
+    var body: some View {
+        if !entry.pkg.isEmpty {
+            let pkg = entry.pkg
+            Section(String(localized: "\(entry.app) Notifications")) {
+                if modes.isMuted(pkg) {
+                    Button("Unmute") { modes.mute(pkg, until: nil) }
+                } else {
+                    Button("Mute for 1 Hour") { modes.mute(pkg, until: Date().addingTimeInterval(3600)) }
+                    Button("Mute for Today") {
+                        let calendar = Calendar.current
+                        modes.mute(pkg, until: calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())))
+                    }
+                }
+                Toggle("Deliver Quietly", isOn: Binding(
+                    get: { modes.quiet.contains(pkg) }, set: { modes.setQuiet($0, for: pkg) }
+                ))
+                if modes.showsBanner(pkg) {
+                    Button("Turn Off") { modes.setBanner(false, for: pkg) }
+                } else {
+                    Button("Turn On") { modes.setBanner(true, for: pkg) }
+                }
+            }
+        }
+        Button("Clear", action: onClear)
+        Divider()
+        Button("Notification Settings…") { AppState.shared.showMainWindow(.apps) }
     }
 }

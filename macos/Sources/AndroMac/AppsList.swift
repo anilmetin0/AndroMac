@@ -43,7 +43,7 @@ struct AppsList: View {
             )
 
             if !filtered.isEmpty {
-                Text("Title only leaves the content on the phone; Off keeps the whole notification there. Banner and History apply on this Mac.")
+                Text("Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound.")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,12 +61,13 @@ struct AppsList: View {
 private enum AppColumns {
     static let tier: CGFloat = 120
     static let toggle: CGFloat = 64
+    static let banner: CGFloat = 104
 
     static var header: some View {
         HStack(spacing: Theme.Space.small) {
             Text("App").frame(maxWidth: .infinity, alignment: .leading)
             Text("Sent from phone").frame(width: tier, alignment: .leading)
-            Text("Banner").frame(width: toggle)
+            Text("On this Mac").frame(width: banner, alignment: .leading)
             Text("History").frame(width: toggle)
         }
         .font(Theme.Font.label.weight(.medium))
@@ -83,8 +84,42 @@ private enum AppColumns {
         HStack(spacing: Theme.Space.small) {
             AppCell(app: app).frame(maxWidth: .infinity, alignment: .leading)
             TierPicker(app: app).frame(width: tier, alignment: .leading)
-            MacSwitch(app: app, history: false, isOn: modes.showsBanner(app.pkg)).frame(width: toggle)
+            BannerPicker(pkg: app.pkg, modes: modes).frame(width: banner, alignment: .leading)
             MacSwitch(app: app, history: true, isOn: modes.keepsHistory(app.pkg)).frame(width: toggle)
+        }
+    }
+}
+
+/// Notification Center's three ways to deliver: a banner with its sound, quietly into the list,
+/// or not at all. A timed mute from a notification's menu shows here until it ends.
+private struct BannerPicker: View {
+    let pkg: String
+    @ObservedObject var modes: AppModes
+
+    private enum Style: Hashable { case banner, quiet, off }
+
+    var body: some View {
+        HStack(spacing: Theme.Space.tight) {
+            Picker("On this Mac", selection: Binding<Style>(
+                get: { !modes.showsBanner(pkg) ? .off : modes.quiet.contains(pkg) ? .quiet : .banner },
+                set: { style in
+                    modes.setBanner(style != .off, for: pkg)
+                    modes.setQuiet(style == .quiet, for: pkg)
+                }
+            )) {
+                Text("Banner").tag(Style.banner)
+                Text("Quietly").tag(Style.quiet)
+                Text("Off").tag(Style.off)
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .fixedSize()
+            if modes.isMuted(pkg) {
+                Button { modes.mute(pkg, until: nil) } label: { Image(systemName: "moon.fill") }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.indigo)
+                    .help("Muted. Click to unmute")
+            }
         }
     }
 }

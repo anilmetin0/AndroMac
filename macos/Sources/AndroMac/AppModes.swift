@@ -91,7 +91,32 @@ final class AppModes: ObservableObject {
     @Published private(set) var bannerOff = Store.shared.bannerOffApps
     @Published private(set) var historyOff = Store.shared.historyOffApps
 
+    @Published private(set) var mutedUntil = Store.shared.mutedApps.mapValues { Date(timeIntervalSince1970: $0) }
+    @Published private(set) var quiet = Store.shared.quietApps
+
     func showsBanner(_ pkg: String) -> Bool { !bannerOff.contains(pkg) }
+
+    /// Muted or quiet: Notification Center's "deliver quietly", no banner and no sound, the
+    /// notification still goes to the list and the history.
+    func isQuiet(_ pkg: String) -> Bool {
+        quiet.contains(pkg) || (mutedUntil[pkg].map { $0 > Date() } ?? false)
+    }
+
+    func isMuted(_ pkg: String) -> Bool { mutedUntil[pkg].map { $0 > Date() } ?? false }
+
+    /// `nil` unmutes.
+    func mute(_ pkg: String, until end: Date?) {
+        guard !pkg.isEmpty else { return }
+        mutedUntil = mutedUntil.filter { $0.value > Date() }
+        mutedUntil[pkg] = end
+        Store.shared.mutedApps = mutedUntil.mapValues(\.timeIntervalSince1970)
+    }
+
+    func setQuiet(_ on: Bool, for pkg: String) {
+        guard !pkg.isEmpty else { return }
+        if on { quiet.insert(pkg) } else { quiet.remove(pkg) }
+        Store.shared.quietApps = quiet
+    }
     func keepsHistory(_ pkg: String) -> Bool { !historyOff.contains(pkg) }
 
     func setBanner(_ on: Bool, for pkg: String) {

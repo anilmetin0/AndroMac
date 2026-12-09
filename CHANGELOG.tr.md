@@ -49,6 +49,13 @@ derlemeler bunun yerine commit'lerini listeler.
 - Penceredeki telefon sayfası aramaları da içerir, ayar sayfalarıyla aynı düzende; pencerenin
   arkasında masaüstü bulanık görünür. Panelde telefon başlığı kendi kutusunda durur, bildirimin ×
   düğmesi satırın sağ köşesindedir, kaydırınca tam boy Temizle çıkar.
+- Panelde aynı uygulamanın bildirimleri Bildirim Merkezi'ndeki gibi üst üste toplanır, en yeninin
+  altında "… uygulamasından 2 tane daha" yazar. Sağ tıkta 1 Saat Sessize Al, Bugün İçin Sessize Al,
+  Sessiz Teslim Et, Kapat ve Bildirim Ayarları var; afişte 1 Saat Sessize Al ve Kapat. Sessizdeki
+  uygulamanın bildirimleri listeye yine düşer, afiş ve ses olmadan.
+- Paneldeki bölümler Wi-Fi menüsündeki Diğer Ağlar gibi açılır: dönen bir ok, açık başlık hafif
+  bir şeritte. Uygulamalar sayfasında her uygulama için bu Mac'te Afiş, Sessizce ya da Kapalı
+  seçilir; sessize alınan uygulamada ay simgesi görünür. Panel, sistem menüleri gibi AndroMac Ayarları… satırıyla biter; bildirimin × düğmesi yeniden sol üst köşede ve daha kolay tıklanır, liste açılırken satırlar yumuşakça belirir. Pencerede hiçbir satır ayrı bir kartta durmaz; panelde ve pencerede fareyle üstüne gelinen satır bir menü öğesi kadar belirgin vurgulanır. Panelin pano satırlarında da uzun çizgiler (-----) kısalır.
 
 ### Düzeltilenler
 

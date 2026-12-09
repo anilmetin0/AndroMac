@@ -14,6 +14,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = NotificationMirror()
     fileprivate static let muteIdentifier = "andromac.mute"
+    fileprivate static let muteHourIdentifier = "andromac.mute.hour"
     fileprivate static let linkIdentifier = "andromac.link"
     fileprivate static let codeIdentifier = "andromac.code"
 
@@ -59,6 +60,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let title = Self.tidy(clip(msg["title"], 2048))
         let text = Self.tidy(clip(msg["text"], 2048))
         let silent = msg["silent"] as? Bool == true
+        // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
+        let quiet = AppModes.shared.isQuiet(pkg)
 
         // The TITLE_ONLY tier: the content never left the phone, and we do not invent it here either.
         let redacted = msg["redacted"] as? Bool ?? false
@@ -82,10 +85,10 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.title = redacted ? app : title
         content.subtitle = redacted ? "" : app
         content.body = redacted ? String(localized: "Content hidden") : text
-        content.sound = (silent || !Store.shared.notificationSound) ? nil : .default
+        content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
-        content.userInfo = ["id": id, "pkg": pkg, "silent": silent, "peer": peer, "hasActions": !actions.isEmpty]
-        if silent { content.interruptionLevel = .passive }
+        content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
+        if silent || quiet { content.interruptionLevel = .passive }
         // A web address in the text gets an Open link button; never on a redacted notification.
         let link = redacted ? nil : WebLink.find(in: title + "\n" + text)
         if let link { content.userInfo["link"] = link.absoluteString }
@@ -212,7 +215,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// app, we use an identifier derived from its signature and register it on demand.
     private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool) -> String {
         let signature = (actions.map { ($0.reply ? "r\($0.index):" : "n\($0.index):") + $0.title }
-            + (code ? ["code"] : []) + (link ? ["link"] : []) + ["mute"])
+            + (code ? ["code"] : []) + (link ? ["link"] : []) + ["mute", "mute.hour"])
             .joined(separator: "|")
         let id = "am." + SHA256.hash(data: Data(signature.utf8))
             .prefix(8).map { String(format: "%02x", $0) }.joined()
@@ -235,10 +238,14 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             unActions.append(UNNotificationAction(identifier: Self.linkIdentifier,
                                                   title: String(localized: "Open link"), options: []))
         }
-        // Muting straight from the notification: the most used action, without leaving the keyboard.
+        // Muting straight from the notification, as Notification Center offers it.
+        unActions.append(
+            UNNotificationAction(identifier: Self.muteHourIdentifier,
+                                 title: String(localized: "Mute for 1 Hour"), options: [])
+        )
         unActions.append(
             UNNotificationAction(identifier: Self.muteIdentifier,
-                                 title: String(localized: "Mute this app"),
+                                 title: String(localized: "Turn Off"),
                                  options: [.destructive])
         )
         categories[id] = UNNotificationCategory(
@@ -310,6 +317,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         case Self.muteIdentifier:
             // Banners off on this Mac; the notifications still reach the history.
             await AppModes.shared.setBanner(false, for: pkg)
+
+        case Self.muteHourIdentifier:
+            await AppModes.shared.mute(pkg, until: Date().addingTimeInterval(3600))
 
         case UNNotificationDefaultActionIdentifier:
             break        // a plain click: do nothing on the phone
