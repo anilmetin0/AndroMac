@@ -240,6 +240,7 @@ object Protocol {
         album: String,
         app: String,
         pkg: String,
+        art: String? = null,
     ) = JSONObject()
         .put("t", T_MEDIA)
         .put("active", active)
@@ -249,6 +250,7 @@ object Protocol {
         .put("album", album)
         .put("app", app)
         .put("pkg", pkg)
+        .apply { if (art != null) put("art", art) }
 
     /** No session, or the user turned media off. The Mac panel hides its media block. */
     fun mediaInactive() = JSONObject()

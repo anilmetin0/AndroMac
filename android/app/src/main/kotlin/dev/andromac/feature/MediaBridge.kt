@@ -2,17 +2,23 @@ package dev.andromac.feature
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.util.Log
 import dev.andromac.core.Link
+import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 /**
  * Mirrors the playing track to the Mac and forwards transport commands from the Mac to the
@@ -40,6 +46,9 @@ class MediaBridge(context: Context, private val store: Store) {
     private var controller: MediaController? = null
     private var registered = false
     private var lastSent: String? = null
+    /** The track whose artwork the Mac has; artwork goes once per track, not with every state. */
+    private var artSent: String? = null
+    private var artPending: String? = null
     private var lastShape: Pair<Int, Long>? = null
     private var pending: Runnable? = null
     private var warned = false
@@ -71,6 +80,7 @@ class MediaBridge(context: Context, private val store: Store) {
         handler.post {
             active = this
             lastSent = null
+            artSent = null
             lastShape = null
             register()
         }
@@ -82,6 +92,7 @@ class MediaBridge(context: Context, private val store: Store) {
             if (active === this) active = null
             unregister()
             lastSent = null
+            artSent = null
             lastShape = null
         }
     }
@@ -158,10 +169,14 @@ class MediaBridge(context: Context, private val store: Store) {
     private fun publish(msg: JSONObject) {
         val json = msg.toString()
         if (json == lastSent) return                 // an identical body is never re-sent
-        if (Link.send(msg)) lastSent = json
+        if (Link.send(msg)) {
+            lastSent = json
+            artSent = artPending
+        }
     }
 
     private fun payload(): JSONObject {
+        artPending = null                            // nothing playing: the Mac drops the artwork
         val c = controller ?: return Protocol.mediaInactive()
         val state = c.playbackState?.state ?: PlaybackState.STATE_NONE
         if (state == PlaybackState.STATE_NONE ||
@@ -171,19 +186,47 @@ class MediaBridge(context: Context, private val store: Store) {
             return Protocol.mediaInactive()
         }
         val meta = c.metadata
+        val title = meta.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+        val artist = meta.text(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+        val album = meta.text(MediaMetadata.METADATA_KEY_ALBUM)
+        // The Mac keeps the artwork while the track stays the same (PROTOCOL `media.art`).
+        val track = listOf(c.packageName, title, artist, album).joinToString("\u0000")
+        artPending = track
         return Protocol.media(
             active = true,
             playing = state == PlaybackState.STATE_PLAYING,
-            title = meta.text(
-                MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE,
-            ),
-            artist = meta.text(
-                MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
-            ),
-            album = meta.text(MediaMetadata.METADATA_KEY_ALBUM),
+            title = title,
+            artist = artist,
+            album = album,
             app = packages.appLabel(c.packageName),
             pkg = c.packageName,
+            art = if (track == artSent) null else artwork(meta),
         )
+    }
+
+    /** The track's cover, small JPEG in base64; null when there is none or it will not fit. */
+    private fun artwork(meta: MediaMetadata?): String? {
+        val source = listOf(
+            MediaMetadata.METADATA_KEY_ART,
+            MediaMetadata.METADATA_KEY_ALBUM_ART,
+            MediaMetadata.METADATA_KEY_DISPLAY_ICON,
+        ).firstNotNullOfOrNull { key -> runCatching { meta?.getBitmap(key) }.getOrNull() } ?: return null
+        return runCatching {
+            if (source.isRecycled) return null
+            val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
+            val (w, h) = NotificationImage.fit(soft.width, soft.height, ART_EDGE)
+            val scaled = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            // JPEG has no alpha: drawn on white, a transparent cover would turn black.
+            Canvas(scaled).apply {
+                drawColor(Color.WHITE)
+                drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
+            }
+            val bytes = listOf(70, 40).firstNotNullOfOrNull { quality ->
+                ByteArrayOutputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, quality, it); it.toByteArray() }
+                    .takeIf { it.size <= ART_MAX_BYTES }
+            } ?: return null
+            Base64.encodeToString(bytes, Base64.NO_WRAP)
+        }.getOrNull()
     }
 
     /** Returns the first non-empty key; an empty string when none of them is set. */
@@ -202,6 +245,9 @@ class MediaBridge(context: Context, private val store: Store) {
 
     companion object {
         private const val COALESCE_MS = 300L
+        /** Big enough for the panel's 2x thumbnail and its blurred backdrop. */
+        private const val ART_EDGE = 256
+        private const val ART_MAX_BYTES = 32 * 1024
 
         /** The settings screen has no handle on the link; this is how it finds the live bridge. */
         @Volatile

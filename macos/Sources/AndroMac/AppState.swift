@@ -40,6 +40,12 @@ final class AppState: ObservableObject {
         var artist: String
         var app: String
         var pkg: String
+        /// The track's cover, re-encoded; it comes once per track and stays until the track changes.
+        var art: Data? = nil
+
+        func sameTrack(_ other: Media?) -> Bool {
+            other.map { $0.title == title && $0.artist == artist && $0.pkg == pkg } ?? false
+        }
     }
 
     /// The phone's ringer and volume, and whether the Mac may change them.
