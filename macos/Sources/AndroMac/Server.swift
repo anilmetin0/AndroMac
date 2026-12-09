@@ -744,7 +744,7 @@ actor Server {
                 }
                 break
             }
-            var m = AppState.Media(
+            let m = AppState.Media(
                 playing: msg["playing"] as? Bool ?? false,
                 title: clip(msg["title"]),
                 artist: clip(msg["artist"]),
@@ -755,8 +755,9 @@ actor Server {
             let art = NotificationImage.sanitize(base64: msg["art"], kind: "picture")?.data
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: mediaName) { device in
-                    m.art = art ?? (m.sameTrack(device.media) ? device.media?.art : nil)
-                    device.media = m
+                    var media = m
+                    media.art = art ?? (m.sameTrack(device.media) ? device.media?.art : nil)
+                    device.media = media
                 }
             }
 

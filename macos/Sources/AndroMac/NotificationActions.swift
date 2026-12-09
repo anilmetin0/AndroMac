@@ -6,6 +6,8 @@ struct NotificationActions: View {
     let entry: NotificationHistory.Entry
     /// Side by side, for the history window's width; the panel's narrow card stacks them.
     var inline = false
+    /// Each button's width when a row shares the card's width out evenly; nil sizes to the title.
+    var buttonWidth: CGFloat? = nil
     @ObservedObject private var history = NotificationHistory.shared
     @ObservedObject private var state = AppState.shared
     @State private var replying: NotificationAction?
@@ -61,8 +63,10 @@ struct NotificationActions: View {
                         }
                         Text(verbatim: action.title).lineLimit(1)
                     }
+                    // In a row, the buttons share the card's width, as Notification Center's do.
+                    .frame(width: buttonWidth)
                 }
-                .buttonBorderShape(.capsule)
+                .buttonBorderShape(.roundedRectangle)
                 .secondaryAction()
                 .controlSize(.small)
                 .disabled(!available || sending)
