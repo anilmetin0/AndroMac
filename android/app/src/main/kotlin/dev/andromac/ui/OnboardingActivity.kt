@@ -134,7 +134,6 @@ class OnboardingActivity : ComponentActivity() {
                     }
                     Button(
                         onClick = { if (step == Step.CONNECT) openMain(pair = true) else next() },
-                        shape = CircleShape,
                         modifier = Modifier.fillMaxWidth().padding(start = AndroMacSpacing.l, end = AndroMacSpacing.l, top = AndroMacSpacing.s, bottom = AndroMacSpacing.l).heightIn(min = AndroMacSize.bottomAction),
                     ) { Text(stringResource(label)) }
                 }
