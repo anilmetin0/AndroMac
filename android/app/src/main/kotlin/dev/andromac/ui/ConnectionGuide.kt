@@ -46,10 +46,10 @@ fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean =
     Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
         if (showHeader) SectionHeader(stringResource(R.string.onboarding_title))
         GroupCard {
-            StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText)
-            StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText)
-            StepRow(state.ready, stringResource(R.string.onboarding_step3), state.readyText)
-            NavRow(stringResource(R.string.onboarding_help), icon = R.drawable.ic_help, onClick = onHelp)
+            item { StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText) }
+            item { StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText) }
+            item { StepRow(state.ready, stringResource(R.string.onboarding_step3), state.readyText) }
+            item { NavRow(stringResource(R.string.onboarding_help), icon = R.drawable.ic_help, onClick = onHelp) }
         }
     }
 }

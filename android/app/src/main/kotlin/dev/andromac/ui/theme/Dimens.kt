@@ -1,6 +1,5 @@
 package dev.andromac.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /** One spacing scale for every screen: 4, 8, 12, 16, 24 dp. */
@@ -15,20 +14,6 @@ object AndroMacSpacing {
     val screen = l
     /** Horizontal padding of text that sits inside a card, as list rows have it. */
     val inCard = l
-}
-
-object AndroMacShapes {
-    val box = RoundedCornerShape(12.dp)
-    val cardRadius = 24.dp
-    val card = RoundedCornerShape(cardRadius)
-    private val seam = 4.dp
-
-    fun listRow(first: Boolean, last: Boolean) = RoundedCornerShape(
-        topStart = if (first) cardRadius else seam,
-        topEnd = if (first) cardRadius else seam,
-        bottomStart = if (last) cardRadius else seam,
-        bottomEnd = if (last) cardRadius else seam,
-    )
 }
 
 object AndroMacSize {

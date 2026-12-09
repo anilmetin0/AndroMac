@@ -11,15 +11,14 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -31,7 +30,8 @@ import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
-import dev.andromac.ui.theme.AndroMacShapes
+import dev.andromac.ui.components.Segment
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -61,14 +61,15 @@ class ClipboardHistoryActivity : ComponentActivity() {
                         Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.history_clear))
                     }
                 },
-                spacing = AndroMacSpacing.xs,
+                spacing = ListItemDefaults.SegmentedGap,
             ) {
                 if (history.isEmpty()) {
                     item { NoteText(stringResource(R.string.history_empty)) }
                 } else {
                     itemsIndexed(history, key = { _, row -> row.first }) { index, (_, entry) ->
                         val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
-                        ListItem(
+                        SegmentRow(
+                            segment = Segment(ListItemDefaults.segmentedShapes(index, history.size), MaterialTheme.colorScheme.surfaceContainer),
                             supportingContent = { Text(meta) },
                             leadingContent = {
                                 Icon(
@@ -81,13 +82,11 @@ class ClipboardHistoryActivity : ComponentActivity() {
                                     Icon(painterResource(R.drawable.ic_send), stringResource(R.string.history_send))
                                 }
                             },
-                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                            modifier = Modifier.animateItem()
-                                .clip(AndroMacShapes.listRow(first = index == 0, last = index == history.lastIndex))
-                                .combinedClickable(role = Role.Button, onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
+                            modifier = Modifier.animateItem(),
+                            interaction = Modifier.combinedClickable(role = Role.Button, onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
                         ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                     }
-                    item { NoteText(stringResource(R.string.history_note)) }
+                    item { NoteText(stringResource(R.string.history_note), Modifier.padding(top = AndroMacSpacing.xs)) }
                 }
             }
         }

@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import dev.andromac.R
-import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -49,7 +48,7 @@ fun ConnectionCard(
         Column(Modifier.padding(AndroMacSpacing.inCard), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
                 Box(
-                    Modifier.size(AndroMacSize.cardIcon).clip(AndroMacShapes.box).background(colors.surfaceContainerLowest),
+                    Modifier.size(AndroMacSize.cardIcon).clip(MaterialTheme.shapes.medium).background(colors.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(AndroMacSize.icon)) }
                 Column(Modifier.weight(1f)) {
@@ -71,8 +70,8 @@ fun ConnectionCard(
         }
     }
     if (onClick != null) {
-        Surface(onClick = onClick, color = colors.primaryContainer, shape = AndroMacShapes.card, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(onClick = onClick, color = colors.primaryContainer, shape = MaterialTheme.shapes.large, modifier = modifier.fillMaxWidth(), content = body)
     } else {
-        Surface(color = colors.primaryContainer, shape = AndroMacShapes.card, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(color = colors.primaryContainer, shape = MaterialTheme.shapes.large, modifier = modifier.fillMaxWidth(), content = body)
     }
 }

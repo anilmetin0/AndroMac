@@ -2,21 +2,25 @@ package dev.andromac.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,7 +35,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
-import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.LocalStatusColors
@@ -47,18 +50,66 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Rows inside one rounded surface. */
+/** Where a row sits in its group: material3's segmented shape for its place, and the group's colour. */
+@Immutable
+class Segment(val shapes: ListItemShapes, val container: Color)
+
+private val LocalSegment = staticCompositionLocalOf<Segment?> { null }
+
+/** The rows of one [GroupCard], each added with [item], or with [block] for content that is not a row. */
+class GroupScope internal constructor() {
+    internal val items = mutableListOf<Pair<Boolean, @Composable () -> Unit>>()
+
+    /** A row that draws its own segment: [NavRow], [SwitchRow], [ValueRow], [StepRow], [SegmentRow]. */
+    fun item(content: @Composable () -> Unit) { items += false to content }
+
+    /** Free content (prose, a header, a button): the group gives it the segment's surface. */
+    fun block(content: @Composable () -> Unit) { items += true to content }
+}
+
+/** Rows as one segmented group: material3 segmented list items with the segmented gap between them. */
 @Composable
 fun GroupCard(
     modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.surfaceContainer,
-    content: @Composable ColumnScope.() -> Unit,
+    content: GroupScope.() -> Unit,
 ) {
-    Surface(
-        color = container,
-        shape = AndroMacShapes.card,
-        modifier = modifier.fillMaxWidth(),
-    ) { Column(content = content) }
+    val items = GroupScope().apply(content).items
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        items.forEachIndexed { index, (block, item) ->
+            val segment = Segment(ListItemDefaults.segmentedShapes(index, items.size), container)
+            CompositionLocalProvider(LocalSegment provides segment) {
+                if (block) Surface(color = container, shape = segment.shapes.shape, modifier = Modifier.fillMaxWidth()) { item() }
+                else item()
+            }
+        }
+    }
+}
+
+/**
+ * One row of a segmented group: material3's [SegmentedListItem] in the shape its place in the
+ * group gives it (a lone segment outside one). [interaction], a click or a toggle, sits inside the
+ * clip so its ripple keeps the segment's corners; [modifier] sits outside it.
+ */
+@Composable
+fun SegmentRow(
+    modifier: Modifier = Modifier,
+    interaction: Modifier = Modifier,
+    segment: Segment = LocalSegment.current ?: Segment(ListItemDefaults.segmentedShapes(0, 1), MaterialTheme.colorScheme.surfaceContainer),
+    leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    supportingContent: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    SegmentedListItem(
+        shapes = segment.shapes,
+        colors = ListItemDefaults.segmentedColors(containerColor = segment.container),
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
+        supportingContent = supportingContent,
+        modifier = modifier.clip(segment.shapes.shape).then(interaction),
+        content = content,
+    )
 }
 
 /** Body text between sections: an intro or a footnote. */
@@ -76,13 +127,10 @@ fun NoteText(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer) {
     Box(
-        Modifier.size(AndroMacSize.rowIcon).clip(AndroMacShapes.box).background(MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(AndroMacSize.rowIcon).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(AndroMacSize.icon)) }
 }
-
-private val transparentRow
-    @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 /** A row that opens something: [onClick] runs on tap; a chevron closes the row. */
 @Composable
@@ -97,17 +145,16 @@ fun NavRow(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    ListItem(
+    SegmentRow(
         supportingContent = subtitle?.let { { Text(it, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis) } },
         leadingContent = icon?.let { { IconBox(it) } },
         trailingContent = if (chevron) {
             { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else null,
-        colors = transparentRow,
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
-            .semantics { text = AnnotatedString(title) }
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .semantics { text = AnnotatedString(title) },
+        interaction = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) { Text(title, color = titleColor, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
@@ -122,25 +169,23 @@ fun SwitchRow(
     icon: Int? = null,
     enabled: Boolean = true,
 ) {
-    ListItem(
+    SegmentRow(
         supportingContent = subtitle?.let { { Text(it) } },
         leadingContent = icon?.let { { IconBox(it) } },
         // The row carries the semantics; the switch itself stays out of TalkBack's way.
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {}) },
-        colors = transparentRow,
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
-            .semantics { text = AnnotatedString(title) }
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+            .semantics { text = AnnotatedString(title) },
+        interaction = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
     ) { Text(title, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
 /** A label and a value on one line (the connection details). */
 @Composable
 fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
-    ListItem(
+    SegmentRow(
         trailingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        colors = transparentRow,
         modifier = modifier,
     ) { Text(label) }
 }
@@ -148,7 +193,7 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
 /** One step of a guide or a permission: a done mark or an open circle, the step, its live state. */
 @Composable
 fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier) {
-    ListItem(
+    SegmentRow(
         supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         leadingContent = {
             Icon(
@@ -157,7 +202,6 @@ fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier 
                 tint = if (done) LocalStatusColors.current.ok else MaterialTheme.colorScheme.outline,
             )
         },
-        colors = transparentRow,
         modifier = modifier,
     ) { Text(title) }
 }

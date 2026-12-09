@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -42,7 +41,7 @@ fun ActionTile(
         enabled = enabled,
         color = if (enabled) colors.secondaryContainer else colors.surfaceContainerHigh,
         contentColor = if (enabled) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        shape = AndroMacShapes.card,
+        shape = MaterialTheme.shapes.large,
         modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description },
     ) {
         Row(

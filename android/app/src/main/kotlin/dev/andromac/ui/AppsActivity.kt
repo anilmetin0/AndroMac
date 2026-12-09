@@ -28,7 +28,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -42,7 +41,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -56,8 +54,9 @@ import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.Segment
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSpacing
-import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -104,7 +103,7 @@ class AppsActivity : ComponentActivity() {
                         }
                     }
                 },
-                spacing = AndroMacSpacing.xs,
+                spacing = ListItemDefaults.SegmentedGap,
             ) {
                 if (rows.isEmpty()) {
                     item {
@@ -121,7 +120,8 @@ class AppsActivity : ComponentActivity() {
                     }
                     itemsIndexed(rows, key = { _, row -> row.pkg }) { index, row ->
                         val mode = modes.let { store.modeFor(row.pkg) }
-                        ListItem(
+                        SegmentRow(
+                            segment = Segment(ListItemDefaults.segmentedShapes(index, rows.size), MaterialTheme.colorScheme.surfaceContainer),
                             leadingContent = {
                                 val icon = icons[row.pkg]
                                 if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
@@ -133,10 +133,8 @@ class AppsActivity : ComponentActivity() {
                                     color = if (mode == Store.MODE_FULL) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                                 )
                             },
-                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                            modifier = Modifier.animateItem().clip(
-                                AndroMacShapes.listRow(first = index == 0, last = index == rows.lastIndex)
-                            ).clickable(role = Role.Button) { picking = row },
+                            modifier = Modifier.animateItem(),
+                            interaction = Modifier.clickable(role = Role.Button) { picking = row },
                         ) { Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }

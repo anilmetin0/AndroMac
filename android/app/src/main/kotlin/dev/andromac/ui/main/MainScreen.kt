@@ -91,7 +91,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         if (ui.guide != null) item { ConnectionGuide(ui.guide, onHelp = actions.onHelp) }
         if (ui.updateBody != null) item {
             GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
-                NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate)
+                item { NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate) }
             }
         }
         item { SectionHeader(stringResource(R.string.home_section_actions)) }
@@ -109,28 +109,36 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         }
         item {
             GroupCard {
-                NavRow(stringResource(R.string.history_title), subtitle = ui.clipPreview, subtitleLines = 1, icon = R.drawable.ic_clipboard, onClick = actions.onHistory)
+                item { NavRow(stringResource(R.string.history_title), subtitle = ui.clipPreview, subtitleLines = 1, icon = R.drawable.ic_clipboard, onClick = actions.onHistory) }
             }
         }
         item { SectionHeader(stringResource(R.string.section_sync)) }
         item {
             GroupCard {
-                SwitchRow(
-                    stringResource(R.string.sync_notifications), ui.notifications, actions.onNotifications,
-                    subtitle = stringResource(R.string.home_notifications_note), icon = R.drawable.ic_bell,
-                )
-                SwitchRow(
-                    stringResource(R.string.sync_clipboard), ui.clipboard, actions.onClipboard,
-                    subtitle = stringResource(R.string.home_clipboard_note), icon = R.drawable.ic_clipboard,
-                )
-                SwitchRow(
-                    stringResource(R.string.sync_media), ui.media, actions.onMedia,
-                    subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music,
-                )
-                SwitchRow(
-                    stringResource(R.string.sync_battery), ui.battery, actions.onBattery,
-                    subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
-                )
+                item {
+                    SwitchRow(
+                        stringResource(R.string.sync_notifications), ui.notifications, actions.onNotifications,
+                        subtitle = stringResource(R.string.home_notifications_note), icon = R.drawable.ic_bell,
+                    )
+                }
+                item {
+                    SwitchRow(
+                        stringResource(R.string.sync_clipboard), ui.clipboard, actions.onClipboard,
+                        subtitle = stringResource(R.string.home_clipboard_note), icon = R.drawable.ic_clipboard,
+                    )
+                }
+                item {
+                    SwitchRow(
+                        stringResource(R.string.sync_media), ui.media, actions.onMedia,
+                        subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music,
+                    )
+                }
+                item {
+                    SwitchRow(
+                        stringResource(R.string.sync_battery), ui.battery, actions.onBattery,
+                        subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                    )
+                }
             }
         }
     }
@@ -139,18 +147,20 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
 @Composable
 private fun PermissionCard(missing: List<Permission>, actions: MainActions) {
     GroupCard(container = MaterialTheme.colorScheme.errorContainer) {
-        Row(Modifier.padding(start = AndroMacSpacing.l, end = AndroMacSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.onErrorContainer)
-            Text(
-                stringResource(R.string.permission_banner_title), style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.weight(1f).padding(start = AndroMacSpacing.l),
-            )
-            IconButton(onClick = actions.onDismissPermissions) {
-                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.permission_banner_dismiss), tint = MaterialTheme.colorScheme.onErrorContainer)
+        block {
+            Row(Modifier.padding(start = AndroMacSpacing.l, end = AndroMacSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                Text(
+                    stringResource(R.string.permission_banner_title), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.weight(1f).padding(start = AndroMacSpacing.l),
+                )
+                IconButton(onClick = actions.onDismissPermissions) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.permission_banner_dismiss), tint = MaterialTheme.colorScheme.onErrorContainer)
+                }
             }
         }
-        for (permission in missing) {
+        for (permission in missing) item {
             NavRow(stringResource(permission.titleRes), subtitle = stringResource(permission.noteRes), onClick = { actions.onGrant(permission) })
         }
     }

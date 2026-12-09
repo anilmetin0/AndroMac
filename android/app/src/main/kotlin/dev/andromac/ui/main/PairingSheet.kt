@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.andromac.R
-import dev.andromac.ui.theme.AndroMacShapes
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -118,7 +117,7 @@ private fun DevicesPair() {
                     repeat(4) { Box(Modifier.size(AndroMacSpacing.xs).clip(CircleShape).background(colors.outline)) }
                 }
             } else {
-                Box(Modifier.size(AndroMacSize.cardIcon).clip(AndroMacShapes.box).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(AndroMacSize.cardIcon).clip(MaterialTheme.shapes.medium).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon), tint = colors.primary)
                 }
             }
@@ -135,7 +134,7 @@ private fun CodeBoxes(sas: String) {
     ) {
         for (group in sas.chunked(3)) {
             Box(
-                Modifier.widthIn(min = AndroMacSize.bottomAction).clip(AndroMacShapes.box)
+                Modifier.widthIn(min = AndroMacSize.bottomAction).clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainer).padding(AndroMacSpacing.m),
                 contentAlignment = Alignment.Center,
             ) {
