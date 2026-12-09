@@ -150,18 +150,11 @@ Otomatik adres bulmaya dönmek için alanı boş bırak.
 Bir telefon birden fazla Mac ile eşleşebilir. Her birini aynı yolla eşleştir. Telefonda Ayarlar →
 Bağlantı kayıtlı Mac'leri listeler; birine dokunarak ona geçersin.
 
-### Bağlantıyı kesme
+### Bağlı kalma
 
-Telefonu bir süreliğine Mac'ten ayırmak için AndroMac bildirimindeki, Ayarlar → Bağlantı'daki ya
-da Hızlı Ayarlar'daki AndroMac bağlantısı karesindeki **Bağlantıyı kes**'e dokun. Telefon sen
-yeniden **Bağlan**'a dokunana kadar bağlanmaz. Mac'te **Bağlantıyı kes**, paneldeki telefonun
-**⋯** menüsünde.
-
-Bağlantıyı kes, **Otomatik bağlan**'ı kapatır. Bu iki tarafta tek bir anahtar: Mac'te her telefon
-için **⋯** menüsünde ve Ayarlar → Cihazlar'da duruyor. Bir taraftaki değişiklik, bağlıyken öbür
-tarafa hemen, değilken bir sonraki bağlantıda geçer. Kapalıyken telefon yalnızca üzerinde
-**Bağlan**'a dokunduğunda bağlanır; bu yüzden Mac'te yeniden açtıktan sonra telefonda da bir kez
-**Bağlan**'a dokun.
+Telefon, ikisi aynı ağda ya da VPN'deyken Mac'e kendiliğinden bağlanır. Bunu kapatan bir anahtar
+yok: kopyaların gelmemesinin en sık nedeni telefonun uzak tutulmasıydı. Bir telefonu bu Mac'le
+artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 
 ## Özellikler
 
@@ -267,23 +260,24 @@ telefon onun yerine "Panoyu gönder" düğmeli bir bildirim gösterir; kare ve p
 
 ### Telefonda
 
-Ana ekran telefonun hangi Mac'e bağlı olduğunu, **Pil durumu**, **Pano**, **Bildirimler** ve
-**Medya** için dört eşitleme anahtarını ve pano geçmişini gösterir. Eşleştirme listesi telefon
+Ana ekran telefonun hangi Mac'e bağlı olduğunu, **Pano** ve **Dosyalar** düğmeleriyle **Mac'e
+gönder**'i, pano geçmişini ve **Bildirimler**, **Pano**, **Medya** ve **Pil durumu** için dört
+eşitleme anahtarını gösterir. Eşleştirme listesi telefon
 eşleşene kadar görünür; sonra üst çubuktaki **ⓘ** düğmesi onu canlı tanıyla birlikte açar. Geri
 kalan her şey üst çubuktaki **Ayarlar**'da.
 
 Sürüm `1.1.0 (12 · abc1234)` biçiminde yazılır: sürüm, derleme numarası ve commit. Ayarlar →
-Yardım → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
+Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | En üstte **Bağlantı**. **Özellikler**: Bildirimler, Pano, **Medya** ve **Pil durumu** anahtarları, Dosya aktarımı, Mesajlar ve Mac'te aramalar. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Yardım**: Kurulum rehberi, Bağlantı yardımı ve Hakkında. En altta **AndroMac'i sıfırla** önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Cihazlar**: Bağlantı ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
-| Bağlantı | Bağlantı durumu, kayıtlı Mac'ler ve son adresleri, **Otomatik bağlan**, **Bağlan** ya da **Bağlantıyı kes**, ve **Bu Mac'i unut**. |
-| Bildirim ayarları | **Uygulama filtresi**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
+| Bağlantı | Bağlantı durumu, telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve **Bu Mac'i unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
+| Bildirimler | **Uygulama filtresi**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
 | Uygulama filtresi | Telefonun gördüğü her uygulama için Tam, Sadece başlık ya da Kapalı. |
-| Pano ayarları | Gelen: **Panoya otomatik yaz**, **Bildirim göster**. Giden: **Hassas içeriği gönderme**. Bir de **Panoyu Mac'e gönder**. |
+| Pano | Mac'ten telefona: **Panoya otomatik yaz**, **Bildirim göster**. Telefondan Mac'e: **Kopyaları otomatik gönder**, **Hassas içeriği gönderme**. |
 | Bağlantı yardımı | Canlı tanı ve sık sorunlar. **ⓘ** düğmesinden ya da **Bağlanamıyorum**'dan açılır. |
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
 | Dosya aktarımı | **Mac'ten dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
@@ -295,10 +289,11 @@ Yardım → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala
 ### Mac'te
 
 Menü çubuğu paneli hızlıca göz atmak içindir. Birden fazla telefon eşliyse üstteki sekmeler
-aralarında geçiş yapar. Telefonun kartı adını ve durumunu, pilini, çalanı, zil modunu ve ses
-düzeyini gösterir. Altında telefonu çaldırma, test bildirimi gönderme ve ekranı yansıtma
-düğmeleri, bir de **Panomu buraya gönder**, **Otomatik bağlan**, **Cihaz ayarları…**,
-**Bağlantıyı kes** ve **Unut…**'u taşıyan **⋯** menüsü var. Sonra son pano kaydı ve en son dört bildirim gelir. Dosya göndermek için panele
+aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
+**Panomu buraya gönder**, **Cihaz ayarları…** ve **Unut…** var. Altında dört yuvarlak düğme:
+**Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
+kontrolleri, ses düzeyi ve zil modu. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
+kayıtları ve son bildirimler gelir. Dosya göndermek için panele
 bırak. ⌘, Ayarlar'ı açar. Menü çubuğu simgesine sağ tıklayınca AndroMac'i aç, Ayarlar ve Çık
 çıkar. ⌘Q pencereleri ⌘W gibi kapatır, AndroMac menü çubuğunda çalışmaya devam
 eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
@@ -314,7 +309,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki her uygulama için Tam, Sadece başlık ya da Kapalı. |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
-| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu, IP adresi ve en son ne zaman görüldüğü, **Otomatik bağlan** ve **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
+| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
 | Dosyalar | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
 | Aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Ekran yansıtma | Ses, telefon ekranını kapatma, uyanık tutma, çözünürlük sınırı. |

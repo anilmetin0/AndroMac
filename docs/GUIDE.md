@@ -152,18 +152,11 @@ automatic discovery.
 A phone can be paired with more than one Mac. Pair each one the same way. Settings → Connection
 on the phone lists the saved Macs. Tap one to switch to it.
 
-### Disconnecting
+### Staying connected
 
-To take the phone off the Mac for a while, tap **Disconnect** in the AndroMac notification, in
-Settings → Connection, or on the AndroMac connection tile in Quick Settings. The phone stays
-disconnected until you tap **Connect** again. On the Mac, **Disconnect** is in the phone's
-**⋯** menu in the panel.
-
-Disconnect turns **Connect automatically** off. It is one switch on both sides: the Mac has it per
-phone in the **⋯** menu and in Settings → Devices. A change on one side reaches the other right
-away while they are connected, otherwise the next time they connect. With it off, the phone
-connects only when you tap **Connect** on it, so after turning it back on at the Mac, tap
-**Connect** on the phone once.
+The phone connects to the Mac by itself whenever both are on the same network, or on the VPN.
+There is no switch to turn this off: a phone kept away was the usual reason copies stopped
+arriving. To stop using a phone with this Mac, forget it in Settings → Phones.
 
 ## Features
 
@@ -268,23 +261,24 @@ notification with a "Send clipboard" button instead, and the tile and the share 
 
 ### On the phone
 
-The main screen shows which Mac the phone is connected to, the four sync switches for
-**Battery**, **Clipboard**, **Notifications** and **Media**, and the clipboard history. The
+The main screen shows which Mac the phone is connected to, **Send to Mac** with **Clipboard** and
+**Files**, the clipboard history, and the four sync switches for **Notifications**, **Clipboard**,
+**Media** and **Battery**. The
 pairing checklist shows until the phone is paired. After that, the **ⓘ** button in the top bar
 opens it with the live diagnostics. Everything else is under **Settings** in the top bar.
 
 The version appears as `1.1.0 (12 · abc1234)`: version, build number and commit. It is in
-Settings → Help → About. Copy the whole string into bug reports.
+Settings → Support → About. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Connection** at the top. **Features**: Notifications, Clipboard, the **Media** and **Battery** switches, File transfer, Messages and Calls on your Mac. **App**: Permissions, Language (Android 13 and later) and Updates. **Help**: Setup guide, Connection help and About. At the bottom, **Reset AndroMac** erases the pairings, all settings and the clipboard history, after asking first. |
+| Settings | **Devices**: Connection and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The last 20 texts sent to or received from the Mac. Tap to copy, or tap the send button to send again. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
-| Connection | The connection state, the saved Macs with their last address, **Connect automatically**, **Connect** or **Disconnect**, and **Forget this Mac**. |
-| Notification settings | **App filter**, **Silent notifications**, and **Only while the phone is locked**, plus a list of what is always skipped. |
+| Connection | The connection state, **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget this Mac**. The phone always reconnects by itself. Addresses are in Connection help. |
+| Notifications | **App filter**, **Silent notifications**, and **Only while the phone is locked**, plus a list of what is always skipped. |
 | App filter | Full, Title only or Off for every app the phone has seen. |
-| Clipboard settings | Incoming: **Write to the clipboard**, **Show a notification**. Outgoing: **Never send sensitive content**. Plus **Send clipboard to Mac**. |
+| Clipboard | Mac to phone: **Write to the clipboard**, **Show a notification**. Phone to Mac: **Send copies automatically**, **Never send sensitive content**. |
 | Connection help | Live diagnostics and common problems. Open it with the **ⓘ** button or **I can't connect**. |
 | Updates | See [Updates](#updates). |
 | File transfer | **Receive files from the Mac** and **Accept files automatically** (on by default). Files go to Downloads. To send, use any app's share sheet. |
@@ -296,10 +290,11 @@ Settings → Help → About. Copy the whole string into bug reports.
 ### On the Mac
 
 The menu bar panel gives you a quick look. With more than one phone paired, tabs at the top
-switch between them. The phone's card shows its name and state, the battery, what is playing, and
-the ringer and volume. Below it are buttons to ring the phone, send a test notification, and
-mirror the screen, and a **⋯** menu with **Send my clipboard here**, **Connect automatically**,
-**Device settings…**, **Disconnect** and **Forget…**. Next come the last clipboard entry and the four latest notifications. Drop files
+switch between them. The phone's name, state and battery come first, with a **⋯** menu for
+**Send my clipboard here**, **Device settings…** and **Forget…**. Below are four round buttons:
+**Ring**, **Screen** (mirroring), **Messages** and **Files**. Then what the phone is playing, with
+its controls, and the volume and ringer. Next come the latest clipboard entries, each marked with
+the device it came from and when, and the latest notifications. Drop files
 onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon for Open AndroMac,
 Settings and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;
 to quit, use Quit there or the power button in the panel.
@@ -315,7 +310,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Full, Title only or Off for every app on the phone. |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
-| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status, IP address and when it was last seen, **Connect automatically** and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
+| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
 | Files | **Receive files** and **Accept files automatically** (on by default). |
 | Calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
 | Screen mirroring | Sound, phone screen off, stay awake, resolution limit. |
