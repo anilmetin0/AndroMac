@@ -71,9 +71,9 @@ do not claim microphone or speaker support without testing both directions on ha
 | Xcode | 26 or later, for the Swift 6.2 toolchain |
 | JDK | 25 |
 | Android SDK | platform 37 (Android 17), build-tools 36.0.0 |
-| Gradle | 9.8.2, through the wrapper, downloaded automatically |
-| Android Gradle Plugin | 9.5.0, with its built-in Kotlin |
-| Kotlin | 2.4.21, for the plain-JVM `vectors` module only |
+| Gradle | 9.9.3, through the wrapper, downloaded automatically |
+| Android Gradle Plugin | 9.5.3, with its built-in Kotlin |
+| Kotlin | 2.5.0, for the plain-JVM `vectors` module only |
 | Python 3 | for `macos/scripts/update-strings.sh` and `scripts/bump-scrcpy.sh` |
 
 The Android build targets Java 21 bytecode and `minSdk` 29, which is Android 10.

@@ -64,7 +64,7 @@ android {
 // Only the screens use Compose (activity-compose, Material 3); org.json, javax.crypto and
 // NsdManager ship with the platform, so the link, features and receivers have no dependencies.
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
