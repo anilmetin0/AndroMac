@@ -96,10 +96,10 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    Button(onClick = onConfirm, shape = CircleShape, modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction)) {
+                    Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction)) {
                         Text(ui.confirm)
                     }
-                    TextButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                         Text(ui.dismiss)
                     }
                 }

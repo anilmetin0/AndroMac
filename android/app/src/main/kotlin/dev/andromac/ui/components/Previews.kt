@@ -8,8 +8,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import dev.andromac.R
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacTheme
 import dev.andromac.ui.theme.LocalStatusColors
 
@@ -20,13 +20,13 @@ import dev.andromac.ui.theme.LocalStatusColors
 private fun ComponentsPreview() {
     AndroMacTheme {
         Surface {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(AndroMacSpacing.screen)) {
                 ConnectionCard(
                     CardState("MacBook Pro", "Offline", LocalStatusColors.current.idle, null, "Connect now"),
                     onPrimary = {},
                 )
-                Row(Modifier.padding(vertical = 16.dp)) {
-                    ActionTile("Clipboard", R.drawable.ic_send, {}, Modifier.weight(1f).padding(end = 8.dp))
+                Row(Modifier.padding(vertical = AndroMacSpacing.l)) {
+                    ActionTile("Clipboard", R.drawable.ic_send, {}, Modifier.weight(1f).padding(end = AndroMacSpacing.s))
                     ActionTile("Files", R.drawable.ic_folder, {}, Modifier.weight(1f), enabled = false)
                 }
                 GroupCard {

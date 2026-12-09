@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -119,8 +118,7 @@ class UpdateSettingsActivity : ComponentActivity() {
                                 else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                             }
                             ReleaseNotes(state.notes)
-                            Button(onClick = ::primary, enabled = state.buttonEnabled, shape = CircleShape,
-                                modifier = Modifier.align(Alignment.End)) { Text(state.button) }
+                            Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.align(Alignment.End)) { Text(state.button) }
                         }
                     }
                 }
