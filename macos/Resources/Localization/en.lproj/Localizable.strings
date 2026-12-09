@@ -12,6 +12,7 @@
 "%lld / %lld" = "%lld / %lld";
 "%lld entries" = "%lld entries";
 "%lld files" = "%lld files";
+"%lld files received" = "%lld files received";
 "%lld h %lld min" = "%lld h %lld min";
 "%lld min" = "%lld min";
 "%lld of %lld allowed" = "%lld of %lld allowed";
@@ -113,7 +114,6 @@
 "Delete" = "Delete";
 "Device %@" = "Device %@";
 "Device %@ · %@" = "Device %@ · %@";
-"Device settings…" = "Device settings…";
 "Disconnect" = "Disconnect";
 "Dismiss" = "Dismiss";
 "Done" = "Done";
@@ -132,8 +132,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -160,8 +160,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "listener was cancelled" = "listener was cancelled";

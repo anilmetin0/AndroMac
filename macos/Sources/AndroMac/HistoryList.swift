@@ -164,9 +164,10 @@ struct HistoryRow: View {
     private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
 
     var body: some View {
-        HStack(alignment: .center, spacing: Theme.Space.medium) {
+        HStack(alignment: .top, spacing: Theme.Space.medium) {
             AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                // The time on the card's corner whatever sits under it, as in Notification Center.
                 HStack(spacing: Theme.Space.tight) {
                     Text(entry.app).lineLimit(1)
                     Spacer(minLength: Theme.Space.small)
@@ -174,6 +175,8 @@ struct HistoryRow: View {
                 }
                 .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
+                HStack(alignment: .center, spacing: Theme.Space.medium) {
+                VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
                     Text(entry.title).font(.headline).lineLimit(2)
                 }
@@ -183,16 +186,19 @@ struct HistoryRow: View {
                         .font(.body)
                         .textSelection(.enabled)
                 }
-                if !entry.buttons.isEmpty {
+                // Only while the phone still has the notification: a dead button is just grey.
+                if !entry.buttons.isEmpty, NotificationHistory.shared.activeIDs.contains(entry.id) {
                     NotificationActions(entry: entry, inline: true)
                         .padding(.top, Theme.Space.tight)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
-            else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
-            if entry.image != nil {
-                NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
+                else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
+                if entry.image != nil {
+                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                }
+                }
             }
         }
         .padding(.horizontal, Theme.Space.large)

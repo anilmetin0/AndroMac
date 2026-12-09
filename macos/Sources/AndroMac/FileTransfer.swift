@@ -30,6 +30,9 @@ final class FileTransfer: ObservableObject {
     /// The one row the panel shows; nil when nothing is running. Assigned only when it changes,
     /// so a 4 GB transfer redraws the panel a hundred times, not eight thousand.
     @Published private(set) var progress: Progress?
+    /// The files of the current "received" banner, and the id it was posted under.
+    private var batch: [(url: URL, at: Date)] = []
+    private var batchID = ""
 
     private let maxQueue = 50
     private let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
@@ -393,18 +396,31 @@ final class FileTransfer: ObservableObject {
     /// The banner carries a preview of what arrived — the photo itself, the first page of the PDF,
     /// whatever Quick Look would draw in Finder. "File received" plus a file name is the one thing
     /// the Mac already knew; the picture is the part that tells the user the right file came.
+    ///
+    /// Files that arrive within a minute of each other share one banner that names them all: two
+    /// photos sent together are one event, and a second banner hid the first one's name.
     private func notify(id: String, file: URL) {
+        if batch.last.map({ Date().timeIntervalSince($0.at) > 60 }) ?? true { batch = [] }
+        batch.append((file, Date()))
+        let files = batch.map(\.url)
+        let batchID = batch.count == 1 ? id : self.batchID
+        self.batchID = batchID
         Task {
             let preview = await Self.preview(of: file)
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "File received")
-            content.body = file.lastPathComponent
-            content.subtitle = ByteCountFormatter.string(
-                fromByteCount: Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0),
-                countStyle: .file
-            )
-            content.sound = .default
-            content.userInfo = ["file": file.path]
+            if files.count == 1 {
+                content.title = String(localized: "File received")
+                content.body = file.lastPathComponent
+            } else {
+                content.title = String(localized: "\(files.count) files received")
+                content.body = files.map(\.lastPathComponent).joined(separator: "\n")
+            }
+            let bytes = files.reduce(Int64(0)) {
+                $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+            }
+            content.subtitle = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+            content.sound = files.count == 1 ? .default : nil
+            content.userInfo = ["files": files.map(\.path)]
             if let preview, let attachment = try? UNNotificationAttachment(identifier: "preview", url: preview) {
                 // UserNotifications moves the file into its own store, so the temporary copy is
                 // gone from our directory either way.
@@ -412,7 +428,8 @@ final class FileTransfer: ObservableObject {
             } else if let preview {
                 try? FileManager.default.removeItem(at: preview)
             }
-            let request = UNNotificationRequest(identifier: "andromac.file." + id, content: content, trigger: nil)
+            // The same identifier replaces the banner of the batch instead of stacking a new one.
+            let request = UNNotificationRequest(identifier: "andromac.file." + batchID, content: content, trigger: nil)
             Task {
                 do { try await UNUserNotificationCenter.current().add(request) } catch {
                     NSLog("AndroMac: could not present the file notification — \(error.localizedDescription)")

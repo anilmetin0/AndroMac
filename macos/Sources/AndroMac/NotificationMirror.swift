@@ -285,10 +285,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         }
 
         // "File received" (FileTransfer): a click reveals the file in Finder, it is never opened.
-        if let path = userInfo["file"] as? String {
+        // "file" is a banner posted before files were batched.
+        if let paths = userInfo["files"] as? [String] ?? (userInfo["file"] as? String).map({ [$0] }) {
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
                 await MainActor.run {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                    NSWorkspace.shared.activateFileViewerSelecting(paths.map { URL(fileURLWithPath: $0) })
                 }
             }
             return

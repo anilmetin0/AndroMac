@@ -372,9 +372,6 @@ struct DeviceCard: View {
                     checked: device.receivesClipboard) {
                 Store.shared.updateDevice(id: device.id) { $0.receivesClipboard.toggle() }
             },
-            .action(String(localized: "Device settings…"), symbol: "gearshape") {
-                state.showMainWindow(.setting(.devices))
-            },
         ]
         if connected {
             if live?.caps.contains("system") == true {
@@ -388,7 +385,7 @@ struct DeviceCard: View {
             items += [.separator, .header(String(localized: "Ringer"))]
             items += PhoneControls.ringerItems(deviceID: device.id, system: system)
         }
-        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state)
+        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: false)
     }
 
     private func confirmForget() {

@@ -221,6 +221,10 @@
     <string name="file_sending">%1$s gönderiliyor</string>
     <string name="file_received">Dosya alındı</string>
     <string name="file_received_tap">Açmak için dokun</string>
+    <plurals name="files_received">
+        <item quantity="one">%d dosya alındı</item>
+        <item quantity="other">%d dosya alındı</item>
+    </plurals>
     <string name="file_sent">Mac\'e gönderildi</string>
     <string name="file_declined">Mac\'te reddedildi</string>
     <string name="file_failed_send">Gönderilemedi</string>

@@ -42,6 +42,10 @@ derlemeler bunun yerine commit'lerini listeler.
   çubuğunun üstündeki telefon kartı telefonun kendi sayfasını açar.
 - Telefon şarj olurken menü çubuğunda yüzdenin yanında şimşek, panelde içinde şimşek olan pil
   görünür; macOS kendi pilini böyle gösterir.
+- Birlikte gönderilen dosyalar Mac'te de telefonda da hepsinin adını taşıyan tek bildirimle gelir;
+  Mac'te bildirime tıklayınca hepsi Finder'da seçili açılır.
+- Bildirim kartlarında saat hep aynı köşede durur; düğmeler yalnız bildirim telefonda hâlâ
+  duruyorsa görünür. Kopyalanan metindeki uzun tire dizileri listelerde kısalır.
 
 ### Düzeltilenler
 

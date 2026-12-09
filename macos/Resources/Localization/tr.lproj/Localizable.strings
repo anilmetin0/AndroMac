@@ -215,7 +215,6 @@
 "Connecting to %@…" = "%@ cihazına bağlanılıyor…";
 "Copy" = "Kopyala";
 "Copy to the Mac clipboard" = "Mac panosuna kopyala";
-"Device settings…" = "Cihaz ayarları…";
 "Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first." = "Telefonda \"Diğer uygulamaların üzerinde göster\" izni varsa anında, yoksa telefon önce sorar.";
 "Keychain access denied. Restart the app and allow it." = "Anahtar Zinciri erişimi reddedildi. Uygulamayı yeniden başlatıp izin verin.";
 "More" = "Diğer";
@@ -426,3 +425,5 @@
 "Open this phone" = "Bu telefonu aç";
 "Phone settings…" = "Telefon ayarları…";
 "This Mac’s addresses" = "Bu Mac’in adresleri";
+
+"%lld files received" = "%lld dosya alındı";
