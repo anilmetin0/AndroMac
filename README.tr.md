@@ -42,7 +42,7 @@ panosunu, müziğini ve ekranını Mac’inde gör, iki yönde dosya gönder.
 - Bluetooth arama denetimleri ve Mac'ten tek adımda Bluetooth eşleştirme; Mac'te görüşme sesi sistem desteğine bağlı
 - Fare, klavye ve sesle ekran yansıtma, uygulamayla gelen [scrcpy](https://github.com/Genymobile/scrcpy) ile
 - Bir Mac'e birden fazla telefon, bir telefona birden fazla Mac
-- Telefonun bildiriminden, Bağlantı ekranından ya da Hızlı Ayarlar karesinden bağlantıyı kesip yeniden bağlanma
+- Telefon ve Mac aynı ağdayken kendiliğinden bağlanma; Hızlı Ayarlar karesiyle hemen bağlanma
 - Kendi kendine kurulan güncellemeler; uygulamayı Homebrew kurduysa onun üzerinden, isteğe bağlı nightly kanalıyla
 
 [Rehber](docs/GUIDE.tr.md) her özelliği, her ayarı ve bir şey çalışmadığında ne yapacağını anlatır.

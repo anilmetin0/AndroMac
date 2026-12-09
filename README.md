@@ -42,7 +42,7 @@ clipboard, music and screen on your Mac, and send files both ways.
 - Bluetooth call controls, with one-step Bluetooth pairing from the Mac; call audio on the Mac depends on system support
 - Screen mirroring with mouse, keyboard and sound, through the bundled [scrcpy](https://github.com/Genymobile/scrcpy)
 - Several phones on one Mac, and several Macs on one phone
-- Disconnect and reconnect from the phone's notification, the Connection screen or a Quick Settings tile
+- Connects by itself whenever the phone and Mac share a network; a Quick Settings tile connects now
 - Updates that install themselves, through Homebrew when it installed the app, with an optional nightly channel
 
 The [guide](docs/GUIDE.md) explains each feature and setting, and what to do when something does
