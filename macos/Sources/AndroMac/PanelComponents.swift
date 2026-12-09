@@ -49,18 +49,9 @@ extension View {
     /// On 27+ the system's own swipe actions (the list sets `swipeActionsContainer`); our copy before.
     @ViewBuilder
     func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View {
-        // Built with an older SDK there is no container to make these work outside a List.
-        #if compiler(>=6.4)
-        if #available(macOS 27.0, *) {
-            self.swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button(role: .destructive, action: onRemove) { Label("Clear", systemImage: "xmark") }
-            }
-        } else {
-            modifier(SwipeToRemove(onRemove: onRemove))
-        }
-        #else
+        // Our own even on 27: the system's swipe outside a List draws a small red pill, where
+        // Notification Center uncovers a full-height Clear.
         modifier(SwipeToRemove(onRemove: onRemove))
-        #endif
     }
 
     /// Lets the rows of a scroll view (not a List) take swipe actions, on 27+.
@@ -601,8 +592,8 @@ struct NotificationRow: View {
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
-        // The close button Notification Center shows on its corner, on the icon's.
-        .overlay(alignment: .topLeading) {
+        // The close button, on the row's far corner: on the icon's corner it covered the icon.
+        .overlay(alignment: .topTrailing) {
             if hovered && !open {
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
@@ -616,7 +607,6 @@ struct NotificationRow: View {
                 }
                 .buttonStyle(.plain)
                 // Inside the row: the list clips anything past its edge, and half a button read as broken.
-                .padding(.leading, 2)
                 .padding(.top, 2)
                 .help("Clear")
                 .accessibilityLabel("Clear")

@@ -45,6 +45,9 @@ raised. Nightly builds list their commits instead.
   phone; clicking it on the Mac selects every one of them in Finder.
 - Notification cards keep the time in the same corner, and show their buttons only while the
   phone still has the notification. Long lines of dashes in a copied text shrink in the lists.
+- The phone's page in the window holds its calls too, laid out as the settings pages are; the
+  window lets the desktop show through, blurred. In the panel the phone heads it on a tile, the ×
+  on a notification sits on the row's far corner, and a swipe uncovers a full-height Clear.
 
 ### Fixed
 
