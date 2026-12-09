@@ -41,9 +41,11 @@ struct SettingsList: View {
 
     var body: some View {
         Form {
-            Section {
-                SettingsHeader(section: section)
-                    .listRowBackground(Color.clear)
+            if section == .notifications || section == .clipboard {
+                Section {
+                    SettingsHeader(section: section)
+                        .listRowBackground(Color.clear)
+                }
             }
             switch section {
             case .general: general
@@ -77,7 +79,6 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $launchAtLogin) {
                 Text("Open at login")
-                Text("Start AndroMac when you sign in to this Mac.")
             }
             .onChange(of: launchAtLogin) { _, v in
                 // Prevents a retry on the rollback pass (below we set the toggle back to
@@ -98,7 +99,6 @@ struct SettingsList: View {
             }
             Toggle(isOn: $showBatteryInMenuBar) {
                 Text("Show battery percentage in the menu bar")
-                Text("See the selected phone’s battery next to the AndroMac icon.")
             }
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
@@ -106,7 +106,6 @@ struct SettingsList: View {
 
             Toggle(isOn: $colorIcons) {
                 Text("Colored icons")
-                Text("Use colored icons in the sidebar and menu bar panel.")
             }
 
             Picker(selection: $language) {
@@ -180,7 +179,6 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $syncClipboard) {
                 Text("Sync clipboard")
-                Text("Share copied text between this Mac and your phones.")
             }
             .onChange(of: syncClipboard) { _, v in
                 Store.shared.syncClipboard = v
@@ -191,7 +189,6 @@ struct SettingsList: View {
                 Text("Only when I ask").tag(false)
             } label: {
                 Text("Send automatically")
-                Text("Choose when the Mac sends copied text to your phones.")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardAutoSend) { _, v in
@@ -208,7 +205,6 @@ struct SettingsList: View {
 
             Toggle(isOn: $clipboardPull) {
                 Text("Ask the phone for its clipboard when the panel opens")
-                Text("Fetch the latest copy when you open the menu bar panel.")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
@@ -225,12 +221,10 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $syncNotifications) {
                 Text("Mirror notifications")
-                Text("Show phone notifications on this Mac.")
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             Toggle(isOn: $notificationSound) {
                 Text("Play a sound for mirrored notifications")
-                Text("Play a sound when a phone notification appears.")
             }
             .disabled(!syncNotifications)
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
@@ -245,12 +239,10 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $fileTransfer) {
                 Text("Receive files")
-                Text("Save files from paired phones to Downloads.")
             }
             .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
             Toggle(isOn: $fileAutoAccept) {
                 Text("Accept files automatically")
-                Text("Accept files from paired phones without asking.")
             }
             .disabled(!fileTransfer)
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
@@ -265,12 +257,10 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $mirrorAudio) {
                 Text("Play the phone's sound on the Mac")
-                Text("Use the Mac’s speakers while mirroring.")
             }
             .onChange(of: mirrorAudio) { _, v in Store.shared.mirrorAudio = v }
             Toggle(isOn: $mirrorScreenOff) {
                 Text("Turn off the phone's screen while mirroring")
-                Text("Keep the phone’s display dark while its screen is on the Mac.")
             }
             .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
             Toggle(isOn: $mirrorStayAwake) {
@@ -309,7 +299,6 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $updateCheck) {
                 Text("Check for updates")
-                Text("Look for new versions once a day.")
             }
             .onChange(of: updateCheck) { _, v in
                 Store.shared.updateCheck = v
@@ -381,31 +370,6 @@ struct SettingsList: View {
 
     @ViewBuilder
     private var devices: some View {
-        Section {
-            LabeledContent("This Mac", value: Store.shared.deviceName)
-        }
-        if !state.macEndpoints.isEmpty {
-            Section("Reach this Mac at") {
-                ForEach(state.macEndpoints, id: \.self) { endpoint in
-                    LabeledContent {
-                        Button {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(endpoint, forType: .string)
-                        } label: {
-                            Label("Copy address", systemImage: "doc.on.doc")
-                                .labelStyle(.iconOnly)
-                        }
-                        .controlSize(.small)
-                        .help("Copy address")
-                    } label: {
-                        Text(endpoint)
-                            .monospaced()
-                            .textSelection(.enabled)
-                    }
-                }
-            }
-        }
-
         // One section per pairing, so several phones are as visible here as in the panel, each
         // with its own switch. Trust is per device, so removing it is per device too; "Forget all"
         // is the old single-phone Unpair, kept for the case where you are handing the Mac on.
@@ -422,15 +386,9 @@ struct SettingsList: View {
                         }
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
+                        // What tells two phones of the same model apart, for whoever needs it.
+                        .help([device.lastAddress, device.shortFingerprint].compactMap { $0 }.joined(separator: " · "))
                     }
-                }
-                // The phone's own switch, mirrored: flipping either flips both (PROTOCOL §3).
-                Toggle(isOn: Binding(
-                    get: { !device.paused },
-                    set: { on in Task { await Server.shared.setAutoConnect(on, for: device.id) } }
-                )) {
-                    Text("Connect automatically")
-                    Text("Reconnect when the phone and Mac are on the same network.")
                 }
                 // Messages follows the panel's phone, so opening it here selects this one.
                 if state.devices.first(where: { $0.id == device.id })?.caps.contains("sms") == true {
@@ -462,16 +420,39 @@ struct SettingsList: View {
             }
         }
 
+        Section {
+            LabeledContent("This Mac", value: Store.shared.deviceName)
+        }
+        if !state.macEndpoints.isEmpty {
+            Section("This Mac’s addresses") {
+                ForEach(state.macEndpoints, id: \.self) { endpoint in
+                    LabeledContent {
+                        Button {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(endpoint, forType: .string)
+                        } label: {
+                            Label("Copy address", systemImage: "doc.on.doc")
+                                .labelStyle(.iconOnly)
+                        }
+                        .controlSize(.small)
+                        .help("Copy address")
+                    } label: {
+                        Text(endpoint)
+                            .monospaced()
+                            .textSelection(.enabled)
+                    }
+                }
+            }
+        }
+
         // What every phone reports about itself; off, the phone never sends it.
         Section("Battery and media") {
             Toggle(isOn: $syncBattery) {
                 Text("Show the phone's battery")
-                Text("Show the charge level and charging status.")
             }
             .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
             Toggle(isOn: $lowBatteryAlert) {
                 Text("Alert me on low battery")
-                Text("Get a notification when the phone needs charging.")
             }
             .disabled(!syncBattery)
             .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
@@ -479,7 +460,6 @@ struct SettingsList: View {
                 ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
             } label: {
                 Text("Alert threshold")
-                Text("Choose the battery level that triggers the alert.")
             }
             .pickerStyle(.segmented)
             .controlSize(.small)
@@ -487,7 +467,6 @@ struct SettingsList: View {
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
             Toggle(isOn: $syncMedia) {
                 Text("Show what's playing")
-                Text("Show the current track and playback controls in the panel.")
             }
             .onChange(of: syncMedia) { _, v in
                 Store.shared.syncMedia = v
@@ -559,15 +538,12 @@ struct SettingsList: View {
     private func deviceDetail(_ device: PairedDevice, now: Date) -> String {
         let parts: [String?]
         if let live = state.devices.first(where: { $0.id == device.id }) {
-            parts = [String(localized: "Connected"), live.host]
-        } else if device.paused {
-            parts = [String(localized: "Auto-connect off")]
+            parts = [String(localized: "Connected")]
         } else {
             parts = [String(localized: "Offline"),
-                     device.lastSeen.map { String(localized: "last seen \(RelativeTime.string($0, now: now))") },
-                     device.lastAddress]
+                     device.lastSeen.map { String(localized: "last seen \(RelativeTime.string($0, now: now))") }]
         }
-        return (parts.compactMap { $0 } + [device.shortFingerprint]).joined(separator: " · ")
+        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
     /// Forget one device, or every device when `id` is nil. A forgotten phone is hung up on at
@@ -703,30 +679,10 @@ private struct SettingsHeader: View {
 
     private var tab: MainWindow.Tab { .setting(section) }
 
-    private var summary: LocalizedStringKey {
-        switch section {
-        case .general: return "Startup, language and the menu bar."
-        case .devices: return "Pairing, connections, battery and media."
-        case .sharing: return "Choose what moves between your phones and this Mac."
-        case .calls: return "Use your Mac for phone calls and screen mirroring."
-        case .privacy: return "Manage macOS permissions and AndroMac updates."
-        case .notifications: return "Which phone notifications reach this Mac."
-        case .clipboard: return "How copies move between the phone and this Mac."
-        }
-    }
-
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
             AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
-            VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                if section == .notifications || section == .clipboard {
-                    Text(section.title).font(Theme.Font.heading)
-                }
-                Text(summary)
-                    .font(Theme.Font.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(section.title).font(Theme.Font.heading)
             Spacer(minLength: 0)
         }
         .padding(.vertical, Theme.Space.small)
@@ -760,7 +716,6 @@ private struct MetricsSection: View {
         } header: {
             Text("Metrics")
         } footer: {
-            Text("Idle baseline is about 30 messages per hour for each connected phone.").formNote()
         }
     }
 }

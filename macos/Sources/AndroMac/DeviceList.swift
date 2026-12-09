@@ -183,7 +183,6 @@ private struct DeviceCard: View {
     let live: AppState.DeviceState?
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
-    @Namespace private var glassNS
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var connected: Bool { live != nil }
@@ -199,75 +198,59 @@ private struct DeviceCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
             header
-
-            // The track while the phone has one, paused too, so Play is one click away; the volume
-            // only while it plays.
-            // The playback controls share one surface and morph in together.
-            Group {
-                if let media = live?.media, Store.shared.syncMedia {
-                    VStack(alignment: .leading, spacing: Theme.Space.small) {
-                        MediaRow(media: media, deviceID: device.id)
-                        if media.playing, let system = live?.system {
-                            PhoneControls(deviceID: device.id, system: system)
-                        }
-                    }
-                    .padding(Theme.Space.tight)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                    .glassMorph("media", in: glassNS, active: !reduceMotion)
-                }
-            }
-            .glassGroup(spacing: Theme.Space.medium)
-            .animation(reduceMotion ? nil : .smooth, value: live?.media != nil)
-
             if connected {
+                actions
+                if (Store.shared.syncMedia && live?.media != nil) || live?.system != nil {
+                    Divider()
+                }
+                if let media = Store.shared.syncMedia ? live?.media : nil {
+                    NowPlaying(media: media, deviceID: device.id)
+                }
+                if let system = live?.system {
+                    SoundRow(deviceID: device.id, system: system)
+                }
                 MirrorStatus(deviceID: device.id, name: title,
                              canOpenOnPhone: live?.caps.contains("debugging") == true)
             } else {
-                // Paired but not here: almost every connection problem is one of these two things.
-                // The Mac only listens (PROTOCOL §1), so there is nothing to click for it: the
-                // phone dials in as soon as both are true. Connect here turns the switch back on
-                // and knocks, so a phone parked with its own switch off dials in and hears of it.
-                // Offline there is little to act on, so it sits on this line instead of taking a
-                // row of its own.
-                HStack(spacing: Theme.Space.small) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let lastSeen = device.lastSeen {
-                            TimelineView(.everyMinute) { context in
-                                Text("Last seen \(RelativeTime.string(lastSeen, now: context.date))")
-                            }
-                        }
-                        Group {
-                            if device.paused {
-                                Text("To use it again, click Connect.")
-                            } else if device.awaitsConnectOnPhone {
-                                Text("If it does not connect, tap Connect on the phone.")
-                            } else {
-                                Text("Open AndroMac on the phone, on the same Wi‑Fi.")
-                            }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    // fixedSize: beside a two-line hint the controls were squeezed to half their size.
-                    HStack(spacing: Theme.Space.small) {
-                        if device.paused {
-                            Button("Connect", action: connect)
-                                .secondaryAction()
-                                .controlSize(.small)
-                        }
-                    }
-                    .fixedSize()
-                    .glassGroup()
-                }
+                offline
             }
-
-            Spacer(minLength: 0)
-            if connected { actions }
         }
+    }
+
+    /// Paired but not here: almost every connection problem is one of these two things. The Mac
+    /// only listens (PROTOCOL §1); Connect turns the switch back on and knocks.
+    private var offline: some View {
+        HStack(spacing: Theme.Space.small) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let lastSeen = device.lastSeen {
+                    TimelineView(.everyMinute) { context in
+                        Text("Last seen \(RelativeTime.string(lastSeen, now: context.date))")
+                    }
+                }
+                Group {
+                    if device.paused {
+                        Text("To use it again, click Connect.")
+                    } else if device.awaitsConnectOnPhone {
+                        Text("If it does not connect, tap Connect on the phone.")
+                    } else {
+                        Text("Open AndroMac on the phone, on the same Wi‑Fi.")
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(Theme.Font.label)
+            .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            if device.paused {
+                Button("Connect", action: connect)
+                    .prominentAction()
+                    .controlSize(.small)
+                    .fixedSize()
+            }
+        }
+        .padding(.horizontal, Theme.Space.tight)
     }
 
     /// Who, what state and the battery on one line. Clicking the name opens this phone's entry
@@ -277,32 +260,22 @@ private struct DeviceCard: View {
             Button {
                 state.showMainWindow(.setting(.devices))
             } label: {
-                HStack(spacing: Theme.Space.small) {
-                    // The phone itself, its state a dot on its corner, as the Bluetooth module in
-                    // Control Center shows a device. The state moved under the name, which a
-                    // phone's default name ("… adlı kişiye ait Galaxy S24+") needs whole.
-                    Image(systemName: "smartphone")
-                        .font(Theme.Font.body)
-                        .foregroundStyle(connected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
-                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                        .overlay(alignment: .bottomTrailing) {
-                            Circle()
-                                .fill(Self.dotColor(device: device, connected: connected))
-                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
-                                .overlay(Circle().stroke(.background, lineWidth: 2))
-                                .offset(x: 2, y: 2)
-                        }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(title)
-                            .font(Theme.Font.heading)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                // As the Battery menu heads itself: the name in bold, the state under it in grey,
+                // a dot before it in the state's colour.
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(Theme.Font.heading)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(Self.dotColor(device: device, connected: connected))
+                            .frame(width: 6, height: 6)
                         Text(statusLine)
-                            .font(Theme.Font.body)
-                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }
@@ -327,39 +300,35 @@ private struct DeviceCard: View {
     /// switch turned off mid-session), so being connected is said first.
     private var statusLine: String {
         if connected { return String(localized: "Connected") }
-        if device.paused { return String(localized: "Auto-connect off") }
         return String(localized: "Offline")
     }
 
     static func dotColor(device: PairedDevice, connected: Bool) -> Color {
         if connected { return .green }
-        return device.paused ? .secondary.opacity(0.5) : .orange
+        return .orange
     }
 
-    /// The four shortcuts follow the selected phone's available features.
+    /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
+    /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        HStack(spacing: Theme.Space.small) {
-            if live?.caps.contains("find_phone") == true {
-                ActionTile(symbol: "bell.fill", title: String(localized: "Ring"), tint: .orange,
-                           help: String(localized: "Ring this phone")) {
-                    Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
-                }
+        HStack(spacing: 0) {
+            ActionCircle(symbol: "bell.and.waves.left.and.right.fill", title: String(localized: "Ring"),
+                         help: String(localized: "Ring this phone")) {
+                Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
             }
-            if live?.caps.contains("sms") == true {
-                ActionTile(symbol: "message.fill", title: String(localized: "Messages"), tint: .green,
-                           help: String(localized: "Open messages")) {
-                    state.showMessages(for: device.id)
-                }
-            }
+            .disabled(live?.caps.contains("find_phone") != true)
             mirrorButton
-            if live?.caps.contains("file") == true {
-                ActionTile(symbol: "folder.fill", title: String(localized: "Files"), tint: .blue,
-                           help: String(localized: "Send files to this phone")) {
-                    chooseFiles()
-                }
+            ActionCircle(symbol: "message.fill", title: String(localized: "Messages"),
+                         help: String(localized: "Open messages")) {
+                state.showMessages(for: device.id)
             }
+            .disabled(live?.caps.contains("sms") != true)
+            ActionCircle(symbol: "folder.fill", title: String(localized: "Files"),
+                         help: String(localized: "Send files to this phone")) {
+                chooseFiles()
+            }
+            .disabled(live?.caps.contains("file") != true)
         }
-        .glassGroup(spacing: Theme.Space.small)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -379,9 +348,8 @@ private struct DeviceCard: View {
     private var mirrorButton: some View {
         let running = mirror.phase(device.id) == .running
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
-        return ActionTile(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                          title: running ? String(localized: "Stop") : String(localized: "Screen"),
-                          tint: .indigo, help: label, active: running) {
+        return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
+                            title: String(localized: "Screen"), help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
@@ -398,10 +366,6 @@ private struct DeviceCard: View {
                     checked: device.receivesClipboard) {
                 Store.shared.updateDevice(id: device.id) { $0.receivesClipboard.toggle() }
             },
-            .action(String(localized: "Connect automatically"), symbol: "arrow.triangle.2.circlepath",
-                    checked: !device.paused) {
-                Task { await Server.shared.setAutoConnect(device.paused, for: device.id) }
-            },
             .action(String(localized: "Device settings…"), symbol: "gearshape") {
                 state.showMainWindow(.setting(.devices))
             },
@@ -412,7 +376,6 @@ private struct DeviceCard: View {
                     Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
                 })
             }
-            items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle", run: disconnect))
         }
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: confirmForget))
         if let system = live?.system {
@@ -432,12 +395,6 @@ private struct DeviceCard: View {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         Store.shared.unpair(id: device.id)
         Task { await Server.shared.disconnect(device.id) }
-    }
-
-    /// Like the phone's Disconnect: hang up and turn auto-connect off on both sides, so the phone
-    /// stays away until someone taps Connect on it or clicks Connect here.
-    private func disconnect() {
-        Task { await Server.shared.hangUp(device.id) }
     }
 
     /// The Mac only listens (PROTOCOL §1): this turns auto-connect back on here and knocks. The
@@ -542,7 +499,7 @@ private struct MirrorStatus: View {
 /// Ringer and volume, the two things people reach for the phone to change while it is in the next
 /// room. Both are one message to the phone (`system_control`); the phone reports the result back
 /// with `system`, so what is on screen is always the phone's own state rather than our guess.
-private struct PhoneControls: View {
+struct PhoneControls: View {
 
     let deviceID: String
     let system: AppState.PhoneSystem

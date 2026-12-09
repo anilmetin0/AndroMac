@@ -76,7 +76,7 @@ enum Theme {
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.
     static let panelInset: CGFloat = Space.medium
     /// The compact menu bar panel width.
-    static let panelWidth: CGFloat = 350
+    static let panelWidth: CGFloat = 330
     /// The width of a compact standalone confirmation window.
     static let promptWidth: CGFloat = 360
 }
@@ -190,35 +190,32 @@ struct AppIconSquare: View {
     }
 }
 
-/// A section's name with its square icon and an optional count.
+/// A section's name as a macOS menu heads a group ("Energy Mode" in the Battery menu): bold,
+/// secondary, no icon; the count after it quieter still.
 struct SectionTitle: View {
     let title: LocalizedStringKey
-    var systemImage: String?
-    var tint: Color = .gray
     var count: Int?
-    /// Makes the icon, name and count one button, to the section's page in the window.
+    /// Makes the name and count one button, to the section's page in the window.
     var action: (() -> Void)?
 
-    init(_ title: LocalizedStringKey, systemImage: String? = nil, tint: Color = .gray, count: Int? = nil,
-         action: (() -> Void)? = nil) {
+    init(_ title: LocalizedStringKey, count: Int? = nil, action: (() -> Void)? = nil) {
         self.title = title
-        self.systemImage = systemImage
-        self.tint = tint
         self.count = count
         self.action = action
     }
 
     private var leading: some View {
-        HStack(spacing: Theme.Space.small) {
-            if let systemImage { AppIconSquare(systemImage: systemImage, tint: tint, size: Theme.Size.sectionIcon) }
-            Text(title).font(Theme.Font.heading)
+        HStack(spacing: Theme.Space.tight) {
+            Text(title)
             if let count {
                 Text(verbatim: "\(count)")
-                    .font(Theme.Font.heading.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
                     .contentTransition(.numericText())
             }
         }
+        .font(Theme.Font.heading)
+        .foregroundStyle(.secondary)
         .contentShape(Rectangle())
     }
 

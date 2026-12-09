@@ -15,13 +15,16 @@ raised. Nightly builds list their commits instead.
 - The phone asks for local network access when you tap Pair or Connect, not as soon as the app opens: Android 17 shows it as a list of devices to choose from.
 - Settings on the phone has a Developer section that shares a bug report: versions, connection state and the app's recent log.
 - On the phone, the sync tiles and every Settings row have an icon.
-- **A new menu bar panel.** It is one glass surface with the same margins everywhere. The phone's
-  name, state and battery share a line, with the ringer one click away beside them. Ring,
-  Messages and Screen are small glass buttons; the rest is under More, which opens below it.
-  To switch phones, click a name or drag the glass between them. The track shows while the phone
-  has one, the volume while it plays.
+- **A plainer menu bar panel.** Rows on the panel's own material, as in the system's menus; glass
+  only on buttons. The phone's name, state and battery share a line. Ring, Screen, Messages and
+  Files are four round buttons with their names under them. What is playing sits as in Now
+  Playing, with the volume and ringer under it. Each clipboard row shows which device it came from
+  and when. To switch phones, click a name or drag the glass between them.
 - **Auto-connect is always on.** The phone and the Mac connect by themselves whenever they share a
   network; the switch and Disconnect are gone on both sides. A phone that had it off comes back.
+- **Settings say less.** The line under each page title and the notes that repeated a setting's
+  name are gone. Phones come first on the Phones page; addresses and key fingerprints show only on
+  hover.
 - **A tidier phone app.** The home screen fits on one screen when connected: smaller Send to Mac
   buttons, one-line sync rows, no raw addresses. Settings screens drop developer terms.
 - **More from the panel itself.** Clipboard rows and notifications open in place, with the
@@ -34,7 +37,7 @@ raised. Nightly builds list their commits instead.
   panel, and Clear appears beside it; a swipe across the whole row clears it at once. × on a
   card's corner under the pointer and Clear in the right-click menu do the same. Copies in the
   panel swipe away too, and a double click copies one, or a notification's code.
-- Settings is one click away: a gear sits at the panel's bottom-right corner.
+- Settings is one click away: AndroMac Settings… ends the panel, as in the system's menus.
 - While the phone charges, the menu bar shows a bolt beside its percentage, and the panel shows
   the battery with the bolt inside, as macOS does for its own.
 

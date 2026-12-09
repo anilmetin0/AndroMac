@@ -10,6 +10,21 @@ extension View {
     func hoverHighlight() -> some View { modifier(HoverHighlight()) }
 }
 
+extension View {
+    /// The round highlight a bare glyph button gets under the pointer.
+    func hoverCircle() -> some View { modifier(HoverCircle()) }
+}
+
+private struct HoverCircle: ViewModifier {
+    @State private var hovered = false
+    func body(content: Content) -> some View {
+        content
+            .background(Circle().fill(.primary.opacity(hovered ? 0.1 : 0)))
+            .onHover { hovered = $0 }
+            .animation(.easeOut(duration: 0.12), value: hovered)
+    }
+}
+
 private struct HoverHighlight: ViewModifier {
     @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
@@ -31,7 +46,33 @@ extension View {
     /// Notification Center's swipe: swiped left, with two fingers or dragged with the pointer, the
     /// row uncovers a Clear button and stays there; Clear removes it, a swipe back or a click on
     /// the row covers it again. Only a swipe across most of the row removes it at once.
-    func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View { modifier(SwipeToRemove(onRemove: onRemove)) }
+    /// On 27+ the system's own swipe actions (the list sets `swipeActionsContainer`); our copy before.
+    @ViewBuilder
+    func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View {
+        // Built with an older SDK there is no container to make these work outside a List.
+        #if compiler(>=6.4)
+        if #available(macOS 27.0, *) {
+            self.swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button(role: .destructive, action: onRemove) { Label("Clear", systemImage: "xmark") }
+            }
+        } else {
+            modifier(SwipeToRemove(onRemove: onRemove))
+        }
+        #else
+        modifier(SwipeToRemove(onRemove: onRemove))
+        #endif
+    }
+
+    /// Lets the rows of a scroll view (not a List) take swipe actions, on 27+.
+    @ViewBuilder
+    func swipeContainer() -> some View {
+        // The macOS 27 SDK (Swift 6.4) has it; CI's Xcode 26 does not know the name at all.
+        #if compiler(>=6.4)
+        if #available(macOS 27.0, *) { self.swipeActionsContainer() } else { self }
+        #else
+        self
+        #endif
+    }
 }
 
 private struct SwipeToRemove: ViewModifier {
@@ -168,32 +209,35 @@ struct IconButton: View {
     }
 }
 
-/// A labelled action under the phone: a compact glass tile with a coloured icon square over a
-/// one-word name, so a row of them reads without hovering. The full description stays in the
-/// tooltip and the VoiceOver label.
+/// A labelled action under the phone, as Control Center and the Battery menu draw a mode: a
+/// round control with the symbol, its one-word name under it. Liquid Glass on 26+, which swells a
+/// little under the pressed pointer; tinted with the accent while it is on (mirroring).
 struct ActionTile: View {
     let symbol: String
     let title: String
-    var tint: Color = .blue
     let help: String
     var active = false
     let action: () -> Void
 
+    static let circle: CGFloat = 32
+
     var body: some View {
         Button(action: action) {
             VStack(spacing: Theme.Space.tight) {
-                AppIconSquare(systemImage: symbol, tint: tint, size: Theme.Size.sectionIcon)
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     .contentTransition(.symbolEffect(.replace))
+                    .frame(width: Self.circle, height: Self.circle)
+                    .glassSurface(in: Circle(), interactive: true, tint: active ? .accentColor : nil)
                 Text(title)
-                    .font(Theme.Font.label.weight(.medium))
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(active ? Color.accentColor : Color.primary)
-            .frame(maxWidth: .infinity, minHeight: Theme.Size.tile)
-            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true,
-                          tint: active ? Color.accentColor.opacity(0.3) : nil)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(help)
@@ -490,8 +534,8 @@ struct NotificationRow: View {
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
     private static let iconSize = Theme.Size.panelIcon
-    /// The row's own inset, so a glass card behind the newest code has room round its content.
-    private static let sideInset: CGFloat = Theme.Space.medium
+    /// None: the text lines up under the section title; the highlight bleeds past it instead.
+    private static let sideInset: CGFloat = 0
     /// A small capsule button: the phone's actions and the copy buttons share the line.
     private static let actionsHeight: CGFloat = 24
     private static let openTextMax: CGFloat = 180
@@ -522,8 +566,6 @@ struct NotificationRow: View {
 
     let entry: NotificationHistory.Entry
     var open = false
-    /// The newest notification with a code: set on a glass card, as the panel draws it.
-    var featured = false
     var onToggle: () -> Void = {}
     var onRemove: () -> Void = {}
 
@@ -551,16 +593,11 @@ struct NotificationRow: View {
         }
         .padding(.horizontal, Self.sideInset)
         .frame(height: Self.height(entry, open: open), alignment: .top)
-        // The newest code sits on its own glass card; every row has the menu-item highlight
-        // macOS draws under the pointer.
+        // The menu-item highlight macOS draws under the pointer.
         .background {
-            if featured && !open {
-                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-            }
-        }
-        .background {
-            RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                 .fill(.primary.opacity(hovered || open ? 0.06 : 0))
+                .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -782,9 +819,9 @@ struct ClipRow: View {
     static let foldedHeight: CGFloat = Theme.Size.panelRow
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 160
-    /// The open text starts under the folded text: the icon column and the gap after it.
-    /// 20 wide, as the section's glyph above it: the text lines up under the section's title.
-    private static let indent = Theme.Size.sectionIcon + Theme.Space.small
+    /// The open text starts under the folded text: the device glyph's column and the gap after it.
+    private static let glyph: CGFloat = 16
+    private static let indent: CGFloat = glyph + Theme.Space.small
     private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - indent
 
     static func height(_ text: String, open: Bool) -> CGFloat {
@@ -804,6 +841,7 @@ struct ClipRow: View {
 
     let text: String
     let direction: ClipboardHistory.Direction
+    let date: Date?
     var open = false
     var copied = false
     let onToggle: () -> Void
@@ -816,17 +854,18 @@ struct ClipRow: View {
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Which device the copy was made on.
-    private var source: String {
-        direction == .sent ? String(localized: "Mac") : String(localized: "Phone")
-    }
+    /// Which device the copy was made on, as a glyph: words in a column of their own read as data.
+    private var sourceSymbol: String { direction == .sent ? "laptopcomputer" : "iphone" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.tight) {
             HStack(spacing: Theme.Space.small) {
                 HStack(spacing: Theme.Space.small) {
-                    // The text starts under the section's title, past its icon.
-                    Color.clear.frame(width: Self.indent - Theme.Space.small, height: 1)
+                    Image(systemName: sourceSymbol)
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.secondary)
+                        .frame(width: Self.glyph)
+                        .help(direction.label)
                     Group {
                         if open {
                             Text(direction.label).font(Theme.Font.label).foregroundStyle(.secondary)
@@ -838,10 +877,12 @@ struct ClipRow: View {
                     .truncationMode(.tail)
                     Spacer(minLength: 0)
                     if !open && !hovered && !copied {
-                        Text(source)
-                            .font(Theme.Font.label)
-                            .foregroundStyle(.secondary)
-                            .fixedSize()
+                        TimelineView(.everyMinute) { context in
+                            if let date { Text(RelativeTime.string(date, now: context.date)) }
+                        }
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.tertiary)
+                        .fixedSize()
                     }
                 }
                 .contentShape(Rectangle())
@@ -950,7 +991,6 @@ struct MediaRow: View {
                     cmd: media.playing ? "pause" : "play")
             control("forward.fill", label: String(localized: "Next"), cmd: "next")
         }
-        .glassGroup(spacing: Theme.Space.tight)
         .frame(height: Theme.Size.panelIcon)
     }
 
@@ -987,11 +1027,22 @@ struct MediaRow: View {
         }
     }
 
+    /// Bare glyphs, as Control Center's Now Playing draws them; the highlight comes under the pointer.
     private func control(_ symbol: String, label: String, cmd: String) -> some View {
-        IconButton(symbol: symbol, label: label) {
+        Button {
             let deviceID = deviceID
             Task { await Server.shared.send(["t": "media_control", "cmd": cmd], to: deviceID) }
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .medium))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
+                .hoverCircle()
         }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
     }
 }
 

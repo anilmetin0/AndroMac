@@ -15,12 +15,16 @@ derlemeler bunun yerine commit'lerini listeler.
 - Telefon yerel ağ iznini uygulama açılır açılmaz değil, Eşle ya da Bağlan'a basınca ister; Android 17 bu izni seçilecek cihazların listesi olarak gösterir.
 - Telefondaki Ayarlar'da hata raporu paylaşan bir Geliştirici bölümü var: sürümler, bağlantı durumu ve uygulamanın son kayıtları.
 - Telefonda eşitleme kutucuklarının ve Ayarlar'daki her satırın bir simgesi var.
-- **Yeni menü çubuğu paneli.** Tek bir cam yüzey, her yerde aynı kenar boşluğu. Telefonun adı,
-  durumu ve pili tek satırda; zil modu hemen yanında, tek tıkla değişir. Zil, Mesajlar ve Ekran
-  küçük cam butonlar; gerisi altında açılan Diğer menüsünde. Telefon değiştirmek için ada
-  tıklayın ya da camı sürükleyin. Şarkı telefonda varken, ses ayarı çalarken görünür.
+- **Daha sade menü çubuğu paneli.** Sistem menülerindeki gibi panelin kendi zemininde satırlar;
+  cam yalnızca düğmelerde. Telefonun adı, durumu ve pili tek satırda. Çaldır, Ekran, Mesajlar ve
+  Dosyalar adları altında yazan dört yuvarlak düğme. Çalan şarkı Şimdi Çalıyor'daki gibi, altında
+  ses düzeyi ve zil modu. Her pano satırı hangi cihazdan ve ne zaman geldiğini gösterir. Telefon
+  değiştirmek için ada tıklayın ya da camı sürükleyin.
 - **Otomatik bağlanma hep açık.** Telefon ve Mac aynı ağdayken kendiliğinden bağlanır; iki tarafta
   da anahtar ve Bağlantıyı kes kalktı. Kapalı kalmış bir telefon geri gelir.
+- **Ayarlar daha az konuşuyor.** Sayfa başlıklarının altındaki cümle ve ayarın adını tekrarlayan
+  notlar kalktı. Telefonlar sayfasında telefonlar en üstte; adresler ve anahtar parmak izi yalnız
+  fareyle üzerine gelince görünür.
 - **Daha düzenli telefon uygulaması.** Bağlıyken ana ekran tek ekrana sığar: daha küçük Mac'e
   gönder düğmeleri, tek satırlık eşitleme satırları, ham adres yok. Ayar ekranlarında geliştirici
   terimleri kalktı.
@@ -34,7 +38,7 @@ derlemeler bunun yerine commit'lerini listeler.
   kaydırınca yanında Temizle çıkar; satırın sonuna kadar kaydırınca hemen temizlenir. Üzerine
   gelince köşede çıkan × ve sağ tık menüsündeki Temizle de aynı işi yapar. Paneldeki kopyalar da
   kaydırılarak silinir; çift tıklama kopyayı ya da bildirimdeki kodu kopyalar.
-- Ayarlar bir tık uzakta: panelin sağ alt köşesinde çark var.
+- Ayarlar bir tık uzakta: panel, sistem menülerindeki gibi AndroMac Ayarları… satırıyla biter.
 - Telefon şarj olurken menü çubuğunda yüzdenin yanında şimşek, panelde içinde şimşek olan pil
   görünür; macOS kendi pilini böyle gösterir.
 
