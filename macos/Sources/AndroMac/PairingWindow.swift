@@ -110,7 +110,7 @@ struct PairingView: View {
             .tracking(6)
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.Space.medium)
-            .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .textSelection(.enabled)
     }
 

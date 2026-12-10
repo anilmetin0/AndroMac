@@ -574,7 +574,7 @@ private struct Composer: View {
                              submit: model.send)
                     .frame(height: composeHeight)
                     .padding(.horizontal, Theme.Space.small)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    .glassSurface(in: Capsule())
                 Button(action: model.send) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)

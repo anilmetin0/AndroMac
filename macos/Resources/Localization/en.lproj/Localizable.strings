@@ -299,6 +299,7 @@
 "Screen" = "Screen";
 "Screen mirroring" = "Screen mirroring";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
+"Screen Mirroring Settings…" = "Screen Mirroring Settings…";
 "Screen mirroring stopped unexpectedly." = "Screen mirroring stopped unexpectedly.";
 "Search app, title or text" = "Search app, title or text";
 "Search apps" = "Search apps";
@@ -317,6 +318,7 @@
 "Settings" = "Settings";
 "Settings…" = "Settings…";
 "Setup" = "Setup";
+"Sharing Settings…" = "Sharing Settings…";
 "Show all" = "Show all";
 "Show all from %@" = "Show all from %@";
 "Show battery percentage in the menu bar" = "Show battery percentage in the menu bar";

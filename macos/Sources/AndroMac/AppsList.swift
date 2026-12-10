@@ -48,7 +48,7 @@ struct AppsList: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Theme.Space.medium)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                    .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                     .padding(.horizontal, Theme.inset)
                     .padding(.vertical, Theme.Space.small)
             }
