@@ -14,6 +14,11 @@ raised. Nightly builds list their commits instead.
 - **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
   than the panel in both light and dark mode; several from one app stack, the cards under the top
   one edging out below it, and a click on them opens the stack under the app's name with Show less.
+- Notification cards follow Notification Center: the title in bold with the time at the far
+  end, up to two lines of text, an opened stack headed by the app's name with Show less and a
+  round Clear for the whole stack; its cards slide out from under one another.
+- When the Mac's address changes it knocks on the phones that are away, so they look it up
+  again instead of dialling the old address.
 - Notifications stack by app across the whole list, as Notification Center groups them; the
   cards lose their outline. The track card shows a larger cover with the controls beside it
   on a deeper blur of the art; the letter badge on the cover is gone.

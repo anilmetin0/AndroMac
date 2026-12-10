@@ -47,6 +47,8 @@ struct MenuPanel: View {
     private static let notificationsMax = 50
     /// Quick and smooth, close to the system's own disclosure.
     private static let unfold = Animation.smooth(duration: 0.3)
+    /// A stack opening: a little give at the end, as the cards settle on macOS.
+    private static let stackSpring = Animation.spring(duration: 0.42, bounce: 0.12)
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -143,6 +145,11 @@ struct MenuPanel: View {
             }
             // ANDROMAC_DEMO_PANEL=grow opens the notification list two seconds in, then folds it
             // two seconds later, so the window's resize can be measured.
+            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "stack" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    if let stack = stacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
+                }
+            }
             if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "grow" {
                 for delay in [2.0, 4.0] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -474,7 +481,7 @@ struct MenuPanel: View {
         openStacks.contains(stack.id) ? stack.entries : [stack.entries[0]]
     }
 
-    private static let stackLineHeight: CGFloat = 22
+    private static let stackLineHeight: CGFloat = 28
 
     /// How many cards a closed stack holds under the one it shows.
     private func stacked(_ stack: Stack, _ entry: NotificationHistory.Entry) -> Int {
@@ -482,7 +489,7 @@ struct MenuPanel: View {
     }
 
     private func setStack(_ id: String, open: Bool) {
-        withAnimation(reduceMotion ? nil : Self.unfold) {
+        withAnimation(reduceMotion ? nil : Self.stackSpring) {
             if open { openStacks.insert(id) } else { openStacks.remove(id) }
         }
     }
@@ -513,8 +520,10 @@ struct MenuPanel: View {
             } else {
                 grownList(height, header: header) {
                     ForEach(shown) { stack in
-                        if openStacks.contains(stack.id) { stackLine(stack) }
-                        ForEach(rows(of: stack)) { entry in
+                        if openStacks.contains(stack.id) {
+                            stackLine(stack).transition(.opacity)
+                        }
+                        ForEach(Array(rows(of: stack).enumerated()), id: \.element.id) { index, entry in
                             NotificationRow(entry: entry, open: openRow == entry.id,
                                             stacked: stacked(stack, entry),
                                             onToggle: { toggle($openRow, entry.id) },
@@ -523,42 +532,65 @@ struct MenuPanel: View {
                                                 history.remove(id: entry.id)
                                             },
                                             onOpenStack: { setStack(stack.id, open: true) })
-                            .transition(.opacity)
+                            // Each card slides out from under the one above it, and back in, as a
+                            // Notification Center stack opens: one card's travel, not the whole
+                            // stack's, so they never pass behind the stacks below.
+                            .zIndex(-Double(index))
+                            .transition(index == 0 ? .opacity : .asymmetric(
+                                insertion: .offset(y: -NotificationRow.height(entry))
+                                    .combined(with: .scale(scale: 0.94, anchor: .top))
+                                    .combined(with: .opacity),
+                                removal: .offset(y: -NotificationRow.height(entry))
+                                    .combined(with: .scale(scale: 0.94, anchor: .top))
+                                    .combined(with: .opacity)))
                         }
                     }
                 }
                 // A new notification slides in at the top while the oldest leaves at the bottom,
                 // so the list keeps its height and the menu bar window never resizes.
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.id))
-                .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: openStacks)
+                .animation(reduceMotion ? nil : Self.stackSpring, value: openStacks)
             }
         }
     }
 
     /// Under a stack: how many more it holds, and the switch that opens or closes it.
     private func stackLine(_ stack: Stack) -> some View {
-        // An opened stack under its app's name, Show Less at the other end, as on macOS.
+        // As Notification Center heads an opened stack: the app's name large, then Show Less and
+        // a round Clear for the whole stack.
         HStack(spacing: Theme.Space.small) {
             Text(stack.entries[0].app)
-                .font(Theme.Font.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(Theme.Font.heading)
                 .lineLimit(1)
             Spacer(minLength: 0)
             Button {
                 setStack(stack.id, open: false)
             } label: {
-                HStack(spacing: 3) {
-                    Text("Show less")
-                    Image(systemName: "chevron.up").font(Theme.Font.caption.weight(.semibold))
-                }
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, Theme.Space.small)
-                .frame(height: Self.stackLineHeight - 4)
-                .background(Capsule().fill(.primary.opacity(0.07)))
-                .contentShape(Capsule())
+                Text("Show less")
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, Theme.Space.small + 2)
+                    .frame(height: Self.stackLineHeight - 6)
+                    .background(Capsule().fill(.primary.opacity(0.08)))
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            Button {
+                withAnimation(reduceMotion ? nil : Self.stackSpring) {
+                    openStacks.remove(stack.id)
+                    for entry in stack.entries { history.remove(id: entry.id) }
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(Theme.Font.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: Self.stackLineHeight - 6, height: Self.stackLineHeight - 6)
+                    .background(Circle().fill(.primary.opacity(0.08)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Clear all from \(stack.entries[0].app)"))
+            .accessibilityLabel(String(localized: "Clear all from \(stack.entries[0].app)"))
         }
         .frame(height: Self.stackLineHeight)
     }
@@ -675,7 +707,7 @@ private struct GrownList<Header: View, Rows: View>: View {
             .scrollIndicators(.automatic)
             .swipeContainer()
             // ANDROMAC_DEMO_MANY=1 starts the lists scrolled to the end, rows under their titles.
-            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" ? .center : nil)
+            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] != "stack" ? .center : nil)
         }
         .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + min(height, max)))
     }

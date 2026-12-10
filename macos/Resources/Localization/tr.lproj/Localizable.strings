@@ -445,3 +445,5 @@
 "Show all from %@" = "%@ bildirimlerinin hepsini göster";
 
 "Folds the notification" = "Bildirimi kapatır";
+
+"Clear all from %@" = "%@ bildirimlerinin hepsini temizle";

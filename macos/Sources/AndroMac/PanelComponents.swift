@@ -82,9 +82,29 @@ private struct SwipeToRemove: ViewModifier {
     /// Let go past this and the row goes without Clear being clicked, as a full swipe does.
     private static let full: CGFloat = Theme.panelWidth * 0.6
 
+    /// Which row is swiped open: opening one closes the others, as in Notification Center.
+    private static let opened = Notification.Name("andromac.swipeOpened")
+    @State private var id = UUID()
+
     func body(content: Content) -> some View {
         content
             .offset(x: offset)
+            // The part sliding off fades out at the list's edge instead of being cut there.
+            .mask {
+                if offset < 0 {
+                    HStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: 28)
+                        Color.black
+                    }
+                    .padding(.horizontal, -Theme.highlightBleed)
+                } else {
+                    Rectangle().padding(-40)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Self.opened)) { note in
+                if note.object as? UUID != id, rest != 0 { close() }
+            }
             // While open, a click on the row closes it instead of acting on it.
             .overlay {
                 if rest != 0 {
@@ -102,7 +122,8 @@ private struct SwipeToRemove: ViewModifier {
                         // own, and a wider button showed through its text.
                         .frame(width: max(0, -offset - Theme.Space.small))
                         .frame(maxHeight: .infinity)
-                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous),
+                        // The card's own corners, as Notification Center's Clear matches its card.
+                        .glassSurface(in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous),
                                       interactive: true)
                 }
                 .buttonStyle(.plain)
@@ -159,8 +180,10 @@ private struct SwipeToRemove: ViewModifier {
         delta = 0
         rest = end
         if -end >= Self.full { remove(); return }
+        let open = -end >= Self.reveal / 2
+        if open { NotificationCenter.default.post(name: Self.opened, object: id) }
         withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) {
-            rest = -end >= Self.reveal / 2 ? -Self.reveal : 0
+            rest = open ? -Self.reveal : 0
         }
     }
 
@@ -512,7 +535,29 @@ struct NotificationRow: View {
             return top + Theme.Space.small + actionsHeight + buttons
                 + 2 * cardPadV
         }
-        return Theme.Size.notificationRow + 2 * cardPadV
+        return Theme.Size.notificationRow + (foldedWraps(entry) ? bodyLine : 0) + 2 * cardPadV
+    }
+
+    /// One line of the folded text, in the font it is drawn in.
+    private static let bodyLine: CGFloat = {
+        let font = NSFont.preferredFont(forTextStyle: .body)
+        return ceil(NSLayoutManager().defaultLineHeight(for: font))
+    }()
+
+    /// Whether the folded text takes a second line, as Notification Center shows up to two.
+    private static func foldedWraps(_ entry: NotificationHistory.Entry) -> Bool {
+        let text = foldedText(entry)
+        guard !text.isEmpty else { return false }
+        // The text column, less the code or link button and the picture beside it.
+        var width = textWidth
+        if code(entry) != nil || NotificationHistory.link(entry) != nil { width -= 100 }
+        if entry.image != nil { width -= pictureSize + Theme.Space.small }
+        let bounds = (text as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: NSFont.preferredFont(forTextStyle: .body)]
+        )
+        return bounds.height > bodyLine * 1.5
     }
 
     /// Notification Center's card: its own rounded surface, a little room inside it, a gap after.
@@ -712,10 +757,10 @@ struct NotificationRow: View {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                 VStack(alignment: .leading, spacing: 1) {
                     foldedHeader
-                    Text(foldedText)
+                    Text(Self.foldedText(entry))
                         .font(Theme.Font.body)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .truncationMode(.tail)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -789,35 +834,24 @@ struct NotificationRow: View {
         }
     }
 
-    /// The title in bold, then the app and the time; with no title the app takes its place.
+    /// As Notification Center's card: the title in bold, the time at the far end. The app shows
+    /// by its icon, and by name over an opened stack.
     private var foldedHeader: some View {
-        let primary = entry.title.isEmpty ? entry.app : entry.title
-        let title = Text(primary).font(Theme.Font.heading).lineLimit(1)
-        let time = RelativeTime(date: entry.date).foregroundStyle(.secondary).fixedSize()
-        let dot = Text(verbatim: "·").foregroundStyle(.secondary)
-        // The app name goes first when the line is too long; then the title gives way, the time never.
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: Theme.Space.tight) {
-                title.fixedSize()
-                if !entry.title.isEmpty {
-                    dot
-                    Text(entry.app).foregroundStyle(.secondary).lineLimit(1).fixedSize()
-                }
-                dot
-                time
-            }
-            HStack(spacing: Theme.Space.tight) {
-                title
-                dot
-                time
-            }
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.small) {
+            Text(entry.title.isEmpty ? entry.app : entry.title)
+                .font(Theme.Font.heading)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            RelativeTime(date: entry.date)
+                .font(Theme.Font.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize()
         }
-        .font(Theme.Font.label)
     }
 
     /// The text under the header: the whole body on one line, or the title's place taken by what
     /// the notification does say.
-    private var foldedText: String {
+    private static func foldedText(_ entry: NotificationHistory.Entry) -> String {
         let text = NotificationMirror.tidy(entry.text).replacingOccurrences(of: "\n", with: " ")
         return text.isEmpty ? (entry.title.isEmpty ? String(localized: "Content hidden") : "") : text
     }

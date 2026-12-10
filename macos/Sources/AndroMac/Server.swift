@@ -247,6 +247,8 @@ actor Server {
         addressAnnouncement = announcement
         await MainActor.run { AppState.shared.macEndpoints = announcement.endpoints }
         for deviceID in Array(sessions.keys) { await announceAddresses(to: deviceID) }
+        // A new DHCP lease leaves the phones dialling the old address; a knock sends them to Bonjour.
+        knockPhones()
     }
 
     private func announceAddresses(to deviceID: String) async {
