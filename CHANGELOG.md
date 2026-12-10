@@ -11,6 +11,11 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- The track card's blurred cover no longer covers the buttons above it: Ring, Screen, the gear and ⋯ take clicks again.
+- The phone volume slider stays where it is released instead of jumping back for a moment.
+- When the Mac and the phone run different AndroMac releases, both say which side is behind, with an Update button.
+- A long notification in the window shows four lines and Show more; its picture opens whole.
+- Switching phones in the panel sizes the panel to that phone instead of keeping an empty gap.
 - **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
   than the panel in both light and dark mode; several from one app stack, the cards under the top
   one edging out below it, and a click on them opens the stack under the app's name with Show less.

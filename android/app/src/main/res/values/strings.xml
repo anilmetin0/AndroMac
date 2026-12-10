@@ -156,6 +156,10 @@
     <string name="summary_off">Off</string>
     <string name="calls_summary_ready">Nearby devices allowed</string>
     <string name="calls_summary_allow">Allow Nearby devices</string>
+    <string name="version_mismatch_title">Versions differ</string>
+    <string name="version_mismatch_mac_older">%1$s runs AndroMac %2$s. Tap to update it on the Mac</string>
+    <string name="version_mismatch_phone_older">The Mac runs a newer AndroMac. Tap to update this phone</string>
+    <string name="version_mismatch_sent">Update started on the Mac</string>
     <string name="update_card_title">Update available</string>
     <string name="update_card_body">AndroMac %1$s · tap to install</string>
 

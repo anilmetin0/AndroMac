@@ -42,6 +42,8 @@ data class MainUiState(
     val cardClickable: Boolean,
     val missingPermissions: List<Permission>,
     val updateBody: String?,
+    /** The connected Mac runs another AndroMac release: which side is behind, said in one line. */
+    val versionMismatch: String?,
     /** Only while unpaired. */
     val guide: GuideState?,
     val notifications: Boolean,
@@ -62,6 +64,7 @@ class MainActions(
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
     val onUpdate: () -> Unit,
+    val onVersionMismatch: () -> Unit,
     val onNotifications: (Boolean) -> Unit,
     val onClipboard: (Boolean) -> Unit,
     val onMedia: (Boolean) -> Unit,
@@ -92,6 +95,11 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         if (ui.updateBody != null) item {
             GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate) }
+            }
+        }
+        if (ui.versionMismatch != null) item {
+            GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+                item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
         item { SectionHeader(stringResource(R.string.home_section_actions)) }
@@ -208,11 +216,11 @@ private fun MainScreenPreview() {
         MainScreen(
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok),
-                cardClickable = true, missingPermissions = emptyList(), updateBody = null, guide = null,
+                cardClickable = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true, media = false, battery = true,
                 clipPreview = "https://example.com/a/fairly/long/link", canSendClip = true, canSendFiles = false,
             ),
-            MainActions(noop, noop, noop, noop, {}, noop, noop, {}, {}, {}, {}, noop, noop, noop),
+            MainActions(noop, noop, noop, noop, {}, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
         )
     }
 }

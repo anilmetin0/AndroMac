@@ -199,6 +199,19 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
          "bt_pair","sms"]}
 ```
 
+Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
+says which side is behind and offers to update it; a side that lacks `app` is not compared.
+
+### `update_now`, either direction
+
+```json
+{"t":"update_now"}
+```
+
+Sent when the user taps Update on the other side's older release. The Mac checks for an update
+and opens its update window; the phone checks and installs as its daily check would, and opens
+its Updates screen when it lacks the permission to install.
+
 The phone's `hello` also carries `"auto_connect":{"on":true,"ts":1750000000000}` (`ts` in ms, 0
 if the switch was never changed) and `"connect":true` after a tap on Connect (§3).
 

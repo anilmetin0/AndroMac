@@ -148,6 +148,10 @@
     <string name="summary_off">Kapalı</string>
     <string name="calls_summary_ready">Yakındaki cihazlar izni verildi</string>
     <string name="calls_summary_allow">Yakındaki cihazlar iznini ver</string>
+    <string name="version_mismatch_title">Sürümler farklı</string>
+    <string name="version_mismatch_mac_older">%1$s AndroMac %2$s kullanıyor. Mac\'te güncellemek için dokunun</string>
+    <string name="version_mismatch_phone_older">Mac daha yeni bir AndroMac kullanıyor. Bu telefonu güncellemek için dokunun</string>
+    <string name="version_mismatch_sent">Mac\'te güncelleme başlatıldı</string>
     <string name="update_card_title">Güncelleme var</string>
     <string name="update_card_body">AndroMac %1$s · kurmak için dokun</string>
 

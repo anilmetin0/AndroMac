@@ -13,6 +13,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.Protocol
+import dev.andromac.core.Version
+import org.json.JSONObject
 import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
 import dev.andromac.feature.ClipHistory
@@ -146,6 +149,13 @@ class MainActivity : ComponentActivity() {
                 render(Link.state)
             },
             onUpdate = { open(UpdateSettingsActivity::class.java) },
+            onVersionMismatch = {
+                val mac = Link.macVersion
+                if (mac != null && macIsOlder(mac)) {
+                    Link.send(JSONObject().put("t", Protocol.T_UPDATE_NOW))
+                    Toast.makeText(this, R.string.version_mismatch_sent, Toast.LENGTH_SHORT).show()
+                } else open(UpdateSettingsActivity::class.java)
+            },
             onNotifications = { store.syncNotifications = it; render(Link.state) },
             onClipboard = { store.syncClipboard = it; render(Link.state) },
             onMedia = {
@@ -312,6 +322,7 @@ class MainActivity : ComponentActivity() {
             cardClickable = hasMacs(),
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
+            versionMismatch = versionMismatch(state),
             guide = if (paired) null else guideState(),
             notifications = store.syncNotifications,
             clipboard = store.syncClipboard,
@@ -323,6 +334,21 @@ class MainActivity : ComponentActivity() {
         )
 
         if (state is Link.State.NeedsPairing) confirmPairing(state.peerName, state.sas, state.peerKey)
+    }
+
+    /** By release number alone: two builds of one release speak the same protocol. */
+    private fun macIsOlder(mac: Version): Boolean {
+        val me = currentVersion()
+        return compareValuesBy(mac, me, { it.major }, { it.minor }, { it.patch }) < 0
+    }
+
+    private fun versionMismatch(state: Link.State): String? {
+        if (state !is Link.State.Connected) return null
+        val mac = Link.macVersion ?: return null
+        val me = currentVersion()
+        if (mac.major == me.major && mac.minor == me.minor && mac.patch == me.patch) return null
+        return if (macIsOlder(mac)) getString(R.string.version_mismatch_mac_older, state.peerName, "${mac.major}.${mac.minor}.${mac.patch}")
+        else getString(R.string.version_mismatch_phone_older)
     }
 
     private fun hasMacs() = store.isPaired || store.savedMacs.isNotEmpty()

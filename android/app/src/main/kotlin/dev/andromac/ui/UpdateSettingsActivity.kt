@@ -429,6 +429,36 @@ fun Context.updateInBackgroundIfDue(store: Store) {
     }
 }
 
+/**
+ * The Mac's user tapped Update for this phone: the check above without its daily, automatic and
+ * metered gates, since a person asked. Without the install permission the Updates screen opens,
+ * where the switch for it is. Main thread only.
+ */
+fun Context.updateNow(store: Store) {
+    if (!Updater.canInstall(this)) {
+        startActivity(Intent(this, UpdateSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return
+    }
+    if (checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle) return
+    val beta = betaUpdates
+    val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
+    checksInFlight++
+    UpdateCheck.checkAsync(version, build, commit, beta) { result ->
+        android.os.Handler(mainLooper).post {
+            checksInFlight--
+            val release = result.getOrNull() ?: return@post
+            lastFound = release
+            lastFoundBeta = beta
+            store.updateFound = release
+            store.updateFoundBeta = beta
+            store.updateLastCheck = System.currentTimeMillis()
+            if (release.apk != null && release.checksums != null &&
+                UpdateCheck.isNewer(release, version, build, commit, beta)
+            ) Updater.install(this, release, whenAway = true)
+        }
+    }
+}
+
 /** One line: what the install is doing or why it stopped, else what the last check found. */
 fun Activity.updateStatus(store: Store): String {
     installLine()?.let { return it }

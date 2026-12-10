@@ -148,7 +148,6 @@ struct MainWindow: View {
                 if state.requestedTab == .notifications || state.requestedTab == .clipboard {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Clear") { clearTarget = state.requestedTab }
-                            .controlSize(.regular)
                             .disabled(nothingToClear)
                     }
                 }
@@ -389,7 +388,6 @@ private struct PageSettings: ViewModifier {
                         Button(action: toggleSettings) {
                             Label("Settings", systemImage: "slider.horizontal.3")
                         }
-                        .controlSize(.regular)
                         .help("Settings")
                         .keyboardShortcut("i", modifiers: [.command, .option])
                     }

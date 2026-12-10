@@ -151,6 +151,8 @@ struct HistoryRow: View {
     let onClear: () -> Void
     @State private var copied = false
     @State private var hovered = false
+    /// A long notification shows its first lines until opened, as Notification Center folds one.
+    @State private var expanded = false
     /// Half the × button: how far it reaches past the card's corner.
     static let closeRoom: CGFloat = 10
 
@@ -177,7 +179,21 @@ struct HistoryRow: View {
                 if !entry.text.isEmpty {
                     Text(NotificationMirror.tidy(entry.text))
                         .font(.body)
+                        .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
+                    if Self.isLong(entry) {
+                        Button(expanded ? "Show less" : "Show more") {
+                            withAnimation(.snappy(duration: 0.25)) { expanded.toggle() }
+                        }
+                        .buttonStyle(.link)
+                        .font(Theme.Font.label)
+                    }
+                }
+                // Opened, the picture is shown whole under the text, as large as the card allows.
+                if expanded, entry.image != nil {
+                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture * 6, fit: true)
+                        .padding(.top, Theme.Space.small)
+                        .transition(.opacity)
                 }
                 // Only while the phone still has the notification: a dead button is just grey.
                 if !entry.buttons.isEmpty, NotificationHistory.shared.activeIDs.contains(entry.id) {
@@ -188,8 +204,11 @@ struct HistoryRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
                 else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
-                if entry.image != nil {
+                if entry.image != nil, !expanded {
                     NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                        .contentShape(Rectangle())
+                        .onTapGesture { withAnimation(.snappy(duration: 0.25)) { expanded = true } }
+                        .help("Show the picture")
                 }
                 }
             }
@@ -223,6 +242,14 @@ struct HistoryRow: View {
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
+    }
+
+    private static let foldedLines = 4
+
+    /// More than the folded lines hold: a rough count, by length and by line breaks.
+    private static func isLong(_ entry: NotificationHistory.Entry) -> Bool {
+        let text = NotificationMirror.tidy(entry.text)
+        return text.count > 280 || text.filter(\.isNewline).count >= foldedLines
     }
 
     /// To the Mac clipboard only, as in the panel: the code came from the phone and goes no further.
