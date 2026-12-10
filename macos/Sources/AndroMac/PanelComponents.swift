@@ -214,19 +214,35 @@ struct IconButton: View {
     let symbol: String
     let label: String
     var active = false
+    /// On a glass tile: no glass of its own, since glass is not laid on glass; a circle under
+    /// the pointer instead, as the controls inside Control Center's modules.
+    var onGlass = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(Theme.Font.label)
-                .foregroundStyle(active ? Color.accentColor : Color.primary)
-                .frame(width: 16, height: 16)
-                .contentTransition(.symbolEffect(.replace))
+        Group {
+            if onGlass {
+                Button(action: action) {
+                    glyph
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+                        .hoverCircle()
+                }
+                .buttonStyle(PressDown())
+            } else {
+                Button(action: action) { glyph.frame(width: 16, height: 16) }
+                    .glassIcon()
+            }
         }
-        .glassIcon()
         .help(label)
         .accessibilityLabel(label)
+    }
+
+    private var glyph: some View {
+        Image(systemName: symbol)
+            .font(Theme.Font.label)
+            .foregroundStyle(active ? Color.accentColor : Color.primary)
+            .contentTransition(.symbolEffect(.replace))
     }
 }
 
@@ -307,11 +323,12 @@ struct CodeCopyPill: View {
 struct GlassMenuButton: View {
     let symbol: String
     let label: String
+    var onGlass = false
     let items: () -> [PanelMenu.Item]
     @State private var anchor = MenuAnchor.Box()
 
     var body: some View {
-        IconButton(symbol: symbol, label: label) { PanelMenu.show(items(), under: anchor.view) }
+        IconButton(symbol: symbol, label: label, onGlass: onGlass) { PanelMenu.show(items(), under: anchor.view) }
             .background(MenuAnchor(box: anchor))
     }
 }
@@ -531,9 +548,9 @@ struct NotificationRow: View {
 
     /// Notification Center's card: its own rounded surface, a little room inside it, a gap after.
     private static let cardPadH: CGFloat = 4
-    private static let cardPadV: CGFloat = 5
-    static let cardGap: CGFloat = 6
-    static let cardRadius: CGFloat = 14
+    private static let cardPadV: CGFloat = 6
+    static let cardGap: CGFloat = 8
+    static let cardRadius: CGFloat = 18
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * 5 }
 
@@ -707,9 +724,12 @@ struct NotificationRow: View {
 
     /// Dark mode lifts the card with a little white; light mode whitens it, as Notification
     /// Center's cards sit lighter than what is behind them in both.
+    /// Notification Center's card is Liquid Glass; under the pointer a shade lighter on top.
     private func card(_ fill: Double) -> some View {
-        RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
-            .fill(Color.white.opacity(colorScheme == .dark ? fill : fill * 6))
+        let shape = RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
+        return Color.clear
+            .glassSurface(in: shape)
+            .overlay(shape.fill(Color.white.opacity((fill - 0.07) * (colorScheme == .dark ? 1 : 3))))
     }
 
     /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
