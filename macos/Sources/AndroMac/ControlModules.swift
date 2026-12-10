@@ -17,30 +17,55 @@ struct ActionCircle: View {
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: Theme.Space.tight + 1) {
-                Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: Self.size, height: Self.size)
-                    // Liquid Glass behind the glyph, as Control Center's round controls. Behind, not
-                    // around it and not interactive: an interactive glass on a button's label took
-                    // its clicks. The press is the button style's.
-                    .glassSurface(in: Circle(), tint: active ? .accentColor : nil)
-                Text(title)
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .opacity(enabled ? 1 : 0.4)
+        VStack(spacing: Theme.Space.tight + 1) {
+            circle
+            Text(title)
+                .font(Theme.Font.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                // The label is part of the control, as under Control Center's round buttons.
+                .contentShape(Rectangle())
+                .onTapGesture { if enabled { action() } }
+                .accessibilityHidden(true)
         }
-        .buttonStyle(PressDown())
+        .frame(maxWidth: .infinity)
+        .opacity(enabled ? 1 : 0.4)
         .help(help)
-        .accessibilityLabel(help)
+    }
+
+    private var glyph: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15, weight: .medium))
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: Self.size - 12, height: Self.size - 12)
+    }
+
+    /// The system's own glass button: it bends and lights the panel behind it, and glows and
+    /// swells under the pointer and the press, which a glass background under a plain button
+    /// never did. Active, it is the prominent glass in the accent colour.
+    @ViewBuilder private var circle: some View {
+        if #available(macOS 26, *) {
+            Group {
+                if active {
+                    Button(action: action) { glyph }.buttonStyle(.glassProminent)
+                } else {
+                    Button(action: action) { glyph.foregroundStyle(.primary) }.buttonStyle(.glass)
+                }
+            }
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
+            .accessibilityLabel(help)
+        } else {
+            Button(action: action) {
+                glyph
+                    .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .frame(width: Self.size, height: Self.size)
+                    .glassSurface(in: Circle(), tint: active ? .accentColor : nil)
+            }
+            .buttonStyle(PressDown())
+            .accessibilityLabel(help)
+        }
     }
 }
 
