@@ -98,6 +98,8 @@ private struct SwipeToRemove: ViewModifier {
                         Color.black
                     }
                     .padding(.horizontal, -Theme.highlightBleed)
+                    // Room below for a stack's edges, which hang under the card.
+                    .padding(.bottom, -16)
                 } else {
                     Rectangle().padding(-40)
                 }
@@ -709,7 +711,6 @@ struct NotificationRow: View {
             Divider()
             NotificationAppMenu(entry: entry, onClear: onRemove)
         }
-        .swipeToRemove(onRemove)
         // The rest of a closed stack: the edges of the cards under this one, narrower each time.
         // A click on them opens the stack, as on macOS.
         .background(alignment: .bottom) {
@@ -731,6 +732,8 @@ struct NotificationRow: View {
                 .transition(.opacity)
             }
         }
+        // After the stack's edges, so a swipe takes them along with the card on top.
+        .swipeToRemove(onRemove)
         .padding(.bottom, Self.peekHeight(open ? 0 : stacked) + Self.cardGap)
         .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
     }

@@ -101,45 +101,93 @@ struct NowPlaying: View {
     private static let artSize: CGFloat = 64
 
     private func content(_ cover: NSImage?) -> some View {
-        HStack(spacing: Theme.Space.medium) {
-            Group {
-                if let cover {
-                    Image(nsImage: cover)
-                        .resizable()
-                        .scaledToFill()
-                        .id(media.art)
-                        .transition(.opacity)
-                } else {
-                    AppIcon(pkg: media.pkg, fallback: media.app, size: Self.artSize * 0.6)
-                        .frame(width: Self.artSize, height: Self.artSize)
-                        .background(.primary.opacity(0.06))
+        // As Control Center's Now Playing: the cover and the track on top, the controls under
+        // them across the card, centred, with the player's own buttons at either end.
+        VStack(spacing: Theme.Space.small) {
+            HStack(spacing: Theme.Space.medium) {
+                Group {
+                    if let cover {
+                        Image(nsImage: cover)
+                            .resizable()
+                            .scaledToFill()
+                            .id(media.art)
+                            .transition(.opacity)
+                    } else {
+                        AppIcon(pkg: media.pkg, fallback: media.app, size: Self.artSize * 0.6)
+                            .frame(width: Self.artSize, height: Self.artSize)
+                            .background(.primary.opacity(0.06))
+                    }
                 }
-            }
-            .frame(width: Self.artSize, height: Self.artSize)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
-            .accessibilityHidden(true)
+                .frame(width: Self.artSize, height: Self.artSize)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
+                .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(media.title)
-                    .font(Theme.Font.heading)
-                    .lineLimit(1)
-                Text(byline)
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(media.title)
+                        .font(Theme.Font.heading)
+                        .lineLimit(1)
+                    Text(byline)
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 0) {
+                customSlot(media.actions.first)
+                Spacer(minLength: 0)
                 HStack(spacing: Theme.Space.large) {
-                    control("backward.fill", String(localized: "Previous"), "previous", size: 15)
+                    control("backward.fill", String(localized: "Previous"), "previous", size: 17)
                     control(media.playing ? "pause.fill" : "play.fill",
                             media.playing ? String(localized: "Pause") : String(localized: "Play"),
-                            media.playing ? "pause" : "play", size: 20)
-                    control("forward.fill", String(localized: "Next"), "next", size: 15)
+                            media.playing ? "pause" : "play", size: 24)
+                    control("forward.fill", String(localized: "Next"), "next", size: 17)
                 }
-                .padding(.leading, -8)
-                .padding(.top, 2)
+                Spacer(minLength: 0)
+                customSlot(media.actions.dropFirst().first)
             }
-            Spacer(minLength: 0)
         }
+    }
+
+    /// One of the player's buttons, or the same room left empty so play stays in the middle.
+    @ViewBuilder
+    private func customSlot(_ action: AppState.Media.Action?) -> some View {
+        if let action {
+            Button {
+                let deviceID = deviceID
+                Task { await Server.shared.send(["t": "media_control", "cmd": "custom", "action": action.id], to: deviceID) }
+            } label: {
+                Group {
+                    if let image = action.icon.flatMap(Self.template) {
+                        Image(nsImage: image).resizable().scaledToFit().frame(width: 18, height: 18)
+                    } else {
+                        Image(systemName: "ellipsis").font(.system(size: 15, weight: .medium))
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .frame(width: Self.controlSize, height: Self.controlSize)
+                .contentShape(Circle())
+                .hoverCircle()
+                .id(action.icon)
+                .transition(.opacity)
+            }
+            .buttonStyle(.plain)
+            .help(action.name)
+            .accessibilityLabel(action.name)
+        } else {
+            Color.clear.frame(width: Self.controlSize, height: Self.controlSize)
+        }
+    }
+
+    private static let controlSize: CGFloat = 34
+
+    /// The player's PNG as a template, so it takes the card's colour as the system glyphs do.
+    private static func template(_ data: Data) -> NSImage? {
+        guard let image = decoded(data) else { return nil }
+        image.isTemplate = true
+        return image
     }
 
     /// Players pad the artist field ("SELIN • Recommended for you"); the part before the first
@@ -158,7 +206,7 @@ struct NowPlaying: View {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .medium))
                 .contentTransition(.symbolEffect(.replace))
-                .frame(width: 34, height: 34)
+                .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
                 .hoverCircle()
         }

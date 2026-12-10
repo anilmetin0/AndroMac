@@ -751,7 +751,14 @@ actor Server {
                 title: clip(msg["title"]),
                 artist: clip(msg["artist"]),
                 app: clip(msg["app"]),
-                pkg: clip(msg["pkg"])
+                pkg: clip(msg["pkg"]),
+                // Untrusted: two at most, each icon checked and re-encoded like a picture.
+                actions: (msg["actions"] as? [[String: Any]] ?? []).prefix(2).compactMap { a in
+                    guard let id = a["id"] as? String, !id.isEmpty, id.count <= 200 else { return nil }
+                    return AppState.Media.Action(
+                        id: id, name: clip(a["name"]),
+                        icon: NotificationImage.sanitize(base64: a["icon"], kind: "picture")?.data)
+                }
             )
             // Untrusted like a notification's picture: checked and re-encoded before it is shown.
             let art = NotificationImage.sanitize(base64: msg["art"], kind: "picture")?.data

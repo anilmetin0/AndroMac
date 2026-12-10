@@ -241,6 +241,7 @@ object Protocol {
         app: String,
         pkg: String,
         art: String? = null,
+        actions: List<MediaAction> = emptyList(),
     ) = JSONObject()
         .put("t", T_MEDIA)
         .put("active", active)
@@ -251,6 +252,14 @@ object Protocol {
         .put("app", app)
         .put("pkg", pkg)
         .apply { if (art != null) put("art", art) }
+        .apply {
+            if (actions.isNotEmpty()) put("actions", org.json.JSONArray(actions.map { a ->
+                JSONObject().put("id", a.id).put("name", a.name).apply { if (a.icon != null) put("icon", a.icon) }
+            }))
+        }
+
+    /** A player's own button: `id` goes back in `media_control`, `icon` is a base64 PNG. */
+    data class MediaAction(val id: String, val name: String, val icon: String?)
 
     /** No session, or the user turned media off. The Mac panel hides its media block. */
     fun mediaInactive() = JSONObject()

@@ -492,12 +492,17 @@ artist and album) and again after a reconnect or after `active:false`; a message
 keeps the cover the Mac has for the same title, artist and `pkg`, and drops it for another
 track. The Mac checks and re-encodes it as it does a notification's `img`.
 
+`actions` (optional) are the player's own buttons from `PlaybackState.customActions`, the first
+two: `[{"id":"…","name":"Shuffle","icon":"<base64 PNG, 48 px>"}]`. The icon is the player's
+drawable, shown as a template; the Mac takes two at most and checks each icon like `art`.
+
 ### `media_control`, macOS → Android
 ```json
 {"t":"media_control","cmd":"play"}
 ```
-`cmd` is one of `play|pause|next|previous`. The phone forwards it to the active session's
-`transportControls`, or ignores it when there is no session.
+`cmd` is one of `play|pause|next|previous|custom`. The phone forwards it to the active session's
+`transportControls`, or ignores it when there is no session. `custom` carries `"action"`, an `id`
+from `media.actions`; the phone sends it only if the session still offers that action.
 
 ### Messages (`sms_*`)
 

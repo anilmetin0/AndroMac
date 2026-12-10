@@ -49,7 +49,7 @@ class MediaBridge(context: Context, private val store: Store) {
     /** The track whose artwork the Mac has; artwork goes once per track, not with every state. */
     private var artSent: String? = null
     private var artPending: String? = null
-    private var lastShape: Pair<Int, Long>? = null
+    private var lastShape: Triple<Int, Long, List<String>>? = null
     private var pending: Runnable? = null
     private var warned = false
 
@@ -64,7 +64,9 @@ class MediaBridge(context: Context, private val store: Store) {
          * any work is scheduled.
          */
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            val shape = (state?.state ?: -1) to (state?.actions ?: 0L)
+            // A player's own buttons count too: Spotify swaps its shuffle and like icons in place.
+            val shape = Triple(state?.state ?: -1, state?.actions ?: 0L,
+                state?.customActions.orEmpty().map { "${it.action}:${it.icon}" })
             if (shape == lastShape) return
             lastShape = shape
             schedule()
@@ -98,7 +100,7 @@ class MediaBridge(context: Context, private val store: Store) {
     }
 
     /** A `media_control` from the Mac. Unknown commands are ignored. */
-    fun control(cmd: String) {
+    fun control(cmd: String, action: String? = null) {
         handler.post {
             if (!store.syncMedia) return@post
             val transport = controller?.transportControls ?: return@post
@@ -107,6 +109,13 @@ class MediaBridge(context: Context, private val store: Store) {
                 "pause" -> transport.pause()
                 "next" -> transport.skipToNext()
                 "previous" -> transport.skipToPrevious()
+                "custom" -> {
+                    // Only an action the session offers now: the id comes from the Mac.
+                    val id = action ?: return@post
+                    if (controller?.playbackState?.customActions.orEmpty().any { it.action == id }) {
+                        transport.sendCustomAction(id, null)
+                    }
+                }
             }
         }
     }
@@ -201,7 +210,51 @@ class MediaBridge(context: Context, private val store: Store) {
             app = packages.appLabel(c.packageName),
             pkg = c.packageName,
             art = if (track == artSent) null else artwork(meta),
+            actions = customActions(c),
         )
+    }
+
+    /**
+     * The player's own buttons (shuffle, repeat, like), two at most, as the lock screen shows
+     * them. Their icons live in the player's package; each is drawn once and kept.
+     */
+    private fun customActions(c: MediaController): List<Protocol.MediaAction> =
+        c.playbackState?.customActions.orEmpty().take(MAX_ACTIONS).map { a ->
+            val icon = iconCache.getOrPut("${c.packageName}:${a.icon}") { actionIcon(c.packageName, a.icon) }
+            Protocol.MediaAction(a.action, a.name?.toString().orEmpty(), icon)
+        }
+
+    private val iconCache = HashMap<String, String?>()
+
+    /** A small PNG of one of the player's drawables, in base64; null when it cannot be drawn. */
+    private fun actionIcon(pkg: String, res: Int): String? = runCatching {
+        val drawable = packages.getResourcesForApplication(pkg).getDrawable(res, null)
+        // Drawn large, then cut to the glyph: players pad their icons (Spotify's fill a third of
+        // the canvas), and the Mac would show the padding as a dot.
+        val big = Bitmap.createBitmap(ACTION_DRAW_PX, ACTION_DRAW_PX, Bitmap.Config.ARGB_8888)
+        Canvas(big).also { drawable.setBounds(0, 0, ACTION_DRAW_PX, ACTION_DRAW_PX); drawable.draw(it) }
+        val glyph = glyphBounds(big) ?: return@runCatching null
+        val side = maxOf(glyph.width(), glyph.height())
+        val square = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        Canvas(square).drawBitmap(big, glyph,
+            android.graphics.Rect(0, 0, glyph.width(), glyph.height()).apply {
+                offset((side - glyph.width()) / 2, (side - glyph.height()) / 2)
+            }, null)
+        val icon = Bitmap.createScaledBitmap(square, ACTION_ICON_PX, ACTION_ICON_PX, true)
+        val bytes = ByteArrayOutputStream().use { icon.compress(Bitmap.CompressFormat.PNG, 100, it); it.toByteArray() }
+        Base64.encodeToString(bytes, Base64.NO_WRAP)
+    }.getOrNull()
+
+    /** The box around the pixels that are not transparent; null for an empty drawing. */
+    private fun glyphBounds(b: Bitmap): android.graphics.Rect? {
+        val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+        var l = b.width; var t = b.height; var r = -1; var btm = -1
+        for (y in 0 until b.height) for (x in 0 until b.width) {
+            if (px[y * b.width + x] ushr 24 > 8) {
+                if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y
+            }
+        }
+        return if (r < 0) null else android.graphics.Rect(l, t, r + 1, btm + 1)
     }
 
     /** The track's cover, small JPEG in base64; null when there is none or it will not fit. */
@@ -248,6 +301,10 @@ class MediaBridge(context: Context, private val store: Store) {
         /** Big enough for the panel's 2x thumbnail and its blurred backdrop. */
         private const val ART_EDGE = 256
         private const val ART_MAX_BYTES = 32 * 1024
+        private const val MAX_ACTIONS = 2
+        /** A 16 pt glyph on a 2x screen, with room to spare. */
+        private const val ACTION_ICON_PX = 48
+        private const val ACTION_DRAW_PX = 144
 
         /** The settings screen has no handle on the link; this is how it finds the live bridge. */
         @Volatile

@@ -14,6 +14,9 @@ derlemeler bunun yerine commit'lerini listeler.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- Şarkı kartında kontroller şarkının altında ortada; iki yanda çalarının kendi düğmeleri var
+  (Spotify'da karıştır ve beğen, Apple Music'te favori).
+- Kapalı yığın kaydırılınca alttaki kenarları da kayar, Temizle yığının hepsini siler.
 - Kapalı yığının herhangi bir yerine tıklamak yığını açar, uygulamanın adına tıklamak kapatır;
   Pano ve Bildirimler başlık satırının tamamı listeyi büyütür, yalnız ok değil.
 - Mac yeniden başlayınca telefon kopmuş bağlantıda kalmaz: Mac'in haberi üzerine yoklar, yanıt

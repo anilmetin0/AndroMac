@@ -53,7 +53,11 @@ enum DemoMode {
                                       pkg: "com.spotify.music",
                                       art: picture(named: "demo-sunset").flatMap {
                                           NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
-                                      }),
+                                      },
+                                      actions: [
+                                          .init(id: "shuffle", name: "Shuffle", icon: symbolPNG("shuffle")),
+                                          .init(id: "like", name: "Add to Liked Songs", icon: symbolPNG("heart")),
+                                      ]),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 system: AppState.PhoneSystem(ringer: "vibrate", volume: 9, volumeMax: 15,
@@ -376,4 +380,19 @@ enum DemoMode {
     private static func key(_ byte: UInt8) -> Data {
         Data([0x02] + [UInt8](repeating: byte, count: 32))
     }
+}
+
+/// A player's icon as the phone sends one: a white glyph drawn into a PNG.
+private func symbolPNG(_ name: String) -> Data? {
+    guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+        .withSymbolConfiguration(.init(pointSize: 30, weight: .regular)) else { return nil }
+    let image = NSImage(size: NSSize(width: 48, height: 48), flipped: false) { rect in
+        let s = symbol.size
+        symbol.draw(in: NSRect(x: (rect.width - s.width) / 2, y: (rect.height - s.height) / 2,
+                               width: s.width, height: s.height))
+        NSColor.white.set()
+        rect.fill(using: .sourceIn)
+        return true
+    }
+    return image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])
 }

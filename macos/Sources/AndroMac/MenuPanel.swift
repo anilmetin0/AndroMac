@@ -520,7 +520,13 @@ struct MenuPanel: View {
                                             onToggle: { toggle($openRow, entry.id) },
                                             onRemove: {
                                                 if openRow == entry.id { openRow = nil }
-                                                history.remove(id: entry.id)
+                                                // A folded stack goes whole, as Clear on one does in
+                                                // Notification Center.
+                                                if stacked(stack, entry) > 0 {
+                                                    for e in stack.entries { history.remove(id: e.id) }
+                                                } else {
+                                                    history.remove(id: entry.id)
+                                                }
                                             },
                                             onOpenStack: { setStack(stack.id, open: true) })
                             // Each card slides out from under the one above it, and back in, as a
