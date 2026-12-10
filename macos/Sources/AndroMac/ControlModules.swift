@@ -60,8 +60,10 @@ private struct TileStyle: ViewModifier {
     private let shape = RoundedRectangle(cornerRadius: ActionCircle.height / 2, style: .continuous)
     func body(content: Content) -> some View {
         if #available(macOS 26, *) {
+            // Plain, so the glass gives the press its own response (it brightens and stretches
+            // toward the pointer, as Control Center's tiles do); a shrink on top fought it.
             content
-                .buttonStyle(PressDown())
+                .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: shape)
         } else {
             content
