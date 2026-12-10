@@ -558,7 +558,7 @@ struct NotificationRow: View {
     private static let cardPadH: CGFloat = 12
     private static let cardPadV: CGFloat = 6
     static let cardGap: CGFloat = 8
-    static let cardRadius: CGFloat = 18
+    static let cardRadius: CGFloat = Theme.Radius.module
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static let peek: CGFloat = 6
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }

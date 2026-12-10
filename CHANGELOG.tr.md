@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Paneldeki modüller Kontrol Merkezi'nin köşe ve yüksekliğini paylaşıyor: telefon kutusu, kutucuklar, şarkı kartı, bildirim kartları ve başlıklı yeni Ses modülü.
 - Liquid Glass, Apple'ın önerdiği gibi yalnız içeriğin üstünde yüzen kontrollerde: penceredeki kartlar, kenar çubuğundaki telefon kartı, karşılama, eşleştirme ve güncelleme panelleri sistem dolgusunu kullanıyor; Mesajlar yazı alanı kapsül.
 - Bildirim kartları üstteki telefon kutusu ve kutucuklarla aynı hizada; yığında alttaki kartlar Bildirim Merkezi'ndeki gibi daha dar.
 - Ekran ve Dosyalar'a sağ tıklayınca ayarlarına gidiliyor.

@@ -54,6 +54,9 @@ enum Theme {
     /// Smaller radii for inset highlights, larger ones for standalone surfaces.
     enum Radius {
         static let small: CGFloat = 6
+        /// Every module in the panel, as Control Center rounds its modules: the phone box, the
+        /// tiles, the track and the notification cards. Height × 0.43, Control Center's ratio.
+        static let module: CGFloat = 24
         /// A row's hover and open highlight on the panel: round enough to read as the system's
         /// own menu highlight rather than a box.
         static let row: CGFloat = 10

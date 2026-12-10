@@ -143,8 +143,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -171,8 +171,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "Light" = "Light";
@@ -335,6 +335,7 @@
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
 "SMS" = "SMS";
+"Sound" = "Sound";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
 "Stop mirroring" = "Stop mirroring";

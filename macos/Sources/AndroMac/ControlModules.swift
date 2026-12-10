@@ -15,7 +15,7 @@ struct ActionCircle: View {
     let action: () -> Void
 
     /// Control Center's wide tile: a round glyph plate, then the name and its state.
-    static let height: CGFloat = 52
+    static let height: CGFloat = 56
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
@@ -48,7 +48,7 @@ struct ActionCircle: View {
             .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .padding(.leading, 10)
+        .padding(.leading, 12)
         .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)
         .contentShape(Capsule())
     }
@@ -57,7 +57,7 @@ struct ActionCircle: View {
 /// The tile's own Liquid Glass on 26+: it bends the panel behind it and answers the pointer and
 /// the press. The system's glass button padded the label and pinched a tall capsule's ends.
 private struct TileStyle: ViewModifier {
-    private let shape = RoundedRectangle(cornerRadius: ActionCircle.height / 2, style: .continuous)
+    private let shape = RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous)
     func body(content: Content) -> some View {
         if #available(macOS 26, *) {
             // Plain, so the glass gives the press its own response (it brightens and stretches
@@ -116,7 +116,7 @@ struct NowPlaying: View {
                     .transition(.opacity)
                         .overlay(LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.4)],
                                                 startPoint: .top, endPoint: .bottom))
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -147,7 +147,8 @@ struct NowPlaying: View {
                     }
                 }
                 .frame(width: Self.artSize, height: Self.artSize)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                // Concentric with the card: its radius less the inset the cover sits at.
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.module - 10, style: .continuous))
                 .allowsHitTesting(false)
                 .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
                 .accessibilityHidden(true)

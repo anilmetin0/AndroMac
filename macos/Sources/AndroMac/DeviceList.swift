@@ -206,9 +206,9 @@ struct DeviceCard: View {
                 header
             } else {
                 header
-                    .padding(.horizontal, Theme.Space.small + 2)
-                    .padding(.vertical, Theme.Space.small)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    .padding(.horizontal, 12)
+                    .frame(height: ActionCircle.height)
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
             }
             if connected {
                 actions
@@ -219,7 +219,18 @@ struct DeviceCard: View {
                     NowPlaying(media: media, deviceID: device.id)
                 }
                 if let system = live?.system {
-                    SoundRow(deviceID: device.id, system: system)
+                    if inWindow {
+                        SoundRow(deviceID: device.id, system: system)
+                    } else {
+                        // Control Center's Sound module: titled, on a glass module of its own.
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Sound").font(.system(size: 13, weight: .semibold))
+                            SoundRow(deviceID: device.id, system: system)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
+                    }
                 }
                 MirrorStatus(deviceID: device.id, name: title,
                              canOpenOnPhone: live?.caps.contains("debugging") == true)
