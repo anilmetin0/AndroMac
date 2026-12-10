@@ -143,7 +143,8 @@ private struct PhoneSwitcher: View {
             .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8), value: dragX == nil)
         }
         .frame(height: Self.height)
-        .background(Color.primary.opacity(0.06), in: Capsule())
+        // The track is Liquid Glass too, as the system's segmented controls are on 26.
+        .background { Color.clear.glassSurface(in: Capsule()) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Phone")
     }
@@ -153,7 +154,7 @@ private struct PhoneSwitcher: View {
     private var thumb: some View {
         if #available(macOS 26.0, *) {
             Capsule().fill(.clear)
-                .glassEffect(held ? .clear.interactive() : .regular.interactive(), in: Capsule())
+                .glassEffect((held ? Glass.clear : Glass.regular).tint(.white.opacity(0.12)).interactive(), in: Capsule())
                 .shadow(color: .black.opacity(held ? 0.18 : 0), radius: 6, y: 2)
         } else {
             Capsule().fill(Color.primary.opacity(0.14))
@@ -257,6 +258,15 @@ struct DeviceCard: View {
             Button {
                 state.showMainWindow(.phone)
             } label: {
+              HStack(spacing: Theme.Space.small + 2) {
+                // As Control Center's device modules: the device in a circle, filled in the
+                // accent colour while it is connected.
+                Image(systemName: "smartphone")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(connected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(connected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Self.dotColor(device: device, connected: false).opacity(0.25))))
+                    .animation(.easeOut(duration: 0.2), value: connected)
                 // As the Battery menu heads itself: the name in bold, the state under it in grey,
                 // a dot before it in the state's colour.
                 VStack(alignment: .leading, spacing: 1) {
@@ -264,16 +274,13 @@ struct DeviceCard: View {
                         .font(Theme.Font.heading)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(Self.dotColor(device: device, connected: connected))
-                            .frame(width: 6, height: 6)
-                        Text(statusLine)
-                            .lineLimit(1)
-                    }
-                    .font(Theme.Font.label)
+                    // The circle before the name says the state in colour; no dot again here.
+                    Text(statusLine)
+                        .lineLimit(1)
+                        .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                 }
+              }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -288,7 +295,7 @@ struct DeviceCard: View {
             }
             // Settings one click away, as Control Center's modules end with theirs.
             if !inWindow {
-                IconButton(symbol: "gearshape", label: String(localized: "Settings")) { state.showSettings() }
+                IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
             }
             more
         }
@@ -330,6 +337,8 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("file") != true)
         }
+        // One glass layer for the four circles, so they sample the panel together.
+        .glassGroup(spacing: Theme.Space.large)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -357,7 +366,7 @@ struct DeviceCard: View {
     }
 
     private var more: some View {
-        GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) { moreItems }
+        GlassMenuButton(symbol: "ellipsis", label: String(localized: "More"), onGlass: !inWindow) { moreItems }
     }
 
     private var moreItems: [PanelMenu.Item] {
