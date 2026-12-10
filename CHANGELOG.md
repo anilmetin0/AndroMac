@@ -11,6 +11,8 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Ring, Screen, Messages and Files are Control Center's wide glass tiles, two by two, each with its state.
+- A notification's corner × opens into Clear, or Clear All on a stack, under the pointer.
 - General has Appearance (Light, Dark, Auto) and an accent colour, drawn as System Settings draws them.
 - Messages looks like Apple Messages: grey initials or a person for a number, the list's own selection, full names.
 - The phone switcher is the system's segmented control, with the Liquid Glass lens.

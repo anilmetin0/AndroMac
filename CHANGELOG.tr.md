@@ -11,6 +11,8 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Çaldır, Ekran, Mesajlar ve Dosyalar, Kontrol Merkezi'nin geniş cam kutucukları oldu, ikişer ikişer ve her biri durumuyla.
+- Bildirimin köşesindeki ×, fareyle üstüne gelince Temizle'ye, yığında Tümünü Temizle'ye açılıyor.
 - Genel'de Görünüm (Açık, Koyu, Otomatik) ve vurgu rengi seçimi var, Sistem Ayarları'ndaki gibi çizilmiş.
 - Mesajlar, Apple Mesajlar'a benziyor: gri baş harf ya da numarada kişi simgesi, listenin kendi seçimi, tam adlar.
 - Telefon seçici, Liquid Glass mercekli sistem segment kontrolü oldu.

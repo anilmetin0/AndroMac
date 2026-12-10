@@ -9,62 +9,64 @@ import SwiftUI
 struct ActionCircle: View {
     let symbol: String
     let title: String
+    var subtitle: String = ""
     let help: String
     var active = false
     let action: () -> Void
 
-    static let size: CGFloat = 40
+    /// Control Center's wide tile: a round glyph plate, then the name and its state.
+    static let height: CGFloat = 52
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        VStack(spacing: Theme.Space.tight + 1) {
-            circle
-            Text(title)
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                // The label is part of the control, as under Control Center's round buttons.
-                .contentShape(Rectangle())
-                .onTapGesture { if enabled { action() } }
-                .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity)
-        .opacity(enabled ? 1 : 0.4)
-        .help(help)
+        Button(action: action) { label }
+            .modifier(TileStyle())
+            .opacity(enabled ? 1 : 0.45)
+            .help(help)
+            .accessibilityLabel(help)
     }
 
-    private var glyph: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15, weight: .medium))
-            .contentTransition(.symbolEffect(.replace))
-            .frame(width: Self.size - 12, height: Self.size - 12)
-    }
-
-    /// The system's own glass button: it bends and lights the panel behind it, and glows and
-    /// swells under the pointer and the press, which a glass background under a plain button
-    /// never did. Active, it is the prominent glass in the accent colour.
-    @ViewBuilder private var circle: some View {
-        if #available(macOS 26, *) {
-            Group {
-                if active {
-                    Button(action: action) { glyph }.buttonStyle(.glassProminent)
-                } else {
-                    Button(action: action) { glyph.foregroundStyle(.primary) }.buttonStyle(.glass)
+    private var label: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .contentTransition(.symbolEffect(.replace))
+                // On, the plate turns white and the glyph takes the accent, as Wi-Fi's does.
+                .foregroundStyle(active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary.opacity(0.12))))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
                 }
             }
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .accessibilityLabel(help)
+            .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 10)
+        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)
+        .contentShape(Capsule())
+    }
+}
+
+/// The tile's own Liquid Glass on 26+: it bends the panel behind it and answers the pointer and
+/// the press. The system's glass button padded the label and pinched a tall capsule's ends.
+private struct TileStyle: ViewModifier {
+    private let shape = RoundedRectangle(cornerRadius: ActionCircle.height / 2, style: .continuous)
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content
+                .buttonStyle(PressDown())
+                .glassEffect(.regular.interactive(), in: shape)
         } else {
-            Button(action: action) {
-                glyph
-                    .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                    .frame(width: Self.size, height: Self.size)
-                    .glassSurface(in: Circle(), tint: active ? .accentColor : nil)
-            }
-            .buttonStyle(PressDown())
-            .accessibilityLabel(help)
+            content
+                .buttonStyle(PressDown())
+                .background { Color.clear.glassSurface(in: shape) }
         }
     }
 }

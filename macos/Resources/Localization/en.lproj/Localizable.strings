@@ -83,6 +83,7 @@
 "Choose up to 50 files in Finder, then share them with AndroMac." = "Choose up to 50 files in Finder, then share them with AndroMac.";
 "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent." = "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent.";
 "Clear" = "Clear";
+"Clear All" = "Clear All";
 "Clear all from %@" = "Clear all from %@";
 "Clear notification history" = "Clear notification history";
 "Clear the clipboard history?" = "Clear the clipboard history?";
@@ -134,6 +135,7 @@
 "File received" = "File received";
 "Files" = "Files";
 "Files are saved to Downloads. Auto-accept applies to every paired phone." = "Files are saved to Downloads. Auto-accept applies to every paired phone.";
+"Find" = "Find";
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folds the notification" = "Folds the notification";
 "Forget" = "Forget";
@@ -169,8 +171,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "Light" = "Light";
@@ -183,6 +185,7 @@
 "Messages is off on the phone" = "Messages is off on the phone";
 "Metrics" = "Metrics";
 "Microphone" = "Microphone";
+"Mirror" = "Mirror";
 "Mirror notifications" = "Mirror notifications";
 "Mirror this phone's screen" = "Mirror this phone's screen";
 "More" = "More";
@@ -222,6 +225,7 @@
 "Off" = "Off";
 "Offline" = "Offline";
 "OK" = "OK";
+"On" = "On";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
 "On this Mac" = "On this Mac";
 "Only when I ask" = "Only when I ask";
@@ -328,6 +332,7 @@
 "Silent" = "Silent";
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
+"SMS" = "SMS";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
 "Stop mirroring" = "Stop mirroring";

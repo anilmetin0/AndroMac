@@ -327,26 +327,32 @@ struct DeviceCard: View {
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        HStack(spacing: 0) {
+        // Two by two, as Control Center lays out its wide tiles.
+        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            GridRow {
             ActionCircle(symbol: "bell.and.waves.left.and.right.fill", title: String(localized: "Ring"),
+                         subtitle: String(localized: "Find"),
                          help: String(localized: "Ring this phone")) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
             }
             .disabled(live?.caps.contains("find_phone") != true)
             mirrorButton
+            }
+            GridRow {
             ActionCircle(symbol: "message.fill", title: String(localized: "Messages"),
+                         subtitle: String(localized: "SMS"),
                          help: String(localized: "Open messages")) {
                 state.showMessages(for: device.id)
             }
             .disabled(live?.caps.contains("sms") != true)
             ActionCircle(symbol: "folder.fill", title: String(localized: "Files"),
+                         subtitle: String(localized: "Send"),
                          help: String(localized: "Send files to this phone")) {
                 chooseFiles()
             }
             .disabled(live?.caps.contains("file") != true)
+            }
         }
-        // One glass layer for the four circles, so they sample the panel together.
-        .glassGroup(spacing: Theme.Space.large)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -367,7 +373,9 @@ struct DeviceCard: View {
         let running = mirror.phase(device.id) == .running
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                            title: String(localized: "Screen"), help: label, active: running) {
+                            title: String(localized: "Screen"),
+                            subtitle: running ? String(localized: "On") : String(localized: "Mirror"),
+                            help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)

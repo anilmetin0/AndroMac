@@ -672,23 +672,9 @@ struct NotificationRow: View {
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
             if hovered && !open {
-                Button(action: onRemove) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 16, height: 16)
-                        .background(Circle().fill(.thickMaterial))
-                        .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
-                        .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
-                        // A bigger target than the glyph: 16 points is hard to hit.
-                        .frame(width: 24, height: 24)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
+                ClearCorner(all: stacked > 0, action: onRemove)
                 // Over the icon's corner, still inside the room the list keeps for the highlight.
                 .offset(x: -Theme.highlightBleed - 3, y: -4)
-                .help("Clear")
-                .accessibilityLabel("Clear")
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
         }
@@ -1239,4 +1225,47 @@ struct PhoneBadge: View {
 extension EnvironmentValues {
     /// A row is swiped open or being swiped: Clear owns its trailing edge.
     @Entry var swiping = false
+}
+
+/// Notification Center's corner ×: under the pointer it opens into "Clear", or "Clear All" on a
+/// closed stack, before it is clicked.
+private struct ClearCorner: View {
+    let all: Bool
+    let action: () -> Void
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var title: String { all ? String(localized: "Clear All") : String(localized: "Clear") }
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if hovered {
+                    Text(title)
+                        .font(.system(size: 11, weight: .medium))
+                        .fixedSize()
+                        .padding(.horizontal, 8)
+                        .transition(.opacity)
+                } else {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8, weight: .bold))
+                        .frame(width: 16)
+                        .transition(.opacity)
+                }
+            }
+            .foregroundStyle(.secondary)
+            .frame(height: 18)
+            .background(Capsule().fill(.thickMaterial))
+            .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
+            // A bigger target than the glyph: 16 points is hard to hit.
+            .padding(3)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.15), value: hovered)
+        .help(title)
+        .accessibilityLabel(title)
+    }
 }
