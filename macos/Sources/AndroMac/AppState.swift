@@ -69,6 +69,13 @@ final class AppState: ObservableObject {
         var canSilence: Bool
         /// Wireless debugging is on, so screen mirroring can reach the phone without a cable.
         var wirelessDebugging: Bool = false
+        /// Ring, notification and alarm volume, by wire name; empty from a phone that sends none.
+        var streams: [String: Level] = [:]
+
+        struct Level: Equatable {
+            var value: Int
+            var max: Int
+        }
     }
 
     enum Status: Equatable {

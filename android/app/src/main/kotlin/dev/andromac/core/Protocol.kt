@@ -162,6 +162,7 @@ object Protocol {
     /** Ringer and media volume, plus whether Do Not Disturb access lets the Mac silence the phone. */
     fun system(
         ringer: String, volume: Int, volumeMax: Int, canSilence: Boolean, wirelessDebugging: Boolean,
+        streams: Map<String, Pair<Int, Int>> = emptyMap(),
     ) = JSONObject()
         .put("t", T_SYSTEM)
         .put("ringer", ringer)
@@ -169,6 +170,11 @@ object Protocol {
         .put("volume_max", volumeMax)
         .put("can_silence", canSilence)
         .put("wireless_debugging", wirelessDebugging)
+        .apply {
+            if (streams.isNotEmpty()) put("streams", JSONObject().apply {
+                streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }
+            })
+        }
 
     fun clipboard(text: String, sensitive: Boolean = false) = JSONObject()
         .put("t", T_CLIPBOARD)

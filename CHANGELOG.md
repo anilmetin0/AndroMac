@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- The panel's Sound module opens with its chevron to the phone's ringtone, notification and alarm volumes.
 - While the phone rings, the Ring tile turns into Stop; a tap stops the ring from the Mac.
 - Panel notification cards are flat, as Notification Center's: a system fill instead of glass, an 18 pt corner, no rim or shadow; an opened stack's Show less and × are the system's glass buttons at one height.
 - Rows, section titles and cards under the pointer lighten as the Battery menu's items do; before, the highlight was barely visible.

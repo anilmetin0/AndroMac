@@ -230,14 +230,7 @@ struct DeviceCard: View {
                     if inWindow {
                         SoundRow(deviceID: device.id, system: system)
                     } else {
-                        // Control Center's Sound module: titled, on a glass module of its own.
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Sound").font(.system(size: 13, weight: .semibold))
-                            SoundRow(deviceID: device.id, system: system)
-                        }
-                        .padding(.horizontal, Theme.Module.inset)
-                        .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: Theme.Module.height)
-                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
+                        SoundModule(deviceID: device.id, system: system)
                     }
                 }
                 MirrorStatus(deviceID: device.id, name: title,
@@ -572,6 +565,8 @@ struct PhoneControls: View {
 
     let deviceID: String
     let system: AppState.PhoneSystem
+    /// "music" is the media volume; "ring", "notification" and "alarm" come from `system.streams`.
+    var stream = "music"
 
     /// The slider's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
@@ -589,15 +584,15 @@ struct PhoneControls: View {
             // No `step`: a stepped macOS slider draws a tick mark per step. The value is rounded
             // when it is sent instead.
             Slider(
-                value: Binding(get: { dragging ?? Double(sent ?? system.volume) },
+                value: Binding(get: { dragging ?? Double(sent ?? current) },
                                set: { dragging = $0 }),
-                in: 0...Double(max(system.volumeMax, 1)),
+                in: 0...Double(max(maximum, 1)),
                 onEditingChanged: { editing in
                     guard !editing, let value = dragging else { return }
                     let level = Int(value.rounded())
                     sent = level
                     dragging = nil
-                    Self.send("volume", level: level, to: deviceID)
+                    Self.send("volume", level: level, stream: stream, to: deviceID)
                     // A phone that clamps the level, or never answers, still lets the knob go.
                     Task { @MainActor in
                         try? await Task.sleep(for: .seconds(2))
@@ -608,8 +603,8 @@ struct PhoneControls: View {
             .controlSize(.small)
             // In a grouped Form an unlabeled slider still takes the label column and starts mid-row.
             .labelsHidden()
-            .onChange(of: system.volume) { _, volume in if volume == sent { sent = nil } }
-            .accessibilityLabel("Phone volume")
+            .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
+            .accessibilityLabel(Self.title(stream))
             .accessibilityValue("\(percent)%")
             Image(systemName: "speaker.wave.3.fill")
                 .font(Theme.Font.caption)
@@ -617,10 +612,23 @@ struct PhoneControls: View {
         }
     }
 
-    private var level: Int { Int((dragging ?? Double(sent ?? system.volume)).rounded()) }
+    private var current: Int { stream == "music" ? system.volume : system.streams[stream]?.value ?? 0 }
+    private var maximum: Int { stream == "music" ? system.volumeMax : system.streams[stream]?.max ?? 0 }
+
+    private var level: Int { Int((dragging ?? Double(sent ?? current)).rounded()) }
 
     private var percent: Int {
-        system.volumeMax > 0 ? level * 100 / system.volumeMax : 0
+        maximum > 0 ? level * 100 / maximum : 0
+    }
+
+    /// The name of a volume, as Android's own Sound settings list them.
+    static func title(_ stream: String) -> String {
+        switch stream {
+        case "ring": return String(localized: "Ringtone")
+        case "notification": return String(localized: "Notifications")
+        case "alarm": return String(localized: "Alarms")
+        default: return String(localized: "Phone volume")
+        }
     }
 
     private static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
@@ -649,11 +657,13 @@ struct PhoneControls: View {
 
     /// The message is built inside the task: a dictionary of `Any` cannot cross an actor boundary,
     /// and the two values it carries are plain.
-    private static func send(_ cmd: String, mode: String? = nil, level: Int? = nil, to deviceID: String) {
+    private static func send(_ cmd: String, mode: String? = nil, level: Int? = nil, stream: String = "music",
+                             to deviceID: String) {
         Task {
             var msg: [String: Any] = ["t": "system_control", "cmd": cmd]
             if let mode { msg["mode"] = mode }
             if let level { msg["level"] = level }
+            if stream != "music" { msg["stream"] = stream }
             await Server.shared.send(msg, to: deviceID)
         }
     }

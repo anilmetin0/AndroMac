@@ -26,6 +26,7 @@
 "Accept" = "Accept";
 "Accept files automatically" = "Accept files automatically";
 "Advanced" = "Advanced";
+"Alarms" = "Alarms";
 "Alert me on low battery" = "Alert me on low battery";
 "Alert threshold" = "Alert threshold";
 "All" = "All";
@@ -90,6 +91,7 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Clipboard" = "Clipboard";
 "Close AndroMac Windows" = "Close AndroMac Windows";
+"Collapsed" = "Collapsed";
 "Color" = "Color";
 "Colored icons" = "Colored icons";
 "Connect" = "Connect";
@@ -132,6 +134,7 @@
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
+"Expanded" = "Expanded";
 "File received" = "File received";
 "Files" = "Files";
 "Files are saved to Downloads. Auto-accept applies to every paired phone." = "Files are saved to Downloads. Auto-accept applies to every paired phone.";
@@ -293,6 +296,7 @@
 "Ring" = "Ring";
 "Ring this phone" = "Ring this phone";
 "Ringer" = "Ringer";
+"Ringtone" = "Ringtone";
 "Scan to download it from GitHub" = "Scan to download it from GitHub";
 "Scan to get the app" = "Scan to get the app";
 "scrcpy" = "scrcpy";
