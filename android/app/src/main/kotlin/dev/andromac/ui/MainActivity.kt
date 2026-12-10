@@ -236,6 +236,9 @@ class MainActivity : ComponentActivity() {
 
     private fun render(state: Link.State) {
         val paired = store.isPaired
+        // Away from the Mac: when it was last connected, as a chat app shows a contact's last seen.
+        val lastSeen = store.activeMac?.lastSeen?.takeIf { it > 0 && paired && state !is Link.State.Connected }
+            ?.let { getString(R.string.mac_last_seen, ago(it)) }.orEmpty()
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
         val dot = Color(getColor(when (state) {
@@ -267,11 +270,11 @@ class MainActivity : ComponentActivity() {
                 NetworkInfo.localIpv4() == null -> getString(R.string.onboarding_step2_none)
                 !paired && Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
-                else -> ""
+                else -> lastSeen
             }
             // Unpaired: the Macs the last browse saw, never a prompt for one of them.
             Link.State.Stopped -> when {
-                paired -> ""
+                paired -> lastSeen
                 Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
                 else -> ""
