@@ -55,6 +55,9 @@ struct MenuPanel: View {
     var body: some View {
         // One surface: sections are set apart by space and a hairline, never by plates, and every
         // row starts at the same inset from the panel's edge.
+        // Whole points: the window follows this height, and a fractional one sent AppKit into a
+        // constraint loop that aborts the app.
+        WholePoints {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Only when it says something the device list cannot: the app is not paired yet, or the
             // listener itself is down. Otherwise every phone reports its own state one row below,
@@ -100,6 +103,7 @@ struct MenuPanel: View {
         // Pinned to the top: the window takes its new height at once when a section opens, and
         // centred content jumped down before it animated. Pinned, it unfolds downwards.
         .frame(width: Theme.panelWidth)
+        }
         .frame(maxHeight: .infinity, alignment: .top)
         // A click that opens a window closes the panel, as a click outside it does; left up, it
         // covered the window it had just opened.
