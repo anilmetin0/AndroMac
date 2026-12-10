@@ -171,6 +171,8 @@ struct AppIcon: View {
 struct NotificationPicture: View {
     let entry: NotificationHistory.Entry
     let size: CGFloat
+    /// The whole picture at its own shape, up to `size` on its long side, instead of a filled square.
+    var fit = false
 
     @Environment(\.displayScale) private var scale
     @State private var image: CGImage?
@@ -180,13 +182,23 @@ struct NotificationPicture: View {
     var body: some View {
         ZStack {
             if let image {
-                Image(decorative: image, scale: scale)
-                    .resizable()
-                    .scaledToFill()
+                if fit {
+                    Image(decorative: image, scale: scale)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: size, maxHeight: size)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                } else {
+                    Image(decorative: image, scale: scale)
+                        .resizable()
+                        .scaledToFill()
+                }
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.18, style: .continuous))
+        .frame(width: fit ? nil : size, height: fit ? nil : size)
+        .clipShape(RoundedRectangle(cornerRadius: fit ? 10 : size * 0.18, style: .continuous))
+        // A filled image reaches past its frame, and clipping does not shrink where it takes clicks.
+        .allowsHitTesting(false)
         .task(id: entry.id) { image = await Self.load(entry, pixels: size * scale) }
         .accessibilityHidden(true)
     }

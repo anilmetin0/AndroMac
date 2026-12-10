@@ -37,31 +37,18 @@ struct DeviceList: View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Navigation, so it sits on the panel above the card, not inside it.
             if paired.count > 1 { switcher }
-            // Every phone's card is laid out and only the open one is shown, so the card is always
-            // as tall as the tallest and the panel keeps its height when the phone changes.
+            // Only the open phone's card: one without a track has no player, and keeping every
+            // card laid out held the tallest one's height as an empty gap under the actions.
             if let selected {
-                ZStack(alignment: .topLeading) {
-                    ForEach(paired) { device in
-                        let isOpen = device.id == selected.id
-                        DeviceCard(device: device, live: live(device))
-                            // Every card fills the tallest one's height, so the actions row
-                            // sits at the bottom edge on every phone.
-                            .frame(maxHeight: .infinity, alignment: .top)
-                            .opacity(isOpen ? 1 : 0)
-                            // A crossfade: both cards stay laid out, so the panel keeps its height.
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isOpen)
-                            .allowsHitTesting(isOpen)
-                            .disabled(!isOpen)
-                            .accessibilityHidden(!isOpen)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                DeviceCard(device: selected, live: live(selected))
+                    .id(selected.id)
+                    .transition(.opacity)
             }
         }
     }
 
     private func select(_ id: String) {
-        state.focusedDeviceID = id
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { state.focusedDeviceID = id }
         state.refocus()
     }
 
@@ -518,6 +505,9 @@ struct PhoneControls: View {
     /// The slider's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
     @State private var dragging: Double?
+    /// The level sent on release, shown until the phone reports it back: without it the knob went
+    /// back to the old level for the round trip, then jumped to the new one.
+    @State private var sent: Int?
 
     /// The volume, while something plays.
     var body: some View {
@@ -528,18 +518,26 @@ struct PhoneControls: View {
             // No `step`: a stepped macOS slider draws a tick mark per step. The value is rounded
             // when it is sent instead.
             Slider(
-                value: Binding(get: { dragging ?? Double(system.volume) },
+                value: Binding(get: { dragging ?? Double(sent ?? system.volume) },
                                set: { dragging = $0 }),
                 in: 0...Double(max(system.volumeMax, 1)),
                 onEditingChanged: { editing in
                     guard !editing, let value = dragging else { return }
+                    let level = Int(value.rounded())
+                    sent = level
                     dragging = nil
-                    Self.send("volume", level: Int(value.rounded()), to: deviceID)
+                    Self.send("volume", level: level, to: deviceID)
+                    // A phone that clamps the level, or never answers, still lets the knob go.
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(2))
+                        if sent == level { sent = nil }
+                    }
                 }
             )
             .controlSize(.small)
             // In a grouped Form an unlabeled slider still takes the label column and starts mid-row.
             .labelsHidden()
+            .onChange(of: system.volume) { _, volume in if volume == sent { sent = nil } }
             .accessibilityLabel("Phone volume")
             .accessibilityValue("\(percent)%")
             Image(systemName: "speaker.wave.3.fill")
@@ -548,7 +546,7 @@ struct PhoneControls: View {
         }
     }
 
-    private var level: Int { Int((dragging ?? Double(system.volume)).rounded()) }
+    private var level: Int { Int((dragging ?? Double(sent ?? system.volume)).rounded()) }
 
     private var percent: Int {
         system.volumeMax > 0 ? level * 100 / system.volumeMax : 0

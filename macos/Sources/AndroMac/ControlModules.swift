@@ -72,20 +72,24 @@ struct NowPlaying: View {
                 .environment(\.colorScheme, .dark)
                 .background {
                     // Filled into the card's own frame: a bare scaledToFill image grows past it.
-                    Color.clear
-                        .overlay {
-                            Image(nsImage: cover)
-                                .resizable()
-                                .scaledToFill()
-                                .scaleEffect(1.4)
-                                .blur(radius: 36, opaque: true)
-                                .saturation(1.6)
-                                .id(media.art)
-                                .transition(.opacity)
-                        }
+                    // Drawn into a canvas of the card's own size: a filled Image is laid out past
+                    // its frame, and there it took the clicks of every button above the card.
+                    Canvas { context, size in
+                        let side = max(size.width / cover.size.width, size.height / cover.size.height)
+                        let w = cover.size.width * side, h = cover.size.height * side
+                        context.draw(Image(nsImage: cover),
+                                     in: CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2,
+                                                width: w, height: h))
+                    }
+                    .blur(radius: 36, opaque: true)
+                    .saturation(1.6)
+                    .id(media.art)
+                    .transition(.opacity)
                         .overlay(LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.4)],
                                                 startPoint: .top, endPoint: .bottom))
                         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
                 .animation(.easeInOut(duration: 0.5), value: media.art)
         } else {
@@ -115,6 +119,7 @@ struct NowPlaying: View {
                 }
                 .frame(width: Self.artSize, height: Self.artSize)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .allowsHitTesting(false)
                 .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
                 .accessibilityHidden(true)
 

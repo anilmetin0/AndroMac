@@ -34,6 +34,8 @@ object Protocol {
     const val T_AUTO_CONNECT = "auto_connect"
     /** The Nightly builds switch, moved on the other side (PROTOCOL §5). */
     const val T_UPDATE_CHANNEL = "update_channel"
+    /** Either side, when its user taps Update on the other side's older version. */
+    const val T_UPDATE_NOW = "update_now"
     const val T_FIND_PHONE = "find_phone"
     const val T_MEDIA = "media"
     const val T_MEDIA_CONTROL = "media_control"
@@ -76,11 +78,12 @@ object Protocol {
     const val MAX_NOTIFICATION_ID = 256
 
     /** [connect]: the user tapped Connect, which lets the phone in even where the Mac paused it. */
-    fun hello(name: String, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
+    fun hello(name: String, app: String, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)
         .put("platform", "android")
         .put("proto", VERSION)
+        .put("app", app)
         .put("auto_connect", JSONObject().put("on", autoConnect).put("ts", autoConnectChanged))
         .apply { if (connect) put("connect", true) }
         .put(

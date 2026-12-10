@@ -98,6 +98,8 @@ final class AppState: ObservableObject {
         var battery: Battery?
         var media: Media?
         var caps: Set<String> = []
+        /// The AndroMac version the phone runs, from its hello; nil from a phone too old to say.
+        var appVersion: AppVersion?
         var lastClipboard: String = ""
         var system: PhoneSystem?
         /// The IPv4 address the session came from. Screen mirroring finds the phone in adb by it.

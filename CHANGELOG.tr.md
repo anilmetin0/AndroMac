@@ -11,6 +11,11 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Şarkı kartının bulanık kapağı artık üstündeki düğmeleri kapatmıyor: Çaldır, Ekran, çark ve ⋯ yeniden tıklanıyor.
+- Telefon ses çubuğu bırakıldığı yerde kalıyor, bir an eski değere geri atlamıyor.
+- Mac ile telefonda farklı AndroMac sürümleri varsa iki taraf da hangisinin eski olduğunu söylüyor ve Güncelle düğmesi gösteriyor.
+- Penceredeki uzun bildirim dört satır ve Devamını göster ile görünüyor; resmi tam boy açılıyor.
+- Panelde telefon değiştirince panel o telefonun boyuna iniyor, boş alan kalmıyor.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.

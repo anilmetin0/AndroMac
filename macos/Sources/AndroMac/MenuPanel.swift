@@ -61,6 +61,10 @@ struct MenuPanel: View {
             // and repeating it here was the same sentence twice.
             if !isPaired || !state.status.isLive { status }
             if let release = updates.available { update(release) }
+            else if let device = state.focusedDevice, let phone = device.appVersion,
+                    let side = Self.older(mac: UpdateCheck.current, phone: phone) {
+                versionMismatch(side, device: device, phone: phone)
+            }
             // Mirroring into a Notification Center that refuses us is the quietest failure the app
             // has, so it is said here, once, with the switch one click away.
             if state.notificationsAuthorized == false { notificationsOff }
@@ -211,6 +215,43 @@ struct MenuPanel: View {
 
     /// Only while a newer release is known. Clicking installs it — download, checksum, swap and
     /// restart — or opens the release page when this release publishes no macOS build.
+    enum OlderSide { case mac, phone }
+
+    /// Which side runs the older AndroMac, by release number alone: two builds of one release
+    /// speak the same protocol.
+    static func older(mac: AppVersion, phone: AppVersion) -> OlderSide? {
+        let m = (mac.major, mac.minor, mac.patch), p = (phone.major, phone.minor, phone.patch)
+        if m == p { return nil }
+        return m < p ? .mac : .phone
+    }
+
+    /// The two apps ship together; one left behind may lack what the other sends. One click
+    /// updates whichever is behind: here, or on the phone through its own updater.
+    private func versionMismatch(_ side: OlderSide, device: AppState.DeviceState, phone: AppVersion) -> some View {
+        HStack(spacing: Theme.Space.small) {
+            Image(systemName: "exclamationmark.arrow.circlepath")
+                .font(Theme.Font.label)
+                .foregroundStyle(.orange)
+            Text(side == .phone
+                 ? String(localized: "The phone runs AndroMac \(phone.description)")
+                 : String(localized: "This Mac runs an older AndroMac than the phone"))
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Button("Update") {
+                if side == .mac {
+                    Task { await UpdateCheck.shared.checkNow(manual: true) }
+                } else {
+                    let id = device.id
+                    Task { await Server.shared.send(["t": "update_now"], to: id) }
+                }
+            }
+            .controlSize(.small)
+        }
+        .help(side == .phone ? "Update AndroMac on the phone" : "Update AndroMac on this Mac")
+    }
+
     private func update(_ release: Release) -> some View {
         Button {
             if release.macImage == nil {

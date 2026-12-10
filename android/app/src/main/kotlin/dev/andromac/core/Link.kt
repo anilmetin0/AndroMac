@@ -44,6 +44,10 @@ object Link {
      * to when there is more than one. Written by [dev.andromac.net.Discovery]
      * only while it browses; no extra scan exists for it.
      */
+    /** The AndroMac version the connected Mac runs, from its hello; null before one, or from an old Mac. */
+    @Volatile
+    var macVersion: Version? = null
+
     @Volatile
     var discoveredMacs: Map<String, String> = emptyMap()
         private set

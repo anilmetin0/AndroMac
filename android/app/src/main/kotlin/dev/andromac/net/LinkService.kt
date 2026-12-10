@@ -41,7 +41,10 @@ import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
 import dev.andromac.feature.SystemBridge
 import dev.andromac.ui.ClipHelperActivity
+import dev.andromac.core.Version
+import dev.andromac.ui.currentVersion
 import dev.andromac.ui.updateInBackgroundIfDue
+import dev.andromac.ui.updateNow
 import dev.andromac.ui.MainActivity
 import dev.andromac.ui.followUpdateChannel
 import org.json.JSONObject
@@ -442,7 +445,7 @@ class LinkService : Service() {
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
         // at the same moment would never be read (both sides stuck on a full socket buffer).
-        Link.attach(session, Protocol.hello(store.deviceName, store.autoConnect, store.autoConnectChanged, connect))
+        Link.attach(session, Protocol.hello(store.deviceName, currentVersion().toString(), store.autoConnect, store.autoConnectChanged, connect))
         Link.setState(Link.State.Connected(peerName))
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
@@ -534,6 +537,9 @@ class LinkService : Service() {
             // The Mac's switch changed, or it is newer than ours: it is one setting on both sides.
             // Off from a Mac that refused us, the loop parks once this link ends.
             Protocol.T_AUTO_CONNECT -> (msg.opt("on") as? Boolean)?.let { store.syncAutoConnect(it, msg.optLong("ts")) }
+            // The Mac's user asked to update this phone: check now and install as the daily check
+            // would, confirming through the notification when the system asks.
+            Protocol.T_UPDATE_NOW -> mainExecutor.execute { updateNow(store) }
             Protocol.T_UPDATE_CHANNEL -> (msg.opt("nightly") as? Boolean)?.let {
                 mainExecutor.execute { followUpdateChannel(it, store) }
             }
@@ -543,6 +549,7 @@ class LinkService : Service() {
                 backoffIndex = 0
                 attempt = 0
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
+                Link.macVersion = Version.find(msg.optString("app").take(40))
                 Link.setState(Link.State.Connected(store.pairedName))
                 noteConnected()
             }

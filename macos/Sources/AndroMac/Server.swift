@@ -565,7 +565,7 @@ actor Server {
 
         _ = await send([
             "t": "hello", "name": store.deviceName, "platform": "macos",
-            "proto": 3,
+            "proto": 3, "app": UpdateCheck.current.description,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file"],
         ], to: deviceID)
         guard sessions[deviceID] === session else { return }
@@ -686,6 +686,7 @@ actor Server {
             let name = clip(msg["name"], 64).isEmpty ? "Android" : clip(msg["name"], 64)
             // We show no button in the UI for a capability the peer did not advertise.
             let caps = Set(msg["caps"] as? [String] ?? [])
+            let appVersion = (msg["app"] as? String).flatMap { AppVersion.find(in: String($0.prefix(40))) }
             // Per device: with two phones, the second one's hello must not rename the first, and
             // its caps must land on its own row, which is what the device card and `refocus` read.
             if Store.shared.device(id: deviceID)?.name != name {
@@ -695,6 +696,7 @@ actor Server {
                 AppState.shared.update(deviceID: deviceID, name: name) {
                     $0.name = name
                     $0.caps = caps
+                    $0.appVersion = appVersion
                 }
                 FileTransfer.shared.peerReady()
             }
@@ -702,6 +704,10 @@ actor Server {
 
         case "auto_connect":
             await syncAutoConnect(msg, from: deviceID)
+
+        // The phone found this Mac older than itself, and its user asked to update here.
+        case "update_now":
+            await MainActor.run { Task { await UpdateCheck.shared.checkNow(manual: true) } }
 
         case "update_channel":
             guard let nightly = msg["nightly"] as? Bool else { break }
