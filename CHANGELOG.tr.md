@@ -14,6 +14,7 @@ derlemeler bunun yerine commit'lerini listeler.
 - Paneldeki bildirim kartları Bildirim Merkezi'ndeki gibi düz: cam yerine sistem dolgusu, 18 pt köşe, kenar çizgisi ve gölge yok; açılan yığının Daha az göster ve × düğmeleri aynı boyda sistem cam düğmeleri.
 - Satırlar, bölüm başlıkları ve kartlar fareyle üstlerine gelince Pil menüsündeki gibi açılıyor; önceden vurgu zor seçiliyordu.
 - Telefon kutusu ve Ses, Kontrol Merkezi'nin geniş modülleri gibi kutucuklardan daha az yuvarlak; telefon seçicide seçili bölüm vurgu rengi yerine gri ve açık temada da okunuyor.
+- Penceredeki Bildirimler'de kartın ×'i, paneldeki gibi kartın kendi yuvarlak köşesinde; iki kartın arasında boşlukta durmuyor.
 - Kaydırılan bildirim listesi başlığın altında bulanık bant olmadan soluyor.
 - Paneldeki modüller Kontrol Merkezi'nin köşe ve yüksekliğini paylaşıyor: telefon kutusu, kutucuklar, şarkı kartı, bildirim kartları ve başlıklı yeni Ses modülü.
 - Liquid Glass, Apple'ın önerdiği gibi yalnız içeriğin üstünde yüzen kontrollerde: penceredeki kartlar, kenar çubuğundaki telefon kartı, karşılama, eşleştirme ve güncelleme panelleri sistem dolgusunu kullanıyor; Mesajlar yazı alanı kapsül.

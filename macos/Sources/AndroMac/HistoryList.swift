@@ -218,26 +218,19 @@ struct HistoryRow: View {
         .background {
             Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
-        // Room for the × to sit over the card's corner: the list clips each row at its own
+        // The panel's own ×, on the card's rounded corner as Notification Center puts it: the
+        // overlay sits on the card, not on the room around it, whose corner is off the card.
+        .overlay(alignment: .topLeading) {
+            if hovered {
+                ClearCorner(all: false, action: onClear)
+                    .offset(x: -6, y: -6)
+                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
+            }
+        }
+        // Room for the × to reach past the card's corner: the list clips each row at its own
         // bounds, and a button reaching past them lost its top half.
         .padding(.top, Self.closeRoom)
         .padding(.leading, Self.closeRoom)
-        .overlay(alignment: .topLeading) {
-            if hovered {
-                Button(action: onClear) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 20, height: 20)
-                        .background(Circle().fill(.regularMaterial))
-                        .overlay(Circle().strokeBorder(.separator, lineWidth: 0.5))
-                }
-                .buttonStyle(.plain)
-                .help("Clear")
-                .accessibilityLabel("Clear")
-                .transition(.opacity.combined(with: .scale(scale: 0.6)))
-            }
-        }
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)

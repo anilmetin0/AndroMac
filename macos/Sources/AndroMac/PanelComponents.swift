@@ -1229,7 +1229,7 @@ extension EnvironmentValues {
 
 /// Notification Center's corner ×: under the pointer it opens into "Clear", or "Clear All" on a
 /// closed stack, before it is clicked.
-private struct ClearCorner: View {
+struct ClearCorner: View {
     let all: Bool
     let action: () -> Void
     @State private var hovered = false
