@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Paneldeki Ses modülü okuna basınca açılıyor; telefonun zil sesi, bildirim ve alarm ses düzeyi oradan ayarlanıyor.
 - Telefon çalarken Çaldır kutucuğu Durdur'a dönüşüyor; dokununca çalma Mac'ten duruyor.
 - Paneldeki bildirim kartları Bildirim Merkezi'ndeki gibi düz: cam yerine sistem dolgusu, 18 pt köşe, kenar çizgisi ve gölge yok; açılan yığının Daha az göster ve × düğmeleri aynı boyda sistem cam düğmeleri.
 - Satırlar, bölüm başlıkları ve kartlar fareyle üstlerine gelince Pil menüsündeki gibi açılıyor; önceden vurgu zor seçiliyordu.

@@ -309,7 +309,8 @@ that reads a phone's clipboard without one of them.
 
 ### `system`, Android → macOS
 ```json
-{"t":"system","ringer":"normal","volume":9,"volume_max":15,"can_silence":true,"wireless_debugging":false}
+{"t":"system","ringer":"normal","volume":9,"volume_max":15,"can_silence":true,"wireless_debugging":false,
+ "streams":{"ring":[5,7],"notification":[4,7],"alarm":[6,7]}}
 ```
 Ringer mode and media volume, sent when the link comes up and whenever either changes on the
 phone (a broadcast and a settings observer, no polling). `ringer` is one of
@@ -318,17 +319,22 @@ phone (a broadcast and a settings observer, no polling). `ringer` is one of
 silent ringer, so the Mac disables that button instead of sending a command that can only fail.
 `wireless_debugging` is Android's Wireless debugging switch (`Settings.Global.adb_wifi_enabled`,
 readable by any app). Screen mirroring needs it or a USB cable, and a Mac waiting for it continues
-once the phone reports it on. The message is sent only when one of these values changes.
+once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
+as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
+names. The message is sent only when one of these values changes.
 
 ### `system_control`, macOS → Android
 ```json
 {"t":"system_control","cmd":"ringer","mode":"silent"}
 {"t":"system_control","cmd":"volume","level":9}
+{"t":"system_control","cmd":"volume","level":3,"stream":"ring"}
 {"t":"system_control","cmd":"test_notification"}
 {"t":"system_control","cmd":"open_debugging"}
 ```
 `ringer` and `volume` apply the change and answer with a fresh `system`, so the Mac always shows
-the phone's own state instead of the last value it asked for. `test_notification` posts a
+the phone's own state instead of the last value it asked for. `volume` sets the media volume unless
+`stream` names `ring`, `notification` or `alarm`; a ring or notification level of 0 can be refused
+without Do Not Disturb access, and the fresh `system` then puts the Mac's slider back. `test_notification` posts a
 notification on the phone that travels back through the listener, which tests the whole
 mirroring chain end to end. `open_debugging` (phones with `debugging` in `caps`)
 opens Developer options at the Wireless debugging switch, or About phone while Developer options

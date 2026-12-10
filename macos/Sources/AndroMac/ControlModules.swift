@@ -275,6 +275,62 @@ struct SoundRow: View {
     }
 }
 
+/// Control Center's Sound module: titled, on a glass module of its own. The chevron opens the
+/// phone's other volumes under the media slider, as Android's own Sound settings list them.
+struct SoundModule: View {
+    let deviceID: String
+    let system: AppState.PhoneSystem
+    @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var others: [String] { ["ring", "notification", "alarm"].filter { system.streams[$0] != nil } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(action: toggle) {
+                HStack {
+                    Text("Sound").font(.system(size: 13, weight: .semibold))
+                    Spacer()
+                    if !others.isEmpty {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(others.isEmpty)
+            .accessibilityLabel("Sound")
+            .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
+            SoundRow(deviceID: deviceID, system: system)
+            if expanded {
+                ForEach(others, id: \.self) { stream in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: PhoneControls.title(stream))
+                            .font(Theme.Font.caption)
+                            .foregroundStyle(.secondary)
+                        PhoneControls(deviceID: deviceID, system: system, stream: stream)
+                    }
+                    .padding(.top, 6)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+        }
+        .padding(.horizontal, Theme.Module.inset)
+        .padding(.vertical, expanded ? Theme.Module.inset / 2 : 0)
+        .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: expanded ? nil : Theme.Module.height)
+        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
+        .clipped()
+    }
+
+    private func toggle() {
+        guard !others.isEmpty else { return }
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.1)) { expanded.toggle() }
+    }
+}
+
 /// The bare glyph buttons of the track card: they sink a little while pressed, as the system's
 /// Now Playing controls do, and spring back.
 struct PressDown: ButtonStyle {

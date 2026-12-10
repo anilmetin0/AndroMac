@@ -787,7 +787,8 @@ actor Server {
                 volume: min(Swift.max(msg["volume"] as? Int ?? 0, 0), max),
                 volumeMax: max,
                 canSilence: msg["can_silence"] as? Bool ?? false,
-                wirelessDebugging: msg["wireless_debugging"] as? Bool ?? false
+                wirelessDebugging: msg["wireless_debugging"] as? Bool ?? false,
+                streams: Self.streams(msg["streams"])
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
@@ -843,6 +844,19 @@ actor Server {
 
     /// Incoming text fields are untrusted: the type is validated and the value is clipped at 200
     /// characters. The panel shows a single line, so longer text is not worth keeping.
+    /// The `streams` object of a `system` message: only the three known names, each `[level, max]`
+    /// clamped as the media volume is.
+    static func streams(_ value: Any?) -> [String: AppState.PhoneSystem.Level] {
+        guard let raw = value as? [String: Any] else { return [:] }
+        var out: [String: AppState.PhoneSystem.Level] = [:]
+        for name in ["ring", "notification", "alarm"] {
+            guard let pair = raw[name] as? [Int], pair.count == 2 else { continue }
+            let max = min(Swift.max(pair[1], 0), 100)
+            out[name] = .init(value: min(Swift.max(pair[0], 0), max), max: max)
+        }
+        return out
+    }
+
     private func clip(_ value: Any?, _ limit: Int = 200) -> String {
         String((value as? String ?? "").prefix(limit))
     }

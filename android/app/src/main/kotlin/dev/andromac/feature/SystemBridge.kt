@@ -122,6 +122,9 @@ class SystemBridge(private val context: Context) {
             volumeMax = runCatching { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             canSilence = canSilence(),
             wirelessDebugging = wirelessDebugging(),
+            streams = STREAMS.mapValues { (_, stream) ->
+                runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
+            },
         )
         val text = msg.toString()
         if (text == lastSent) return
@@ -132,7 +135,7 @@ class SystemBridge(private val context: Context) {
     fun control(msg: JSONObject) {
         when (msg.optString("cmd")) {
             "ringer" -> setRinger(msg.optString("mode"))
-            "volume" -> setVolume(msg.optInt("level", -1))
+            "volume" -> setVolume(msg.optInt("level", -1), msg.optString("stream", "music"))
             "test_notification" -> testNotification()
             "open_debugging" -> openDebugging()
         }
@@ -152,10 +155,13 @@ class SystemBridge(private val context: Context) {
         report()
     }
 
-    private fun setVolume(level: Int) {
+    private fun setVolume(level: Int, name: String) {
         if (level < 0) return
-        val max = runCatching { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0)
-        runCatching { audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.coerceIn(0, max), 0) }
+        val stream = if (name == "music") AudioManager.STREAM_MUSIC else STREAMS[name] ?: return
+        val max = runCatching { audio.getStreamMaxVolume(stream) }.getOrDefault(0)
+        // Ring and notification at 0 mean a silent ringer, which Android refuses without Do Not
+        // Disturb access; the refusal is caught and the report puts the Mac's slider back.
+        runCatching { audio.setStreamVolume(stream, level.coerceIn(0, max), 0) }
             .onFailure { Log.i(Link.TAG, "volume change refused: ${it.message}") }
         report()
     }
@@ -259,5 +265,12 @@ class SystemBridge(private val context: Context) {
         private const val NOTIF_DEBUGGING = 8
         private const val REQ_DEBUGGING = 9
         private const val DEBUGGING_TIMEOUT_MS = 120_000L
+
+        /** The streams besides media that the Mac's Sound module can set, by their wire name. */
+        private val STREAMS = mapOf(
+            "ring" to AudioManager.STREAM_RING,
+            "notification" to AudioManager.STREAM_NOTIFICATION,
+            "alarm" to AudioManager.STREAM_ALARM,
+        )
     }
 }

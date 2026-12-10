@@ -61,7 +61,10 @@ enum DemoMode {
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 system: AppState.PhoneSystem(ringer: "vibrate", volume: 9, volumeMax: 15,
-                                             canSilence: true),
+                                             canSilence: true,
+                                             streams: ["ring": .init(value: 5, max: 7),
+                                                       "notification": .init(value: 4, max: 7),
+                                                       "alarm": .init(value: 6, max: 7)]),
                 host: "192.168.1.42"
             ),
             AppState.DeviceState(
