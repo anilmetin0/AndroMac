@@ -189,6 +189,10 @@ struct DeviceCard: View {
     var inWindow = false
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
+    /// While the phone rings: a second `find_phone` stops it, so the tile turns into Stop.
+    // shortcut: the phone does not report a ring it stopped itself (Found it, 30 s); the tile
+    // drops back after the same 30 s, so a tap within them can start a new ring.
+    @State private var ringing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var connected: Bool { live != nil }
@@ -345,10 +349,19 @@ struct DeviceCard: View {
         // Two by two, as Control Center lays out its wide tiles.
         Grid(horizontalSpacing: Theme.Module.gap, verticalSpacing: Theme.Module.gap) {
             GridRow {
-            ActionCircle(symbol: "bell.and.waves.left.and.right.fill", title: String(localized: "Ring"),
-                         subtitle: String(localized: "Find"),
-                         help: String(localized: "Ring this phone")) {
+            ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
+                         title: String(localized: "Ring"),
+                         subtitle: ringing ? String(localized: "Stop") : String(localized: "Find"),
+                         help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
+                         active: ringing) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
+                ringing.toggle()
+                if ringing {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(30))
+                        ringing = false
+                    }
+                }
             }
             .disabled(live?.caps.contains("find_phone") != true)
             mirrorButton

@@ -171,8 +171,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "Light" = "Light";
@@ -338,7 +338,9 @@
 "Sound" = "Sound";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
+"Stop" = "Stop";
 "Stop mirroring" = "Stop mirroring";
+"Stop ringing" = "Stop ringing";
 "Stored only on this Mac. Cleared when you forget all devices." = "Stored only on this Mac. Cleared when you forget all devices.";
 "Sync & sharing" = "Sync & sharing";
 "Sync clipboard" = "Sync clipboard";
