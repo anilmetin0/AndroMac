@@ -60,7 +60,19 @@ struct DeviceList: View {
     /// as the system's own on macOS 26. More would not fit a readable name, so they become a menu.
     @ViewBuilder
     private var switcher: some View {
-        if paired.count > 3 {
+        if #available(macOS 26, *), paired.count <= 3 {
+            // The system's segmented control: on macOS 26 its thumb is the Liquid Glass lens that
+            // bends what it passes over, as Activity Monitor's tabs; a drawn thumb could not.
+            Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
+                ForEach(paired) { device in
+                    Text(DeviceCard.name(device, live(device))).tag(device.id)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .controlSize(.large)
+            .frame(maxWidth: .infinity)
+        } else if paired.count > 3 {
             Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
                 ForEach(paired) { device in
                     Text(DeviceCard.name(device, live(device))).tag(device.id)
@@ -256,17 +268,13 @@ struct DeviceCard: View {
     private var header: some View {
         HStack(spacing: Theme.Space.small) {
             Button {
-                state.showMainWindow(.phone)
+                // In the window this is the phone's page already.
+                if !inWindow { state.showMainWindow(.phone) }
             } label: {
               HStack(spacing: Theme.Space.small + 2) {
                 // As Control Center's device modules: the device in a circle, filled in the
                 // accent colour while it is connected.
-                Image(systemName: "smartphone")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(connected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                    .frame(width: 30, height: 30)
-                    .background(Circle().fill(connected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Self.dotColor(device: device, connected: false).opacity(0.25))))
-                    .animation(.easeOut(duration: 0.2), value: connected)
+                PhoneBadge(connected: connected)
                 // As the Battery menu heads itself: the name in bold, the state under it in grey,
                 // a dot before it in the state's colour.
                 VStack(alignment: .leading, spacing: 1) {

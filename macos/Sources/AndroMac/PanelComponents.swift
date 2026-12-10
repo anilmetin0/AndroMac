@@ -120,10 +120,14 @@ private struct SwipeToRemove: ViewModifier {
                     Text("Clear")
                         .font(Theme.Font.label.weight(.semibold))
                         .foregroundStyle(.primary)
+                        // One line always: a narrow gap mid-swipe broke the word in two.
+                        .lineLimit(1)
+                        .fixedSize()
                         // Only as wide as the gap the row has uncovered: a row has no fill of its
                         // own, and a wider button showed through its text.
                         .frame(width: max(0, -offset - Theme.Space.small))
                         .frame(maxHeight: .infinity)
+                        .clipped()
                         // The card's own corners, as Notification Center's Clear matches its card.
                         .glassSurface(in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous))
                 }
@@ -579,7 +583,8 @@ struct NotificationRow: View {
 
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
-    private static let iconSize = Theme.Size.panelIcon
+    /// Notification Center's own size: the app reads at a glance before its text.
+    private static let iconSize: CGFloat = 34
     /// None: the text lines up under the section title; the highlight bleeds past it instead.
     private static let sideInset: CGFloat = 0
     /// A small capsule button: the phone's actions and the copy buttons share the line.
@@ -812,7 +817,7 @@ struct NotificationRow: View {
                             .frame(width: Self.buttonWidth(entry))
                     }
                     .help(link.absoluteString)
-                    .buttonBorderShape(.roundedRectangle)
+                    .buttonBorderShape(.capsule)
                     .secondaryAction()
                     .controlSize(.small)
                 }
@@ -881,7 +886,7 @@ struct NotificationRow: View {
             .foregroundStyle(copied == value ? Color.green : Color.primary)
             .frame(width: Self.buttonWidth(entry))
         }
-        .buttonBorderShape(.roundedRectangle)
+        .buttonBorderShape(.capsule)
         .secondaryAction()
         .controlSize(.small)
     }
@@ -991,17 +996,15 @@ struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
                 } else if hovered || copied {
-                    // A bare glyph, as a menu row's accessory: no glass ring inside a highlighted row.
+                    // The system's glass circle, as the panel's other round controls.
                     Button(action: onCopy) {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .font(Theme.Font.label)
-                            .foregroundStyle(copied ? Color.accentColor : Color.secondary)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(copied ? Color.accentColor : Color.primary)
                             .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 24, height: 24)
-                            .contentShape(Circle())
-                            .hoverCircle()
+                            .frame(width: 14, height: 14)
                     }
-                    .buttonStyle(.plain)
+                    .glassIcon()
                     .help(String(localized: "Copy to the Mac clipboard"))
                     .accessibilityLabel(String(localized: "Copy to the Mac clipboard"))
                 }
@@ -1211,5 +1214,21 @@ struct NotificationAppMenu: View {
         Button("Clear", action: onClear)
         Divider()
         Button("Notification Settings…") { AppState.shared.showMainWindow(.apps) }
+    }
+}
+
+/// The phone in a circle, filled in the accent colour while it is connected, as Control Center
+/// marks a device in use. The same badge in the panel, the phone page and the window's sidebar.
+struct PhoneBadge: View {
+    let connected: Bool
+
+    var body: some View {
+        Image(systemName: "smartphone")
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(connected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(connected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.1))))
+            .animation(.easeOut(duration: 0.2), value: connected)
+            .accessibilityHidden(true)
     }
 }

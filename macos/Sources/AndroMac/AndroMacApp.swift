@@ -15,7 +15,7 @@ struct AndroMacApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuPanel().environmentObject(state)
+            MenuPanel().environmentObject(state).themed()
         } label: {
             MenuBarLabel().environmentObject(state)
         }
@@ -24,7 +24,7 @@ struct AndroMacApp: App {
         // The full history lives in a separate window: the panel stays glanceable, while search and
         // long lists go here.
         Window("AndroMac", id: AndroMacApp.mainWindowID) {
-            MainWindow().environmentObject(state)
+            MainWindow().environmentObject(state).themed()
         }
         .defaultSize(width: 900, height: 640)
         .windowResizability(.contentMinSize)
@@ -96,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
+        AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
         // Launching AndroMac again, from any copy, opens the window of the one already running.
         DistributedNotificationCenter.default().addObserver(
             forName: SingleInstance.showRequest, object: nil, queue: .main

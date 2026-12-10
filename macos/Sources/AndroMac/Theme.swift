@@ -172,7 +172,7 @@ struct AppIconSquare: View {
     let systemImage: String
     let tint: Color
     var size: CGFloat = Theme.Size.sectionIcon
-    @AppStorage("colorIcons") private var colorIcons = false
+    @AppStorage("colorIcons") private var colorIcons = true
 
     var body: some View {
         Group {
@@ -181,7 +181,7 @@ struct AppIconSquare: View {
                     .font(.system(size: size * 0.5, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: size, height: size)
-                    .background(tint, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
             } else {
                 Image(systemName: systemImage)
                     .font(.system(size: size * 0.55, weight: .medium))
@@ -234,5 +234,142 @@ struct SectionTitle: View {
             Spacer(minLength: Theme.Space.small)
         }
         .frame(height: Theme.Size.sectionTitle)
+    }
+}
+
+/// The app's own appearance and accent, as System Settings › Appearance offers them for the Mac.
+/// "" follows the system.
+enum AppTheme {
+    static let appearanceKey = "appearance"
+    static let accentKey = "accent"
+
+    @MainActor static func apply(_ mode: String) {
+        // A demo sets its own appearance for screenshots.
+        guard !DemoMode.isOn else { return }
+        switch mode {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+    }
+
+    static let accents: [(name: String, color: Color)] = [
+        ("blue", .blue), ("purple", .purple), ("pink", .pink), ("red", .red),
+        ("orange", .orange), ("yellow", .yellow), ("green", .green), ("graphite", .gray),
+    ]
+
+    static func accent(_ name: String) -> Color? { accents.first { $0.name == name }?.color }
+}
+
+private struct Themed: ViewModifier {
+    @AppStorage(AppTheme.accentKey) private var accent = ""
+    func body(content: Content) -> some View {
+        if let color = AppTheme.accent(accent) { content.tint(color) } else { content }
+    }
+}
+
+extension View {
+    /// The accent chosen in General, or the system's.
+    func themed() -> some View { modifier(Themed()) }
+}
+
+/// Light, dark or automatic, each as a little window, as System Settings draws them.
+struct AppearancePicker: View {
+    @AppStorage(AppTheme.appearanceKey) private var mode = ""
+
+    var body: some View {
+        LabeledContent("Appearance") {
+            HStack(spacing: 14) {
+                tile("light", title: String(localized: "Light")) { WindowSketch(dark: false) }
+                tile("dark", title: String(localized: "Dark")) { WindowSketch(dark: true) }
+                tile("", title: String(localized: "Auto")) {
+                    ZStack {
+                        WindowSketch(dark: false)
+                        WindowSketch(dark: true).mask(alignment: .trailing) {
+                            Rectangle().frame(width: 34)
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: mode) { _, new in AppTheme.apply(new) }
+    }
+
+    private func tile(_ value: String, title: String, @ViewBuilder sketch: () -> some View) -> some View {
+        let on = mode == value
+        return Button { mode = value } label: {
+            VStack(spacing: 5) {
+                sketch()
+                    .frame(width: 68, height: 46)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .padding(3)
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2.5))
+                Text(title)
+                    .font(Theme.Font.label.weight(on ? .semibold : .regular))
+                    .foregroundStyle(on ? .primary : .secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// A desktop with a small window on it, the window light or dark.
+private struct WindowSketch: View {
+    let dark: Bool
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            LinearGradient(colors: dark ? [Color(red: 0.16, green: 0.2, blue: 0.45), Color(red: 0.08, green: 0.1, blue: 0.25)]
+                                        : [Color(red: 0.55, green: 0.75, blue: 0.98), Color(red: 0.35, green: 0.55, blue: 0.9)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(dark ? Color(white: 0.17) : .white)
+                .overlay(alignment: .topLeading) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 2) {
+                            ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0).frame(width: 4, height: 4) }
+                        }
+                        Capsule().fill(Color.accentColor).frame(width: 28, height: 4)
+                        Capsule().fill(dark ? Color(white: 0.35) : Color(white: 0.85)).frame(width: 20, height: 4)
+                    }
+                    .padding(5)
+                }
+                .frame(width: 52, height: 32)
+                .offset(x: 10, y: 9)
+        }
+    }
+}
+
+/// The accent dots, the first one the system's own.
+struct AccentPicker: View {
+    @AppStorage(AppTheme.accentKey) private var accent = ""
+
+    var body: some View {
+        LabeledContent("Color") {
+            HStack(spacing: 8) {
+                dot("", fill: AnyShapeStyle(AngularGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple, .pink, .red], center: .center)),
+                    title: String(localized: "Multicolor"))
+                ForEach(AppTheme.accents, id: \.name) { item in
+                    dot(item.name, fill: AnyShapeStyle(item.color), title: item.name.capitalized)
+                }
+            }
+        }
+    }
+
+    private func dot(_ value: String, fill: AnyShapeStyle, title: String) -> some View {
+        let on = accent == value
+        return Button { accent = value } label: {
+            Circle().fill(fill)
+                .frame(width: 16, height: 16)
+                .overlay(Circle().fill(.white).frame(width: 6, height: 6).opacity(on ? 1 : 0))
+                .padding(2)
+                .overlay(Circle().strokeBorder(.primary.opacity(on ? 0.35 : 0), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

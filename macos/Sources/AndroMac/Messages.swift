@@ -365,9 +365,10 @@ struct MessagesView: View {
     private var threadList: some View {
         List(selection: Binding(get: { model.selection }, set: { model.select($0) })) {
             ForEach(model.threads) { thread in
+                // The list's own selection, as Messages marks the open conversation; a glass card
+                // under it put a second highlight inside the first.
                 ThreadRow(thread: thread, selected: model.selection == thread.id)
                     .tag(thread.id)
-                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
         }
@@ -406,44 +407,47 @@ struct MessagesView: View {
 
 private struct ThreadRow: View {
     let thread: SMS.Thread
-    /// The open conversation sits on a glass card.
+    /// The open conversation: the list paints it, the text turns light on it.
     var selected = false
 
     var body: some View {
         HStack(alignment: .center, spacing: Theme.Space.medium) {
             // The sender's initial on a round plate; the accent dot beside the time marks unread.
-            Text(verbatim: String(thread.title.first(where: { $0.isLetter }) ?? thread.title.first ?? "?").uppercased())
-                .font(Theme.Font.heading)
-                .foregroundStyle(.secondary)
-                .frame(width: Theme.Size.rowIcon, height: Theme.Size.rowIcon)
-                .background(.primary.opacity(0.08), in: Circle())
+            // As Messages draws a contact without a photo: white initials on a grey gradient.
+            Group {
+                // A number with no name gets the person, as Messages draws an unknown sender.
+                if let letter = thread.title.first(where: { $0.isLetter }) {
+                    Text(verbatim: String(letter).uppercased())
+                } else {
+                    Image(systemName: "person.fill")
+                }
+            }
+                .font(.system(size: 17, weight: .medium, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(LinearGradient(colors: [Color(white: 0.64), Color(white: 0.52)],
+                                           startPoint: .top, endPoint: .bottom), in: Circle())
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
                     Text(thread.title)
                         .font(Theme.Font.heading)
                         .lineLimit(1)
-                        .truncationMode(.middle)
                     Spacer(minLength: Theme.Space.tight)
                     if thread.unread > 0 {
                         Circle().fill(Color.accentColor).frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
                     }
                     RelativeTime(date: thread.date)
                         .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+                        .fixedSize()
                 }
                 Text(thread.snippet)
                     .font(Theme.Font.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
                     .lineLimit(2)
             }
         }
-        .padding(.horizontal, Theme.Space.medium)
-        .padding(.vertical, Theme.Space.small)
-        .background {
-            if selected {
-                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-            }
-        }
+        .padding(.vertical, Theme.Space.tight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }

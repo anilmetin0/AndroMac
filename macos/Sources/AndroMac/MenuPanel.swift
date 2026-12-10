@@ -704,10 +704,12 @@ private struct GrownList<Header: View, Rows: View>: View {
     private func edgeBlur(_ edge: VerticalEdge) -> some View {
         Rectangle()
             .fill(.ultraThinMaterial)
-            .mask(LinearGradient(colors: [.black, .clear],
+            .mask(LinearGradient(stops: [.init(color: .black.opacity(0.9), location: 0),
+                                         .init(color: .black.opacity(0.35), location: 0.45),
+                                         .init(color: .clear, location: 1)],
                                  startPoint: edge == .top ? .top : .bottom,
                                  endPoint: edge == .top ? .bottom : .top))
-            .frame(height: 22)
+            .frame(height: 28)
             .padding(.horizontal, -Self.bleed)
             .allowsHitTesting(false)
     }
@@ -733,17 +735,17 @@ private struct GrownList<Header: View, Rows: View>: View {
                 VStack(spacing: 0) {
                     LinearGradient(colors: [.black.opacity(edges.top ? 0 : 1), .black],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
+                        .frame(height: 28)
                     Color.black
                     LinearGradient(colors: [.black, .black.opacity(edges.bottom ? 0 : 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
+                        .frame(height: 32)
                 }
                 // The view's own frame is the text column; the rows' cards reach past it.
                 .padding(.horizontal, -Self.bleed)
             }
-            // Over the faded rows, a strip of material that blurs them as well, as the system's
-            // scroll edge effect does under a toolbar; strongest at the very edge.
+            // Over the faded rows, material that blurs them as the system's scroll edge effect
+            // does; eased to nothing over its whole height, so it never reads as a band.
             .overlay(alignment: .top) { edgeBlur(.top).opacity(edges.top ? 1 : 0) }
             .overlay(alignment: .bottom) { edgeBlur(.bottom).opacity(edges.bottom ? 1 : 0) }
             .modifier(ScrollEdges(value: $edges))
