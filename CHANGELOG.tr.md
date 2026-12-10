@@ -14,6 +14,11 @@ derlemeler bunun yerine commit'lerini listeler.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- Bildirim kartları Bildirim Merkezi'ne uyar: kalın başlık, saat en sağda, metin iki satıra
+  kadar; açılan yığının başında uygulamanın adı, Daha az göster ve yığının hepsini silen yuvarlak
+  düğme var, kartlar birbirinin altından kayarak açılır.
+- Mac'in adresi değişince uzaktaki telefonlara haber verir; telefonlar eski adresi aramak yerine
+  Mac'i yeniden bulur.
 - Bildirimler, Bildirim Merkezi'ndeki gibi bütün listede uygulamaya göre yığılır; kartların
   çerçevesi kalktı. Şarkı kartında kapak büyüdü, düğmeler yanına geçti, arkadaki bulanık kapak
   daha canlı; kapaktaki harf rozeti kalktı.
