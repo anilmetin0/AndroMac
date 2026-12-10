@@ -15,8 +15,11 @@ struct ActionCircle: View {
     let action: () -> Void
 
     /// Control Center's wide tile: a round glyph plate, then the name and its state.
-    static let height: CGFloat = 56
+    static let height = Theme.Module.height
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var plate: Color { colorScheme == .dark ? .white.opacity(0.28) : .black.opacity(0.08) }
 
     var body: some View {
         Button(action: action) { label }
@@ -29,12 +32,13 @@ struct ActionCircle: View {
     private var label: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 // On, the plate turns white and the glyph takes the accent, as Wi-Fi's does.
                 .foregroundStyle(active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary.opacity(0.12))))
+                .frame(width: Theme.Module.circle, height: Theme.Module.circle)
+                // Off, a plain light plate: the vibrant .primary fill washed out to near the tile's own.
+                .background(Circle().fill(active ? AnyShapeStyle(.white) : AnyShapeStyle(plate)))
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
@@ -48,7 +52,7 @@ struct ActionCircle: View {
             .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .padding(.leading, 12)
+        .padding(.leading, Theme.Module.inset)
         .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)
         .contentShape(Capsule())
     }
@@ -98,6 +102,7 @@ struct NowPlaying: View {
             // saturated into a colour field, darkened so white text and controls read on any art.
             content(cover)
                 .padding(Theme.Space.small + 2)
+                .frame(maxWidth: .infinity, minHeight: Theme.Module.tall, maxHeight: Theme.Module.tall)
                 .environment(\.colorScheme, .dark)
                 .background {
                     // Filled into the card's own frame: a bare scaledToFill image grows past it.
@@ -123,6 +128,7 @@ struct NowPlaying: View {
                 .animation(.easeInOut(duration: 0.5), value: media.art)
         } else {
             content(nil)
+                .frame(maxWidth: .infinity, minHeight: Theme.Module.tall, maxHeight: Theme.Module.tall)
         }
     }
 

@@ -608,18 +608,11 @@ struct MenuPanel: View {
             .onTapGesture { setStack(stack.id, open: false) }
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Show less"))
-            Button {
-                setStack(stack.id, open: false)
-            } label: {
-                Text("Show less")
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Theme.Space.small + 2)
-                    .frame(height: Self.stackLineHeight - 6)
-                    .background(Capsule().fill(.primary.opacity(0.08)))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
+            // Notification Center's own pair: Show Less and a round ×, the same glass at one height.
+            Button("Show less") { setStack(stack.id, open: false) }
+                .secondaryAction()
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
             Button {
                 withAnimation(reduceMotion ? nil : Self.stackSpring) {
                     openStacks.remove(stack.id)
@@ -627,13 +620,8 @@ struct MenuPanel: View {
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: Self.stackLineHeight - 6, height: Self.stackLineHeight - 6)
-                    .background(Circle().fill(.primary.opacity(0.08)))
-                    .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .glassIcon()
             .help(String(localized: "Clear all from \(stack.entries[0].app)"))
             .accessibilityLabel(String(localized: "Clear all from \(stack.entries[0].app)"))
         }
@@ -670,7 +658,7 @@ private extension View {
     func openSectionBar(_ open: Bool) -> some View {
         // The same reach as a row's highlight, so the bar and the rows under it share both edges.
         padding(.horizontal, Theme.highlightBleed)
-            .background(.primary.opacity(open ? 0.06 : 0),
+            .background(open ? Color(nsColor: .tertiarySystemFill) : .clear,
                         in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
             .padding(.horizontal, -Theme.highlightBleed)
     }
@@ -701,19 +689,6 @@ private struct GrownList<Header: View, Rows: View>: View {
     let max: CGFloat
     let header: Header
     let rows: Rows
-    private func edgeBlur(_ edge: VerticalEdge) -> some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .mask(LinearGradient(stops: [.init(color: .black.opacity(0.9), location: 0),
-                                         .init(color: .black.opacity(0.35), location: 0.45),
-                                         .init(color: .clear, location: 1)],
-                                 startPoint: edge == .top ? .top : .bottom,
-                                 endPoint: edge == .top ? .bottom : .top))
-            .frame(height: 28)
-            .padding(.horizontal, -Self.bleed)
-            .allowsHitTesting(false)
-    }
-
     /// Whether rows lie past the top and the bottom edge, each faded there.
     @State private var edges = ScrollEdges.Hidden()
 
@@ -744,10 +719,6 @@ private struct GrownList<Header: View, Rows: View>: View {
                 // The view's own frame is the text column; the rows' cards reach past it.
                 .padding(.horizontal, -Self.bleed)
             }
-            // Over the faded rows, material that blurs them as the system's scroll edge effect
-            // does; eased to nothing over its whole height, so it never reads as a band.
-            .overlay(alignment: .top) { edgeBlur(.top).opacity(edges.top ? 1 : 0) }
-            .overlay(alignment: .bottom) { edgeBlur(.bottom).opacity(edges.bottom ? 1 : 0) }
             .modifier(ScrollEdges(value: $edges))
             // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
             .scrollDisabled(height <= max)
