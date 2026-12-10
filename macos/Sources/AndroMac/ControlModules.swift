@@ -321,8 +321,10 @@ struct SoundModule: View {
         .padding(.horizontal, Theme.Module.inset)
         .padding(.vertical, expanded ? Theme.Module.inset / 2 : 0)
         .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: expanded ? nil : Theme.Module.height)
+        // Its own height, not the one the panel proposes: the panel's window is still the closed
+        // height when the module opens, and the sliders were cut off inside it.
+        .fixedSize(horizontal: false, vertical: true)
         .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
-        .clipped()
     }
 
     private func toggle() {
