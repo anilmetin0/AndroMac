@@ -744,6 +744,8 @@ struct NotificationRow: View {
 
     /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
     private func tapped() {
+        // The top card of a folded stack opens the stack; a card on its own opens in place.
+        if stacked > 0 { onOpenStack(); return }
         onToggle()
         if isDoubleClick, let code { onToggle(); put(code) }
     }

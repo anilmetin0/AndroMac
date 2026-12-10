@@ -146,14 +146,28 @@ object Link {
         val sentAt = SystemClock.elapsedRealtime()
         unconfirmed = Triple(s.peerStaticPub, msg, sentAt)
         send(msg)
+        probe(s, sentAt, "a copy")
+        return true
+    }
+
+    /**
+     * The Mac knocked while this side still holds a session: the Mac knocks only phones it has
+     * no session with, so the link is probably dead (a restart whose FIN never arrived). A knock
+     * proves nothing, so it does not drop the link by itself: a ping does, if it goes unanswered.
+     */
+    fun probeLink() {
+        val s = session ?: return
+        probe(s, SystemClock.elapsedRealtime(), "a knock")
+    }
+
+    private fun probe(s: Session, sentAt: Long, after: String) {
         send(Protocol.ping())
         timer.schedule({
             if (session === s && lastPongAt < sentAt) {
-                Log.i(TAG, "no pong after a copy, the link is half-open; reconnecting")
+                Log.i(TAG, "no pong after $after, the link is half-open; reconnecting")
                 s.close()
             }
         }, PROBE_MS, TimeUnit.MILLISECONDS)
-        return true
     }
 
     /** The Mac answered: everything sent before the ping arrived. */
