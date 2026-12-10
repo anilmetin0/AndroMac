@@ -11,6 +11,10 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Panel notification cards are flat, as Notification Center's: a system fill instead of glass, an 18 pt corner, no rim or shadow; an opened stack's Show less and × are the system's glass buttons at one height.
+- Rows, section titles and cards under the pointer lighten as the Battery menu's items do; before, the highlight was barely visible.
+- The phone box and Sound are rounded less than the tiles, as Control Center's wide modules are; the phone switcher's selected segment is grey, not the accent colour, and readable in light mode.
+- A scrolled notification list fades under its title without the blurred band.
 - The panel's modules share Control Center's rounding and height: the phone box, the tiles, the track, the notification cards and a new Sound module with its title.
 - Liquid Glass stays on the controls that float over content, as Apple's guidance has it: cards in the window, the sidebar's phone card, onboarding, pairing and update panels use the system fill; the Messages field is a capsule.
 - Notification cards line up with the phone box and tiles above them; a stack's cards under the top one are narrower, as in Notification Center.

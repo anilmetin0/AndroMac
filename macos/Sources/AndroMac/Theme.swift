@@ -17,6 +17,24 @@ enum Theme {
         static let caption: SwiftUI.Font = .caption
     }
 
+    /// Control Center's module, measured from its screenshot: macos/scripts/measure-panel.py holds
+    /// the targets and checks the panel against them.
+    enum Module {
+        static let height: CGFloat = 62.5
+        static let gap: CGFloat = 13.5
+        /// Two modules and the gap between them: the track.
+        static let tall: CGFloat = height * 2 + gap
+        /// Past half the height: the half-width tiles are capsules, as Control Center's are; the
+        /// tall media module keeps 33.
+        static let radius: CGFloat = 33
+        /// A full-width module (the phone box, Sound) is rounded less: on Control Center's Display
+        /// and Sound modules the corner runs 20.5 pt down the edge, a capsule's runs 25.
+        static let wideRadius: CGFloat = 25
+        static let circle: CGFloat = 36
+        /// The circle sits as far from the module's left edge as from its top and bottom.
+        static let inset: CGFloat = (height - circle) / 2
+    }
+
     /// One spacing scale, 4-point based. Control Center density: tight inside a group, one step
     /// more between groups.
     enum Space {
@@ -54,9 +72,9 @@ enum Theme {
     /// Smaller radii for inset highlights, larger ones for standalone surfaces.
     enum Radius {
         static let small: CGFloat = 6
-        /// Every module in the panel, as Control Center rounds its modules: the phone box, the
-        /// tiles, the track and the notification cards. Height × 0.43, Control Center's ratio.
-        static let module: CGFloat = 24
+        /// Every module in the panel, as Control Center rounds its modules.
+        static let module: CGFloat = Module.radius
+        static let wideModule: CGFloat = Module.wideRadius
         /// A row's hover and open highlight on the panel: round enough to read as the system's
         /// own menu highlight rather than a box.
         static let row: CGFloat = 10
@@ -74,8 +92,9 @@ enum Theme {
 
     /// How far a row's hover highlight reaches past its text column.
     static let highlightBleed: CGFloat = Space.tight + 2
-    /// A row under the pointer, as bright as a menu item's in the Wi-Fi or Sound menu.
-    static let hoverFill: Double = 0.1
+    /// A row under the pointer: the system fill, which lifts the dark panel by 20 levels as the
+    /// Battery menu's highlight does. A vibrant `.primary.opacity(0.1)` was washed out to 4.
+    static let hover = Color(nsColor: .systemFill)
     /// The window content inset.
     static let inset: CGFloat = Space.medium
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.

@@ -19,7 +19,7 @@ private struct HoverCircle: ViewModifier {
     @State private var hovered = false
     func body(content: Content) -> some View {
         content
-            .background(Circle().fill(.primary.opacity(hovered ? 0.1 : 0)))
+            .background(Circle().fill(hovered ? Theme.hover : .clear))
             .onHover { hovered = $0 }
             .animation(.easeOut(duration: 0.12), value: hovered)
     }
@@ -34,7 +34,7 @@ private struct HoverHighlight: ViewModifier {
         content
             .background {
                 RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                    .fill(.primary.opacity(hovered && enabled ? Theme.hoverFill : 0))
+                    .fill(hovered && enabled ? Theme.hover : .clear)
                     .padding(.horizontal, -Theme.highlightBleed)
             }
             .onHover { hovered = $0 }
@@ -131,7 +131,8 @@ private struct SwipeToRemove: ViewModifier {
                         .frame(maxHeight: .infinity)
                         .clipped()
                         // The card's own corners, as Notification Center's Clear matches its card.
-                        .glassSurface(in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous))
+                        .background(Color(nsColor: .secondarySystemFill),
+                                    in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.vertical, 2)
@@ -558,7 +559,8 @@ struct NotificationRow: View {
     private static let cardPadH: CGFloat = 12
     private static let cardPadV: CGFloat = 6
     static let cardGap: CGFloat = 8
-    static let cardRadius: CGFloat = Theme.Radius.module
+    /// Measured on a real Notification Center banner on macOS 27 (2x capture): about 18 pt.
+    static let cardRadius: CGFloat = 18
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static let peek: CGFloat = 6
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
@@ -657,7 +659,6 @@ struct NotificationRow: View {
     @State private var copied: String?
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group {
@@ -668,7 +669,7 @@ struct NotificationRow: View {
         .frame(height: Self.cardHeight(entry, open: open), alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
-            card(hovered || open ? 0.11 : 0.07)
+            card(hovered || open ? Theme.hover : Color(nsColor: .tertiarySystemFill))
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -697,7 +698,7 @@ struct NotificationRow: View {
             if stacked > 0 && !open {
                 ZStack(alignment: .bottom) {
                     ForEach((1...min(stacked, 2)).reversed(), id: \.self) { depth in
-                        card(0.07 - Double(depth) * 0.015)
+                        card(Color(nsColor: .quaternarySystemFill).opacity(depth == 1 ? 1 : 0.6))
                             // Each card under is narrower, as Notification Center draws the stack.
                             .padding(.horizontal, CGFloat(depth) * 12)
                             .frame(height: Self.cardHeight(entry, open: false))
@@ -719,14 +720,10 @@ struct NotificationRow: View {
         .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
     }
 
-    /// Dark mode lifts the card with a little white; light mode whitens it, as Notification
-    /// Center's cards sit lighter than what is behind them in both.
-    /// Notification Center's card is Liquid Glass; under the pointer a shade lighter on top.
-    private func card(_ fill: Double) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
-        return Color.clear
-            .glassSurface(in: shape)
-            .overlay(shape.fill(Color.white.opacity((fill - 0.07) * (colorScheme == .dark ? 1 : 3))))
+    /// A flat system fill, not glass: the card is content on the panel's own glass, and glass on
+    /// glass read as a glossy white pill in light mode. A shade stronger under the pointer.
+    private func card(_ fill: Color) -> some View {
+        RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous).fill(fill)
     }
 
     /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
@@ -746,9 +743,9 @@ struct NotificationRow: View {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                 VStack(alignment: .leading, spacing: 1) {
                     foldedHeader
+                    // In the label's own colour, as a Notification Center banner's text.
                     Text(Self.foldedText(entry))
                         .font(Theme.Font.body)
-                        .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .truncationMode(.tail)
                 }
@@ -784,7 +781,6 @@ struct NotificationRow: View {
                         ScrollView {
                             Text(Self.bodyText(entry))
                                 .font(Theme.Font.label)
-                                .foregroundStyle(.secondary)
                                 .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -1013,7 +1009,7 @@ struct ClipRow: View {
         .clipped()
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
-                .fill(.primary.opacity(hovered || open ? Theme.hoverFill : 0))
+                .fill(hovered || open ? Theme.hover : .clear)
                 .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
@@ -1259,9 +1255,7 @@ private struct ClearCorner: View {
             }
             .foregroundStyle(.secondary)
             .frame(height: 18)
-            .background(Capsule().fill(.thickMaterial))
-            .overlay(Capsule().strokeBorder(.separator, lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
+            .glassSurface(in: Capsule())
             // A bigger target than the glyph: 16 points is hard to hit.
             .padding(3)
             .contentShape(Capsule())

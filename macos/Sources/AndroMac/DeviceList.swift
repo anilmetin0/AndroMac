@@ -19,6 +19,7 @@ struct DeviceList: View {
 
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Re-read on each redraw: pairing and unpairing both change it, and it is a handful of items.
     /// `state.pairedDevicesChanged` is what makes that redraw happen after a write (see `Store`).
@@ -71,6 +72,9 @@ struct DeviceList: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             .controlSize(.large)
+            // No accent: the selected segment stays a neutral lens, as Activity Monitor's tabs. Its
+            // label is white either way, so in light mode the lens is grey: clear, it was white on white.
+            .tint(colorScheme == .dark ? .clear : .black.opacity(0.45))
             .frame(maxWidth: .infinity)
         } else if paired.count > 3 {
             Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
@@ -200,15 +204,15 @@ struct DeviceCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.medium) {
+        VStack(alignment: .leading, spacing: inWindow ? Theme.Space.medium : Theme.Module.gap) {
             // In the panel the phone heads it on a tile of its own, as Weather heads its menu.
             if inWindow {
                 header
             } else {
                 header
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, Theme.Module.inset)
                     .frame(height: ActionCircle.height)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
             }
             if connected {
                 actions
@@ -223,13 +227,13 @@ struct DeviceCard: View {
                         SoundRow(deviceID: device.id, system: system)
                     } else {
                         // Control Center's Sound module: titled, on a glass module of its own.
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text("Sound").font(.system(size: 13, weight: .semibold))
                             SoundRow(deviceID: device.id, system: system)
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
+                        .padding(.horizontal, Theme.Module.inset)
+                        .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: Theme.Module.height)
+                        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
                     }
                 }
                 MirrorStatus(deviceID: device.id, name: title,
@@ -339,7 +343,7 @@ struct DeviceCard: View {
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
         // Two by two, as Control Center lays out its wide tiles.
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+        Grid(horizontalSpacing: Theme.Module.gap, verticalSpacing: Theme.Module.gap) {
             GridRow {
             ActionCircle(symbol: "bell.and.waves.left.and.right.fill", title: String(localized: "Ring"),
                          subtitle: String(localized: "Find"),
