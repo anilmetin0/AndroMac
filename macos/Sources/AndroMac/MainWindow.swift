@@ -281,7 +281,7 @@ struct MainWindow: View {
                 .padding(Theme.Space.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous), interactive: true)
+                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             }
             .buttonStyle(.plain)
             .help("Open this phone")

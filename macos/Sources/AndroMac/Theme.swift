@@ -149,12 +149,13 @@ extension View {
     }
 
     /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
-    /// the glass (an active tile), `interactive` makes it react to the pointer.
+    /// the glass (an active tile). The glass is drawn behind the view and never interactive:
+    /// interactive glass on a button's label, in the menu bar panel, took the button's clicks.
     @ViewBuilder
-    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
+    func glassSurface<S: Shape>(in shape: S, tint: Color? = nil) -> some View {
         if #available(macOS 26.0, *) {
             let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
-            self.glassEffect(interactive ? base.interactive() : base, in: shape)
+            self.background { shape.fill(.clear).glassEffect(base, in: shape) }
         } else {
             self
                 .background(tint.map { AnyShapeStyle($0.opacity(0.25)) } ?? AnyShapeStyle(.thinMaterial), in: shape)

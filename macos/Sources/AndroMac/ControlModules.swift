@@ -24,9 +24,10 @@ struct ActionCircle: View {
                     .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: Self.size, height: Self.size)
-                    // Liquid Glass, as Control Center's round controls: it lights up and swells a
-                    // little under the pressed pointer; tinted with the accent while on.
-                    .glassSurface(in: Circle(), interactive: enabled, tint: active ? .accentColor : nil)
+                    // Liquid Glass behind the glyph, as Control Center's round controls. Behind, not
+                    // around it and not interactive: an interactive glass on a button's label took
+                    // its clicks. The press is the button style's.
+                    .glassSurface(in: Circle(), tint: active ? .accentColor : nil)
                 Text(title)
                     .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)
@@ -37,7 +38,7 @@ struct ActionCircle: View {
             .contentShape(Rectangle())
             .opacity(enabled ? 1 : 0.4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressDown())
         .help(help)
         .accessibilityLabel(help)
     }
