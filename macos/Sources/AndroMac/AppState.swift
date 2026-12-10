@@ -42,6 +42,15 @@ final class AppState: ObservableObject {
         var pkg: String
         /// The track's cover, re-encoded; it comes once per track and stays until the track changes.
         var art: Data? = nil
+        /// The player's own buttons (shuffle, like), as the phone lists them.
+        var actions: [Action] = []
+
+        struct Action: Equatable, Identifiable {
+            let id: String
+            let name: String
+            /// A PNG drawn by the player, shown as a template so it takes the card's colour.
+            let icon: Data?
+        }
 
         func sameTrack(_ other: Media?) -> Bool {
             other.map { $0.title == title && $0.artist == artist && $0.pkg == pkg } ?? false

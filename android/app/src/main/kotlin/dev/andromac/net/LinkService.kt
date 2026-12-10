@@ -528,7 +528,7 @@ class LinkService : Service() {
                 else -> Unit
             }
             Protocol.T_SMS_SEND -> sms.send(this, msg.optString("id"), msg.optString("to"), msg.optString("body"))
-            Protocol.T_MEDIA_CONTROL -> media.control(msg.optString("cmd"))
+            Protocol.T_MEDIA_CONTROL -> media.control(msg.optString("cmd"), msg.optString("action").ifEmpty { null })
             Protocol.T_SYSTEM_CONTROL -> system.control(msg)
             Protocol.T_CLIPBOARD_REQUEST -> clipboard.macAskedForClipboard()
             // The Mac's switch changed, or it is newer than ours: it is one setting on both sides.

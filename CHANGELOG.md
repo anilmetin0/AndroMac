@@ -14,6 +14,9 @@ raised. Nightly builds list their commits instead.
 - **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
   than the panel in both light and dark mode; several from one app stack, the cards under the top
   one edging out below it, and a click on them opens the stack under the app's name with Show less.
+- The track card puts the controls in the middle under the track, with the player's own
+  buttons (Spotify's shuffle and like, Apple Music's favourite) at either end.
+- Swiping a folded stack takes its edges along and Clear removes the whole stack.
 - A click anywhere on a folded stack opens it, a click on its app's name folds it, and the
   whole Clipboard and Notifications title row grows the list, not only its chevron.
 - After a Mac restart the phone no longer keeps a dead link: the Mac's knock makes it ping, and
