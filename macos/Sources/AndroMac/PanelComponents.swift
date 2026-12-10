@@ -231,42 +231,6 @@ struct IconButton: View {
     }
 }
 
-/// A labelled action under the phone, as Control Center and the Battery menu draw a mode: a
-/// round control with the symbol, its one-word name under it. Liquid Glass on 26+, which swells a
-/// little under the pressed pointer; tinted with the accent while it is on (mirroring).
-struct ActionTile: View {
-    let symbol: String
-    let title: String
-    let help: String
-    var active = false
-    let action: () -> Void
-
-    static let circle: CGFloat = 32
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: Theme.Space.tight) {
-                Image(systemName: symbol)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: Self.circle, height: Self.circle)
-                    .glassSurface(in: Circle(), interactive: true, tint: active ? .accentColor : nil)
-                Text(title)
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(help)
-        .accessibilityLabel(help)
-    }
-}
-
 /// The battery as the phone card shows it: the percentage, then the level glyph; a bolt while it
 /// charges.
 struct BatteryBadge: View {

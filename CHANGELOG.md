@@ -16,6 +16,8 @@ raised. Nightly builds list their commits instead.
   one edging out below it, and a click on them opens the stack under the app's name with Show less.
 - The track card puts the controls in the middle under the track, with the player's own
   buttons (Spotify's shuffle and like, Apple Music's favourite) at either end.
+- Ring, Screen, Messages and Files and the phone's heading tile are Liquid Glass, as Control
+  Center's modules are.
 - The trackpad ticks as a swipe passes the point where letting go clears the notification,
   and as a swiped row snaps open.
 - Swiping a folded stack takes its edges along and Clear removes the whole stack.
