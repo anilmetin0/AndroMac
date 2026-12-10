@@ -16,6 +16,8 @@ derlemeler bunun yerine commit'lerini listeler.
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
 - Şarkı kartında kontroller şarkının altında ortada; iki yanda çalarının kendi düğmeleri var
   (Spotify'da karıştır ve beğen, Apple Music'te favori).
+- Çaldır, Ekran, Mesajlar, Dosyalar düğmeleri ve telefonun başlık kutusu Denetim Merkezi'ndeki
+  gibi Liquid Glass.
 - Bildirim kaydırılırken, bırakınca silineceği noktada ve satır açılıp yerine oturduğunda
   trackpad tık diye titrer.
 - Kapalı yığın kaydırılınca alttaki kenarları da kayar, Temizle yığının hepsini siler.

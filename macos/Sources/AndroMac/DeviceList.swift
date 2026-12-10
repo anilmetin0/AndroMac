@@ -208,8 +208,7 @@ struct DeviceCard: View {
                 header
                     .padding(.horizontal, Theme.Space.small + 2)
                     .padding(.vertical, Theme.Space.small)
-                    .background(.primary.opacity(0.06),
-                                in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
             }
             if connected {
                 actions
@@ -344,6 +343,8 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("file") != true)
         }
+        // One glass layer for the four circles, so they read as glass over the panel's own.
+        .glassGroup(spacing: Theme.Space.large)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.

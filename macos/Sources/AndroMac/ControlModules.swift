@@ -14,7 +14,6 @@ struct ActionCircle: View {
     let action: () -> Void
 
     static let size: CGFloat = 40
-    @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
@@ -25,7 +24,9 @@ struct ActionCircle: View {
                     .foregroundStyle(active ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: Self.size, height: Self.size)
-                    .background(Circle().fill(fill))
+                    // Liquid Glass, as Control Center's round controls: it lights up and swells a
+                    // little under the pressed pointer; tinted with the accent while on.
+                    .glassSurface(in: Circle(), interactive: enabled, tint: active ? .accentColor : nil)
                 Text(title)
                     .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)
@@ -37,15 +38,8 @@ struct ActionCircle: View {
             .opacity(enabled ? 1 : 0.4)
         }
         .buttonStyle(.plain)
-        .onHover { hovered = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovered)
         .help(help)
         .accessibilityLabel(help)
-    }
-
-    private var fill: AnyShapeStyle {
-        if active { return AnyShapeStyle(Color.accentColor) }
-        return AnyShapeStyle(.primary.opacity(hovered && enabled ? 0.12 : 0.08))
     }
 }
 
