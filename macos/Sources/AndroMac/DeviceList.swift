@@ -208,7 +208,11 @@ struct DeviceCard: View {
                 header
                     .padding(.horizontal, Theme.Space.small + 2)
                     .padding(.vertical, Theme.Space.small)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    // Glass behind the tile, not around it: a glass effect on the tile itself took
+                    // the clicks of the gear and More buttons inside it.
+                    .background {
+                        Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    }
             }
             if connected {
                 actions

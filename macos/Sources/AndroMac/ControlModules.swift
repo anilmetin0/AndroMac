@@ -167,7 +167,7 @@ struct NowPlaying: View {
                 .id(action.icon)
                 .transition(.opacity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressDown())
             .help(action.name)
             .accessibilityLabel(action.name)
         } else {
@@ -204,7 +204,7 @@ struct NowPlaying: View {
                 .contentShape(Circle())
                 .hoverCircle()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressDown())
         .help(label)
         .accessibilityLabel(label)
     }
@@ -230,5 +230,17 @@ struct SoundRow: View {
         case "silent": return "bell.slash"
         default: return "bell"
         }
+    }
+}
+
+/// The bare glyph buttons of the track card: they sink a little while pressed, as the system's
+/// Now Playing controls do, and spring back.
+struct PressDown: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: configuration.isPressed)
     }
 }
