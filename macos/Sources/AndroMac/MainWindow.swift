@@ -269,7 +269,8 @@ struct MainWindow: View {
                 .padding(Theme.Space.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+                // The sidebar is glass already: glass on it would be glass on glass.
+                .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             }
             .buttonStyle(.plain)
             .help("Open this phone")

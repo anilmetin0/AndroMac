@@ -553,12 +553,15 @@ struct NotificationRow: View {
     }
 
     /// Notification Center's card: its own rounded surface, a little room inside it, a gap after.
-    private static let cardPadH: CGFloat = 4
+    /// The card sits on the panel's text column, as the phone box and the tiles above it do, and
+    /// its content keeps the same inset from the card's edge as theirs.
+    private static let cardPadH: CGFloat = 12
     private static let cardPadV: CGFloat = 6
     static let cardGap: CGFloat = 8
     static let cardRadius: CGFloat = 18
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
-    private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * 5 }
+    private static let peek: CGFloat = 6
+    private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
 
     /// The phone's actions and Copy text on one line when they all fit, as Notification Center
     /// lines its buttons up; split over two lines they looked like two unrelated groups.
@@ -665,7 +668,7 @@ struct NotificationRow: View {
         .frame(height: Self.cardHeight(entry, open: open), alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
-            card(hovered || open ? 0.11 : 0.07).padding(.horizontal, -Theme.highlightBleed)
+            card(hovered || open ? 0.11 : 0.07)
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
@@ -674,7 +677,7 @@ struct NotificationRow: View {
             if hovered && !open {
                 ClearCorner(all: stacked > 0, action: onRemove)
                 // Over the icon's corner, still inside the room the list keeps for the highlight.
-                .offset(x: -Theme.highlightBleed - 3, y: -4)
+                .offset(x: -6, y: -6)
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
         }
@@ -695,14 +698,15 @@ struct NotificationRow: View {
                 ZStack(alignment: .bottom) {
                     ForEach((1...min(stacked, 2)).reversed(), id: \.self) { depth in
                         card(0.07 - Double(depth) * 0.015)
-                            .padding(.horizontal, -Theme.highlightBleed + CGFloat(depth) * 8)
+                            // Each card under is narrower, as Notification Center draws the stack.
+                            .padding(.horizontal, CGFloat(depth) * 12)
                             .frame(height: Self.cardHeight(entry, open: false))
                             // Only the edge that shows below the card in front: the cards are
                             // translucent, and the whole of one showed through the other.
                             .mask(alignment: .bottom) {
-                                Rectangle().frame(height: 5).padding(.horizontal, -Theme.highlightBleed)
+                                Rectangle().frame(height: Self.peek)
                             }
-                            .offset(y: CGFloat(depth) * 5)
+                            .offset(y: CGFloat(depth) * Self.peek)
                     }
                 }
                 .onTapGesture(perform: onOpenStack)

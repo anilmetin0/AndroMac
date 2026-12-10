@@ -103,7 +103,7 @@ struct UpdateView: View {
                 .frame(height: showAll ? Self.notesExpanded : Self.notesCollapsed)
                 // Clipped too: scrolled notes would otherwise run past the rounded corners.
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 Button(showAll ? "Show less" : "Show all") { showAll.toggle() }
                     .buttonStyle(.link)
                     .font(Theme.Font.label)

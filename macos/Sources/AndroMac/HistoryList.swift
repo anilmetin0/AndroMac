@@ -216,8 +216,7 @@ struct HistoryRow: View {
         .padding(.horizontal, Theme.Space.large)
         .padding(.vertical, Theme.Space.medium)
         .background {
-            Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous),
-                                     tint: nil)
+            Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
         // Room for the × to sit over the card's corner: the list clips each row at its own
         // bounds, and a button reaching past them lost its top half.

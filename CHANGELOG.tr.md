@@ -11,6 +11,9 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Liquid Glass, Apple'ın önerdiği gibi yalnız içeriğin üstünde yüzen kontrollerde: penceredeki kartlar, kenar çubuğundaki telefon kartı, karşılama, eşleştirme ve güncelleme panelleri sistem dolgusunu kullanıyor; Mesajlar yazı alanı kapsül.
+- Bildirim kartları üstteki telefon kutusu ve kutucuklarla aynı hizada; yığında alttaki kartlar Bildirim Merkezi'ndeki gibi daha dar.
+- Ekran ve Dosyalar'a sağ tıklayınca ayarlarına gidiliyor.
 - Çaldır, Ekran, Mesajlar ve Dosyalar, Kontrol Merkezi'nin geniş cam kutucukları oldu, ikişer ikişer ve her biri durumuyla.
 - Bildirimin köşesindeki ×, fareyle üstüne gelince Temizle'ye, yığında Tümünü Temizle'ye açılıyor.
 - Genel'de Görünüm (Açık, Koyu, Otomatik) ve vurgu rengi seçimi var, Sistem Ayarları'ndaki gibi çizilmiş.

@@ -11,6 +11,9 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Liquid Glass stays on the controls that float over content, as Apple's guidance has it: cards in the window, the sidebar's phone card, onboarding, pairing and update panels use the system fill; the Messages field is a capsule.
+- Notification cards line up with the phone box and tiles above them; a stack's cards under the top one are narrower, as in Notification Center.
+- Right-click Screen or Files for their settings.
 - Ring, Screen, Messages and Files are Control Center's wide glass tiles, two by two, each with its state.
 - A notification's corner × opens into Clear, or Clear All on a stack, under the pointer.
 - General has Appearance (Light, Dark, Auto) and an accent colour, drawn as System Settings draws them.

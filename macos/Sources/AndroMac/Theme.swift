@@ -148,6 +148,12 @@ extension View {
         }
     }
 
+    /// A card in the content layer: the system's fill, not glass. Liquid Glass belongs to the
+    /// controls that float over content (Apple, "Applying Liquid Glass to custom views").
+    func contentSurface<S: Shape>(in shape: S) -> some View {
+        background(.fill.quaternary, in: shape)
+    }
+
     /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
     /// the glass (an active tile). The glass is drawn behind the view and never interactive:
     /// interactive glass on a button's label, in the menu bar panel, took the button's clicks.

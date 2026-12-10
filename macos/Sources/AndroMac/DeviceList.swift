@@ -345,14 +345,24 @@ struct DeviceCard: View {
                 state.showMessages(for: device.id)
             }
             .disabled(live?.caps.contains("sms") != true)
+            .contextMenu {
+                Button(String(localized: "Open messages")) { state.showMessages(for: device.id) }
+            }
             ActionCircle(symbol: "folder.fill", title: String(localized: "Files"),
                          subtitle: String(localized: "Send"),
                          help: String(localized: "Send files to this phone")) {
                 chooseFiles()
             }
             .disabled(live?.caps.contains("file") != true)
+            .contextMenu {
+                Button(String(localized: "Send files to this phone")) { chooseFiles() }
+                Divider()
+                Button(String(localized: "Sharing Settings…")) { state.showMainWindow(.setting(.sharing)) }
+            }
             }
         }
+        // One container renders the four together; its spacing is under their gap, so they stay apart.
+        .glassGroup(spacing: 4)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -379,6 +389,14 @@ struct DeviceCard: View {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
+        // A right click reaches the module's settings, as Control Center's tiles do.
+        .contextMenu {
+            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")) {
+                mirror.toggle(deviceID: device.id, host: live?.host, title: title)
+            }
+            Divider()
+            Button(String(localized: "Screen Mirroring Settings…")) { state.showMainWindow(.setting(.calls)) }
+        }
     }
 
     private var more: some View {
