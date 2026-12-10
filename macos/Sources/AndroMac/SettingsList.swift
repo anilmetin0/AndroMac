@@ -10,7 +10,7 @@ struct SettingsList: View {
     @State private var showBatteryInMenuBar = Store.shared.showBatteryInMenuBar
     @State private var launchAtLogin = Store.shared.launchAtLogin
     @State private var launchError: String?
-    @AppStorage("colorIcons") private var colorIcons = false
+    @AppStorage("colorIcons") private var colorIcons = true
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
     @State private var notificationSound = Store.shared.notificationSound
@@ -103,6 +103,9 @@ struct SettingsList: View {
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
+
+            AppearancePicker()
+            AccentPicker()
 
             Toggle(isOn: $colorIcons) {
                 Text("Colored icons")

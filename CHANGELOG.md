@@ -11,6 +11,13 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- General has Appearance (Light, Dark, Auto) and an accent colour, drawn as System Settings draws them.
+- Messages looks like Apple Messages: grey initials or a person for a number, the list's own selection, full names.
+- The phone switcher is the system's segmented control, with the Liquid Glass lens.
+- Clicking the phone card in the window no longer makes the window grow; the phone badge is the same everywhere.
+- Notification icons are Notification Center's size; actions are capsules; Clear stays on one line while swiping; the clipboard row's copy button is glass.
+- Sidebar icons are coloured tiles by default.
+
 - The track card's blurred cover no longer covers the buttons above it: Ring, Screen, the gear and ⋯ take clicks again.
 - The phone volume slider stays where it is released instead of jumping back for a moment.
 - When the Mac and the phone run different AndroMac releases, both say which side is behind, with an Update button.

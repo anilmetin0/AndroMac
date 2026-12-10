@@ -224,9 +224,12 @@ final class AppState: ObservableObject {
         // waits below are for a window still being made; spent on this one they held the pulse
         // back by most of a second.
         if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
+            // The pulse shows where a window behind others is; on the window in use it only
+            // made it grow and shrink at every click inside it.
+            let inUse = window.isKeyWindow
             Self.bringForward(window)
             // A beat after the activation, or the growing half ran in one step.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Self.pulse(window) }
+            if !inUse { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Self.pulse(window) } }
             return
         }
         Task { @MainActor in

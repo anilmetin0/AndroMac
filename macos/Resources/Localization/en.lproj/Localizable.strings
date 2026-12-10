@@ -50,11 +50,13 @@
 "Answer" = "Answer";
 "Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
 "App" = "App";
+"Appearance" = "Appearance";
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
 "Ask the phone for its clipboard when the panel opens" = "Ask the phone for its clipboard when the panel opens";
 "Asks api.github.com once a day, sending only the app version." = "Asks api.github.com once a day, sending only the app version.";
+"Auto" = "Auto";
 "Automatically, when I copy" = "Automatically, when I copy";
 "Back" = "Back";
 "Banner" = "Banner";
@@ -87,6 +89,7 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Clipboard" = "Clipboard";
 "Close AndroMac Windows" = "Close AndroMac Windows";
+"Color" = "Color";
 "Colored icons" = "Colored icons";
 "Connect" = "Connect";
 "Connect a phone" = "Connect a phone";
@@ -113,6 +116,7 @@
 "Could not read the shared files. Try sharing them from Finder." = "Could not read the shared files. Try sharing them from Finder.";
 "Could not send files" = "Could not send files";
 "Could not send the action. Reconnect your phone and try again." = "Could not send the action. Reconnect your phone and try again.";
+"Dark" = "Dark";
 "Decline" = "Decline";
 "Delete" = "Delete";
 "Deliver Quietly" = "Deliver Quietly";
@@ -137,8 +141,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -165,10 +169,11 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
+"Light" = "Light";
 "listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
 "Lower resolutions use less bandwidth." = "Lower resolutions use less bandwidth.";
@@ -182,6 +187,7 @@
 "Mirror this phone's screen" = "Mirror this phone's screen";
 "More" = "More";
 "Most frequent" = "Most frequent";
+"Multicolor" = "Multicolor";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for Today" = "Mute for Today";
 "Muted. Click to unmute" = "Muted. Click to unmute";
@@ -313,6 +319,7 @@
 "Show less" = "Show less";
 "Show more" = "Show more";
 "Show the phone's battery" = "Show the phone's battery";
+"Show the picture" = "Show the picture";
 "Show welcome again" = "Show welcome again";
 "Show what's playing" = "Show what's playing";
 "Shows the whole notification" = "Shows the whole notification";
@@ -341,12 +348,14 @@
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
+"The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
 "This Mac" = "This Mac";
 "This Mac has no local network" = "This Mac has no local network";
 "This Mac is visible on the network" = "This Mac is visible on the network";
+"This Mac runs an older AndroMac than the phone" = "This Mac runs an older AndroMac than the phone";
 "This Mac's address" = "This Mac's address";
 "This Mac: %@" = "This Mac: %@";
 "This Mac’s addresses" = "This Mac’s addresses";
@@ -373,6 +382,9 @@
 "unknown" = "unknown";
 "Unmute" = "Unmute";
 "Up to date · checked %@" = "Up to date · checked %@";
+"Update" = "Update";
+"Update AndroMac on the phone" = "Update AndroMac on the phone";
+"Update AndroMac on this Mac" = "Update AndroMac on this Mac";
 "Updates" = "Updates";
 "Updates itself" = "Updates itself";
 "Updates through Homebrew" = "Updates through Homebrew";

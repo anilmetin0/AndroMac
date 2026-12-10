@@ -11,6 +11,13 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Genel'de Görünüm (Açık, Koyu, Otomatik) ve vurgu rengi seçimi var, Sistem Ayarları'ndaki gibi çizilmiş.
+- Mesajlar, Apple Mesajlar'a benziyor: gri baş harf ya da numarada kişi simgesi, listenin kendi seçimi, tam adlar.
+- Telefon seçici, Liquid Glass mercekli sistem segment kontrolü oldu.
+- Penceredeki telefon kartına tıklamak pencereyi büyütmüyor; telefon simgesi her yerde aynı.
+- Bildirim simgeleri Bildirim Merkezi boyunda; düğmeler kapsül; kaydırırken Temizle tek satırda kalıyor; pano satırındaki kopyala düğmesi cam.
+- Kenar çubuğu simgeleri varsayılan olarak renkli kutucuk.
+
 - Şarkı kartının bulanık kapağı artık üstündeki düğmeleri kapatmıyor: Çaldır, Ekran, çark ve ⋯ yeniden tıklanıyor.
 - Telefon ses çubuğu bırakıldığı yerde kalıyor, bir an eski değere geri atlamıyor.
 - Mac ile telefonda farklı AndroMac sürümleri varsa iki taraf da hangisinin eski olduğunu söylüyor ve Güncelle düğmesi gösteriyor.

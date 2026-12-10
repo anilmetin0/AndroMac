@@ -102,7 +102,7 @@ struct MainWindow: View {
     }
 
     @EnvironmentObject private var state: AppState
-    @AppStorage("colorIcons") private var colorIcons = false
+    @AppStorage("colorIcons") private var colorIcons = true
     @ObservedObject private var notifications = NotificationHistory.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
     @State private var query = ""
@@ -254,18 +254,7 @@ struct MainWindow: View {
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
             Button { state.requestedTab = .phone } label: {
                 HStack(spacing: Theme.Space.medium) {
-                    Image(systemName: "smartphone")
-                        .font(Theme.Font.body)
-                        .foregroundStyle(live == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                        .frame(width: Theme.Size.panelIcon, height: Theme.Size.panelIcon)
-                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                        .overlay(alignment: .bottomTrailing) {
-                            Circle()
-                                .fill(live == nil ? Color.orange : Color.green)
-                                .frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
-                                .overlay(Circle().stroke(.background, lineWidth: 2))
-                                .offset(x: 2, y: 2)
-                        }
+                    PhoneBadge(connected: live != nil)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
                         // The battery goes first when the narrow sidebar has no room for it.

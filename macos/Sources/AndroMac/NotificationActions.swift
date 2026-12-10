@@ -66,7 +66,7 @@ struct NotificationActions: View {
                     // In a row, the buttons share the card's width, as Notification Center's do.
                     .frame(width: buttonWidth)
                 }
-                .buttonBorderShape(.roundedRectangle)
+                .buttonBorderShape(.capsule)
                 .secondaryAction()
                 .controlSize(.small)
                 .disabled(!available || sending)
