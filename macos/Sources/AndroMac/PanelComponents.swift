@@ -88,6 +88,8 @@ private struct SwipeToRemove: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // The row's own trailing controls give way to Clear while it is swiped.
+            .environment(\.swiping, offset < 0)
             .offset(x: offset)
             // The part sliding off fades out at the list's edge instead of being cut there.
             .mask {
@@ -911,6 +913,7 @@ struct NotificationRow: View {
 /// unfolds the whole text, selectable, with Copy and Open link under it. One row is open at a
 /// time (MenuPanel), and the list's height is the sum of `height`.
 struct ClipRow: View {
+    @Environment(\.swiping) private var swiping
     static let foldedHeight: CGFloat = Theme.Size.panelRow
     private static let actionsHeight: CGFloat = 22
     private static let openTextMax: CGFloat = 160
@@ -995,7 +998,7 @@ struct ClipRow: View {
                         .font(Theme.Font.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
-                } else if hovered || copied {
+                } else if (hovered || copied) && !swiping {
                     // The system's glass circle, as the panel's other round controls.
                     Button(action: onCopy) {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
@@ -1231,4 +1234,9 @@ struct PhoneBadge: View {
             .animation(.easeOut(duration: 0.2), value: connected)
             .accessibilityHidden(true)
     }
+}
+
+extension EnvironmentValues {
+    /// A row is swiped open or being swiped: Clear owns its trailing edge.
+    @Entry var swiping = false
 }
