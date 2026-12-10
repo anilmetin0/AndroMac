@@ -159,6 +159,10 @@ private struct SwipeToRemove: ViewModifier {
                 if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
             }
             .accessibilityAction(named: Text("Clear")) { onRemove() }
+            // The trackpad's tick as the swipe passes the point where letting go clears the row,
+            // and again if it comes back, as Mail's full swipe does; another as the row snaps open.
+            .sensoryFeedback(.alignment, trigger: -offset >= Self.full)
+            .sensoryFeedback(.levelChange, trigger: rest == -Self.reveal) { _, open in open }
     }
 
     /// True when the event moved the row and is not passed on.
