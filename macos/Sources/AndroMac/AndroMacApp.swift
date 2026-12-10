@@ -97,6 +97,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
         AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
+        // A window the system restores at launch comes up while the app is still an accessory, so
+        // it is not key and its first click only activated the app: the sidebar seemed to ignore
+        // it. Bring such a window forward properly once it is on screen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            MainActor.assumeIsolated {
+                guard let window = NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.titled) }),
+                      !window.isKeyWindow else { return }
+                AppState.bringForward(window)
+            }
+        }
         // Launching AndroMac again, from any copy, opens the window of the one already running.
         DistributedNotificationCenter.default().addObserver(
             forName: SingleInstance.showRequest, object: nil, queue: .main
