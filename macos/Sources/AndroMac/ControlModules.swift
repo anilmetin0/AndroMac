@@ -280,6 +280,7 @@ struct SoundRow: View {
 struct SoundModule: View {
     let deviceID: String
     let system: AppState.PhoneSystem
+    @EnvironmentObject private var state: AppState
     @State private var expanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -291,35 +292,21 @@ struct SoundModule: View {
                 HStack {
                     Text("Sound").font(.system(size: 13, weight: .semibold))
                     Spacer()
-                    if !others.isEmpty {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .rotationEffect(.degrees(expanded ? 90 : 0))
-                    }
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(others.isEmpty)
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
-            SoundRow(deviceID: deviceID, system: system)
-            if expanded {
-                ForEach(others, id: \.self) { stream in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: PhoneControls.title(stream))
-                            .font(Theme.Font.caption)
-                            .foregroundStyle(.secondary)
-                        PhoneControls(deviceID: deviceID, system: system, stream: stream)
-                    }
-                    .padding(.top, 6)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
+            PhoneControls(deviceID: deviceID, system: system)
+            if expanded { page.transition(.opacity.combined(with: .move(edge: .top))) }
         }
         .padding(.horizontal, Theme.Module.inset)
-        .padding(.vertical, expanded ? Theme.Module.inset / 2 : 0)
+        .padding(.vertical, expanded ? 12 : 0)
         .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: expanded ? nil : Theme.Module.height)
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.
@@ -327,9 +314,93 @@ struct SoundModule: View {
         .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
     }
 
+    /// Laid out as Control Center's own opened Sound and Display modules: sections parted by
+    /// hairlines, the modes as round toggles with their state under the name, Settings at the foot.
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !others.isEmpty {
+                Divider()
+                ForEach(others, id: \.self) { stream in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: PhoneControls.title(stream))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        PhoneControls(deviceID: deviceID, system: system, stream: stream)
+                    }
+                }
+            }
+            Divider()
+            HStack(alignment: .top) {
+                ForEach(PhoneControls.modes, id: \.mode) { option in
+                    RingerToggle(symbol: option.symbol, title: String(localized: option.label),
+                                 on: system.ringer == option.mode) {
+                        PhoneControls.send("ringer", mode: option.mode, to: deviceID)
+                    }
+                    .frame(maxWidth: .infinity)
+                    // Android refuses a silent ringer without Do Not Disturb access.
+                    .disabled(option.mode == "silent" && !system.canSilence && system.ringer != "silent")
+                }
+            }
+            Divider()
+            Button { state.showMainWindow(.phone) } label: {
+                Text("Sound Settings…")
+                    .font(Theme.Font.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, 6)
+    }
+
     private func toggle() {
-        guard !others.isEmpty else { return }
         withAnimation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.1)) { expanded.toggle() }
+    }
+}
+
+/// One of Display's round toggles (Dark Mode, Night Shift): white plate when on, the name under
+/// it and its state under that.
+private struct RingerToggle: View {
+    let symbol: String
+    let title: String
+    let on: Bool
+    let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+                    .frame(width: Theme.Module.circle, height: Theme.Module.circle)
+                    .background(Circle().fill(on ? AnyShapeStyle(.white)
+                                              : AnyShapeStyle(colorScheme == .dark ? .white.opacity(0.28) : .black.opacity(0.08))))
+                Text(title).font(.system(size: 13, weight: .semibold))
+                Text(on ? String(localized: "On") : String(localized: "Off"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressDown())
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityLabel(title)
+        .accessibilityValue(on ? String(localized: "On") : String(localized: "Off"))
+    }
+}
+
+/// Reports its content's size rounded up to whole points. The panel's window follows its content's
+/// height, and a fractional one sent AppKit into a constraint loop that aborts the app.
+struct WholePoints: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(proposal) ?? .zero
+        return CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

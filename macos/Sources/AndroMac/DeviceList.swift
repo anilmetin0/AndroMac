@@ -631,7 +631,7 @@ struct PhoneControls: View {
         }
     }
 
-    private static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
+    static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
         ("normal", "bell", "Ring"),
         ("vibrate", "iphone.radiowaves.left.and.right", "Vibrate"),
         ("silent", "bell.slash", "Silent"),
@@ -657,7 +657,7 @@ struct PhoneControls: View {
 
     /// The message is built inside the task: a dictionary of `Any` cannot cross an actor boundary,
     /// and the two values it carries are plain.
-    private static func send(_ cmd: String, mode: String? = nil, level: Int? = nil, stream: String = "music",
+    static func send(_ cmd: String, mode: String? = nil, level: Int? = nil, stream: String = "music",
                              to deviceID: String) {
         Task {
             var msg: [String: Any] = ["t": "system_control", "cmd": cmd]
