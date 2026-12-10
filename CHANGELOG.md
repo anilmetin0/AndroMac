@@ -14,6 +14,10 @@ raised. Nightly builds list their commits instead.
 - **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
   than the panel in both light and dark mode; several from one app stack, the cards under the top
   one edging out below it, and a click on them opens the stack under the app's name with Show less.
+- A click anywhere on a folded stack opens it, a click on its app's name folds it, and the
+  whole Clipboard and Notifications title row grows the list, not only its chevron.
+- After a Mac restart the phone no longer keeps a dead link: the Mac's knock makes it ping, and
+  without an answer it reconnects within seconds.
 - Notification cards follow Notification Center: the title in bold with the time at the far
   end, up to two lines of text, an opened stack headed by the app's name with Show less and a
   round Clear for the whole stack; its cards slide out from under one another.

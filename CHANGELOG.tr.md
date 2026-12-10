@@ -14,6 +14,10 @@ derlemeler bunun yerine commit'lerini listeler.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- Kapalı yığının herhangi bir yerine tıklamak yığını açar, uygulamanın adına tıklamak kapatır;
+  Pano ve Bildirimler başlık satırının tamamı listeyi büyütür, yalnız ok değil.
+- Mac yeniden başlayınca telefon kopmuş bağlantıda kalmaz: Mac'in haberi üzerine yoklar, yanıt
+  gelmezse birkaç saniyede yeniden bağlanır.
 - Bildirim kartları Bildirim Merkezi'ne uyar: kalın başlık, saat en sağda, metin iki satıra
   kadar; açılan yığının başında uygulamanın adı, Daha az göster ve yığının hepsini silen yuvarlak
   düğme var, kartlar birbirinin altından kayarak açılır.

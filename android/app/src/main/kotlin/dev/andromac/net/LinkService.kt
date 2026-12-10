@@ -221,6 +221,7 @@ class LinkService : Service() {
      * not a Connect, so the Mac lets it in only if its own switch was turned on later (PROTOCOL §1).
      */
     @Volatile private var knocked = false
+    private var lastProbeKnock = 0L
     private var screenReceiver: BroadcastReceiver? = null
 
     // Bind Bonjour dials to an available LAN, even if cellular is the default route.
@@ -687,6 +688,12 @@ class LinkService : Service() {
             packet.length = buf.size
             try { socket.receive(packet) } catch (_: IOException) { return }   // closed in onDestroy
             val knock = String(buf, 0, packet.length) == Protocol.KNOCK
+            // Connected here, unknown to the Mac: ping it, at most once per guard window.
+            if (knock && NetworkInfo.isKnockSource(packet.address) && current != null &&
+                SystemClock.elapsedRealtime() - lastProbeKnock >= FLAP_GUARD_MS) {
+                lastProbeKnock = SystemClock.elapsedRealtime()
+                Link.probeLink()
+            }
             if (knock && NetworkInfo.isKnockSource(packet.address) && current == null && store.isPaired) {
                 // Parked: the Mac may have turned auto-connect back on, and only a dial can ask it.
                 // Its own 10 s limit, not the flap guard: that one would swallow the wake.

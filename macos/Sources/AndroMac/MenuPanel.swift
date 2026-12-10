@@ -330,11 +330,8 @@ struct MenuPanel: View {
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private var clipboard: some View {
         let rows = allClips ? clipPool : Array(clipPool.prefix(3))
-        let header = HStack(spacing: 0) {
-            sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count) {
-                state.showMainWindow(.clipboard)
-            }
-            moreToggle(hidden: clipPool.count - rows.count, grown: $allClips)
+        let header = sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count, hidden: clipPool.count - rows.count, grown: $allClips) {
+            state.showMainWindow(.clipboard)
         }
         .openSectionBar(allClips)
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -411,34 +408,31 @@ struct MenuPanel: View {
     }
 
 
-    /// A section's name opens its full history in the window.
-    private func sectionHeader(_ title: LocalizedStringKey, count: Int? = nil,
-                               openWindow: @escaping () -> Void) -> some View {
-        SectionTitle(title, count: count, action: openWindow)
-    }
-
-    /// At the trailing end of a section's title, as Notification Center puts Show Less: grows
-    /// the list in place and folds it again. The count stays in the title alone; a second number
-    /// here, capped at what the panel lists, disagreed with it.
-    @ViewBuilder
-    private func moreToggle(hidden: Int, grown: Binding<Bool>) -> some View {
-        if hidden > 0 || grown.wrappedValue {
-            Button {
-                withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() }
-            } label: {
-                // The Wi-Fi menu's Other Networks: a chevron that turns down as the list opens.
+    /// As the Wi-Fi menu's Other Networks: the whole title row grows the list in place and folds
+    /// it again, its chevron turning down. A section with nothing more to show opens its page in
+    /// the window instead; either way the window is in the row's context menu.
+    private func sectionHeader(_ title: LocalizedStringKey, count: Int? = nil, hidden: Int,
+                               grown: Binding<Bool>, openWindow: @escaping () -> Void) -> some View {
+        let grows = hidden > 0 || grown.wrappedValue
+        return Button {
+            if grows { withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() } }
+            else { openWindow() }
+        } label: {
+            HStack(spacing: Theme.Space.small) {
+                SectionTitle(title, count: count)
                 Image(systemName: "chevron.right")
                     .font(Theme.Font.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .rotationEffect(.degrees(grown.wrappedValue ? 90 : 0))
                     .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
-                    .contentShape(Circle())
-                    .hoverHighlight()
             }
-            .accessibilityLabel(grown.wrappedValue ? String(localized: "Show less") : String(localized: "Show more"))
-            .buttonStyle(.plain)
-            .fixedSize()
+            .contentShape(Rectangle())
+            .hoverHighlight()
         }
+        .buttonStyle(.plain)
+        .contextMenu { Button("Open in window", action: openWindow) }
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
     }
 
     /// A list at its own height, scrolling once grown past `listMax`. Fixed height: inside
@@ -503,11 +497,8 @@ struct MenuPanel: View {
             }.reduce(0, +)
                 + (openStacks.contains(stack.id) ? Self.stackLineHeight : 0)
         }
-        let header = HStack(spacing: 0) {
-            sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count) {
-                state.showMainWindow(.notifications)
-            }
-            moreToggle(hidden: all.count - shown.count, grown: $allNotifications)
+        let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications) {
+            state.showMainWindow(.notifications)
         }
         .openSectionBar(allNotifications)
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -559,10 +550,17 @@ struct MenuPanel: View {
         // As Notification Center heads an opened stack: the app's name large, then Show Less and
         // a round Clear for the whole stack.
         HStack(spacing: Theme.Space.small) {
-            Text(stack.entries[0].app)
-                .font(Theme.Font.heading)
-                .lineLimit(1)
-            Spacer(minLength: 0)
+            // The name and the room after it fold the stack too, as on macOS.
+            HStack(spacing: 0) {
+                Text(stack.entries[0].app)
+                    .font(Theme.Font.heading)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { setStack(stack.id, open: false) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Show less"))
             Button {
                 setStack(stack.id, open: false)
             } label: {
