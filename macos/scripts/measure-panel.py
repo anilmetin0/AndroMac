@@ -102,9 +102,16 @@ def main():
         ok = sat <= SPEC["segment_saturation"]
         results.append(ok)
         print(f"{'PASS' if ok else 'FAIL'}  {'selected segment saturation':28s} {sat:7.2f}     (max {SPEC['segment_saturation']})")
+    # With nothing playing there is no track: Sound follows the tiles, and its slot stays empty.
+    if len(top) >= 4 and top[3][0] < 100:
+        top.insert(3, None)
     names = ["phone box", "tile row 1", "tile row 2", "track", "sound"]
-    for i, (size, a, b) in enumerate(top[:5]):
+    for i, module in enumerate(top[:5]):
         name = names[i] if i < len(names) else f"module {i}"
+        if module is None:
+            print(f"SKIP  {name:28s} nothing playing")
+            continue
+        size, a, b = module
         if name == "track":
             check(name, size, *SPEC["track"])
         else:
@@ -112,7 +119,7 @@ def main():
     # Gaps between modules that sit in one group (the separators' gaps are their own).
     for i in range(len(top[:3]) - 1):
         check(f"gap {names[i]} → {names[i + 1]}", (top[i + 1][1] - top[i][2]) / SCALE, *SPEC["gap"])
-    if len(top) >= 5:
+    if len(top) >= 5 and top[3] is not None:
         check("gap track → sound", (top[4][1] - top[3][2]) / SCALE, *SPEC["gap"])
 
     # Corners, on the right edge, where every module meets the panel's column.
