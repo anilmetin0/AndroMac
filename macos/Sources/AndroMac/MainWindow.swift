@@ -271,7 +271,7 @@ struct MainWindow: View {
                         Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
-                            Text(cardStatus(live)).fixedSize()
+                            Text(cardStatus(live, lastSeen: paired?.lastSeen)).fixedSize()
                             Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
                         }
                         .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
@@ -285,12 +285,15 @@ struct MainWindow: View {
             }
             .buttonStyle(.plain)
             .help("Open this phone")
-            .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live))"))
+            .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen))"))
         }
     }
 
-    private func cardStatus(_ live: AppState.DeviceState?) -> String {
-        guard let live else { return String(localized: "Offline") }
+    private func cardStatus(_ live: AppState.DeviceState?, lastSeen: Date?) -> String {
+        guard let live else {
+            guard let lastSeen else { return String(localized: "Offline") }
+            return String(localized: "Last seen \(RelativeTime.string(lastSeen, now: Date()))")
+        }
         let connected = String(localized: "Connected")
         guard let battery = live.battery, Store.shared.syncBattery else { return connected }
         return "\(connected) · \(String(localized: "\(battery.level)%"))"

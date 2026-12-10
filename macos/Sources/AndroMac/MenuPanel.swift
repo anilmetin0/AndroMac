@@ -77,16 +77,18 @@ struct MenuPanel: View {
             } else {
                 onboarding
             }
-            Divider()
-            // As every system menu ends: "Sound Settings…", "Battery Settings…".
-            Button { state.showMainWindow(.setting(.general)) } label: {
-                Text("AndroMac Settings…")
-                    .font(Theme.Font.body)
-                    .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .hoverHighlight()
+            // Paired, the phone's header carries the gear; a second Settings at the foot repeated it.
+            if !isPaired {
+                Divider()
+                Button { state.showMainWindow(.setting(.general)) } label: {
+                    Text("AndroMac Settings…")
+                        .font(Theme.Font.body)
+                        .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .hoverHighlight()
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(Theme.panelInset)
         // Pinned to the top: the window takes its new height at once when a section opens, and
@@ -441,7 +443,8 @@ struct MenuPanel: View {
 
     // MARK: notifications
 
-    /// Consecutive notifications from one app, stacked as Notification Center stacks them.
+    /// Every notification from one app in one stack, newest app first, as Notification Center
+    /// groups them.
     private struct Stack: Identifiable {
         let entries: [NotificationHistory.Entry]
         var id: String { entries[0].id }
@@ -449,11 +452,13 @@ struct MenuPanel: View {
 
     private var stacks: [Stack] {
         var out: [[NotificationHistory.Entry]] = []
+        var index: [String: Int] = [:]
         for entry in history.entries.prefix(Self.notificationsMax) {
             let key = entry.pkg.isEmpty ? entry.app : entry.pkg
-            if let last = out.last?.first, (last.pkg.isEmpty ? last.app : last.pkg) == key {
-                out[out.count - 1].append(entry)
+            if let i = index[key] {
+                out[i].append(entry)
             } else {
+                index[key] = out.count
                 out.append([entry])
             }
         }

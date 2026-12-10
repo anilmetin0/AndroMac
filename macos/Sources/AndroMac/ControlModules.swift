@@ -70,10 +70,11 @@ struct NowPlaying: View {
 
     var body: some View {
         if let cover {
-            // With a cover, as Now Playing shows it: the art, and behind everything the same art
-            // blurred into a backdrop, dimmed so the title and the controls stay legible.
+            // As Music's Now Playing: the cover, and behind everything the same cover blurred and
+            // saturated into a colour field, darkened so white text and controls read on any art.
             content(cover)
                 .padding(Theme.Space.small + 2)
+                .environment(\.colorScheme, .dark)
                 .background {
                     // Filled into the card's own frame: a bare scaledToFill image grows past it.
                     Color.clear
@@ -81,55 +82,63 @@ struct NowPlaying: View {
                             Image(nsImage: cover)
                                 .resizable()
                                 .scaledToFill()
-                                .blur(radius: 28, opaque: true)
-                                .saturation(1.3)
+                                .scaleEffect(1.4)
+                                .blur(radius: 36, opaque: true)
+                                .saturation(1.6)
+                                .id(media.art)
+                                .transition(.opacity)
                         }
-                        .overlay(colorScheme == .dark ? Color.black.opacity(0.35) : Color.white.opacity(0.35))
+                        .overlay(LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.4)],
+                                                startPoint: .top, endPoint: .bottom))
                         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
-                        .animation(.easeInOut(duration: 0.4), value: media.art)
                 }
-                .transition(.opacity)
+                .animation(.easeInOut(duration: 0.5), value: media.art)
         } else {
             content(nil)
         }
     }
 
+    private static let artSize: CGFloat = 64
+
     private func content(_ cover: NSImage?) -> some View {
-        VStack(spacing: Theme.Space.small) {
-            HStack(spacing: Theme.Space.small + 2) {
+        HStack(spacing: Theme.Space.medium) {
+            Group {
                 if let cover {
                     Image(nsImage: cover)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
-                        // The player's icon on the cover's corner, as macOS badges a document.
-                        .overlay(alignment: .bottomTrailing) {
-                            AppIcon(pkg: media.pkg, fallback: media.app, size: 16).offset(x: 4, y: 4)
-                        }
-                        .accessibilityHidden(true)
+                        .id(media.art)
+                        .transition(.opacity)
                 } else {
-                    AppIcon(pkg: media.pkg, fallback: media.app, size: 36)
+                    AppIcon(pkg: media.pkg, fallback: media.app, size: Self.artSize * 0.6)
+                        .frame(width: Self.artSize, height: Self.artSize)
+                        .background(.primary.opacity(0.06))
                 }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(media.title)
-                        .font(Theme.Font.heading)
-                        .lineLimit(1)
-                    Text(byline)
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+            }
+            .frame(width: Self.artSize, height: Self.artSize)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(media.title)
+                    .font(Theme.Font.heading)
+                    .lineLimit(1)
+                Text(byline)
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                HStack(spacing: Theme.Space.large) {
+                    control("backward.fill", String(localized: "Previous"), "previous", size: 15)
+                    control(media.playing ? "pause.fill" : "play.fill",
+                            media.playing ? String(localized: "Pause") : String(localized: "Play"),
+                            media.playing ? "pause" : "play", size: 20)
+                    control("forward.fill", String(localized: "Next"), "next", size: 15)
                 }
-                Spacer(minLength: 0)
+                .padding(.leading, -8)
+                .padding(.top, 2)
             }
-            HStack(spacing: Theme.Space.xxlarge) {
-                control("backward.fill", String(localized: "Previous"), "previous", size: 15)
-                control(media.playing ? "pause.fill" : "play.fill",
-                        media.playing ? String(localized: "Pause") : String(localized: "Play"),
-                        media.playing ? "pause" : "play", size: 20)
-                control("forward.fill", String(localized: "Next"), "next", size: 15)
-            }
+            Spacer(minLength: 0)
         }
     }
 

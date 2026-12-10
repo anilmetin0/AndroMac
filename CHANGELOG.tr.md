@@ -14,6 +14,11 @@ derlemeler bunun yerine commit'lerini listeler.
 - **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
   modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
   kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
+- Bildirimler, Bildirim Merkezi'ndeki gibi bütün listede uygulamaya göre yığılır; kartların
+  çerçevesi kalktı. Şarkı kartında kapak büyüdü, düğmeler yanına geçti, arkadaki bulanık kapak
+  daha canlı; kapaktaki harf rozeti kalktı.
+- Son görülme: Mac'in kenar çubuğundaki kart ve telefonun ana ekranı karşı tarafın en son ne
+  zaman bağlı olduğunu yazar. Paneldeki ikinci Ayarlar satırı kalktı, başlıktaki çark duruyor.
 - Açılan bildirim simgesini ve başlık satırını korur, metnin tamamını resminin yanında gösterir,
   düğmelerini Bildirim Merkezi'ndeki gibi tek sırada eşit genişlikte dizer.
 - **Panel yumuşakça büyüyüp küçülür:** bir liste ya da satır açılınca yeni boyuna atlamaz.

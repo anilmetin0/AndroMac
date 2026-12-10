@@ -98,7 +98,9 @@ private struct SwipeToRemove: ViewModifier {
                     Text("Clear")
                         .font(Theme.Font.label.weight(.semibold))
                         .foregroundStyle(.primary)
-                        .frame(width: max(Self.reveal - Theme.Space.small, -offset - Theme.Space.small))
+                        // Only as wide as the gap the row has uncovered: a row has no fill of its
+                        // own, and a wider button showed through its text.
+                        .frame(width: max(0, -offset - Theme.Space.small))
                         .frame(maxHeight: .infinity)
                         .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous),
                                       interactive: true)
@@ -693,10 +695,6 @@ struct NotificationRow: View {
     private func card(_ fill: Double) -> some View {
         RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
             .fill(Color.white.opacity(colorScheme == .dark ? fill : fill * 6))
-            .overlay {
-                RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.06), lineWidth: 0.5)
-            }
     }
 
     /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
@@ -967,8 +965,19 @@ struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
                 } else if hovered || copied {
-                    IconButton(symbol: copied ? "checkmark" : "doc.on.doc",
-                               label: String(localized: "Copy to the Mac clipboard"), active: copied, action: onCopy)
+                    // A bare glyph, as a menu row's accessory: no glass ring inside a highlighted row.
+                    Button(action: onCopy) {
+                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                            .font(Theme.Font.label)
+                            .foregroundStyle(copied ? Color.accentColor : Color.secondary)
+                            .contentTransition(.symbolEffect(.replace))
+                            .frame(width: 24, height: 24)
+                            .contentShape(Circle())
+                            .hoverCircle()
+                    }
+                    .buttonStyle(.plain)
+                    .help(String(localized: "Copy to the Mac clipboard"))
+                    .accessibilityLabel(String(localized: "Copy to the Mac clipboard"))
                 }
             }
             .frame(height: Self.foldedHeight)
