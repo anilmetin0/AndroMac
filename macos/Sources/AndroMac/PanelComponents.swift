@@ -125,8 +125,7 @@ private struct SwipeToRemove: ViewModifier {
                         .frame(width: max(0, -offset - Theme.Space.small))
                         .frame(maxHeight: .infinity)
                         // The card's own corners, as Notification Center's Clear matches its card.
-                        .glassSurface(in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous),
-                                      interactive: true)
+                        .glassSurface(in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.vertical, 2)
