@@ -748,7 +748,7 @@ actor Server {
         case "clipboard":
             // Capped like the phone caps what it sends (PROTOCOL §5): the history keeps 50 of these.
             guard Store.shared.syncClipboard, let raw = msg["text"] as? String, !raw.isEmpty else { break }
-            let text = raw.limited(to: ClipboardWatcher.maxText)
+            let text = ClipboardMessage.clipped(raw)
             await ClipboardWatcher.shared.applyFromPhone(text, sensitive: msg["sensitive"] as? Bool == true)
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
@@ -928,7 +928,8 @@ actor Server {
     /// particular. Returns true if at least one phone took it.
     @discardableResult
     func send(_ msg: sending [String: Any]) async -> Bool {
-        await deliver(msg, to: Array(sessions.keys))
+        guard !sessions.isEmpty, let json = Self.encode(msg) else { return false }
+        return await deliver(json, to: Array(sessions.keys))
     }
 
     /// Send only to the phones the user chose as clipboard targets.
@@ -936,17 +937,17 @@ actor Server {
     /// With two phones, "sync my clipboard" is a different answer for each, so the Mac's clipboard
     /// goes where it was asked to go and nowhere else.
     @discardableResult
-    func sendToClipboardTargets(_ msg: sending [String: Any]) async -> Bool {
+    func sendToClipboardTargets(_ msg: ClipboardMessage) async -> Bool {
         let targets = Store.shared.pairedDevices
             .filter(\.receivesClipboard)
             .map(\.id)
             .filter { sessions[$0] != nil }
-        return await deliver(msg, to: targets)
+        guard !targets.isEmpty, let json = try? msg.json() else { return false }
+        return await deliver(json, to: targets)
     }
 
     /// Encode once, seal per session. `Session.send(json:)` exists for exactly this.
-    private func deliver(_ msg: sending [String: Any], to ids: [String]) async -> Bool {
-        guard !ids.isEmpty, let json = Self.encode(msg) else { return false }
+    private func deliver(_ json: Data, to ids: [String]) async -> Bool {
         var delivered = false
         for deviceID in ids where await send(json: json, to: deviceID) { delivered = true }
         return delivered

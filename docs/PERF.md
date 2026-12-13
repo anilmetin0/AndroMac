@@ -7,7 +7,7 @@ accepting a speedup.
 
 ```sh
 bench=$(mktemp -d)
-swiftc -O -package-name AndroMac macos/Sources/AndroMacKit/{TextLimit,SMS,VerificationCode,WebLink}.swift macos/scripts/measure-text.swift -o "$bench/measure"
+swiftc -O -package-name AndroMac macos/Sources/AndroMacKit/{TextLimit,ClipboardMessage,SMS,VerificationCode,WebLink}.swift macos/scripts/measure-text.swift -o "$bench/measure"
 "$bench/measure"
 ```
 
@@ -1636,3 +1636,37 @@ discarded. The user-initiated queue gave the following medians in ms.
 The smallest set was effectively tied in run 2. The harness rewrites
 eight package paths to isolate receipt and storage. It excludes package
 lookup, phone rendering, icon requests and final screen presentation.
+
+### Mac clipboard preparation through Android receipt
+
+Compare 1cf6a79 and ClipboardMessage. Keep the same 65,536 Character
+prefix on the Mac. Count scalar starts in contiguous UTF-8 when that can
+prove the string fits. For ASCII, count CRLF pairs when needed. Ambiguous
+inputs use the original prefix. JSONEncoder was faster for ordinary
+text, but slower for dense escapes (348 vs 86 µs for 12,000 copies of
+"test" plus LF). For messages of at least 1,024 bytes, use the existing
+JSONSerialization path above one escape per 32 bytes. Both encoders
+perform all string quoting. The text benchmark at the top now runs
+the production message builder.
+
+Two authenticated Swift to Android API 37 connections over adb reverse
+used ABBA and BAAB orders. Per case and connection discard eight of
+40 messages, then take the median of 16 per version. Start with a fresh
+Swift string, time clipping and encoding, send through Session and wait
+for a test reply with SHA-256 of the Android UTF-8 text. The receiver
+also checked message type and timestamp. All 480 final messages matched.
+The harness excludes pasteboard polling, Android's separate UTF-16
+limit, OS clipboard writes and physical Wi-Fi.
+
+| Input | Preparation µs, run 1 | Run 2 | Through reply ms, run 1 | Run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| 65,536 ASCII | 90 → 58 | 91 → 48 | 2.25 → 2.40 | 3.13 → 3.03 |
+| 7,200 copies of İstanbul plus space | 478 → 74 | 493 → 79 | 3.28 → 3.46 | 4.18 → 3.15 |
+| 32,768 emoji | 1,271 → 145 | 1,134 → 143 | 6.53 → 5.87 | 4.48 → 3.86 |
+| 8,192 joined emoji | 1,142 → 135 | 1,054 → 121 | 6.08 → 5.99 | 4.35 → 3.10 |
+| 85,000 dotted capital I | 915 → 616 | 951 → 623 | 5.30 → 5.48 | 3.83 → 3.38 |
+| 30,000 copies of a plus CRLF | 396 → 204 | 393 → 195 | 6.08 → 5.15 | 5.12 → 5.67 |
+
+Preparation improved in both runs. Round-trip changes varied, including
+a 0.55 ms increase for CRLF in run 2. The first candidate without CRLF
+pair counting regressed on that input in both preparation runs.

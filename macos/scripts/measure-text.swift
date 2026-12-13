@@ -21,10 +21,11 @@ enum MeasureText {
     static func main() throws {
         let clips = [String(repeating: "İstanbul hava güzel. ", count: 2000), String(repeating: "a", count: 65536)]
         measure("Clipboard JSON", iterations: 100) { i in
-            let text = clips[i % 2].limited(to: 65536)
-            return try! JSONSerialization.data(withJSONObject: [
-                "t": "clipboard", "text": text, "ts": 1730000000000
-            ], options: [.withoutEscapingSlashes]).count
+            try! ClipboardMessage(clips[i % 2], timestamp: 1730000000000).json().count
+        }
+        let longClips = [String(repeating: "İstanbul ", count: 7200), String(repeating: "👩🏽‍💻", count: 8192)]
+        measure("Long Unicode clipboard JSON", iterations: 60) { i in
+            try! ClipboardMessage(longClips[i % 2], timestamp: 1730000000000).json().count
         }
         let texts = ["Arkadaşlar yarın dışarıda buluşalım mı?", "Your login code is 123456",
                      "See https://example.com", "Merhaba nasılsın? 😃"]
