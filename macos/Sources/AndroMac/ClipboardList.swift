@@ -23,14 +23,15 @@ struct ClipboardList: View {
                     Section {
                         ForEach(group.entries) { entry in
                             ClipboardRow(entry: entry, preview: history.preview(for: entry),
-                                         justCopied: copied == entry.id) {
+                                         justCopied: copied == entry.id) { [feedback = $copied] in
                                 Task {
                                     await ClipboardWatcher.shared.restore(entry.text)
-                                    copied = entry.id
+                                    feedback.wrappedValue = entry.id
                                     try? await Task.sleep(for: .seconds(1.4))
-                                    if copied == entry.id { copied = nil }
+                                    if feedback.wrappedValue == entry.id { feedback.wrappedValue = nil }
                                 }
                             }
+                            .equatable()
                             .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                                       bottom: Theme.Space.tight, trailing: Theme.Space.small))
                             .listRowBackground(Color.clear)
@@ -71,7 +72,12 @@ struct ClipboardList: View {
 }
 
 /// The device's square, the text and when it was copied; the row lights up under the pointer.
-private struct ClipboardRow: View {
+private struct ClipboardRow: View, Equatable {
+    // Each immutable entry has its own UUID. The tap always restores that entry.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.entry.id == rhs.entry.id && lhs.justCopied == rhs.justCopied
+    }
+
     let entry: ClipboardHistory.Entry
     let preview: String
     let justCopied: Bool
