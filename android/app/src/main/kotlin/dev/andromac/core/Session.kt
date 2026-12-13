@@ -51,7 +51,9 @@ class Session internal constructor(
     fun receive(): JSONObject {
         val ct = readFrame(input)
         val pt = Crypto.open(recvKey, recvCounter++, ct)   // an AEAD failure means: drop the link
-        return JSONObject(String(pt, Charsets.UTF_8))
+        // Large Base64 frames are ASCII. Only use the cheaper single-byte decoder after checking every byte.
+        val charset = if (pt.size >= Protocol.FILE_CHUNK && pt.all { it >= 0 }) Charsets.ISO_8859_1 else Charsets.UTF_8
+        return JSONObject(String(pt, charset))
     }
 
     override fun close() {
