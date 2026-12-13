@@ -1,8 +1,27 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import AndroMacKit
 
 struct FileNamesTests {
+    @Test func incomingChunksRespectSizeLimitsAndExtendTheRunningHash() async throws {
+        let full = Data(repeating: 0xff, count: FileTransferMath.chunkSize)
+        let tail = Data([1, 2, 3])
+        let initial = SHA256()
+        let first = await FileTransferMath.decodeChunk(full.base64EncodedString(), remaining: Int64(full.count), hash: initial)
+        let partial = try #require(first)
+        #expect(partial.data == full)
+        let last = await FileTransferMath.decodeChunk(tail.base64EncodedString(), remaining: 3, hash: partial.hash)
+        let complete = try #require(last)
+        #expect(complete.hash.finalize() == SHA256.hash(data: full + tail))
+        #expect(initial.finalize() == SHA256.hash(data: Data()))
+        for raw in ["!!!!", (full + Data([1])).base64EncodedString(), (full + tail).base64EncodedString()] {
+            let result = await FileTransferMath.decodeChunk(raw, remaining: .max, hash: initial)
+            #expect(result == nil)
+        }
+        let overflow = await FileTransferMath.decodeChunk(tail.base64EncodedString(), remaining: 2, hash: initial)
+        #expect(overflow == nil)
+    }
 
     @Test func fileChunkPreservesPayloadAndFitsTheEncryptedFrame() throws {
         let id = String(repeating: "f", count: 32)
