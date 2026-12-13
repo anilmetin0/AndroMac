@@ -40,3 +40,26 @@ struct SealedPictureTests {
         #expect(SealedFile.openSealed(jpeg, key: key) == nil)       // an unsealed file is not read
     }
 }
+
+struct HistoryWriterTests {
+    @Test func flushKeepsTheNewestSnapshotAndClearWinsOverQueuedWrites() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("history.json")
+        let writer = HistoryWriter(url: url)
+        let key = SealedFile.key(from: Data(repeating: 7, count: 32))
+        let large = Array(repeating: String(repeating: "a", count: 65_536), count: 50)
+        writer.save(large, key: key)
+        writer.save(["latest"], key: key)
+        writer.drain()
+
+        let raw = try Data(contentsOf: url)
+        let plain = try #require(SealedFile.openSealed(raw, key: key))
+        #expect(try JSONDecoder().decode([String].self, from: plain) == ["latest"])
+
+        writer.save(large, key: key)
+        writer.clear()
+        writer.drain()
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+}

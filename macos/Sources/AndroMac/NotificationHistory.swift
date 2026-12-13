@@ -21,6 +21,7 @@ final class NotificationHistory: ObservableObject {
 
     private let limit = 200
     private let fileURL: URL
+    private let writer: HistoryWriter
     private let imagesURL: URL
 
     @Published private(set) var entries: [Entry] = []
@@ -36,6 +37,7 @@ final class NotificationHistory: ObservableObject {
         fileURL = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AndroMac/history.json")
+        writer = HistoryWriter(url: fileURL)
         imagesURL = fileURL.deletingLastPathComponent().appendingPathComponent("images", isDirectory: true)
         load()
     }
@@ -161,7 +163,7 @@ final class NotificationHistory: ObservableObject {
         loadTask?.cancel(); loadTask = nil
         loaded = true
         guard !DemoMode.isOn else { return }
-        try? FileManager.default.removeItem(at: fileURL)
+        writer.clear()
         try? FileManager.default.removeItem(at: imagesURL)
     }
 
@@ -208,19 +210,13 @@ final class NotificationHistory: ObservableObject {
         saveTask?.cancel()
         saveTask = nil
         save()
+        writer.drain()
     }
 
     /// Sealed with `Store.historyKey`, so the file is useless to anything without the Keychain.
     /// Never in a demo: its seeded entries would replace the user's real history.
     private func save() {
-        guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey,
-              let plain = try? JSONEncoder().encode(entries),
-              let data = SealedFile.seal(plain, key: key) else { return }
-        // Private data (clipboard text, notification bodies): owner-only directory.
-        try? FileManager.default.createDirectory(
-            at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700]
-        )
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey else { return }
+        writer.save(entries, key: key)
     }
 }
