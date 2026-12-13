@@ -82,7 +82,7 @@ object Link {
      * decide whether to let it in (PROTOCOL §3).
      */
     internal fun attach(s: Session, hello: JSONObject) {
-        io.execute { write(s, hello) }
+        io.execute { write(s) { it.send(hello) } }
         session = s
         // A copy the dead link swallowed goes again, first thing on the new one: only to the Mac it
         // was meant for, and only while it is still the latest thing the user copied.
@@ -125,11 +125,15 @@ object Link {
     }
 
     /** True if the message was queued. With no link it is dropped silently (PROTOCOL §6 — nothing is buffered). */
-    fun send(msg: JSONObject): Boolean {
+    fun send(msg: JSONObject): Boolean = enqueue { it.send(msg) }
+
+    internal fun sendFileChunk(json: ByteArray): Boolean = enqueue { it.sendJson(json) }
+
+    private inline fun enqueue(crossinline send: (Session) -> Unit): Boolean {
         val s = session ?: return false
         io.execute {
             if (session !== s) return@execute        // drop it if the link changed in the meantime
-            write(s, msg)
+            write(s, send)
         }
         return true
     }
@@ -180,9 +184,9 @@ object Link {
         unconfirmed = null
     }
 
-    private fun write(s: Session, msg: JSONObject) {
+    private inline fun write(s: Session, send: (Session) -> Unit) {
         try {
-            s.send(msg)
+            send(s)
         } catch (e: Exception) {
             Log.w(TAG, "send failed, dropping the link", e)
             s.close()
