@@ -17,17 +17,18 @@ struct ClipboardList: View {
     }
 
     /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
-    private var days: [(day: Date, entries: [ClipboardHistory.Entry])] {
+    private func days(_ entries: [ClipboardHistory.Entry]) -> [(day: Date, entries: [ClipboardHistory.Entry])] {
         let calendar = Calendar.current
-        return Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.date) }
+        return Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
             .map { (day: $0.key, entries: $0.value) }
             .sorted { $0.day > $1.day }
     }
 
     var body: some View {
+        let matches = filtered
         VStack(spacing: 0) {
             List {
-                ForEach(days, id: \.day) { group in
+                ForEach(days(matches), id: \.day) { group in
                     Section {
                         ForEach(group.entries) { entry in
                             ClipboardRow(entry: entry,
@@ -66,14 +67,14 @@ struct ClipboardList: View {
             .scrollContentBackground(.hidden)
             .softScrollEdges()
             .emptyState(
-                filtered.isEmpty,
+                matches.isEmpty,
                 symbol: "doc.on.clipboard",
                 message: history.entries.isEmpty
                     ? String(localized: "Text you copy on either device appears here.")
                     : String(localized: "No entries match your search.")
             )
         }
-        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(filtered.count) / \(history.entries.count)"))
+        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 }
 

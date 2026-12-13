@@ -21,10 +21,11 @@ struct AppsList: View {
     }
 
     var body: some View {
+        let matches = filtered
         VStack(spacing: 0) {
             // A header names the three switches, so the rows under it can carry them bare.
-            if !filtered.isEmpty { AppColumns.header }
-            List(filtered) { app in
+            if !matches.isEmpty { AppColumns.header }
+            List(matches) { app in
                 AppColumns.row(app, modes: modes)
                     .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                               bottom: Theme.Space.tight, trailing: Theme.Space.small))
@@ -35,14 +36,14 @@ struct AppsList: View {
             .scrollContentBackground(.hidden)
             .softScrollEdges()
             .emptyState(
-                filtered.isEmpty,
+                matches.isEmpty,
                 symbol: "square.grid.2x2",
                 message: modes.apps.isEmpty
                     ? String(localized: "Apps appear here after their first notification.")
                     : String(localized: "No apps match your search.")
             )
 
-            if !filtered.isEmpty {
+            if !matches.isEmpty {
                 Text("Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound.")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
@@ -53,7 +54,7 @@ struct AppsList: View {
                     .padding(.vertical, Theme.Space.small)
             }
         }
-        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(filtered.count) / \(modes.apps.count)"))
+        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(modes.apps.count)"))
     }
 }
 
