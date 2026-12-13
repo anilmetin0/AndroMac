@@ -133,7 +133,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     }
 
     public static func id(of key: Data) -> String {
-        SHA256.hash(data: key).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: key).lowercaseHex
     }
 
     /// Short and safe to show or log: the first 8 hex characters of the id. Display only.

@@ -194,7 +194,7 @@ final class FileTransfer: ObservableObject {
         // `file_done` follows the last chunk on the same connection, so it cannot overtake it.
         if out.sent >= out.size {
             out.phase = .done
-            let hash = Self.hex(out.hasher.finalize())
+            let hash = out.hasher.finalize().lowercaseHex
             await Server.shared.send(["t": "file_done", "id": out.id, "sha256": hash], to: out.peer)
         }
     }
@@ -317,7 +317,7 @@ final class FileTransfer: ObservableObject {
         guard let inc = incoming, inc.id == id, let handle = inc.handle else { return }
         try? handle.close()
         let claimed = (msg["sha256"] as? String ?? "").lowercased()
-        guard inc.received == inc.size, Self.hex(inc.hasher.finalize()) == claimed else {
+        guard inc.received == inc.size, inc.hasher.finalize().lowercaseHex == claimed else {
             discardIncoming()
             await Server.shared.send(["t": "file_result", "id": id, "ok": false, "reason": "hash_mismatch"], to: inc.peer)
             return
@@ -458,7 +458,7 @@ final class FileTransfer: ObservableObject {
     /// A stable, path-free name for the temporary preview: the file name itself may contain
     /// anything, and it does not belong in a path we build.
     private static func id(from file: URL) -> String {
-        SHA256.hash(data: Data(file.path.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: Data(file.path.utf8)).prefix(8).lowercaseHex
     }
 
     // MARK: helpers
@@ -483,11 +483,7 @@ final class FileTransfer: ObservableObject {
     }
 
     private static func newID() -> String {
-        (0..<16).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max)) }.joined()
-    }
-
-    private static func hex(_ digest: SHA256Digest) -> String {
-        digest.map { String(format: "%02x", $0) }.joined()
+        (0..<16).map { _ in UInt8.random(in: .min ... .max) }.lowercaseHex
     }
 }
 
