@@ -789,3 +789,30 @@ one notification. File checks halved, with no cross-notification URL
 cache. This excludes temporary copying and notification delivery.
 Three misses issued one request. Source checks, disk writes and reset
 ran against temporary files with server sends stubbed.
+
+## Android notification app icons
+
+Compared with c8244c2 in one debug APK on an isolated API 37 emulator.
+Synthetic packages used the same real application icon, loaded through
+PackageManager and rasterized to 40 dp off the main thread. Timers began
+after loading rows, before Compose content setup. A SideEffect recorded
+when the first five icons were composed, then the list jumped to row 15
+and back. Medians of four launches per variant and size in ABBA order
+twice, including the first launch. Times in ms, measured to composition,
+excluding actual display scanout and real installed package variation.
+
+| Apps | First five | Jump to row 15 | Open, jump and return | Bitmaps drawn |
+| ---: | ---: | ---: | ---: | ---: |
+| 40 | 82.37 → 36.50 | 37.32 → 57.18 | 174.44 → 153.61 | 40 → 32 |
+| 200 | 81.70 → 28.01 | 28.05 → 38.96 | 152.09 → 108.08 | 200 → 32 |
+| 500 | 118.37 → 29.67 | 23.47 → 32.52 | 172.73 → 95.05 | 500 → 32 |
+
+The immediate first jump took longer despite earlier first icons and
+lower combined time. Purely on-demand loading also increased the full
+40-row sequence (137 → 179 ms in a separate trial). Warming 32 icons
+overlaps startup. The 48-entry cache can reload evicted items on return.
+In a separate run, jumps to rows 15, 70, 140, 220, 290 and back to zero
+rasterized 100 icons total, reached 48 cached and left zero in the new
+cache after Forget. Destroying the activity during the first draw
+cancelled the warm-up after one bitmap. No existing phone or running
+emulator was used for these tests.
