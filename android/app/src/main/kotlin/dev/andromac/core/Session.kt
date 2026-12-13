@@ -39,8 +39,11 @@ class Session internal constructor(
     private var recvCounter = 1L
 
     @Synchronized
-    fun send(msg: JSONObject) {
-        val ct = Crypto.seal(sendKey, sendCounter++, msg.toString().toByteArray(Charsets.UTF_8))
+    fun send(msg: JSONObject) = sendJson(msg.toString().toByteArray(Charsets.UTF_8))
+
+    @Synchronized
+    internal fun sendJson(json: ByteArray) {
+        val ct = Crypto.seal(sendKey, sendCounter++, json)
         writeFrame(output, ct)
     }
 

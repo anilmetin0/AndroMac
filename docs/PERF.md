@@ -56,3 +56,26 @@ and 330 × 1015 points respectively. An independent comparison against the
 previous formulas matched 896 inputs covering open and folded cards, pictures,
 buttons, links, codes and stack depths. This experiment did not measure total
 window launch latency.
+
+## Android to Mac file transfer
+
+Compared with 0e98a3b using an API 37 emulator and a Mac connected via ADB
+reverse over loopback. The Android sender used release Kotlin classes compiled
+to DEX, the actual Link queue and Session, and the Mac used Session.accept.
+A temporary harness read a seeded 12,058,731-byte file (Java Random seed 12),
+sent 23 full chunks and a 107-byte tail with eight in flight, wrote the
+destination and verified each sequence number and the SHA-256 digest.
+Each run discarded a warm-up transfer and timed seven more from first read
+through digest confirmation. Pairing and the consent UI were outside the timer.
+
+| Build order | Previous median | New median | Speedup |
+| --- | ---: | ---: | ---: |
+| Previous, new | 292.65 ms | 107.54 ms | 2.72× |
+| New, previous | 290.94 ms | 104.38 ms | 2.79× |
+
+In isolation, Base64 plus JSON framing fell from 4.67 to 0.41 ms per full
+chunk. Android's JSON writer escaped slashes. For 512 KiB of 0xFF, the sealed
+payload used to reach 1,398,194 bytes, above the 1 MiB frame limit. Encoding
+standard Base64 into the frame brought it to 699,144 bytes. FileChunkTest
+covers that case, buffer reuse and padding. Physical Wi-Fi and phone storage
+can limit throughput independently.
