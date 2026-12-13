@@ -60,9 +60,6 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let title = Self.tidy(clip(msg["title"], 2048))
         let text = Self.tidy(clip(msg["text"], 2048))
         let silent = msg["silent"] as? Bool == true
-        // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
-        let quiet = AppModes.shared.isQuiet(pkg)
-
         // The TITLE_ONLY tier: the content never left the phone, and we do not invent it here either.
         let redacted = msg["redacted"] as? Bool ?? false
 
@@ -81,26 +78,6 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let banner = AppModes.shared.showsBanner(pkg)
         let keep = AppModes.shared.keepsHistory(pkg)
 
-        let content = UNMutableNotificationContent()
-        content.title = redacted ? app : title
-        content.subtitle = redacted ? "" : app
-        content.body = redacted ? String(localized: "Content hidden") : text
-        content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
-        // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
-        content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
-        if silent || quiet { content.interruptionLevel = .passive }
-        // A web address in the text gets an Open link button; never on a redacted notification.
-        let link = redacted ? nil : WebLink.find(in: title + "\n" + text)
-        if let link { content.userInfo["link"] = link.absoluteString }
-        // A one-time code gets Copy code, the same code the panel row offers.
-        let code = redacted ? nil : VerificationCode.find(in: title + "\n" + text)
-        if let code { content.userInfo["code"] = code }
-
-        // A category is ALWAYS registered: even with no actions we still offer "Mute".
-        content.categoryIdentifier = registerCategory(
-            for: actions, link: link != nil, code: code != nil
-        )
-
         // Every package without an icon on disk is asked for once per session, whatever this
         // notification attaches: the panel and the lists draw the icon too.
         if !pkg.isEmpty { IconCache.shared.requestIfMissing(pkg, from: peer) }
@@ -111,29 +88,6 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Saved only for the history; a banner alone takes the picture straight from the message.
         let imageName = redacted || !keep ? nil : (image.flatMap(history.saveImage) ?? history.image(forID: historyID) ?? history.image(forID: id))
 
-        // Attach the picture or avatar if there is one, the app icon otherwise. The temporary copy
-        // is handed to UserNotifications and deleted after `add` completes (or right away if the
-        // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
-        // The picture is decrypted into that temporary file only; UserNotifications needs a file.
-        var temporaryFile: URL?
-        if banner {
-            let pictureData = redacted ? nil : image?.data ?? history.imageData(named: imageName)
-            let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
-            let picture = pictureData.flatMap { data in
-                pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
-            }
-            let icon = pkg.isEmpty ? nil : IconCache.shared.cachedURL(for: pkg).flatMap(Self.temporaryCopy(of:))
-            if picture != nil, let icon { try? FileManager.default.removeItem(at: icon) }
-            if let copy = picture ?? icon {
-                if let attachment = try? UNNotificationAttachment(identifier: "image", url: copy) {
-                    content.attachments = [attachment]
-                    temporaryFile = copy
-                } else {
-                    try? FileManager.default.removeItem(at: copy)
-                }
-            }
-        }
-
         if keep {
             history.add(
                 .init(id: id, app: app, pkg: pkg, title: title, text: text, date: Date(), image: imageName, peer: peer, actions: actions),
@@ -142,8 +96,52 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         }
 
         guard banner else { return }
+        // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
+        let quiet = AppModes.shared.isQuiet(pkg)
+
+        let content = UNMutableNotificationContent()
+        content.title = redacted ? app : title
+        content.subtitle = redacted ? "" : app
+        content.body = redacted ? String(localized: "Content hidden") : text
+        content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
+        // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
+        content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
+        if silent || quiet { content.interruptionLevel = .passive }
+        // A web address in the text gets an Open link button; never on a redacted notification.
+        let summary = redacted ? "" : title + "\n" + text
+        let link = redacted ? nil : WebLink.find(in: summary)
+        if let link { content.userInfo["link"] = link.absoluteString }
+        // A one-time code gets Copy code, the same code the panel row offers.
+        let code = redacted ? nil : VerificationCode.find(in: summary)
+        if let code { content.userInfo["code"] = code }
+
+        // A category is ALWAYS registered: even with no actions we still offer "Mute".
+        content.categoryIdentifier = registerCategory(
+            for: actions, link: link != nil, code: code != nil
+        )
+
+        // Attach the picture or avatar if there is one, the app icon otherwise. The temporary copy
+        // is handed to UserNotifications and deleted after `add` completes (or right away if the
+        // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
+        // The picture is decrypted into that temporary file only; UserNotifications needs a file.
+        var temporaryFile: URL?
+        let pictureData = redacted ? nil : image?.data ?? history.imageData(named: imageName)
+        let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
+        let picture = pictureData.flatMap { data in
+            pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
+        }
+        let icon = picture != nil || pkg.isEmpty ? nil : IconCache.shared.cachedURL(for: pkg).flatMap(Self.temporaryCopy(of:))
+        if let copy = picture ?? icon {
+            if let attachment = try? UNNotificationAttachment(identifier: "image", url: copy) {
+                content.attachments = [attachment]
+                temporaryFile = copy
+            } else {
+                try? FileManager.default.removeItem(at: copy)
+            }
+        }
+
         let iconToRemove = temporaryFile
-        center.add(UNNotificationRequest(identifier: Self.identifier(id, peer: peer), content: content, trigger: nil)) { error in
+        center.add(UNNotificationRequest(identifier: historyID, content: content, trigger: nil)) { error in
             if let error { NSLog("AndroMac: could not present the notification — \(error.localizedDescription)") }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
@@ -152,8 +150,12 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// Without the blank lines apps pad their text with: a mail's big text ending in empty lines
     /// was drawn as a tall row with nothing in its lower half.
     static func tidy(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.utf8.contains(10) {
+            return trimmed.allSatisfy(\.isWhitespace) ? "" : trimmed
+        }
         var lines: [Substring] = []
-        for line in text.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\n", omittingEmptySubsequences: false) {
+        for line in trimmed.split(separator: "\n", omittingEmptySubsequences: false) {
             let blank = line.allSatisfy(\.isWhitespace)
             // One blank line is a paragraph break; a run of them is padding.
             if blank, lines.last?.allSatisfy(\.isWhitespace) == true { continue }
@@ -206,7 +208,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func clip(_ value: Any?, _ limit: Int) -> String {
-        String((value as? String ?? "").prefix(limit))
+        (value as? String ?? "").limited(to: limit)
     }
 
     // MARK: categories

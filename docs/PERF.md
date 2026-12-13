@@ -260,3 +260,28 @@ compared with its input. The harness also reloaded a newer snapshot after
 an immediate flush, cleared while a save was pending, and verified 0700
 directories. These measurements cover local persistence, not app launch
 or device sync.
+
+## Mac notification routing
+
+Compared with ec9fca2, optimized builds in both orders. Each batch called
+NotificationMirror.show for 100 IDs with a long single-line Turkish body,
+a URL, a verification code and a reply action. Median of seven batches after
+one warm-up. The isolated harness used the real history and request-building
+code with a synthetic settings source, icon provider and request sink.
+Times in ms exclude the network, persistence, system delivery and drawing.
+
+| Route | Before, two runs | After, two runs |
+| --- | ---: | ---: |
+| History only | 179.73 / 173.56 | 1.96 / 2.22 |
+| Both switches off | 174.91 / 171.55 | 0.31 / 0.35 |
+| Notification Center only | 178.50 / 172.07 | 170.11 / 169.03 |
+| Both switches on | 179.13 / 173.67 | 172.46 / 169.46 |
+| Unchanged silent replay | 2.73 / 2.74 | 0.42 / 0.43 |
+
+Quiet delivery still creates a list request when the app's banner switch
+is on. The harness checked 32 combinations of switches, silence, quiet
+delivery and redaction, plus 8,000 whitespace and Unicode comparisons.
+For 12 image-bearing requests the number of extra icon lookups for
+attachments fell from 12 to zero. All 36 attachment cases per run retained
+one attachment and left no temporary files. The attachment check needed
+a run outside the sandbox, including for the baseline.
