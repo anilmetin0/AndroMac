@@ -1,6 +1,7 @@
 import AndroMacKit
 import AppKit
 import Foundation
+import Observation
 import SwiftUI
 
 /// The single state object the menu bar UI reads from.
@@ -94,6 +95,13 @@ final class AppState: ObservableObject {
         }
     }
 
+    // Only the card reading this phone's controls should refresh on a volume change.
+    @MainActor @Observable final class Controls: Equatable {
+        var system: PhoneSystem?
+        nonisolated init() {}
+        nonisolated static func == (lhs: Controls, rhs: Controls) -> Bool { lhs === rhs }
+    }
+
     /// What one connected phone is reporting right now.
     ///
     /// Everything the Mac learns about a phone hangs off its session, so when the Mac holds several
@@ -108,7 +116,7 @@ final class AppState: ObservableObject {
         /// The AndroMac version the phone runs, from its hello; nil from a phone too old to say.
         var appVersion: AppVersion?
         var lastClipboard: String = ""
-        var system: PhoneSystem?
+        let controls = Controls()
         /// The IPv4 address the session came from. Screen mirroring finds the phone in adb by it.
         var host: String?
     }

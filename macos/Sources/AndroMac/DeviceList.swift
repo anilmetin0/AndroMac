@@ -220,13 +220,13 @@ struct DeviceCard: View {
             }
             if connected {
                 actions
-                if (Store.shared.syncMedia && live?.media != nil) || live?.system != nil {
+                if (Store.shared.syncMedia && live?.media != nil) || live?.controls.system != nil {
                     Divider()
                 }
                 if let media = Store.shared.syncMedia ? live?.media : nil {
                     NowPlaying(media: media, deviceID: device.id)
                 }
-                if let system = live?.system {
+                if let system = live?.controls.system {
                     if inWindow {
                         SoundRow(deviceID: device.id, system: system)
                     } else {
@@ -440,7 +440,7 @@ struct DeviceCard: View {
             }
         }
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: confirmForget))
-        if let system = live?.system {
+        if let system = live?.controls.system {
             items += [.separator, .header(String(localized: "Ringer"))]
             items += PhoneControls.ringerItems(deviceID: device.id, system: system)
         }
