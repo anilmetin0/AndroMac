@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -53,5 +54,22 @@ public enum NotificationImage {
         if data.starts(with: [0xFF, 0xD8, 0xFF]) { return .jpeg }
         if data.starts(with: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) { return .png }
         return nil
+    }
+}
+
+/// One pair per live media session. Keep only sanitized pixels and fingerprints of the inputs.
+package struct MediaIcons {
+    private var slots: [(digest: SHA256.Digest, data: Data)?] = [nil, nil]
+    package init() {}
+
+    package mutating func icon(_ raw: Any?, at index: Int) -> Data? {
+        guard let text = raw as? String, !text.isEmpty,
+              text.utf8.count <= NotificationImage.maxBase64 else { return nil }
+        let digest = SHA256.hash(data: Data(text.utf8))
+        if let hit = slots[index], hit.digest == digest { return hit.data }
+        guard let clean = NotificationImage.sanitize(base64: text, kind: "picture") else { return nil }
+        // A compressed input can expand well past the wire limit when re-encoded.
+        if clean.data.count <= NotificationImage.maxBytes { slots[index] = (digest, clean.data) }
+        return clean.data
     }
 }

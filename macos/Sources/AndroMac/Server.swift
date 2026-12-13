@@ -571,8 +571,9 @@ actor Server {
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
+        var mediaIcons = MediaIcons()
         // The hello a paused phone was let in on was read before this loop existed.
-        if let first { await handle(first, bytes: 0, from: deviceID) }
+        if let first { await handle(first, bytes: 0, from: deviceID, mediaIcons: &mediaIcons) }
 
         // One timer per phone. PROTOCOL §6.1 still holds: the phone never sets a timer of its own,
         // it only answers, so N phones cost N pings from the Mac and nothing on the battery side.
@@ -594,7 +595,7 @@ actor Server {
             do {
                 let (msg, bytes) = try await session.receiveCounted()
                 guard sessions[deviceID] === session else { break }
-                await handle(msg, bytes: bytes, from: deviceID)
+                await handle(msg, bytes: bytes, from: deviceID, mediaIcons: &mediaIcons)
             } catch {
                 NSLog("AndroMac: session ended — \(error.localizedDescription)")
                 break
@@ -670,7 +671,7 @@ actor Server {
 
     // MARK: incoming messages
 
-    private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String) async {
+    private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String, mediaIcons: inout MediaIcons) async {
         let type = msg["t"] as? String ?? ""
         // Privacy: only the message type and size are counted, the content is never logged or stored.
         await MainActor.run { LinkStats.shared.recordReceived(type, bytes: bytes) }
@@ -747,6 +748,7 @@ actor Server {
             // active=false → nothing is playing on the phone any more, the row is removed entirely.
             let mediaName = Store.shared.device(id: deviceID)?.name ?? ""
             guard msg["active"] as? Bool == true else {
+                mediaIcons = MediaIcons()
                 await MainActor.run {
                     AppState.shared.update(deviceID: deviceID, name: mediaName) { $0.media = nil }
                 }
@@ -759,11 +761,11 @@ actor Server {
                 app: clip(msg["app"]),
                 pkg: clip(msg["pkg"]),
                 // Untrusted: two at most, each icon checked and re-encoded like a picture.
-                actions: (msg["actions"] as? [[String: Any]] ?? []).prefix(2).compactMap { a in
+                actions: (msg["actions"] as? [[String: Any]] ?? []).prefix(2).enumerated().compactMap { index, a in
                     guard let id = a["id"] as? String, !id.isEmpty, id.count <= 200 else { return nil }
                     return AppState.Media.Action(
                         id: id, name: clip(a["name"]),
-                        icon: NotificationImage.sanitize(base64: a["icon"], kind: "picture")?.data)
+                        icon: mediaIcons.icon(a["icon"], at: index))
                 }
             )
             // Untrusted like a notification's picture: checked and re-encoded before it is shown.
