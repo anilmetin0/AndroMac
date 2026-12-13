@@ -39,14 +39,7 @@ final class ClipboardHistory: ObservableObject {
         }
 
         /// The single-line rendering used in the list.
-        var preview: String { Self.oneLine(text) }
-
-        /// One line of words: newlines, runs of spaces and long rules (----) collapse.
-        static func oneLine(_ text: String) -> String {
-            text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-                .replacingOccurrences(of: "([-=_*])\\1{3,}", with: "$1$1$1", options: .regularExpression)
-                .trimmingCharacters(in: .whitespaces)
-        }
+        var preview: String { ClipboardPreview.oneLine(text) }
     }
 
     private let limit = 50

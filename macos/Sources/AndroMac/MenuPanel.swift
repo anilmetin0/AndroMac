@@ -374,8 +374,9 @@ struct MenuPanel: View {
     /// with Copy and Open link under it; the copy button on the row copies at once, and so does ⌘C
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private var clipboard: some View {
-        let rows = allClips ? clipPool : Array(clipPool.prefix(3))
-        let header = sectionHeader("Clipboard", count: clipPool.isEmpty ? nil : clipPool.count, hidden: clipPool.count - rows.count, grown: $allClips) {
+        let pool = clipPool
+        let rows = allClips ? pool : Array(pool.prefix(3))
+        let header = sectionHeader("Clipboard", count: pool.isEmpty ? nil : pool.count, hidden: pool.count - rows.count, grown: $allClips) {
             state.showMainWindow(.clipboard)
         }
         .openSectionBar(allClips)
