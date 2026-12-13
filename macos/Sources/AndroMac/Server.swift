@@ -833,7 +833,7 @@ actor Server {
 
         case "app_icon":
             guard let pkg = msg["pkg"] as? String, pkg.count <= 256, let png = msg["png"] as? String else { break }
-            await MainActor.run { IconCache.shared.store(pkg: pkg, base64PNG: png, from: deviceID) }
+            await IconCache.shared.store(pkg: pkg, base64PNG: png, from: deviceID)
 
         case "notification_remove":
             guard let id = msg["id"] as? String else { break }

@@ -16,6 +16,7 @@ final class IconCache: ObservableObject {
     static let shared = IconCache()
 
     private let directory: URL
+    private let writes = DispatchQueue(label: "dev.andromac.icons", qos: .userInitiated)
     /// Packages asked for this session, and which phone was asked. An `app_icon` is only taken
     /// from that phone: with two phones, neither may learn the other's apps or repaint its icons.
     private var requested: [String: String] = [:]
@@ -79,7 +80,7 @@ final class IconCache: ObservableObject {
     }
 
     /// An icon arrived. Only the phone that was asked for this package may supply it.
-    func store(pkg: String, base64PNG: String, from peer: String) {
+    func store(pkg: String, base64PNG: String, from peer: String) async {
         guard requested[pkg] == peer else { return }
         guard let data = Data(base64Encoded: base64PNG), data.count < 512 * 1024 else { return }
         // PNG signature: do not let fabricated data be written to disk.
@@ -87,12 +88,24 @@ final class IconCache: ObservableObject {
             NSLog("AndroMac: the icon received for %@ is not a PNG, skipped", pkg)
             return
         }
-        if !DemoMode.isOn { try? data.write(to: url(for: pkg), options: .atomic) }
+        // Decode for display while the file is written. The next frame waits for both.
+        await withCheckedContinuation { done in
+            if DemoMode.isOn {
+                done.resume()
+            } else {
+                let destination = url(for: pkg)
+                writes.async {
+                    try? data.write(to: destination, options: .atomic)
+                    done.resume()
+                }
+            }
+
+            let image = NSImage(data: data)
+            if let slot = images[pkg] { slot.image = image }
+            else if let image { images[pkg] = Slot(image) }
+            if image == nil { images[pkg] = nil }
+        }
         missing.remove(pkg)
-        let image = NSImage(data: data)
-        if let slot = images[pkg] { slot.image = image }
-        else if let image { images[pkg] = Slot(image) }
-        if image == nil { images[pkg] = nil }
     }
 
     /// A session ended: a request that phone never answered may be asked again next session
@@ -109,6 +122,8 @@ final class IconCache: ObservableObject {
         requested.removeAll()
         missing.removeAll()
         guard !DemoMode.isOn else { return }
+        // No queued write may recreate a file after Forget All or Reset.
+        writes.sync {}
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for file in files where file.pathExtension == "png" { try? FileManager.default.removeItem(at: file) }
     }
