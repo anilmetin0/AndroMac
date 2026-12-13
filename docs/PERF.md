@@ -137,3 +137,28 @@ Silent refresh timings overlapped and the median rose slightly. Replacing
 the save task with a moving deadline did not help (362 µs per 50 updates),
 so the original one-second debounce remains. Separate checks covered legacy
 IDs, disconnects, image removal, encrypted reload, flush and clear.
+
+## Mac list search and clipboard previews
+
+Compared with dea9db7. Temporary SwiftUI demo builds counted filter evaluations
+with the same nonempty search. Independent optimized loops timed the matching
+number of passes over fixed synthetic data, excluding layout and drawing.
+
+| Workload | Filter evaluations per body | Previous filtering | New filtering |
+| --- | ---: | ---: | ---: |
+| 50 long Turkish clipboard entries | 3 → 1 | 195.06 ms | 65.61 ms |
+| 200 notifications with 5,200-character bodies | 3 → 1 | 26.64 ms | 8.83 ms |
+| 2,000 application names and packages | 5 → 1 | 8.67 ms | 1.75 ms |
+
+Only the current render shares the result. Changing the query, the selected
+phone or the history still recomputes the filter. The menu shortcut looks up
+the latest clipboard when pressed.
+
+For previews, a scalar loop regressed on 65,536 identical ASCII characters
+(283 → 1,398 µs). A separate ASCII implementation did not help Turkish text.
+Precompiled patterns that skip ordinary single spaces retained the original
+UTF-8 output across 18,522 whitespace, rule, emoji and combining-mark cases.
+The release preview code took 0.91 ms versus 2.42 ms for long Turkish prose,
+4.01 versus 5.70 ms for repeated separators, and 300 versus 287 µs for a
+single 65,536-character ASCII word. The panel built its clipboard list twice
+instead of eight times during the demo and stayed at 330 × 953 points.

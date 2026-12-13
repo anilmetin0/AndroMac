@@ -961,7 +961,7 @@ struct ClipRow: View {
                         if open {
                             Text(direction.label).font(Theme.Font.label).foregroundStyle(.secondary)
                         } else {
-                            Text(ClipboardHistory.Entry.oneLine(trimmed)).font(Theme.Font.body)
+                            Text(ClipboardPreview.oneLine(trimmed)).font(Theme.Font.body)
                         }
                     }
                     .lineLimit(1)
