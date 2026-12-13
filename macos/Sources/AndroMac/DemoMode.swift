@@ -49,15 +49,6 @@ enum DemoMode {
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
                                           temperature: 29.4, updated: Date()),
-                media: AppState.Media(playing: true, title: "Sunlight", artist: "Hozier", app: "Spotify",
-                                      pkg: "com.spotify.music",
-                                      art: picture(named: "demo-sunset").flatMap {
-                                          NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
-                                      },
-                                      actions: [
-                                          .init(id: "shuffle", name: "Shuffle", icon: symbolPNG("shuffle")),
-                                          .init(id: "like", name: "Add to Liked Songs", icon: symbolPNG("heart")),
-                                      ]),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
@@ -71,6 +62,16 @@ enum DemoMode {
                 host: "192.168.1.57"
             ),
         ]
+        state.devices[0].controls.media = .init(
+            playing: true, title: "Sunlight", artist: "Hozier", app: "Spotify", pkg: "com.spotify.music",
+            art: picture(named: "demo-sunset").flatMap {
+                NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
+            },
+            actions: [
+                .init(id: "shuffle", name: "Shuffle", icon: symbolPNG("shuffle")),
+                .init(id: "like", name: "Add to Liked Songs", icon: symbolPNG("heart")),
+            ]
+        )
         state.devices[0].controls.system = .init(
             ringer: "vibrate", volume: 9, volumeMax: 15, canSilence: true,
             streams: ["ring": .init(value: 5, max: 7),

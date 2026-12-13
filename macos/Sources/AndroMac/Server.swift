@@ -762,7 +762,7 @@ actor Server {
             guard msg["active"] as? Bool == true else {
                 images.media = MediaIcons()
                 await MainActor.run {
-                    AppState.shared.update(deviceID: deviceID, name: mediaName) { $0.media = nil }
+                    AppState.shared.update(deviceID: deviceID, name: mediaName) { $0.controls.media = nil }
                 }
                 break
             }
@@ -785,8 +785,8 @@ actor Server {
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: mediaName) { device in
                     var media = m
-                    media.art = art ?? (m.sameTrack(device.media) ? device.media?.art : nil)
-                    device.media = media
+                    media.art = art ?? (m.sameTrack(device.controls.media) ? device.controls.media?.art : nil)
+                    device.controls.media = media
                 }
             }
 

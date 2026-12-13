@@ -1809,3 +1809,26 @@ Switching to the tablet showed 11, removing it restored 0 and re-adding
 its ID did not restore stale sound data. Each panel finished at 330 × 969
 points. These counts exclude rendering, radio latency and system banners.
 The temporary bundles reported notification authorization unavailable.
+
+### Playback changes in the running Mac UI
+
+Compare 01aa406 with playback on the same per-session observable object
+as volume. Repeat the volume experiment with 16 alternate pause/play
+reports per device and 16 identical reports. Count SwiftUI body evaluations
+in six release demos. These probes used the default SwiftPM linker (SDK
+stamp 14.0), so use the native build from build.sh for visual acceptance.
+
+| 16 changes | MenuPanel | DeviceList | NowPlaying, panel only | NowPlaying, panel and phone page |
+| --- | ---: | ---: | ---: | ---: |
+| Selected phone | 16 → 0 | 16 → 0 | 16 → 16 | 32 → 32 |
+| Other device | 16 → 0 | 16 → 0 | 0 → 0 | 0 → 0 |
+| Identical values | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+An initial run changed focus early. Isolate demo windows from mouse
+input, assert focus per phase and use an in-memory media preference
+because the demo ignores writes. All six runs agreed on the sequence of
+playback states, action counts, track replacement, late art, stop/resume,
+disabling and enabling with a changed track, device switch and removal.
+Reconnection started without stale media. History evaluations stayed at
+zero and panels ended at 330 × 969 pt. These are update counts only.
+Notification authorization was unavailable in the temporary bundles.
