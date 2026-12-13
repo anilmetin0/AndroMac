@@ -196,9 +196,12 @@ class Store(context: Context) {
             )
         }
 
+    /** Same Base64 representation as SavedMac.key, for matching a list already read. */
+    val activeMacKey: String? get() = prefs.getString(K_PEER_KEY, null)
+
     /** The saved entry of the Mac the link dials, null while unpaired. */
     val activeMac: SavedMac?
-        get() = prefs.getString(K_PEER_KEY, null)?.let { k -> savedMacs.firstOrNull { it.key == k } }
+        get() = activeMacKey?.let { k -> savedMacs.firstOrNull { it.key == k } }
 
     private fun writeMacs(list: List<SavedMac>) {
         val a = JSONArray()
