@@ -1342,3 +1342,33 @@ This is a responsiveness trade-off. The new sender-side elapsed time
 was lower in 14 of 32 adjacent four-file groups. The median ratio of
 new to old group means was 1.017 at the sender and 1.007 at the receiver.
 The pooled medians regressed about 5–6%. No throughput gain was observed.
+
+### Single-worker receiver experiment (discarded)
+
+Combining decoding, hashing and writing into one cancellable task reduced
+the local 24-chunk median from 11.65 to 9.22 ms. In the encrypted API 37
+test above, rotate all six orders of three implementations across three
+connections, each with 6 warmups and 30 timed files. All 108 files passed.
+Pooled sender medians were 176.03 ms for main-actor writes, 168.07 ms for
+0898d1d and 176.00 ms for the candidate. Within adjacent triples, median
+candidate / 0898d1d ratios were 1.042 at the sender and 1.044 at the
+receiver. Connection medians varied substantially. There was no consistent
+transfer gain to justify adding a task per chunk.
+
+### macOS menu clipboard rows
+
+Compare the old and new row builders extracted from MenuPanel in an
+optimized standalone Swift harness. Use 3,000 builds per batch, alternating
+ABBA, discard the first batch per version and take the median of seven.
+Two runs with 50 short distinct entries and the newest on the phone gave
+the following ranges. The header still counts up to 20 rows.
+
+| Visible rows | Before | After |
+| --- | ---: | ---: |
+| 3 | 2.90–2.98 µs | 0.31–0.34 µs |
+| 20 | 2.74–2.95 µs | 1.52–1.82 µs |
+
+Compare every visible tuple and header count across 510 combinations of
+history length (0–50), last text and expansion state, including missing,
+duplicate, empty and canonically equivalent strings. All matched. Timing
+excludes published property access, SwiftUI layout and panel presentation.
