@@ -71,12 +71,8 @@ class SystemBridge(private val context: Context) {
 
     private var watching = false
 
-    /**
-     * The last state sent. The settings observer fires for every system setting (brightness,
-     * screen timeout, …), so without this each of those would be a message and a radio wake-up
-     * (PROTOCOL §6.13: only on a ringer, volume or debugging change).
-     */
-    @Volatile private var lastSent: String? = null
+    // Compare the values before building JSON. A failed enqueue must remain retryable.
+    @Volatile private var lastSent: Protocol.SystemState? = null
 
     /** Called when the link comes up: the Mac gets the current state and every change after it. */
     fun start() {
@@ -116,7 +112,7 @@ class SystemBridge(private val context: Context) {
     /** Send the current ringer and volume. Cheap: one small message, only on connect or a change. */
     fun report() {
         if (!Link.isConnected) return
-        val msg = Protocol.system(
+        val state = Protocol.SystemState(
             ringer = ringerName(),
             volume = runCatching { audio.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             volumeMax = runCatching { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
@@ -126,9 +122,7 @@ class SystemBridge(private val context: Context) {
                 runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
             },
         )
-        val text = msg.toString()
-        if (text == lastSent) return
-        if (Link.send(msg)) lastSent = text
+        if (state != lastSent && Link.send(state.json())) lastSent = state
     }
 
     /** One `system_control` from the Mac. Ringer and volume report back, so the Mac sees the result. */

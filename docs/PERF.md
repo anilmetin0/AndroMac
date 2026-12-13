@@ -1741,3 +1741,43 @@ copy left the bridge. With protection off it kept the marker and stayed
 out of history. Disabling sync suppressed sends. Blocking the sender
 during a peer switch yielded only a hello on each output. The activity
 ran twice and checked decrypted frames without reading the system clipboard.
+
+### Android system state changes
+
+Compare 9bc5cbf with comparing the ringer, levels, maxima, permission
+and debugging flag before building JSON. Keep the last state only after
+a successful enqueue and reset it on connection. The existing settings
+and ringer observers still control when Android reads the values.
+
+A temporary debug APK on a read-only API 37 emulator captured the outgoing
+JSON instead of sending it. A 1,000-event trace matched send counts and
+serialized output, including failed enqueues and resets. Both versions
+retried a failed update and sent the initial state again on reconnect.
+Times in µs per report, ABBA order, median of 21 batches per variant
+after 11 warmups. Each row shows two activity launches.
+
+| Workload | Calls per batch | First | Second |
+| --- | ---: | ---: | ---: |
+| Duplicate synthetic state | 100 | 37.21 → 6.47 | 67.72 → 1.67 |
+| Changing synthetic state including serialization | 30 | 57.34 → 18.08 | 16.80 → 10.81 |
+| Unchanged with actual Android service reads | 5 | 1,139 → 439 | 74 → 55 |
+
+The last row includes system service latency and varied substantially
+with emulator warmup. No settings were changed on the device.
+
+A separate release DEX exercised both comparisons with Link and Session
+over adb reverse. Use 24 synthetic changes per batch, either once each
+or with four duplicates after each change. The Swift receiver checked
+every field, including the production stream parser, in order before
+acknowledging each batch. All 5,760 messages passed. Each batch had
+3,980 plaintext bytes on both paths. Alternate ABBA then BAAB across
+connections, discard eight of 60 batches and take medians of 26 per arm.
+Times in ms exclude reading Android settings and updating the Mac UI.
+
+| Reports | Enqueue 1 | Enqueue 2 | Through reply 1 | Through reply 2 |
+| ---: | ---: | ---: | ---: | ---: |
+| 24 | 0.142 → 0.059 | 0.123 → 0.049 | 3.26 → 3.03 | 2.55 → 2.62 |
+| 120 | 0.589 → 0.075 | 0.438 → 0.067 | 2.79 → 2.46 | 3.33 → 2.90 |
+
+Round-trip gains were consistent only with repeated values. A batch
+of distinct changes took 0.07 ms longer on the second connection.
