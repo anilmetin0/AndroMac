@@ -537,7 +537,7 @@ final class Updater: ObservableObject {
         while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
             hasher.update(data: chunk)
         }
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+        return hasher.finalize().lowercaseHex
     }
 
     private nonisolated static func scratchDirectory() throws -> URL {
