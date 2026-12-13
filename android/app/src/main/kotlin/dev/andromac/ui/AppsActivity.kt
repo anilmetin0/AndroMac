@@ -4,8 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.util.LruCache
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -36,8 +35,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +49,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.lifecycleScope
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
@@ -59,6 +60,10 @@ import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The apps that have posted a notification, each with its three tiers.
@@ -69,12 +74,12 @@ import dev.andromac.ui.theme.setAndroMacContent
 class AppsActivity : ComponentActivity() {
 
     private lateinit var store: Store
-    private val main = Handler(Looper.getMainLooper())
 
     private var rows by mutableStateOf<List<Store.SeenApp>>(emptyList())
     /** Bumped when a tier changes, so the list reads the stored tiers again. */
     private var modes by mutableIntStateOf(0)
-    private val icons = mutableStateMapOf<String, ImageBitmap>()
+    private val iconLoader = Dispatchers.IO.limitedParallelism(1)
+    private lateinit var icons: LruCache<String, ImageBitmap>
     private var picking by mutableStateOf<Store.SeenApp?>(null)
     private var forgetting by mutableStateOf(false)
 
@@ -87,7 +92,8 @@ class AppsActivity : ComponentActivity() {
         store = Store(this)
         load()
         setAndroMacContent {
-            var menu by androidx.compose.runtime.remember { mutableStateOf(false) }
+            val cache = icons
+            var menu by remember { mutableStateOf(false) }
             AndroMacScaffold(
                 stringResource(R.string.apps_title), onBack = ::finish,
                 actions = {
@@ -121,7 +127,9 @@ class AppsActivity : ComponentActivity() {
                         SegmentRow(
                             segment = Segment(ListItemDefaults.segmentedShapes(index, rows.size), MaterialTheme.colorScheme.surfaceContainer),
                             leadingContent = {
-                                val icon = icons[row.pkg]
+                                val icon = cache.get(row.pkg) ?: produceState<ImageBitmap?>(null, row.pkg) {
+                                    value = withContext(iconLoader) { loadIcon(cache, row) }
+                                }.value
                                 if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
                             },
                             // The default (Full) reads quietly; restricted apps stand out in the accent colour.
@@ -179,28 +187,27 @@ class AppsActivity : ComponentActivity() {
                 dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(android.R.string.cancel)) } },
             )
         }
-        preloadIcons(rows)
     }
 
     private fun load() {
         rows = store.appsByLabel
         modes++
+        // Warm the first screens while Compose starts, then load only rows entering the list.
+        val cache = LruCache<String, ImageBitmap>(48)
+        icons = cache
+        val first = rows.take(32)
+        lifecycleScope.launch(iconLoader) {
+            for (row in first) {
+                ensureActive()
+                loadIcon(cache, row)
+            }
+        }
     }
 
-    /**
-     * Icons are loaded in the background. Calling `PackageManager.getApplicationIcon` while
-     * drawing makes scrolling stutter: rasterizing adaptive icons is not cheap.
-     */
-    private fun preloadIcons(rows: List<Store.SeenApp>) {
-        Thread({
-            val loaded = HashMap<String, ImageBitmap>(rows.size)
-            for (row in rows) {
-                runCatching { packageManager.getApplicationIcon(row.pkg).toBitmap() }
-                    .getOrNull()?.let { loaded[row.pkg] = it.asImageBitmap() }
-            }
-            main.post { if (!isFinishing) icons.putAll(loaded) }
-        }, "andromac-icons").apply { isDaemon = true }.start()
-    }
+    private fun loadIcon(cache: LruCache<String, ImageBitmap>, row: Store.SeenApp): ImageBitmap? =
+        cache.get(row.pkg) ?: runCatching {
+            packageManager.getApplicationIcon(row.pkg).toBitmap().asImageBitmap()
+        }.getOrNull()?.also { cache.put(row.pkg, it) }
 
     private fun Drawable.toBitmap(): Bitmap {
         val size = (40 * resources.displayMetrics.density).toInt()
