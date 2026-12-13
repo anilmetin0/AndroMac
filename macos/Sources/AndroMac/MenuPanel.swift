@@ -43,8 +43,6 @@ struct MenuPanel: View {
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
     private static let highlightBleed = Theme.highlightBleed
-    /// The most a grown notifications section lists; the window has the rest.
-    private static let notificationsMax = 50
     /// Quick and smooth, close to the system's own disclosure.
     private static let unfold = Animation.smooth(duration: 0.3)
     /// A stack opening: a little give at the end, as the cards settle on macOS.
@@ -155,7 +153,7 @@ struct MenuPanel: View {
             // two seconds later, so the window's resize can be measured.
             if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "stack" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                    if let stack = stacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
+                    if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
                 }
             }
             if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "grow" {
@@ -500,27 +498,7 @@ struct MenuPanel: View {
 
     // MARK: notifications
 
-    /// Every notification from one app in one stack, newest app first, as Notification Center
-    /// groups them.
-    private struct Stack: Identifiable {
-        let entries: [NotificationHistory.Entry]
-        var id: String { entries[0].id }
-    }
-
-    private var stacks: [Stack] {
-        var out: [[NotificationHistory.Entry]] = []
-        var index: [String: Int] = [:]
-        for entry in history.entries.prefix(Self.notificationsMax) {
-            let key = entry.pkg.isEmpty ? entry.app : entry.pkg
-            if let i = index[key] {
-                out[i].append(entry)
-            } else {
-                index[key] = out.count
-                out.append([entry])
-            }
-        }
-        return out.map(Stack.init)
-    }
+    private typealias Stack = NotificationHistory.Stack
 
     /// The rows a stack shows: all of them once opened, else its newest.
     private func rows(of stack: Stack) -> [NotificationHistory.Entry] {
@@ -541,8 +519,8 @@ struct MenuPanel: View {
     }
 
     private var notifications: some View {
-        let all = stacks
-        let shown = all.prefix(allNotifications ? Self.notificationsMax : recentCount).map { stack in
+        let all = history.menuStacks
+        let shown = all.prefix(allNotifications ? all.count : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
                 NotificationRow.Layout($0, open: openRow == $0.id, stacked: stacked(stack, $0))
             })
