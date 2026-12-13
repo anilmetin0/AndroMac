@@ -11,7 +11,7 @@ import UserNotifications
 ///
 /// The main actor owns the transfer and file handles. Server encodes outgoing chunks and
 /// sends them through the same session and traffic counters as other messages.
-/// Outgoing chunk reads, incoming Base64 decoding and both hashes run off the main actor.
+/// Chunk I/O, incoming Base64 decoding and both hashes run off the main actor.
 @MainActor
 final class FileTransfer: ObservableObject {
 
@@ -238,6 +238,7 @@ final class FileTransfer: ObservableObject {
         let part: URL
         /// Nil until the user accepted: nothing is written to disk before `file_accept` (§5 step 2).
         var handle: FileHandle?
+        var writing = false
         var hasher = SHA256()
         var received: Int64 = 0
         var nextSeq = 0
@@ -299,18 +300,19 @@ final class FileTransfer: ObservableObject {
 
     private func chunk(_ id: String, _ msg: [String: Any]) async {
         // An id that was not accepted is dropped before anything is decoded or allocated.
-        guard let inc = incoming, inc.id == id, let handle = inc.handle else { return }
+        guard let inc = incoming, inc.id == id, !inc.writing, let handle = inc.handle else { return }
         guard let seq = msg["seq"] as? Int, seq == inc.nextSeq, let raw = msg["data"] as? String
         else { await cancelIncoming(reason: "protocol"); return }
         let chunk = await FileTransferMath.decodeChunk(raw, remaining: inc.size - inc.received, hash: inc.hasher)
         // A disconnect can discard this file and start another while decoding.
-        guard incoming === inc, inc.nextSeq == seq else { return }
+        guard incoming === inc, !inc.writing, inc.nextSeq == seq else { return }
         guard let chunk else { await cancelIncoming(reason: "protocol"); return }
-        do {
-            try handle.write(contentsOf: chunk.data)
-        } catch {
-            await cancelIncoming(reason: "write_error"); return
-        }
+        inc.writing = true
+        let written = await Self.writeChunk(chunk.data, to: handle)
+        inc.writing = false
+        // A cancelled transfer has already unlinked its part. Only close its own descriptor.
+        guard incoming === inc else { try? handle.close(); return }
+        guard written else { await cancelIncoming(reason: "write_error"); return }
         inc.hasher = chunk.hash
         inc.received += Int64(chunk.data.count)
         inc.nextSeq += 1
@@ -318,8 +320,13 @@ final class FileTransfer: ObservableObject {
         await Server.shared.send(["t": "file_ack", "id": id, "seq": inc.nextSeq - 1], to: inc.peer)
     }
 
+    @concurrent
+    private nonisolated static func writeChunk(_ data: Data, to handle: FileHandle) async -> Bool {
+        (try? handle.write(contentsOf: data)) != nil
+    }
+
     private func done(_ id: String, _ msg: [String: Any]) async {
-        guard let inc = incoming, inc.id == id, let handle = inc.handle else { return }
+        guard let inc = incoming, inc.id == id, !inc.writing, let handle = inc.handle else { return }
         try? handle.close()
         let claimed = (msg["sha256"] as? String ?? "").lowercased()
         guard inc.received == inc.size, inc.hasher.finalize().lowercaseHex == claimed else {
@@ -375,7 +382,7 @@ final class FileTransfer: ObservableObject {
     private func discardIncoming() {
         FileConsentWindow.close()
         if let inc = incoming, inc.handle != nil {
-            try? inc.handle?.close()
+            if !inc.writing { try? inc.handle?.close() }
             try? FileManager.default.removeItem(at: inc.part)
         }
         incoming = nil
