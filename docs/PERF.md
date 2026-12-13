@@ -871,3 +871,30 @@ for all byte values and tested 30 synthetic files in en-US, tr-TR and
 ar-EG, including an empty file and lengths around the 64 KiB read buffer.
 Appending one byte changed every updater digest. No APK was installed by
 the updater and no actual phone notifications were read.
+
+### macOS notification text and history rows
+
+Compared with 32b12fd, history rows reuse the cleaned text and stop counting
+at the fourth line break or 281st character. The cleaner looks for standalone
+LF bytes, preserves CRLF and skips rebuilding text with no blank lines.
+An optimized Swift harness compared UTF-8 output and expansion decisions
+for 41,976 inputs with zero differences. Median microseconds for cleanup
+and expansion together over seven warmed rounds (50 calls per long case,
+1,000 per short case), excluding SwiftUI layout:
+
+| Input repeated up to 2,048 characters unless marked short | Before | After |
+| --- | ---: | ---: |
+| Five short one-letter lines | 1.65 | 0.51 |
+| Nine ASCII letters and LF | 65.17 | 11.94 |
+| Turkish paragraphs with blank padding | 110.46 | 33.22 |
+| CRLF around Hello and a flag | 66.89 | 5.70 |
+| Developer emoji and LF | 326.80 | 135.87 |
+
+For 100 distinct messages each containing 50 Turkish lines, a URL, a code
+and a reply action, the release harness timed NotificationMirror.show in
+two run orders (seven warmed batches per median). History plus banner
+preparation took 33.82 → 31.65 ms and 33.98 → 31.86 ms. History alone
+took 5.68 → 3.48 ms and 4.59 → 2.32 ms. The harness checked 32 routing
+combinations and attachment behavior. It used a delivery sink and test
+settings and icons. Network, system delivery, disk flush and frame timing
+are outside these measurements.
