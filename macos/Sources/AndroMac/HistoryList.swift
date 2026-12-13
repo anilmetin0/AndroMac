@@ -96,7 +96,7 @@ struct HistoryList: View {
     }
 
     private func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(.snappy(duration: 0.25)) { history.remove(id: entry.id) }
+        withAnimation(.snappy(duration: 0.25)) { history.remove(ids: [entry.id]) }
     }
 
     /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
