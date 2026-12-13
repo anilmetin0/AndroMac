@@ -391,7 +391,10 @@ class Store(context: Context) {
         val current = prefs.getStringSet(K_SEEN, emptySet()) ?: emptySet()
         val entry = "$pkg$SEP$label"
         if (current.contains(entry)) return
-        val updated = current.filterNot { splitEntry(it)?.first == pkg }.toMutableSet()
+        // A rename needs only the key boundary, not a decoded label for every saved app.
+        val updated = current.filterNotTo(LinkedHashSet(current.size + 1)) {
+            pkg.isNotEmpty() && it.startsWith(pkg) && separatorIndex(it) == pkg.length
+        }
         updated += entry
         listCache = null
         prefs.edit().putStringSet(K_SEEN, updated).apply()
@@ -678,10 +681,14 @@ class Store(context: Context) {
         /** Keeps records written with the legacy `\u0001` separator readable. */
         private const val LEGACY_SEP = '\u0001'
 
+        private fun separatorIndex(entry: String): Int {
+            val index = entry.indexOf(SEP)
+            return if (index < 0) entry.indexOf(LEGACY_SEP) else index
+        }
+
         /** Splits a record into (key, value); cuts at the first separator. */
         fun splitEntry(entry: String): Pair<String, String>? {
-            var index = entry.indexOf(SEP)
-            if (index < 0) index = entry.indexOf(LEGACY_SEP)
+            val index = separatorIndex(entry)
             return if (index <= 0) null else entry.substring(0, index) to entry.substring(index + 1)
         }
 

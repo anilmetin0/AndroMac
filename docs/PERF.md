@@ -1437,3 +1437,38 @@ with three encrypted images. Observed widths stayed at 48 px previously
 and changed from 48 to 96 to 120 px with the filename as task identity.
 Delaying the middle result by 800 ms across the final update yielded
 48 then 120 px. The cancelled result never replaced the latest picture.
+
+### Recording an Android notification source
+
+Compare Store.recordApp against 9eb008a in one isolated debug APK with
+SharedPreferences on a read-only API 37 emulator. On a new or renamed
+package, filter directly into the new set. Check only the package prefix
+and the same separator boundary used for decoding. An exact existing
+record still returns before filtering.
+
+Start each batch from the same set of mixed labels and alternate four
+renames with four additions. ABBA order, six warmup batches per version,
+then the upper middle of 16 batch times per version divided by eight.
+Times in µs per update include the lock and apply call. Wait for writes
+outside the timer. No notification delivery, UI or network is timed.
+
+| Starting apps | First launch | Second launch |
+| ---: | ---: | ---: |
+| 20 | 223 → 154 | 61 → 33 |
+| 200 | 1,657 → 578 | 227 → 130 |
+| 1,000 | 1,498 → 395 | 2,868 → 1,054 |
+
+Absolute timings varied with emulator load. Both launches matched an
+independent expected set after each batch. Separate checks covered
+legacy separators, labels with pipes, duplicate package records, malformed
+records, overlapping package prefixes, Forget and 200 distinct inserts
+from four concurrent writers through two Store instances.
+
+Two earlier attempts failed equality checks. The second log showed
+a different worker running setup on the same preferences mid-benchmark.
+The temporary activity now starts only one worker per explicit run ID.
+Forcing activity recreation confirmed two onCreate calls per run and
+one completed worker each. Both further launches passed. During that
+stress check the 20-app case took 185 → 262 and 41 → 20 µs, the 200-app
+case 975 → 525 and 333 → 123 µs, and the 1,000-app case 2,112 → 776
+and 2,895 → 771 µs. Small lists did not improve consistently.
