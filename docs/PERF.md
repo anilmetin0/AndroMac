@@ -816,3 +816,30 @@ rasterized 100 icons total, reached 48 cached and left zero in the new
 cache after Forget. Destroying the activity during the first draw
 cancelled the warm-up after one bitmap. No existing phone or running
 emulator was used for these tests.
+
+## Android app icon scrolling
+
+Compared with 9f74c76 on the API 37 read-only emulator. The previous
+immediate jump included some startup work. After six frame callbacks
+the first jump to row 15 took 12.09 ms with the original eager loader
+and 13.34 ms with 9f74c76. Jumping past the 32 warm icons was slower:
+12.60 → 51.22 ms for row 70. This prompted a separate incremental test.
+
+In a 200-package debug list using the same application icon per row,
+scrollToItem advanced one row at a time for 56 steps. The timer started
+after three frame callbacks and ended in the SideEffect for the newly
+composed icon 12 rows below the target. A is 9f74c76 and B prepares
+the next eight icons at block boundaries. Each order has two runs per
+variant. The figures are time to composition, excluding frame waits,
+not FPS or actual touch-to-display latency.
+
+| Steps | ABBA median A → B | BAAB median A → B |
+| --- | ---: | ---: |
+| 1–19 (already warm) | 5.31 → 3.85 ms | 3.86 → 6.00 ms |
+| 20–56 | 17.08 → 3.34 ms | 17.26 → 3.96 ms |
+
+All four runs per version completed all 56 steps. The new path drew
+80 instead of 69 bitmaps, keeping at most 48 cached. A separate jump
+test found little benefit far beyond the prepared rows: 53.18 → 51.92
+ms to row 70 and 51.84 → 51.98 ms to row 140. Returning from row 140
+took 7.36 → 9.50 ms (five launches per version after warm-up).
