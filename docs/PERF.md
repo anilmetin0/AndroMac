@@ -285,3 +285,25 @@ For 12 image-bearing requests the number of extra icon lookups for
 attachments fell from 12 to zero. All 36 attachment cases per run retained
 one attachment and left no temporary files. The attachment check needed
 a run outside the sandbox, including for the baseline.
+
+## First valid code and web link
+
+Compared with 0ec4142 using the measure-text command above, twice in
+opposite orders. Both detectors now stop after the first accepted result.
+The same context, false-positive, web scheme and truncation checks apply.
+
+| Detector workload | Before, µs | After, µs |
+| --- | ---: | ---: |
+| Early verification code in a long notification | 1,470–1,488 | 75–76 |
+| Single web link at the end | 204–207 | 199–203 |
+| First web link in a synthetic clipboard of 2,900 links | 19,837–20,027 | 8.30–8.59 |
+
+Mixed short inputs stayed around 3.6 µs for codes and 5.3–5.5 µs for
+links. An independent comparison matched both results on 17,841 inputs,
+including dates, phone numbers, mixed scripts and cut links.
+
+The notification routing harness above took 169.79–170.93 ms before and
+30.70 ms after for 100 notifications with both switches on. With only
+Notification Center enabled it took 164.60–166.26 ms before and
+29.10–29.25 ms after. These messages have an early valid code. This
+measures request preparation, excluding OS delivery and rendering.

@@ -12,11 +12,15 @@ public enum WebLink {
         guard !text.isEmpty, let detector else { return nil }
         let range = NSRange(text.startIndex..., in: text)
         let ns = text as NSString
-        return detector.matches(in: text, range: range).lazy
-            // X and others shorten a link in the text ("x.com/i/broadcasts/1…"); what is left before
-            // the ellipsis is not the address, so it is not offered.
-            .filter { !isCutOff(ns, after: NSMaxRange($0.range)) }
-            .compactMap(\.url).first(where: isWeb)
+        var result: URL?
+        detector.enumerateMatches(in: text, range: range) { match, _, stop in
+            // A link cut short by an ellipsis is not the address the sender intended.
+            guard let match, let url = match.url, isWeb(url),
+                  !isCutOff(ns, after: NSMaxRange(match.range)) else { return }
+            result = url
+            stop.pointee = true
+        }
+        return result
     }
 
     private static func isCutOff(_ text: NSString, after end: Int) -> Bool {

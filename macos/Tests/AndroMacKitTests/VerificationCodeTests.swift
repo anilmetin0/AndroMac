@@ -94,6 +94,11 @@ struct VerificationCodeTests {
 
     // MARK: what must stay silent
 
+    @Test func skipsRejectedCandidatesAndStopsAtTheFirstValidCode() {
+        #expect(code("code 34agb then OTP 126634 then OTP 784401") == "126634")
+        #expect(code("code 01-01-2001 then OTP 126634 then OTP 784401") == "126634")
+    }
+
     @Test func ordinaryMessagesOfferNothing() {
         #expect(code("DEDİKONDU (6 mesaj): Sülo · çıkmaz") == nil)
         #expect(code("AI · AIS Field, Milvus Robotics ve diğer şirketler") == nil)

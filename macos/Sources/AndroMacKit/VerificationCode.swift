@@ -78,19 +78,22 @@ public enum VerificationCode {
         let whole = NSRange(text.startIndex..., in: text)
         let ns = text as NSString
 
-        let falsePositives = falsePositiveRegex.matches(in: text, range: whole).map(\.range)
         let words = contextRegex.matches(in: text, range: whole).map(\.range)
         guard !words.isEmpty else { return nil }
+        let falsePositives = falsePositiveRegex.matches(in: text, range: whole).map(\.range)
 
-        for match in otpRegex.matches(in: text, range: whole) {
-            let range = match.range
-            let candidate = ns.substring(with: range)
+        var result: String?
+        otpRegex.enumerateMatches(in: text, range: whole) { match, _, stop in
+            guard let range = match?.range else { return }
             // Inside a date or a phone number: that is what it is.
-            if falsePositives.contains(where: { NSIntersectionRange($0, range).length == range.length }) { continue }
-            if lowercaseRegex.firstMatch(in: candidate, range: NSRange(candidate.startIndex..., in: candidate)) != nil { continue }
-            if words.contains(where: { near($0, range, in: ns) }) { return normalized(candidate) }
+            if falsePositives.contains(where: { NSIntersectionRange($0, range).length == range.length }) { return }
+            let candidate = ns.substring(with: range)
+            if lowercaseRegex.firstMatch(in: candidate, range: NSRange(candidate.startIndex..., in: candidate)) != nil { return }
+            guard words.contains(where: { near($0, range, in: ns) }) else { return }
+            result = normalized(candidate)
+            stop.pointee = true
         }
-        return nil
+        return result
     }
 
     /// AOSP's rule: the word before the code, at most `reach` characters away, in the same or the
