@@ -476,3 +476,24 @@ of ten calls after one warm-up batch. Results are medians across phases.
 This measures main-thread model preparation, excluding Compose drawing,
 startup and physical device performance. Home checks only required
 permissions. The permissions screen still checks the full list.
+
+## Android saved Mac screen
+
+Compared with 4b6e3f8. The link listener synchronously supplies the initial
+state. The connection screen now uses that event for its first model and
+reads one saved list for both the active row and the remaining rows.
+There is no cache across refreshes.
+
+On API 37 a separate debug package logged 36 uniquely tagged activity
+launches in new, old, old, new order. Each process started with two
+synthetic Macs and then ran 0, 1, 3, 8, 8, 3, 1, 0. Initial model builds
+fell from three to one, list reads from six to one with a pairing and
+three to one without. Switching to the first Mac and forgetting it kept
+the other rows. A separate three-Mac Compose comparison matched all 16
+text or clickable nodes, their bounds and clickability.
+
+Timing varied under emulator load. Median single model refreshes for
+1, 3 and 8 Macs respectively took 0.294 → 0.133 ms, 0.471 → 0.430 ms
+and 1.047 → 1.201 ms. The initial three-Mac preparation also varied
+(1.835 → 2.850 ms). These samples establish fewer calls, not a reliable
+overall launch speedup. An earlier run with reused log records was excluded.
