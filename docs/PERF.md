@@ -327,3 +327,25 @@ The entire array must still cast to dictionaries. Only title processing
 stops at the third usable action. A differential check matched 30,000
 native, JSON-decoded and malformed arrays including original Android
 indexes, UTF-8 title bytes and reply flags.
+
+## Android media updates
+
+Compared with 0c92ccf on the API 37 emulator using release Kotlin classes
+compiled with D8. The harness used the previous Protocol.media builder
+and reproduced the bridge's track and JSON comparison, then used
+Media.updateAfter on the same inputs. Each batch supplied 100 states,
+two synthetic button icons and a 36,000-character synthetic Base64 cover
+with frequent slashes. Median of three process medians per version,
+seven timed batches after two warm-ups per process.
+
+| Input | Prepare and compare, ms | Including final UTF-8 JSON, ms | Messages |
+| --- | ---: | ---: | ---: |
+| Identical state | 3.12 → 0.054 | 3.56 → 0.60 | 2 → 1 |
+| Playback and button changes | 2.70 → 0.115 | 5.80 → 3.69 | 100 → 100 |
+| Distinct tracks | 38.48 → 0.072 | 87.90 → 45.93 | 100 → 100 |
+
+The old comparison counted removal of the once-per-track cover as a
+change. The new one compares the underlying state before adding the cover.
+The 12-step mixed sequence produced the same frame hashes and skipped
+the same unchanged updates. No player callbacks, image compression,
+encryption, network or Mac rendering are included in these times.
