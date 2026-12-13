@@ -659,3 +659,28 @@ alone missed the Montreal transition in 1919. Checking duration and GMT
 offset matched startOfDay for 1,369,020 timestamps sampled in both
 directions around transitions in known time zones from 1900 to 2100,
 plus 713,760 checks across 16 calendars in eight zones.
+
+## macOS conversation row preparation
+
+Compared with 3d2b8ee. A Swift -O harness used the published Messages
+fields and model methods, with network requests stubbed. A 50-thread
+list had the last thread selected and 200 one-minute-spaced messages.
+Each pass built the bubble array and evaluated the sender, row ID and
+timestamp grouping for the specified suffix. The composer probe checked
+reply eligibility and the send button's color and disabled state.
+Medians of nine alternating batches after warm-up, in µs per pass:
+
+| Work | Previous | Current |
+| --- | ---: | ---: |
+| Last 15 rows | 147.07 | 20.34 |
+| All 200 rows | 1783.46 | 114.15 |
+| Composer, first thread | 3.44 | 2.16 |
+| Composer, last thread | 27.05 | 4.64 |
+
+The previous lookup read the published selection for every candidate
+in every row. The new lookup snapshots selection and shares the sender
+within one view evaluation. No message data is cached after closing.
+Checks covered matching local and remote bubbles, a failed retry,
+absent selections, new recipients, draft limits and closing. The
+isolated demo showed both date groups and five bubbles for Deniz.
+Timings exclude SwiftUI layout, drawing and phone communication.
