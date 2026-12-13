@@ -38,3 +38,29 @@ public enum SealedFile {
         return data
     }
 }
+
+/// One serial queue per history. Clear and quit must wait for older snapshots.
+package final class HistoryWriter: Sendable {
+    private let queue = DispatchQueue(label: "dev.andromac.history", qos: .utility)
+    private let url: URL
+
+    package init(url: URL) { self.url = url }
+
+    package func save<Entry: Encodable & Sendable>(_ entries: [Entry], key: SymmetricKey) {
+        queue.async { [url] in
+            guard let plain = try? JSONEncoder().encode(entries),
+                  let data = SealedFile.seal(plain, key: key) else { return }
+            try? FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+            try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        }
+    }
+
+    package func drain() { queue.sync {} }
+
+    package func clear() {
+        queue.sync { try? FileManager.default.removeItem(at: url) }
+    }
+}

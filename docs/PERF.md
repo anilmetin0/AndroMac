@@ -236,3 +236,27 @@ an empty search, endSearch and Clear. Encoded entries still contained only
 id, text, date and direction. The demo compared ordered results with the
 old filter after moving a duplicate and changing the history, including
 Turkish casing, Greek sigma, composed accents and emoji.
+
+## Saving encrypted histories on macOS
+
+Compared with d169cc9. Optimized builds used the app history classes with
+temporary file URLs and a synthetic identity. Each process alternated
+between a full history and one fewer entry. The table gives the median
+of four process medians per version (ABBA twice, nine timed iterations
+per process after one warm-up). Times in ms, excluding the unchanged
+one-second coalescing delay.
+
+| Workload | Main actor during ordinary save | Through completed write | Quit flush |
+| --- | ---: | ---: | ---: |
+| 50 short clips | 0.962 → 0.011 | 0.962 → 0.973 | 0.948 → 0.936 |
+| 50 clips of about 64,400 bytes | 5.176 → 0.021 | 5.176 → 5.220 | 5.396 → 5.646 |
+| 200 notifications of 5,060 bytes | 2.453 → 0.017 | 2.453 → 2.530 | 2.572 → 2.610 |
+
+The main actor can return after submitting a snapshot. The queue retains
+that snapshot through the write. Total write times were slightly higher.
+Quit waits for the last write, and Clear waits before deleting so an
+earlier save cannot recreate the file. Each timed save was decrypted and
+compared with its input. The harness also reloaded a newer snapshot after
+an immediate flush, cleared while a save was pending, and verified 0700
+directories. These measurements cover local persistence, not app launch
+or device sync.
