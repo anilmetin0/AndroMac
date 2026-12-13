@@ -633,7 +633,7 @@ struct NotificationRow: View {
 
     /// The text under the open card's title: the whole of it, blank lines folded away.
     private static func bodyText(_ entry: NotificationHistory.Entry) -> String {
-        NotificationMirror.tidy(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
+        NotificationText.tidy(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// Title and text as one, for Copy text.
@@ -641,7 +641,7 @@ struct NotificationRow: View {
         [entry.title, entry.text]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .map(NotificationMirror.tidy)
+            .map(NotificationText.tidy)
             .joined(separator: "\n")
     }
 
@@ -848,7 +848,7 @@ struct NotificationRow: View {
     /// The text under the header: the whole body on one line, or the title's place taken by what
     /// the notification does say.
     private static func foldedText(_ entry: NotificationHistory.Entry) -> String {
-        let text = NotificationMirror.tidy(entry.text).replacingOccurrences(of: "\n", with: " ")
+        let text = NotificationText.tidy(entry.text).replacingOccurrences(of: "\n", with: " ")
         return text.isEmpty ? (entry.title.isEmpty ? String(localized: "Content hidden") : "") : text
     }
 

@@ -61,8 +61,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         guard !id.isEmpty else { return }
         let app = clip(msg["app"], 256)
         let pkg = clip(msg["pkg"], 256)
-        let title = Self.tidy(clip(msg["title"], 2048))
-        let text = Self.tidy(clip(msg["text"], 2048))
+        let title = NotificationText.tidy(clip(msg["title"], 2048))
+        let text = NotificationText.tidy(clip(msg["text"], 2048))
         let silent = msg["silent"] as? Bool == true
         // The TITLE_ONLY tier: the content never left the phone, and we do not invent it here either.
         let redacted = msg["redacted"] as? Bool ?? false
@@ -149,23 +149,6 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             if let error { NSLog("AndroMac: could not present the notification — \(error.localizedDescription)") }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
-    }
-
-    /// Without the blank lines apps pad their text with: a mail's big text ending in empty lines
-    /// was drawn as a tall row with nothing in its lower half.
-    static func tidy(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.utf8.contains(10) {
-            return trimmed.allSatisfy(\.isWhitespace) ? "" : trimmed
-        }
-        var lines: [Substring] = []
-        for line in trimmed.split(separator: "\n", omittingEmptySubsequences: false) {
-            let blank = line.allSatisfy(\.isWhitespace)
-            // One blank line is a paragraph break; a run of them is padding.
-            if blank, lines.last?.allSatisfy(\.isWhitespace) == true { continue }
-            lines.append(blank ? "" : line)
-        }
-        return lines.joined(separator: "\n")
     }
 
     /// A single warning so the phone's battery does not die while it is out of reach.
