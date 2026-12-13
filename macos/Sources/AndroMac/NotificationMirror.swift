@@ -84,7 +84,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         // Every package without an icon on disk is asked for once per session, whatever this
         // notification attaches: the panel and the lists draw the icon too.
-        if !pkg.isEmpty { IconCache.shared.requestIfMissing(pkg, from: peer) }
+        let iconURL = pkg.isEmpty ? nil : IconCache.shared.cachedURLOrRequest(pkg, from: peer)
         guard banner || keep else { return }
 
         // The picture: a new one, else the one this notification already had (a text-only update
@@ -134,7 +134,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let picture = pictureData.flatMap { data in
             pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
         }
-        let icon = picture != nil || pkg.isEmpty ? nil : IconCache.shared.cachedURL(for: pkg).flatMap(Self.temporaryCopy(of:))
+        let icon = picture != nil ? nil : iconURL.flatMap(Self.temporaryCopy(of:))
         if let copy = picture ?? icon {
             if let attachment = try? UNNotificationAttachment(identifier: "image", url: copy) {
                 content.attachments = [attachment]
