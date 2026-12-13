@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -292,17 +293,31 @@ class MediaBridge(context: Context, private val store: Store) {
             val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
             val (w, h) = NotificationImage.fit(soft.width, soft.height, ART_EDGE)
             val scaled = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            // JPEG has no alpha: drawn on white, a transparent cover would turn black.
-            Canvas(scaled).apply {
-                drawColor(Color.WHITE)
-                drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
+            val canvas = Canvas(scaled)
+            // One filtered draw for opaque sRGB. RGB_565 needs the intermediate rounding,
+            // and drawing into a destination rectangle ignores bitmap density.
+            if (!soft.hasAlpha() && soft.config == Bitmap.Config.ARGB_8888 &&
+                soft.colorSpace?.isSrgb == true && soft.density == scaled.density
+            ) {
+                canvas.drawBitmap(soft, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+            } else {
+                // Keep the original density conversion and white backing for transparent covers.
+                canvas.drawColor(Color.WHITE)
+                canvas.drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
             }
-            val bytes = listOf(70, 40).firstNotNullOfOrNull { quality ->
-                ByteArrayOutputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, quality, it); it.toByteArray() }
-                    .takeIf { it.size <= ART_MAX_BYTES }
-            } ?: return null
-            Base64.encodeToString(bytes, Base64.NO_WRAP)
+            val bytes = CoverBytes()
+            scaled.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
+            if (bytes.size() > ART_MAX_BYTES) {
+                bytes.reset()
+                scaled.compress(Bitmap.CompressFormat.JPEG, 40, bytes)
+            }
+            if (bytes.size() <= ART_MAX_BYTES) bytes.base64() else null
         }.getOrNull()
+    }
+
+    // Reuse the same buffer on retry and encode only its written prefix without a copy.
+    private class CoverBytes : ByteArrayOutputStream() {
+        fun base64(): String = Base64.encodeToString(buf, 0, count, Base64.NO_WRAP)
     }
 
     /** Returns the first non-empty key; an empty string when none of them is set. */
