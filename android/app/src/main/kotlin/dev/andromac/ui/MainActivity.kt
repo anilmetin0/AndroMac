@@ -247,8 +247,10 @@ class MainActivity : ComponentActivity() {
     private fun render(state: Link.State) {
         val paired = store.isPaired
         // Away from the Mac: when it was last connected, as a chat app shows a contact's last seen.
-        val lastSeen = store.activeMac?.lastSeen?.takeIf { it > 0 && paired && state !is Link.State.Connected }
+        fun lastSeen() = store.activeMac?.lastSeen?.takeIf { it > 0 }
             ?.let { getString(R.string.mac_last_seen, ago(it)) }.orEmpty()
+        val guide = if (paired) null else guideState()
+        fun hasNetwork() = guide?.wifiOk ?: (NetworkInfo.localIpv4() != null)
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
         val dot = Color(getColor(when (state) {
@@ -277,14 +279,15 @@ class MainActivity : ComponentActivity() {
             is Link.State.KeyChanged -> getString(R.string.key_changed_tap)
             // While pairing, every Mac the browse saw, so it is clear which one answers.
             is Link.State.Searching -> when {
-                NetworkInfo.localIpv4() == null -> getString(R.string.onboarding_step2_none)
+                !hasNetwork() -> getString(R.string.onboarding_step2_none)
                 !paired && Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
-                else -> lastSeen
+                paired -> lastSeen()
+                else -> ""
             }
             // Unpaired: the Macs the last browse saw, never a prompt for one of them.
             Link.State.Stopped -> when {
-                paired -> lastSeen
+                paired -> lastSeen()
                 Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
                 else -> ""
@@ -319,18 +322,18 @@ class MainActivity : ComponentActivity() {
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,
             ),
-            cardClickable = hasMacs(),
+            cardClickable = paired || store.savedMacs.isNotEmpty(),
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
             versionMismatch = versionMismatch(state),
-            guide = if (paired) null else guideState(),
+            guide = guide,
             notifications = store.syncNotifications,
             clipboard = store.syncClipboard,
             media = store.syncMedia,
             battery = store.syncBattery,
             clipPreview = ClipHistory.list().firstOrNull()?.text?.lineSequence()?.first() ?: getString(R.string.history_empty),
             canSendClip = Link.isConnected,
-            canSendFiles = store.isPaired && store.fileTransfer,
+            canSendFiles = paired && store.fileTransfer,
         )
 
         if (state is Link.State.NeedsPairing) confirmPairing(state.peerName, state.sas, state.peerKey)
