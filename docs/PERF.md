@@ -1670,3 +1670,33 @@ limit, OS clipboard writes and physical Wi-Fi.
 Preparation improved in both runs. Round-trip changes varied, including
 a 0.55 ms increase for CRLF in run 2. The first candidate without CRLF
 pair counting regressed on that input in both preparation runs.
+
+### Android incoming clipboard notification
+
+Compare 523be39 and taking 120 UTF-16 units before looking for the first
+line. The clipboard history still keeps its full first line. An explicit
+character loop on the full line was slower (280 → 580 and 317 → 667 µs
+for 65,536 dotted capital I characters) and was discarded.
+
+An isolated API 37 debug activity ran both notification builders with
+synthetic inputs, stopping before notify. No real clipboard access.
+Measure the text expression alone (20 calls per batch) and construction
+including PendingIntent and the private and public notifications (three
+calls per batch). ABBA order, median of 21 batches per version after
+seven warmups. Two launches in µs. The builder includes system calls
+whose times varied widely.
+
+| Input | Preview 1 | Preview 2 | Builder 1 | Builder 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Short | 3.16 → 3.15 | 0.77 → 0.75 | 237 → 624 | 481 → 147 |
+| Short first line then 64,000 characters | 2.70 → 2.68 | 0.82 → 1.07 | 433 → 569 | 1,850 → 1,260 |
+| 65,536 dotted capital I characters | 331 → 1.33 | 313 → 1.36 | 4,041 → 2,564 | 482 → 196 |
+| 60,000 ASCII characters then CRLF | 454 → 1.37 | 348 → 1.25 | 1,342 → 953 | 1,405 → 520 |
+
+The short cases showed no consistent benefit. Both variants retained
+the original 400-unit expanded text, private visibility, paste action
+and public version without the clipboard text. These checks inspect
+notification fields and exclude actual lock screen rendering.
+A separate JVM comparison matched all 3,192 cases across prefix lengths
+0–130, 400 and 65,530, two scripts and 12 suffixes including CRLF,
+Unicode line separators, combining marks and joined emoji.
