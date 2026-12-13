@@ -177,7 +177,7 @@ public enum SMS {
     }
 
     private static func text(_ value: Any?, _ limit: Int) -> String? {
-        (value as? String).map { String($0.prefix(limit)) }
+        (value as? String).map { $0.limited(to: limit) }
     }
 
     private static func oneLine(_ text: String) -> String {

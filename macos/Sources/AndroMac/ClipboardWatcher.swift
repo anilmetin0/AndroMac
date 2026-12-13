@@ -130,7 +130,7 @@ actor ClipboardWatcher {
 
     /// Send a text from the history to the phone manually (works even when auto-send is off).
     func sendManually(_ text: String) async {
-        let clipped = String(text.prefix(Self.maxText))
+        let clipped = text.limited(to: Self.maxText)
         rememberWritten(clipped)          // echo breaker: reading it back must not send it again
         await Server.shared.sendToClipboardTargets([
             "t": "clipboard",
@@ -195,7 +195,7 @@ actor ClipboardWatcher {
         guard let text = pb.string(forType: .string), !text.isEmpty else { return }
         guard !recentlyWritten.contains(text) else { return }
 
-        let clipped = String(text.prefix(Self.maxText))
+        let clipped = text.limited(to: Self.maxText)
         await Server.shared.sendToClipboardTargets([
             "t": "clipboard",
             "text": clipped,
