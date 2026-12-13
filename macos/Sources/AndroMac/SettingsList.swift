@@ -712,10 +712,11 @@ private struct MetricsSection: View {
             LabeledContent("Messages / hour", value: String(format: "%.1f", stats.messagesPerHour))
             LabeledContent("Traffic", value: stats.formattedBytes())
             LabeledContent("Reconnects", value: "\(stats.reconnects)")
-            if !stats.topTypes.isEmpty {
+            let topTypes = stats.topTypes
+            if !topTypes.isEmpty {
                 LabeledContent(
                     "Most frequent",
-                    value: stats.topTypes.map { "\($0.type) ×\($0.count)" }
+                    value: topTypes.map { "\($0.type) ×\($0.count)" }
                         .joined(separator: ", ")
                 )
             }

@@ -15,17 +15,18 @@ final class LinkStats: ObservableObject {
 
     static let shared = LinkStats()
 
+    // One publication per message. Byte and type counters change in the same main-actor call.
     @Published private(set) var sent = 0
     @Published private(set) var received = 0
-    @Published private(set) var bytesSent = 0
-    @Published private(set) var bytesReceived = 0
+    private(set) var bytesSent = 0
+    private(set) var bytesReceived = 0
     @Published private(set) var reconnects = 0
     @Published private(set) var connectedSince: Date?
 
     private let launchedAt = Date()
 
     /// How many times each message type arrived — shows which feature generates the traffic.
-    @Published private(set) var byType: [String: Int] = [:]
+    private(set) var byType: [String: Int] = [:]
 
     func recordSent(bytes: Int) {
         sent += 1

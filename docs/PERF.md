@@ -392,3 +392,18 @@ I/O. Neither metric includes network or real UI drawing. File bytes, SHA-256
 and all 24 acknowledgement indexes matched. Replacing a transfer with a
 same-ID transfer during valid or malformed decoding produced no stale
 write, cancellation or acknowledgement.
+
+## Link counters in Mac settings
+
+Compared with 8931420 using 8,192 file chunks of 699,144 wire bytes
+and 8,192 acknowledgements of 86 bytes. Optimized builds in ABBA order
+twice, four process medians per version with seven samples after warm-up.
+With a Combine subscriber, counter updates took 15.61 → 6.21 ms and
+emitted 40,960 → 16,384 change notifications. SwiftUI can merge events,
+so these are publisher counts, not drawing passes. Without a subscriber
+the same updates took 15.62 → 6.40 ms.
+
+A separate 1,000-pair batch including main-actor hops took 14.24 → 13.58 ms.
+Neither workload transfers a file. An isolated SwiftUI metrics section
+observed correct message, byte, type and reconnect counters after a receive,
+send, 500 pairs, session changes and reset.
