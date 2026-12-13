@@ -123,21 +123,14 @@ actor ClipboardWatcher {
         await Server.shared.send(["t": "clipboard_request"], to: peer)
     }
 
-    /// The same ceiling as the phone's `Protocol.MAX_CLIPBOARD`.
-    static let maxText = 64 * 1024
-
     private var lastRequest: Date?
 
     /// Send a text from the history to the phone manually (works even when auto-send is off).
     func sendManually(_ text: String) async {
-        let clipped = text.limited(to: Self.maxText)
-        rememberWritten(clipped)          // echo breaker: reading it back must not send it again
-        await Server.shared.sendToClipboardTargets([
-            "t": "clipboard",
-            "text": clipped,
-            "ts": Int(Date().timeIntervalSince1970 * 1000),
-        ])
-        await MainActor.run { ClipboardHistory.shared.record(clipped, direction: .sent) }
+        let message = ClipboardMessage(text)
+        rememberWritten(message.text)          // echo breaker: reading it back must not send it again
+        await Server.shared.sendToClipboardTargets(message)
+        await MainActor.run { ClipboardHistory.shared.record(message.text, direction: .sent) }
     }
 
     /// Put an item from the history back on the clipboard. It is NOT SENT AGAIN to the phone: the
@@ -195,15 +188,11 @@ actor ClipboardWatcher {
         guard let text = pb.string(forType: .string), !text.isEmpty else { return }
         guard !recentlyWritten.contains(text) else { return }
 
-        let clipped = text.limited(to: Self.maxText)
-        await Server.shared.sendToClipboardTargets([
-            "t": "clipboard",
-            "text": clipped,
-            "ts": Int(Date().timeIntervalSince1970 * 1000),
-        ])
+        let message = ClipboardMessage(text)
+        await Server.shared.sendToClipboardTargets(message)
         await MainActor.run {
-            AppState.shared.lastClipboard = clipped
-            ClipboardHistory.shared.record(clipped, direction: .sent)
+            AppState.shared.lastClipboard = message.text
+            ClipboardHistory.shared.record(message.text, direction: .sent)
         }
     }
 }
