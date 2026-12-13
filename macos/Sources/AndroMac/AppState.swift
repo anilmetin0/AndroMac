@@ -145,17 +145,15 @@ final class AppState: ObservableObject {
     /// Rather than rewrite every one of them at once, the multi-device state is authoritative and
     /// this mirrors the focused device into them, so both descriptions stay true at the same time.
     ///
-    /// Each field is written only when it changed: a `@Published` set notifies even when the value
-    /// is equal, and every battery or media message would otherwise redraw the menu bar item.
+    /// Compare before assigning. Passing a published property as inout writes it back even
+    /// when the helper leaves it unchanged, notifying every observer of this state.
     func refocus() {
         let device = focusedDevice
-        Self.assign(&battery, device?.battery)
-        Self.assign(&lastClipboard, device?.lastClipboard ?? "")
-        Self.assign(&status, device.map { .connected($0.name) } ?? (status.isLive ? .listening : status))
-    }
-
-    private static func assign<T: Equatable>(_ field: inout T, _ value: T) {
-        if field != value { field = value }
+        let clipboard = device?.lastClipboard ?? ""
+        let nextStatus = device.map { Status.connected($0.name) } ?? (status.isLive ? .listening : status)
+        if battery != device?.battery { battery = device?.battery }
+        if lastClipboard != clipboard { lastClipboard = clipboard }
+        if status != nextStatus { status = nextStatus }
     }
 
     /// Update one device's state, creating its entry if this is its first message.
