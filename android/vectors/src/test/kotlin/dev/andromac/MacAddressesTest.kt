@@ -11,6 +11,21 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MacAddressesTest {
+    @Test fun ipv4RequiresFourCanonicalDecimalOctets() {
+        for (i in 0..255) {
+            val host = "10.$i.0.255"
+            assertEquals(host, NetworkInfo.reachableAddress(host)?.second?.hostAddress)
+        }
+        for (bad in listOf("", "00", "01", "000", "256", "1000", "+1", "-1", " 1", "１", "a", "1.2")) {
+            for (index in 0..3) {
+                val parts = mutableListOf("192", "168", "10", "20")
+                parts[index] = bad
+                val host = parts.joinToString(".")
+                assertNull(NetworkInfo.reachableAddress(host), host)
+            }
+        }
+    }
+
     @Test fun wireFormat() {
         val json = """{"t":"mac_addresses","port":47390,"addresses":["192.168.1.5","100.64.0.5","fd7a:115c:a1e0::5"]}"""
         val message = Protocol.MacAddresses(47390, listOf("192.168.1.5", "100.64.0.5", "fd7a:115c:a1e0::5"))
