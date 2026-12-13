@@ -69,6 +69,27 @@ struct NotificationImageTests {
         #expect(icons.icon(b, at: 0) == changed)
     }
 
+    @Test func consecutivePicturesRequireTheSamePayloadAndKind() throws {
+        var slot = ImageSlot(limit: 2 * NotificationImage.maxBytes)
+        let raw = try encoded(.jpeg, width: 64, height: 48, gps: true).base64EncodedString()
+        let expected = try #require(NotificationImage.sanitize(base64: raw, kind: "picture"))
+        let first = slot.sanitize(raw, kind: "picture")
+        #expect(first == expected)
+        let second = slot.sanitize(raw, kind: "picture")
+        let repeatImage = try #require(second)
+        #expect(repeatImage == expected)
+        #expect(try gpsOf(repeatImage.data) == nil)
+        let avatar = slot.sanitize(raw, kind: "avatar")
+        #expect(avatar?.kind == .avatar)
+        #expect(slot.sanitize(raw, kind: "other") == nil)
+        #expect(slot.sanitize(raw + "!", kind: "picture") == nil)
+        #expect(slot.sanitize(nil, kind: "avatar") == nil)
+        let png = try encoded(.png, width: 24, height: 24, alpha: true).base64EncodedString()
+        #expect(slot.sanitize(png, kind: "picture")?.fileExtension == "png")
+        slot.clear()
+        #expect(slot.sanitize(raw, kind: "picture") == expected)
+    }
+
     @Test func refusesWhatIsNotASmallJpegOrPng() throws {
         let jpeg = try encoded(.jpeg, width: 8, height: 8).base64EncodedString()
         #expect(NotificationImage.sanitize(base64: jpeg, kind: "sticker") == nil)
