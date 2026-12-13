@@ -634,3 +634,28 @@ consent UI, physical Wi-Fi and phone storage. A Swift ciphertext slice
 saved only about 11 µs per full frame in isolation and would change Data
 indices. Alternative Base64 decoders saved at most 71 µs in the probe
 and would need separate compatibility checks. Neither change shipped.
+
+## Grouping macOS history rows by day
+
+Compared with b0ddb66. A separate Swift -O program linked the release
+AndroMacKit module and grouped synthetic rows with date, ID and text.
+Rows started at Unix time 1797163200 and stepped backwards. Each column
+shows two runs, each the median of nine 100-call batches after warm-up
+in alternating order. Times are µs per grouping, excluding SwiftUI layout.
+
+| Rows | Spacing | Original | Shared grouping |
+| ---: | --- | ---: | ---: |
+| 50 | minute | 37.89 / 31.89 | 3.52 / 2.95 |
+| 50 | hour | 25.41 / 24.59 | 4.41 / 4.58 |
+| 50 | day | 44.28 / 44.37 | 45.93 / 45.99 |
+| 200 | minute | 95.09 / 95.87 | 8.87 / 8.88 |
+| 200 | hour | 97.86 / 99.25 | 15.74 / 16.39 |
+| 200 | day | 186.16 / 186.22 | 191.24 / 191.02 |
+
+Daily spacing costs an extra 1.6–5.1 µs because no interval is reused.
+The last interval lives only for one grouping. Reuse without checking
+duration misgrouped times near the Goose Bay midnight rollback. Duration
+alone missed the Montreal transition in 1919. Checking duration and GMT
+offset matched startOfDay for 1,369,020 timestamps sampled in both
+directions around transitions in known time zones from 1900 to 2100,
+plus 713,760 checks across 16 calendars in eight zones.

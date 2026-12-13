@@ -22,15 +22,6 @@ struct HistoryList: View {
         return seen
     }
 
-    /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
-    private func days(_ entries: [NotificationHistory.Entry]) -> [(day: Date, entries: [NotificationHistory.Entry])] {
-        let calendar = Calendar.current
-        return Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
-            .map { (day: $0.key, entries: $0.value) }
-            .sorted { $0.day > $1.day }
-    }
-
-
     var body: some View {
         let options = apps
         let matches = history.matching(query, app: app.flatMap { options.contains($0) ? $0 : nil })
@@ -41,7 +32,7 @@ struct HistoryList: View {
             // for as long as its identity lasts, so a notification updated in place (short text, then
             // the long one) stayed at the old height and showed half a line until it was scrolled.
             List {
-                ForEach(days(matches), id: \.day) { group in
+                ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
                             HistoryRow(entry: entry) { remove(entry) }
