@@ -884,6 +884,13 @@ actor Server {
         return await send(json: json, to: deviceID)
     }
 
+    /// Encode on the server actor so a large chunk never needs a Base64 string on the main actor.
+    @discardableResult
+    func sendFileChunk(id: String, seq: Int, data: Data, to deviceID: String) async -> Bool {
+        guard let json = try? FileTransferMath.chunkJSON(id: id, seq: seq, data: data) else { return false }
+        return await send(json: json, to: deviceID)
+    }
+
     /// `sms_request` and `sms_send` go only to a phone that advertised `sms` (PROTOCOL §5).
     @discardableResult
     func sendSMS(_ msg: sending [String: Any], to deviceID: String) async -> Bool {

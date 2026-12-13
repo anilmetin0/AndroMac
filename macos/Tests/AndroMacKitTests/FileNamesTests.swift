@@ -1,7 +1,23 @@
+import Foundation
 import Testing
 @testable import AndroMacKit
 
 struct FileNamesTests {
+
+    @Test func fileChunkPreservesPayloadAndFitsTheEncryptedFrame() throws {
+        let id = String(repeating: "f", count: 32)
+        for count in [1, 2, 3, 107, FileTransferMath.chunkSize] {
+            let data = Data(repeating: 0xff, count: count)
+            let body = try FileTransferMath.chunkJSON(id: id, seq: 42, data: data)
+            #expect(body.count + Crypto.tagLen <= Wire.maxFrame)
+            let msg = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            #expect(msg.count == 4)
+            #expect(msg["t"] as? String == "file_chunk")
+            #expect(msg["id"] as? String == id)
+            #expect(msg["seq"] as? Int == 42)
+            #expect(msg["data"] as? String == data.base64EncodedString())
+        }
+    }
 
     @Test func keepsOnlyTheLastPathComponent() {
         #expect(FileNames.sanitize("../../etc/passwd") == "passwd")
