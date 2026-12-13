@@ -106,19 +106,13 @@ final class NotificationHistory: ObservableObject {
         entries.first { $0.id == id }?.image
     }
 
-    /// An entry's picture, decrypted, or nil when it has none, the file is gone or the key is not
-    /// loaded yet. A picture is at most 96 KiB, so reading and opening it here costs well under a
-    /// millisecond; decoding happens elsewhere, off the main thread.
-    func imageData(for entry: Entry) -> Data? {
-        imageData(named: entry.image)
-    }
-
-    func imageData(named name: String?) -> Data? {
+    /// Thumbnail workers need only the immutable image directory and the store's locked key.
+    nonisolated func imageData(named name: String?) -> Data? {
         guard let url = name.flatMap(imageURL(named:)), let key = Store.shared.historyKey else { return nil }
         return (try? Data(contentsOf: url)).flatMap { SealedFile.openSealed($0, key: key) }
     }
 
-    private func imageURL(named name: String) -> URL? {
+    private nonisolated func imageURL(named name: String) -> URL? {
         // The name comes from our own sealed file, but a path must never climb out of `images/`.
         guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else { return nil }
         return imagesURL.appendingPathComponent(name)
