@@ -1781,3 +1781,31 @@ Times in ms exclude reading Android settings and updating the Mac UI.
 
 Round-trip gains were consistent only with repeated values. A batch
 of distinct changes took 0.07 ms longer on the second connection.
+
+### Volume changes in the running Mac UI
+
+Compare 9633b02 with a separate observable controls object per connected
+device. SwiftUI tracks reads on the device card. Copies of DeviceState
+for the same session share the controls reference. A newly created entry
+starts with no sound state. Device list subscribers such as Messages
+still see connections, capabilities and names.
+
+Use isolated release demos with two phones, the long and many notification
+fixtures, and a temporary home per launch. Alternate ABBA with notification
+history open and AB with the phone page open. Start after 1.6 seconds.
+Drive levels 1 through 15 then 0 at 65 ms intervals on the selected phone,
+then on the other device. Repeat 0 on the selected phone 16 times.
+Count SwiftUI body evaluations per phase. All six launches agreed.
+
+| 16 changes | MenuPanel | DeviceList | PhoneControls, panel only | PhoneControls, panel and phone page |
+| --- | ---: | ---: | ---: | ---: |
+| Selected phone | 16 → 0 | 16 → 0 | 16 → 16 | 32 → 32 |
+| Other device | 16 → 0 | 16 → 0 | 0 → 0 | 0 → 0 |
+| Identical values | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+The history list had zero evaluations during all three phases in both
+versions. All visible controls read every expected level in order.
+Switching to the tablet showed 11, removing it restored 0 and re-adding
+its ID did not restore stale sound data. Each panel finished at 330 × 969
+points. These counts exclude rendering, radio latency and system banners.
+The temporary bundles reported notification authorization unavailable.
