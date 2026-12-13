@@ -114,3 +114,26 @@ using the single-byte decoder took 0.84 ms versus 1.44 ms for UTF-8. A
 US-ASCII decoder followed by a replacement-character search took 1.24 ms
 and was discarded. A non-ASCII suffix forced the checked path back to
 UTF-8 and cost 1.46 ms versus 1.23 ms. Smaller messages always use UTF-8.
+
+## Mac notification history
+
+Compared with acd7539 in a release harness using the production history class,
+a temporary storage directory, a synthetic key and 200 entries split across
+two peers. Each number is the median of eight runs in alternating build order.
+Each run took the median of nine samples after warm-up. The timer excluded
+the deferred write. Changes count Combine notifications, not rendered frames.
+
+| Operation | Before | After | Changes |
+| --- | ---: | ---: | ---: |
+| Clear one card | 21.00 µs | 20.69 µs | 2 → 2 |
+| Clear a stack of 10 | 193.25 µs | 21.35 µs | 20 → 2 |
+| Clear a stack of 50 | 885.02 µs | 22.46 µs | 100 → 2 |
+| Mark 200 active and 200 absent IDs again | 200.17 µs | 73.19 µs | 400 → 0 |
+| Add 50 new entries | 1,581.31 µs | 796.50 µs | 250 → 150 |
+| Replace 50 existing entries | 1,356.75 µs | 562.87 µs | 200 → 50 |
+| Silently refresh 50 entries | 319.08 µs | 334.79 µs | 100 → 50 |
+
+Silent refresh timings overlapped and the median rose slightly. Replacing
+the save task with a moving deadline did not help (362 µs per 50 updates),
+so the original one-second debounce remains. Separate checks covered legacy
+IDs, disconnects, image removal, encrypted reload, flush and clear.

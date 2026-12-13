@@ -24,5 +24,19 @@ public struct NotificationHistoryEntry: Identifiable, Codable, Hashable, Sendabl
         self.title = title; self.text = text; self.date = date; self.image = image
         self.peer = peer; self.notificationID = peer == nil ? nil : id; self.actions = actions
     }
-}
 
+    /// Build the final list before publishing it, retaining a picture reused by the new entry.
+    package func prepending(to entries: [Self], limit: Int) -> (entries: [Self], droppedImages: Set<String>) {
+        var updated = [self]
+        updated.reserveCapacity(min(entries.count + 1, limit))
+        var dropped = Set<String>()
+        for old in entries {
+            if old.id == id || updated.count == limit {
+                if let image = old.image, image != self.image { dropped.insert(image) }
+            } else {
+                updated.append(old)
+            }
+        }
+        return (updated, dropped)
+    }
+}

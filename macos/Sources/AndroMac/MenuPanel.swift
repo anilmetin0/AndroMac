@@ -567,9 +567,9 @@ struct MenuPanel: View {
                                                 // A folded stack goes whole, as Clear on one does in
                                                 // Notification Center.
                                                 if stacked(stack, entry) > 0 {
-                                                    for e in stack.entries { history.remove(id: e.id) }
+                                                    history.remove(ids: Set(stack.entries.map(\.id)))
                                                 } else {
-                                                    history.remove(id: entry.id)
+                                                    history.remove(ids: [entry.id])
                                                 }
                                             },
                                             onOpenStack: { setStack(stack.id, open: true) })
@@ -619,7 +619,7 @@ struct MenuPanel: View {
             Button {
                 withAnimation(reduceMotion ? nil : Self.stackSpring) {
                     openStacks.remove(stack.id)
-                    for entry in stack.entries { history.remove(id: entry.id) }
+                    history.remove(ids: Set(stack.entries.map(\.id)))
                 }
             } label: {
                 Image(systemName: "xmark")
