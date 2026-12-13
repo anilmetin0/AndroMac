@@ -10,7 +10,7 @@ import dev.andromac.core.Store
 
 /** The same summary on both screens: "12 apps · 3 restricted". */
 fun Store.appFilterSummary(activity: Activity): String {
-    val total = seenApps.size
+    val total = seenAppCount
     val limited = appModes.count { it.value != Store.MODE_FULL }
     return when {
         total == 0 -> activity.getString(R.string.apps_summary_empty)

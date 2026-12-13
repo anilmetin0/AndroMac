@@ -939,3 +939,32 @@ new/old, history plus banner preparation took 33.20 → 28.95 ms and
 31.68 → 27.39 ms. Banner alone took 31.96 → 26.66 and 29.75 → 26.37 ms.
 The 32 routing combinations and attachment checks passed in each run.
 This workload always has an early code and excludes OS delivery and UI.
+
+### Android notification app list reuse
+
+Compared with dfdf90f. Store instances share one preference snapshot.
+Counting decodes labels on demand and sorting waits for the first list
+reader. A new or renamed app, Forget and Reset invalidate the snapshot.
+Mode changes still read the current tiers on every sync. The trade-off
+is retaining the decoded map and sorted rows until invalidation or exit.
+
+An isolated debug app on a read-only API 37 emulator used SharedPreferences
+with mixed labels and changed a mode before each batch. Both versions ran
+in alternating order. Each cell is the median of nine batches after five
+warm-ups, in µs per operation, with two launches shown separately. The
+JSON column includes building Protocol.appModes and converting it to text.
+
+| Apps | Warm list, first launch | Warm list, second | JSON, first | JSON, second |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 222.37 → 0.45 | 25.54 → 0.31 | 891.62 → 857.57 | 51.52 → 38.80 |
+| 200 | 738.75 → 0.89 | 207.97 → 0.46 | 903.40 → 664.90 | 2799.75 → 1044.66 |
+| 1000 | 1923.35 → 2.79 | 1322.61 → 2.14 | 5117.43 → 2707.49 | 2872.88 → 1717.39 |
+
+Runtime warm-up varied substantially. The warm list column measures only
+access to existing rows. No network, encryption, icon loading or Compose
+frames were timed. On JDK 25 with synthetic preference sets, rebuilding
+after invalidation cost 2.09 → 2.74 µs at 20 rows, 20.95 → 20.64 at 200
+and 122.80 → 126.78 at 1000. Both emulator runs matched counts and JSON
+after mode changes, renames, additions and Forget across two Store instances.
+The JVM harness also checked four concurrent writers, malformed entries,
+duplicate packages, legacy separators and ties.
