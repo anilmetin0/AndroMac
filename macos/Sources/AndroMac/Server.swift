@@ -806,7 +806,7 @@ actor Server {
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
-                AppState.shared.update(deviceID: deviceID, name: systemName) { $0.system = system }
+                AppState.shared.update(deviceID: deviceID, name: systemName) { $0.controls.system = system }
                 ScreenMirror.shared.phoneReported(deviceID: deviceID, wirelessDebugging: system.wirelessDebugging)
             }
 

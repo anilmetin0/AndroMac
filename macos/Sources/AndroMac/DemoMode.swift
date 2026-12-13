@@ -60,11 +60,6 @@ enum DemoMode {
                                       ]),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
-                system: AppState.PhoneSystem(ringer: "vibrate", volume: 9, volumeMax: 15,
-                                             canSilence: true,
-                                             streams: ["ring": .init(value: 5, max: 7),
-                                                       "notification": .init(value: 4, max: 7),
-                                                       "alarm": .init(value: 6, max: 7)]),
                 host: "192.168.1.42"
             ),
             AppState.DeviceState(
@@ -76,6 +71,12 @@ enum DemoMode {
                 host: "192.168.1.57"
             ),
         ]
+        state.devices[0].controls.system = .init(
+            ringer: "vibrate", volume: 9, volumeMax: 15, canSilence: true,
+            streams: ["ring": .init(value: 5, max: 7),
+                      "notification": .init(value: 4, max: 7),
+                      "alarm": .init(value: 6, max: 7)]
+        )
         // ANDROMAC_DEMO_OFFLINE=1 leaves the tablet paired but not connected, for the offline card.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"] == "1" {
             state.devices.removeAll { $0.id == tablet.id }
