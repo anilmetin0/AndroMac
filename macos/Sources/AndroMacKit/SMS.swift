@@ -48,6 +48,12 @@ public enum SMS {
         public let outgoing: Bool
         public let status: Status
 
+        // Selectable text must preserve the phone's bytes even for canonically equivalent spellings.
+        package func sameContent(as other: Self) -> Bool {
+            guard id == other.id, date == other.date, outgoing == other.outgoing, status == other.status else { return false }
+            return (body as NSString).isEqual(to: other.body)
+        }
+
         public init(id: Int64, body: String, date: Date, outgoing: Bool, status: Status) {
             self.id = id; self.body = body; self.date = date; self.outgoing = outgoing; self.status = status
         }

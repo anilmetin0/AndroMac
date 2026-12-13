@@ -684,3 +684,32 @@ Checks covered matching local and remote bubbles, a failed retry,
 absent selections, new recipients, draft limits and closing. The
 isolated demo showed both date groups and five bubbles for Deniz.
 Timings exclude SwiftUI layout, drawing and phone communication.
+
+## Repeated macOS SMS responses
+
+Compared with 9752c89. In separate instrumented release demos, 20 pairs
+of unchanged thread and conversation responses, spaced 60 ms apart,
+triggered 20 → 0 ConversationView body evaluations. Adding a sixth
+message triggered one evaluation in both builds. These are synthetic
+responses, not a phone event rate or a count of rendered frames.
+
+A Swift -O harness fed 50 threads and 200 messages into the same model
+methods with a Combine observer. Across 200 response pairs, unchanged
+data produced 1,000 → 0 publications. Alternating message timestamps
+produced 1,000 → 200. One 15-row preparation ran per pair that emitted
+any changes, excluding SwiftUI and the network. Each time below is the
+median of nine 200-pair batches in alternating order after warm-up.
+
+| Response pair | Old | New |
+| --- | ---: | ---: |
+| Identical messages | 25.59 µs | 21.02 µs |
+| Changed timestamps | 25.15 µs | 23.91 µs |
+
+Swift equality alone retained an old composed é when a decomposed
+spelling arrived. Literal NSString equality preserved the selected
+text and status. With 200 identical 2,048-character bodies, literal
+comparison plus handling took 25.10 µs versus 26.58 µs before
+(11 batches of 100). Iterating UTF-8 views instead took 1.42 ms.
+Separate checks covered changes in permission, empty replies, replies
+from another phone, selection after composing, pending and failed
+bubbles, removal of sent messages and closing with a late response.
