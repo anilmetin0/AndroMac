@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// File names that arrive over the wire are untrusted (docs/PROTOCOL.md §5, receiver rules).
@@ -82,6 +83,18 @@ public enum FileTransferMath {
     /// sender can push at a phone. The receiver is unchanged: chunks are written strictly in order,
     /// which TCP already guarantees, and every one of them is still acked.
     public static let window = 8
+
+    /// Decode and hash a candidate chunk without touching the receiver's file or live state.
+    @concurrent
+    package static func decodeChunk(_ raw: String, remaining: Int64, hash: SHA256) async
+        -> (data: Data, hash: SHA256)? {
+        guard raw.utf8.count <= ((chunkSize + 2) / 3) * 4,
+              let data = Data(base64Encoded: raw), data.count <= chunkSize,
+              Int64(data.count) <= remaining else { return nil }
+        var next = hash
+        next.update(data: data)
+        return (data, next)
+    }
 
     /// JSONEncoder writes Data as Base64 directly. Escaping slashes can exceed the frame limit.
     package static func chunkJSON(id: String, seq: Int, data: Data) throws -> Data {
