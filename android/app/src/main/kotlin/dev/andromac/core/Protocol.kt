@@ -197,13 +197,17 @@ object Protocol {
         .put("redacted", redacted)
         .put("actions", JSONArray(actions.map { it.json() }))
         .put("ts", System.currentTimeMillis())
-        .apply {
-            // A redacted notification never carries a picture, and one over the cap is not sent.
-            if (image != null && !redacted && image.valid) {
-                put("img", image.base64)
-                put("img_kind", image.kind)
-            }
+        .let { Notification(it, if (redacted) null else image) }
+
+    class Notification internal constructor(private val fields: JSONObject, private val image: Image?) {
+        fun json(): ByteArray {
+            val metadata = fields.toString()
+            if (image == null || !image.valid) return metadata.toByteArray()
+            // Only standard Base64 bypasses JSON quoting. All metadata uses the platform encoder.
+            val header = metadata.dropLast(1) + ""","img_kind":${JSONObject.quote(image.kind)},"img":""""
+            return withBase64(header.toByteArray(), image.bytes, image.bytes.size)
         }
+    }
 
     /** One notification action. When [reply] is true the Mac may show a text field. */
     data class Action(val title: String, val reply: Boolean) {
@@ -211,9 +215,9 @@ object Protocol {
     }
 
     /** The notification's picture or avatar, already encoded (PROTOCOL §5 `img`, `img_kind`). */
-    data class Image(val base64: String, val kind: String) {
+    class Image(val bytes: ByteArray, val kind: String) {
         val valid: Boolean
-            get() = base64.isNotEmpty() && base64.length <= NotificationImage.MAX_BASE64 &&
+            get() = bytes.isNotEmpty() && bytes.size <= NotificationImage.MAX_BYTES &&
                 (kind == NotificationImage.PICTURE || kind == NotificationImage.AVATAR)
     }
 
@@ -348,6 +352,10 @@ object Protocol {
     fun fileChunk(id: String, seq: Int, buffer: ByteArray, length: Int): ByteArray {
         require(length in 0..minOf(buffer.size, FILE_CHUNK))
         val header = "{\"t\":\"$T_FILE_CHUNK\",\"id\":${JSONObject.quote(id)},\"seq\":$seq,\"data\":\"".toByteArray()
+        return withBase64(header, buffer, length)
+    }
+
+    private fun withBase64(header: ByteArray, buffer: ByteArray, length: Int): ByteArray {
         val json = header.copyOf(header.size + 4 * ((length + 2) / 3) + 2)
         val end = header.size + Base64.encodeIntoByteArray(buffer, json, destinationOffset = header.size, endIndex = length)
         json[end] = '"'.code.toByte()

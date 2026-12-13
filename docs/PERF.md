@@ -1502,3 +1502,42 @@ excluding timestamps. Checks covered removal, action order, silent replay,
 late pictures and redaction. A separate embedded NUL case previously
 merged distinct title and text pairs. Comparing fields now forwards the
 second change while still applying the same redaction rules.
+
+### Android to Mac encrypted notification batches
+
+Compare 0a7884d (joined signature), 74a7fdc (field comparison) and direct
+Base64 encoding. The relay now hands off its newly encoded picture bytes
+to the sender. After the session check, the sender quotes metadata with
+JSONObject and encodes the raw image into the final UTF-8 frame. This
+moves work off the relay thread. It also avoids escaping Base64 slashes.
+The 96 KiB limit, redaction, image kind checks and Mac sanitizer remain.
+
+Use a release DEX on a read-only API 37 emulator and an optimized Swift
+receiver over adb reverse. Exercise the extracted signature and send
+logic with eight forced silent posts per batch, each with one reply
+action and 2,041 characters of Turkish text. For picture batches, supply
+the same seeded 72,010-byte JPEG to each builder. The harness starts
+after Android picture selection and compression. It deliberately bypasses
+image deduplication to exercise eight picture payloads. Link and Session
+send over an authenticated connection. The Mac checks the decoded fields,
+compares image payloads, sanitizes each image and acknowledges each batch.
+This excludes the Android listener delay, physical Wi-Fi, Mac history
+storage and system banner delivery.
+
+Two connections, 90 batches per workload each. Rotate all six orders,
+discard the first 18 batches per workload and take the median of 24 per
+version. All 2,880 messages passed. Times in ms per eight posts.
+
+| Measurement | 0a7884d | 74a7fdc | Direct |
+| --- | ---: | ---: | ---: |
+| Text through acknowledgement, run 1 | 11.00 | 8.92 | 8.86 |
+| Text through acknowledgement, run 2 | 6.87 | 7.81 | 7.33 |
+| Pictures through acknowledgement, run 1 | 131.18 | 114.26 | 85.74 |
+| Pictures through acknowledgement, run 2 | 71.88 | 73.79 | 58.72 |
+| Pictures through enqueue only, run 1 | 10.95 | 9.82 | 0.14 |
+| Pictures through enqueue only, run 2 | 5.13 | 5.50 | 0.14 |
+
+The signature change alone gave no consistent round-trip improvement.
+Direct encoding reduced picture batch plaintext from 810,784 to 802,504
+bytes. Elapsed time through acknowledgement fell 20–25% from 74a7fdc.
+Enqueue time excludes the sender's encoding, encryption and socket work.
