@@ -361,7 +361,7 @@ object Updater {
                 digest.update(buf, 0, n)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        return digest.digest().toHexString()
     }
 
     /** Bounded read: a checksum file is a few hundred bytes, and this one is not ours. */
