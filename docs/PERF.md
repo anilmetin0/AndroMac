@@ -1866,3 +1866,38 @@ extra header and grid evaluation on the first playback update.
 
 Discarded the split. Fewer view evaluations gave no consistent CPU
 improvement. Neither probe measures latency from a physical phone.
+
+### Android playback position callbacks
+
+Compare fa3622a with MediaBridge retaining a snapshot of state, action
+mask and ordered button IDs/icons only on change. The previous filter
+formatted every button as a string and created a list and Triple before
+rejecting a position tick. The snapshot holds no PlaybackState or extras.
+
+API 37 read-only emulator, D8 release, one process per run. Extract the
+two Kotlin callback filters unchanged apart from returning the scheduling
+decision. Cycle over 128 prebuilt Android PlaybackState objects for 4,096
+callbacks per batch. Use 48 batches in ABBA order, discard 16, take the
+upper median per arm, then the median across three processes. The queue
+probe includes removing the previous Runnable and posting its replacement
+on an Android HandlerThread with the same 300 ms delay. The burst runs
+on that thread, so scheduled work cannot run during the timed section.
+Allocation estimates use ART's process-wide bytes-allocated counter,
+integer bytes per callback in the standalone filter probe.
+
+| Workload | Filter ms | Bytes/call | Including queue ms | Schedule decisions |
+| --- | ---: | ---: | ---: | ---: |
+| No buttons | 0.137 → 0.041 | 96 → 0 | 0.187 → 0.046 | 1 |
+| Two stable buttons | 0.849 → 0.046 | 312 → 0 | 0.770 → 0.037 | 1 |
+| Eight stable buttons | 2.637 → 0.087 | 872 → 0 | 2.256 → 0.087 | 1 |
+| Change every 16 callbacks | 0.743 → 0.047 | 304 → 8 | 0.775 → 0.072 | 256 |
+| Last icon changes every time | 0.679 → 0.175 | 304 → 136 | 1.119 → 0.691 | 4,096 |
+| Play/pause every time | 0.768 → 0.170 | 304 → 136 | 1.073 → 0.705 | 4,096 |
+
+The two probes are timed independently. A zero byte result includes
+rounding and amortizes the initial snapshot. All decisions matched for
+20,000 seeded inputs per run. Additional checks covered ID and order,
+third-button changes, label-only updates, high mask bits, null states,
+reset and mutation of the source list. The queue delivered one final
+callback after coalescing. These times exclude Binder, state construction,
+the delay itself, reporting, transport and Mac rendering.
