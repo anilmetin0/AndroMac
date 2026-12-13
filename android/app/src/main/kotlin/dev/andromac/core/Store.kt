@@ -371,11 +371,18 @@ class Store(context: Context) {
         return migrated
     }
 
-    /** Apps that have sent a notification (package -> display label). The filter screen lists these. */
-    val seenApps: Map<String, String>
-        get() = (prefs.getStringSet(K_SEEN, emptySet()) ?: emptySet())
-            .mapNotNull(::splitEntry)
-            .toMap()
+    // Capture the preference set under LOCK, then decode and sort outside the relay's lock.
+    private val appList: AppList
+        get() = synchronized(LOCK) {
+            listCache ?: AppList(prefs.getStringSet(K_SEEN, null).orEmpty()).also { listCache = it }
+        }
+
+    private class AppList(raw: Set<String>) {
+        val labels by lazy { raw.mapNotNull(::splitEntry).toMap() }
+        val sorted by lazy { labels.map { (pkg, label) -> SeenApp(pkg, label) }.sortedBy { it.sortKey } }
+    }
+
+    val seenAppCount: Int get() = appList.labels.size
 
     class SeenApp(val pkg: String, val label: String) {
         // Sorting compares each label many times. Keep the original for display and sync.
@@ -383,7 +390,7 @@ class Store(context: Context) {
     }
 
     val appsByLabel: List<SeenApp>
-        get() = seenApps.map { (pkg, label) -> SeenApp(pkg, label) }.sortedBy { it.sortKey }
+        get() = appList.sorted
 
     fun recordApp(pkg: String, label: String): Unit = synchronized(LOCK) {
         val current = prefs.getStringSet(K_SEEN, emptySet()) ?: emptySet()
@@ -391,10 +398,12 @@ class Store(context: Context) {
         if (current.contains(entry)) return
         val updated = current.filterNot { splitEntry(it)?.first == pkg }.toMutableSet()
         updated += entry
+        listCache = null
         prefs.edit().putStringSet(K_SEEN, updated).apply()
     }
 
     fun forgetApps() = synchronized(LOCK) {
+        listCache = null
         prefs.edit().remove(K_SEEN).remove(K_MODES).apply()
         modeCache = null
     }
@@ -604,6 +613,9 @@ class Store(context: Context) {
         @Volatile
         private var modeCache: Map<String, Int>? = null
 
+        // Shared across Store instances. Mode-only changes keep the same labels and order.
+        private var listCache: AppList? = null
+
         const val MODE_OFF = 0
         const val MODE_TITLE_ONLY = 1
         const val MODE_FULL = 2
@@ -701,6 +713,7 @@ class Store(context: Context) {
                 app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
                 app.deleteSharedPreferences(it)
             }
+            synchronized(LOCK) { listCache = null }
             modeCache = null
             listOf(app.cacheDir, app.filesDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
             activity.startActivity(
