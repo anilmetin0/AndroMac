@@ -1,0 +1,34 @@
+package dev.andromac
+
+import dev.andromac.core.Protocol.SystemState
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class SystemStateTest {
+    private val base = SystemState("normal", 4, 15, true, false, mapOf("ring" to (2 to 7)))
+
+    @Test fun everyReportedChangeAffectsEquality() {
+        assertEquals(base, base.copy(streams = mapOf("ring" to (2 to 7))))
+        for (changed in listOf(
+            base.copy(ringer = "silent"), base.copy(volume = 3), base.copy(volumeMax = 16),
+            base.copy(canSilence = false), base.copy(wirelessDebugging = true),
+            base.copy(streams = mapOf("ring" to (3 to 7))), base.copy(streams = mapOf("ring" to (2 to 8))),
+            base.copy(streams = mapOf("alarm" to (2 to 7))), base.copy(streams = emptyMap()),
+        )) assertNotEquals(base, changed)
+    }
+
+    @Test fun preservesWireFieldsAndOmitsEmptyStreams() {
+        val msg = base.json()
+        assertEquals("system", msg.getString("t"))
+        assertEquals("normal", msg.getString("ringer"))
+        assertEquals(4, msg.getInt("volume"))
+        assertEquals(15, msg.getInt("volume_max"))
+        assertTrue(msg.getBoolean("can_silence"))
+        assertFalse(msg.getBoolean("wireless_debugging"))
+        assertEquals("[2,7]", msg.getJSONObject("streams").getJSONArray("ring").toString())
+        assertFalse(base.copy(streams = emptyMap()).json().has("streams"))
+    }
+}

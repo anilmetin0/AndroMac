@@ -161,21 +161,27 @@ object Protocol {
         .put("ts", System.currentTimeMillis())
 
     /** Ringer and media volume, plus whether Do Not Disturb access lets the Mac silence the phone. */
-    fun system(
-        ringer: String, volume: Int, volumeMax: Int, canSilence: Boolean, wirelessDebugging: Boolean,
-        streams: Map<String, Pair<Int, Int>> = emptyMap(),
-    ) = JSONObject()
-        .put("t", T_SYSTEM)
-        .put("ringer", ringer)
-        .put("volume", volume)
-        .put("volume_max", volumeMax)
-        .put("can_silence", canSilence)
-        .put("wireless_debugging", wirelessDebugging)
-        .apply {
-            if (streams.isNotEmpty()) put("streams", JSONObject().apply {
-                streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }
-            })
-        }
+    data class SystemState(
+        val ringer: String,
+        val volume: Int,
+        val volumeMax: Int,
+        val canSilence: Boolean,
+        val wirelessDebugging: Boolean,
+        val streams: Map<String, Pair<Int, Int>> = emptyMap(),
+    ) {
+        fun json() = JSONObject()
+            .put("t", T_SYSTEM)
+            .put("ringer", ringer)
+            .put("volume", volume)
+            .put("volume_max", volumeMax)
+            .put("can_silence", canSilence)
+            .put("wireless_debugging", wirelessDebugging)
+            .apply {
+                if (streams.isNotEmpty()) put("streams", JSONObject().apply {
+                    streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }
+                })
+            }
+    }
 
     class Clipboard(text: String, private val sensitive: Boolean = false) {
         private val clipped = text.take(MAX_CLIPBOARD)
