@@ -1137,3 +1137,33 @@ entry encoding round trips, direct cache reset, insertion at capacity,
 removal and Clear. The harness called the reset method directly, without
 timing a tab switch. This heavy separator workload does not represent
 the cost of typical short clips.
+
+### Notification search in the macOS window
+
+Compared with e62635c. HistoryRow now takes the entry and a Boolean
+for active phone actions, so a new search does not pass a new closure
+capturing the parent view into every unchanged row. The three Clear
+controls use the same removal method. No new cache of codes or links.
+
+The preceding window harness used 50 Mail rows, each with a row number
+and 80 repeats of the Turkish line. Every third title contained a code,
+another third of the rows had a link and every fifth had a reply action.
+The sequence and measurement boundaries were the same as Clipboard.
+Four sequences per launch, old/new/new/old. All 160 resulting counts
+or empty subtitles matched. Medians:
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Ten window updates | 415 ms | 333 ms |
+| Changes keeping all 50 rows, first launch | 25.2 ms | 12.4 ms |
+| Changes keeping all 50 rows, second launch | 25.1 ms | 12.5 ms |
+| Code and link calls per sequence | 577.5 | 60 |
+| Time in those calls | 71.1 ms | 7.3 ms |
+
+A separate build checked rendered row action visibility after inactive,
+reactivation and disconnect, then called the shared removal method and
+verified 49 entries remained. No action went to a phone. Both versions
+logged an NSTableView delegate reentrancy warning once per sequence.
+It also occurred without forced layout and display. Its cause remains
+unverified. An earlier temporary fixture with duplicate IDs stopped at
+the 50-row precondition and was excluded.

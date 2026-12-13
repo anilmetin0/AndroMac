@@ -35,7 +35,9 @@ struct HistoryList: View {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
-                            HistoryRow(entry: entry) { remove(entry) }
+                            // Pass the active state explicitly so a new search does not rebuild unchanged cards.
+                            let showActions = !entry.buttons.isEmpty && history.activeIDs.contains(entry.id)
+                            HistoryRow(entry: entry, showActions: showActions)
                                 // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                 .listRowInsets(EdgeInsets(
                                     top: 0, leading: 0,
@@ -46,9 +48,9 @@ struct HistoryList: View {
                                 // The system's own swipe: Clear is uncovered, a full swipe clears.
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     // Grey, as Notification Center's: clearing is not a deletion on the phone.
-                                    Button("Clear") { remove(entry) }.tint(.gray)
+                                    Button("Clear") { Self.remove(entry) }.tint(.gray)
                                 }
-                                .contextMenu { NotificationAppMenu(entry: entry) { remove(entry) } }
+                                .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                         }
                     } header: {
                         Text(Self.heading(group.day))
@@ -74,8 +76,8 @@ struct HistoryList: View {
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
-    private func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(.snappy(duration: 0.25)) { history.remove(ids: [entry.id]) }
+    fileprivate static func remove(_ entry: NotificationHistory.Entry) {
+        withAnimation(.snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
     }
 
     /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
@@ -130,7 +132,7 @@ struct HistoryList: View {
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
-    let onClear: () -> Void
+    let showActions: Bool
     @State private var copied = false
     @State private var hovered = false
     /// A long notification shows its first lines until opened, as Notification Center folds one.
@@ -179,7 +181,7 @@ struct HistoryRow: View {
                         .transition(.opacity)
                 }
                 // Only while the phone still has the notification: a dead button is just grey.
-                if !entry.buttons.isEmpty, NotificationHistory.shared.activeIDs.contains(entry.id) {
+                if showActions {
                     NotificationActions(entry: entry, inline: true)
                         .padding(.top, Theme.Space.tight)
                 }
@@ -205,7 +207,7 @@ struct HistoryRow: View {
         // overlay sits on the card, not on the room around it, whose corner is off the card.
         .overlay(alignment: .topLeading) {
             if hovered {
-                ClearCorner(all: false, action: onClear)
+                ClearCorner(all: false) { HistoryList.remove(entry) }
                     .offset(x: -6, y: -6)
                     .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
