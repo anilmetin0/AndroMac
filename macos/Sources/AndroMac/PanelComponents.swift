@@ -512,23 +512,48 @@ struct QuietButton: View {
 /// the picture beside it; a click on it unfolds the whole text, selectable, with Copy text, Copy
 /// code and Open link under it. One row is open at a time (MenuPanel).
 struct NotificationRow: View {
-    /// The panel list's height is the sum of these (MenuPanel), so the numbers live in one place.
-    /// A row with a picture is taller by what the thumbnail needs; an open row by its text, which
-    /// scrolls inside the row past `openTextMax`.
-    static func height(_ entry: NotificationHistory.Entry, open: Bool = false, stacked: Int = 0) -> CGFloat {
-        cardHeight(entry, open: open) + peekHeight(stacked) + cardGap
+    /// One measurement per visible row, shared by the list, card and stack transition.
+    @MainActor
+    struct Layout {
+        let entry: NotificationHistory.Entry
+        let open: Bool
+        let stacked: Int
+        let code: String?
+        let link: URL?
+        let cardHeight: CGFloat
+        let oneRow: Bool
+        let buttonWidth: CGFloat
+
+        init(_ entry: NotificationHistory.Entry, open: Bool, stacked: Int) {
+            self.entry = entry
+            self.open = open
+            self.stacked = stacked
+            code = NotificationRow.code(entry)
+            link = open || code == nil ? NotificationHistory.link(entry) : nil
+            let extras = 1 + (code == nil ? 0 : 1) + (link == nil ? 0 : 1)
+            // Three buttons are as many as read whole at 330 pt.
+            oneRow = !entry.buttons.isEmpty && entry.buttons.count + extras <= 3
+            let count = CGFloat(extras + (oneRow ? entry.buttons.count : 0))
+            buttonWidth = floor((textWidth + textIndent - (count - 1) * Theme.Space.tight) / count) - 16
+            if open {
+                let buttons = entry.buttons.isEmpty || oneRow ? 0
+                    : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
+                let top = max(headerHeight + 2 + textHeight(entry), entry.image == nil ? 0 : pictureSize)
+                cardHeight = top + Theme.Space.small + actionsHeight + buttons + 2 * cardPadV
+            } else {
+                cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
+            }
+        }
+
+        var height: CGFloat { cardHeight + peekHeight(stacked) + cardGap }
+
+        var transitionHeight: CGFloat {
+            (open ? foldedHeight(entry, hasButton: code != nil || link != nil) : cardHeight) + cardGap
+        }
     }
 
-    /// The card alone, without the stack's edges under it or the gap to the next card.
-    private static func cardHeight(_ entry: NotificationHistory.Entry, open: Bool) -> CGFloat {
-        if open {
-            let buttons = entry.buttons.isEmpty || oneRow(entry) ? 0
-                : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
-            let top = max(headerHeight + 2 + textHeight(entry), entry.image == nil ? 0 : pictureSize)
-            return top + Theme.Space.small + actionsHeight + buttons
-                + 2 * cardPadV
-        }
-        return Theme.Size.notificationRow + (foldedWraps(entry) ? bodyLine : 0) + 2 * cardPadV
+    private static func foldedHeight(_ entry: NotificationHistory.Entry, hasButton: Bool) -> CGFloat {
+        Theme.Size.notificationRow + (foldedWraps(entry, hasButton: hasButton) ? bodyLine : 0) + 2 * cardPadV
     }
 
     /// One line of the folded text, in the font it is drawn in.
@@ -538,12 +563,12 @@ struct NotificationRow: View {
     }()
 
     /// Whether the folded text takes a second line, as Notification Center shows up to two.
-    private static func foldedWraps(_ entry: NotificationHistory.Entry) -> Bool {
+    private static func foldedWraps(_ entry: NotificationHistory.Entry, hasButton: Bool) -> Bool {
         let text = foldedText(entry)
         guard !text.isEmpty else { return false }
         // The text column, less the code or link button and the picture beside it.
         var width = textWidth
-        if code(entry) != nil || NotificationHistory.link(entry) != nil { width -= 100 }
+        if hasButton { width -= 100 }
         if entry.image != nil { width -= pictureSize + Theme.Space.small }
         let bounds = (text as NSString).boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude),
@@ -564,24 +589,6 @@ struct NotificationRow: View {
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static let peek: CGFloat = 6
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
-
-    /// The phone's actions and Copy text on one line when they all fit, as Notification Center
-    /// lines its buttons up; split over two lines they looked like two unrelated groups.
-    private static func oneRow(_ entry: NotificationHistory.Entry) -> Bool {
-        guard !entry.buttons.isEmpty else { return false }
-        // The buttons share the card's width equally; three are as many as read whole at 330 pt.
-        let extras = 1 + (code(entry) == nil ? 0 : 1) + (NotificationHistory.link(entry) == nil ? 0 : 1)
-        return entry.buttons.count + extras <= 3
-    }
-
-    /// One button's label width in the open card's button row, all of them equal.
-    private static func buttonWidth(_ entry: NotificationHistory.Entry) -> CGFloat {
-        let extras = 1 + (code(entry) == nil ? 0 : 1) + (NotificationHistory.link(entry) == nil ? 0 : 1)
-        let count = CGFloat(extras + (oneRow(entry) ? entry.buttons.count : 0))
-        let row = textWidth + textIndent
-        // Less the small bordered button's own padding on each side.
-        return floor((row - (count - 1) * Theme.Space.tight) / count) - 16
-    }
 
     /// Side by side when they fit beside the indent, as Reply and Mark as read do.
     private static func actionsInline(_ entry: NotificationHistory.Entry) -> Bool {
@@ -634,10 +641,10 @@ struct NotificationRow: View {
             .joined(separator: "\n")
     }
 
-    let entry: NotificationHistory.Entry
-    var open = false
-    /// The other notifications of a closed stack, drawn as cards edging out under this one.
-    var stacked = 0
+    let layout: Layout
+    private var entry: NotificationHistory.Entry { layout.entry }
+    private var open: Bool { layout.open }
+    private var stacked: Int { layout.stacked }
     var onToggle: () -> Void = {}
     var onRemove: () -> Void = {}
     var onOpenStack: () -> Void = {}
@@ -654,7 +661,7 @@ struct NotificationRow: View {
     /// The one-time code in a notification, when there is one worth offering.
     static func code(_ entry: NotificationHistory.Entry) -> String? { VerificationCode.find(in: summary(entry)) }
 
-    private var code: String? { Self.code(entry) }
+    private var code: String? { layout.code }
 
     @State private var copied: String?
     @State private var hovered = false
@@ -666,7 +673,7 @@ struct NotificationRow: View {
         }
         .padding(.horizontal, Self.sideInset + Self.cardPadH)
         .padding(.vertical, Self.cardPadV)
-        .frame(height: Self.cardHeight(entry, open: open), alignment: .top)
+        .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
             card(hovered || open ? Theme.hover : Color(nsColor: .tertiarySystemFill))
@@ -701,7 +708,7 @@ struct NotificationRow: View {
                         card(Color(nsColor: .quaternarySystemFill).opacity(depth == 1 ? 1 : 0.6))
                             // Each card under is narrower, as Notification Center draws the stack.
                             .padding(.horizontal, CGFloat(depth) * 12)
-                            .frame(height: Self.cardHeight(entry, open: false))
+                            .frame(height: layout.cardHeight)
                             // Only the edge that shows below the card in front: the cards are
                             // translucent, and the whole of one showed through the other.
                             .mask(alignment: .bottom) {
@@ -757,7 +764,7 @@ struct NotificationRow: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Shows the whole notification"))
             if let code { copyCode(code) }
-            else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
+            else if let link = layout.link { OpenLinkButton(url: link) }
             if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
         }
         .frame(maxHeight: .infinity)
@@ -792,17 +799,17 @@ struct NotificationRow: View {
             }
 
             HStack(spacing: Theme.Space.tight) {
-                if Self.oneRow(entry) {
-                    NotificationActions(entry: entry, inline: true, buttonWidth: Self.buttonWidth(entry))
+                if layout.oneRow {
+                    NotificationActions(entry: entry, inline: true, buttonWidth: layout.buttonWidth)
                 }
                 if let code { copyButton(code, value: code, symbol: "doc.on.doc", monospaced: true) }
                 copyButton(String(localized: "Copy text"), value: Self.fullText(entry), symbol: "doc.on.doc")
-                if let link = NotificationHistory.link(entry) {
+                if let link = layout.link {
                     Button {
                         NSWorkspace.shared.open(link)
                     } label: {
                         Label("Open link", systemImage: "arrow.up.right.square")
-                            .frame(width: Self.buttonWidth(entry))
+                            .frame(width: layout.buttonWidth)
                     }
                     .help(link.absoluteString)
                     .buttonBorderShape(.capsule)
@@ -813,7 +820,7 @@ struct NotificationRow: View {
             .font(Theme.Font.label)
             .frame(height: Self.actionsHeight)
 
-            if !entry.buttons.isEmpty && !Self.oneRow(entry) {
+            if !entry.buttons.isEmpty && !layout.oneRow {
                 NotificationActions(entry: entry, inline: Self.actionsInline(entry))
             }
         }
@@ -872,7 +879,7 @@ struct NotificationRow: View {
             }
             .font(Theme.Font.label)
             .foregroundStyle(copied == value ? Color.green : Color.primary)
-            .frame(width: Self.buttonWidth(entry))
+            .frame(width: layout.buttonWidth)
         }
         .buttonBorderShape(.capsule)
         .secondaryAction()

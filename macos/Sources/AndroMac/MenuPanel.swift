@@ -511,10 +511,6 @@ struct MenuPanel: View {
         return out.map(Stack.init)
     }
 
-    private var shownStacks: [Stack] {
-        Array(stacks.prefix(allNotifications ? Self.notificationsMax : recentCount))
-    }
-
     /// The rows a stack shows: all of them once opened, else its newest.
     private func rows(of stack: Stack) -> [NotificationHistory.Entry] {
         openStacks.contains(stack.id) ? stack.entries : [stack.entries[0]]
@@ -535,12 +531,14 @@ struct MenuPanel: View {
 
     private var notifications: some View {
         let all = stacks
-        let shown = shownStacks
-        let height = shown.reduce(CGFloat(0)) { sum, stack in
-            sum + rows(of: stack).map {
-                NotificationRow.height($0, open: openRow == $0.id, stacked: stacked(stack, $0))
-            }.reduce(0, +)
-                + (openStacks.contains(stack.id) ? Self.stackLineHeight : 0)
+        let shown = all.prefix(allNotifications ? Self.notificationsMax : recentCount).map { stack in
+            (stack: stack, layouts: rows(of: stack).map {
+                NotificationRow.Layout($0, open: openRow == $0.id, stacked: stacked(stack, $0))
+            })
+        }
+        let height = shown.reduce(CGFloat(0)) { sum, group in
+            sum + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
+                + (openStacks.contains(group.stack.id) ? Self.stackLineHeight : 0)
         }
         let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications) {
             state.showMainWindow(.notifications)
@@ -555,13 +553,14 @@ struct MenuPanel: View {
                     .frame(height: ClipRow.foldedHeight)
             } else {
                 grownList(height, header: header) {
-                    ForEach(shown) { stack in
+                    ForEach(shown, id: \.stack.id) { group in
+                        let stack = group.stack
                         if openStacks.contains(stack.id) {
                             stackLine(stack).transition(.opacity)
                         }
-                        ForEach(Array(rows(of: stack).enumerated()), id: \.element.id) { index, entry in
-                            NotificationRow(entry: entry, open: openRow == entry.id,
-                                            stacked: stacked(stack, entry),
+                        ForEach(Array(group.layouts.enumerated()), id: \.element.entry.id) { index, layout in
+                            let entry = layout.entry
+                            NotificationRow(layout: layout,
                                             onToggle: { toggle($openRow, entry.id) },
                                             onRemove: {
                                                 if openRow == entry.id { openRow = nil }
@@ -579,10 +578,10 @@ struct MenuPanel: View {
                             // stack's, so they never pass behind the stacks below.
                             .zIndex(-Double(index))
                             .transition(index == 0 ? .opacity : .asymmetric(
-                                insertion: .offset(y: -NotificationRow.height(entry))
+                                insertion: .offset(y: -layout.transitionHeight)
                                     .combined(with: .scale(scale: 0.94, anchor: .top))
                                     .combined(with: .opacity),
-                                removal: .offset(y: -NotificationRow.height(entry))
+                                removal: .offset(y: -layout.transitionHeight)
                                     .combined(with: .scale(scale: 0.94, anchor: .top))
                                     .combined(with: .opacity)))
                         }
@@ -590,7 +589,7 @@ struct MenuPanel: View {
                 }
                 // A new notification slides in at the top while the oldest leaves at the bottom,
                 // so the list keeps its height and the menu bar window never resizes.
-                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.id))
+                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.stack.id))
                 .animation(reduceMotion ? nil : Self.stackSpring, value: openStacks)
             }
         }
