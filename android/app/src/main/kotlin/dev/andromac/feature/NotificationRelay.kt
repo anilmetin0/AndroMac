@@ -18,7 +18,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Parcelable
-import android.util.Base64
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -157,7 +156,7 @@ class NotificationRelay : NotificationListenerService() {
         // TITLE_ONLY: the content NEVER LEAVES the phone. The redaction happens here, not on the Mac.
         val redacted = mode == Store.MODE_TITLE_ONLY
 
-        Link.send(
+        Link.sendNotification(
             Protocol.notification(
                 id = sbn.key,
                 app = label,
@@ -187,7 +186,7 @@ class NotificationRelay : NotificationListenerService() {
             png = { bitmap.encoded(Bitmap.CompressFormat.PNG, 100) },
             jpeg = { quality -> flat.encoded(Bitmap.CompressFormat.JPEG, quality) },
         ) ?: return null
-        return Protocol.Image(Base64.encodeToString(bytes, Base64.NO_WRAP), kind)
+        return Protocol.Image(bytes, kind)
     }
 
     /**
