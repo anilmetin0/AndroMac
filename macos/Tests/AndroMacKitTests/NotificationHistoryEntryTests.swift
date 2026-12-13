@@ -26,4 +26,28 @@ struct NotificationHistoryEntryTests {
         #expect(restored.buttons.map(\.index) == [1, 2])
         #expect(restored.buttons.map(\.reply) == [false, true])
     }
+
+    @Test func replacementAndEvictionKeepPeerOrderAndReusedPictures() {
+        func entry(_ id: String, _ peer: String, _ image: String?) -> NotificationHistoryEntry {
+            NotificationHistoryEntry(id: id, app: "Mail", pkg: "mail", title: "", text: "",
+                                     date: Date(timeIntervalSince1970: 1), image: image, peer: peer)
+        }
+        let first = entry("key", "one", "first.jpg")
+        let second = entry("key", "two", "second.jpg")
+        let oldest = entry("other", "two", "old.jpg")
+        let history = [second, first, oldest]
+        let reused = first.prepending(to: history, limit: 3)
+        #expect(reused.entries == [first, second, oldest])
+        #expect(reused.droppedImages.isEmpty)
+
+        let redacted = entry("key", "one", nil)
+        let replaced = redacted.prepending(to: history, limit: 3)
+        #expect(replaced.entries == [redacted, second, oldest])
+        #expect(replaced.droppedImages == ["first.jpg"])
+
+        let new = entry("new", "one", nil)
+        let capped = new.prepending(to: history, limit: 3)
+        #expect(capped.entries == [new, second, first])
+        #expect(capped.droppedImages == ["old.jpg"])
+    }
 }
