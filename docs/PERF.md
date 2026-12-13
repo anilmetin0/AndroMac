@@ -1934,3 +1934,36 @@ and varied transparency. Compare the exact Base64 result or null on
 every eighth bitmap, the six fixtures and 128 additional colored images
 with visible opposite corners. All matched. Results exclude cache hits,
 resource lookup, network transfer and presentation on the Mac.
+
+### Android track artwork
+
+Compare 6db2bfb with a single filtered draw for opaque sRGB ARGB_8888
+covers at the target density. Keep the two draws for other inputs.
+Drawing directly for every format changed 8 of 160 test outputs, all
+RGB_565. Reuse the JPEG buffer when quality 70 exceeds 32 KiB and
+encode its written prefix directly. An initial 8 KiB buffer increased
+allocation for small covers and was dropped.
+
+API 37 read-only emulator, D8 release, extracted artwork methods and the
+production fit function. Time metadata lookup through Base64 on prebuilt
+MediaMetadata, six calls per batch. ABBA order for 48 batches, discard
+16 and use the upper median of 16 per version. Take medians across seven
+processes, including four added to investigate the alpha result. Times
+are µs per cover. ART bytes allocated per call are approximate process
+counters and exclude native pixel storage.
+
+| Cover | Time µs | Allocated bytes | Faster runs |
+| --- | ---: | ---: | ---: |
+| 128 × 127 opaque | 123.5 → 103.6 | 29,354 → 27,989 | 7/7 |
+| 1024 × 1024 opaque | 448.3 → 351.9 | 70,997 → 61,440 | 6/7 |
+| 768 × 512 random alpha | 482.8 → 492.2 | 206,848 → 187,050 | 4/7 |
+| 637 × 891 opaque | 335.2 → 288.0 | 57,344 → 57,344 | 7/7 |
+| 256 × 256 noise, retry | 1,261.4 → 1,178.7 | 434,176 → 290,133 | 7/7 |
+| 432 × 432 transparent | 409.3 → 409.8 | 16,384 → 16,384 | 3/7 |
+
+No consistent time gain on transparency. Exact Base64 or null matched
+on 400 seeded inputs varying dimensions, density, alpha, RGB_565 and
+all three metadata keys, plus hardware, Display P3, RGBA_F16, recycled
+and missing sources. Verified white output for fully transparent art,
+the 256 px edge limit and exact quality-40 output for the oversize
+first pass. These times exclude player callbacks, transport and Mac UI.
