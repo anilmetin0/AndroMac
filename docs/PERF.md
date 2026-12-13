@@ -602,3 +602,35 @@ per add and can retain one extra first-line substring until replacement
 or clear. A trial splitting on CR then LF nearly doubled long first-read
 times, so the original lineSequence scan remains. An initial harness
 compared an uninitialized list with a populated one and was discarded.
+
+## Mac to Android encrypted transfers, large ASCII scan
+
+Compared with 338bafb on the API 37 emulator using the same 12,058,731
+byte file, 24 chunks, eight in flight and ADB loopback setup described
+above. Only the scan after authenticated decryption changed. Testing
+eight signed bytes together keeps the sign bit of any non-ASCII byte.
+The tail is checked individually. Smaller frames still take UTF-8.
+
+The isolated scan of 699,052 ASCII bytes took 210 → 85 µs in a Java
+probe on ART. Separate Kotlin builds alternated order across four pairs
+of eight transfers. Dropping the first transfer per process gave medians
+of 86.14 → 84.00 ms. One candidate run reached a 130.20 ms median, so
+these independent runs alone were inconclusive.
+
+The follow-up switched between both Kotlin scans on the same connection.
+Each order discarded eight warm-ups then timed 16 groups of four files.
+A is the old scan and B the new one. The table reports median elapsed
+time from reading the file through digest confirmation across 32 files
+per variant in each order. A group win compares the two pair means.
+
+| Order | A | B | B faster |
+| --- | ---: | ---: | ---: |
+| ABBA | 88.00 ms | 83.25 ms | 16/16 groups |
+| BAAB | 82.90 ms | 78.24 ms | 13/16 groups |
+
+All 208 transfers passed sequence, chunk size and SHA-256 checks, with
+16,080,178 plaintext chunk-message bytes each. This excludes pairing,
+consent UI, physical Wi-Fi and phone storage. A Swift ciphertext slice
+saved only about 11 µs per full frame in isolation and would change Data
+indices. Alternative Base64 decoders saved at most 71 µs in the probe
+and would need separate compatibility checks. Neither change shipped.
