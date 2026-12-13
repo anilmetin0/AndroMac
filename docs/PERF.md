@@ -213,3 +213,26 @@ controls measured 330 × 969 points with zero clipboard height calls.
 A separate AppKit comparison of 22 strings at 40 lengths and seven
 font/width combinations matched all 6,160 height and wrap decisions,
 including Arabic, combining marks, emoji and explicit line breaks.
+
+## Editing a clipboard search
+
+Compared with d4172ad in isolated release demos, in both orders. Each
+of 50 entries was a row number followed by 2,900 repeats of
+`Örnek  satır =======\n` with a real newline. The list filter ran on
+the main actor with s, sa, sat, satı, satır, satırx, satır, sa, ö, zebra.
+Each sequence started with an empty search. Medians of five after one
+warm-up, excluding list layout, rendering and keyboard events.
+
+| Filter time | Before, two runs | After, two runs |
+| --- | ---: | ---: |
+| Ten queries together | 606.88 / 610.79 ms | 155.75 / 156.24 ms |
+| First query | 50.27 / 50.68 ms | 50.25 / 49.77 ms |
+| Fifth query, early match | 50.09 / 50.33 ms | 0.021 / 0.021 ms |
+| Final query, no match | 95.77 / 96.31 ms | 45.03 / 44.55 ms |
+
+The tradeoff is one extra lowercase string per entry during a search.
+A separate check inspected the cache after 100 inserts, eviction, removal,
+an empty search, endSearch and Clear. Encoded entries still contained only
+id, text, date and direction. The demo compared ordered results with the
+old filter after moving a duplicate and changing the history, including
+Turkish casing, Greek sigma, composed accents and emoji.
