@@ -237,44 +237,37 @@ object Protocol {
             .put("pkg", pkg).put("label", label).put("mode", mode)
     }
 
-    /**
-     * The active media session. Deliberately has NO `ts`: the message is sent only on change
-     * (PROTOCOL §6.10) and is suppressed when the body is byte-for-byte identical — a
-     * timestamp would defeat that de-duplication.
-     */
-    fun media(
-        active: Boolean,
-        playing: Boolean,
-        title: String,
-        artist: String,
-        album: String,
-        app: String,
-        pkg: String,
-        art: String? = null,
-        actions: List<MediaAction> = emptyList(),
-    ) = JSONObject()
-        .put("t", T_MEDIA)
-        .put("active", active)
-        .put("playing", playing)
-        .put("title", title)
-        .put("artist", artist)
-        .put("album", album)
-        .put("app", app)
-        .put("pkg", pkg)
-        .apply { if (art != null) put("art", art) }
-        .apply {
-            if (actions.isNotEmpty()) put("actions", org.json.JSONArray(actions.map { a ->
+    /** Compare the state before attaching the once-per-track cover (PROTOCOL §6.10). */
+    data class Media(
+        val active: Boolean,
+        val playing: Boolean = false,
+        val title: String = "",
+        val artist: String = "",
+        val album: String = "",
+        val app: String = "",
+        val pkg: String = "",
+        val actions: List<MediaAction> = emptyList(),
+    ) {
+        fun updateAfter(previous: Media?, artwork: () -> String?): JSONObject? {
+            if (this == previous) return null
+            val msg = JSONObject().put("t", T_MEDIA).put("active", active)
+            if (!active) return msg
+            msg.put("playing", playing).put("title", title).put("artist", artist)
+                .put("album", album).put("app", app).put("pkg", pkg)
+            if (previous == null || !previous.active || pkg != previous.pkg || title != previous.title ||
+                artist != previous.artist || album != previous.album
+            ) {
+                artwork()?.let { msg.put("art", it) }
+            }
+            if (actions.isNotEmpty()) msg.put("actions", JSONArray(actions.map { a ->
                 JSONObject().put("id", a.id).put("name", a.name).apply { if (a.icon != null) put("icon", a.icon) }
             }))
+            return msg
         }
+    }
 
     /** A player's own button: `id` goes back in `media_control`, `icon` is a base64 PNG. */
     data class MediaAction(val id: String, val name: String, val icon: String?)
-
-    /** No session, or the user turned media off. The Mac panel hides its media block. */
-    fun mediaInactive() = JSONObject()
-        .put("t", T_MEDIA)
-        .put("active", false)
 
     fun pong() = JSONObject().put("t", T_PONG)
     fun ping() = JSONObject().put("t", T_PING)
