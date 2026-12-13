@@ -51,6 +51,24 @@ struct NotificationImageTests {
         #expect(NotificationImage.signature(of: clean.data) == .png)
     }
 
+    @Test func mediaIconsReuseOnlyMatchingValidatedInput() throws {
+        var icons = MediaIcons()
+        let a = try encoded(.png, width: 48, height: 48, alpha: true).base64EncodedString()
+        let b = try encoded(.jpeg, width: 24, height: 24, gps: true).base64EncodedString()
+        let initial = icons.icon(a, at: 0)
+        let first = try #require(initial)
+        #expect(icons.icon(a, at: 0) == first)
+        #expect(icons.icon(nil, at: 0) == nil)
+        #expect(icons.icon(a + "!", at: 0) == nil)
+        #expect(icons.icon(String(repeating: "A", count: NotificationImage.maxBase64 + 1), at: 0) == nil)
+        let replacement = icons.icon(b, at: 0)
+        let changed = try #require(replacement)
+        #expect(first != changed)
+        #expect(try gpsOf(changed) == nil)
+        #expect(icons.icon(a, at: 1) == first)
+        #expect(icons.icon(b, at: 0) == changed)
+    }
+
     @Test func refusesWhatIsNotASmallJpegOrPng() throws {
         let jpeg = try encoded(.jpeg, width: 8, height: 8).base64EncodedString()
         #expect(NotificationImage.sanitize(base64: jpeg, kind: "sticker") == nil)
