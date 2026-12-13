@@ -71,13 +71,11 @@ class AppsActivity : ComponentActivity() {
     private lateinit var store: Store
     private val main = Handler(Looper.getMainLooper())
 
-    private class AppRow(val pkg: String, val label: String)
-
-    private var rows by mutableStateOf<List<AppRow>>(emptyList())
+    private var rows by mutableStateOf<List<Store.SeenApp>>(emptyList())
     /** Bumped when a tier changes, so the list reads the stored tiers again. */
     private var modes by mutableIntStateOf(0)
     private val icons = mutableStateMapOf<String, ImageBitmap>()
-    private var picking by mutableStateOf<AppRow?>(null)
+    private var picking by mutableStateOf<Store.SeenApp?>(null)
     private var forgetting by mutableStateOf(false)
 
     private val modeLabels by lazy {
@@ -185,7 +183,7 @@ class AppsActivity : ComponentActivity() {
     }
 
     private fun load() {
-        rows = store.seenApps.entries.map { AppRow(it.key, it.value) }.sortedBy { it.label.lowercase() }
+        rows = store.appsByLabel
         modes++
     }
 
@@ -193,7 +191,7 @@ class AppsActivity : ComponentActivity() {
      * Icons are loaded in the background. Calling `PackageManager.getApplicationIcon` while
      * drawing makes scrolling stutter: rasterizing adaptive icons is not cheap.
      */
-    private fun preloadIcons(rows: List<AppRow>) {
+    private fun preloadIcons(rows: List<Store.SeenApp>) {
         Thread({
             val loaded = HashMap<String, ImageBitmap>(rows.size)
             for (row in rows) {

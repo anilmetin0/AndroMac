@@ -15,12 +15,12 @@ object AppModeSync {
 
     fun push(store: Store) {
         if (!Link.isConnected) return
-        val labels = store.seenApps
+        val labels = store.appsByLabel
         val modes = store.appModes
         // Every app that has ever posted a notification is listed; with no explicit mode the default is FULL.
-        val apps = labels.map { (pkg, label) ->
-            Protocol.AppMode(pkg, label, modes[pkg] ?: Store.MODE_FULL)
-        }.sortedBy { it.label.lowercase() }
+        val apps = labels.map { app ->
+            Protocol.AppMode(app.pkg, app.label, modes[app.pkg] ?: Store.MODE_FULL)
+        }
         Link.send(Protocol.appModes(apps))
     }
 }
