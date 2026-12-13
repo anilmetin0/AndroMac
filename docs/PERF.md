@@ -497,3 +497,27 @@ Timing varied under emulator load. Median single model refreshes for
 and 1.047 → 1.201 ms. The initial three-Mac preparation also varied
 (1.835 → 2.850 ms). These samples establish fewer calls, not a reliable
 overall launch speedup. An earlier run with reused log records was excluded.
+
+### Android connection model and IPv4 validation
+
+On the API 37 debug emulator, a temporary app ran all three paths in
+one process, in A/B/C/C/B/A order. A used the previous two reads per
+refresh, B the single read from f9b732f, C also parsed decimal IPv4
+octets directly. Each saved Mac had two IPv4 addresses. After a two-Mac
+warmup, each size ran four times. Median of eight phase medians per
+variant, each phase using seven batches of ten after a warmup batch:
+
+| Macs | A (ms) | B (ms) | C (ms) | A/C |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.358 | 0.189 | 0.149 | 2.41× |
+| 3 | 1.058 | 0.641 | 0.417 | 2.54× |
+| 8 | 2.914 | 1.642 | 1.444 | 2.02× |
+
+Visible row data matched after every batch. Switching and forgetting
+still passed. Absolute times varied widely with emulator load. These
+are model refreshes only, excluding Compose layout and app launch.
+A separate A/B/B/A parser comparison (32 addresses per batch) measured
+3.10–3.54 µs → 0.38–0.48 µs per reachableAddress call across the three
+sizes. A temporary JVM comparison of reachableAddress and parseEndpoint
+matched the previous code on 104,068 inputs including seeded random
+strings, IPv4 addresses and per-octet boundary cases.
