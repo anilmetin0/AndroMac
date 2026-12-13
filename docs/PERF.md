@@ -349,3 +349,24 @@ change. The new one compares the underlying state before adding the cover.
 The 12-step mixed sequence produced the same frame hashes and skipped
 the same unchanged updates. No player callbacks, image compression,
 encryption, network or Mac rendering are included in these times.
+
+## Mac media button icons
+
+Compared with e8922e1 using 100 JSON updates per batch, two 48 × 48 PNG
+icons each. The harness checked that the 200 generated PNGs were distinct
+and compared every result with independent sanitization. Each batch
+started with empty slots. Median of four process medians in ABBA order
+twice, seven batches after one warm-up per process.
+
+| Changes per update | Before | After |
+| --- | ---: | ---: |
+| Same icons, playback toggles | 27.38 ms | 1.13 ms |
+| One icon changes | 27.44 ms | 14.58 ms |
+| Both icons change | 29.42 ms | 29.83 ms |
+
+These times cover JSON decoding, icon processing and the output comparison.
+They exclude network, cover art and UI work. Fingerprinting adds work when
+both icons change. A session holds at most two sanitized results of up to
+96 KiB each and their SHA-256 fingerprints. Inactive playback resets both
+slots. The cache lives in the connection's read loop and cannot cross a
+reconnect or supply an icon to another phone.
