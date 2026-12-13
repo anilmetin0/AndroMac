@@ -51,8 +51,8 @@ class ConnectionActivity : ComponentActivity() {
     /** A new pairing's code is confirmed on the main screen, so this one steps aside for it. */
     private val listener: (Link.State) -> Unit = { s ->
         runOnUiThread {
-            if (s !is Link.State.NeedsPairing) render()
-            else startActivity(
+            render()
+            if (s is Link.State.NeedsPairing) startActivity(
                 Intent(this, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             )
@@ -63,7 +63,6 @@ class ConnectionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        render()
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.connection_title), onBack = ::finish) {
@@ -119,7 +118,7 @@ class ConnectionActivity : ComponentActivity() {
             }
             search?.let { s -> MacPickerDialog(s, onDismiss = { s.close(); search = null }) }
             forgetting?.let { mac ->
-                val active = mac.key == store.activeMac?.key
+                val active = mac.key == store.activeMacKey
                 AlertDialog(
                     onDismissRequest = { forgetting = null },
                     title = { Text(stringResource(R.string.unpair)) },
@@ -143,8 +142,7 @@ class ConnectionActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        Link.addListener(listener)
-        render()
+        Link.addListener(listener) // Delivers the current state immediately, including on first start.
     }
 
     override fun onStop() {
@@ -159,7 +157,9 @@ class ConnectionActivity : ComponentActivity() {
         val paired = store.isPaired
         val connected = state is Link.State.Connected
         val none = getString(R.string.diag_none)
-        val active = store.activeMac
+        val macs = store.savedMacs
+        val activeKey = store.activeMacKey
+        val active = macs.firstOrNull { it.key == activeKey }
         val seen = active?.lastSeen?.takeIf { it > 0 && !connected }
         ui = Ui(
             state = getString(
@@ -172,9 +172,9 @@ class ConnectionActivity : ComponentActivity() {
             ),
             lastSeen = seen?.let { ago(it).toString() },
             // One row per saved Mac: name and last seen, the active one marked.
-            macs = store.savedMacs.map { mac ->
-                val isActive = mac.key == active?.key
-                val lastSeen = if (isActive && connected || mac.lastSeen <= 0) null
+            macs = macs.map { mac ->
+                val isActive = mac.key == activeKey
+                val lastSeen = if (isActive || mac.lastSeen <= 0) null
                     else getString(R.string.mac_last_seen, ago(mac.lastSeen))
                 MacItem(mac, mac.name.ifEmpty { none }, lastSeen.orEmpty(), isActive)
             },
