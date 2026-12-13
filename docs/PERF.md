@@ -1107,3 +1107,33 @@ The first byte miss now pays for the check. Text with decomposed accents
 can still require both searches. AddressSanitizer comparison against
 the previous matcher agreed on 168,636 inputs around the size threshold,
 including canonical equivalents, flags, joining marks and CRLF.
+
+### Clipboard search in a live macOS demo window
+
+Compared with 211455a in temporary optimized demo bundles. Seed 50 clips
+with a row number and 2,400 repeats of the Turkish line above. Open
+Clipboard at 900 × 640 and change MainWindow's query state through s, sa,
+sat, satı, satır, satırx, satır, row1, row19 and empty. For each change,
+wait for the list's SwiftUI onChange callback, request AppKit layout and
+display if needed, then stop timing. Excludes the 80 ms interval between
+changes, keyboard event processing, initial load and physical display
+refresh. Four sequences per launch, old/new/new/old.
+
+| Median | Before | After |
+| --- | ---: | ---: |
+| Sum of ten window updates, eight sequences per build | 1,554 ms | 313 ms |
+| First five changes retaining all 50 rows, first launch | 193 ms/change | 11 ms/change |
+| Same changes, second launch | 214 ms/change | 14 ms/change |
+| Clear query, first launch | 273 ms | 72 ms |
+| Clear query, second launch | 279 ms | 101 ms |
+
+The old build recomputed 312–361 previews during each timed sequence.
+The new build reuses the initial previews with no further computations
+during those changes. Up to 50 derived strings can stay in memory until
+a history edit or list disappearance. The cache is separate from Codable
+entries. All 160 window updates matched the expected toolbar counts or
+empty subtitle. Both new launches checked preview bytes against oneLine,
+entry encoding round trips, direct cache reset, insertion at capacity,
+removal and Clear. The harness called the reset method directly, without
+timing a tab switch. This heavy separator workload does not represent
+the cost of typical short clips.

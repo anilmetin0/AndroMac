@@ -22,7 +22,7 @@ struct ClipboardList: View {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
                         ForEach(group.entries) { entry in
-                            ClipboardRow(entry: entry,
+                            ClipboardRow(entry: entry, preview: history.preview(for: entry),
                                          justCopied: copied == entry.id) {
                                 Task {
                                     await ClipboardWatcher.shared.restore(entry.text)
@@ -65,7 +65,7 @@ struct ClipboardList: View {
                     : String(localized: "No entries match your search.")
             )
         }
-        .onDisappear { history.endSearch() }
+        .onDisappear { history.resetListCache() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 }
@@ -73,6 +73,7 @@ struct ClipboardList: View {
 /// The device's square, the text and when it was copied; the row lights up under the pointer.
 private struct ClipboardRow: View {
     let entry: ClipboardHistory.Entry
+    let preview: String
     let justCopied: Bool
     let onTap: () -> Void
 
@@ -83,7 +84,7 @@ private struct ClipboardRow: View {
                     .help(entry.direction.label)
 
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                    Text(entry.preview)
+                    Text(preview)
                         .font(.body)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
