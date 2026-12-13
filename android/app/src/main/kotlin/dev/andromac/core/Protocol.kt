@@ -177,11 +177,24 @@ object Protocol {
             })
         }
 
-    fun clipboard(text: String, sensitive: Boolean = false) = JSONObject()
-        .put("t", T_CLIPBOARD)
-        .put("text", text.take(MAX_CLIPBOARD))
-        .put("ts", System.currentTimeMillis())
-        .apply { if (sensitive) put("sensitive", true) }
+    class Clipboard(text: String, private val sensitive: Boolean = false) {
+        private val clipped = text.take(MAX_CLIPBOARD)
+        private val timestamp = System.currentTimeMillis()
+
+        fun json(): ByteArray {
+            // Use the platform encoder whenever a JSON string needs escaping.
+            if (clipped.any { it < ' ' || it == '"' || it == '\\' }) {
+                return JSONObject()
+                    .put("t", T_CLIPBOARD)
+                    .put("text", clipped)
+                    .put("ts", timestamp)
+                    .apply { if (sensitive) put("sensitive", true) }
+                    .toString().toByteArray()
+            }
+            val marker = if (sensitive) ",\"sensitive\":true" else ""
+            return "{\"t\":\"$T_CLIPBOARD\",\"text\":\"$clipped\",\"ts\":$timestamp$marker}".toByteArray()
+        }
+    }
 
     fun notification(
         id: String, app: String, pkg: String, title: String, text: String,
