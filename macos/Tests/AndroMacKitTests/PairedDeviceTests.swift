@@ -22,6 +22,24 @@ struct PairedDeviceTests {
         #expect(one.shortFingerprint == "\(short.prefix(4)) \(short.suffix(4))")
     }
 
+    @Test func identityIsAlwaysDerivedFromTheKey() throws {
+        var phone = PairedDevice(key: keyA, name: "Phone", pairedAt: Date(timeIntervalSince1970: 1000))
+        let expected = "1731f8cfafa5d37cd660d1a9e44a8a3e9b30e7104eca234ea20d8c69d13576b7"
+        #expect(phone.id == expected)
+        phone.name = "Renamed"
+        phone.paused = true
+        phone.receivesClipboard = false
+        phone.autoConnectChanged = Date(timeIntervalSince1970: 1234)
+        let data = try JSONEncoder().encode(phone)
+        var stored = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(stored["id"] == nil)
+        stored["id"] = PairedDevice.id(of: keyB)
+        let altered = try JSONSerialization.data(withJSONObject: stored)
+        let decoded = try JSONDecoder().decode(PairedDevice.self, from: altered)
+        #expect(decoded.id == expected)
+        #expect(decoded == phone)
+    }
+
     @Test func survivesAJSONRoundTrip() throws {
         let device = PairedDevice(key: keyA, name: "Pixel 9", lastSeen: Date(timeIntervalSince1970: 1_750_000_000), paused: true,
                                   lastAddress: "192.168.1.42")
