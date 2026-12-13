@@ -79,3 +79,22 @@ payload used to reach 1,398,194 bytes, above the 1 MiB frame limit. Encoding
 standard Base64 into the frame brought it to 699,144 bytes. FileChunkTest
 covers that case, buffer reuse and padding. Physical Wi-Fi and phone storage
 can limit throughput independently.
+
+## Mac to Android file transfer
+
+Compared with 9a493e0 on the same API 37 loopback setup. A 12,058,731-byte
+file crossed the encrypted Swift and Android sessions in 24 chunks, with
+eight in flight. The receiver checked sequence and length, wrote the file and
+verified SHA-256. File hashes and encoded message lengths matched across builds.
+
+| Build order | Previous encoding | New encoding | Previous total | New total |
+| --- | ---: | ---: | ---: | ---: |
+| Previous, new | 18.48 ms | 4.51 ms | 102.63 ms | 95.30 ms |
+| New, previous | 17.34 ms | 4.49 ms | 92.42 ms | 93.82 ms |
+
+Each value is the median of seven transfers after warm-up. Encoding improved
+in both orders. Total time was within run-to-run variation. Keep the typed
+encoder for the reduction in CPU work and removal of Base64 preparation from
+the main actor. A hand-assembled JSON body took 167 µs per full chunk compared
+with 183 µs for the typed encoder in isolation. The small difference did not
+justify maintaining a second JSON serializer.

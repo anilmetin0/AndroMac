@@ -82,4 +82,17 @@ public enum FileTransferMath {
     /// sender can push at a phone. The receiver is unchanged: chunks are written strictly in order,
     /// which TCP already guarantees, and every one of them is still acked.
     public static let window = 8
+
+    /// JSONEncoder writes Data as Base64 directly. Escaping slashes can exceed the frame limit.
+    package static func chunkJSON(id: String, seq: Int, data: Data) throws -> Data {
+        struct Chunk: Encodable {
+            let t = "file_chunk"
+            let id: String
+            let seq: Int
+            let data: Data
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.withoutEscapingSlashes]
+        return try encoder.encode(Chunk(id: id, seq: seq, data: data))
+    }
 }
