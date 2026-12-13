@@ -1967,3 +1967,33 @@ all three metadata keys, plus hardware, Display P3, RGBA_F16, recycled
 and missing sources. Verified white output for fully transparent art,
 the 256 px edge limit and exact quality-40 output for the oversize
 first pass. These times exclude player callbacks, transport and Mac UI.
+
+### Android artwork through encrypted Mac acknowledgement
+
+Compare 31786cf with handing the sender an owned JPEG byte array.
+This trades the previous buffer-prefix encoding for one bounded copy.
+After the session check the sender encodes Base64 directly into the
+final UTF-8 frame. All metadata and custom actions still pass through
+JSONObject. The 32 KiB JPEG cap, retry and track comparison are unchanged.
+
+Read-only API 37 emulator, D8 release, adb reverse to an optimized
+loopback-only Swift receiver with pinned test keys. Use the extracted
+artwork functions and real Media, Link and Session implementations.
+Change the title on every frame. The receiver checks title sequence,
+artist, playback status and identical JPEG payloads per fixture, then
+runs NotificationImage.sanitize before sending an encrypted acknowledgement.
+Three connections, 100 updates per workload per connection in ABBA order.
+Discard 20 per workload and take the upper median of 40 per version,
+then the median across connections. All 900 frames passed. Preparation
+ends before enqueue. Round trip includes preparation. Times in ms.
+
+| Cover | Android preparation | Through Mac acknowledgement | Time reduction by connection |
+| --- | ---: | ---: | ---: |
+| 1024 × 1024 opaque | 0.726 → 0.688 | 3.311 → 3.132 | 3.6%, 8.7%, 5.4% |
+| 768 × 512 random alpha | 0.865 → 0.814 | 4.291 → 3.675 | 11.8%, 14.4%, 13.5% |
+| 256 × 256 noise, retry | 1.768 → 1.641 | 6.712 → 5.923 | 11.7%, 11.8%, 11.9% |
+
+A separate 300-frame pilot compared 6db2bfb with 31786cf using the old
+JSON path. Round trips were 10.47 → 8.53, 12.56 → 12.66 and 9.75 → 9.76
+ms respectively. Compare within a connection only. Measurements exclude
+the player callback, 300 ms coalescing delay, physical Wi-Fi and SwiftUI.
