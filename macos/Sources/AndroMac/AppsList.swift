@@ -1,3 +1,4 @@
+import AndroMacKit
 import AppKit
 import SwiftUI
 
@@ -11,17 +12,19 @@ struct AppsList: View {
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
 
-    private var filtered: [AppModes.App] {
-        _ = state.focusedDeviceID
+    private func filtered(_ apps: [AppModes.App]) -> [AppModes.App] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return modes.apps }
-        return modes.apps.filter {
-            $0.label.lowercased().contains(q) || $0.pkg.lowercased().contains(q)
+        guard !q.isEmpty else { return apps }
+        let search = HistorySearch(q)
+        return apps.filter {
+            search.matches($0.label.lowercased()) || search.matches($0.pkg.lowercased())
         }
     }
 
     var body: some View {
-        let matches = filtered
+        let _ = state.focusedDeviceID
+        let apps = modes.apps
+        let matches = filtered(apps)
         VStack(spacing: 0) {
             // A header names the three switches, so the rows under it can carry them bare.
             if !matches.isEmpty { AppColumns.header }
@@ -38,7 +41,7 @@ struct AppsList: View {
             .emptyState(
                 matches.isEmpty,
                 symbol: "square.grid.2x2",
-                message: modes.apps.isEmpty
+                message: apps.isEmpty
                     ? String(localized: "Apps appear here after their first notification.")
                     : String(localized: "No apps match your search.")
             )
@@ -54,7 +57,7 @@ struct AppsList: View {
                     .padding(.vertical, Theme.Space.small)
             }
         }
-        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(modes.apps.count)"))
+        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(apps.count)"))
     }
 }
 
