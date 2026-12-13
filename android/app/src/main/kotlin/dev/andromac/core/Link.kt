@@ -127,6 +127,8 @@ object Link {
     /** True if the message was queued. With no link it is dropped silently (PROTOCOL §6 — nothing is buffered). */
     fun send(msg: JSONObject): Boolean = enqueue { it.send(msg) }
 
+    internal fun sendNotification(msg: Protocol.Notification): Boolean = enqueue { it.sendJson(msg.json()) }
+
     internal fun sendFileChunk(json: ByteArray): Boolean = enqueue { it.sendJson(json) }
 
     // Store replaces these snapshots on edits. Encode on the sender once the session check passes.
