@@ -45,7 +45,27 @@ class MediaBridge(context: Context, private val store: Store) {
     private var controller: MediaController? = null
     private var registered = false
     private var lastSent: Protocol.Media? = null
-    private var lastShape: Triple<Int, Long, List<String>>? = null
+    private var lastShape: PlaybackShape? = null
+
+    // Position ticks usually change nothing. Snapshot only on a change, without retaining
+    // the session's PlaybackState, extras or mutable list of custom actions.
+    private class PlaybackShape(state: PlaybackState?) {
+        private val status = state?.state ?: -1
+        private val actions = state?.actions ?: 0L
+        private val buttons = state?.customActions.orEmpty().map { it.action to it.icon }
+
+        fun matches(state: PlaybackState?): Boolean {
+            if (status != (state?.state ?: -1) || actions != (state?.actions ?: 0L)) return false
+            val current = state?.customActions.orEmpty()
+            if (buttons.size != current.size) return false
+            for (i in buttons.indices) {
+                val button = current[i]
+                if (buttons[i].first != button.action || buttons[i].second != button.icon) return false
+            }
+            return true
+        }
+    }
+
     private var pending: Runnable? = null
     private var warned = false
 
@@ -61,10 +81,8 @@ class MediaBridge(context: Context, private val store: Store) {
          */
         override fun onPlaybackStateChanged(state: PlaybackState?) {
             // A player's own buttons count too: Spotify swaps its shuffle and like icons in place.
-            val shape = Triple(state?.state ?: -1, state?.actions ?: 0L,
-                state?.customActions.orEmpty().map { "${it.action}:${it.icon}" })
-            if (shape == lastShape) return
-            lastShape = shape
+            if (lastShape?.matches(state) == true) return
+            lastShape = PlaybackShape(state)
             schedule()
         }
         override fun onSessionDestroyed() {
