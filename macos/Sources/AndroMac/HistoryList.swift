@@ -25,8 +25,11 @@ struct HistoryList: View {
     /// The apps in the history, in the order they last sent something.
     private var apps: [String] {
         var seen: [String] = []
-        for entry in history.entries where !seen.contains(entry.app) { seen.append(entry.app) }
-        return Array(seen.prefix(6))
+        for entry in history.entries where !seen.contains(entry.app) {
+            seen.append(entry.app)
+            if seen.count == 6 { break }
+        }
+        return seen
     }
 
     private var filtered: [NotificationHistory.Entry] {

@@ -735,7 +735,7 @@ actor Server {
         case "clipboard":
             // Capped like the phone caps what it sends (PROTOCOL §5): the history keeps 50 of these.
             guard Store.shared.syncClipboard, let raw = msg["text"] as? String, !raw.isEmpty else { break }
-            let text = String(raw.prefix(ClipboardWatcher.maxText))
+            let text = raw.limited(to: ClipboardWatcher.maxText)
             await ClipboardWatcher.shared.applyFromPhone(text, sensitive: msg["sensitive"] as? Bool == true)
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
