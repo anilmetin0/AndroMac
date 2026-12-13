@@ -22,11 +22,14 @@ public struct NotificationAction: Hashable, Codable, Sendable {
     /// The first `maxCount` actions with a title, clipped; anything malformed is skipped.
     public static func parse(_ raw: Any?) -> [NotificationAction] {
         guard let list = raw as? [[String: Any]] else { return [] }
-        let actions = list.enumerated().compactMap { index, item -> NotificationAction? in
-            guard let title = item["title"] as? String, !title.isEmpty else { return nil }
-            return NotificationAction(index: index, title: String(title.prefix(maxTitle)),
-                                      reply: item["reply"] as? Bool ?? false)
+        var actions: [NotificationAction] = []
+        actions.reserveCapacity(min(maxCount, list.count))
+        for (index, item) in list.enumerated() {
+            guard let title = item["title"] as? String, !title.isEmpty else { continue }
+            actions.append(NotificationAction(index: index, title: title.limited(to: maxTitle),
+                                              reply: item["reply"] as? Bool ?? false))
+            if actions.count == maxCount { break }
         }
-        return Array(actions.prefix(maxCount))
+        return actions
     }
 }
