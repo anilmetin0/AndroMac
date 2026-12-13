@@ -713,3 +713,28 @@ comparison plus handling took 25.10 µs versus 26.58 µs before
 Separate checks covered changes in permission, empty replies, replies
 from another phone, selection after composing, pending and failed
 bubbles, removal of sent messages and closing with a late response.
+
+## Android app label sorting
+
+Compared with a84df65 on JDK 25. A temporary Kotlin harness ran both
+paths in alternating order with synthetic preference sets. Timings cover
+the Store split and map logic, sorting and, in the sync column, building
+the Protocol JSON object. They exclude preference I/O, sending bytes,
+icons and Compose. Medians of nine batches after ten warm-ups, in µs.
+Batches used 300, 60 and 10 calls at 20, 200 and 1,000 rows respectively.
+
+| Labels | Rows | Screen list | Sync object |
+| --- | ---: | ---: | ---: |
+| Mixed Unicode | 20 | 9.89 → 3.90 | 12.17 → 4.10 |
+| Mixed Unicode | 200 | 131.64 → 31.92 | 146.46 → 40.52 |
+| Mixed Unicode | 1,000 | 921.97 → 230.24 | 945.99 → 281.51 |
+| Shuffled ASCII | 1,000 | 395.39 → 135.02 | 473.94 → 180.00 |
+| Lowercase ASCII | 1,000 | 241.59 → 122.25 | 278.10 → 172.71 |
+| Sorted ASCII | 1,000 | 90.75 → 62.51 | 94.97 → 97.55 |
+
+Each row retains a sort key for the list lifetime. In sorted input the
+old comparison already did little work and the extra row allocation
+can cost more during sync. Ordered package/label pairs and serialized
+JSON matched, including all three modes, ties, duplicate packages,
+legacy separators and malformed entries. The API 37 AVD was in use,
+so these are host JVM measurements only.
