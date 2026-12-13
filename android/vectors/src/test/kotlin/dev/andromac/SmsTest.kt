@@ -105,6 +105,36 @@ class SmsTest {
     }
 
     @Test
+    fun wireSizeMatchesThePlatformEncoder() {
+        for (i in 0..65535) {
+            val text = i.toChar().toString()
+            assertEquals(org.json.JSONObject.quote(text).toByteArray().size, Sms.wireSize(text), "code unit $i")
+        }
+        for (text in listOf("", "😀😃", "</", "a\ud800a", "İş\n🎵\\\"")) {
+            assertEquals(org.json.JSONObject.quote(text).toByteArray().size, Sms.wireSize(text))
+        }
+    }
+
+    @Test
+    fun messageBudgetKeepsExactlyTheSamePrefixAsJsonSizing() {
+        for (pattern in listOf("a", "😀", "\u0000", "İ/\\\"\n😀")) {
+            val c = Sms.MessageCollector()
+            val long = Sms.clip(pattern.repeat(Sms.MAX_BODY), Sms.MAX_BODY)
+            val expected = mutableListOf<Long>()
+            var bytes = 0
+            for (id in 1L..200L) {
+                val body = if (id % 7 == 0L) "short" else long
+                bytes += 128 + org.json.JSONObject.quote(body).toByteArray().size
+                if (bytes <= Sms.MAX_PAYLOAD) expected += id
+                assertEquals(bytes <= Sms.MAX_PAYLOAD && id < 200, c.add(id, body, id, Sms.TYPE_INBOX))
+                if (c.full) break
+            }
+            assertEquals(expected.reversed(), c.messages().map { it.id })
+            assertFalse(c.add(201, "", 201, Sms.TYPE_INBOX))
+        }
+    }
+
+    @Test
     fun messagesStayUnderTheFrame() {
         val c = Sms.MessageCollector()
         val body = "😀".repeat(Sms.MAX_BODY)        // 8 KiB each in UTF-8: 200 would be 1.6 MB
