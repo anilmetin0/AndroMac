@@ -6,11 +6,6 @@ import SwiftUI
 /// With one phone the card is that phone. With several, a switcher across the top names them and
 /// the card below is the selected one: the same layout whether there is one phone or five.
 ///
-/// Switching never moves anything. The switcher has a fixed height, the card keeps the height of
-/// the tallest phone's, and nothing is animated: the opacity transition this used to run kept the
-/// old and the new card in the stack at the same time, the panel grew for the length of the
-/// animation, and the menu bar window resizing under it is what left a gap above the switcher.
-///
 /// The list joins the two halves of the model: `Store.pairedDevices` is trust, written to disk and
 /// outliving any connection; `AppState.devices` is reachability, which exists only while a session
 /// does. A phone in the first list and not the second is offline, and saying so is more useful
@@ -19,7 +14,6 @@ struct DeviceList: View {
 
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     /// Re-read on each redraw: pairing and unpairing both change it, and it is a handful of items.
     /// `state.pairedDevicesChanged` is what makes that redraw happen after a write (see `Store`).
@@ -61,22 +55,9 @@ struct DeviceList: View {
     /// as the system's own on macOS 26. More would not fit a readable name, so they become a menu.
     @ViewBuilder
     private var switcher: some View {
-        if #available(macOS 26, *), paired.count <= 3 {
-            // The system's segmented control: on macOS 26 its thumb is the Liquid Glass lens that
-            // bends what it passes over, as Activity Monitor's tabs; a drawn thumb could not.
-            Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
-                ForEach(paired) { device in
-                    Text(DeviceCard.name(device, live(device))).tag(device.id)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .controlSize(.large)
-            // No accent: the selected segment stays a neutral lens, as Activity Monitor's tabs. Its
-            // label is white either way, so in light mode the lens is grey: clear, it was white on white.
-            .tint(colorScheme == .dark ? .clear : .black.opacity(0.45))
-            .frame(maxWidth: .infinity)
-        } else if paired.count > 3 {
+        // The segmented picker snaps between phones even on macOS 27. Keep the lens under
+        // the pointer and commit the new device only when the user releases it.
+        if paired.count > 3 {
             Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
                 ForEach(paired) { device in
                     Text(DeviceCard.name(device, live(device))).tag(device.id)
@@ -100,8 +81,9 @@ private struct PhoneSwitcher: View {
     let selected: String
     let select: (String) -> Void
 
-    /// The pointer's x while the thumb is held.
-    @State private var dragX: CGFloat?
+    @GestureState private var drag: DragGesture.Value?
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.layoutDirection) private var direction
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let height: CGFloat = 28
@@ -109,13 +91,17 @@ private struct PhoneSwitcher: View {
     /// How far the held thumb grows on each side.
     private static let grow: CGFloat = 4
 
-    private var held: Bool { dragX != nil }
+    private var held: Bool { drag != nil && !reduceMotion }
+    private var index: Int { phones.firstIndex { $0.id == selected } ?? 0 }
 
     var body: some View {
         GeometryReader { geo in
             let width = (geo.size.width - 2 * Self.inset) / CGFloat(phones.count)
-            let index = phones.firstIndex { $0.id == selected } ?? 0
-            let x = dragX.map { min(max($0 - width / 2, 0), geo.size.width - 2 * Self.inset - width) }
+            let position: (DragGesture.Value) -> CGFloat = { value in
+                let x = value.location.x
+                return (direction == .rightToLeft ? geo.size.width - x : x) - Self.inset
+            }
+            let x = drag.map { min(max(position($0) - width / 2, 0), geo.size.width - 2 * Self.inset - width) }
                 ?? CGFloat(index) * width
             ZStack(alignment: .leading) {
                 // Placed by layout, not `offset`: glass is drawn where the view is laid out, and
@@ -130,11 +116,12 @@ private struct PhoneSwitcher: View {
                     ForEach(Array(phones.enumerated()), id: \.element.id) { i, phone in
                         Text(phone.name)
                             .font(Theme.Font.label.weight(i == index ? .semibold : .regular))
-                            .foregroundStyle(i == index ? .primary : .secondary)
+                            .foregroundStyle(.primary.opacity(i == index ? 1 : 0.78))
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .padding(.horizontal, Theme.Space.small)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(width: width)
+                            .frame(maxHeight: .infinity)
                             .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
                             .accessibilityAction { select(phone.id) }
                     }
@@ -147,20 +134,26 @@ private struct PhoneSwitcher: View {
             .contentShape(Capsule())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { dragX = $0.location.x - Self.inset }
+                    .updating($drag) { value, state, _ in state = value }
                     .onEnded { value in
-                        let i = min(max(Int((value.location.x - Self.inset) / width), 0), phones.count - 1)
-                        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.78)) {
-                            dragX = nil
-                            select(phones[i].id)
-                        }
+                        let i = min(max(Int(position(value) / width), 0), phones.count - 1)
+                        if i != index { select(phones[i].id) }
                     }
             )
-            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8), value: dragX == nil)
+            .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.84), value: held)
         }
         .frame(height: Self.height)
-        // The track is Liquid Glass too, as the system's segmented controls are on 26.
-        .background { Color.clear.glassSurface(in: Capsule()) }
+        // Only the moving lens is glass. A second glass layer here would sit directly under it.
+        .background(.fill.tertiary, in: Capsule())
+        .contentShape(.focusEffect, Capsule())
+        .focusable(interactions: .activate)
+        .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
+            let forward = (key.key == .rightArrow) == (direction == .leftToRight)
+            let next = index + (forward ? 1 : -1)
+            guard phones.indices.contains(next) else { return .ignored }
+            select(phones[next].id)
+            return .handled
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Phone")
     }
@@ -168,10 +161,11 @@ private struct PhoneSwitcher: View {
     /// Liquid Glass on 26+, which lights up under the pointer while held; a raised fill before.
     @ViewBuilder
     private var thumb: some View {
-        if #available(macOS 26.0, *) {
+        if reduceTransparency {
+            Capsule().fill(Color(nsColor: .controlBackgroundColor))
+        } else if #available(macOS 26.0, *) {
             Capsule().fill(.clear)
-                .glassEffect((held ? Glass.clear : Glass.regular).tint(.white.opacity(0.12)).interactive(), in: Capsule())
-                .shadow(color: .black.opacity(held ? 0.18 : 0), radius: 6, y: 2)
+                .glassEffect(.regular.tint(.white.opacity(0.12)).interactive(!reduceMotion), in: Capsule())
         } else {
             Capsule().fill(Color.primary.opacity(0.14))
                 .shadow(color: .black.opacity(held ? 0.25 : 0.15), radius: held ? 5 : 2, y: 1)
