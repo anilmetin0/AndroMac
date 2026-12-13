@@ -130,10 +130,10 @@ enum DemoMode {
                 "org.thoughtcrime.securesms": .titleOnly,
                 "com.google.android.apps.photos": .off,
             ]
-            AppModes.shared.replace(with: notifications.map { entry in
+            AppModes.shared.replace(with: AppModes.parse(notifications.map { entry in
                 let mode = modes[entry.pkg] ?? .full
                 return ["pkg": entry.pkg, "label": entry.app, "mode": mode.rawValue]
-            }, from: phone.id)
+            }), from: phone.id)
         }
 
         ClipboardHistory.shared.record("https://github.com/anilmetin0/AndroMac", direction: .sent)

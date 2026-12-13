@@ -738,3 +738,28 @@ can cost more during sync. Ordered package/label pairs and serialized
 JSON matched, including all three modes, ties, duplicate packages,
 legacy separators and malformed entries. The API 37 AVD was in use,
 so these are host JVM measurements only.
+
+## macOS app mode updates and search
+
+Compared with 5cfbfb1. A temporary Swift -O harness ran the old and new
+AppModes methods with a Combine observer. Synthetic lists arrived sorted
+by lowercased label, with mixed scripts and repeated names. Medians of
+11 alternating samples after two warm-ups, in µs. The new main-actor
+column times replacement after the concurrent parser returns. Total
+includes parsing, sorting, executor hops and replacement. Neither timing
+includes the network, Server session checks, paired-device lookup or UI.
+
+| Apps | Main actor before → after | Total before → after |
+| ---: | ---: | ---: |
+| 50 | 139.00 → 2.88 | 141.13 → 153.58 |
+| 500 | 294.46 → 5.08 | 309.42 → 317.25 |
+| 2,000 | 1176.17 → 33.42 | 1250.08 → 1075.88 |
+
+Small lists sometimes took longer overall. The priority was keeping
+localized sorting off both the main and server actors. The initial list,
+seven repeats and five changes emitted 13 → 6 publications. The original
+and updated outputs matched for malformed rows, duplicate packages,
+Unicode limits, the 2,000-entry cutoff, two focused phones, a correction
+from the phone and clear. A separate 12-query sequence on 2,000 rows
+took 18.31 → 15.30 ms using the same bounded ASCII fast path as history
+search (median of nine after warm-up). Ordered results matched.
