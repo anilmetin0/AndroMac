@@ -108,6 +108,17 @@ struct SMSTests {
         #expect(!SMS.sameNumber("+905551112233", "+905551112234"))
     }
 
+    @Test func refreshingPreservesExactSelectableTextAndStatus() {
+        func message(_ body: String, status: SMS.Status = .pending) -> SMS.Message {
+            SMS.Message(id: 1, body: body, date: Date(timeIntervalSince1970: 10), outgoing: true, status: status)
+        }
+        let text = message("é")
+        #expect(text.sameContent(as: message("é")))
+        #expect(!text.sameContent(as: message("e\u{301}")))
+        #expect(!text.sameContent(as: message("é", status: .sent)))
+        #expect(!message("a\u{0}b").sameContent(as: message("a\u{0}c")))
+    }
+
     @Test func groupsTimestamps() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!

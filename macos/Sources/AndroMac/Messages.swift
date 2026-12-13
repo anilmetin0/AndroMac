@@ -222,11 +222,12 @@ final class Messages: ObservableObject {
 
     func threadsArrived(_ list: SMS.Threads, from device: String) {
         guard isOpen, device == deviceID else { return }
-        switch list.state {
-        case .off: phase = .off
-        case .noPermission: phase = .noPermission
-        case .ok: phase = .ready
+        let next: Phase = switch list.state {
+        case .off: .off
+        case .noPermission: .noPermission
+        case .ok: .ready
         }
+        if phase != next { phase = next }
         var listed = list.threads
         // The open conversation can fall out of the newest 50 the phone lists. Kept at the end, it
         // still has its number, so it can still be replied to. A shorter list means it was deleted.
@@ -235,7 +236,7 @@ final class Messages: ObservableObject {
            let open = threads.first(where: { $0.id == selection }) {
             listed.append(open)
         }
-        threads = listed
+        if threads != listed { threads = listed }
         guard phase == .ready, let wanted = selectWhenListed,
               let match = threads.first(where: { SMS.sameNumber($0.address, wanted) }) else { return }
         selectWhenListed = nil
@@ -248,17 +249,25 @@ final class Messages: ObservableObject {
     func messagesArrived(_ list: SMS.Messages, from device: String) {
         guard isOpen, device == deviceID, list.thread == selection else { return }
         switch list.state {
-        case .off: phase = .off; return
-        case .noPermission: phase = .noPermission; return
+        case .off:
+            if phase != .off { phase = .off }
+            return
+        case .noPermission:
+            if phase != .noPermission { phase = .noPermission }
+            return
         case .ok: break
         }
-        messages = list.messages
-        conversationLoading = false
-        // Sent texts are in the phone's list now; the pending and failed ones stay.
-        let address = selectedThread?.address ?? ""
-        outgoing.removeAll { o in
-            o.state == .sent && (o.thread == list.thread || SMS.sameNumber(o.to, address))
+        if !messages.elementsEqual(list.messages, by: { $0.sameContent(as: $1) }) {
+            messages = list.messages
         }
+        if conversationLoading { conversationLoading = false }
+        // Sent texts are in the phone's list now; the pending and failed ones stay.
+        guard !outgoing.isEmpty else { return }
+        let address = selectedThread?.address ?? ""
+        let remaining = outgoing.filter { o in
+            o.state != .sent || (o.thread != list.thread && !SMS.sameNumber(o.to, address))
+        }
+        if remaining.count != outgoing.count { outgoing = remaining }
     }
 
     func result(_ sent: SMS.Sent, from device: String) {
