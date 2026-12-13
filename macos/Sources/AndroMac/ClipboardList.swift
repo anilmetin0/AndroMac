@@ -1,3 +1,4 @@
+import AndroMacKit
 import AppKit
 import SwiftUI
 
@@ -14,19 +15,11 @@ struct ClipboardList: View {
         history.matching(query)
     }
 
-    /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
-    private func days(_ entries: [ClipboardHistory.Entry]) -> [(day: Date, entries: [ClipboardHistory.Entry])] {
-        let calendar = Calendar.current
-        return Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
-            .map { (day: $0.key, entries: $0.value) }
-            .sorted { $0.day > $1.day }
-    }
-
     var body: some View {
         let matches = filtered
         VStack(spacing: 0) {
             List {
-                ForEach(days(matches), id: \.day) { group in
+                ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
                         ForEach(group.entries) { entry in
                             ClipboardRow(entry: entry,
