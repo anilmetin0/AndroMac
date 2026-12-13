@@ -307,3 +307,23 @@ The notification routing harness above took 169.79–170.93 ms before and
 Notification Center enabled it took 164.60–166.26 ms before and
 29.10–29.25 ms after. These messages have an early valid code. This
 measures request preparation, excluding OS delivery and rendering.
+
+## Notification action parsing
+
+Compared with 1f1023a using optimized Swift builds in ABBA order twice.
+The benchmark decoded the actions array with JSONSerialization and parsed
+the buttons. Median of four process medians, seven samples after warm-up.
+The first three titles were Yanıtla, Arşivle and Okundu, followed by
+92-character titles. Times include array decoding, excluding the rest
+of the notification, transport and presentation.
+
+| Input actions | Before | After |
+| --- | ---: | ---: |
+| 3 | 3.74 µs | 3.05 µs |
+| 6 | 7.76 µs | 4.85 µs |
+| 2,000 (synthetic stress) | 2.46 ms | 1.13 ms |
+
+The entire array must still cast to dictionaries. Only title processing
+stops at the third usable action. A differential check matched 30,000
+native, JSON-decoded and malformed arrays including original Android
+indexes, UTF-8 title bytes and reply flags.
