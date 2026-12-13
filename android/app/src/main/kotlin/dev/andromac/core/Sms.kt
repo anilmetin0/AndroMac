@@ -81,7 +81,30 @@ object Sms {
     private const val ENTRY_OVERHEAD = 128
 
     /** [text] as it goes on the wire: JSON-escaped, in UTF-8 bytes. */
-    fun wireSize(text: String): Int = org.json.JSONObject.quote(text).toByteArray(Charsets.UTF_8).size
+    fun wireSize(text: String): Int {
+        fun encodedSize() = org.json.JSONObject.quote(text).toByteArray(Charsets.UTF_8).size
+        var bytes = 2 // quotes
+        var i = 0
+        while (i < text.length) {
+            val c = text[i++]
+            bytes += when {
+                c in ' '..'\u007f' && c != '/' && c != '"' && c != '\\' -> 1
+                c == '"' || c == '\\' -> 2
+                // Android and the JVM JSON library differ on escaping these characters.
+                c == '/' || c in '\u0080'..'\u009f' || c in '\u2000'..'\u20ff' ->
+                    return encodedSize()
+                c < ' ' -> if (c in "\b\t\n\u000c\r") 2 else 6
+                c < '\u0800' -> 2
+                !c.isSurrogate() -> 3
+                c.isHighSurrogate() && i < text.length && text[i].isLowSurrogate() -> {
+                    i++
+                    4
+                }
+                else -> return encodedSize()
+            }
+        }
+        return bytes
+    }
 
     /**
      * The conversation list, in two passes so the scan never reads a message body. Pass one walks
