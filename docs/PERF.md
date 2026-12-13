@@ -370,3 +370,25 @@ both icons change. A session holds at most two sanitized results of up to
 96 KiB each and their SHA-256 fingerprints. Inactive playback resets both
 slots. The cache lives in the connection's read loop and cannot cross a
 reconnect or supply an icon to another phone.
+
+## Mac receiver responsiveness
+
+Compared with 422c764. The optimized receiver harness extracted the app's
+incoming chunk method and state, used a temporary file and substituted
+a yielding acknowledgement sink. It scheduled one main queue callback
+immediately before each chunk and measured the wait for it to start.
+Each file contained 23 full chunks and a 107-byte tail. Medians across
+four processes per version in ABBA order twice, each with seven timed
+files after a warm-up.
+
+| Local receiver metric | Before | After |
+| --- | ---: | ---: |
+| Median main queue callback delay | 326.38 µs | 5.48 µs |
+| Decode, hash, write and mock acknowledgements per file | 8.28 ms | 8.48 ms |
+
+The extra actor hop cost about 0.2 ms per file. The callback timing measures
+how soon unrelated main queue work can start, excluding subsequent disk
+I/O. Neither metric includes network or real UI drawing. File bytes, SHA-256
+and all 24 acknowledgement indexes matched. Replacing a transfer with a
+same-ID transfer during valid or malformed decoding produced no stale
+write, cancellation or acknowledgement.
