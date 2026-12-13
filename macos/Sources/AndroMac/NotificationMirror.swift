@@ -36,7 +36,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         center.getNotificationSettings { settings in
             let allowed = settings.authorizationStatus == .authorized
                 || settings.authorizationStatus == .provisional
-            Task { @MainActor in AppState.shared.notificationsAuthorized = allowed }
+            Task { @MainActor in
+                if AppState.shared.notificationsAuthorized != allowed {
+                    AppState.shared.notificationsAuthorized = allowed
+                }
+            }
         }
     }
 
