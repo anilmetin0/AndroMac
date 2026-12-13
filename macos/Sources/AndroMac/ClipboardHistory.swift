@@ -59,9 +59,10 @@ final class ClipboardHistory: ObservableObject {
             endSearch()
             return entries
         }
+        let search = HistorySearch(key)
         let texts = searchTexts ?? entries.map { $0.text.lowercased() }
         searchTexts = texts
-        return zip(entries, texts).compactMap { entry, text in text.contains(key) ? entry : nil }
+        return zip(entries, texts).compactMap { entry, text in search.matches(text) ? entry : nil }
     }
 
     func endSearch() {
