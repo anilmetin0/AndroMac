@@ -898,3 +898,24 @@ took 5.68 → 3.48 ms and 4.59 → 2.32 ms. The harness checked 32 routing
 combinations and attachment behavior. It used a delivery sink and test
 settings and icons. Network, system delivery, disk flush and frame timing
 are outside these measurements.
+
+### macOS hexadecimal identifiers and checksums
+
+Compared with d2c3a0c, encode two lowercase digits per byte directly
+instead of invoking Foundation formatting per byte. Hash inputs, digest
+lengths, random byte generation and comparisons are unchanged.
+
+* Seven warmed optimized Swift rounds on 1,000 distinct synthetic UTF-8
+  inputs, including SHA-256. Median time for PairedDevice.id from the
+  previous and current modules was 14.153 → 0.360 ms. The category and
+  preview path expression (first eight digest bytes) took 3.805 → 0.656 ms.
+  All 1,000 full and truncated outputs matched. Device IDs are already
+  stored after creation, so this does not measure a list refresh.
+* The preceding 100-message history plus banner harness took 31.72 →
+  31.24 ms and 31.82 → 31.45 ms in reverse order. Category IDs and
+  attachment outcomes matched. This small difference excludes delivery.
+* The updater hashing function matched the prior formatting of one-shot
+  SHA-256 for 11 temporary file sizes from 0 through 2 MiB, including
+  both sides of 1 MiB. Changing one byte changed each result. The transfer
+  generator produced 1,000 distinct 32-digit lowercase hex IDs. No live
+  update or physical-device transfer was performed.

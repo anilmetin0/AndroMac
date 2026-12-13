@@ -207,7 +207,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             + (code ? ["code"] : []) + (link ? ["link"] : []) + ["mute", "mute.hour"])
             .joined(separator: "|")
         let id = "am." + SHA256.hash(data: Data(signature.utf8))
-            .prefix(8).map { String(format: "%02x", $0) }.joined()
+            .prefix(8).lowercaseHex
         if categories[id] != nil { return id }
         // One category per distinct action list, so the set is bounded: past 64 it starts over.
         // A notification still on screen with a dropped category loses only its buttons.
