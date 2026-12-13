@@ -919,3 +919,23 @@ lengths, random byte generation and comparisons are unchanged.
   both sides of 1 MiB. Changing one byte changed each result. The transfer
   generator produced 1,000 distinct 32-digit lowercase hex IDs. No live
   update or physical-device transfer was performed.
+
+### macOS verification context lookup
+
+Compared with 1051df0, check the first context match before collecting
+the remaining words. If a candidate needs another word, evaluate the
+original full expression once and reuse the remaining ranges. No change
+to the candidate pattern, date and phone exclusions or distance rules.
+
+Optimized Swift, seven warmed rounds of 40 calls in alternating order.
+The early code followed by 50 Turkish lines took 77.6 → 34.2 µs. A short
+English verification message took 18.8 → 17.9 µs. A distant first word
+followed by a late OTP took 319.9 → 320.8 µs. A long text without a
+context word took 44.9 → 45.1 µs. An independent comparison matched
+31,250 synthetic inputs including the 600-character boundary.
+
+In the same 100-message routing workload as above, running old/new then
+new/old, history plus banner preparation took 33.20 → 28.95 ms and
+31.68 → 27.39 ms. Banner alone took 31.96 → 26.66 and 29.75 → 26.37 ms.
+The 32 routing combinations and attachment checks passed in each run.
+This workload always has an early code and excludes OS delivery and UI.
