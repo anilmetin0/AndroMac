@@ -45,7 +45,7 @@ final class NotificationHistory: ObservableObject {
             if let app, entry.app != app { return nil }
             if entry.app.lowercased().contains(q) || entry.title.lowercased().contains(q) { return entry }
             if let text = searchTexts[index] { return search.matches(text) ? entry : nil }
-            let text = HistorySearch.Text(entry.text.lowercased())
+            let text = HistorySearch.Text(lowercasing: entry.text)
             searchTexts[index] = text
             return search.matches(text) ? entry : nil
         }
