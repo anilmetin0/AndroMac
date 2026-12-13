@@ -545,3 +545,31 @@ Checks covered reordering, same-ID replacement, clearing, explicit search
 end and dotted/dotless I. The tradeoff is up to 200 lowercase bodies
 in memory during a search. Only bodies reached by the filter are cached.
 History changes, an empty query or leaving the view discard the copies.
+
+## ASCII history searches on macOS
+
+Compared with 23f3254. Temporary Swift -O harness with the published
+history fields and production filter bodies, alternating order, seven
+sequences after warm-up. Each sequence cleared the query, then used s,
+sa, sat, sati, satir, satirx, satir, sa, o, zebra. Each entry started
+with its index followed by 2,900 (clipboard) or 260 (notification)
+repeats of `Normal  satir =======\n` with an actual newline. Turkish
+used `Örnek  satır =======\n` and replaced i/o in queries with ı/ö.
+Medians include the initial lowercase cache fill, excluding rendering.
+
+| History | Whole sequence (ms) | Last miss (ms) |
+| --- | ---: | ---: |
+| 50 ASCII clips | 98.34 → 12.15 | 42.41 → 4.55 |
+| 200 ASCII notifications | 35.93 → 5.21 | 15.65 → 1.94 |
+| 50 Turkish clips | 156.60 → 157.62 | 45.97 → 46.34 |
+| 200 Turkish notifications | 57.11 → 56.85 | 16.56 → 16.67 |
+
+The unrestricted NSString search differed from Swift on 1,163 of
+103,823 cases. Literal search is confined to ASCII with no CR or LF
+in the query. A full UTF-8 scan on each query made early ASCII hits
+slower (0.010 → 2.15 ms for 50 clips). Comparing encoded lengths alone
+added about 3 ms to the first Turkish query. The prefix check avoids
+that count when a non-ASCII byte appears early. Later non-ASCII bytes
+still trigger the original search via the length check. The final
+comparison matched Swift on 241,664 cases including every ASCII pair
+and combining marks beyond the prefix.
