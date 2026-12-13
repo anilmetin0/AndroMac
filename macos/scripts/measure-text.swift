@@ -30,6 +30,12 @@ enum MeasureText {
                      "See https://example.com", "Merhaba nasılsın? 😃"]
         measure("Verification code", iterations: 4000) { VerificationCode.find(in: texts[$0 % 4])?.utf8.count ?? 0 }
         measure("Web link", iterations: 1000) { WebLink.find(in: texts[$0 % 4])?.absoluteString.utf8.count ?? 0 }
+        let notice = "Code 458294\n" + String(repeating: "İstanbul toplantısı, yarın saat 12. ", count: 50)
+            + " https://example.org"
+        let links = String(repeating: "https://example.org \n", count: 2900)
+        measure("Early code", iterations: 40) { _ in VerificationCode.find(in: notice)?.utf8.count ?? 0 }
+        measure("Late link", iterations: 40) { _ in WebLink.find(in: notice)?.absoluteString.utf8.count ?? 0 }
+        measure("Many links", iterations: 4) { _ in WebLink.find(in: links)?.absoluteString.utf8.count ?? 0 }
 
         let rows = (0..<200).map {
             ["id": $0, "ts": 123456, "status": "received",
