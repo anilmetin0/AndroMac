@@ -162,3 +162,29 @@ The release preview code took 0.91 ms versus 2.42 ms for long Turkish prose,
 4.01 versus 5.70 ms for repeated separators, and 300 versus 287 µs for a
 single 65,536-character ASCII word. The panel built its clipboard list twice
 instead of eight times during the demo and stayed at 330 × 953 points.
+
+## Android SMS sizing and encrypted requests
+
+Compared with 8ad923e on a read-only API 37 emulator. Counting the escaped
+UTF-8 bytes avoids making a quoted JSON string and a byte array for each
+body before the actual write. Keep the platform encoder for ambiguous escapes
+and malformed surrogate pairs. A six-byte upper bound with deferred exact
+sizing helped short texts but slowed long ones, so we dropped that version.
+
+Release Kotlin classes compiled with D8, two runs in opposite order. Each
+collector median uses seven batches after five warm-ups, 25 collections per
+batch. Each collection offers 200 synthetic messages. The second measurement
+times a Mac request through both encrypted Sessions over adb reverse and
+ends after Swift SMS.messages parses the response. Each median uses 25
+requests after five warm-ups. Every response matched all 200 IDs, order
+and bodies. The test excludes provider queries, real Wi-Fi and UI rendering.
+
+| Body | Collector speedup | Request ms, old then new | Request ms, reverse run (old → new) |
+| --- | ---: | ---: | ---: |
+| Short Turkish delivery notice | 3.74–5.74× | 1.404 → 1.302 | 1.401 → 1.396 |
+| 160 ASCII letters plus row ID | 5.15–6.70× | 1.593 → 1.410 | 1.500 → 1.344 |
+| 2,048 ASCII characters after clipping | 2.42–2.74× | 8.072 → 6.547 | 8.136 → 6.238 |
+
+Android and JVM checks compared every individual UTF-16 unit with the
+platform JSON encoder. The frame budget test also covers mixtures of short
+texts, emoji, controls and escapes. The 900 KiB limit stays unchanged.
