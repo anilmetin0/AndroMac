@@ -15,10 +15,26 @@ package struct HistorySearch {
         fileprivate let value: String
         fileprivate let literal: Bool
 
+        package init(lowercasing text: String) {
+            // Foundation handles long Latin strings faster but can truncate at NUL
+            // and differs from Swift for contextual mappings such as final sigma.
+            var source = text
+            if text.utf8.count >= 128, !Self.isASCII(text),
+               source.withUTF8({ $0.allSatisfy { $0 > 0 && $0 < 0xC6 } }) {
+                self.init(text.lowercased(with: nil))
+            } else {
+                self.init(text.lowercased())
+            }
+        }
+
+        private static func isASCII(_ value: String) -> Bool {
+            value.utf8.prefix(32).allSatisfy { $0 < 128 } && value.utf8.count == value.utf16.count
+        }
+
         package init(_ value: String) {
             self.value = value
             // Native ASCII strings expose equal lengths without a full byte scan.
-            if value.utf8.prefix(32).allSatisfy({ $0 < 128 }), value.utf8.count == value.utf16.count {
+            if Self.isASCII(value) {
                 literal = true
                 return
             }

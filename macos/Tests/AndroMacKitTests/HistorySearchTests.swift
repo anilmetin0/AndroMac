@@ -3,6 +3,17 @@ import Testing
 @testable import AndroMacKit
 
 struct HistorySearchTests {
+    @Test func lowercasedHistoryPreservesNulsDottedIAndFinalSigma() {
+        let prefix = String(repeating: "IĞDIR Örnek ", count: 16)
+        for suffix in ["İSTANBUL", "ş\u{0}SON", "ΟΣ", "S\u{327}", "👩‍💻"] {
+            let text = prefix + suffix
+            let cached = HistorySearch.Text(lowercasing: text)
+            for query in [text.lowercased(), "son", "istanbul", "i\u{307}stanbul", "ος", "οσ", "ş"] {
+                #expect(HistorySearch(query).matches(cached) == text.lowercased().contains(query))
+            }
+        }
+    }
+
     @Test func cachedLatinTextMatchesSwiftAcrossTheFastPathBoundary() {
         let latin = (0...0x17F).map { String(UnicodeScalar($0)!) }.joined()
         #expect(Set(latin).count == 0x180)
