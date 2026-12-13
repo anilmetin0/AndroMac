@@ -1080,3 +1080,30 @@ measurements exclude SwiftUI layout.
 
 The İstanbul fixture used the ASCII queries. Searches after the first
 still pay for Unicode matching on that input and on emoji.
+
+### Repeated misses in mixed Unicode history
+
+Compared with 2e965b0. On texts of at least 256 UTF-8 bytes outside the
+literal path, a missing Latin byte sequence can reject a match when the
+source is already NFC. Cache that check only after the first byte miss.
+A byte hit still goes through Swift character matching, as does any
+non-NFC source. The original text stays untouched. Eager normalization
+raised the first İstanbul clipboard query from 10 to 46 ms in a trial.
+
+Same two optimized modules and history workload, seven warmed medians in
+ms per run. Machine load varied, so both runs are shown. These timings
+include cache preparation and exclude layout.
+
+| Sequence | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| 50 İstanbul clips | 990.09 → 103.20 | 518.14 → 58.42 |
+| 200 İstanbul notifications | 195.64 → 22.84 | 206.16 → 24.24 |
+| 50 Turkish clips with emoji | 157.86 → 74.59 | 150.59 → 73.77 |
+| 200 Turkish notifications with emoji | 52.79 → 26.17 | 57.50 → 28.50 |
+| 200 ASCII notifications | 2.24 → 2.31 | 2.19 → 2.15 |
+
+First İstanbul clipboard query: 19.82 → 17.51 and 10.15 → 10.38 ms.
+The first byte miss now pays for the check. Text with decomposed accents
+can still require both searches. AddressSanitizer comparison against
+the previous matcher agreed on 168,636 inputs around the size threshold,
+including canonical equivalents, flags, joining marks and CRLF.

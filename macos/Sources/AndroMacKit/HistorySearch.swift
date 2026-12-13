@@ -14,6 +14,14 @@ package struct HistorySearch {
     package struct Text {
         fileprivate let value: String
         fileprivate let literal: Bool
+        fileprivate let normalization: Normalization?
+
+        // Main-actor history filters reuse this check only after the first byte miss.
+        fileprivate final class Normalization {
+            private let value: String
+            init(_ value: String) { self.value = value }
+            lazy var isNFC = value.precomposedStringWithCanonicalMapping.utf8.elementsEqual(value.utf8)
+        }
 
         package init(lowercasing text: String) {
             // Foundation handles long Latin strings faster but can truncate at NUL
@@ -33,25 +41,24 @@ package struct HistorySearch {
 
         package init(_ value: String) {
             self.value = value
-            // Native ASCII strings expose equal lengths without a full byte scan.
-            if Self.isASCII(value) {
-                literal = true
-                return
-            }
             var source = value
-            literal = source.withUTF8 { $0.allSatisfy { $0 < 0xC6 } }
+            literal = Self.isASCII(value) || source.withUTF8 { $0.allSatisfy { $0 < 0xC6 } }
+            normalization = !literal && value.utf8.count >= 256 ? Normalization(value) : nil
         }
     }
 
     package func matches(_ text: Text) -> Bool {
-        if literal && text.literal {
-            guard text.value.utf8.count >= query.utf8.count else { return false }
+        if literal && (text.literal || text.normalization != nil) {
             var source = text.value, needle = query
-            return source.withUTF8 { bytes in
+            let found = source.utf8.count >= needle.utf8.count && source.withUTF8 { bytes in
                 needle.withUTF8 { key in
                     memmem(bytes.baseAddress, bytes.count, key.baseAddress, key.count) != nil
                 }
             }
+            // A Latin query is already NFC. A byte miss rules it out in NFC text,
+            // but a hit can be part of a larger character, such as i plus a dot.
+            if text.literal { return found }
+            if !found && text.normalization?.isNFC == true { return false }
         }
         return text.value.contains(query)
     }
