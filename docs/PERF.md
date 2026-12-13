@@ -1599,3 +1599,40 @@ The smallest set had inconsistent results. For the middle set the caller
 queued eight sends in 295 → 9 and 275 → 11 µs, excluding sender work.
 No PackageManager lookup, rendering, compression, Mac disk cache or
 display time is included. Already cached icons skip this path.
+
+### Mac icon writes and main queue latency
+
+Compare 7b5adf0 with one serial queue for atomic icon writes. Start the
+write after the source and PNG checks. Build the NSImage on the main actor
+while the write runs. The phone's next frame waits for both. Forget All
+and Reset drain pending writes before deletion, so those actions can still
+wait for disk I/O. The temporary directory harness stalled writes during
+48 resets per run and checked same-package requests from two peers,
+invalid inputs and byte-for-byte disk contents.
+
+Use 24 files per local batch in ABBA order. Enqueue a main queue callback
+immediately before each store and yield to the main queue after each call.
+Upper medians of 14 batches per version after two warmups, twice. Batch
+time excludes file readback. The callback is a scheduling probe, not FPS.
+
+| PNG bytes | Callback delay (µs) | 24 stores (ms) |
+| ---: | ---: | ---: |
+| 68 | 152–155 → 46–47 | 4.02–4.15 → 3.51–3.66 |
+| 54,058 | 212–216 → 94–95 | 5.45–5.59 → 4.17–4.23 |
+
+Extend the encrypted app icon harness above with direct Android encoding
+in both arms. Alternate the Mac receiver in ABBA then BAAB order. Store
+each icon in an isolated directory and hash the file read back before
+acknowledging each group of eight. All 2,880 files passed per experiment.
+The utility queue experiment increased all six medians by 6–23% and was
+discarded. The user-initiated queue gave the following medians in ms.
+
+| First PNG bytes | Run 1 | Run 2 |
+| ---: | ---: | ---: |
+| 1,446 | 5.24 → 4.80 | 4.53 → 4.51 |
+| 10,802 | 6.56 → 5.96 | 6.90 → 6.14 |
+| 44,470 | 10.04 → 9.04 | 10.30 → 9.30 |
+
+The smallest set was effectively tied in run 2. The harness rewrites
+eight package paths to isolate receipt and storage. It excludes package
+lookup, phone rendering, icon requests and final screen presentation.
