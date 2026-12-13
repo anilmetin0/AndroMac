@@ -37,3 +37,22 @@ stress case was 139–197× faster. Short emoji-only inputs showed no clear chan
 These timings exclude transport, drawing and phone storage. A separate SwiftUI
 trace showed a 484 ms stall while the demo opened the panel and main window
 together. Recheck normal window opening separately before changing the UI.
+
+## Notification panel
+
+Compared with ba2ed88 in a temporary release demo bundle. Set
+`ANDROMAC_DEMO=1`, `ANDROMAC_DEMO_MANY=1` and `ANDROMAC_DEMO_LONG=1`.
+Count calls to NotificationRow.code, NotificationHistory.link and foldedWraps
+from launch through 5.7 seconds, then reverse build order. Time only the first
+two functions. Link totals include the history window opened by the demo.
+
+| ANDROMAC_DEMO_PANEL | Code lookups | Link lookups | Wrap checks | Combined lookup time |
+| --- | --- | --- | --- | --- |
+| animate | 64 → 9 | 58 → 26 | 38 → 8 | 4.93–5.18 → 2.87–3.01 ms |
+| stack | 122–140 → 17 | 90–99 → 31 | 88–100 → 17 | 5.91–7.20 → 3.62–3.75 ms |
+
+Sharing measurements within each render kept final panel sizes at 330 × 995
+and 330 × 1015 points respectively. An independent comparison against the
+previous formulas matched 896 inputs covering open and folded cards, pictures,
+buttons, links, codes and stack depths. This experiment did not measure total
+window launch latency.
