@@ -98,3 +98,19 @@ encoder for the reduction in CPU work and removal of Base64 preparation from
 the main actor. A hand-assembled JSON body took 167 µs per full chunk compared
 with 183 µs for the typed encoder in isolation. The small difference did not
 justify maintaining a second JSON serializer.
+
+## Large frames on the Android receiver
+
+Compared with a4c47ee on API 37 using the Mac-to-Android transfer above.
+Four paired runs alternated build order, discarding the first of eight
+transfers in each process. All 64 transfers passed the sequence and SHA-256
+checks. Across 28 timed transfers per build the median fell from 96.71 to
+88.60 ms. Median absolute deviations were 2.81 and 3.47 ms. Three pairs
+improved and one was within noise.
+
+The fast path applies only to authenticated frames of at least 512 KiB
+whose bytes are all ASCII. For 699,052 ASCII bytes, checking the bytes and
+using the single-byte decoder took 0.84 ms versus 1.44 ms for UTF-8. A
+US-ASCII decoder followed by a replacement-character search took 1.24 ms
+and was discarded. A non-ASCII suffix forced the checked path back to
+UTF-8 and cost 1.46 ms versus 1.23 ms. Smaller messages always use UTF-8.
