@@ -11,7 +11,7 @@ import UserNotifications
 ///
 /// The main actor owns the transfer and file handles. Server encodes outgoing chunks and
 /// sends them through the same session and traffic counters as other messages.
-/// Known limit: main-actor disk I/O; move the chunk work to a detached task if the panel ever stutters.
+/// Incoming Base64 decoding and hashing run off the main actor. Disk I/O still runs here.
 @MainActor
 final class FileTransfer: ObservableObject {
 
@@ -295,19 +295,19 @@ final class FileTransfer: ObservableObject {
     private func chunk(_ id: String, _ msg: [String: Any]) async {
         // An id that was not accepted is dropped before anything is decoded or allocated.
         guard let inc = incoming, inc.id == id, let handle = inc.handle else { return }
-        guard msg["seq"] as? Int == inc.nextSeq,
-              let raw = msg["data"] as? String, raw.utf8.count <= 699_052,     // base64 of 512 KiB
-              let data = Data(base64Encoded: raw),
-              data.count <= FileTransferMath.chunkSize,
-              inc.received + Int64(data.count) <= inc.size
+        guard let seq = msg["seq"] as? Int, seq == inc.nextSeq, let raw = msg["data"] as? String
         else { await cancelIncoming(reason: "protocol"); return }
+        let chunk = await FileTransferMath.decodeChunk(raw, remaining: inc.size - inc.received, hash: inc.hasher)
+        // A disconnect can discard this file and start another while decoding.
+        guard incoming === inc, inc.nextSeq == seq else { return }
+        guard let chunk else { await cancelIncoming(reason: "protocol"); return }
         do {
-            try handle.write(contentsOf: data)
+            try handle.write(contentsOf: chunk.data)
         } catch {
             await cancelIncoming(reason: "write_error"); return
         }
-        inc.hasher.update(data: data)
-        inc.received += Int64(data.count)
+        inc.hasher = chunk.hash
+        inc.received += Int64(chunk.data.count)
         inc.nextSeq += 1
         refreshProgress()
         await Server.shared.send(["t": "file_ack", "id": id, "seq": inc.nextSeq - 1], to: inc.peer)
