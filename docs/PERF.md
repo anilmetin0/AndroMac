@@ -430,3 +430,27 @@ and UI. Sorted-key JSON output matched byte for byte. A separate test
 interleaved a last-seen update with Forget All. The old code restored
 one phone after clearing. Sharing the mutation lock left the list empty,
 including after a later update for that ID.
+
+## Focused device updates and demo launch
+
+Compared with 2df600b. Passing three published properties as inout
+caused writeback even for equal values. The isolated release demo
+alternated old and new refocus logic in ABBA order, with the long and
+many notification fixtures. Twenty identical battery snapshots spaced
+45 ms apart produced 20 → 0 MenuPanel body evaluations in both pairs.
+One actual clipboard change then produced exactly one evaluation in each
+run. These counts measure SwiftUI body execution, excluding compositor work.
+
+With a Combine observer, 1,000 equal updates took 2.84 → 1.90 ms and
+produced 3,000 → 0 change notifications. Alternating clipboard changes on
+the other phone took 3.24 → 2.55 ms and produced 4,000 → 1,000 events.
+Switching focus after removal preserved the surviving phone's data.
+Removing the last phone cleared its data and retained the listener state.
+
+Separately, the cumulative d153338 vs 2df600b launch comparison opened
+both demo windows in fresh homes with the same assets. Six timed launches
+per version followed a warm-up. Panel ordering took 76.4 → 74.7 ms.
+Both versions produced two panel heights at the first display check
+(969 and 1,001 points), with different proportions per version. The
+combined window timing is inconclusive. This harness does not establish
+normal launch speed, first visible pixels or an overall app speedup.
