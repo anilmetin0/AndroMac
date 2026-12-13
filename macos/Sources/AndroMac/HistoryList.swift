@@ -159,11 +159,12 @@ struct HistoryRow: View {
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
                 if !entry.text.isEmpty {
-                    Text(NotificationMirror.tidy(entry.text))
+                    let text = NotificationText.tidy(entry.text)
+                    Text(text)
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
-                    if Self.isLong(entry) {
+                    if NotificationText.isLong(text, foldedLines: Self.foldedLines) {
                         Button(expanded ? "Show less" : "Show more") {
                             withAnimation(.snappy(duration: 0.25)) { expanded.toggle() }
                         }
@@ -219,12 +220,6 @@ struct HistoryRow: View {
     }
 
     private static let foldedLines = 4
-
-    /// More than the folded lines hold: a rough count, by length and by line breaks.
-    private static func isLong(_ entry: NotificationHistory.Entry) -> Bool {
-        let text = NotificationMirror.tidy(entry.text)
-        return text.count > 280 || text.filter(\.isNewline).count >= foldedLines
-    }
 
     /// To the Mac clipboard only, as in the panel: the code came from the phone and goes no further.
     private func copy(_ code: String) {
