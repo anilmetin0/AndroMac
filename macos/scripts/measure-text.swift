@@ -1,0 +1,44 @@
+// Run from the repository root with the command in docs/PERF.md.
+import Foundation
+
+@main
+enum MeasureText {
+    static func measure(_ name: String, iterations: Int, _ work: (Int) -> Int) {
+        var samples = [Double]()
+        var expected: Int?
+        for _ in 0..<8 {
+            let start = DispatchTime.now().uptimeNanoseconds
+            var checksum = 0
+            for i in 0..<iterations { checksum += work(i) }
+            let elapsed = DispatchTime.now().uptimeNanoseconds - start
+            if let expected { precondition(checksum == expected) }
+            expected = checksum
+            samples.append(Double(elapsed) / Double(iterations) / 1000)
+        }
+        print(name, samples.dropFirst().sorted()[3], "µs/op", "checksum", expected!)
+    }
+
+    static func main() throws {
+        let clips = [String(repeating: "İstanbul hava güzel. ", count: 2000), String(repeating: "a", count: 65536)]
+        measure("Clipboard JSON", iterations: 100) { i in
+            let text = clips[i % 2].limited(to: 65536)
+            return try! JSONSerialization.data(withJSONObject: [
+                "t": "clipboard", "text": text, "ts": 1730000000000
+            ], options: [.withoutEscapingSlashes]).count
+        }
+        let texts = ["Arkadaşlar yarın dışarıda buluşalım mı?", "Your login code is 123456",
+                     "See https://example.com", "Merhaba nasılsın? 😃"]
+        measure("Verification code", iterations: 4000) { VerificationCode.find(in: texts[$0 % 4])?.utf8.count ?? 0 }
+        measure("Web link", iterations: 1000) { WebLink.find(in: texts[$0 % 4])?.absoluteString.utf8.count ?? 0 }
+
+        let rows = (0..<200).map {
+            ["id": $0, "ts": 123456, "status": "received",
+             "body": String(repeating: "Merhaba dünya ", count: 100)] as [String: Any]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["messages": rows, "state": "ok", "thread": 1])
+        measure("SMS JSON", iterations: 35) { _ in
+            let message = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+            return SMS.messages(message)!.messages.count
+        }
+    }
+}

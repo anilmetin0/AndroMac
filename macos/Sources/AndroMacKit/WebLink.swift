@@ -6,10 +6,10 @@ import Foundation
 /// app's URL scheme. A bare "github.com/…" counts, as a link detector reads it, and opens as http.
 public enum WebLink {
 
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
     public static func find(in text: String) -> URL? {
-        guard !text.isEmpty,
-              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
-        else { return nil }
+        guard !text.isEmpty, let detector else { return nil }
         let range = NSRange(text.startIndex..., in: text)
         let ns = text as NSString
         return detector.matches(in: text, range: range).lazy

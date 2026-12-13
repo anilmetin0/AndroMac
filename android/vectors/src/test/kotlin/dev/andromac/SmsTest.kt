@@ -48,6 +48,10 @@ class SmsTest {
         val out = Sms.clip("a".repeat(159) + "😀😀", Sms.MAX_SNIPPET)
         assertEquals("a".repeat(159) + "😀", out)
         assertEquals("short", Sms.clip("short", Sms.MAX_SNIPPET))
+        val full = "😀".repeat(Sms.MAX_SNIPPET)
+        assertEquals(full, Sms.clip(full, Sms.MAX_SNIPPET))
+        assertEquals(full, Sms.clip(full + "x", Sms.MAX_SNIPPET))
+        assertEquals("İ".repeat(160), Sms.clip("İ".repeat(32_000), Sms.MAX_SNIPPET))
     }
 
     @Test
@@ -165,6 +169,6 @@ class SmsTest {
         assertFalse(Protocol.smsSent("7c1e", true).has("reason"))
         assertEquals("no_service", Protocol.smsSent("7c1e", false, Sms.REASON_NO_SERVICE).getString("reason"))
         assertEquals("sms_changed", Protocol.smsChanged().getString("t"))
-        assertTrue("sms" in Protocol.hello("p", true, 0, false).getJSONArray("caps").toList())
+        assertTrue("sms" in Protocol.hello("p", "1.0.0", true, 0, false).getJSONArray("caps").toList())
     }
 }

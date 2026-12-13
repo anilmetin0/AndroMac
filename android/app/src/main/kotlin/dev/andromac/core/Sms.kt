@@ -49,9 +49,12 @@ object Sms {
     fun validId(id: String): Boolean = id.isNotEmpty() && id.length <= MAX_ID
 
     /** [text] cut to [max] code points, never through the middle of a surrogate pair. */
-    fun clip(text: String, max: Int): String =
-        if (text.codePointCount(0, text.length) <= max) text
-        else text.substring(0, text.offsetByCodePoints(0, max))
+    fun clip(text: String, max: Int): String {
+        if (text.length <= max) return text
+        // A code point takes at most two UTF-16 units. Only count if the whole text might fit.
+        if (text.length - max <= max && text.codePointCount(0, text.length) <= max) return text
+        return text.substring(0, text.offsetByCodePoints(0, max))
+    }
 
     /** Null for a draft or an unknown type: those are not shown. */
     fun status(type: Int): String? = when (type) {
