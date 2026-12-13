@@ -377,6 +377,14 @@ class Store(context: Context) {
             .mapNotNull(::splitEntry)
             .toMap()
 
+    class SeenApp(val pkg: String, val label: String) {
+        // Sorting compares each label many times. Keep the original for display and sync.
+        internal val sortKey = label.lowercase()
+    }
+
+    val appsByLabel: List<SeenApp>
+        get() = seenApps.map { (pkg, label) -> SeenApp(pkg, label) }.sortedBy { it.sortKey }
+
     fun recordApp(pkg: String, label: String): Unit = synchronized(LOCK) {
         val current = prefs.getStringSet(K_SEEN, emptySet()) ?: emptySet()
         val entry = "$pkg$SEP$label"
