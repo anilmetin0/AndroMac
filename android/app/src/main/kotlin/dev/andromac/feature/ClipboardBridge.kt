@@ -177,7 +177,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         val n = Notification.Builder(context, LinkService.CHANNEL_CLIP)
             .setSmallIcon(R.drawable.ic_clipboard)
             .setContentTitle(title)
-            .setContentText(text.lineSequence().first().take(120))
+            .setContentText(text.take(120).lineSequence().first())
             .setStyle(Notification.BigTextStyle().bigText(text.take(400)))
             .setContentIntent(paste)
             .addAction(
