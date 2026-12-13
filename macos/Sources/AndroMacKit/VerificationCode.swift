@@ -74,6 +74,7 @@ public enum VerificationCode {
     /// The code in this text, or `nil` when there is nothing worth offering.
     public static func find(in text: String) -> String? {
         let text = String(text.prefix(maxLength))
+        guard text.utf8.contains(where: { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }) else { return nil }
         let whole = NSRange(text.startIndex..., in: text)
         let ns = text as NSString
 
