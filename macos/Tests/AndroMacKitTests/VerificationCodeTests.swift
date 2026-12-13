@@ -83,6 +83,13 @@ struct VerificationCodeTests {
         #expect(code("This is a false positive 4543") == nil)
     }
 
+    @Test func laterContextCanQualifyAnEarlierOrLaterCandidate() {
+        let distant = "login " + String(repeating: "x", count: 51)
+        #expect(code(distant + " 481920 is your code") == "481920")
+        #expect(code(distant + " 1234. Nothing! OTP 685239") == "685239")
+        #expect(code(distant + " 1234. Nothing! OTP") == nil)
+    }
+
     @Test func contextMustBeCloseAndInTheRightSentence() {
         #expect(code("context word: code. This sentence has the actual value of 434343") == "434343")
         #expect(code("your code is \n 34343") == "34343")

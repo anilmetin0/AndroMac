@@ -78,8 +78,9 @@ public enum VerificationCode {
         let whole = NSRange(text.startIndex..., in: text)
         let ns = text as NSString
 
-        let words = contextRegex.matches(in: text, range: whole).map(\.range)
-        guard !words.isEmpty else { return nil }
+        guard let firstWord = contextRegex.firstMatch(in: text, range: whole)?.range else { return nil }
+        // A leading context word often settles the first candidate without scanning the rest.
+        lazy var laterWords = contextRegex.matches(in: text, range: whole).dropFirst().map(\.range)
         let falsePositives = falsePositiveRegex.matches(in: text, range: whole).map(\.range)
 
         var result: String?
@@ -89,7 +90,7 @@ public enum VerificationCode {
             if falsePositives.contains(where: { NSIntersectionRange($0, range).length == range.length }) { return }
             let candidate = ns.substring(with: range)
             if lowercaseRegex.firstMatch(in: candidate, range: NSRange(candidate.startIndex..., in: candidate)) != nil { return }
-            guard words.contains(where: { near($0, range, in: ns) }) else { return }
+            guard near(firstWord, range, in: ns) || laterWords.contains(where: { near($0, range, in: ns) }) else { return }
             result = normalized(candidate)
             stop.pointee = true
         }
