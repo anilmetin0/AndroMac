@@ -1210,3 +1210,36 @@ write with an in-memory sink. Before and after each search sequence group,
 two row actions 300 ms apart restored the expected full texts. Only the
 latest confirmation stayed active when the first timer fired and it then
 cleared. Median sequence time with these extra observers was 296 → 263 ms.
+
+### Clipboard tab opening and initial preview cost
+
+Compared with ad84461. Collapse ASCII whitespace and shorten repeated
+rule characters in one UTF-8 pass. Preserve all other bytes. On leading
+bytes that can introduce Unicode whitespace, use the original Foundation
+implementation for the entire input. Checked the regex and trimming sets
+on all Unicode scalars on this Mac. The previous and current outputs
+matched byte for byte on 163,081 combinations including controls,
+mixed runs, whitespace, combining marks and emoji.
+
+Optimized Swift medians in µs per preview over seven warmed rounds of
+eight calls, input repeated to just under or at 65,536 UTF-8 bytes:
+
+| Input | Before | After |
+| --- | ---: | ---: |
+| Turkish lines with repeated spaces and equals signs | 5421 | 125 |
+| Ordinary ASCII words with spaces | 1014 | 85 |
+| One ASCII word | 393 | 97 |
+| Turkish lines with a light bulb emoji and rules | 7907 | 104 |
+| Turkish lines with a joined developer emoji | 2234 | 2484 |
+| Words separated by nonbreaking spaces | 7349 | 6976 |
+
+The joined emoji triggered the original path after an attempted scan.
+In an isolated optimized SwiftUI app, switch from Notifications to
+Clipboard 14 times with the same 50 long Turkish clips as the search
+test. Alternate implementations in ABBA order within one process.
+Every opening produced 50 previews. After one warm-up per version,
+median preview time was 290.15 → 7.63 ms. From tab selection through
+onAppear, layout and displayIfNeeded, the median was 735.51 → 394.51 ms.
+These heavy separator inputs still take substantial time to lay out.
+This excludes process launch, physical screen refresh and real clipboard
+access. Text restored or sent to the phone still uses the original entry.
