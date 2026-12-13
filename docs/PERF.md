@@ -1901,3 +1901,36 @@ third-button changes, label-only updates, high mask bits, null states,
 reset and mutation of the source list. The queue delivered one final
 callback after coalescing. These times exclude Binder, state construction,
 the delay itself, reporting, transport and Mac rendering.
+
+### Android custom playback icons on a cache miss
+
+Compare 9331361 with scanning each row up to its first visible pixel
+and then from the right only as far as the current right bound. Keep
+the original alpha > 8 rule. If the crop already spans the full drawing,
+skip the second 144 × 144 ARGB bitmap (81 KiB of pixel storage). A raw
+buffer variant improved some crops but regressed empty icon preparation,
+so the retained implementation uses getPixels.
+
+On a read-only API 37 emulator run the old and new Kotlin methods with
+D8 release. Supply preloaded BitmapDrawables in place of package lookup.
+For each input and stage run 48 batches in ABBA order, discard 16 and
+take the upper median of 16 batches per implementation. Report the median
+of three process medians in µs per icon. Bounds batches use 64 calls on
+a prebuilt bitmap. Preparation batches use 16 calls, including Canvas
+drawing, bounds, centering, scaling to 48 × 48, PNG and Base64 where
+there is a glyph. Each stage improved in all three processes.
+
+| 144 × 144 input | Bounds µs | Preparation µs |
+| --- | ---: | ---: |
+| Full square | 49.62 → 27.04 | 187.37 → 138.49 |
+| Antialiased heart | 47.53 → 34.45 | 239.29 → 231.10 |
+| Centered 48 px circle | 48.82 → 37.46 | 220.15 → 211.64 |
+| Three dots | 47.25 → 39.01 | 173.65 → 164.16 |
+| Opposite corners at alpha 8 and 9 | 46.19 → 38.17 | 151.41 → 142.59 |
+| Transparent | 46.81 → 37.74 | 86.53 → 76.79 |
+
+Compare rectangles on 2,048 seeded random bitmaps with dimensions 1–144
+and varied transparency. Compare the exact Base64 result or null on
+every eighth bitmap, the six fixtures and 128 additional colored images
+with visible opposite corners. All matched. Results exclude cache hits,
+resource lookup, network transfer and presentation on the Mac.
