@@ -1304,3 +1304,41 @@ warm-up per process, run medians in ms were:
 Pooled medians of 148.33 and 146.97 ms do not establish a throughput
 improvement. The benefit is main queue availability. These runs exclude
 consent, pairing, live server bookkeeping, physical Wi-Fi and UI drawing.
+
+### Mac receiver disk writes and main queue latency
+
+Compared with 14a001d. After decoding and checking transfer identity,
+write the accepted chunk off the main actor. On cancellation the temporary
+file is unlinked and the pending writer closes its own descriptor. Recheck
+identity before advancing progress, acknowledging or reporting failure.
+The final digest check, quarantine and placement remain unchanged.
+
+In the receiver harness above, enqueue a second main queue callback just
+before writing each decoded chunk. Across four process medians per version
+(ABBA twice, seven warmed files each), median wait at the write fell from
+38.27 to 3.58 µs. The callback before decoding took 4.67 → 4.75 µs.
+Local time per 12,058,731-byte file was 10.84 → 10.93 ms. During 128
+same-ID replacements at write time, alternating writable and read-only
+handles, the replacement bytes stayed intact, the old handle closed and
+no stale acknowledgement or cancellation was sent. A live read-only
+handle produced write_error and removed its partial file.
+
+Four API 37 loopback sessions sent 36 synthetic files each through Android
+Link and Session to Swift Session.accept and the app's chunk handler.
+The receiver checked sequence, size, sender SHA-256 and the bytes read
+back from disk. All 144 passed. Discard the first four files per connection,
+alternating old/new/new/old and the opposite order between connections.
+The Android timer includes hashing a seeded buffer, sending 24 chunks and
+receiving digest confirmation. The Mac timer runs from waiting for the
+first chunk through sending confirmation. The harness excludes picking a
+file, consent, quarantine, final rename, production UI and physical Wi-Fi.
+
+| Median, 64 timed transfers per version | Previous | New |
+| --- | ---: | ---: |
+| Android sender | 173.87 ms | 183.73 ms |
+| Mac receiver | 171.79 ms | 181.00 ms |
+
+This is a responsiveness trade-off. The new sender-side elapsed time
+was lower in 14 of 32 adjacent four-file groups. The median ratio of
+new to old group means was 1.017 at the sender and 1.007 at the receiver.
+The pooled medians regressed about 5–6%. No throughput gain was observed.
