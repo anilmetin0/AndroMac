@@ -221,6 +221,8 @@ final class Store: @unchecked Sendable {
     }
 
     func unpairAll() {
+        // A concurrent lastSeen update must not write the old list back after Forget All.
+        mutation.lock(); defer { mutation.unlock() }
         pairedDevices = []
     }
 

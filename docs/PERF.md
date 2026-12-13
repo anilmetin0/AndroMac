@@ -407,3 +407,26 @@ A separate 1,000-pair batch including main-actor hops took 14.24 → 13.58 ms.
 Neither workload transfers a file. An isolated SwiftUI metrics section
 observed correct message, byte, type and reconnect counters after a receive,
 send, 500 pairs, session changes and reset.
+
+## Paired device lookup on macOS
+
+Compared with 0d8a275. The device array was already in memory. Looking up
+a device still formatted a SHA-256 digest for every key visited. The ID
+is now derived once per initialization or decode. The full public key
+remains the trust anchor and the ID is excluded from the saved fields.
+
+An optimized harness exercised Store's locked lookup with synthetic keys,
+cycling through 1,000 IDs in the same list. Four process medians per
+version in ABBA order twice, seven samples per process after warm-up.
+
+| Paired phones | Before | After |
+| --- | ---: | ---: |
+| 1 | 15.57 ms | 0.033 ms |
+| 2 | 22.65 ms | 0.047 ms |
+| 8 | 67.99 ms | 0.116 ms |
+
+These figures exclude the one-time hash on load, disk access, network
+and UI. Sorted-key JSON output matched byte for byte. A separate test
+interleaved a last-seen update with Forget All. The old code restored
+one phone after clearing. Sharing the mutation lock left the list empty,
+including after a later update for that ID.

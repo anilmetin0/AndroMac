@@ -18,6 +18,13 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
 
     /// The peer's static public key, X9.62 uncompressed, exactly as pinned during pairing.
     public let key: Data
+    /// The full SHA-256 identifies the session. The short display fingerprint can collide.
+    public let id: String
+
+    // Always derive the ID from the immutable key, never from a stored field.
+    private enum CodingKeys: String, CodingKey {
+        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard
+    }
     /// What the phone called itself in `hello`, or what the user renamed it to. Display only.
     public var name: String
     public let pairedAt: Date
@@ -45,6 +52,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         paused: Bool = false, receivesClipboard: Bool = true, lastAddress: String? = nil
     ) {
         self.key = key
+        id = Self.id(of: key)
         self.name = name
         self.pairedAt = pairedAt
         self.lastSeen = lastSeen
@@ -64,6 +72,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         key = try c.decode(Data.self, forKey: .key)
+        id = Self.id(of: key)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         pairedAt = try c.decode(Date.self, forKey: .pairedAt)
         lastSeen = try c.decodeIfPresent(Date.self, forKey: .lastSeen)
@@ -123,11 +132,6 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         return dated
     }
 
-    /// The full SHA-256 of the key, in hex. The dictionary key for live sessions and per-device
-    /// state. Never the short fingerprint: 32 bits can be ground in hours, and two keys sharing an
-    /// id would share a session slot and every per-device setting.
-    public var id: String { Self.id(of: key) }
-
     public static func id(of key: Data) -> String {
         SHA256.hash(data: key).map { String(format: "%02x", $0) }.joined()
     }
@@ -137,7 +141,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
 
     /// Grouped in fours, the way a fingerprint is meant to be read aloud: `a1b2 c3d4`.
     public var shortFingerprint: String {
-        let id = Self.fingerprint(of: key)
+        let id = self.id.prefix(8)
         return stride(from: 0, to: id.count, by: 4)
             .map { String(id.dropFirst($0).prefix(4)) }
             .joined(separator: " ")
