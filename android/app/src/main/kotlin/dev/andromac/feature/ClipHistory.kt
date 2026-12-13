@@ -11,26 +11,35 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 object ClipHistory {
 
-    class Entry(val text: String, val fromMac: Boolean, val time: Long)
+    class Entry(val id: Long, val text: String, val fromMac: Boolean, val time: Long)
 
     private const val MAX = 20
     private val entries = ArrayDeque<Entry>()
+    private var nextId = 0L
+    private var preview: Lazy<String>? = null
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
     /** The same text again moves to the top instead of filling the list with copies. */
     fun add(text: String, fromMac: Boolean) {
         synchronized(entries) {
             entries.removeAll { it.text == text }
-            entries.addFirst(Entry(text, fromMac, System.currentTimeMillis()))
+            entries.addFirst(Entry(++nextId, text, fromMac, System.currentTimeMillis()))
+            preview = lazy { text.lineSequence().first() }
             while (entries.size > MAX) entries.removeLast()
         }
         listeners.forEach { runCatching { it() } }
     }
 
+    // Read a snapshot under the lock, then scan only once and outside the history lock.
+    fun latestPreview(): String? = synchronized(entries) { preview }?.value
+
     fun list(): List<Entry> = synchronized(entries) { entries.toList() }
 
     fun clear() {
-        synchronized(entries) { entries.clear() }
+        synchronized(entries) {
+            entries.clear()
+            preview = null
+        }
         listeners.forEach { runCatching { it() } }
     }
 

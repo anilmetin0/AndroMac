@@ -573,3 +573,32 @@ that count when a non-ASCII byte appears early. Later non-ASCII bytes
 still trigger the original search via the length check. The final
 comparison matched Swift on 241,664 cases including every ASCII pair
 and combining marks beyond the prefix.
+
+## Android clipboard preview and history state
+
+Compared with 23e1e1f in a temporary debug package on a read-only API 37
+emulator. A single process ran six warm-up activities, then four per
+case with ABBA order inside each. The connected home state used 19
+synthetic entries and one test string. The two long cases used 65,536
+copies of Ö, or 60,000 copies of a followed by CRLF and a second line.
+Ordered history entries matched and all ten combinations of link state
+and pairing produced equal home models and dialog types.
+
+Medians across eight phase medians in µs. Each phase counted seven
+batches of ten after warm-up (50 for rebuilding the same 20 rows).
+The first-read column includes re-adding the latest clip and reads it
+once, with 19 timed repeats after warm-up. Both variants used the same
+new add method. The row test used the two load bodies with Compose
+mutable state. No layout, startup or physical device timing is included.
+
+| Latest clip | First read | Repeated preview | Home refresh | History rows |
+| --- | ---: | ---: | ---: | ---: |
+| Short | 7.92 → 7.79 | 1.37 → 0.56 | 109.59 → 105.41 | 3.50 → 0.87 |
+| Long single line | 258.31 → 258.33 | 253.72 → 0.55 | 394.26 → 102.05 | 3.73 → 0.90 |
+| Long first line | 259.85 → 253.83 | 254.92 → 0.56 | 861.38 → 557.66 | 3.42 → 0.87 |
+
+Only the latest preview is cached in memory. It costs one lazy value
+per add and can retain one extra first-line substring until replacement
+or clear. A trial splitting on CR then LF nearly doubled long first-read
+times, so the original lineSequence scan remains. An initial harness
+compared an uninitialized list with a populated one and was discarded.

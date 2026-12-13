@@ -3,8 +3,29 @@ package dev.andromac
 import dev.andromac.feature.ClipHistory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 class ClipHistoryTest {
+
+    @Test
+    fun previewAndRowIdsFollowReplacementAndClear() {
+        ClipHistory.clear()
+        assertNull(ClipHistory.latestPreview())
+        for (text in listOf("", "\n", "a\rb", "b\nc", "c\r\nd", "İ".repeat(65536))) {
+            ClipHistory.add(text, fromMac = true)
+            repeat(2) { assertEquals(text.lineSequence().first(), ClipHistory.latestPreview()) }
+        }
+        val old = ClipHistory.list()
+        ClipHistory.add("b\nc", fromMac = false)
+        val current = ClipHistory.list()
+        assertEquals("b", ClipHistory.latestPreview())
+        assertEquals(old.filter { it.text != "b\nc" }, current.drop(1))
+        assertFalse(old.any { it.id == current.first().id })
+        assertEquals(current.size, current.map { it.id }.distinct().size)
+        ClipHistory.clear()
+        assertNull(ClipHistory.latestPreview())
+    }
 
     @Test
     fun boundedNewestFirstAndDeduplicated() {
