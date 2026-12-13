@@ -1832,3 +1832,37 @@ disabling and enabling with a changed track, device switch and removal.
 Reconnection started without stale media. History evaluations stayed at
 zero and panels ended at 330 × 969 pt. These are update counts only.
 Notification authorization was unavailable in the temporary bundles.
+
+### Keeping playback and sound in the device card
+
+On b753310, tested moving the reads of Controls into a smaller SwiftUI
+view. Native release builds (SDK 27.2), temporary homes, one dark demo
+panel. An initial launch gained a second panel mid-run. Removed the
+menu extra's content in both test hosts to keep a single measured copy.
+Alternate play/pause 48 times, then send volume 0 through 15 three times,
+75 ms apart. Six launches in ABBAAB order reproduced every value and
+the same panel heights with both controls, either one or neither. Verified
+cover changes, hiding media, re-enabling with a new track, switching
+devices and updating the hidden phone. The preference was in memory.
+
+Header and action grid evaluations each fell from 48 to zero per phase.
+The player still requested two template icons per toggle. Process CPU
+medians in ms rose from 781.4 to 876.4 for playback and 265.2 to 276.7
+for volume, with substantial variation between launches.
+
+A second probe switched implementations inside one process, on the menu
+then PhonePage. Each round used 16 playback and 16 volume changes at
+60 ms intervals. Discard the first round per variant per surface, then
+take four medians per implementation across the two surfaces and phases.
+All values arrived in order. Switching to the candidate produced one
+extra header and grid evaluation on the first playback update.
+
+| Process CPU ms per 16 reports | Existing | Candidate |
+| --- | ---: | ---: |
+| Menu playback | 167.37 | 166.44 |
+| Menu volume | 106.44 | 105.60 |
+| Phone page playback | 167.44 | 165.76 |
+| Phone page volume | 98.77 | 100.89 |
+
+Discarded the split. Fewer view evaluations gave no consistent CPU
+improvement. Neither probe measures latency from a physical phone.
