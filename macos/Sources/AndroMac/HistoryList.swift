@@ -38,15 +38,16 @@ struct HistoryList: View {
     }
 
     /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
-    private var days: [(day: Date, entries: [NotificationHistory.Entry])] {
+    private func days(_ entries: [NotificationHistory.Entry]) -> [(day: Date, entries: [NotificationHistory.Entry])] {
         let calendar = Calendar.current
-        return Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.date) }
+        return Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
             .map { (day: $0.key, entries: $0.value) }
             .sorted { $0.day > $1.day }
     }
 
 
     var body: some View {
+        let matches = filtered
         VStack(spacing: 0) {
             if apps.count > 1 { chips }
             // Straight under the toolbar, so it scrolls beneath it like any Mac list. Rows are keyed by
@@ -54,7 +55,7 @@ struct HistoryList: View {
             // for as long as its identity lasts, so a notification updated in place (short text, then
             // the long one) stayed at the old height and showed half a line until it was scrolled.
             List {
-                ForEach(days, id: \.day) { group in
+                ForEach(days(matches), id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
                             HistoryRow(entry: entry) { remove(entry) }
@@ -84,7 +85,7 @@ struct HistoryList: View {
             .scrollContentBackground(.hidden)
             .softScrollEdges()
             .emptyState(
-                filtered.isEmpty,
+                matches.isEmpty,
                 symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
                 message: history.entries.isEmpty
                     ? String(localized: "Notifications from your phone appear here.")
@@ -92,7 +93,7 @@ struct HistoryList: View {
             )
         }
         // A count says something only while a search narrows the list.
-        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(filtered.count) / \(history.entries.count)"))
+        .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
     private func remove(_ entry: NotificationHistory.Entry) {
