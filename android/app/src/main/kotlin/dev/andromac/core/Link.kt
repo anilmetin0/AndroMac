@@ -127,6 +127,8 @@ object Link {
     /** True if the message was queued. With no link it is dropped silently (PROTOCOL §6 — nothing is buffered). */
     fun send(msg: JSONObject): Boolean = enqueue { it.send(msg) }
 
+    internal fun sendMedia(msg: Protocol.MediaUpdate): Boolean = enqueue { it.sendJson(msg.json()) }
+
     internal fun sendNotification(msg: Protocol.Notification): Boolean = enqueue { it.sendJson(msg.json()) }
 
     internal fun sendAppIcon(pkg: String, png: ByteArray): Boolean = enqueue { it.sendJson(Protocol.appIcon(pkg, png)) }
