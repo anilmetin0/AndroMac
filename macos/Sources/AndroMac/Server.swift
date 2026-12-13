@@ -571,9 +571,9 @@ actor Server {
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
-        var mediaIcons = MediaIcons()
+        var images = SessionImages()
         // The hello a paused phone was let in on was read before this loop existed.
-        if let first { await handle(first, bytes: 0, from: deviceID, session: session, mediaIcons: &mediaIcons) }
+        if let first { await handle(first, bytes: 0, from: deviceID, session: session, images: &images) }
 
         // One timer per phone. PROTOCOL §6.1 still holds: the phone never sets a timer of its own,
         // it only answers, so N phones cost N pings from the Mac and nothing on the battery side.
@@ -595,7 +595,7 @@ actor Server {
             do {
                 let (msg, bytes) = try await session.receiveCounted()
                 guard sessions[deviceID] === session else { break }
-                await handle(msg, bytes: bytes, from: deviceID, session: session, mediaIcons: &mediaIcons)
+                await handle(msg, bytes: bytes, from: deviceID, session: session, images: &images)
             } catch {
                 NSLog("AndroMac: session ended — \(error.localizedDescription)")
                 break
@@ -676,9 +676,15 @@ actor Server {
         AppModes.parse(raw)
     }
 
+    private struct SessionImages {
+        var media = MediaIcons()
+        var notification = ImageSlot(limit: 2 * NotificationImage.maxBytes)
+    }
+
     private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String,
-                        session: Session, mediaIcons: inout MediaIcons) async {
+                        session: Session, images: inout SessionImages) async {
         let type = msg["t"] as? String ?? ""
+        if type != "notification" { images.notification.clear() }
         // Privacy: only the message type and size are counted, the content is never logged or stored.
         await MainActor.run { LinkStats.shared.recordReceived(type, bytes: bytes) }
         switch type {
@@ -754,7 +760,7 @@ actor Server {
             // active=false → nothing is playing on the phone any more, the row is removed entirely.
             let mediaName = Store.shared.device(id: deviceID)?.name ?? ""
             guard msg["active"] as? Bool == true else {
-                mediaIcons = MediaIcons()
+                images.media = MediaIcons()
                 await MainActor.run {
                     AppState.shared.update(deviceID: deviceID, name: mediaName) { $0.media = nil }
                 }
@@ -771,7 +777,7 @@ actor Server {
                     guard let id = a["id"] as? String, !id.isEmpty, id.count <= 200 else { return nil }
                     return AppState.Media.Action(
                         id: id, name: clip(a["name"]),
-                        icon: mediaIcons.icon(a["icon"], at: index))
+                        icon: images.media.icon(a["icon"], at: index))
                 }
             )
             // Untrusted like a notification's picture: checked and re-encoded before it is shown.
@@ -805,11 +811,14 @@ actor Server {
             }
 
         case "notification":
-            guard Store.shared.syncNotifications else { break }
-            // The picture is checked and re-encoded here, on this actor, not on the main thread.
-            // A redacted notification never keeps one, whatever the phone sent.
-            let image = msg["redacted"] as? Bool == true
-                ? nil : NotificationImage.sanitize(base64: msg["img"], kind: msg["img_kind"])
+            guard Store.shared.syncNotifications else { images.notification.clear(); break }
+            let image: NotificationImage.Clean?
+            if msg["redacted"] as? Bool == true {
+                images.notification.clear()
+                image = nil
+            } else {
+                image = images.notification.sanitize(msg["img"], kind: msg["img_kind"])
+            }
             await NotificationMirror.shared.show(msg, image: image, from: deviceID)
 
         case "app_modes":

@@ -57,19 +57,33 @@ public enum NotificationImage {
     }
 }
 
-/// One pair per live media session. Keep only sanitized pixels and fingerprints of the inputs.
+/// Session-local reuse. Only a digest and the sanitized output survive a frame.
+package struct ImageSlot {
+    private var last: (digest: SHA256.Digest, image: NotificationImage.Clean)?
+    private let limit: Int
+
+    package init(limit: Int = NotificationImage.maxBytes) { self.limit = limit }
+
+    package mutating func clear() { last = nil }
+
+    package mutating func sanitize(_ raw: Any?, kind: Any?) -> NotificationImage.Clean? {
+        guard let kind = kind as? String, let text = raw as? String, !text.isEmpty,
+              text.utf8.count <= NotificationImage.maxBase64 else { clear(); return nil }
+        let digest = SHA256.hash(data: Data(text.utf8))
+        if let last, last.digest == digest, last.image.kind.rawValue == kind { return last.image }
+        clear()
+        guard let clean = NotificationImage.sanitize(base64: text, kind: kind) else { return nil }
+        // A compressed input can expand well past the wire limit when re-encoded.
+        if clean.data.count <= limit { last = (digest, clean) }
+        return clean
+    }
+}
+
 package struct MediaIcons {
-    private var slots: [(digest: SHA256.Digest, data: Data)?] = [nil, nil]
+    private var slots = [ImageSlot(), ImageSlot()]
     package init() {}
 
     package mutating func icon(_ raw: Any?, at index: Int) -> Data? {
-        guard let text = raw as? String, !text.isEmpty,
-              text.utf8.count <= NotificationImage.maxBase64 else { return nil }
-        let digest = SHA256.hash(data: Data(text.utf8))
-        if let hit = slots[index], hit.digest == digest { return hit.data }
-        guard let clean = NotificationImage.sanitize(base64: text, kind: "picture") else { return nil }
-        // A compressed input can expand well past the wire limit when re-encoded.
-        if clean.data.count <= NotificationImage.maxBytes { slots[index] = (digest, clean.data) }
-        return clean.data
+        slots[index].sanitize(raw, kind: "picture")?.data
     }
 }

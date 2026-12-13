@@ -1541,3 +1541,34 @@ The signature change alone gave no consistent round-trip improvement.
 Direct encoding reduced picture batch plaintext from 810,784 to 802,504
 bytes. Elapsed time through acknowledgement fell 20–25% from 74a7fdc.
 Enqueue time excludes the sender's encoding, encryption and socket work.
+
+### Repeated notification pictures on a Mac connection
+
+Compare cc6f1e3 with a single notification image slot local to each
+connection. A hit requires the same SHA-256 digest of the Base64 bytes
+and the same kind. Misses still go through the full sanitizer. No source
+bytes or metadata are cached. Re-encoding the 72,010-byte test JPEG
+produced 167,469 bytes, so allow one sanitized result up to 192 KiB.
+Larger valid results are returned without caching. The incoming 96 KiB
+cap stays unchanged. Redaction, disabled sync on receipt, missing or
+invalid pictures, a different message type or session end drop the slot.
+Media buttons keep their separate two 96 KiB slots.
+
+Use the encrypted harness above with the direct Android encoder only.
+Eight distinct notification keys carry either one repeated JPEG or eight
+different seeded 400 × 400 JPEGs. Clear the receiver slot at each batch
+start, so even repeated batches include a full first decode. Compare each
+cleaned result with the reference for that image. Two connections use
+ABBA and BAAB order. Discard eight of 40 batches per workload per
+connection. Medians in ms per eight messages, 16 batches per version.
+All 1,280 results matched.
+
+| Payloads | Mac image work, run 1 | Run 2 | Through acknowledgement, run 1 | Run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Repeated | 19.03 → 2.67 | 18.16 → 2.60 | 27.53 → 11.24 | 27.29 → 13.00 |
+| Distinct | 19.70 → 19.60 | 18.84 → 18.52 | 28.65 → 28.41 | 28.63 → 29.72 |
+
+With distinct pictures every hash adds work and one round-trip median
+rose 3.8%. This test supplies images directly to the sender, bypassing
+Android's per-key deduplication. It does not estimate how often different
+keys share a picture in everyday use, or time disk storage or banners.
