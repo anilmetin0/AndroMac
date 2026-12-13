@@ -18,23 +18,24 @@ package enum ClipboardPreview {
         result.reserveCapacity(bytes.count)
         var pendingSpace = false
         var run = 0
-        for byte in bytes {
-            // Non-ASCII whitespace starts with C2 (NEL, NBSP) or E1…E3 (U+1680…U+3000).
-            // Let ICU handle those ranges, including Foundation’s edge trimming.
-            if byte == 0xC2 || (0xE1...0xE3).contains(byte) { return nil }
-            if byte == 32 || (9...13).contains(byte) {
+        for i in bytes.indices {
+            let byte = bytes[i]
+            switch byte {
+            case 9...13, 32:
                 pendingSpace = !result.isEmpty
                 continue
+            case 0xC2, 0xE1...0xE3:
+                // These prefixes can introduce Unicode whitespace. A joiner in an emoji
+                // shares the E2 prefix but must pass through unchanged.
+                guard bytes[i...].starts(with: "\u{200D}".utf8) else { return nil }
+            case UInt8(ascii: "-"), UInt8(ascii: "="), UInt8(ascii: "_"), UInt8(ascii: "*"):
+                run = !pendingSpace && result.last == byte ? run + 1 : 1
+                if run > 3 { continue }
+            default: break
             }
             if pendingSpace {
                 result.append(32)
                 pendingSpace = false
-            }
-            switch byte {
-            case UInt8(ascii: "-"), UInt8(ascii: "="), UInt8(ascii: "_"), UInt8(ascii: "*"):
-                run = result.last == byte ? run + 1 : 1
-                if run > 3 { continue }
-            default: break
             }
             result.append(byte)
         }

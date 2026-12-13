@@ -2,6 +2,12 @@ import Testing
 @testable import AndroMacKit
 
 struct ClipboardPreviewTests {
+    @Test func joinedEmojiAndWhitespaceSeparateRuleRuns() {
+        let text = "----   -----👩‍💻====\t====\u{200D}"
+        #expect(ClipboardPreview.oneLine(text).utf8.elementsEqual("--- ---👩‍💻=== ===\u{200D}".utf8))
+        #expect(ClipboardPreview.oneLine("👩‍💻\u{2002}\u{2003}🏳️‍🌈") == "👩‍💻 🏳️‍🌈")
+    }
+
     @Test func keepsRunsSeparateAndPreservesMultibyteText() {
         let text = "\t----====___***   *****\r\n---A-----\u{0}💡  ş  \u{b}\u{c}"
         #expect(ClipboardPreview.oneLine(text) == "---===___*** *** ---A---\u{0}💡 ş")
