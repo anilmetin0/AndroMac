@@ -37,9 +37,6 @@ final class ClipboardHistory: ObservableObject {
             self.date = date
             self.direction = direction
         }
-
-        /// The single-line rendering used in the list.
-        var preview: String { ClipboardPreview.oneLine(text) }
     }
 
     private let limit = 50
@@ -47,7 +44,23 @@ final class ClipboardHistory: ObservableObject {
     private let writer: HistoryWriter
 
     @Published private(set) var entries: [Entry] = [] {
-        didSet { endSearch() }
+        didSet { resetListCache() }
+    }
+
+    // SwiftUI rebuilds unchanged rows on each keystroke. Entries have immutable text
+    // and a new UUID on every copy. Keep previews only while this list is open.
+    private var previews: [UUID: String] = [:]
+
+    func preview(for entry: Entry) -> String {
+        if let preview = previews[entry.id] { return preview }
+        let preview = ClipboardPreview.oneLine(entry.text)
+        previews[entry.id] = preview
+        return preview
+    }
+
+    func resetListCache() {
+        endSearch()
+        previews.removeAll()
     }
 
     // Only the current search needs these copies. Never persist them with the entries.
@@ -65,7 +78,7 @@ final class ClipboardHistory: ObservableObject {
         return zip(entries, texts).compactMap { entry, text in search.matches(text) ? entry : nil }
     }
 
-    func endSearch() {
+    private func endSearch() {
         searchTexts = nil
     }
 
