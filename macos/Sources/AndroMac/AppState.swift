@@ -95,9 +95,10 @@ final class AppState: ObservableObject {
         }
     }
 
-    // Only the card reading this phone's controls should refresh on a volume change.
+    // Only the card reading this phone's controls should refresh on sound or playback changes.
     @MainActor @Observable final class Controls: Equatable {
         var system: PhoneSystem?
+        var media: Media?
         nonisolated init() {}
         nonisolated static func == (lhs: Controls, rhs: Controls) -> Bool { lhs === rhs }
     }
@@ -111,7 +112,6 @@ final class AppState: ObservableObject {
         let id: String
         var name: String
         var battery: Battery?
-        var media: Media?
         var caps: Set<String> = []
         /// The AndroMac version the phone runs, from its hello; nil from a phone too old to say.
         var appVersion: AppVersion?
