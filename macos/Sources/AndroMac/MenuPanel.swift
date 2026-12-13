@@ -388,10 +388,13 @@ struct MenuPanel: View {
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(rows.map { ClipRow.height($0.text, open: openClip == $0.id) }.reduce(0, +),
+                let layout = rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text) }
+                let height = CGFloat(rows.count - 1) * ClipRow.foldedHeight + (layout?.height ?? ClipRow.foldedHeight)
+                grownList(height,
                           header: header) {
                     ForEach(rows, id: \.id) { clip in
-                        ClipRow(text: clip.text, direction: clip.direction, date: clip.date, open: openClip == clip.id,
+                        ClipRow(text: clip.text, direction: clip.direction, date: clip.date,
+                                layout: openClip == clip.id ? layout : nil,
                                 copied: copiedClip == clip.id,
                                 onToggle: { toggle($openClip, clip.id) },
                                 onCopy: { copy(clip) },
