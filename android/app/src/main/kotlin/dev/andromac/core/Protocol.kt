@@ -280,21 +280,28 @@ object Protocol {
         val pkg: String = "",
         val actions: List<MediaAction> = emptyList(),
     ) {
-        fun updateAfter(previous: Media?, artwork: () -> String?): JSONObject? {
+        fun updateAfter(previous: Media?, artwork: () -> ByteArray?): MediaUpdate? {
             if (this == previous) return null
             val msg = JSONObject().put("t", T_MEDIA).put("active", active)
-            if (!active) return msg
+            if (!active) return MediaUpdate(msg, null)
             msg.put("playing", playing).put("title", title).put("artist", artist)
                 .put("album", album).put("app", app).put("pkg", pkg)
-            if (previous == null || !previous.active || pkg != previous.pkg || title != previous.title ||
+            val changedTrack = previous == null || !previous.active || pkg != previous.pkg || title != previous.title ||
                 artist != previous.artist || album != previous.album
-            ) {
-                artwork()?.let { msg.put("art", it) }
-            }
             if (actions.isNotEmpty()) msg.put("actions", JSONArray(actions.map { a ->
                 JSONObject().put("id", a.id).put("name", a.name).apply { if (a.icon != null) put("icon", a.icon) }
             }))
-            return msg
+            return MediaUpdate(msg, if (changedTrack) artwork() else null)
+        }
+    }
+
+    class MediaUpdate internal constructor(private val fields: JSONObject, private val cover: ByteArray?) {
+        fun json(): ByteArray {
+            val metadata = fields.toString()
+            if (cover == null) return metadata.toByteArray()
+            // Quote all player text normally. Only the JPEG goes straight into the UTF-8 frame.
+            val header = metadata.dropLast(1) + ""","art":""""
+            return withBase64(header.toByteArray(), cover, cover.size)
         }
     }
 
