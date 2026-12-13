@@ -763,3 +763,29 @@ Unicode limits, the 2,000-entry cutoff, two focused phones, a correction
 from the phone and clear. A separate 12-query sequence on 2,000 rows
 took 18.31 → 15.30 ms using the same bounded ASCII fast path as history
 search (median of nine after warm-up). Ordered results matched.
+
+## macOS app icon delivery
+
+Compared with 194ae45 using separate instrumented release demos with the
+panel and notification history open, the many-notification fixture and
+an isolated icon directory. Twelve alternating PNG updates arrived
+65 ms apart. Counts are SwiftUI body evaluations, not rendered frames.
+
+| Target | Panel | History list | Target icons | Other icons |
+| --- | ---: | ---: | ---: | ---: |
+| Absent package | 12 → 0 | 12 → 0 | 0 → 0 | 300 → 0 |
+| Visible package | 12 → 0 | 12 → 0 | 120 → 120 | 180 → 0 |
+
+AppIcon already observed the cache. Each package now has its own
+observable image slot, including placeholders. This costs one small
+object per looked-up package. Clear invalidated all 25 visible icons,
+then another phone's replacement refreshed only the ten matching icons.
+An unsolicited response and a response after disconnect were ignored.
+
+A Swift -O harness with 100 synthetic files compared 1,000 cached banner
+icon lookups per batch. Median of nine alternating batches after warm-up:
+6.56 → 3.39 ms. The existing URL is reused for the attachment within
+one notification. File checks halved, with no cross-notification URL
+cache. This excludes temporary copying and notification delivery.
+Three misses issued one request. Source checks, disk writes and reset
+ran against temporary files with server sends stubbed.

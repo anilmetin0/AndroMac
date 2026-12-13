@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import Observation
 
 /// Keeps the icons of the phone's apps on disk.
 ///
@@ -20,9 +21,12 @@ final class IconCache: ObservableObject {
     private var requested: [String: String] = [:]
     /// Packages whose file is known to be absent, so a list redraw does not stat the disk each time.
     private var missing = Set<String>()
-    /// Decoded icons. SwiftUI evaluates the body often, and decoding the PNG every time was
-    /// visibly expensive in lists.
-    private var images: [String: NSImage] = [:]
+    /// A row observes its own slot, including while it shows the letter placeholder.
+    @Observable @MainActor fileprivate final class Slot {
+        var image: NSImage?
+        init(_ image: NSImage?) { self.image = image }
+    }
+    private var images: [String: Slot] = [:]
 
     private init() {
         let base = FileManager.default
@@ -44,7 +48,7 @@ final class IconCache: ObservableObject {
         return directory.appendingPathComponent(safe + ".png")
     }
 
-    func cachedURL(for pkg: String) -> URL? {
+    private func cachedURL(for pkg: String) -> URL? {
         if missing.contains(pkg) { return nil }
         let candidate = url(for: pkg)
         guard FileManager.default.fileExists(atPath: candidate.path) else {
@@ -56,17 +60,22 @@ final class IconCache: ObservableObject {
 
     /// The icon used by the panel and the lists; served from memory after the first read.
     func image(for pkg: String) -> NSImage? {
-        if let cached = images[pkg] { return cached }
-        guard let url = cachedURL(for: pkg), let image = NSImage(contentsOf: url) else { return nil }
-        images[pkg] = image
-        return image
+        if let slot = images[pkg] { return slot.image }
+        let url = cachedURL(for: pkg)
+        let slot = Slot(url.flatMap { NSImage(contentsOf: $0) })
+        // A file that failed to load should still be retried on the next lookup.
+        if url == nil || slot.image != nil { images[pkg] = slot }
+        return slot.image
     }
 
     /// Ask the phone that posted the notification for the icon, once per session.
-    func requestIfMissing(_ pkg: String, from peer: String) {
-        guard cachedURL(for: pkg) == nil, requested[pkg] == nil else { return }
-        requested[pkg] = peer
-        Task { await Server.shared.send(["t": "icon_request", "pkg": pkg], to: peer) }
+    func cachedURLOrRequest(_ pkg: String, from peer: String) -> URL? {
+        if let url = cachedURL(for: pkg) { return url }
+        if requested[pkg] == nil {
+            requested[pkg] = peer
+            Task { await Server.shared.send(["t": "icon_request", "pkg": pkg], to: peer) }
+        }
+        return nil
     }
 
     /// An icon arrived. Only the phone that was asked for this package may supply it.
@@ -80,11 +89,10 @@ final class IconCache: ObservableObject {
         }
         if !DemoMode.isOn { try? data.write(to: url(for: pkg), options: .atomic) }
         missing.remove(pkg)
-        images[pkg] = NSImage(data: data)      // make the new icon appear immediately
-        objectWillChange.send()
-        // The panel and the history list observe the history, not this cache, so they are told
-        // too. Known limit: drop this once `AppIcon` observes IconCache.shared itself.
-        NotificationHistory.shared.objectWillChange.send()
+        let image = NSImage(data: data)
+        if let slot = images[pkg] { slot.image = image }
+        else if let image { images[pkg] = Slot(image) }
+        if image == nil { images[pkg] = nil }
     }
 
     /// A session ended: a request that phone never answered may be asked again next session
@@ -96,6 +104,7 @@ final class IconCache: ObservableObject {
     /// Forget all and Reset: the icons belong to the phone that sent them, and the next phone must not
     /// inherit them.
     func clear() {
+        objectWillChange.send() // All rows must subscribe to fresh slots after reset.
         images.removeAll()
         requested.removeAll()
         missing.removeAll()
