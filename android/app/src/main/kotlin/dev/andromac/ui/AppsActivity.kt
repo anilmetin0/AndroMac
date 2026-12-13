@@ -33,6 +33,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -72,6 +74,11 @@ import kotlinx.coroutines.withContext
  * content of a TITLE-ONLY app never leaves the phone (PROTOCOL §6.6).
  */
 class AppsActivity : ComponentActivity() {
+
+    private companion object {
+        const val INITIAL_ICONS = 32
+        const val ICON_BATCH = 8
+    }
 
     private lateinit var store: Store
 
@@ -92,6 +99,7 @@ class AppsActivity : ComponentActivity() {
         store = Store(this)
         load()
         setAndroMacContent {
+            val apps = rows
             val cache = icons
             var menu by remember { mutableStateOf(false) }
             AndroMacScaffold(
@@ -109,7 +117,7 @@ class AppsActivity : ComponentActivity() {
                 },
                 spacing = ListItemDefaults.SegmentedGap,
             ) {
-                if (rows.isEmpty()) {
+                if (apps.isEmpty()) {
                     item {
                         NoteText(stringResource(R.string.apps_empty))
                     }
@@ -117,15 +125,23 @@ class AppsActivity : ComponentActivity() {
                     // While empty the hint would repeat the empty-state text; it is shown only once the list has entries.
                     item {
                         Text(
-                            pluralStringResource(R.plurals.apps_hint, rows.size, rows.size),
+                            pluralStringResource(R.plurals.apps_hint, apps.size, apps.size),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.s),
                         )
                     }
-                    itemsIndexed(rows, key = { _, row -> row.pkg }) { index, row ->
+                    itemsIndexed(apps, key = { _, row -> row.pkg }) { index, row ->
+                        // Keep one block ahead during a scroll without walking the rest of the list.
+                        val nextIndex = index + ICON_BATCH
+                        if (index % ICON_BATCH == 0 && nextIndex in INITIAL_ICONS until apps.size) {
+                            LaunchedEffect(cache, index) {
+                                val next = apps.subList(nextIndex, minOf(nextIndex + ICON_BATCH, apps.size))
+                                withContext(iconLoader) { warmIcons(cache, next) }
+                            }
+                        }
                         val mode = modes.let { store.modeFor(row.pkg) }
                         SegmentRow(
-                            segment = Segment(ListItemDefaults.segmentedShapes(index, rows.size), MaterialTheme.colorScheme.surfaceContainer),
+                            segment = Segment(ListItemDefaults.segmentedShapes(index, apps.size), MaterialTheme.colorScheme.surfaceContainer),
                             leadingContent = {
                                 val icon = cache.get(row.pkg) ?: produceState<ImageBitmap?>(null, row.pkg) {
                                     value = withContext(iconLoader) { loadIcon(cache, row) }
@@ -192,15 +208,17 @@ class AppsActivity : ComponentActivity() {
     private fun load() {
         rows = store.appsByLabel
         modes++
-        // Warm the first screens while Compose starts, then load only rows entering the list.
+        // Each list owns its cache so a late load cannot repopulate it after Forget.
         val cache = LruCache<String, ImageBitmap>(48)
         icons = cache
-        val first = rows.take(32)
-        lifecycleScope.launch(iconLoader) {
-            for (row in first) {
-                ensureActive()
-                loadIcon(cache, row)
-            }
+        val first = rows.take(INITIAL_ICONS)
+        lifecycleScope.launch(iconLoader) { warmIcons(cache, first) }
+    }
+
+    private fun CoroutineScope.warmIcons(cache: LruCache<String, ImageBitmap>, batch: List<Store.SeenApp>) {
+        for (row in batch) {
+            ensureActive()
+            loadIcon(cache, row)
         }
     }
 
