@@ -843,3 +843,31 @@ All four runs per version completed all 56 steps. The new path drew
 test found little benefit far beyond the prepared rows: 53.18 → 51.92
 ms to row 70 and 51.84 → 51.98 ms to row 140. Returning from row 140
 took 7.36 → 9.50 ms (five launches per version after warm-up).
+
+## Android notification image fingerprints
+
+Compared with aaf9ea3 in an API 37 debug process. A temporary activity
+used Android bitmaps and the relay code after image extraction. Old and
+new digest formatting ran in ABBA order for each size. After one warm-up
+run, medians across four runs (eight phase medians per variant) in µs.
+Each phase used seven batches after three warm-ups, with 40 calls per
+batch for avatars and eight for pictures.
+
+| Square edge | Hex only (32 bytes) | Fingerprint | Repeated picture check |
+| ---: | ---: | ---: | ---: |
+| 32 | 46.61 → 0.70 | 51.96 → 4.20 | 56.97 → 7.01 |
+| 128 | 51.71 → 0.73 | 76.02 → 28.14 | 108.32 → 61.53 |
+| 512 | 47.14 → 0.71 | 412.42 → 404.81 | 803.44 → 724.25 |
+
+The repeated check includes copying pixels, SHA-256 and per-key duplicate
+detection. It excludes source extraction, the coalescing delay, network
+and Mac delivery. The encoded PNG matched, repeats were suppressed and
+changing one pixel produced a new image. The 512-pixel fingerprint
+improvement was small relative to run-to-run variation.
+
+The same lowercase conversion replaced per-byte formatting for file IDs
+and checksums. A separate emulator check compared the previous output
+for all byte values and tested 30 synthetic files in en-US, tr-TR and
+ar-EG, including an empty file and lengths around the 64 KiB read buffer.
+Appending one byte changed every updater digest. No APK was installed by
+the updater and no actual phone notifications were read.

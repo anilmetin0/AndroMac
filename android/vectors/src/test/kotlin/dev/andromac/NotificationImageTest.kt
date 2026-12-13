@@ -47,6 +47,7 @@ class NotificationImageTest {
     @Test
     fun onlyAChangedPictureCountsAsNew() {
         val a = NotificationImage.fingerprint("picture", 2, byteArrayOf(1, 2, 3, 4))
+        assertEquals("e17828c736f83b5d9ae9d022a1556076ca6c54d9feaa28d2fd2a36adc8583dc4", a)
         assertEquals(a, NotificationImage.fingerprint("picture", 2, byteArrayOf(1, 2, 3, 4)))
         assertNotEquals(a, NotificationImage.fingerprint("picture", 2, byteArrayOf(1, 2, 3, 5)))
         assertNotEquals(a, NotificationImage.fingerprint("avatar", 2, byteArrayOf(1, 2, 3, 4)))

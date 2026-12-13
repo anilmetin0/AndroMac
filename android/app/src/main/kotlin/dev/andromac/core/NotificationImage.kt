@@ -46,7 +46,7 @@ object NotificationImage {
     fun fingerprint(kind: String, width: Int, pixels: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update("$kind:$width:".toByteArray())
-        return digest.digest(pixels).joinToString("") { "%02x".format(it) }
+        return digest.digest(pixels).toHexString()
     }
 
     /**
