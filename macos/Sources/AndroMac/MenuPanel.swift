@@ -374,9 +374,8 @@ struct MenuPanel: View {
     /// with Copy and Open link under it; the copy button on the row copies at once, and so does ⌘C
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private var clipboard: some View {
-        let pool = clipPool
-        let rows = allClips ? pool : Array(pool.prefix(3))
-        let header = sectionHeader("Clipboard", count: pool.isEmpty ? nil : pool.count, hidden: pool.count - rows.count, grown: $allClips) {
+        let (rows, count) = clipPool
+        let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips) {
             state.showMainWindow(.clipboard)
         }
         .openSectionBar(allClips)
@@ -409,7 +408,7 @@ struct MenuPanel: View {
         .background {
             // ⌘C while the panel is open copies the phone's last clipboard; not while a row is
             // open, where ⌘C copies what is selected in it.
-            Button("Copy") { clipPool.first { $0.id == "last" }.map(copy) }
+            Button("Copy") { clipPool.rows.first { $0.id == "last" }.map(copy) }
                 .keyboardShortcut("c")
                 .disabled(state.lastClipboard.isEmpty || openClip != nil)
                 .opacity(0)
@@ -420,13 +419,21 @@ struct MenuPanel: View {
     private typealias Clip = (id: String, text: String, direction: ClipboardHistory.Direction, date: Date?)
 
     /// The phone's last clipboard, then the copies before it from the history.
-    private var clipPool: [Clip] {
+    private var clipPool: (rows: [Clip], count: Int) {
         let last = state.lastClipboard
-        let lastDate = clips.entries.first { $0.text == last }?.date
+        let lastDate = last.isEmpty ? nil : clips.entries.first { $0.text == last }?.date
         var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received, lastDate)]
-        rows += clips.entries.filter { $0.text != last }.prefix(Self.clipPoolSize - rows.count)
-            .map { ($0.id.uuidString, $0.text, $0.direction, $0.date) }
-        return rows
+        let visible = allClips ? Self.clipPoolSize : recentCount
+        // The header counts collapsed rows, but only visible rows need UUID strings.
+        var count = rows.count
+        for entry in clips.entries where entry.text != last {
+            if count < visible {
+                rows.append((entry.id.uuidString, entry.text, entry.direction, entry.date))
+            }
+            count += 1
+            if count == Self.clipPoolSize { break }
+        }
+        return (rows, count)
     }
 
     /// Back onto the Mac clipboard WITHOUT sending it to the phone again (see `restore`).
