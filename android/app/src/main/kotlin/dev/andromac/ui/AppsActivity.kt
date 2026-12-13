@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.lifecycleScope
 import dev.andromac.R
+import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.ui.components.AndroMacScaffold
@@ -82,12 +83,12 @@ class AppsActivity : ComponentActivity() {
 
     private lateinit var store: Store
 
-    private var rows by mutableStateOf<List<Store.SeenApp>>(emptyList())
+    private var rows by mutableStateOf<List<Protocol.AppLabel>>(emptyList())
     /** Bumped when a tier changes, so the list reads the stored tiers again. */
     private var modes by mutableIntStateOf(0)
     private val iconLoader = Dispatchers.IO.limitedParallelism(1)
     private lateinit var icons: LruCache<String, ImageBitmap>
-    private var picking by mutableStateOf<Store.SeenApp?>(null)
+    private var picking by mutableStateOf<Protocol.AppLabel?>(null)
     private var forgetting by mutableStateOf(false)
 
     private val modeLabels by lazy {
@@ -215,14 +216,14 @@ class AppsActivity : ComponentActivity() {
         lifecycleScope.launch(iconLoader) { warmIcons(cache, first) }
     }
 
-    private fun CoroutineScope.warmIcons(cache: LruCache<String, ImageBitmap>, batch: List<Store.SeenApp>) {
+    private fun CoroutineScope.warmIcons(cache: LruCache<String, ImageBitmap>, batch: List<Protocol.AppLabel>) {
         for (row in batch) {
             ensureActive()
             loadIcon(cache, row)
         }
     }
 
-    private fun loadIcon(cache: LruCache<String, ImageBitmap>, row: Store.SeenApp): ImageBitmap? =
+    private fun loadIcon(cache: LruCache<String, ImageBitmap>, row: Protocol.AppLabel): ImageBitmap? =
         cache.get(row.pkg) ?: runCatching {
             packageManager.getApplicationIcon(row.pkg).toBitmap().asImageBitmap()
         }.getOrNull()?.also { cache.put(row.pkg, it) }

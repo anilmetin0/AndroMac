@@ -129,6 +129,10 @@ object Link {
 
     internal fun sendFileChunk(json: ByteArray): Boolean = enqueue { it.sendJson(json) }
 
+    // Store replaces these snapshots on edits. Encode on the sender once the session check passes.
+    internal fun sendAppModes(apps: List<Protocol.AppLabel>, modes: Map<String, Int>): Boolean =
+        enqueue { it.sendJson(Protocol.appModes(apps, modes, Store.MODE_FULL)) }
+
     private inline fun enqueue(crossinline send: (Session) -> Unit): Boolean {
         val s = session ?: return false
         io.execute {
