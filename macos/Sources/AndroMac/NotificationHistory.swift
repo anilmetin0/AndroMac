@@ -40,13 +40,14 @@ final class NotificationHistory: ObservableObject {
             guard let app else { return entries }
             return entries.filter { $0.app == app }
         }
+        let search = HistorySearch(q)
         return entries.enumerated().compactMap { index, entry in
             if let app, entry.app != app { return nil }
             if entry.app.lowercased().contains(q) || entry.title.lowercased().contains(q) { return entry }
-            if let text = searchTexts[index] { return text.contains(q) ? entry : nil }
+            if let text = searchTexts[index] { return search.matches(text) ? entry : nil }
             let text = entry.text.lowercased()
             searchTexts[index] = text
-            return text.contains(q) ? entry : nil
+            return search.matches(text) ? entry : nil
         }
     }
 
