@@ -968,3 +968,32 @@ and 122.80 → 126.78 at 1000. Both emulator runs matched counts and JSON
 after mode changes, renames, additions and Forget across two Store instances.
 The JVM harness also checked four concurrent writers, malformed entries,
 duplicate packages, legacy separators and ties.
+
+### Android app mode messages through encrypted framing
+
+Compared with 5ecfe2c on a read-only API 37 emulator. Capture the
+immutable sorted list and tier map at enqueue time. The existing sender
+checks the session before encoding. Each label retains its quoted JSON
+prefix after first use until the list is replaced. The mode is appended
+from the captured map every time. This trades memory for fewer repeated
+allocations and keeps object building off the UI thread.
+
+An isolated debug APK compared the previous builder and Session.send
+against Protocol.appModes and Session.sendJson. Each timed operation
+includes JSON construction, UTF-8 encoding, encryption and framing into
+memory. Medians in µs over 21 alternating rounds after 14 warm-ups, in
+two launches. Fresh rows have no cached prefixes. Row creation, sorting,
+queue delay, networking, decryption and Mac processing are outside timing.
+
+| Apps | Reused, launch 1 | Reused, launch 2 | Fresh, launch 1 | Fresh, launch 2 |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 732 → 188 | 41 → 18 | 781 → 334 | 42 → 40 |
+| 200 | 2292 → 508 | 384 → 120 | 2008 → 2227 | 385 → 342 |
+| 1000 | 2235 → 320 | 1805 → 304 | 2863 → 2675 | 2008 → 1496 |
+
+Warm-up varied. Fresh 200-row sends regressed in the first launch.
+Each run decrypted 449 frames including the initial hello. All 448
+app mode payloads matched previous Android JSON bytes, including 28
+sent through AppModeSync and Link with six consecutive tier changes
+then Forget at each size (0, 20, 200 and 1000). The permanent JVM
+test checks escaping, order, defaults, changing tiers and clearing.
