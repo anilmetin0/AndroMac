@@ -1,7 +1,6 @@
 package dev.andromac.feature
 
 import dev.andromac.core.Link
-import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 
 /**
@@ -15,12 +14,6 @@ object AppModeSync {
 
     fun push(store: Store) {
         if (!Link.isConnected) return
-        val labels = store.appsByLabel
-        val modes = store.appModes
-        // Every app that has ever posted a notification is listed; with no explicit mode the default is FULL.
-        val apps = labels.map { app ->
-            Protocol.AppMode(app.pkg, app.label, modes[app.pkg] ?: Store.MODE_FULL)
-        }
-        Link.send(Protocol.appModes(apps))
+        Link.sendAppModes(store.appsByLabel, store.appModes)
     }
 }
