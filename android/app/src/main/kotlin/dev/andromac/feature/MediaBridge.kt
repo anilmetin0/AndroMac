@@ -190,7 +190,7 @@ class MediaBridge(context: Context, private val store: Store) {
 
     private fun publish(media: Protocol.Media, meta: MediaMetadata? = null) {
         val msg = media.updateAfter(lastSent) { artwork(meta) } ?: return
-        if (Link.send(msg)) lastSent = media
+        if (Link.sendMedia(msg)) lastSent = media
     }
 
     private fun report() {
@@ -281,8 +281,8 @@ class MediaBridge(context: Context, private val store: Store) {
         return if (right < 0) null else android.graphics.Rect(left, top, right + 1, bottom + 1)
     }
 
-    /** The track's cover, small JPEG in base64; null when there is none or it will not fit. */
-    private fun artwork(meta: MediaMetadata?): String? {
+    /** The track's cover, a small JPEG; null when there is none or it will not fit. */
+    private fun artwork(meta: MediaMetadata?): ByteArray? {
         val source = listOf(
             MediaMetadata.METADATA_KEY_ART,
             MediaMetadata.METADATA_KEY_ALBUM_ART,
@@ -305,19 +305,14 @@ class MediaBridge(context: Context, private val store: Store) {
                 canvas.drawColor(Color.WHITE)
                 canvas.drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
             }
-            val bytes = CoverBytes()
+            val bytes = ByteArrayOutputStream()
             scaled.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
             if (bytes.size() > ART_MAX_BYTES) {
                 bytes.reset()
                 scaled.compress(Bitmap.CompressFormat.JPEG, 40, bytes)
             }
-            if (bytes.size() <= ART_MAX_BYTES) bytes.base64() else null
+            if (bytes.size() <= ART_MAX_BYTES) bytes.toByteArray() else null
         }.getOrNull()
-    }
-
-    // Reuse the same buffer on retry and encode only its written prefix without a copy.
-    private class CoverBytes : ByteArrayOutputStream() {
-        fun base64(): String = Base64.encodeToString(buf, 0, count, Base64.NO_WRAP)
     }
 
     /** Returns the first non-empty key; an empty string when none of them is set. */
