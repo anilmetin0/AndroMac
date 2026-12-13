@@ -379,17 +379,12 @@ class Store(context: Context) {
 
     private class AppList(raw: Set<String>) {
         val labels by lazy { raw.mapNotNull(::splitEntry).toMap() }
-        val sorted by lazy { labels.map { (pkg, label) -> SeenApp(pkg, label) }.sortedBy { it.sortKey } }
+        val sorted by lazy { labels.map { (pkg, label) -> Protocol.AppLabel(pkg, label) }.sortedBy { it.sortKey } }
     }
 
     val seenAppCount: Int get() = appList.labels.size
 
-    class SeenApp(val pkg: String, val label: String) {
-        // Sorting compares each label many times. Keep the original for display and sync.
-        internal val sortKey = label.lowercase()
-    }
-
-    val appsByLabel: List<SeenApp>
+    val appsByLabel: List<Protocol.AppLabel>
         get() = appList.sorted
 
     fun recordApp(pkg: String, label: String): Unit = synchronized(LOCK) {

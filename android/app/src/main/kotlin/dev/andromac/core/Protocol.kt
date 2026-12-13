@@ -227,15 +227,24 @@ object Protocol {
         .put("pkg", pkg)
         .put("png", pngBase64)
 
-    /** The complete set of app modes; sent on connect and on every change. */
-    fun appModes(apps: List<AppMode>) = JSONObject()
-        .put("t", T_APP_MODES)
-        .put("apps", JSONArray(apps.map { it.json() }))
-
-    data class AppMode(val pkg: String, val label: String, val mode: Int) {
-        fun json(): JSONObject = JSONObject()
-            .put("pkg", pkg).put("label", label).put("mode", mode)
+    class AppLabel(val pkg: String, val label: String) {
+        internal val sortKey = label.lowercase()
+        // Only the tier changes between pushes. Always let the platform quote both strings.
+        internal val prefix by lazy {
+            """{"pkg":${JSONObject.quote(pkg)},"label":${JSONObject.quote(label)},"mode":"""
+        }
     }
+
+    /** Capture the current tiers separately from the reusable, sorted app labels. */
+    fun appModes(apps: List<AppLabel>, modes: Map<String, Int>, defaultMode: Int): ByteArray =
+        buildString {
+            append("""{"t":"$T_APP_MODES","apps":[""")
+            apps.forEachIndexed { index, app ->
+                if (index > 0) append(',')
+                append(app.prefix).append(modes[app.pkg] ?: defaultMode).append('}')
+            }
+            append("]}")
+        }.toByteArray(Charsets.UTF_8)
 
     /** Compare the state before attaching the once-per-track cover (PROTOCOL §6.10). */
     data class Media(
