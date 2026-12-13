@@ -220,10 +220,12 @@ struct DeviceCard: View {
             }
             if connected {
                 actions
-                if (Store.shared.syncMedia && live?.media != nil) || live?.controls.system != nil {
+                let playback = live?.controls.media
+                let media = Store.shared.syncMedia ? playback : nil
+                if media != nil || live?.controls.system != nil {
                     Divider()
                 }
-                if let media = Store.shared.syncMedia ? live?.media : nil {
+                if let media {
                     NowPlaying(media: media, deviceID: device.id)
                 }
                 if let system = live?.controls.system {
