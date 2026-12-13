@@ -12,6 +12,20 @@ struct NotificationActionTests {
         #expect(actions.map(\.reply) == [false, true, false])
     }
 
+    @Test func limitCountsOnlyUsableTitlesAndRetainsOriginalIndexes() {
+        let emoji = String(repeating: "👩🏽‍💻", count: 64)
+        let raw: [[String: Any]] = [
+            [:], ["title": "One"], ["title": ""], ["title": 123],
+            ["title": "Two"], ["title": emoji + "x", "reply": true], ["title": "Four"]
+        ]
+        let result = NotificationAction.parse(raw)
+        #expect(result.map(\.index) == [1, 4, 5])
+        #expect(result.last?.title == emoji)
+        #expect(result.last?.reply == true)
+        let malformed: [Any] = raw + ["not an action"]
+        #expect(NotificationAction.parse(malformed).isEmpty)
+    }
+
     /// `notification_action` sends the index into the phone's list, so a skipped entry must not
     /// shift the ones after it.
     @Test func keepsThePhonesIndexPastSkippedEntries() {
