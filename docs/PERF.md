@@ -1372,3 +1372,38 @@ Compare every visible tuple and header count across 510 combinations of
 history length (0–50), last text and expansion state, including missing,
 duplicate, empty and canonically equivalent strings. All matched. Timing
 excludes published property access, SwiftUI layout and panel presentation.
+
+### macOS notification groups in the menu
+
+Group only the newest 50 entries on demand. Keep the result until the next
+history edit. The cache holds up to 50 entry values referencing the existing
+history strings. It never stores decoded pictures. Each history mutation
+drops the groups, including in-place silent updates and removals.
+
+An optimized Swift harness used the production entry type, published list,
+invalidation and group builders. Across four package distributions and
+lengths 0–200, compare all IDs and ordered entries on initial read, repeated
+read, same-ID content and image replacement, first removal and clear. All
+4,016 comparisons matched, including empty packages and two source phones.
+
+For a 200-entry history, alternate ABBA batches of 1,500 calls. Report
+medians of seven after a warmup per version, across two runs. Read the
+group count and first and last group metadata on every call.
+
+| Grouping operation | Previous | Cached |
+| --- | ---: | ---: |
+| Unchanged, five package names plus app-name fallback | 7.67–7.68 µs | 0.032–0.034 µs |
+| Unchanged, 50 distinct apps | 11.66–13.15 µs | 0.032–0.035 µs |
+| Replace list before each read, five package names | 7.40–7.76 µs | 7.59–7.74 µs |
+| Replace list before each read, 50 distinct apps | 12.32–13.16 µs | 11.48–12.55 µs |
+
+In a separate instrumented release demo with temporary homes, enable
+ANDROMAC_DEMO, ANDROMAC_DEMO_MANY and ANDROMAC_DEMO_LONG and set
+ANDROMAC_DEMO_PANEL=stack. Over 5.7 seconds from panel creation, each
+of four launches (previous, cached, cached, previous) requested the groups
+four times. Builds fell from four to one. Total time inside the grouping
+getter was 116, 48, 46 and 93 µs respectively. All four panels finished
+at 330 × 1,015 points. The large repeated-read ratio applies only to
+warm lookups. No launch or full interaction speedup was measured.
+All launches reported notification authorization unavailable for the
+temporary bundle. The demo used seeded history and did not test banners.
