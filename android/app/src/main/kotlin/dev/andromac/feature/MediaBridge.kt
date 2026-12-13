@@ -17,7 +17,6 @@ import dev.andromac.core.Link
 import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /**
@@ -45,10 +44,7 @@ class MediaBridge(context: Context, private val store: Store) {
 
     private var controller: MediaController? = null
     private var registered = false
-    private var lastSent: String? = null
-    /** The track whose artwork the Mac has; artwork goes once per track, not with every state. */
-    private var artSent: String? = null
-    private var artPending: String? = null
+    private var lastSent: Protocol.Media? = null
     private var lastShape: Triple<Int, Long, List<String>>? = null
     private var pending: Runnable? = null
     private var warned = false
@@ -82,7 +78,6 @@ class MediaBridge(context: Context, private val store: Store) {
         handler.post {
             active = this
             lastSent = null
-            artSent = null
             lastShape = null
             register()
         }
@@ -94,7 +89,6 @@ class MediaBridge(context: Context, private val store: Store) {
             if (active === this) active = null
             unregister()
             lastSent = null
-            artSent = null
             lastShape = null
         }
     }
@@ -169,39 +163,32 @@ class MediaBridge(context: Context, private val store: Store) {
         pending?.let(handler::removeCallbacks)
         val task = Runnable {
             pending = null
-            if (store.syncMedia) publish(payload())
+            if (store.syncMedia) report()
         }
         pending = task
         handler.postDelayed(task, COALESCE_MS)
     }
 
-    private fun publish(msg: JSONObject) {
-        val json = msg.toString()
-        if (json == lastSent) return                 // an identical body is never re-sent
-        if (Link.send(msg)) {
-            lastSent = json
-            artSent = artPending
-        }
+    private fun publish(media: Protocol.Media, meta: MediaMetadata? = null) {
+        val msg = media.updateAfter(lastSent) { artwork(meta) } ?: return
+        if (Link.send(msg)) lastSent = media
     }
 
-    private fun payload(): JSONObject {
-        artPending = null                            // nothing playing: the Mac drops the artwork
-        val c = controller ?: return Protocol.mediaInactive()
-        val state = c.playbackState?.state ?: PlaybackState.STATE_NONE
+    private fun report() {
+        val c = controller ?: return publish(Protocol.Media(active = false))
+        val playback = c.playbackState
+        val state = playback?.state ?: PlaybackState.STATE_NONE
         if (state == PlaybackState.STATE_NONE ||
             state == PlaybackState.STATE_STOPPED ||
             state == PlaybackState.STATE_ERROR
         ) {
-            return Protocol.mediaInactive()
+            return publish(Protocol.Media(active = false))
         }
         val meta = c.metadata
         val title = meta.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         val artist = meta.text(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
         val album = meta.text(MediaMetadata.METADATA_KEY_ALBUM)
-        // The Mac keeps the artwork while the track stays the same (PROTOCOL `media.art`).
-        val track = listOf(c.packageName, title, artist, album).joinToString("\u0000")
-        artPending = track
-        return Protocol.media(
+        val media = Protocol.Media(
             active = true,
             playing = state == PlaybackState.STATE_PLAYING,
             title = title,
@@ -209,17 +196,17 @@ class MediaBridge(context: Context, private val store: Store) {
             album = album,
             app = packages.appLabel(c.packageName),
             pkg = c.packageName,
-            art = if (track == artSent) null else artwork(meta),
-            actions = customActions(c),
+            actions = customActions(c, playback),
         )
+        publish(media, meta)
     }
 
     /**
      * The player's own buttons (shuffle, repeat, like), two at most, as the lock screen shows
      * them. Their icons live in the player's package; each is drawn once and kept.
      */
-    private fun customActions(c: MediaController): List<Protocol.MediaAction> =
-        c.playbackState?.customActions.orEmpty().take(MAX_ACTIONS).map { a ->
+    private fun customActions(c: MediaController, playback: PlaybackState?): List<Protocol.MediaAction> =
+        playback?.customActions.orEmpty().take(MAX_ACTIONS).map { a ->
             val icon = iconCache.getOrPut("${c.packageName}:${a.icon}") { actionIcon(c.packageName, a.icon) }
             Protocol.MediaAction(a.action, a.name?.toString().orEmpty(), icon)
         }
@@ -292,7 +279,7 @@ class MediaBridge(context: Context, private val store: Store) {
             register()
         } else if (registered) {
             unregister()
-            publish(Protocol.mediaInactive())
+            publish(Protocol.Media(active = false))
         }
     }
 
