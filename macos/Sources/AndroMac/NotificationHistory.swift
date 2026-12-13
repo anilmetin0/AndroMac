@@ -86,51 +86,58 @@ final class NotificationHistory: ObservableObject {
     /// The web address in the entry's text, for the Open link button (WebLink).
     static func link(_ entry: Entry) -> URL? { WebLink.find(in: entry.title + "\n" + entry.text) }
 
-    func markActive(_ id: String) { activeIDs.insert(id) }
+    // Mutating a @Published set notifies every observer even if membership stays the same.
+    func markActive(_ id: String) {
+        if !activeIDs.contains(id) { activeIDs.insert(id) }
+    }
 
-    func markInactive(_ id: String) { activeIDs.remove(id) }
+    func markInactive(_ id: String) {
+        if activeIDs.contains(id) { activeIDs.remove(id) }
+    }
 
     func disconnected(_ peer: String) {
         activeIDs.subtract(entries.filter { $0.peer == peer }.map(\.id))
     }
 
     func add(_ entry: Entry, silent: Bool = false) {
+        var current = entries
         // Replace legacy, unscoped entries when the phone replays them with routing metadata.
-        if entry.peer != nil, let index = entries.firstIndex(where: { $0.peer == nil && $0.id == entry.phoneID }) {
-            let old = entries[index]
-            entries[index] = Entry(id: old.id, app: old.app, pkg: old.pkg, title: old.title,
+        if entry.peer != nil, let index = current.firstIndex(where: { $0.peer == nil && $0.id == entry.phoneID }) {
+            let old = current[index]
+            current[index] = Entry(id: old.id, app: old.app, pkg: old.pkg, title: old.title,
                                    text: old.text, date: old.date, image: old.image, peer: entry.peer)
         }
         // A silent update of one already listed (the replay on every reconnect, a picture that
         // arrived late) changes it in place: it keeps its time and its row, so the list does not
         // jump and an old notification does not come back as "now".
-        if silent, let index = entries.firstIndex(where: { $0.id == entry.id }) {
-            let old = entries[index]
-            entries[index] = Entry(id: entry.phoneID, app: entry.app, pkg: entry.pkg, title: entry.title,
+        if silent, let index = current.firstIndex(where: { $0.id == entry.id }) {
+            let old = current[index]
+            current[index] = Entry(id: entry.phoneID, app: entry.app, pkg: entry.pkg, title: entry.title,
                                    text: entry.text, date: old.date, image: entry.image, peer: entry.peer, actions: entry.actions)
+            entries = current
             if let image = old.image, image != entry.image { deleteImages([image]) }
             scheduleSave()
             return
         }
         // When the same notification is updated (same key), the new one replaces the old.
-        var dropped = entries.filter { $0.id == entry.id }
-        entries.removeAll { $0.id == entry.id }
-        entries.insert(entry, at: 0)
-        if entries.count > limit {
-            dropped += entries.suffix(entries.count - limit)
-            entries.removeLast(entries.count - limit)
-        }
-        activeIDs.formIntersection(entries.map(\.id))
-        deleteImages(Set(dropped.compactMap(\.image)).subtracting([entry.image].compactMap { $0 }))
+        let (updated, dropped) = entry.prepending(to: current, limit: limit)
+        entries = updated
+        let remaining = activeIDs.intersection(updated.map(\.id))
+        if remaining.count != activeIDs.count { activeIDs = remaining }
+        deleteImages(dropped)
         scheduleSave()
     }
 
-    /// One notification out of the history, its picture with it. The phone keeps its own.
-    func remove(id: String) {
-        let dropped = entries.filter { $0.id == id }
-        entries.removeAll { $0.id == id }
-        activeIDs.remove(id)
-        deleteImages(Set(dropped.compactMap(\.image)))
+    /// Remove a card or its entire stack in one update. The phone keeps its own copies.
+    func remove(ids: Set<String>) {
+        var images = Set<String>()
+        entries.removeAll { entry in
+            guard ids.contains(entry.id) else { return false }
+            if let image = entry.image { images.insert(image) }
+            return true
+        }
+        activeIDs.subtract(ids)
+        deleteImages(images)
         scheduleSave()
     }
 
