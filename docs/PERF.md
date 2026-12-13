@@ -1243,3 +1243,28 @@ onAppear, layout and displayIfNeeded, the median was 735.51 → 394.51 ms.
 These heavy separator inputs still take substantial time to lay out.
 This excludes process launch, physical screen refresh and real clipboard
 access. Text restored or sent to the phone still uses the original entry.
+
+### Clipboard previews with joined emoji
+
+Compared with 9c9c224. A zero-width joiner shares a UTF-8 lead byte
+with several kinds of whitespace. Recognize its complete encoding and
+keep scanning. Other ambiguous prefixes still take the Foundation path.
+The optimized developer emoji case above took 2,382 → 169 µs per preview.
+An ordinary ASCII word sequence took 93 → 102 µs, a single long word
+94 → 109 µs and Turkish lines with separators 132 → 127 µs. These are
+medians of seven warmed rounds. AddressSanitizer comparison matched
+175,433 outputs byte for byte, including every scalar with the lead
+bytes checked by this path and whitespace between repeated rules.
+
+Repeated the preceding isolated Clipboard tab experiment twice with 50
+rows, each containing its number and 1,600 repetitions of Örnek, a space,
+the joined developer emoji and a newline. All 28 openings produced 50
+previews. Median times after one warm-up per version in each launch:
+
+| Measurement | Launch 1 | Launch 2 |
+| --- | ---: | ---: |
+| Preview generation | 57.30 → 4.21 ms | 53.13 → 3.79 ms |
+| Selection through layout and display call | 460.01 → 452.13 ms | 430.20 → 382.28 ms |
+
+Window timing varied much more than preview generation. This test
+does not measure physical display refresh or process startup.
