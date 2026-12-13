@@ -997,3 +997,30 @@ app mode payloads matched previous Android JSON bytes, including 28
 sent through AppModeSync and Link with six consecutive tier changes
 then Forget at each size (0, 20, 200 and 1000). The permanent JVM
 test checks escaping, order, defaults, changing tiers and clearing.
+
+### macOS literal search across Apps and histories
+
+Compared with 0040708. Use bounded UTF-8 buffers for nonempty ASCII
+queries without CR or LF on ASCII text. The previous Unicode path is
+unchanged. Optimized and AddressSanitizer runs each matched the previous
+implementation on 319,530 cases, including embedded zeros, empty inputs,
+all ASCII byte pairs, combining marks, mixed scripts and long repeats.
+
+The ASCII history search workload above took 12.22 → 3.79 ms for 50
+clips and 5.43 → 1.95 ms for 200 notifications (seven warmed medians).
+Turkish sequences took 150.95 → 152.24 and 55.48 → 55.66 ms respectively.
+The 12 app queries alone on 2,000 mixed rows took 15.36 → 13.64 ms.
+
+A separate Swift -O harness opened an encrypted synthetic app_modes
+payload, decoded JSON, ran the concurrent AppModes parser and main-actor
+replacement, then filtered by the 12 queries and collected package IDs.
+Ordered results and tiers matched in all rounds. Medians of 11 alternating
+samples after two warm-ups in ms, excluding sockets, session checks and UI:
+
+| Apps | Run 1 | Run 2 |
+| ---: | ---: | ---: |
+| 50 | 0.765 → 0.667 | 0.571 → 0.518 |
+| 500 | 4.583 → 4.173 | 4.617 → 4.138 |
+| 2000 | 18.575 → 17.041 | 18.564 → 17.057 |
+
+Receive through replacement alone stayed around 2.69 ms at 2,000 rows.
