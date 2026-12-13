@@ -1,3 +1,4 @@
+import AndroMacKit
 import Foundation
 import SwiftUI
 
@@ -12,7 +13,7 @@ final class AppModes: ObservableObject {
 
     static let shared = AppModes()
 
-    enum Mode: Int, CaseIterable, Identifiable {
+    enum Mode: Int, CaseIterable, Identifiable, Sendable {
         case off = 0
         case titleOnly = 1
         case full = 2
@@ -36,7 +37,7 @@ final class AppModes: ObservableObject {
         }
     }
 
-    struct App: Identifiable, Equatable {
+    struct App: Identifiable, Equatable, Sendable {
         let pkg: String
         let label: String
         var mode: Mode
@@ -53,16 +54,20 @@ final class AppModes: ObservableObject {
     /// The focused phone's apps, which is what the Apps tab lists.
     var apps: [App] { focused.flatMap { byDevice[$0] } ?? [] }
 
-    func replace(with raw: [[String: Any]], from peer: String) {
-        byDevice[peer] = raw.compactMap { item in
+    nonisolated static func parse(_ raw: [[String: Any]]) -> [App] {
+        raw.prefix(2000).compactMap { item -> App? in
             guard let pkg = item["pkg"] as? String, !pkg.isEmpty else { return nil }
             return App(
-                pkg: String(pkg.prefix(256)),
-                label: String((item["label"] as? String ?? pkg).prefix(200)),
+                pkg: pkg.limited(to: 256),
+                label: (item["label"] as? String ?? pkg).limited(to: 200),
                 mode: Mode(rawValue: item["mode"] as? Int ?? 2) ?? .full
             )
         }
         .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+    }
+
+    func replace(with apps: [App], from peer: String) {
+        if byDevice[peer] != apps { byDevice[peer] = apps }
     }
 
     /// An optimistic update on one phone; replaced once it confirms with `app_modes`. `peer` nil

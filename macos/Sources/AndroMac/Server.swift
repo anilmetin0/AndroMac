@@ -573,7 +573,7 @@ actor Server {
         await announceAddresses(to: deviceID)
         var mediaIcons = MediaIcons()
         // The hello a paused phone was let in on was read before this loop existed.
-        if let first { await handle(first, bytes: 0, from: deviceID, mediaIcons: &mediaIcons) }
+        if let first { await handle(first, bytes: 0, from: deviceID, session: session, mediaIcons: &mediaIcons) }
 
         // One timer per phone. PROTOCOL §6.1 still holds: the phone never sets a timer of its own,
         // it only answers, so N phones cost N pings from the Mac and nothing on the battery side.
@@ -595,7 +595,7 @@ actor Server {
             do {
                 let (msg, bytes) = try await session.receiveCounted()
                 guard sessions[deviceID] === session else { break }
-                await handle(msg, bytes: bytes, from: deviceID, mediaIcons: &mediaIcons)
+                await handle(msg, bytes: bytes, from: deviceID, session: session, mediaIcons: &mediaIcons)
             } catch {
                 NSLog("AndroMac: session ended — \(error.localizedDescription)")
                 break
@@ -671,7 +671,13 @@ actor Server {
 
     // MARK: incoming messages
 
-    private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String, mediaIcons: inout MediaIcons) async {
+    @concurrent
+    private nonisolated static func parseApps(_ raw: sending [[String: Any]]) async -> [AppModes.App] {
+        AppModes.parse(raw)
+    }
+
+    private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String,
+                        session: Session, mediaIcons: inout MediaIcons) async {
         let type = msg["t"] as? String ?? ""
         // Privacy: only the message type and size are counted, the content is never logged or stored.
         await MainActor.run { LinkStats.shared.recordReceived(type, bytes: bytes) }
@@ -808,7 +814,13 @@ actor Server {
 
         case "app_modes":
             let raw = msg["apps"] as? [[String: Any]] ?? []
-            await MainActor.run { AppModes.shared.replace(with: Array(raw.prefix(2000)), from: deviceID) }
+            let apps = await Self.parseApps(raw)
+            // A reconnect or Forget may have superseded the list during the localized sort.
+            guard sessions[deviceID] === session else { return }
+            await MainActor.run {
+                guard Store.shared.device(id: deviceID) != nil else { return }
+                AppModes.shared.replace(with: apps, from: deviceID)
+            }
 
         case "app_icon":
             guard let pkg = msg["pkg"] as? String, pkg.count <= 256, let png = msg["png"] as? String else { break }
