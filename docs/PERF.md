@@ -1472,3 +1472,33 @@ one completed worker each. Both further launches passed. During that
 stress check the 20-app case took 185 → 262 and 41 → 20 µs, the 200-app
 case 975 → 525 and 333 → 123 µs, and the 1,000-app case 2,112 → 776
 and 2,895 → 771 µs. Small lists did not improve consistently.
+
+### Comparing repeated Android notifications
+
+Compare 0a7884d and the field-based signature in one isolated debug
+APK on a read-only API 37 emulator. Extract the relay code from signature
+construction through Protocol.notification. Capture the JSON object
+instead of enqueueing it. Use an equal but separately allocated string
+on each repeat. Changed messages alternate the last character. Short
+posts contain 32 characters and no buttons, long posts 2,048 characters
+and two buttons. Both use Turkish text. Run ABBA batches of 512 repeats
+or 128 changes and take the median of 21 after 11 warmups per version.
+
+| Post | First launch (µs) | Second launch (µs) | JDK 25 allocated bytes per post |
+| --- | ---: | ---: | ---: |
+| Short repeat | 8.03 → 1.24 | 0.95 → 0.40 | 176 → 32 |
+| Short change | 3.58 → 2.79 | 1.90 → 1.01 | 728 → 584 |
+| Long repeat | 79.84 → 47.01 | 38.31 → 27.13 | 4,592 → 32 |
+| Long change | 118.46 → 64.65 | 31.35 → 22.05 | 5,640 → 1,080 |
+
+Allocation counts come from a separate JVM thread allocation counter.
+They exclude building the inputs and do not measure Android heap usage.
+The last post now retains its original strings and mapped action list
+per key instead of one string copy. The benchmark excludes Android
+extras extraction, picture encoding, link queueing and Mac delivery.
+
+Both platforms compared 5,000 seeded events against the previous code,
+excluding timestamps. Checks covered removal, action order, silent replay,
+late pictures and redaction. A separate embedded NUL case previously
+merged distinct title and text pairs. Comparing fields now forwards the
+second change while still applying the same redaction rules.
