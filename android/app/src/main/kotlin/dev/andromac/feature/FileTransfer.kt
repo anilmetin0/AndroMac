@@ -104,7 +104,7 @@ object FileTransfer {
         }
         val input = runCatching { r.openInputStream(uri) }.getOrNull() ?: return null
         return Outgoing(
-            id = ByteArray(16).also(SecureRandom()::nextBytes).hex(),
+            id = ByteArray(16).also(SecureRandom()::nextBytes).toHexString(),
             name = FileNames.sanitize(name ?: uri.lastPathSegment.orEmpty()),
             size = size,
             mime = r.getType(uri),
@@ -165,7 +165,7 @@ object FileTransfer {
     }
 
     private fun sendDone(o: Outgoing) {
-        Link.send(Protocol.fileDone(o.id, o.digest.digest().hex()))
+        Link.send(Protocol.fileDone(o.id, o.digest.digest().toHexString()))
     }
 
     private fun onResult(ctx: Context, id: String, ok: Boolean) {
@@ -297,7 +297,7 @@ object FileTransfer {
         val i = inc?.takeIf { it.id == msg.optString("id") } ?: return
         val r = ctx.contentResolver
         val closed = runCatching { i.output?.close() }.isSuccess
-        val hash = i.digest.digest().hex()
+        val hash = i.digest.digest().toHexString()
         val ok = closed && i.received == i.size && hash == msg.optString("sha256").lowercase()
         if (!ok) {
             Log.i(Link.TAG, "file rejected: size ${i.received}/${i.size}, hash ${if (closed) "mismatch" else "n/a"}")
@@ -487,8 +487,6 @@ object FileTransfer {
         }
         return off
     }
-
-    private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
     // ---------------------------------------------------------------- notifications
 
