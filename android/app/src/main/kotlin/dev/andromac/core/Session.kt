@@ -52,7 +52,7 @@ class Session internal constructor(
         val ct = readFrame(input)
         val pt = Crypto.open(recvKey, recvCounter++, ct)   // an AEAD failure means: drop the link
         // Large Base64 frames are ASCII. Only use the cheaper single-byte decoder after checking every byte.
-        val charset = if (pt.size >= Protocol.FILE_CHUNK && pt.all { it >= 0 }) Charsets.ISO_8859_1 else Charsets.UTF_8
+        val charset = if (pt.size >= Protocol.FILE_CHUNK && isAscii(pt)) Charsets.ISO_8859_1 else Charsets.UTF_8
         return JSONObject(String(pt, charset))
     }
 
@@ -82,6 +82,19 @@ class Session internal constructor(
         const val MAX_FRAME = 1 shl 20      // 1 MiB, PROTOCOL §4
         private const val PROTO: Byte = 3   // handshake version byte, PROTOCOL §2
         private val LABEL = "AndroMac/v3".toByteArray(Charsets.UTF_8)
+
+        // One sign check per eight bytes on large authenticated frames. A set high bit survives OR.
+        internal fun isAscii(bytes: ByteArray): Boolean {
+            var i = 0
+            while (i <= bytes.size - 8) {
+                val bits = bytes[i].toInt() or bytes[i + 1].toInt() or bytes[i + 2].toInt() or bytes[i + 3].toInt() or
+                    bytes[i + 4].toInt() or bytes[i + 5].toInt() or bytes[i + 6].toInt() or bytes[i + 7].toInt()
+                if (bits < 0) return false
+                i += 8
+            }
+            while (i < bytes.size) if (bytes[i++] < 0) return false
+            return true
+        }
 
         private fun writeFrame(out: DataOutputStream, payload: ByteArray) {
             out.writeInt(payload.size)

@@ -11,6 +11,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SessionTest {
+    @Test fun asciiScanChecksEveryLaneAndTailByte() {
+        for (size in 0..24) {
+            val bytes = ByteArray(size) { 0x7f }
+            assertEquals(true, Session.isAscii(bytes))
+            for (i in bytes.indices) {
+                for (value in 128..255) {
+                    bytes[i] = value.toByte()
+                    assertEquals(false, Session.isAscii(bytes), "size=$size index=$i value=$value")
+                }
+                bytes[i] = 0x7f
+            }
+        }
+    }
+
     @Test fun encryptedFramesPreserveAsciiAndTrailingUnicode() {
         val key = Crypto.randomBytes(32)
         val prefix = "A".repeat(Protocol.FILE_CHUNK)
