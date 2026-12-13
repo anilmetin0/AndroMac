@@ -1024,3 +1024,30 @@ samples after two warm-ups in ms, excluding sockets, session checks and UI:
 | 2000 | 18.575 → 17.041 | 18.564 → 17.057 |
 
 Receive through replacement alone stayed around 2.69 ms at 2,000 rows.
+
+### Turkish text in macOS history search
+
+Compared with 62501ca. Cache eligibility for byte search with each
+lowercased history string, for the current search only. Both query and
+text must stay within U+0000…U+017F, and CR or LF in a query still uses
+Swift matching. Combining marks, emoji and other scripts also use Swift.
+An initial full byte scan slowed first ASCII searches. Retaining the
+short prefix and encoded-length check avoided that extra pass.
+
+Same history workload as above, separate optimized Swift modules,
+seven warmed medians in ms. Includes lowercase preparation and all
+queries, excludes rendering.
+
+| Workload | Sequence | First typed query | Final miss |
+| --- | ---: | ---: | ---: |
+| 50 Turkish clips | 161.97 → 54.75 | 52.04 → 51.12 | 46.43 → 1.57 |
+| 200 Turkish notifications | 63.68 → 26.74 | 20.64 → 23.86 | 18.50 → 0.67 |
+| 50 ASCII clips | 3.87 → 3.86 | 0.49 → 0.49 | 1.48 → 1.49 |
+| 200 ASCII notifications | 1.98 → 1.90 | 0.25 → 0.25 | 0.58 → 0.58 |
+
+The first Turkish notification query regressed. A second ASCII notification
+fixture with one fewer space varied from 1.92 → 1.90 ms in a single
+optimized module to 2.45 → 3.19 ms in separate modules. The 12 app queries
+on 2,000 mixed labels took 14.49 → 12.15 ms in separate modules.
+Both optimized and AddressSanitizer comparisons matched the previous
+results on 1,105,962 inputs, including every pair in the allowed range.

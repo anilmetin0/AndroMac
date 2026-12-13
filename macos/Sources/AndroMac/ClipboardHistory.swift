@@ -51,7 +51,7 @@ final class ClipboardHistory: ObservableObject {
     }
 
     // Only the current search needs these copies. Never persist them with the entries.
-    private var searchTexts: [String]?
+    private var searchTexts: [HistorySearch.Text]?
 
     func matching(_ query: String) -> [Entry] {
         let key = query.trimmingCharacters(in: .whitespaces).lowercased()
@@ -60,7 +60,7 @@ final class ClipboardHistory: ObservableObject {
             return entries
         }
         let search = HistorySearch(key)
-        let texts = searchTexts ?? entries.map { $0.text.lowercased() }
+        let texts = searchTexts ?? entries.map { HistorySearch.Text($0.text.lowercased()) }
         searchTexts = texts
         return zip(entries, texts).compactMap { entry, text in search.matches(text) ? entry : nil }
     }

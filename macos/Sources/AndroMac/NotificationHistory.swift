@@ -29,7 +29,7 @@ final class NotificationHistory: ObservableObject {
     }
 
     // Indices are valid only until the next history edit. Keep copies only during search.
-    private var searchTexts: [Int: String] = [:]
+    private var searchTexts: [Int: HistorySearch.Text] = [:]
 
     func endSearch() { searchTexts.removeAll() }
 
@@ -45,7 +45,7 @@ final class NotificationHistory: ObservableObject {
             if let app, entry.app != app { return nil }
             if entry.app.lowercased().contains(q) || entry.title.lowercased().contains(q) { return entry }
             if let text = searchTexts[index] { return search.matches(text) ? entry : nil }
-            let text = entry.text.lowercased()
+            let text = HistorySearch.Text(entry.text.lowercased())
             searchTexts[index] = text
             return search.matches(text) ? entry : nil
         }
