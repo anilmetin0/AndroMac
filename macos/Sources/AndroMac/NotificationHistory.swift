@@ -24,7 +24,32 @@ final class NotificationHistory: ObservableObject {
     private let writer: HistoryWriter
     private let imagesURL: URL
 
-    @Published private(set) var entries: [Entry] = []
+    @Published private(set) var entries: [Entry] = [] {
+        didSet { endSearch() }
+    }
+
+    // Indices are valid only until the next history edit. Keep copies only during search.
+    private var searchTexts: [Int: String] = [:]
+
+    func endSearch() { searchTexts.removeAll() }
+
+    func matching(_ query: String, app: String?) -> [Entry] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else {
+            endSearch()
+            guard let app else { return entries }
+            return entries.filter { $0.app == app }
+        }
+        return entries.enumerated().compactMap { index, entry in
+            if let app, entry.app != app { return nil }
+            if entry.app.lowercased().contains(q) || entry.title.lowercased().contains(q) { return entry }
+            if let text = searchTexts[index] { return text.contains(q) ? entry : nil }
+            let text = entry.text.lowercased()
+            searchTexts[index] = text
+            return text.contains(q) ? entry : nil
+        }
+    }
+
     @Published private(set) var activeIDs: Set<String> = []
     private var saveTask: Task<Void, Never>?
     /// Nothing is written before the file was read: a save before that would replace the stored
