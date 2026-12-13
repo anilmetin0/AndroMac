@@ -25,7 +25,36 @@ final class NotificationHistory: ObservableObject {
     private let imagesURL: URL
 
     @Published private(set) var entries: [Entry] = [] {
-        didSet { endSearch() }
+        didSet {
+            cachedStacks = nil
+            endSearch()
+        }
+    }
+
+    /// Every notification from one app in one stack, newest app first, as Notification Center
+    /// groups them.
+    struct Stack: Identifiable {
+        var entries: [Entry]
+        var id: String { entries[0].id }
+    }
+
+    private var cachedStacks: [Stack]?
+
+    var menuStacks: [Stack] {
+        if let cachedStacks { return cachedStacks }
+        var out: [Stack] = []
+        var index: [String: Int] = [:]
+        for entry in entries.prefix(50) {
+            let key = entry.pkg.isEmpty ? entry.app : entry.pkg
+            if let i = index[key] {
+                out[i].entries.append(entry)
+            } else {
+                index[key] = out.count
+                out.append(Stack(entries: [entry]))
+            }
+        }
+        cachedStacks = out
+        return out
     }
 
     // Indices are valid only until the next history edit. Keep copies only during search.
