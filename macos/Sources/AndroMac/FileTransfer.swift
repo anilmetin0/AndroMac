@@ -9,10 +9,8 @@ import UserNotifications
 
 /// Both directions of the file transfer (docs/PROTOCOL.md §5 `file_*`, §6.12).
 ///
-/// Everything runs on the main actor: reading, hashing and base64-encoding one 512 KiB chunk
-/// takes about a millisecond, and the protocol keeps at most `FileTransferMath.window` of them in
-/// flight, so the panel stays responsive. Every message goes out through `Server.send`, so the link counters see
-/// the file traffic like any other message.
+/// The main actor owns the transfer and file handles. Server encodes outgoing chunks and
+/// sends them through the same session and traffic counters as other messages.
 /// Known limit: main-actor disk I/O; move the chunk work to a detached task if the panel ever stutters.
 @MainActor
 final class FileTransfer: ObservableObject {
@@ -189,9 +187,7 @@ final class FileTransfer: ObservableObject {
             out.sent += Int64(data.count)
             let seq = out.nextSeq
             out.nextSeq += 1
-            await Server.shared.send(
-                ["t": "file_chunk", "id": out.id, "seq": seq, "data": data.base64EncodedString()], to: out.peer
-            )
+            await Server.shared.sendFileChunk(id: out.id, seq: seq, data: data, to: out.peer)
             // A cancel or a dropped session while we were awaiting the write ends the loop.
             guard outgoing === out, out.phase == .streaming else { return }
         }
