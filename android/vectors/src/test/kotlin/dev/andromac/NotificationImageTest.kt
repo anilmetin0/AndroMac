@@ -101,4 +101,17 @@ class NotificationImageTest {
             assertTrue(packet.json().contentEquals(packet.json()))
         }
     }
+
+    @Test fun appIconPreservesThePackageAndPngBytes() {
+        val pkg = "demo.\"\\\n😀"
+        for (size in listOf(1, 2, 3, 4096, 65537)) {
+            val png = ByteArray(size) { (255 - it).toByte() }
+            val expected = java.util.Base64.getEncoder().encodeToString(png)
+            val msg = JSONObject(Protocol.appIcon(pkg, png).decodeToString())
+            assertEquals(3, msg.length())
+            assertEquals("app_icon", msg.getString("t"))
+            assertEquals(pkg, msg.getString("pkg"))
+            assertEquals(expected, msg.getString("png"))
+        }
+    }
 }

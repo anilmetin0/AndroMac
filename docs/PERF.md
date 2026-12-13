@@ -1572,3 +1572,30 @@ With distinct pictures every hash adds work and one round-trip median
 rose 3.8%. This test supplies images directly to the sender, bypassing
 Android's per-key deduplication. It does not estimate how often different
 keys share a picture in everyday use, or time disk storage or banners.
+
+### Requested Android app icons through Mac acknowledgement
+
+Compare cb07854 and direct PNG encoding on one read-only API 37 emulator.
+IconProvider hands its fresh byte array to Link. The sender checks the
+session before encoding the frame, quoting the package with JSONObject.
+The Mac still requests each missing package separately and checks its source.
+
+Use two connections over adb reverse. Send eight synthetic 128 × 128
+transparent Android PNGs per batch, using gradients or seeded noise.
+The Swift receiver verifies package order, type, size and PNG signature,
+then returns the SHA-256 of the eight decoded files. All 2,880 messages
+passed. Alternate ABBA and BAAB across connections, discard the first
+eight of 60 batches per style and report the median of 26 per variant.
+Times in ms from ready PNGs through acknowledgement. File sizes show
+the first icon in each set.
+
+| PNG bytes | Run 1 | Run 2 | Plaintext bytes per batch |
+| ---: | ---: | ---: | ---: |
+| 1,446 | 2.16 → 1.67 | 3.18 → 3.24 | 16,369 → 16,080 |
+| 10,802 | 6.12 → 2.81 | 5.41 → 2.92 | 118,396 → 116,464 |
+| 44,470 | 16.42 → 6.52 | 15.14 → 6.23 | 483,259 → 475,232 |
+
+The smallest set had inconsistent results. For the middle set the caller
+queued eight sends in 295 → 9 and 275 → 11 µs, excluding sender work.
+No PackageManager lookup, rendering, compression, Mac disk cache or
+display time is included. Already cached icons skip this path.

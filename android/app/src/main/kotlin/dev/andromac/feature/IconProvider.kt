@@ -5,10 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.util.Base64
 import android.util.Log
 import dev.andromac.core.Link
-import dev.andromac.core.Protocol
 import java.io.ByteArrayOutputStream
 
 /**
@@ -22,7 +20,7 @@ class IconProvider(private val context: Context) {
 
     fun sendIcon(pkg: String) {
         val png = renderPng(pkg) ?: return
-        Link.send(Protocol.appIcon(pkg, Base64.encodeToString(png, Base64.NO_WRAP)))
+        Link.sendAppIcon(pkg, png)
     }
 
     private fun renderPng(pkg: String): ByteArray? = try {

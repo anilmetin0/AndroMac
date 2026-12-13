@@ -129,6 +129,8 @@ object Link {
 
     internal fun sendNotification(msg: Protocol.Notification): Boolean = enqueue { it.sendJson(msg.json()) }
 
+    internal fun sendAppIcon(pkg: String, png: ByteArray): Boolean = enqueue { it.sendJson(Protocol.appIcon(pkg, png)) }
+
     internal fun sendFileChunk(json: ByteArray): Boolean = enqueue { it.sendJson(json) }
 
     // Store replaces these snapshots on edits. Encode on the sender once the session check passes.

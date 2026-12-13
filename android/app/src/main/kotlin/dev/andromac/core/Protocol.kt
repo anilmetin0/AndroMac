@@ -226,10 +226,10 @@ object Protocol {
         .put("id", id)
 
     /** The Mac asks when it sees a package it has no icon for; we send it once and the Mac caches it. */
-    fun appIcon(pkg: String, pngBase64: String) = JSONObject()
-        .put("t", T_APP_ICON)
-        .put("pkg", pkg)
-        .put("png", pngBase64)
+    fun appIcon(pkg: String, png: ByteArray): ByteArray {
+        val header = "{\"t\":\"$T_APP_ICON\",\"pkg\":${JSONObject.quote(pkg)},\"png\":\"".toByteArray()
+        return withBase64(header, png, png.size)
+    }
 
     class AppLabel(val pkg: String, val label: String) {
         internal val sortKey = label.lowercase()
