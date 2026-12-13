@@ -45,7 +45,28 @@ final class ClipboardHistory: ObservableObject {
     private let limit = 50
     private let fileURL: URL
 
-    @Published private(set) var entries: [Entry] = []
+    @Published private(set) var entries: [Entry] = [] {
+        didSet { endSearch() }
+    }
+
+    // Only the current search needs these copies. Never persist them with the entries.
+    private var searchTexts: [String]?
+
+    func matching(_ query: String) -> [Entry] {
+        let key = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !key.isEmpty else {
+            endSearch()
+            return entries
+        }
+        let texts = searchTexts ?? entries.map { $0.text.lowercased() }
+        searchTexts = texts
+        return zip(entries, texts).compactMap { entry, text in text.contains(key) ? entry : nil }
+    }
+
+    func endSearch() {
+        searchTexts = nil
+    }
+
     private var saveTask: Task<Void, Never>?
     /// Nothing is written before the file was read: a save before that would replace the stored
     /// history with only what arrived since launch.
