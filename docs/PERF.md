@@ -1186,3 +1186,27 @@ change on entering/leaving search increased median query-clear time from
 66 to 142 ms over ten clears, still warned on the nonempty transition,
 and could discard row state. No such workaround was shipped. The warning
 remains on this system. The reproduction does not predict other OS builds.
+
+### Keeping unchanged clipboard rows stable during search
+
+Compared with 52e6860 in the same 50-clip window workload. A row compares
+its immutable entry UUID and copy feedback. Its tap closure captures the
+entry and the list's feedback binding. Replacing a clip creates a new UUID.
+A first trial that moved feedback into the row failed to show confirmation
+after clearing a query in the demo. Extracting just the label preserved
+feedback but left median sequence time at 297 ms. Neither trial shipped.
+
+Two sets of four demo launches in old/new/new/old order, four sequences
+per launch. All 320 toolbar counts or empty subtitles matched. With only
+the timing and body counters, median row evaluations per ten changes
+fell from 312 to 46. Median time per change keeping all 50 rows fell
+from 13.17 to 10.85 ms and from 17.47 to 13.51 ms in the reverse pair.
+The ten-change median was 420 → 399 ms. Load varied substantially and
+clearing the query took 91 → 93 ms in the first pair, 135 → 108 in the
+other. The existing AppKit warning still appeared.
+
+The other set instrumented the button labels and replaced the pasteboard
+write with an in-memory sink. Before and after each search sequence group,
+two row actions 300 ms apart restored the expected full texts. Only the
+latest confirmation stayed active when the first timer fired and it then
+cleared. Median sequence time with these extra observers was 296 → 263 ms.
