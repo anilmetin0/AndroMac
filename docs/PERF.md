@@ -1051,3 +1051,32 @@ optimized module to 2.45 → 3.19 ms in separate modules. The 12 app queries
 on 2,000 mixed labels took 14.49 → 12.15 ms in separate modules.
 Both optimized and AddressSanitizer comparisons matched the previous
 results on 1,105,962 inputs, including every pair in the allowed range.
+
+### First Turkish history query on macOS
+
+Compared with 8d97922. Use Foundation lowercasing with a nil locale only
+for non-ASCII inputs of at least 128 UTF-8 bytes in U+0001…U+017F.
+Unrestricted substitution differed on embedded NULs and contextual Greek
+sigma. Those cases keep Swift lowercasing. The cached text still checks
+the output independently because dotted capital I can introduce a combining
+mark. On this Mac 147,840 comparisons of UTF-8 output and search eligibility
+matched for each of tr_TR, en_US and lt_LT launch settings. Tests included
+every scalar pair in U+0000…U+017F after a long Latin prefix.
+
+Same history sequence as above, separate optimized modules, seven warmed
+medians in ms. The first typed query includes preparing the cache. These
+measurements exclude SwiftUI layout.
+
+| Workload | First typed query | Whole sequence |
+| --- | ---: | ---: |
+| 50 Turkish clips | 59.80 → 9.61 | 63.94 → 13.76 |
+| 200 Turkish notifications | 21.80 → 3.41 | 23.75 → 5.38 |
+| 50 ASCII clips | 0.62 → 0.60 | 4.35 → 4.43 |
+| 200 ASCII notifications | 0.34 → 0.35 | 2.16 → 2.16 |
+| 50 clips repeating İstanbul and satır | 64.46 → 10.93 | 611.21 → 543.68 |
+| 200 notifications repeating İstanbul and satır | 24.61 → 4.46 | 231.02 → 206.86 |
+| 50 Turkish clips with emoji | 43.26 → 43.22 | 159.46 → 158.60 |
+| 200 Turkish notifications with emoji | 14.59 → 14.89 | 55.71 → 55.71 |
+
+The İstanbul fixture used the ASCII queries. Searches after the first
+still pay for Unicode matching on that input and on emoji.
