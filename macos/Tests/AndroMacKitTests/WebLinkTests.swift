@@ -10,6 +10,11 @@ struct WebLinkTests {
         #expect(WebLink.find(in: "Track it at example.com/p/42")?.host == "example.com")
     }
 
+    @Test func skipsMailAndShortenedAddressesBeforeTheFirstCompleteLink() {
+        let text = "someone@example.com x.com/news… https://example.org/first https://example.org/second"
+        #expect(WebLink.find(in: text)?.absoluteString == "https://example.org/first")
+    }
+
     @Test func offersNothingButTheWeb() {
         #expect(WebLink.find(in: "No link here, only 481920") == nil)
         #expect(WebLink.find(in: "Write to someone@example.com") == nil)
