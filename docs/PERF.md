@@ -1268,3 +1268,39 @@ previews. Median times after one warm-up per version in each launch:
 
 Window timing varied much more than preview generation. This test
 does not measure physical display refresh or process startup.
+
+### Mac sender responsiveness during file transfer
+
+Compared with c8501fb. Read and hash each outgoing chunk off the main
+actor. A cancelled read closes its own handle before returning, and
+only the original live transfer may consume the result. Offer metadata,
+opening the file and incoming writes still run on the main actor.
+
+An optimized harness used the app's outgoing state, accept, acknowledgement
+and pump methods with a yielding send sink. It enqueued a main queue callback
+before filling the first window and each of the 16 refills. With 23 full
+chunks and a 107-byte tail, the median callback delay fell from 237.58
+to 6.73 µs. Local work per file rose from 6.19 to 6.45 ms. Medians across
+four process medians per build, nine warmed files each. Empty and short
+files, all sequence numbers, window occupancy, transmitted bytes and digest
+were checked. In 128 replacements during valid or short reads, the old
+handle closed without sending data, completion or cancellation to the
+same-ID replacement.
+
+A separate harness connected the outgoing pump to Swift Session.accept
+and Android release Session classes on a read-only API 37 emulator over
+ADB reverse. Each process sent eight 12,058,731-byte files from acceptance
+through Android's positive digest result, including encrypted chunks,
+disk writes and acknowledgements. All 64 files passed. Discarding one
+warm-up per process, run medians in ms were:
+
+| Order | Previous | New |
+| --- | ---: | ---: |
+| Previous then new | 183.21 | 180.31 |
+| New then previous | 143.63 | 179.55 |
+| New then previous | 145.16 | 120.86 |
+| Previous then new | 140.20 | 138.46 |
+
+Pooled medians of 148.33 and 146.97 ms do not establish a throughput
+improvement. The benefit is main queue availability. These runs exclude
+consent, pairing, live server bookkeeping, physical Wi-Fi and UI drawing.

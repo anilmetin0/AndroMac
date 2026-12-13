@@ -4,6 +4,29 @@ import Testing
 @testable import AndroMacKit
 
 struct FileNamesTests {
+    @Test func outgoingChunksRequireCompleteReadsAndExtendTheDigest() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let full = Data(repeating: 0xA5, count: FileTransferMath.chunkSize)
+        let tail = Data([0, 1, 2])
+        try (full + tail).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let initial = SHA256()
+        let first = await FileTransferMath.readChunk(handle, count: full.count, hash: initial)
+        let partial = try #require(first)
+        #expect(partial.data == full)
+        #expect(initial.finalize() == SHA256.hash(data: Data()))
+        let last = await FileTransferMath.readChunk(handle, count: tail.count, hash: partial.hash)
+        let complete = try #require(last)
+        #expect(complete.data == tail)
+        #expect(complete.hash.finalize() == SHA256.hash(data: full + tail))
+        try handle.seek(toOffset: UInt64(full.count))
+        let short = await FileTransferMath.readChunk(handle, count: tail.count + 1, hash: partial.hash)
+        #expect(short == nil)
+        #expect(partial.hash.finalize() == SHA256.hash(data: full))
+    }
+
     @Test func incomingChunksRespectSizeLimitsAndExtendTheRunningHash() async throws {
         let full = Data(repeating: 0xff, count: FileTransferMath.chunkSize)
         let tail = Data([1, 2, 3])

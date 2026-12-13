@@ -11,7 +11,7 @@ import UserNotifications
 ///
 /// The main actor owns the transfer and file handles. Server encodes outgoing chunks and
 /// sends them through the same session and traffic counters as other messages.
-/// Incoming Base64 decoding and hashing run off the main actor. Disk I/O still runs here.
+/// Outgoing chunk reads, incoming Base64 decoding and both hashes run off the main actor.
 @MainActor
 final class FileTransfer: ObservableObject {
 
@@ -108,7 +108,7 @@ final class FileTransfer: ObservableObject {
     // MARK: sender
 
     private final class Outgoing {
-        enum Phase { case offered, streaming, done }
+        enum Phase { case offered, streaming, reading, done }
         let id: String
         let peer: String
         let url: URL
@@ -179,15 +179,20 @@ final class FileTransfer: ObservableObject {
         guard let out = outgoing, out.phase == .streaming else { return }
         while out.sent < out.size, out.nextSeq - out.acked < FileTransferMath.window {
             let want = Int(min(Int64(FileTransferMath.chunkSize), out.size - out.sent))
-            guard let data = try? out.handle.read(upToCount: want), data.count == want else {
+            out.phase = .reading
+            let chunk = await FileTransferMath.readChunk(out.handle, count: want, hash: out.hasher)
+            // Cancellation during a read leaves the handle here to close, even on a short read.
+            guard outgoing === out else { try? out.handle.close(); return }
+            out.phase = .streaming
+            guard let chunk else {
                 // The file shrank or vanished while we were sending it.
                 await cancelOutgoing(reason: "read_error"); return
             }
-            out.hasher.update(data: data)
-            out.sent += Int64(data.count)
+            out.hasher = chunk.hash
+            out.sent += Int64(chunk.data.count)
             let seq = out.nextSeq
             out.nextSeq += 1
-            await Server.shared.sendFileChunk(id: out.id, seq: seq, data: data, to: out.peer)
+            await Server.shared.sendFileChunk(id: out.id, seq: seq, data: chunk.data, to: out.peer)
             // A cancel or a dropped session while we were awaiting the write ends the loop.
             guard outgoing === out, out.phase == .streaming else { return }
         }
@@ -218,7 +223,7 @@ final class FileTransfer: ObservableObject {
     }
 
     private func finishOutgoing() {
-        try? outgoing?.handle.close()
+        if let out = outgoing, out.phase != .reading { try? out.handle.close() }
         outgoing = nil
         refreshProgress()
     }
