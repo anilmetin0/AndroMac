@@ -199,7 +199,11 @@ struct NotificationPicture: View {
         .clipShape(RoundedRectangle(cornerRadius: fit ? 10 : size * 0.18, style: .continuous))
         // A filled image reaches past its frame, and clipping does not shrink where it takes clicks.
         .allowsHitTesting(false)
-        .task(id: entry.id) { image = await Self.load(entry, pixels: size * scale) }
+        // A silent update can replace the picture without changing the notification ID.
+        .task(id: entry.image) {
+            let loaded = await Self.load(entry, pixels: size * scale)
+            if !Task.isCancelled { image = loaded }
+        }
         .accessibilityHidden(true)
     }
 
@@ -213,11 +217,11 @@ struct NotificationPicture: View {
         let image: CGImage?
         if DemoMode.isOn {
             image = DemoMode.picture(named: name)
-        } else if let data = NotificationHistory.shared.imageData(for: entry) {
-            // Twice the edge: the longer side is what the limit bounds, and a fill crops to the shorter.
-            image = await Task.detached { thumbnail(data, maxPixels: pixels * 2) }.value
         } else {
-            image = nil
+            image = await Task.detached { [history = NotificationHistory.shared] in
+                // Twice the edge: a fill crops to the shorter side.
+                history.imageData(named: name).flatMap { thumbnail($0, maxPixels: pixels * 2) }
+            }.value
         }
         if let image { cache.setObject(image, forKey: key) }
         return image

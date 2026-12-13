@@ -1407,3 +1407,33 @@ at 330 × 1,015 points. The large repeated-read ratio applies only to
 warm lookups. No launch or full interaction speedup was measured.
 All launches reported notification authorization unavailable for the
 temporary bundle. The demo used seeded history and did not test banners.
+
+### Encrypted notification thumbnails on macOS
+
+The menu and history use different thumbnail sizes. Keep the separate
+cache keys and move file reading, key derivation and authenticated opening
+into the existing thumbnail worker. The notification banner path is unchanged.
+
+Compare 6500cc1 and the new loader in an optimized harness with temporary
+files and a synthetic P-256 key. Use sanitized 128 px PNGs (745 bytes) and
+512 px JPEGs (16,163 bytes), each separately sealed. Empty the thumbnail
+caches, enqueue 24 main-actor loads (three at 64 px and 21 at 80 px),
+then enqueue a main queue callback. Time from submission through the
+callback and through the last load. Use ABBA order, discard three batches
+per version and report medians of 21, twice. OS file caches stayed warm.
+
+| 24 loads | Callback before | Callback after | All before | All after |
+| --- | ---: | ---: | ---: | ---: |
+| PNG | 879–922 µs | 41 µs | 2.58–2.69 ms | 2.48–2.74 ms |
+| JPEG | 991–1,041 µs | 45–48 µs | 3.69–3.98 ms | 3.77–3.84 ms |
+
+The callback ran sooner. Overall completion times overlapped. Neither
+measurement includes SwiftUI rendering or network delivery. Dimensions
+and pixel data matched for 144 comparisons including 480 px requests.
+Missing, invalid, truncated and disallowed inputs returned no image.
+
+A separate SwiftUI host replaced the image under one notification ID
+with three encrypted images. Observed widths stayed at 48 px previously
+and changed from 48 to 96 to 120 px with the filename as task identity.
+Delaying the middle result by 800 ms across the final update yielded
+48 then 120 px. The cancelled result never replaced the latest picture.
