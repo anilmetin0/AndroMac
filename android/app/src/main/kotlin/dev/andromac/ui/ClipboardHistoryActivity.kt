@@ -43,8 +43,7 @@ import dev.andromac.ui.theme.setAndroMacContent
 class ClipboardHistoryActivity : ComponentActivity() {
 
     private lateinit var bridge: ClipboardBridge
-    private var entries by mutableStateOf<List<Pair<Long, ClipHistory.Entry>>>(emptyList())
-    private var nextEntryId = 0L
+    private var entries by mutableStateOf<List<ClipHistory.Entry>>(emptyList())
     private var opened = System.currentTimeMillis()
     private val changed: () -> Unit = { runOnUiThread { load() } }
 
@@ -66,7 +65,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                 if (history.isEmpty()) {
                     item { NoteText(stringResource(R.string.history_empty)) }
                 } else {
-                    itemsIndexed(history, key = { _, row -> row.first }) { index, (_, entry) ->
+                    itemsIndexed(history, key = { _, row -> row.id }) { index, entry ->
                         val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
                         SegmentRow(
                             segment = Segment(ListItemDefaults.segmentedShapes(index, history.size), MaterialTheme.colorScheme.surfaceContainer),
@@ -105,9 +104,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
     }
 
     private fun load() {
-        // Keep stable item IDs without using clipboard text as a saveable lazy-list key.
-        val previousIds = entries.associate { (id, entry) -> entry to id }
-        entries = ClipHistory.list().map { entry -> (previousIds[entry] ?: ++nextEntryId) to entry }
+        entries = ClipHistory.list()
     }
 
     private fun copy(text: String) {

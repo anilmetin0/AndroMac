@@ -331,7 +331,7 @@ class MainActivity : ComponentActivity() {
             clipboard = store.syncClipboard,
             media = store.syncMedia,
             battery = store.syncBattery,
-            clipPreview = ClipHistory.list().firstOrNull()?.text?.lineSequence()?.first() ?: getString(R.string.history_empty),
+            clipPreview = ClipHistory.latestPreview() ?: getString(R.string.history_empty),
             canSendClip = Link.isConnected,
             canSendFiles = paired && store.fileTransfer,
         )
