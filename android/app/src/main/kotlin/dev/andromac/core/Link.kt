@@ -88,7 +88,7 @@ object Link {
         // was meant for, and only while it is still the latest thing the user copied.
         unconfirmed?.let { (key, msg, at) ->
             unconfirmed = null
-            if (key.contentEquals(s.peerStaticPub) && SystemClock.elapsedRealtime() - at < RESEND_MS) sendConfirmed(msg)
+            if (key.contentEquals(s.peerStaticPub) && SystemClock.elapsedRealtime() - at < RESEND_MS) sendConfirmed(s, msg)
         }
     }
     internal fun detach() { session = null }
@@ -137,8 +137,8 @@ object Link {
     internal fun sendAppModes(apps: List<Protocol.AppLabel>, modes: Map<String, Int>): Boolean =
         enqueue { it.sendJson(Protocol.appModes(apps, modes, Store.MODE_FULL)) }
 
-    private inline fun enqueue(crossinline send: (Session) -> Unit): Boolean {
-        val s = session ?: return false
+    private inline fun enqueue(target: Session? = session, crossinline send: (Session) -> Unit): Boolean {
+        val s = target ?: return false
         io.execute {
             if (session !== s) return@execute        // drop it if the link changed in the meantime
             write(s, send)
@@ -148,7 +148,7 @@ object Link {
 
     @Volatile private var lastPongAt = 0L
     /** The last copy sent and not yet followed by a pong: the Mac's key, the copy, when. */
-    @Volatile private var unconfirmed: Triple<ByteArray, JSONObject, Long>? = null
+    @Volatile private var unconfirmed: Triple<ByteArray, Protocol.Clipboard, Long>? = null
 
     /**
      * A copy the user just made, which must reach the Mac. A Mac that went away without closing
@@ -157,13 +157,16 @@ object Link {
      * between were lost until the panel was opened. A ping follows the copy; without a pong in
      * [PROBE_MS] the link is closed, the service reconnects, and [attach] sends the copy again.
      */
-    fun sendConfirmed(msg: JSONObject): Boolean {
+    fun sendConfirmed(msg: Protocol.Clipboard): Boolean {
         val s = session ?: return false
+        sendConfirmed(s, msg)
+        return true
+    }
+
+    private fun sendConfirmed(s: Session, msg: Protocol.Clipboard) {
         val sentAt = SystemClock.elapsedRealtime()
         unconfirmed = Triple(s.peerStaticPub, msg, sentAt)
-        send(msg)
-        probe(s, sentAt, "a copy")
-        return true
+        probe(s, sentAt, "a copy", msg)
     }
 
     /**
@@ -176,8 +179,12 @@ object Link {
         probe(s, SystemClock.elapsedRealtime(), "a knock")
     }
 
-    private fun probe(s: Session, sentAt: Long, after: String) {
-        send(Protocol.ping())
+    private fun probe(s: Session, sentAt: Long, after: String, copy: Protocol.Clipboard? = null) {
+        // Keep the copy and its ping together on the session that owns the retry.
+        enqueue(s) {
+            if (copy != null) it.sendJson(copy.json())
+            it.send(Protocol.ping())
+        }
         timer.schedule({
             if (session === s && lastPongAt < sentAt) {
                 Log.i(TAG, "no pong after $after, the link is half-open; reconnecting")

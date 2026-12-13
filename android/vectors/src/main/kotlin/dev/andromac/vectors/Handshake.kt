@@ -72,7 +72,7 @@ fun runHandshakeClient(host: String, port: Int) {
                 session.send(JSONObject().put("t", "pong").put("seq", i))
             }
 
-            session.send(Protocol.clipboard("merhaba mac"))
+            session.sendJson(Protocol.Clipboard("merhaba mac").json())
             println("round3_sent=clipboard")
             Thread.sleep(300)      // give the responder time to read
         }

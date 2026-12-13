@@ -1700,3 +1700,44 @@ notification fields and exclude actual lock screen rendering.
 A separate JVM comparison matched all 3,192 cases across prefix lengths
 0–130, 400 and 65,530, two scripts and 12 suffixes including CRLF,
 Unicode line separators, combining marks and joined emoji.
+
+### Android clipboard through Mac pong
+
+Compare ec627b9 and the typed clipboard on an API 37 emulator using
+release DEX. Clip to the same UTF-16 limit and capture the timestamp
+once. Use the platform JSON encoder for control characters, quotes and
+backslashes. Keep the copy and its ping in one queue task on the selected
+session. They still use separate encrypted frames. On reconnect the same
+key and age checks apply.
+
+Alternate ABBA and BAAB over two connections using adb reverse.
+Per input and connection take the upper median of 40 standalone builder
+and UTF-8 encoding samples per version after eight warmups. Then time
+40 sends per version after eight warmups through the encrypted pong.
+The Swift receiver checked message type, timestamp presence, sensitive
+marker and ping order and returned the SHA-256 of the clipped text with
+its pong. All 1,344 final copies matched. No OS pasteboard, notification
+or history storage is timed.
+
+| Input | Encode µs, run 1 | Run 2 | Through pong ms, run 1 | Run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Merhaba | 0.79 → 0.42 | 0.96 → 0.50 | 1.23 → 1.11 | 1.42 → 1.48 |
+| 65,536 ASCII | 334 → 85 | 407 → 178 | 2.72 → 2.17 | 3.15 → 2.40 |
+| 7,200 copies of İstanbul plus space | 589 → 167 | 761 → 176 | 7.27 → 6.51 | 8.51 → 7.22 |
+| 32,768 emoji | 631 → 190 | 723 → 173 | 8.18 → 7.01 | 8.02 → 7.92 |
+| 21,845 copies of A plus CRLF | 748 → 654 | 923 → 757 | 3.51 → 2.99 | 4.31 → 5.00 |
+| 32,768 copies of a plus slash | 561 → 76 | 550 → 81 | 2.77 → 1.86 | 3.25 → 2.80 |
+| 20,000 quote, backslash and LF triples | 903 → 1,306 | 753 → 652 | 3.12 → 2.81 | 3.49 → 2.96 |
+
+Short and CRLF round trips varied. Dense escapes did not consistently
+improve encoding. A trial copying JSONObject.quote output into a second
+builder slowed both dense escape cases and was dropped.
+
+Separate in-memory sessions on API 37 verified a pending copy retried
+with its timestamp only on the same key. A changed key or prior pong
+suppressed replay. An isolated APK called ClipboardBridge.sendText
+with synthetic ClipDescriptions. With protection enabled no sensitive
+copy left the bridge. With protection off it kept the marker and stayed
+out of history. Disabling sync suppressed sends. Blocking the sender
+during a peer switch yielded only a hello on each output. The activity
+ran twice and checked decrypted frames without reading the system clipboard.
