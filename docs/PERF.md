@@ -454,3 +454,25 @@ Both versions produced two panel heights at the first display check
 (969 and 1,001 points), with different proportions per version. The
 combined window timing is inconclusive. This harness does not establish
 normal launch speed, first visible pixels or an overall app speedup.
+
+## Android home screen state
+
+Compared with 73d73d0 in an isolated debug package on a read-only API 37
+emulator. The activity exercised both render functions with synthetic
+pairings, actual system permission queries and network interface reads.
+All ten combinations of the five link states and paired/unpaired status
+produced equal MainUiState values and the same dialog type. No actual
+pairing or network service ran.
+
+| State preparation per call | Before | After |
+| --- | ---: | ---: |
+| Paired, offline | 0.294 ms | 0.115 ms |
+| Unpaired, searching | 0.641 ms | 0.320 ms |
+| Paired, connected | 0.314 ms | 0.105 ms |
+
+After six warm-up activity launches, each scenario ran in four launches
+with ABBA order inside each. Each phase took the median of seven batches
+of ten calls after one warm-up batch. Results are medians across phases.
+This measures main-thread model preparation, excluding Compose drawing,
+startup and physical device performance. Home checks only required
+permissions. The permissions screen still checks the full list.

@@ -176,7 +176,7 @@ enum class Permission(
             entries.filter { it.listed && it.applies && (kind == null || it.kind == kind) }
 
         fun missing(ctx: Context): List<Permission> = current().filter { !it.granted(ctx) }
-        fun missingRequired(ctx: Context): List<Permission> = missing(ctx).filter { it.kind == Kind.REQUIRED }
+        fun missingRequired(ctx: Context): List<Permission> = current(Kind.REQUIRED).filter { !it.granted(ctx) }
 
         /** "All granted" or "2 not granted", for the row summaries. */
         fun summary(ctx: Context): String {
