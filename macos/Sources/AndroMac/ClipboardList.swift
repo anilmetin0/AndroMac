@@ -11,9 +11,7 @@ struct ClipboardList: View {
     @State private var copied: UUID?
 
     private var filtered: [ClipboardHistory.Entry] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return history.entries }
-        return history.entries.filter { $0.text.lowercased().contains(q) }
+        history.matching(query)
     }
 
     /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
@@ -74,6 +72,7 @@ struct ClipboardList: View {
                     : String(localized: "No entries match your search.")
             )
         }
+        .onDisappear { history.endSearch() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 }
