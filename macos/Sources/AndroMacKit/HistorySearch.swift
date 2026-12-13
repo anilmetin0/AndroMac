@@ -6,7 +6,7 @@ package struct HistorySearch {
 
     package init(_ query: String) {
         self.query = query
-        literal = query.utf8.allSatisfy { $0 < 128 && $0 != 0x0D && $0 != 0x0A }
+        literal = !query.isEmpty && query.utf8.allSatisfy { $0 < 128 && $0 != 0x0D && $0 != 0x0A }
     }
 
     package func matches(_ text: String) -> Bool {
@@ -15,7 +15,13 @@ package struct HistorySearch {
         // query keeps literal matches from splitting the one ASCII cluster, CRLF.
         if literal, text.utf8.prefix(32).allSatisfy({ $0 < 128 }),
            text.utf8.count == text.utf16.count {
-            return (text as NSString).range(of: query, options: .literal).location != NSNotFound
+            guard text.utf8.count >= query.utf8.count else { return false }
+            var source = text, needle = query
+            return source.withUTF8 { bytes in
+                needle.withUTF8 { key in
+                    memmem(bytes.baseAddress, bytes.count, key.baseAddress, key.count) != nil
+                }
+            }
         }
         return text.contains(query)
     }
