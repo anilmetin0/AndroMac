@@ -2,6 +2,7 @@ package dev.andromac
 
 import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
+import org.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,20 +66,39 @@ class NotificationImageTest {
     private fun message(image: Protocol.Image?, redacted: Boolean = false) = Protocol.notification(
         id = "k", app = "App", pkg = "p", title = "t", text = "x",
         silent = false, redacted = redacted, actions = emptyList(), image = image,
-    )
+    ).json().let { JSONObject(it.decodeToString()) }
 
     @Test
     fun theMessageCarriesOnlyAValidUnredactedPicture() {
-        val ok = message(Protocol.Image("AAAA", NotificationImage.AVATAR))
+        val ok = message(Protocol.Image(ByteArray(3), NotificationImage.AVATAR))
         assertEquals("AAAA", ok.getString("img"))
         assertEquals("avatar", ok.getString("img_kind"))
 
         assertFalse(message(null).has("img"))
-        assertFalse(message(Protocol.Image("AAAA", "picture"), redacted = true).has("img"))
-        assertFalse(message(Protocol.Image("AAAA", "sticker")).has("img"))
-        assertFalse(message(Protocol.Image("", "picture")).has("img"))
-        val tooBig = "A".repeat(NotificationImage.MAX_BASE64 + 4)
+        assertFalse(message(Protocol.Image(ByteArray(3), "picture"), redacted = true).has("img"))
+        assertFalse(message(Protocol.Image(ByteArray(3), "sticker")).has("img"))
+        assertFalse(message(Protocol.Image(ByteArray(0), "picture")).has("img"))
+        val tooBig = ByteArray(NotificationImage.MAX_BYTES + 1)
         assertFalse(message(Protocol.Image(tooBig, "picture")).has("img_kind"))
-        assertTrue(message(Protocol.Image("A".repeat(NotificationImage.MAX_BASE64), "picture")).has("img"))
+        val max = message(Protocol.Image(ByteArray(NotificationImage.MAX_BYTES), "picture"))
+        assertEquals(NotificationImage.MAX_BASE64, max.getString("img").length)
+    }
+
+    @Test
+    fun notificationKeepsQuotedMetadataAndBase64Padding() {
+        val title = "İçerik \"}\\\n😀"
+        for (size in listOf(1, 2, 3, 4097, NotificationImage.MAX_BYTES)) {
+            val bytes = ByteArray(size) { (255 - it).toByte() }
+            val packet = Protocol.notification(
+                id = "k", app = "App", pkg = "p", title = title, text = title,
+                silent = true, redacted = false, actions = listOf(Protocol.Action(title, true)),
+                image = Protocol.Image(bytes, "picture"),
+            )
+            val json = JSONObject(packet.json().decodeToString())
+            assertEquals(title, json.getString("text"))
+            assertEquals(title, json.getJSONArray("actions").getJSONObject(0).getString("title"))
+            assertEquals(java.util.Base64.getEncoder().encodeToString(bytes), json.getString("img"))
+            assertTrue(packet.json().contentEquals(packet.json()))
+        }
     }
 }
