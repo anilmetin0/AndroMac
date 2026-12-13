@@ -137,7 +137,10 @@ final class Messages: ObservableObject {
         composingNew = true
     }
 
-    var selectedThread: SMS.Thread? { threads.first { $0.id == selection } }
+    var selectedThread: SMS.Thread? {
+        guard let selection else { return nil }
+        return threads.first { $0.id == selection }
+    }
 
     /// Where Send goes: the open conversation's number, or the one typed for a new message.
     var address: String {
@@ -469,6 +472,7 @@ private struct ConversationView: View {
 
     var body: some View {
         let bubbles = model.bubbles
+        let sender = model.selectedThread?.title ?? model.address
         VStack(spacing: 0) {
             if model.composingNew {
                 to
@@ -485,7 +489,7 @@ private struct ConversationView: View {
                                     .padding(.top, Theme.Space.small)
                                     .accessibilityAddTraits(.isHeader)
                             }
-                            row(bubble).id(bubble.id)
+                            row(bubble, sender: sender).id(bubble.id)
                         }
                     }
                     .padding(Theme.inset)
@@ -519,7 +523,7 @@ private struct ConversationView: View {
     }
 
     @ViewBuilder
-    private func row(_ bubble: Messages.Bubble) -> some View {
+    private func row(_ bubble: Messages.Bubble, sender: String) -> some View {
         switch bubble {
         case .message(let m):
             BubbleView(text: m.body, outgoing: m.outgoing, date: m.date, sender: sender,
@@ -540,8 +544,6 @@ private struct ConversationView: View {
             }
         }
     }
-
-    private var sender: String { model.selectedThread?.title ?? model.address }
 
     /// The time alone today, the day and time before.
     static func stamp(_ date: Date) -> String {
@@ -567,6 +569,7 @@ private struct Composer: View {
                 .frame(maxWidth: .infinity)
                 .padding(Theme.inset)
         } else {
+            let canSend = model.canSend
             HStack(alignment: .bottom, spacing: Theme.Space.small) {
                 ComposeField(text: $draft.text, height: $composeHeight,
                              placeholder: String(localized: "Text message"),
@@ -578,10 +581,10 @@ private struct Composer: View {
                 Button(action: model.send) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(model.canSend ? Color.accentColor : Color.secondary.opacity(0.5))
+                        .foregroundStyle(canSend ? Color.accentColor : Color.secondary.opacity(0.5))
                 }
                 .buttonStyle(.plain)
-                .disabled(!model.canSend)
+                .disabled(!canSend)
                 .help("Send")
                 .accessibilityLabel("Send")
             }
