@@ -188,3 +188,28 @@ and bodies. The test excludes provider queries, real Wi-Fi and UI rendering.
 Android and JVM checks compared every individual UTF-16 unit with the
 platform JSON encoder. The frame budget test also covers mixtures of short
 texts, emoji, controls and escapes. The 900 KiB limit stays unchanged.
+
+## macOS panel text layout
+
+Compared with fae94a0. Limit AppKit's layout area to twice the visible
+height, leaving room for complete lines beyond the cutoff. The full text
+still goes to the selectable scroll view. The open clipboard row and its
+parent share a measurement. Edge whitespace can change the outer height,
+so the inner view keeps the original separate measurement when needed.
+
+In separate optimized demo apps, substitute 1,550 copies of
+`Kargom yarın geliyor, bugün beklemeyin. ` for the last clipboard.
+Set ANDROMAC_DEMO, ANDROMAC_DEMO_LONG and ANDROMAC_DEMO_MANY to 1 and
+ANDROMAC_DEMO_PANEL to open. Four launches per version, ABBA twice.
+
+| Median | Before | After |
+| --- | ---: | ---: |
+| Hosting controller creation through ordering the window front | 145.69 ms | 124.63 ms |
+| Cumulative clipboard height work from setup through 1.3 s after ordering front | 37.43 ms | 6.15 ms |
+
+These timers overlap and end at different points. Neither measures first
+paint. All eight open panels measured 330 × 1,209 points. The folded
+controls measured 330 × 969 points with zero clipboard height calls.
+A separate AppKit comparison of 22 strings at 40 lengths and seven
+font/width combinations matched all 6,160 height and wrap decisions,
+including Arabic, combining marks, emoji and explicit line breaks.

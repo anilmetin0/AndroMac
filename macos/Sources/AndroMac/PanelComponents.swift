@@ -521,6 +521,7 @@ struct NotificationRow: View {
         let code: String?
         let link: URL?
         let cardHeight: CGFloat
+        let bodyHeight: CGFloat
         let oneRow: Bool
         let buttonWidth: CGFloat
 
@@ -538,9 +539,11 @@ struct NotificationRow: View {
             if open {
                 let buttons = entry.buttons.isEmpty || oneRow ? 0
                     : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
-                let top = max(headerHeight + 2 + textHeight(entry), entry.image == nil ? 0 : pictureSize)
+                bodyHeight = textHeight(entry)
+                let top = max(headerHeight + 2 + bodyHeight, entry.image == nil ? 0 : pictureSize)
                 cardHeight = top + Theme.Space.small + actionsHeight + buttons + 2 * cardPadV
             } else {
+                bodyHeight = 0
                 cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
             }
         }
@@ -570,8 +573,9 @@ struct NotificationRow: View {
         var width = textWidth
         if hasButton { width -= 100 }
         if entry.image != nil { width -= pictureSize + Theme.Space.small }
+        // Give AppKit room for whole lines beyond the cutoff without laying out the entire scrollback.
         let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            with: CGSize(width: width, height: bodyLine * 4),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             attributes: [.font: NSFont.preferredFont(forTextStyle: .body)]
         )
@@ -617,7 +621,7 @@ struct NotificationRow: View {
         // The picture, when there is one, sits beside the text and narrows it.
         let width = textWidth - (entry.image == nil ? 0 : pictureSize + Theme.Space.small)
         let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            with: CGSize(width: width, height: openTextMax * 2),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             attributes: [.font: font]
         )
@@ -792,7 +796,7 @@ struct NotificationRow: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .scrollIndicators(.automatic)
-                        .frame(height: Self.textHeight(entry))
+                        .frame(height: layout.bodyHeight)
                     }
                 }
                 if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
@@ -915,15 +919,25 @@ struct ClipRow: View {
     private static let indent: CGFloat = glyph + Theme.Space.small
     private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - indent
 
-    static func height(_ text: String, open: Bool) -> CGFloat {
-        guard open else { return foldedHeight }
-        return foldedHeight + textHeight(text) + Theme.Space.tight + actionsHeight + Theme.Space.small
+    @MainActor
+    struct Layout {
+        let trimmed: String
+        let bodyHeight: CGFloat
+        let height: CGFloat
+
+        init(_ text: String) {
+            trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let rawHeight = textHeight(text)
+            // The outer row includes edge whitespace, while its scroll view displays trimmed text.
+            bodyHeight = trimmed.utf8.count == text.utf8.count ? rawHeight : textHeight(trimmed)
+            height = foldedHeight + rawHeight + Theme.Space.tight + actionsHeight + Theme.Space.small
+        }
     }
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
     private static func textHeight(_ text: String) -> CGFloat {
         let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
+            with: CGSize(width: textWidth, height: openTextMax * 2),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             attributes: [.font: NSFont.preferredFont(forTextStyle: .body)]
         )
@@ -933,7 +947,8 @@ struct ClipRow: View {
     let text: String
     let direction: ClipboardHistory.Direction
     let date: Date?
-    var open = false
+    let layout: Layout?
+    private var open: Bool { layout != nil }
     var copied = false
     let onToggle: () -> Void
     let onCopy: () -> Void
@@ -1007,12 +1022,12 @@ struct ClipRow: View {
             }
             .frame(height: Self.foldedHeight)
 
-            if open {
-                openBody
+            if let layout {
+                openBody(layout)
                     .transition(.opacity.combined(with: .offset(y: -6)))
             }
         }
-        .frame(height: Self.height(text, open: open), alignment: .top)
+        .frame(height: layout?.height ?? Self.foldedHeight, alignment: .top)
         .clipped()
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
@@ -1032,7 +1047,8 @@ struct ClipRow: View {
     }
 
     @ViewBuilder
-    private var openBody: some View {
+    private func openBody(_ layout: Layout) -> some View {
+        let trimmed = layout.trimmed
         VStack(alignment: .leading, spacing: Theme.Space.tight) {
                 ScrollView {
                     Text(trimmed)
@@ -1040,7 +1056,7 @@ struct ClipRow: View {
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(height: Self.textHeight(trimmed))
+                .frame(height: layout.bodyHeight)
                 .padding(.leading, Self.indent)
 
                 HStack(spacing: Theme.Space.tight) {
