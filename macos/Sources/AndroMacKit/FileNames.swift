@@ -84,6 +84,16 @@ public enum FileTransferMath {
     /// which TCP already guarantees, and every one of them is still acked.
     public static let window = 8
 
+    /// Advance the digest only on a complete read. A short read means the offered file changed.
+    @concurrent
+    package static func readChunk(_ handle: FileHandle, count: Int, hash: SHA256) async
+        -> (data: Data, hash: SHA256)? {
+        guard let data = try? handle.read(upToCount: count), data.count == count else { return nil }
+        var next = hash
+        next.update(data: data)
+        return (data, next)
+    }
+
     /// Decode and hash a candidate chunk without touching the receiver's file or live state.
     @concurrent
     package static func decodeChunk(_ raw: String, remaining: Int64, hash: SHA256) async
