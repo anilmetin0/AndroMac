@@ -3,6 +3,19 @@ import Testing
 @testable import AndroMacKit
 
 struct HistorySearchTests {
+    @Test func cachedLatinTextMatchesSwiftAcrossTheFastPathBoundary() {
+        let latin = (0...0x17F).map { String(UnicodeScalar($0)!) }.joined()
+        #expect(Set(latin).count == 0x180)
+        let samples = [latin, "Çığ şüphe örnek satır", "ş\r\nı", "s\u{327}", "İ".lowercased(),
+                       String(repeating: "x", count: 64) + "o\u{308}", "ſƀ", "a👩‍💻b"]
+        for sample in samples {
+            let cached = HistorySearch.Text(sample)
+            for query in ["ş", "s\u{327}", "s", "i", "ı", "ö", "o", "örnek", "ſ", "ƀ", "\r", "\n", "👩"] {
+                #expect(HistorySearch(query).matches(cached) == sample.contains(query))
+            }
+        }
+    }
+
     @Test func literalSearchRespectsByteLengthsAndEmbeddedZeros() {
         let text = String(repeating: "a", count: 1024) + "\u{0}end"
         for query in ["", "a\u{0}e", "a\u{0}x", "end", text, text + "x"] {
