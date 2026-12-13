@@ -3,6 +3,17 @@ import Testing
 @testable import AndroMacKit
 
 struct HistorySearchTests {
+    @Test func byteMissNeverSkipsCanonicalOrPartialCharacterChecks() {
+        let prefix = String(repeating: "👩‍💻", count: 32)
+        for suffix in ["i\u{307}stanbul", "s\u{327}ehir", "ö", "o\u{308}", "a\u{0}b", "a\u{FE0F}", "i\u{307} i"] {
+            let text = prefix + suffix
+            let cached = HistorySearch.Text(text)
+            for query in ["missing", "i", "istanbul", "ş", "ö", "a", "a\u{0}b", "👩", "missing"] {
+                #expect(HistorySearch(query).matches(cached) == text.contains(query))
+            }
+        }
+    }
+
     @Test func lowercasedHistoryPreservesNulsDottedIAndFinalSigma() {
         let prefix = String(repeating: "IĞDIR Örnek ", count: 16)
         for suffix in ["İSTANBUL", "ş\u{0}SON", "ΟΣ", "S\u{327}", "👩‍💻"] {
