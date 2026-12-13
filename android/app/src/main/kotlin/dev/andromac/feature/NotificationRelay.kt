@@ -150,7 +150,7 @@ class NotificationRelay : NotificationListenerService() {
         // did not change the text, a "seen" state): the Mac already shows exactly this, so the
         // radio is not woken for it. Only the reconnect push sends it again, silently. A picture
         // that arrived late (a contact photo loaded after the first post) goes out, silently.
-        val signature = "$mode\u0000$title\u0000$text\u0000" + actions.joinToString("\u0000") { "${it.title}\u0000${it.reply}" }
+        val signature = Content(mode, title, text, actions)
         val unchanged = lastSent.put(sbn.key, signature) == signature
         if (unchanged && !forceSilent && image == null) return
 
@@ -298,10 +298,13 @@ class NotificationRelay : NotificationListenerService() {
         else NotificationManager.IMPORTANCE_DEFAULT
     }
 
+    // Compare fields directly. Joining them copies each post and conflates embedded NULs.
+    private data class Content(val mode: Int, val title: String, val text: String, val actions: List<Protocol.Action>)
+
     private val worker = HandlerThread("notification-relay").apply { start() }
     private val handler = Handler(worker.looper)
     private val pending = HashMap<String, Runnable>()
-    private val lastSent = HashMap<String, String>()
+    private val lastSent = HashMap<String, Content>()
     private val sentImages = NotificationImage.Sent()
 
     companion object {
