@@ -116,17 +116,14 @@ struct MenuPanel: View {
                 dismiss()
             }
         }
-        // `.menuBarExtraStyle(.window)` gives the panel a chrome band above and below the content
-        // that our view does not reach — verified by filling the content with a flat colour and
-        // measuring where it stopped. The band renders the window's own translucency, so against a
-        // dark desktop it reads as a lighter, "transparent" strip at the top and bottom edges.
-        // Shrinking our padding cannot close it, because the band is outside our view. Painting the
-        // background past our own bounds can: the negative inset lets the same material cover the
-        // strip, so the panel is one uniform surface from edge to edge.
+        // On 26+ MenuBarExtra supplies the glass, including the window edges. A second
+        // material over it mutes the desktop colours and the reflections on the controls.
         .background {
-            panelSurface
-                .padding(-Self.chromeBleed)
-                .allowsHitTesting(false)
+            if #unavailable(macOS 26) {
+                Rectangle().fill(.regularMaterial)
+                    .padding(-Self.chromeBleed)
+                    .allowsHitTesting(false)
+            }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
         // The next glance starts folded: a list grown last time made the panel run off the screen.
@@ -179,17 +176,6 @@ struct MenuPanel: View {
                 }
             }
             return true
-        }
-    }
-
-    /// Liquid Glass on 26+, so the desktop shows through the panel the way it does through
-    /// Control Center; the regular material before.
-    @ViewBuilder
-    private var panelSurface: some View {
-        if #available(macOS 26.0, *) {
-            Rectangle().fill(.clear).glassEffect(.regular, in: Rectangle())
-        } else {
-            Rectangle().fill(.regularMaterial)
         }
     }
 

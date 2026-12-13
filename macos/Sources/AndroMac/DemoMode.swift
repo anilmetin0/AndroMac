@@ -321,7 +321,12 @@ enum DemoMode {
         // bar panel does not have; it came back as a safe area the size of the titlebar, which the
         // fitting size counted and `ignoresSafeArea` then left empty at the bottom. No safe area at
         // all, and the window follows the view's own size from then on.
-        let host = NSHostingController(rootView: MenuPanel().environmentObject(state))
+        // Only this standalone window lacks the MenuBarExtra glass supplied by macOS.
+        let host = NSHostingController(rootView: MenuPanel().environmentObject(state).background {
+            if #available(macOS 26, *) {
+                Rectangle().fill(.clear).glassEffect(.regular, in: Rectangle()).allowsHitTesting(false)
+            }
+        })
         host.safeAreaRegions = []
         host.sizingOptions = [.preferredContentSize]
         panel.contentViewController = host
