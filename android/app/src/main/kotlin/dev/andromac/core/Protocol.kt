@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.io.encoding.Base64
 
 /** The docs/PROTOCOL.md §5 message builders. Unknown types are dropped silently by the caller. */
 object Protocol {
@@ -341,8 +342,16 @@ object Protocol {
     fun fileReject(id: String, reason: String) = JSONObject()
         .put("t", T_FILE_REJECT).put("id", id).put("reason", reason)
 
-    fun fileChunk(id: String, seq: Int, dataBase64: String) = JSONObject()
-        .put("t", T_FILE_CHUNK).put("id", id).put("seq", seq).put("data", dataBase64)
+    /** Standard Base64 needs no JSON escapes. Encode straight into the queued frame before the buffer is reused. */
+    fun fileChunk(id: String, seq: Int, buffer: ByteArray, length: Int): ByteArray {
+        require(length in 0..minOf(buffer.size, FILE_CHUNK))
+        val header = "{\"t\":\"$T_FILE_CHUNK\",\"id\":${JSONObject.quote(id)},\"seq\":$seq,\"data\":\"".toByteArray()
+        val json = header.copyOf(header.size + 4 * ((length + 2) / 3) + 2)
+        val end = header.size + Base64.encodeIntoByteArray(buffer, json, destinationOffset = header.size, endIndex = length)
+        json[end] = '"'.code.toByte()
+        json[end + 1] = '}'.code.toByte()
+        return json
+    }
 
     fun fileAck(id: String, seq: Int) = JSONObject().put("t", T_FILE_ACK).put("id", id).put("seq", seq)
 

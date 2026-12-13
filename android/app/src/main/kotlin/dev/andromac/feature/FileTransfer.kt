@@ -153,8 +153,7 @@ object FileTransfer {
             if (n != want) { cancelOut(ctx, "read_error"); return }   // the file shrank under us
             o.digest.update(o.buf, 0, n)
             o.sent += n
-            val data = Base64.encodeToString(o.buf, 0, n, Base64.NO_WRAP)
-            if (!Link.send(Protocol.fileChunk(o.id, o.seq, data))) {
+            if (!Link.sendFileChunk(Protocol.fileChunk(o.id, o.seq, o.buf, n))) {
                 failOut(ctx, R.string.file_failed_send)
                 return
             }
