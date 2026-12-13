@@ -44,6 +44,7 @@ final class ClipboardHistory: ObservableObject {
 
     private let limit = 50
     private let fileURL: URL
+    private let writer: HistoryWriter
 
     @Published private(set) var entries: [Entry] = [] {
         didSet { endSearch() }
@@ -78,6 +79,7 @@ final class ClipboardHistory: ObservableObject {
         fileURL = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AndroMac/clipboard.json")
+        writer = HistoryWriter(url: fileURL)
         load()
     }
 
@@ -107,7 +109,7 @@ final class ClipboardHistory: ObservableObject {
         loadTask?.cancel(); loadTask = nil
         loaded = true
         guard !DemoMode.isOn else { return }
-        try? FileManager.default.removeItem(at: fileURL)
+        writer.clear()
     }
 
     /// Reads the file once the identity key is in memory; until then it does nothing, and
@@ -150,19 +152,13 @@ final class ClipboardHistory: ObservableObject {
         saveTask?.cancel()
         saveTask = nil
         save()
+        writer.drain()
     }
 
     /// Sealed with `Store.historyKey`, so the file is useless to anything without the Keychain.
     /// Never in a demo: its seeded entries would replace the user's real history.
     private func save() {
-        guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey,
-              let plain = try? JSONEncoder().encode(entries),
-              let data = SealedFile.seal(plain, key: key) else { return }
-        // Private data (clipboard text, notification bodies): owner-only directory.
-        try? FileManager.default.createDirectory(
-            at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700]
-        )
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey else { return }
+        writer.save(entries, key: key)
     }
 }
