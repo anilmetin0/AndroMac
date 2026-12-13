@@ -1167,3 +1167,22 @@ logged an NSTableView delegate reentrancy warning once per sequence.
 It also occurred without forced layout and display. Its cause remains
 unverified. An earlier temporary fixture with duplicate IDs stopped at
 the 50-row precondition and was excluded.
+
+### Isolating the macOS list reentrancy warning
+
+On macOS 27.3 with Swift 6.4.2 targeting macOS 14, the warning above
+also reproduces without AndroMac code. In a standalone SwiftUI WindowGroup
+use a 500 × 450 List of Text rows keyed by integer value. Start with
+0 through 49. Replace the array with a single item, then restore the
+original array, spacing changes by 180 ms. Repeat twice for each index.
+Restoring from 1, 6, 19 or 41 produced the NSTableView warning on all
+eight transitions. Restoring from 0 or 49 produced none in four trials.
+No networking, search field, manual layout or application model was involved.
+
+In the app demo, expanding row19 to all 50 via a nonempty query also
+triggered the warning. Removing text selection, phone actions, links,
+day groups or the subtitle did not eliminate it. A temporary list identity
+change on entering/leaving search increased median query-clear time from
+66 to 142 ms over ten clears, still warned on the nonempty transition,
+and could discard row state. No such workaround was shipped. The warning
+remains on this system. The reproduction does not predict other OS builds.
