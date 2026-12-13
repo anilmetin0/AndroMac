@@ -240,11 +240,15 @@ class MediaBridge(context: Context, private val store: Store) {
         Canvas(big).also { drawable.setBounds(0, 0, ACTION_DRAW_PX, ACTION_DRAW_PX); drawable.draw(it) }
         val glyph = glyphBounds(big) ?: return@runCatching null
         val side = maxOf(glyph.width(), glyph.height())
-        val square = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-        Canvas(square).drawBitmap(big, glyph,
-            android.graphics.Rect(0, 0, glyph.width(), glyph.height()).apply {
-                offset((side - glyph.width()) / 2, (side - glyph.height()) / 2)
-            }, null)
+        val square = if (glyph.width() == big.width && glyph.height() == big.height) {
+            big
+        } else {
+            val x = (side - glyph.width()) / 2
+            val y = (side - glyph.height()) / 2
+            Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).also {
+                Canvas(it).drawBitmap(big, glyph, android.graphics.Rect(x, y, x + glyph.width(), y + glyph.height()), null)
+            }
+        }
         val icon = Bitmap.createScaledBitmap(square, ACTION_ICON_PX, ACTION_ICON_PX, true)
         val bytes = ByteArrayOutputStream().use { icon.compress(Bitmap.CompressFormat.PNG, 100, it); it.toByteArray() }
         Base64.encodeToString(bytes, Base64.NO_WRAP)
@@ -252,14 +256,28 @@ class MediaBridge(context: Context, private val store: Store) {
 
     /** The box around the pixels that are not transparent; null for an empty drawing. */
     private fun glyphBounds(b: Bitmap): android.graphics.Rect? {
-        val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-        var l = b.width; var t = b.height; var r = -1; var btm = -1
-        for (y in 0 until b.height) for (x in 0 until b.width) {
-            if (px[y * b.width + x] ushr 24 > 8) {
-                if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y
-            }
+        val width = b.width
+        val height = b.height
+        val px = IntArray(width * height)
+        b.getPixels(px, 0, width, 0, 0, width, height)
+        var left = width
+        var right = -1
+        var top = height
+        var bottom = -1
+        for (y in 0 until height) {
+            val row = y * width
+            var x = 0
+            while (x < width && px[row + x] ushr 24 <= 8) x++
+            if (x == width) continue
+            if (top == height) top = y
+            bottom = y
+            left = minOf(left, x)
+            // Only the first and last visible pixels can extend a row's bounds.
+            x = width - 1
+            while (x > right && px[row + x] ushr 24 <= 8) x--
+            right = x
         }
-        return if (r < 0) null else android.graphics.Rect(l, t, r + 1, btm + 1)
+        return if (right < 0) null else android.graphics.Rect(left, top, right + 1, bottom + 1)
     }
 
     /** The track's cover, small JPEG in base64; null when there is none or it will not fit. */
