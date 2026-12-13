@@ -521,3 +521,27 @@ A separate A/B/B/A parser comparison (32 addresses per batch) measured
 sizes. A temporary JVM comparison of reachableAddress and parseEndpoint
 matched the previous code on 104,068 inputs including seeded random
 strings, IPv4 addresses and per-octet boundary cases.
+
+## macOS notification history search
+
+Compared with 05e1c7e using the filter bodies in a temporary Swift -O
+harness with @Published entries. The 200 synthetic notifications cycled
+through ten apps, with Mail every tenth row. Each body repeated
+`Örnek  satır =======\n` (actual newline) two or 260 times, followed by
+an emoji and row number. Queries in order were empty, s, sa, sat, satı,
+satır, satırx, satır, sa, ö, zebra, mail, TITLE, 👩‍💻 and a space.
+Medians of nine sequences in alternating order after one warm-up:
+
+| Body | App | Old | New |
+| --- | --- | ---: | ---: |
+| Short | All | 5.96 ms | 3.63 ms |
+| Short | Mail | 5.92 ms | 0.52 ms |
+| Long | All | 372.17 ms | 157.00 ms |
+| Long | Mail | 382.26 ms | 14.11 ms |
+
+These totals exclude keyboard input, grouping, layout and drawing.
+Ordered matches were equal for all, Mail and an unavailable selection.
+Checks covered reordering, same-ID replacement, clearing, explicit search
+end and dotted/dotless I. The tradeoff is up to 200 lowercase bodies
+in memory during a search. Only bodies reached by the filter are cached.
+History changes, an empty query or leaving the view discard the copies.

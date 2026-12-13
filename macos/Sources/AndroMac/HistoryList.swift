@@ -12,16 +12,6 @@ struct HistoryList: View {
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
 
-    private var searched: [NotificationHistory.Entry] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return history.entries }
-        return history.entries.filter {
-            $0.app.lowercased().contains(q)
-                || $0.title.lowercased().contains(q)
-                || $0.text.lowercased().contains(q)
-        }
-    }
-
     /// The apps in the history, in the order they last sent something.
     private var apps: [String] {
         var seen: [String] = []
@@ -30,11 +20,6 @@ struct HistoryList: View {
             if seen.count == 6 { break }
         }
         return seen
-    }
-
-    private var filtered: [NotificationHistory.Entry] {
-        guard let app, apps.contains(app) else { return searched }
-        return searched.filter { $0.app == app }
     }
 
     /// Entries under "Today", "Yesterday" and then one heading per older day, newest first.
@@ -47,9 +32,10 @@ struct HistoryList: View {
 
 
     var body: some View {
-        let matches = filtered
+        let options = apps
+        let matches = history.matching(query, app: app.flatMap { options.contains($0) ? $0 : nil })
         VStack(spacing: 0) {
-            if apps.count > 1 { chips }
+            if options.count > 1 { chips(options) }
             // Straight under the toolbar, so it scrolls beneath it like any Mac list. Rows are keyed by
             // their whole content, not the notification key: the list keeps a row's measured height
             // for as long as its identity lasts, so a notification updated in place (short text, then
@@ -92,6 +78,7 @@ struct HistoryList: View {
                     : String(localized: "No notifications match your search.")
             )
         }
+        .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
@@ -101,7 +88,7 @@ struct HistoryList: View {
     }
 
     /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
-    private var chips: some View {
+    private func chips(_ apps: [String]) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: Theme.Space.small) {
                 chip(String(localized: "All"), selected: app == nil) { app = nil }
