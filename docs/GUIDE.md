@@ -314,7 +314,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
 | Files | **Receive files** and **Accept files automatically** (on by default). |
 | Calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
-| Screen mirroring | Sound, phone screen off, stay awake, resolution limit. |
+| Screen mirroring | Quality, long edge, bit rate, FPS, codec, audio source, phone display, stay awake and always on top. |
 | Permissions | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
 | Updates | See [Updates](#updates). |
 | Advanced | The privacy note explains that sync is end-to-end encrypted over Wi-Fi or your own VPN. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |

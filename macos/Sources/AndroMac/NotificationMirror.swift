@@ -53,7 +53,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// `image` is the message's `img`, already validated and re-encoded off the main thread
     /// (Server); nil when there was none, or when the phone sent none because it already did.
-    func show(_ msg: [String: Any], image: NotificationImage.Clean?, from peer: String) {
+    func show(_ msg: [String: Any], image: NotificationImage.Clean?, from peer: String, mode: String?) {
         // Incoming fields are untrusted: we do not assume the sender clipped them (PROTOCOL,
         // incoming data limits). A notification with an empty `id` cannot be correlated, so the
         // message is dropped.
@@ -74,13 +74,12 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let history = NotificationHistory.shared
         let historyID = Self.identifier(id, peer: peer)
         let actions = redacted ? [] : NotificationAction.parse(msg["actions"])
+        history.prune()
         history.markActive(historyID)
         if silent, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
 
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.
-        let mode = Store.shared.pairedDevices.count > 1 ? UserDefaults.standard.string(forKey: "alerts." + peer) : nil
-        guard mode != "off" else { return }
         let banner = mode != "history" && AppModes.shared.showsBanner(pkg)
         let keep = AppModes.shared.keepsHistory(pkg)
 
@@ -104,7 +103,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         guard banner else { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
-        let code = redacted ? nil : VerificationCode.find(in: summary)
+        let code = redacted ? nil : VerificationCode.find(title: title, text: text)
         let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,

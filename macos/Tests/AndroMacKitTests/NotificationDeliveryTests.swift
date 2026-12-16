@@ -1,6 +1,6 @@
 import AndroMacKit
-import Testing
 import Foundation
+import Testing
 
 @Test func quietWhileInUse() {
     for enabled in [false, true] {
@@ -37,4 +37,11 @@ import Foundation
     #expect(Snooze.evening.end(now: now, calendar: calendar).timeIntervalSince1970 == 64800)
     #expect(Snooze.tomorrow.end(now: now, calendar: calendar).timeIntervalSince1970 == 115200)
     #expect(Snooze.indefinite.end() == .distantFuture)
+}
+
+@Test func copyableCodeAcrossTitleAndBody() {
+    let code = VerificationCode.find(title: "Verification code", text: "123456")
+    #expect(code == "123456")
+    #expect(!NotificationDelivery.quietWhileInUse(enabled: true, phoneInUse: true, call: false, hasCode: code != nil))
+    #expect(VerificationCode.find(title: "Calendar", text: "Meeting at noon") == nil)
 }

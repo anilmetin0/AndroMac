@@ -817,7 +817,8 @@ actor Server {
             }
 
         case "notification":
-            guard Store.shared.syncNotifications else { images.notification.clear(); break }
+            let mode = Store.shared.pairedDevices.count > 1 ? UserDefaults.standard.string(forKey: "alerts." + deviceID) : nil
+            guard Store.shared.syncNotifications, mode != "off" else { images.notification.clear(); break }
             let image: NotificationImage.Clean?
             if msg["redacted"] as? Bool == true {
                 images.notification.clear()
@@ -825,7 +826,7 @@ actor Server {
             } else {
                 image = images.notification.sanitize(msg["img"], kind: msg["img_kind"])
             }
-            await NotificationMirror.shared.show(msg, image: image, from: deviceID)
+            await NotificationMirror.shared.show(msg, image: image, from: deviceID, mode: mode)
 
         case "app_modes":
             let raw = msg["apps"] as? [[String: Any]] ?? []
