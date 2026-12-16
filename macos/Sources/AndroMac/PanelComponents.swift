@@ -364,11 +364,20 @@ struct MenuAnchor: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) { box.view = view }
 }
 
+extension NSMenuItem {
+    func showSymbol(_ name: String) {
+        image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
+        #if compiler(>=6.4)
+        if #available(macOS 27, *) { preferredImageVisibility = .visible }
+        #endif
+    }
+}
+
 /// The native menu behind `GlassMenuButton`.
 @MainActor
 final class PanelMenu: NSObject {
     enum Item {
-        case action(String, symbol: String? = nil, checked: Bool = false, enabled: Bool = true,
+        case action(String, symbol: String, checked: Bool = false, enabled: Bool = true,
                     destructive: Bool = false, run: () -> Void)
         case separator
         /// A section's name, as the system's menus head their groups.
@@ -404,8 +413,9 @@ final class PanelMenu: NSObject {
                 target.actions.append(run)
                 row.state = checked ? .on : .off
                 row.isEnabled = enabled
-                if let symbol { row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
+                row.showSymbol(symbol)
                 if destructive {
+                    row.image = row.image?.withSymbolConfiguration(.init(paletteColors: [.systemRed]))
                     row.attributedTitle = NSAttributedString(string: title, attributes: [.foregroundColor: NSColor.systemRed])
                 }
                 menu.addItem(row)
@@ -706,10 +716,10 @@ struct NotificationRow: View {
         }
         .contextMenu {
             if let code {
-                Button(String(localized: "Copy code \(code)")) { put(code) }
+                Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
             }
             if !summary.isEmpty {
-                Button("Copy notification text") { put(Self.fullText(entry)) }
+                Button("Copy notification text", systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
             }
             Divider()
             NotificationAppMenu(entry: entry, onClear: onRemove)
@@ -1044,10 +1054,10 @@ struct ClipRow: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         .help(open ? "" : String(text.prefix(600)))
         .contextMenu {
-            Button("Copy", action: onCopy)
-            Button("Open clipboard history", action: onOpenHistory)
+            Button("Copy", systemImage: "doc.on.doc", action: onCopy)
+            Button("Open clipboard history", systemImage: "clock.arrow.circlepath", action: onOpenHistory)
             Divider()
-            Button("Remove", role: .destructive, action: onRemove)
+            Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
         }
         .swipeToRemove(onRemove)
     }
@@ -1211,27 +1221,27 @@ struct NotificationAppMenu: View {
             let pkg = entry.pkg
             Section(String(localized: "\(entry.app) Notifications")) {
                 if modes.isMuted(pkg) {
-                    Button("Unmute") { modes.mute(pkg, until: nil) }
+                    Button("Unmute", systemImage: "bell") { modes.mute(pkg, until: nil) }
                 } else {
-                    Button("Mute for 1 Hour") { modes.mute(pkg, until: Date().addingTimeInterval(3600)) }
-                    Button("Mute for Today") {
+                    Button("Mute for 1 Hour", systemImage: "clock") { modes.mute(pkg, until: Date().addingTimeInterval(3600)) }
+                    Button("Mute for Today", systemImage: "calendar") {
                         let calendar = Calendar.current
                         modes.mute(pkg, until: calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())))
                     }
                 }
-                Toggle("Deliver Quietly", isOn: Binding(
+                Toggle("Deliver Quietly", systemImage: "speaker.slash", isOn: Binding(
                     get: { modes.quiet.contains(pkg) }, set: { modes.setQuiet($0, for: pkg) }
                 ))
                 if modes.showsBanner(pkg) {
-                    Button("Turn Off") { modes.setBanner(false, for: pkg) }
+                    Button("Turn Off", systemImage: "bell.slash") { modes.setBanner(false, for: pkg) }
                 } else {
-                    Button("Turn On") { modes.setBanner(true, for: pkg) }
+                    Button("Turn On", systemImage: "bell") { modes.setBanner(true, for: pkg) }
                 }
             }
         }
-        Button("Clear", action: onClear)
+        Button("Clear", systemImage: "trash", action: onClear)
         Divider()
-        Button("Notification Settings…") { AppState.shared.showMainWindow(.apps) }
+        Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.apps) }
     }
 }
 

@@ -334,7 +334,7 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("sms") != true)
             .contextMenu {
-                Button(String(localized: "Open messages")) { state.showMessages(for: device.id) }
+                Button(String(localized: "Open messages"), systemImage: "message") { state.showMessages(for: device.id) }
             }
             ActionCircle(symbol: "folder.fill",
                          help: String(localized: "Send files to this phone")) {
@@ -342,9 +342,9 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("file") != true)
             .contextMenu {
-                Button(String(localized: "Send files to this phone")) { chooseFiles() }
+                Button(String(localized: "Send files to this phone"), systemImage: "folder") { chooseFiles() }
                 Divider()
-                Button(String(localized: "Sharing Settings…")) { state.showMainWindow(.setting(.sharing)) }
+                Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
             }
         }
     }
@@ -373,11 +373,12 @@ struct DeviceCard: View {
         .disabled(mirror.phase(device.id).busy)
         // A right click reaches the module's settings, as Control Center's tiles do.
         .contextMenu {
-            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")) {
+            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+                   systemImage: running ? "stop.circle" : "rectangle.on.rectangle") {
                 mirror.toggle(deviceID: device.id, host: live?.host, title: title)
             }
             Divider()
-            Button(String(localized: "Screen Mirroring Settings…")) { state.showMainWindow(.setting(.calls)) }
+            Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.calls)) }
         }
     }
 
@@ -595,8 +596,8 @@ struct PhoneControls: View {
     }
 
     static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
-        ("normal", "bell", "Ring"),
-        ("vibrate", "iphone.radiowaves.left.and.right", "Vibrate"),
+        ("normal", "bell.fill", "Ring"),
+        ("vibrate", "waveform", "Vibrate"),
         ("silent", "bell.slash", "Silent"),
     ]
 
