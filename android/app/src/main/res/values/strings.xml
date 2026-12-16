@@ -400,6 +400,7 @@
     <string name="history_empty">Nothing copied yet</string>
     <string name="history_note">Never saved to storage</string>
     <string name="history_send">Send to Mac</string>
+    <string name="history_clear_confirm">Clear clipboard history?</string>
     <string name="history_clear">Clear</string>
     <string name="history_from_mac">From Mac · %1$s</string>
     <string name="history_to_mac">To Mac · %1$s</string>

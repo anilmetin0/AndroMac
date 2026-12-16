@@ -12,6 +12,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -107,7 +108,7 @@ fun SegmentRow(
         leadingContent = leadingContent,
         trailingContent = trailingContent,
         supportingContent = supportingContent,
-        modifier = modifier.clip(segment.shapes.shape).then(interaction),
+        modifier = modifier.clip(segment.shapes.shape).then(interaction).minimumInteractiveComponentSize(),
         content = content,
     )
 }
