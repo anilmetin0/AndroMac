@@ -31,6 +31,17 @@ struct ScrcpyTests {
         }
     }
 
+    @Test func archiveLimitIncludesTheLastChunk() throws {
+        func read(limit: Int) throws -> Data {
+            let pipe = Pipe()
+            try pipe.fileHandleForWriting.write(contentsOf: Data([1, 2, 3]))
+            try pipe.fileHandleForWriting.close()
+            return try Scrcpy.readArchive(pipe.fileHandleForReading, limit: limit)
+        }
+        #expect(try read(limit: 3) == Data([1, 2, 3]))
+        #expect(throws: Scrcpy.Failure.self) { try read(limit: 2) }
+    }
+
     @Test func pathsAndLinks() throws {
         func entry(_ path: String, type: UInt8 = 48) -> Data {
             var data = Data(count: 1024)
@@ -59,6 +70,15 @@ struct ScrcpyTests {
         try JSONEncoder().encode(Scrcpy.hashes(dir)).write(to: dir.appendingPathComponent(Scrcpy.receipt))
         #expect(Scrcpy.installed(in: root, bundled: "5.0")?.path == dir.path)
         #expect(Scrcpy.installed(in: root, bundled: "5.1") == nil)
+        let receipt = dir.appendingPathComponent(Scrcpy.receipt)
+        let saved = root.appendingPathComponent("saved")
+        try fm.moveItem(at: receipt, to: saved)
+        try fm.createSymbolicLink(at: receipt, withDestinationURL: saved)
+        #expect(!Scrcpy.hasReceipt(dir))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        try fm.removeItem(at: receipt)
+        try fm.moveItem(at: saved, to: receipt)
+        #expect(Scrcpy.hasReceipt(dir))
         try Data([2]).write(to: dir.appendingPathComponent("adb"))
         #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
         try fm.removeItem(at: dir.appendingPathComponent("scrcpy"))
