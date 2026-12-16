@@ -36,6 +36,25 @@ struct MenuPanel: View {
     /// Notification stacks the user opened, by their newest entry.
     @State private var openStacks: Set<String> = []
 
+    // Offscreen captures render once, so seed the requested state before layout.
+    init() {
+        guard DemoMode.isOn else { return }
+        let history = NotificationHistory.shared
+        switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
+        case "detail", "animate":
+            _openRow = State(initialValue: (history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id)
+            if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "detail" {
+                _openClip = State(initialValue: "last")
+            }
+        case "stack":
+            if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) {
+                _openStacks = State(initialValue: [stack.id])
+            }
+        case "grow": _allNotifications = State(initialValue: true)
+        default: break
+        }
+    }
+
     private let recentCount = 3
     @State private var screenHeight = NSScreen.main?.visibleFrame.height ?? .infinity
     private static let chromeBleed: CGFloat = 28
@@ -136,32 +155,6 @@ struct MenuPanel: View {
             NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
             if let screen = panelAnchor.view?.window?.screen {
                 screenHeight = screen.visibleFrame.height
-            }
-            // ANDROMAC_DEMO_PANEL=animate unfolds a notification two seconds in, so the
-            // motion can be recorded without a click.
-            let mode = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"]
-            if DemoMode.isOn, mode == "animate" || mode == "detail" {
-                if mode == "detail" { openClip = "last" }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    // The one with action buttons, the tallest kind of open row.
-                    if let entry = history.entries.first(where: { !$0.buttons.isEmpty }) ?? history.entries.first {
-                        toggle($openRow, entry.id)
-                    }
-                }
-            }
-            // ANDROMAC_DEMO_PANEL=grow opens the notification list two seconds in, then folds it
-            // two seconds later, so the window's resize can be measured.
-            if DemoMode.isOn, mode == "stack" {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                    if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
-                }
-            }
-            if DemoMode.isOn, mode == "grow" {
-                for delay in [2.0, 4.0] {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        withAnimation(reduceMotion ? nil : Self.unfold) { allNotifications.toggle() }
-                    }
-                }
             }
             guard !DemoMode.isOn else { return }
             NotificationMirror.shared.refreshAuthorization()
