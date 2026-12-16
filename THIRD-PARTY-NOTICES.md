@@ -8,6 +8,9 @@ link to them. `macos/scripts/fetch-scrcpy.sh` pins the exact release and its SHA
 The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt` and this file,
 `THIRD-PARTY-NOTICES.md`.
 
+The versions below describe the app bundle. Optional updates come directly from Genymobile’s
+GitHub releases and keep the release’s LICENSE alongside the tools in Application Support.
+
 ## scrcpy 5.0.1
 
 - Copyright (C) 2018 Genymobile, Copyright (C) 2018-2026 Romain Vimont
@@ -32,8 +35,9 @@ scrcpy with Homebrew; AndroMac then uses that copy.
 
 ## Android Debug Bridge (adb), platform-tools 37.0.1
 
-- Copyright (C) The Android Open Source Project
-- License: Apache License 2.0
+- Copyright (c) 2006-2009, The Android Open Source Project
+- License: Apache License 2.0 (the same text in `scrcpy-LICENSE.txt`)
+- [Android SDK Platform-Tools adb notice](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/NOTICE)
 - Source: https://android.googlesource.com/platform/packages/modules/adb/
 - File in the bundle: `Contents/MacOS/adb`, thinned to arm64, otherwise as shipped in the scrcpy
   release, which takes it from `platform-tools_r37.0.1-darwin.zip`.
