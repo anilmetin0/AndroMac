@@ -495,3 +495,8 @@
 "30 days" = "30 gün";
 "Show only the app name in banners" = "Afişlerde yalnızca uygulama adını göster";
 "The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Yalnızca başlık, telefondan gönderilen içeriği sınırlar.";
+"Save files to" = "Kayıt klasörü";
+"Downloads" = "İndirilenler";
+"Use Downloads" = "İndirilenler’e dön";
+"Folder unavailable. Incoming files will go to Downloads." = "Klasöre erişilemiyor. Gelen dosyalar İndirilenler’e kaydedilecek.";
+"Received files never open automatically." = "Gelen dosyalar otomatik açılmaz.";
