@@ -26,7 +26,7 @@ trap 'rm -rf "$TMP"' EXIT
 cd "$TMP"
 swiftc -c \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \
-    -module-name AndroMac \
+    -module-name AndroMac -package-name macos \
     -target "$(uname -m)-apple-macos14.0" \
     -sdk "$(xcrun --show-sdk-path)" \
     -I "$BIN" -I "$BIN/Modules" \
