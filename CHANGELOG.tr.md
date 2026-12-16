@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Mac ayarlarında görünüm seçenekleri bir arada. Ağ adreslerini gerektiğinde açabilir, pano paylaşımı ve arama izinlerinin ne işe yaradığını görebilirsiniz.
 - Ayarlar → Aramalar ve ekran bölümünden doğrulanmış scrcpy güncellemelerini yansıtma kapalıyken yükleyebilirsiniz. Uygulamayla gelen sürüm yedek olarak kalır.
 - Kenar çubuğu, geçmiş filtreleri, konuşma satırları ve ayarlarda paneldeki aralıklar ve yazı stilleri kullanılıyor.
 - Menü çubuğu panelinde telefon kısayolları tek sırada. Oynatıcı küçüldü, ses çubuğu doğrudan panelde. Ayarlar, Daha Fazla menüsünde.
