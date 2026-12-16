@@ -16,12 +16,13 @@ extension View {
 }
 
 private struct HoverCircle: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovered = false
     func body(content: Content) -> some View {
         content
             .background(Circle().fill(hovered ? Theme.hover : .clear))
             .onHover { hovered = $0 }
-            .animation(.easeOut(duration: 0.12), value: hovered)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
     }
 }
 
@@ -840,7 +841,7 @@ struct NotificationRow: View {
             Spacer(minLength: 0)
             RelativeTime(date: entry.date)
                 .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.detail)
                 .fixedSize()
         }
     }
@@ -860,7 +861,7 @@ struct NotificationRow: View {
             Text(verbatim: "·").foregroundStyle(.secondary)
             // Never cut: the app name gives way first.
             RelativeTime(date: entry.date)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.detail)
                 .fixedSize()
         }
         .font(Theme.Font.label)
@@ -987,7 +988,7 @@ struct ClipRow: View {
                             if let date { Text(RelativeTime.string(date, now: context.date)) }
                         }
                         .font(Theme.Font.label)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.detail)
                         .fixedSize()
                     }
                 }
@@ -1232,6 +1233,7 @@ struct NotificationAppMenu: View {
 /// The phone in a circle, filled in the accent colour while it is connected, as Control Center
 /// marks a device in use. The same badge in the panel, the phone page and the window's sidebar.
 struct PhoneBadge: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let connected: Bool
 
     var body: some View {
@@ -1240,7 +1242,7 @@ struct PhoneBadge: View {
             .foregroundStyle(connected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
             .frame(width: 30, height: 30)
             .background(Circle().fill(connected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.1))))
-            .animation(.easeOut(duration: 0.2), value: connected)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: connected)
             .accessibilityHidden(true)
     }
 }

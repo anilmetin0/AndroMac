@@ -202,16 +202,8 @@ struct DeviceCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: inWindow ? Theme.Space.medium : Theme.Module.gap) {
-            // In the panel the phone heads it on a tile of its own, as Weather heads its menu.
-            if inWindow {
-                header
-            } else {
-                header
-                    .padding(.horizontal, Theme.Module.inset)
-                    .frame(height: ActionCircle.height)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
-            }
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
+            header.frame(minHeight: Theme.Module.circle)
             if connected {
                 actions
                 let playback = live?.controls.media
@@ -279,7 +271,7 @@ struct DeviceCard: View {
                 // In the window this is the phone's page already.
                 if !inWindow { state.showMainWindow(.phone) }
             } label: {
-              HStack(spacing: Theme.Space.small + 2) {
+              HStack(spacing: Theme.Space.small) {
                 // As Control Center's device modules: the device in a circle, filled in the
                 // accent colour while it is connected.
                 PhoneBadge(connected: connected)
@@ -294,7 +286,7 @@ struct DeviceCard: View {
                     Text(statusLine)
                         .lineLimit(1)
                         .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.detail)
                 }
               }
                 .contentShape(Rectangle())
@@ -308,10 +300,6 @@ struct DeviceCard: View {
             // the bottom could only ever describe one of them.
             if let battery = live?.battery, Store.shared.syncBattery {
                 BatteryLine(battery: battery)
-            }
-            // Settings one click away, as Control Center's modules end with theirs.
-            if !inWindow {
-                IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
             }
             more
         }
@@ -335,12 +323,8 @@ struct DeviceCard: View {
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        // Two by two, as Control Center lays out its wide tiles.
-        Grid(horizontalSpacing: Theme.Module.gap, verticalSpacing: Theme.Module.gap) {
-            GridRow {
+        HStack(spacing: Theme.Space.small) {
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
-                         title: String(localized: "Ring"),
-                         subtitle: ringing ? String(localized: "Stop") : String(localized: "Find"),
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
                          active: ringing) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
@@ -354,10 +338,7 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("find_phone") != true)
             mirrorButton
-            }
-            GridRow {
-            ActionCircle(symbol: "message.fill", title: String(localized: "Messages"),
-                         subtitle: String(localized: "SMS"),
+            ActionCircle(symbol: "message.fill",
                          help: String(localized: "Open messages")) {
                 state.showMessages(for: device.id)
             }
@@ -365,8 +346,7 @@ struct DeviceCard: View {
             .contextMenu {
                 Button(String(localized: "Open messages")) { state.showMessages(for: device.id) }
             }
-            ActionCircle(symbol: "folder.fill", title: String(localized: "Files"),
-                         subtitle: String(localized: "Send"),
+            ActionCircle(symbol: "folder.fill",
                          help: String(localized: "Send files to this phone")) {
                 chooseFiles()
             }
@@ -376,10 +356,7 @@ struct DeviceCard: View {
                 Divider()
                 Button(String(localized: "Sharing Settings…")) { state.showMainWindow(.setting(.sharing)) }
             }
-            }
         }
-        // One container renders the four together; its spacing is under their gap, so they stay apart.
-        .glassGroup(spacing: 4)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -400,8 +377,6 @@ struct DeviceCard: View {
         let running = mirror.phase(device.id) == .running
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                            title: String(localized: "Screen"),
-                            subtitle: running ? String(localized: "On") : String(localized: "Mirror"),
                             help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
@@ -440,7 +415,7 @@ struct DeviceCard: View {
             items += [.separator, .header(String(localized: "Ringer"))]
             items += PhoneControls.ringerItems(deviceID: device.id, system: system)
         }
-        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: false)
+        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
     }
 
     private func confirmForget() {
