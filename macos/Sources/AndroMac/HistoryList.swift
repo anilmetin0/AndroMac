@@ -44,7 +44,7 @@ struct HistoryList: View {
                                     // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                     .listRowInsets(EdgeInsets(
                                         top: 0, leading: 0,
-                                        bottom: Theme.Space.tight, trailing: Theme.Space.small
+                                        bottom: 0, trailing: Theme.Space.small
                                     ))
                                     .listRowBackground(Color.clear)
                                     .listRowSeparator(.hidden)
@@ -58,7 +58,7 @@ struct HistoryList: View {
                         } header: {
                             Text(Self.heading(group.day))
                                 .font(Theme.Font.body.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.detail)
                                 .padding(.leading, Theme.Space.small)
                         }
                     }
@@ -104,7 +104,7 @@ struct HistoryList: View {
         withAnimation(.snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
     }
 
-    /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
+    /// Filters stay in the content layer below the window toolbar.
     private func chips(_ apps: [String]) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: Theme.Space.small) {
@@ -113,7 +113,6 @@ struct HistoryList: View {
                     chip(name, selected: app == name) { app = name }
                 }
             }
-            .glassGroup()
             .padding(.horizontal, Theme.Space.xxlarge)
         }
         .scrollIndicators(.never)
@@ -126,21 +125,20 @@ struct HistoryList: View {
 
     @ViewBuilder
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        let button = Button(action: action) {
+        Button(action: action) {
             Text(verbatim: title)
-                .font(Theme.Font.label)
+                .font(Theme.Font.label.weight(.medium))
                 .lineLimit(1)
-                .frame(maxWidth: Self.chipLabelWidth)
+                .frame(maxWidth: Self.chipLabelWidth, minHeight: Theme.Size.sectionTitle)
+                .padding(.horizontal, Theme.Space.medium)
+                .background(selected ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.06), in: Capsule())
+                .overlay { if selected { Capsule().strokeBorder(Color.accentColor) } }
+                .contentShape(Capsule())
         }
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
+        .buttonStyle(.plain)
         .fixedSize(horizontal: true, vertical: false)
         .help(Text(verbatim: title))
-        if selected {
-            button.prominentAction().accessibilityAddTraits(.isSelected)
-        } else {
-            button.secondaryAction()
-        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     static func heading(_ day: Date) -> String {
@@ -151,19 +149,20 @@ struct HistoryList: View {
     }
 }
 
-/// A notification as Notification Center draws one: its own glass card, the icon, then app and
+/// A notification as Notification Center draws one: a flat card, the icon, then app and
 /// time on one line over the title and text, the code to copy and the picture at the trailing
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
     let showActions: Bool
     let selected: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
     @State private var hovered = false
     /// A long notification shows its first lines until opened, as Notification Center folds one.
     @State private var expanded = false
     /// Half the × button: how far it reaches past the card's corner.
-    static let closeRoom: CGFloat = 10
+    static let closeRoom = Theme.Space.small
 
     private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
 
@@ -177,8 +176,8 @@ struct HistoryRow: View {
                     Spacer(minLength: Theme.Space.small)
                     RelativeTime(date: entry.date).fixedSize()
                 }
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
+                .font(Theme.Font.label)
+                .foregroundStyle(Theme.detail)
                 HStack(alignment: .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
@@ -193,7 +192,7 @@ struct HistoryRow: View {
                         .textSelection(.enabled)
                     if NotificationText.isLong(text, foldedLines: Self.foldedLines) {
                         Button(expanded ? "Show less" : "Show more") {
-                            withAnimation(.snappy(duration: 0.25)) { expanded.toggle() }
+                            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
                         }
                         .buttonStyle(.link)
                         .font(Theme.Font.label)
@@ -217,7 +216,7 @@ struct HistoryRow: View {
                 if entry.image != nil, !expanded {
                     NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
                         .contentShape(Rectangle())
-                        .onTapGesture { withAnimation(.snappy(duration: 0.25)) { expanded = true } }
+                        .onTapGesture { withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded = true } }
                         .help("Show the picture")
                 }
                 }
@@ -250,7 +249,7 @@ struct HistoryRow: View {
         .padding(.top, Self.closeRoom)
         .padding(.leading, Self.closeRoom)
         .onHover { hovered = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
     }
 

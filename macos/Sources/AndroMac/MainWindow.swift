@@ -255,22 +255,21 @@ struct MainWindow: View {
             Button { state.requestedTab = .phone } label: {
                 HStack(spacing: Theme.Space.medium) {
                     PhoneBadge(connected: live != nil)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: Theme.Space.hair) {
                         Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
                             Text(cardStatus(live, lastSeen: paired?.lastSeen)).fixedSize()
                             Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
                         }
-                        .font(Theme.Font.body).foregroundStyle(.secondary).lineLimit(1)
+                        .font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(Theme.Space.small)
+                .padding(.vertical, Theme.Space.tight)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                // The sidebar is glass already: glass on it would be glass on glass.
-                .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+                .hoverHighlight()
             }
             .buttonStyle(.plain)
             .help("Open this phone")
