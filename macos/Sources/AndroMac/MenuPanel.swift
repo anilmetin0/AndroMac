@@ -43,7 +43,7 @@ struct MenuPanel: View {
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
-    private static let unfold = Animation.snappy(duration: 0.28)
+    private static let unfold = Animation.smooth(duration: 0.28)
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -573,7 +573,7 @@ struct MenuPanel: View {
                         }
                     }
                 }
-                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.stack.id))
+                .animation(reduceMotion ? nil : Self.unfold, value: shown.map(\.stack.id))
                 .animation(reduceMotion ? nil : Self.unfold, value: openStacks)
             }
         }
