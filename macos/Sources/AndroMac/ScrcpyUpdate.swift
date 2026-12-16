@@ -33,6 +33,8 @@ final class ScrcpyUpdate: ObservableObject {
     @Published private(set) var offer: Offer? = UserDefaults.standard.data(forKey: "scrcpyOffer")
         .flatMap { try? JSONDecoder().decode(Offer.self, from: $0) }
     @Published private(set) var installation: Task<Void, Never>?
+    @Published private(set) var checking = false
+    @Published private(set) var checkFailed = false
     @Published private(set) var failed = false
 
     nonisolated static func downloaded() async -> URL? {
@@ -68,10 +70,25 @@ final class ScrcpyUpdate: ObservableObject {
         return Offer(version: version, notes: release.body ?? "", digest: digest)
     }
 
-    func check() async {
-        guard Self.bundled != nil, let release = try? await Self.latest() else { return }
-        offer = release
-        UserDefaults.standard.set(try? JSONEncoder().encode(release), forKey: "scrcpyOffer")
+    func check(manual: Bool = false) async {
+        guard !DemoMode.isOn, Self.bundled != nil, !checking else { return }
+        let key = "scrcpyLastCheck"
+        if !manual {
+            guard Store.shared.updateCheck else { return }
+            if let last = UserDefaults.standard.object(forKey: key) as? Date,
+               !Scrcpy.checkDue(last: last, now: Date(), interval: UpdateCheck.interval) { return }
+        }
+        checking = true
+        defer { checking = false }
+        do {
+            let release = try await Self.latest()
+            offer = release
+            checkFailed = false
+            UserDefaults.standard.set(Date(), forKey: key)
+            UserDefaults.standard.set(try? JSONEncoder().encode(release), forKey: "scrcpyOffer")
+        } catch {
+            if !Task.isCancelled { checkFailed = true }
+        }
     }
 
     func install(_ release: Offer) {
@@ -112,7 +129,25 @@ struct ScrcpySettings: View {
 
     var body: some View {
         if let current = update.current {
-            LabeledContent("scrcpy", value: current).task { await update.refresh() }
+            LabeledContent {
+                Text(verbatim: current)
+                if update.checking {
+                    ProgressView().controlSize(.small)
+                } else if update.checkFailed || (!Store.shared.updateCheck && !DemoMode.isOn) {
+                    Button {
+                        Task { await update.check(manual: true) }
+                    } label: {
+                        if update.checkFailed { Text("Retry") } else { Text("Check now") }
+                    }
+                }
+            } label: {
+                Text("scrcpy")
+                if update.checkFailed { Text("Update check failed") }
+            }
+            .task {
+                await update.refresh()
+                await update.check()
+            }
             if let offer = update.offer, Scrcpy.newer(offer.version, than: current) {
                 LabeledContent {
                     Button("Install") { update.install(offer) }

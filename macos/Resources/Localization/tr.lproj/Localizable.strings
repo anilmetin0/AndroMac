@@ -417,6 +417,7 @@
 "The phone runs AndroMac %@" = "Telefonda AndroMac %@ var";
 "This Mac runs an older AndroMac than the phone" = "Bu Mac'teki AndroMac telefondakinden eski";
 "Update" = "Güncelle";
+"Update check failed" = "Güncelleme denetlenemedi";
 "Update AndroMac on the phone" = "Telefondaki AndroMac'i güncelle";
 "Update AndroMac on this Mac" = "Bu Mac'teki AndroMac'i güncelle";
 

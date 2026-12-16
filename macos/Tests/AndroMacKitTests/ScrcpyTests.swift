@@ -13,6 +13,14 @@ struct ScrcpyTests {
         #expect(Size.battery.arguments(displayPixels: 1500) == ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"])
     }
 
+    @Test func checkInterval() {
+        let now = Date()
+        #expect(!Scrcpy.checkDue(last: now.addingTimeInterval(-86399), now: now, interval: 86400))
+        #expect(Scrcpy.checkDue(last: now.addingTimeInterval(-86400), now: now, interval: 86400))
+        #expect(Scrcpy.checkDue(last: now.addingTimeInterval(1), now: now, interval: 86400))
+        #expect(Scrcpy.newer("5.1", than: "5.0.1"))
+    }
+
     @Test func versionsAndDigest() {
         #expect(Scrcpy.newer("5.10", than: "5.9.9"))
         #expect(!Scrcpy.newer("5.1", than: "5.1.0"))

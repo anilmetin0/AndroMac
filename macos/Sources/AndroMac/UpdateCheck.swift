@@ -134,7 +134,7 @@ final class UpdateCheck: ObservableObject {
         // A demo sends nothing beyond this Mac; its update window has its own invented release.
         guard !checking, !DemoMode.isOn else { return }
         checking = true
-        Task { await ScrcpyUpdate.shared.check() }
+        Task { await ScrcpyUpdate.shared.check(manual: manual) }
         defer {
             checking = false
             if offerAfterCheck { offerAfterCheck = false; offerIfAvailable() }

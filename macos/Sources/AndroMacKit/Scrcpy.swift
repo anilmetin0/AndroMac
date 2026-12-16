@@ -21,6 +21,11 @@ public enum Scrcpy {
         }
     }
 
+    public static func checkDue(last: Date, now: Date, interval: TimeInterval) -> Bool {
+        let age = now.timeIntervalSince(last)
+        return age < 0 || age >= interval
+    }
+
     public enum Failure: Error { case invalid }
 
     public static func version(_ value: String) -> AppVersion? {
