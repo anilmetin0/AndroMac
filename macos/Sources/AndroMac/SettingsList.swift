@@ -188,11 +188,18 @@ struct SettingsList: View {
                 Store.shared.syncClipboard = v
                 Task { await ClipboardWatcher.shared.refresh() }
             }
-            Picker(selection: $clipboardAutoSend) {
-                Text("When I copy").tag(true)
-                Text("Only when I ask").tag(false)
-            } label: {
+            let layout = section == .clipboard
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
+                : AnyLayout(HStackLayout())
+            layout {
                 Text("Send to phone")
+                if section != .clipboard { Spacer() }
+                Picker("Send to phone", selection: $clipboardAutoSend) {
+                    Text("When I copy").tag(true)
+                    Text("Only when I ask").tag(false)
+                }
+                .labelsHidden()
+                .fixedSize()
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardAutoSend) { _, v in
