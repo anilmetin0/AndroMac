@@ -20,6 +20,9 @@
 "%lld" = "%lld";
 "%lld%% — plug in the charger" = "%lld%% — plug in the charger";
 "%lld%%" = "%lld%%";
+"1 day" = "1 day";
+"30 days" = "30 days";
+"7 days" = "7 days";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
 "Accept" = "Accept";
 "Advanced" = "Advanced";
@@ -117,6 +120,7 @@
 "Could not send the action. Reconnect your phone and try again." = "Could not send the action. Reconnect your phone and try again.";
 "Dark" = "Dark";
 "Decline" = "Decline";
+"Delete old entries" = "Delete old entries";
 "Delete" = "Delete";
 "Deliver Quietly" = "Deliver Quietly";
 "Device %@ · %@" = "Device %@ · %@";
@@ -195,6 +199,7 @@
 "Muted. Click to unmute" = "Muted. Click to unmute";
 "Network" = "Network";
 "Never checked" = "Never checked";
+"Never" = "Never";
 "New message" = "New message";
 "Next" = "Next";
 "Nightly builds" = "Nightly builds";

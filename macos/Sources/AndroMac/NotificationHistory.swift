@@ -92,6 +92,12 @@ final class NotificationHistory: ObservableObject {
         let peer: String
     }
     @Published var reveal: Reveal?
+    private func prune() {
+        guard let cutoff = NotificationDelivery.cutoff(days: UserDefaults.standard.integer(forKey: "notificationDays")) else { return }
+        let expired = Set(entries.lazy.filter { $0.date <= cutoff }.map(\.id))
+        if !expired.isEmpty { remove(ids: expired) }
+    }
+
     private var loadTask: Task<Void, Never>?
 
     private init() {
@@ -158,6 +164,7 @@ final class NotificationHistory: ObservableObject {
     }
 
     func add(_ entry: Entry, silent: Bool = false) {
+        prune()
         var current = entries
         // Replace legacy, unscoped entries when the phone replays them with routing metadata.
         if entry.peer != nil, let index = current.firstIndex(where: { $0.peer == nil && $0.id == entry.phoneID }) {
@@ -247,6 +254,7 @@ final class NotificationHistory: ObservableObject {
                 if entries.count > limit { entries.removeLast(entries.count - limit) }
             }
             sweepImages()
+            prune()
             if !fresh.isEmpty { scheduleSave() }        // what arrived before the load was not saved
         }
     }
