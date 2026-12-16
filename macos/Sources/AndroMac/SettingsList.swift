@@ -27,11 +27,6 @@ struct SettingsList: View {
     @State private var clipboardPull = Store.shared.clipboardPull
     @State private var language = SettingsList.selectedLanguage
     private let initialLanguage = SettingsList.selectedLanguage
-    @ObservedObject private var updates = UpdateCheck.shared
-    @ObservedObject private var updater = Updater.shared
-    @State private var updateCheck = Store.shared.updateCheck
-    @State private var updateAutoInstall = Store.shared.updateAutoInstall
-    @State private var updateBeta = Store.shared.updateBeta
     @State private var mirrorAudio = Store.shared.mirrorAudio
     @State private var mirrorScreenOff = Store.shared.mirrorScreenOff
     @State private var mirrorStayAwake = Store.shared.mirrorStayAwake
@@ -61,7 +56,7 @@ struct SettingsList: View {
                 mirroring
             case .privacy:
                 permissions
-                updatesSection
+                UpdateSettings()
                 Section {
                     TitleDisclosure("Advanced") { advanced }
                 }
@@ -98,17 +93,19 @@ struct SettingsList: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle(isOn: $showBatteryInMenuBar) {
-                Text("Show battery percentage in the menu bar")
+                Text("Show phone battery in the menu bar")
             }
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
+        }
 
+        Section {
             AppearancePicker()
             AccentPicker()
 
             Toggle(isOn: $colorIcons) {
-                Text("Colored icons")
+                Text("Use colored icons")
             }
 
             Picker(selection: $language) {
@@ -192,10 +189,10 @@ struct SettingsList: View {
                 Task { await ClipboardWatcher.shared.refresh() }
             }
             Picker(selection: $clipboardAutoSend) {
-                Text("Automatically, when I copy").tag(true)
+                Text("When I copy").tag(true)
                 Text("Only when I ask").tag(false)
             } label: {
-                Text("Send automatically")
+                Text("Send to phone")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardAutoSend) { _, v in
@@ -204,14 +201,13 @@ struct SettingsList: View {
             }
 
             Toggle(isOn: $clipboardSkipSensitive) {
-                Text("Never send a concealed clipboard")
-                Text("Keep copies marked as private on this Mac.")
+                Text("Keep private copies on this Mac")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
 
             Toggle(isOn: $clipboardPull) {
-                Text("Ask the phone for its clipboard when the panel opens")
+                Text("Get the phone’s clipboard when opening the panel")
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
@@ -220,18 +216,18 @@ struct SettingsList: View {
         } footer: {
             // Being straight about the asymmetry is better than a symmetric-looking setting that
             // silently does nothing in one direction.
-            Text("Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first.").formNote()
+            Text("To skip confirmation, allow AndroMac to display over other apps on the phone.").formNote()
         }
     }
 
     private var notifications: some View {
         Section {
             Toggle(isOn: $syncNotifications) {
-                Text("Mirror notifications")
+                Text("Show phone notifications")
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             Toggle(isOn: $notificationSound) {
-                Text("Play a sound for mirrored notifications")
+                Text("Play notification sounds")
             }
             .disabled(!syncNotifications)
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
@@ -249,14 +245,14 @@ struct SettingsList: View {
             }
             .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
             Toggle(isOn: $fileAutoAccept) {
-                Text("Accept files automatically")
+                Text("Accept files from all paired phones without asking")
             }
             .disabled(!fileTransfer)
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
         } header: {
             Text("Files")
         } footer: {
-            Text("Files are saved to Downloads. Auto-accept applies to every paired phone.").formNote()
+            Text("Files are saved to Downloads.").formNote()
         }
     }
 
@@ -271,8 +267,7 @@ struct SettingsList: View {
             }
             .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
             Toggle(isOn: $mirrorStayAwake) {
-                Text("Keep the phone awake while plugged in")
-                Text("Prevent sleep while mirroring a phone connected to power.")
+                Text("Keep the phone awake while charging")
             }
             .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
             Picker(selection: $mirrorMaxSize) {
@@ -281,7 +276,7 @@ struct SettingsList: View {
                 Text("1280").tag(1280)
                 Text("1024").tag(1024)
             } label: {
-                Text("Resolution")
+                Text("Maximum resolution")
                 Text("Lower resolutions use less bandwidth.")
             }
             .pickerStyle(.segmented)
@@ -295,10 +290,249 @@ struct SettingsList: View {
         }
     }
 
-    private var updatesSection: some View {
+    @ViewBuilder
+    private var devices: some View {
+        // One section per pairing, so several phones are as visible here as in the panel, each
+        // with its own switch. Trust is per device, so removing it is per device too; "Forget all"
+        // is the old single-phone Unpair, kept for the case where you are handing the Mac on.
+        ForEach(Store.shared.pairedDevices) { device in
+            Section {
+                LabeledContent {
+                    Button("Forget", role: .destructive) { unpair(device.id) }
+                        .controlSize(.small)
+                } label: {
+                    VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                        Text(AppState.displayName(device.name) ?? String(localized: "Phone"))
+                        TimelineView(.everyMinute) { context in
+                            Text(deviceDetail(device, now: context.date))
+                        }
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.secondary)
+                        // What tells two phones of the same model apart, for whoever needs it.
+                        .help([device.lastAddress, device.shortFingerprint].compactMap { $0 }.joined(separator: " · "))
+                    }
+                }
+                // Messages follows the panel's phone, so opening it here selects this one.
+                if state.devices.first(where: { $0.id == device.id })?.caps.contains("sms") == true {
+                    LabeledContent("Messages") {
+                        Button("Open") {
+                            state.showMessages(for: device.id)
+                        }
+                        .controlSize(.small)
+                    }
+                }
+            }
+        }
+
+        if Store.shared.pairedDevices.count != 1 {
+            Section {
+                if Store.shared.pairedDevices.isEmpty {
+                    Text("Open AndroMac on the phone to pair it.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    // It also wipes both histories and the app list, so it asks first.
+                    Button("Forget all devices", role: .destructive) { confirmForgetAll = true }
+                        .confirmationDialog("Forget all devices?", isPresented: $confirmForgetAll) {
+                            Button("Forget all devices", role: .destructive) { unpair(nil) }
+                        } message: {
+                            Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
+                        }
+                }
+            }
+        }
+
+        Section {
+            LabeledContent("This Mac", value: Store.shared.deviceName)
+        }
+        Section("Battery and media") {
+            Toggle(isOn: $syncBattery) {
+                Text("Show the phone's battery")
+            }
+            .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
+            Toggle(isOn: $lowBatteryAlert) {
+                Text("Alert me on low battery")
+            }
+            .disabled(!syncBattery)
+            .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
+            Picker(selection: $lowBatteryThreshold) {
+                ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
+            } label: {
+                Text("Alert at")
+            }
+            .pickerStyle(.segmented)
+            .controlSize(.small)
+            .disabled(!syncBattery || !lowBatteryAlert)
+            .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
+            Toggle(isOn: $syncMedia) {
+                Text("Show what’s playing on the phone")
+            }
+            .onChange(of: syncMedia) { _, v in
+                Store.shared.syncMedia = v
+                // The device card reads the switch from `Store`, which publishes nothing:
+                // without this the last track stays on screen until something else redraws.
+                if !v { state.objectWillChange.send() }
+            }
+        }
+
+        if !state.macEndpoints.isEmpty {
+            Section {
+                TitleDisclosure("This Mac’s addresses") {
+                    ForEach(state.macEndpoints, id: \.self) { endpoint in
+                        LabeledContent {
+                            Button {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(endpoint, forType: .string)
+                            } label: {
+                                Label("Copy address", systemImage: "doc.on.doc")
+                                    .labelStyle(.iconOnly)
+                            }
+                            .controlSize(.small)
+                            .help("Copy address")
+                        } label: {
+                            Text(endpoint)
+                                .monospaced()
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+        }
+
+        // The APK has to get onto the phone somehow, and typing a GitHub URL on a phone keyboard
+        // is the worst part of setting this up. The code is drawn locally from a constant; it
+        // fetches nothing and works with the update check switched off.
+        Section {
+            LabeledContent {
+                QRCode(Release.latestURL)
+            } label: {
+                Text("Get the app on the phone")
+                Text("Scan to download it from GitHub")
+            }
+        }
+    }
+
+    /// The macOS grants, the same live list as the welcome window's. Android's own grants are not
+    /// repeated here: the phone is where they are changed.
+    private var permissions: some View {
+        Section {
+            PermissionList()
+        } header: {
+            Text("Permissions")
+        } footer: {
+            Text("On the phone, open AndroMac → Permissions.").formNote()
+        }
+        .onAppear { SystemPermissions.shared.refresh() }
+    }
+
+    /// What a bug report or a curious user asks for, and nobody changes day to day.
+    @ViewBuilder
+    private var advanced: some View {
+        Section {
+            // Said once, here, next to the one setting that can send anything off the machine.
+            // It used to appear on the panel, in the footer and twice in this section, which is
+            // three times more often than anyone needs to read it.
+            Label {
+                Text("Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "lock.shield").foregroundStyle(.secondary)
+            }
+        } footer: {
+            Text("Forgetting all phones clears notification and clipboard history on this Mac.").formNote()
+        }
+
+        Section {
+            LabeledContent("This Mac's address", value: NetworkInfo.localIPv4() ?? String(localized: "no local network"))
+            LabeledContent("Bonjour service", value: "_andromac._tcp")
+            Button("Open Local Network settings") { SystemPermissions.openSettings(.localNetwork) }
+        } header: {
+            Text("Network")
+        } footer: {
+            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.").formNote()
+        }
+
+        MetricsSection()
+    }
+
+    /// Fingerprint and reachability: enough to tell two phones of the same model apart, and to see
+    /// which one the Mac is actually talking to right now. The panel's three words for it.
+    /// State, then what tells two phones apart: where it is on the Wi-Fi and when it was last here.
+    private func deviceDetail(_ device: PairedDevice, now: Date) -> String {
+        let parts: [String?]
+        if state.devices.contains(where: { $0.id == device.id }) {
+            parts = [String(localized: "Connected")]
+        } else {
+            parts = [String(localized: "Offline"),
+                     device.lastSeen.map { String(localized: "last seen \(RelativeTime.string($0, now: now))") }]
+        }
+        return parts.compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// Forget one device, or every device when `id` is nil. A forgotten phone is hung up on at
+    /// once; forgetting one leaves the other phones connected (PROTOCOL §3).
+    private func unpair(_ id: String?) {
+        if let id {
+            Store.shared.unpair(id: id)
+            Task { await Server.shared.disconnect(id) }
+            return
+        } else {
+            Store.shared.unpairAll()
+            NotificationHistory.shared.clear()
+            ClipboardHistory.shared.clear()
+            AppModes.shared.clear()
+            IconCache.shared.clear()
+        }
+        Task { await Server.shared.stop(); await Server.shared.start() }
+    }
+
+    /// System language or an explicit choice: reading the global domain returns the system's own
+    /// list (such as "tr-TR"), which meant the "System" option never appeared selected.
+    private static var selectedLanguage: String {
+        let domain = UserDefaults.standard
+            .persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
+        return (domain["AppleLanguages"] as? [String])?.first ?? ""
+    }
+
+    private static var languages: [String] {
+        Bundle.main.localizations.filter { $0 != "Base" }.sorted()
+    }
+
+    /// The language's own endonym ("English", "Deutsch"); the code itself if the system does not know it.
+    private static func languageName(_ code: String) -> String {
+        (Locale.current.localizedString(forIdentifier: code) ?? code).capitalized
+    }
+
+    /// The new copy starts once this one has exited; SingleInstance would turn it away before.
+    private static func relaunch() {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; open \"$2\"",
+                          "relaunch", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
+        try? task.run()
+        NSApp.terminate(nil)
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        let commit = info?["AndroMacCommit"] as? String ?? "local"
+        return "\(short) (\(build) · \(commit))"
+    }
+}
+
+private struct UpdateSettings: View {
+    @ObservedObject private var updates = UpdateCheck.shared
+    @ObservedObject private var updater = Updater.shared
+    @State private var updateCheck = Store.shared.updateCheck
+    @State private var updateAutoInstall = Store.shared.updateAutoInstall
+    @State private var updateBeta = Store.shared.updateBeta
+
+    var body: some View {
         Section {
             Toggle(isOn: $updateCheck) {
-                Text("Check for updates")
+                Text("Check for updates daily")
             }
             .onChange(of: updateCheck) { _, v in
                 Store.shared.updateCheck = v
@@ -307,7 +541,7 @@ struct SettingsList: View {
             Toggle(isOn: $updateAutoInstall) {
                 Text("Install AndroMac updates automatically")
                 // Homebrew only ever carries stable releases.
-                Text(Updater.homebrew != nil && !updateBeta ? "Updates through Homebrew" : "Updates itself")
+                if Updater.homebrew != nil && !updateBeta { Text("Updates through Homebrew") }
             }
             .onChange(of: updateAutoInstall) { _, v in
                 Store.shared.updateAutoInstall = v
@@ -368,228 +602,6 @@ struct SettingsList: View {
         }
     }
 
-    @ViewBuilder
-    private var devices: some View {
-        // One section per pairing, so several phones are as visible here as in the panel, each
-        // with its own switch. Trust is per device, so removing it is per device too; "Forget all"
-        // is the old single-phone Unpair, kept for the case where you are handing the Mac on.
-        ForEach(Store.shared.pairedDevices) { device in
-            Section {
-                LabeledContent {
-                    Button("Forget", role: .destructive) { unpair(device.id) }
-                        .controlSize(.small)
-                } label: {
-                    VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                        Text(AppState.displayName(device.name) ?? String(localized: "Phone"))
-                        TimelineView(.everyMinute) { context in
-                            Text(deviceDetail(device, now: context.date))
-                        }
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
-                        // What tells two phones of the same model apart, for whoever needs it.
-                        .help([device.lastAddress, device.shortFingerprint].compactMap { $0 }.joined(separator: " · "))
-                    }
-                }
-                // Messages follows the panel's phone, so opening it here selects this one.
-                if state.devices.first(where: { $0.id == device.id })?.caps.contains("sms") == true {
-                    LabeledContent("Messages") {
-                        Button("Open") {
-                            state.showMessages(for: device.id)
-                        }
-                        .controlSize(.small)
-                    }
-                }
-            }
-        }
-
-        if Store.shared.pairedDevices.count != 1 {
-            Section {
-                if Store.shared.pairedDevices.isEmpty {
-                    Text("Open AndroMac on the phone to pair it.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    // It also wipes both histories and the app list, so it asks first.
-                    Button("Forget all devices", role: .destructive) { confirmForgetAll = true }
-                        .confirmationDialog("Forget all devices?", isPresented: $confirmForgetAll) {
-                            Button("Forget all devices", role: .destructive) { unpair(nil) }
-                        } message: {
-                            Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
-                        }
-                }
-            }
-        }
-
-        Section {
-            LabeledContent("This Mac", value: Store.shared.deviceName)
-        }
-        if !state.macEndpoints.isEmpty {
-            Section("This Mac’s addresses") {
-                ForEach(state.macEndpoints, id: \.self) { endpoint in
-                    LabeledContent {
-                        Button {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(endpoint, forType: .string)
-                        } label: {
-                            Label("Copy address", systemImage: "doc.on.doc")
-                                .labelStyle(.iconOnly)
-                        }
-                        .controlSize(.small)
-                        .help("Copy address")
-                    } label: {
-                        Text(endpoint)
-                            .monospaced()
-                            .textSelection(.enabled)
-                    }
-                }
-            }
-        }
-
-        // What every phone reports about itself; off, the phone never sends it.
-        Section("Battery and media") {
-            Toggle(isOn: $syncBattery) {
-                Text("Show the phone's battery")
-            }
-            .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
-            Toggle(isOn: $lowBatteryAlert) {
-                Text("Alert me on low battery")
-            }
-            .disabled(!syncBattery)
-            .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
-            Picker(selection: $lowBatteryThreshold) {
-                ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
-            } label: {
-                Text("Alert threshold")
-            }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
-            .disabled(!syncBattery || !lowBatteryAlert)
-            .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
-            Toggle(isOn: $syncMedia) {
-                Text("Show what's playing")
-            }
-            .onChange(of: syncMedia) { _, v in
-                Store.shared.syncMedia = v
-                // The device card reads the switch from `Store`, which publishes nothing:
-                // without this the last track stays on screen until something else redraws.
-                if !v { state.objectWillChange.send() }
-            }
-        }
-
-        // The APK has to get onto the phone somehow, and typing a GitHub URL on a phone keyboard
-        // is the worst part of setting this up. The code is drawn locally from a constant; it
-        // fetches nothing and works with the update check switched off.
-        Section {
-            LabeledContent {
-                QRCode(Release.latestURL)
-            } label: {
-                Text("Get the app on the phone")
-                Text("Scan to download it from GitHub")
-            }
-        }
-    }
-
-    /// The macOS grants, the same live list as the welcome window's. Android's own grants are not
-    /// repeated here: the phone is where they are changed.
-    private var permissions: some View {
-        Section {
-            PermissionList()
-        } header: {
-            Text("Permissions")
-        } footer: {
-            Text("Android permissions are on the phone, in AndroMac → Permissions").formNote()
-        }
-        .onAppear { SystemPermissions.shared.refresh() }
-    }
-
-    /// What a bug report or a curious user asks for, and nobody changes day to day.
-    @ViewBuilder
-    private var advanced: some View {
-        Section {
-            // Said once, here, next to the one setting that can send anything off the machine.
-            // It used to appear on the panel, in the footer and twice in this section, which is
-            // three times more often than anyone needs to read it.
-            Label {
-                Text("Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.")
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "lock.shield").foregroundStyle(.secondary)
-            }
-        } footer: {
-            Text("Stored only on this Mac. Cleared when you forget all devices.").formNote()
-        }
-
-        Section {
-            LabeledContent("This Mac's address", value: NetworkInfo.localIPv4() ?? String(localized: "no local network"))
-            LabeledContent("Bonjour service", value: "_andromac._tcp")
-            Button("Open Local Network settings") { SystemPermissions.openSettings(.localNetwork) }
-        } header: {
-            Text("Network")
-        } footer: {
-            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.").formNote()
-        }
-
-        MetricsSection()
-    }
-
-    /// Fingerprint and reachability: enough to tell two phones of the same model apart, and to see
-    /// which one the Mac is actually talking to right now. The panel's three words for it.
-    /// State, then what tells two phones apart: where it is on the Wi-Fi and when it was last here.
-    private func deviceDetail(_ device: PairedDevice, now: Date) -> String {
-        let parts: [String?]
-        if let live = state.devices.first(where: { $0.id == device.id }) {
-            parts = [String(localized: "Connected")]
-        } else {
-            parts = [String(localized: "Offline"),
-                     device.lastSeen.map { String(localized: "last seen \(RelativeTime.string($0, now: now))") }]
-        }
-        return parts.compactMap { $0 }.joined(separator: " · ")
-    }
-
-    /// Forget one device, or every device when `id` is nil. A forgotten phone is hung up on at
-    /// once; forgetting one leaves the other phones connected (PROTOCOL §3).
-    private func unpair(_ id: String?) {
-        if let id {
-            Store.shared.unpair(id: id)
-            Task { await Server.shared.disconnect(id) }
-            return
-        } else {
-            Store.shared.unpairAll()
-            NotificationHistory.shared.clear()
-            ClipboardHistory.shared.clear()
-            AppModes.shared.clear()
-            IconCache.shared.clear()
-        }
-        Task { await Server.shared.stop(); await Server.shared.start() }
-    }
-
-    /// System language or an explicit choice: reading the global domain returns the system's own
-    /// list (such as "tr-TR"), which meant the "System" option never appeared selected.
-    private static var selectedLanguage: String {
-        let domain = UserDefaults.standard
-            .persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
-        return (domain["AppleLanguages"] as? [String])?.first ?? ""
-    }
-
-    private static var languages: [String] {
-        Bundle.main.localizations.filter { $0 != "Base" }.sorted()
-    }
-
-    /// The language's own endonym ("English", "Deutsch"); the code itself if the system does not know it.
-    private static func languageName(_ code: String) -> String {
-        (Locale.current.localizedString(forIdentifier: code) ?? code).capitalized
-    }
-
-    /// The new copy starts once this one has exited; SingleInstance would turn it away before.
-    private static func relaunch() {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; open \"$2\"",
-                          "relaunch", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
-        try? task.run()
-        NSApp.terminate(nil)
-    }
-
     /// What the installer is doing, or why it stopped. Nil while it has nothing to say.
     private var installStatus: String? {
         switch updater.phase {
@@ -617,14 +629,6 @@ struct SettingsList: View {
             return String(localized: "\(release.label) available · checked \(ago)")
         }
         return String(localized: "Up to date · checked \(ago)")
-    }
-
-    private static var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
-        let commit = info?["AndroMacCommit"] as? String ?? "local"
-        return "\(short) (\(build) · \(commit))"
     }
 }
 

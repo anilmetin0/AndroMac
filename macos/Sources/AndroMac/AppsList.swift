@@ -47,7 +47,7 @@ struct AppsList: View {
             )
 
             if !matches.isEmpty {
-                Text("Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound.")
+                Text("Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds.")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,30 +122,24 @@ private struct BannerPicker: View {
                 Button { modes.mute(pkg, until: nil) } label: { Image(systemName: "moon.fill") }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.indigo)
+                    .accessibilityLabel("Unmute")
                     .help("Muted. Click to unmute")
             }
         }
     }
 }
 
-/// Icon, name and package; dimmed while the phone sends nothing for it.
+/// Keep the package available to distinguish apps with the same display name.
 private struct AppCell: View {
     let app: AppModes.App
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
             AppIcon(pkg: app.pkg, fallback: app.label, size: Theme.Size.rowIcon)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(app.label).font(Theme.Font.heading).lineLimit(1)
-                Text(app.pkg)
-                    .font(Theme.Font.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+            Text(app.label).font(Theme.Font.heading).lineLimit(1)
+                .help(Text(verbatim: app.pkg))
         }
         .padding(.vertical, Theme.Space.hair)
-        .opacity(app.mode == .off ? 0.55 : 1)
     }
 }
 

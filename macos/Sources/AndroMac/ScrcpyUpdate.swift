@@ -124,12 +124,12 @@ struct ScrcpySettings: View {
                     else if update.failed { Text("Installation failed. Check for updates and try again.") }
                 }
                 if !offer.notes.isEmpty {
-                    DisclosureGroup("Release notes") {
+                    TitleDisclosure("Release notes") {
                         Text(verbatim: offer.notes).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            DisclosureGroup("Licenses") {
+            TitleDisclosure("Licenses") {
                 Text(verbatim: "scrcpy · Apache-2.0\nadb (Android SDK Platform-Tools) · Apache-2.0")
                     .textSelection(.enabled)
                 Button("Show license files") {

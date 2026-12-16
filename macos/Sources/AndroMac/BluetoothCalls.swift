@@ -377,7 +377,7 @@ struct BluetoothCallSettings: View {
                     ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
                 } label: {
                     Text("Phone")
-                    Text("Choose the Bluetooth phone to use for calls.")
+                    Text("Use this Bluetooth phone for calls.")
                 }
                 .disabled(calls.connected || calls.connecting)
             }

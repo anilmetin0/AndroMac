@@ -15,23 +15,13 @@ struct DeviceList: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Re-read on each redraw: pairing and unpairing both change it, and it is a handful of items.
-    /// `state.pairedDevicesChanged` is what makes that redraw happen after a write (see `Store`).
-    private var paired: [PairedDevice] {
-        _ = state.pairedDevicesChanged
-        return Store.shared.pairedDevices
-    }
-
-    /// The phone that is open. It follows the focused device, so switching also decides which
-    /// phone the clipboard and file buttons under the card talk to.
-    private var selected: PairedDevice? {
-        paired.first { $0.id == state.focusedDeviceID } ?? paired.first
-    }
-
     var body: some View {
+        let _ = state.pairedDevicesChanged
+        let paired = Store.shared.pairedDevices
+        let selected = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Navigation, so it sits on the panel above the card, not inside it.
-            if paired.count > 1 { switcher }
+            if paired.count > 1 { switcher(paired, selected: selected) }
             // Only the open phone's card: one without a track has no player, and keeping every
             // card laid out held the tallest one's height as an empty gap under the actions.
             if let selected {
@@ -54,7 +44,7 @@ struct DeviceList: View {
     /// Up to three phones: segments under a glass thumb that can be held and dragged across them,
     /// as the system's own on macOS 26. More would not fit a readable name, so they become a menu.
     @ViewBuilder
-    private var switcher: some View {
+    private func switcher(_ paired: [PairedDevice], selected: PairedDevice?) -> some View {
         // The segmented picker snaps between phones even on macOS 27. Keep the lens under
         // the pointer and commit the new device only when the user releases it.
         if paired.count > 3 {
@@ -648,7 +638,7 @@ struct PhonePage: View {
     /// The phone, then its calls, in the grouped form every settings page uses, so edges and
     /// widths line up with the rest of the window.
     var body: some View {
-        _ = state.pairedDevicesChanged
+        let _ = state.pairedDevicesChanged
         let paired = Store.shared.pairedDevices
         let device = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
         return Group {
