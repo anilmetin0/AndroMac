@@ -308,7 +308,7 @@ struct MainWindow: View {
         switch state.requestedTab {
         case .phone: PhonePage()
         case .messages: MessagesView()
-        case .notifications: HistoryList(query: query)
+        case .notifications: HistoryList(query: $query)
         case .clipboard: ClipboardList(query: query)
         case .apps: AppsList(query: query)
         case .setting(let section): SettingsList(section: section)

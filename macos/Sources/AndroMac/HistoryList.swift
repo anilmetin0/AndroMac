@@ -8,7 +8,9 @@ struct HistoryList: View {
 
     @ObservedObject private var history = NotificationHistory.shared
     /// The window's search field, which belongs to the window rather than to the page.
-    let query: String
+    @Binding var query: String
+    @State private var highlighted: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
 
@@ -31,45 +33,67 @@ struct HistoryList: View {
             // their whole content, not the notification key: the list keeps a row's measured height
             // for as long as its identity lasts, so a notification updated in place (short text, then
             // the long one) stayed at the old height and showed half a line until it was scrolled.
-            List {
-                ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                    Section {
-                        ForEach(group.entries, id: \.self) { entry in
-                            // Pass the active state explicitly so a new search does not rebuild unchanged cards.
-                            let showActions = !entry.buttons.isEmpty && history.activeIDs.contains(entry.id)
-                            HistoryRow(entry: entry, showActions: showActions)
-                                // The row's own top and leading room holds the × (HistoryRow.closeRoom).
-                                .listRowInsets(EdgeInsets(
-                                    top: 0, leading: 0,
-                                    bottom: Theme.Space.tight, trailing: Theme.Space.small
-                                ))
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
-                                // The system's own swipe: Clear is uncovered, a full swipe clears.
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    // Grey, as Notification Center's: clearing is not a deletion on the phone.
-                                    Button("Clear") { Self.remove(entry) }.tint(.gray)
-                                }
-                                .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(historyDays(matches, date: \.date), id: \.day) { group in
+                        Section {
+                            ForEach(group.entries, id: \.self) { entry in
+                                // Pass the active state explicitly so a new search does not rebuild unchanged cards.
+                                let showActions = !entry.buttons.isEmpty && history.activeIDs.contains(entry.id)
+                                HistoryRow(entry: entry, showActions: showActions, selected: highlighted == entry.id)
+                                    // The row's own top and leading room holds the × (HistoryRow.closeRoom).
+                                    .listRowInsets(EdgeInsets(
+                                        top: 0, leading: 0,
+                                        bottom: Theme.Space.tight, trailing: Theme.Space.small
+                                    ))
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                                    // The system's own swipe: Clear is uncovered, a full swipe clears.
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        // Grey, as Notification Center's: clearing is not a deletion on the phone.
+                                        Button("Clear") { Self.remove(entry) }.tint(.gray)
+                                    }
+                                    .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+                            }
+                        } header: {
+                            Text(Self.heading(group.day))
+                                .font(Theme.Font.body.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.leading, Theme.Space.small)
                         }
-                    } header: {
-                        Text(Self.heading(group.day))
-                            .font(Theme.Font.body.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, Theme.Space.small)
                     }
                 }
+                .listStyle(.inset)
+                .scrollContentBackground(.hidden)
+                .softScrollEdges()
+                .emptyState(
+                    matches.isEmpty,
+                    symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
+                    message: history.entries.isEmpty
+                        ? String(localized: "Notifications from your phone appear here.")
+                        : String(localized: "No notifications match your search.")
+                )
+                .onChange(of: history.reveal?.token, initial: true) {
+                    guard history.reveal != nil else { return }
+                    query = ""
+                    app = nil
+                    highlighted = nil
+                }
+                // Wait for both the disk load and the unfiltered List to commit before scrolling.
+                .task(id: query.isEmpty && app == nil && (history.loaded || DemoMode.isOn) ? history.reveal?.token : nil) {
+                    guard query.isEmpty, app == nil, history.loaded || DemoMode.isOn,
+                          let request = history.reveal else { return }
+                    defer {
+                        if history.reveal?.token == request.token { history.reveal = nil }
+                    }
+                    guard let target = matches.first(where: { $0.matchesBanner(id: request.id, peer: request.peer) }) else { return }
+                    proxy.scrollTo(target, anchor: .center)
+                    highlighted = target.id
+                    try? await Task.sleep(for: .seconds(1.4))
+                    guard history.reveal?.token == request.token else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { highlighted = nil }
+                }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .softScrollEdges()
-            .emptyState(
-                matches.isEmpty,
-                symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
-                message: history.entries.isEmpty
-                    ? String(localized: "Notifications from your phone appear here.")
-                    : String(localized: "No notifications match your search.")
-            )
         }
         .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.
@@ -133,6 +157,7 @@ struct HistoryList: View {
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
     let showActions: Bool
+    let selected: Bool
     @State private var copied = false
     @State private var hovered = false
     /// A long notification shows its first lines until opened, as Notification Center folds one.
@@ -203,6 +228,14 @@ struct HistoryRow: View {
         .background {
             Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
+        .overlay {
+            if selected {
+                RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
         // The panel's own ×, on the card's rounded corner as Notification Center puts it: the
         // overlay sits on the card, not on the room around it, whose corner is off the card.
         .overlay(alignment: .topLeading) {

@@ -16,6 +16,10 @@ public struct NotificationHistoryEntry: Identifiable, Codable, Hashable, Sendabl
     public let actions: [NotificationAction]?
 
     public var phoneID: String { notificationID ?? id }
+    public func matchesBanner(id: String, peer: String) -> Bool {
+        !id.isEmpty && !peer.isEmpty && self.peer == peer && phoneID == id
+    }
+
     public var buttons: [NotificationAction] { actions ?? [] }
 
     public init(id: String, app: String, pkg: String, title: String, text: String, date: Date, image: String? = nil, peer: String? = nil, actions: [NotificationAction]? = nil) {
