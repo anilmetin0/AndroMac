@@ -15,6 +15,7 @@ struct SettingsList: View {
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
     @AppStorage("clipboardDays") private var clipboardDays = 0
     @AppStorage("notificationDays") private var notificationDays = 0
+    @AppStorage("appNameOnly") private var appNameOnly = false
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     /// Picked in the main window's sidebar.
@@ -254,6 +255,10 @@ struct SettingsList: View {
             }
             .disabled(!syncNotifications)
             .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
+            Toggle(isOn: $appNameOnly) {
+                Text("Show only the app name in banners")
+                Text("The panel and history keep what the phone sends. Title only limits what leaves the phone.")
+            }
             Toggle(isOn: $notificationSound) {
                 Text("Play notification sounds")
             }

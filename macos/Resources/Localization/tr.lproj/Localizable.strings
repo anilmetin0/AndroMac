@@ -493,3 +493,5 @@
 "1 day" = "1 gün";
 "7 days" = "7 gün";
 "30 days" = "30 gün";
+"Show only the app name in banners" = "Afişlerde yalnızca uygulama adını göster";
+"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Yalnızca başlık, telefondan gönderilen içeriği sınırlar.";

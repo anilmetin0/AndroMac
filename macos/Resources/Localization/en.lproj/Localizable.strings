@@ -328,6 +328,7 @@
 "Show less" = "Show less";
 "Show license files" = "Show license files";
 "Show more" = "Show more";
+"Show only the app name in banners" = "Show only the app name in banners";
 "Show phone battery in the menu bar" = "Show phone battery in the menu bar";
 "Show phone notifications" = "Show phone notifications";
 "Show the phone's battery" = "Show the phone's battery";
@@ -365,6 +366,7 @@
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
+"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "The panel and history keep what the phone sends. Title only limits what leaves the phone.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";
