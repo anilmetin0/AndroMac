@@ -287,20 +287,13 @@ struct SettingsList: View {
             .pickerStyle(.segmented)
             .controlSize(.small)
             .onChange(of: mirrorMaxSize) { _, v in Store.shared.mirrorMaxSize = v }
-            LabeledContent("scrcpy", value: mirrorTools)
+            ScrcpySettings()
         } header: {
             Text("Screen mirroring")
         } footer: {
             Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
         }
     }
-
-    /// Where the running copy of scrcpy comes from, so a bug report can say. Looked up when the
-    /// settings open, not on every redraw: it stats a handful of paths.
-    @State private var mirrorTools: String = {
-        guard let tools = ScreenMirror.Tools.find() else { return String(localized: "Not installed") }
-        return tools.server == nil ? tools.scrcpy.path : String(localized: "Included")
-    }()
 
     private var updatesSection: some View {
         Section {
@@ -312,7 +305,7 @@ struct SettingsList: View {
                 if v { updates.checkIfDue() }
             }
             Toggle(isOn: $updateAutoInstall) {
-                Text("Install updates automatically")
+                Text("Install AndroMac updates automatically")
                 // Homebrew only ever carries stable releases.
                 Text(Updater.homebrew != nil && !updateBeta ? "Updates through Homebrew" : "Updates itself")
             }
@@ -371,7 +364,7 @@ struct SettingsList: View {
         } header: {
             Text("Updates")
         } footer: {
-            Text("Asks api.github.com once a day, sending only the app version.").formNote()
+            Text("Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.").formNote()
         }
     }
 
