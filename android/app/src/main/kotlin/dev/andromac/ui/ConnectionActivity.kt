@@ -80,6 +80,7 @@ class ConnectionActivity : ComponentActivity() {
                                 } else null,
                                 interaction = Modifier.combinedClickable(
                                     role = Role.Button,
+                                    onLongClickLabel = stringResource(R.string.unpair),
                                     onLongClick = { forgetting = row.mac },
                                     onClick = {
                                         if (row.active) {

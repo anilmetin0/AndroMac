@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -43,13 +45,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -121,7 +124,7 @@ class OnboardingActivity : ComponentActivity() {
                 }
             }
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                Column(Modifier.safeDrawingPadding()) {
+                Column(Modifier.safeDrawingPadding().wrapContentWidth().widthIn(max = 640.dp).fillMaxWidth()) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.screen),
                         verticalAlignment = Alignment.CenterVertically,
@@ -157,7 +160,7 @@ class OnboardingActivity : ComponentActivity() {
                 )
             }
             Text(
-                stringResource(s.titleRes), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                stringResource(s.titleRes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
             if (s.bodyRes != 0) {

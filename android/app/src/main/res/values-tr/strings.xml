@@ -130,7 +130,7 @@
     <string name="settings_language">Dil</string>
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_setup">Kurulum rehberi</string>
-    <string name="settings_devices">Cihazlar</string>
+    <string name="settings_devices">Mac’ler</string>
     <string name="settings_sync_sharing">Eşitleme ve paylaşım</string>
     <string name="settings_mac_address">Mac adresi</string>
     <string name="settings_mac_address_auto">Otomatik</string>
@@ -372,7 +372,7 @@
 
     <!-- settings screen -->
     <string name="settings_title">Ayarlar</string>
-    <string name="section_app">Uygulama</string>
+    <string name="section_app">Gizlilik ve güncellemeler</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_source">GitHub\'da AndroMac</string>
     <string name="reset_title">AndroMac\'i sıfırla</string>
@@ -408,7 +408,9 @@
     <!-- redesign -->
     <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
     <string name="state_connecting">Bağlanıyor…</string>
-    <string name="settings_support">Destek</string>
+    <string name="settings_general">Genel</string>
     <string name="settings_bug_report">Hata raporunu paylaş</string>
     <string name="settings_bug_report_note">Sürüm, durum ve son kayıtlar</string>
+    <string name="step_complete">Tamamlandı</string>
+    <string name="step_pending">Bekliyor</string>
 </resources>

@@ -13,11 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
-import dev.andromac.core.Protocol
-import dev.andromac.core.Version
-import org.json.JSONObject
 import dev.andromac.core.NetworkInfo
+import dev.andromac.core.Protocol
 import dev.andromac.core.Store
+import dev.andromac.core.Version
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
@@ -33,6 +32,7 @@ import dev.andromac.ui.main.PairingSheet
 import dev.andromac.ui.main.PairingUi
 import dev.andromac.ui.main.UpdateOfferDialog
 import dev.andromac.ui.theme.setAndroMacContent
+import org.json.JSONObject
 
 /**
  * The home screen.
@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         store = Store(this)
         fakeUpdateIfAsked()
-        render(Link.state)
+        // onResume builds the first state before the first frame.
         setAndroMacContent {
             ui?.let { MainScreen(it, actions) }
             when (val d = dialog) {
