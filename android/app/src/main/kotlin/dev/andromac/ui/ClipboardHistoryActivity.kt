@@ -9,6 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -53,10 +56,23 @@ class ClipboardHistoryActivity : ComponentActivity() {
         bridge = ClipboardBridge(this, Store(this))
         setAndroMacContent {
             val history = entries
+            var confirmClear by remember { mutableStateOf(false) }
+            if (confirmClear) AlertDialog(
+                onDismissRequest = { confirmClear = false },
+                title = { Text(stringResource(R.string.history_clear_confirm)) },
+                confirmButton = {
+                    TextButton(onClick = { confirmClear = false; ClipHistory.clear() }) {
+                        Text(stringResource(R.string.history_clear))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) }
+                },
+            )
             AndroMacScaffold(
                 stringResource(R.string.history_title), onBack = ::finish,
                 actions = {
-                    if (history.isNotEmpty()) IconButton(onClick = { ClipHistory.clear() }) {
+                    if (history.isNotEmpty()) IconButton(onClick = { confirmClear = true }) {
                         Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.history_clear))
                     }
                 },
