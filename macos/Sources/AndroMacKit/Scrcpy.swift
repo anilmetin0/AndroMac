@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 public enum Scrcpy {
-    public enum Resolution: Int {
+    public enum Resolution: Int, Codable, CaseIterable, Sendable {
         case automatic = -1, native = 0, high = 1920, balanced = 1280, battery = 1024
 
         public func limit(displayPixels: Int) -> Int {
@@ -17,6 +17,67 @@ public enum Scrcpy {
             case .balanced: args += ["--video-bit-rate=4M", "--max-fps=60"]
             default: break
             }
+            return args
+        }
+    }
+
+    public struct Capabilities: Equatable, Sendable {
+        public let rates: [Int]
+        public let codecs: [String]
+
+        public init(display: String, encoders: String) {
+            let line = display.split(separator: "\n").first { $0.contains("supportedModes") } ?? ""
+            let candidates = line.matches(of: /(?:fps|refreshRate)[= ]+([0-9.]+)/).compactMap { Double($0.1) }
+            let extra = line.firstMatch(of: /supportedRefreshRates[ =]+\[([0-9., ]+)\]/)?.1 ?? ""
+            let rates = candidates + extra.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+            let available = Set(rates.map { $0.rounded() })
+            self.rates = [30, 60, 90, 120].filter { available.contains(Double($0)) }
+            codecs = ["h264", "h265", "av1"].filter { encoders.contains("--video-codec=\($0) ") }
+        }
+    }
+
+    public struct Quality: Codable, Equatable, Sendable {
+        public var profile: Resolution?
+        public var size: Int
+        public var fps: Int
+        public var mbps: Int
+        public var codec = "h264"
+        public var audio = true
+        public var source = "output"
+        public var screenOff = false
+        public var awake = true
+        public var onTop = false
+
+        public init(profile: Resolution) {
+            self.profile = profile
+            size = profile.rawValue
+            fps = profile == .battery ? 30 : profile == .balanced ? 60 : 0
+            mbps = profile == .battery ? 2 : profile == .balanced ? 4 : 8
+        }
+
+        public static func load(_ defaults: UserDefaults) -> Self {
+            if let data = defaults.data(forKey: "mirrorQuality"),
+               let saved = try? JSONDecoder().decode(Self.self, from: data) { return saved }
+            var q = Self(profile: Resolution(rawValue: defaults.integer(forKey: "mirrorMaxSize")) ?? .native)
+            q.audio = defaults.object(forKey: "mirrorAudio") as? Bool ?? true
+            q.awake = defaults.object(forKey: "mirrorStayAwake") as? Bool ?? true
+            q.screenOff = defaults.bool(forKey: "mirrorScreenOff")
+            return q
+        }
+
+        public func arguments(displayPixels: Int, capabilities: Capabilities) -> [String] {
+            var args = [String]()
+            let pixels = size == -1 ? displayPixels : size
+            if pixels > 0 { args.append("--max-size=\(pixels)") }
+            if mbps != 8 { args.append("--video-bit-rate=\(mbps)M") }
+            if fps > 0, profile != nil || capabilities.rates.contains(fps) { args.append("--max-fps=\(fps)") }
+            let selected = capabilities.codecs.contains(codec) ? codec : capabilities.codecs.first
+            if let selected, selected != "h264" { args.append("--video-codec=\(selected)") }
+            if !audio { args.append("--no-audio") }
+            else if source != "output" { args.append("--audio-source=\(source)") }
+            if screenOff { args.append("--turn-screen-off") }
+            if awake { args.append("--stay-awake") }
+            if onTop { args.append("--always-on-top") }
             return args
         }
     }

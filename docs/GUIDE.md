@@ -173,7 +173,7 @@ arriving. To stop using a phone with this Mac, forget it in Settings → Phones.
 | Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
 | Phone controls | Mac to phone | Ringer (ring, vibrate, silent) and media volume from the panel, plus a test notification. Silencing needs Do Not Disturb access on the phone. |
-| Files | Both ways | Share from the phone's share sheet, or drop files onto the Mac panel. Files sent while the other side is away wait and go out once it connects. Files are accepted without asking; turn auto-accept off to be asked first. Files go to Downloads by default (change this under Sharing → Files), are checked when they arrive, and are never opened for you. |
+| Files | Both ways | Share from the phone's share sheet, or drop files onto the Mac panel. Files sent while the other side is away wait and go out once it connects. Files are accepted without asking; turn auto-accept off to be asked first. Files go to Downloads by default (change this under Sync & sharing → Files), are checked when they arrive, and are never opened for you. |
 | Messages | Both ways | SMS conversations on the Messages page of the Mac's window (⌘⇧M, or the message button on the phone's card): the 50 most recent conversations, the last 200 texts of each, replies and new texts sent through the phone. SMS only, no MMS, RCS or chat apps. Off until you turn it on in the phone's Settings → Messages. Nothing is stored on the Mac. |
 | Several phones | Mac | More than one phone can be connected at once. The panel shows them as tabs. Each one can be disconnected on its own and has its own clipboard switch. Settings → Devices lists every phone with its IP address and when it was last seen, and is where you forget one. |
 | Several Macs | Phone | A phone can remember more than one Mac and switch between them in Settings → Connection. |
@@ -240,8 +240,9 @@ phone yourself:
 3. The phone's screen opens in a window. Close the window to stop.
 
 While Wireless debugging is off the panel says so, and **Open on phone** opens that setting on
-the phone. Once it is on, the Mac continues by itself. Settings → Screen mirroring has sound, turning the
-phone's screen off, keeping it awake, and a resolution limit.
+the phone. Once it is on, the Mac continues by itself. Choose a preset or enter a custom long edge and bit rate in **Calls & screen → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
+
+Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌘ or ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
@@ -306,7 +307,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Page | What is on it |
 |---|---|
 | Messages | The phone's SMS conversations on the left, the open one on the right. ⌘N starts a new text, ⌘⇧M opens the page from anywhere. |
-| Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. | Choose Never, 1, 7 or 30 days separately for notifications and clipboard. The Mac removes expired entries on load and when adding an entry. App name only hides banner content, pictures and message actions. Title only filters content on the phone, including for history.
+| Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. |
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Full, Title only or Off for every app on the phone. |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
@@ -317,6 +318,12 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Permissions | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
 | Updates | See [Updates](#updates). |
 | Advanced | The privacy note explains that sync is end-to-end encrypted over Wi-Fi or your own VPN. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |
+
+Choose Never, 1, 7 or 30 days separately for notifications and clipboard. The Mac removes expired entries on load and when adding an entry. App name only hides banner content, pictures and message actions. Title only filters content on the phone, including for history.
+
+Use **…** in the panel or notification settings to mute all alerts for an hour, until 6 PM today, until 8 AM tomorrow or until you resume them. This includes calls and codes. With several paired phones, each can follow shared settings, show silent banners, keep history only or turn notifications off.
+
+Enable full charge alerts in **Phones → Battery and media**. Connecting an already full phone produces no alert. Choose a folder in **Sync & sharing → Files**. If it becomes unavailable, the Mac tells you once and switches back to Downloads.
 
 ## Troubleshooting
 

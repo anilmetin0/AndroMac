@@ -13,6 +13,33 @@ struct ScrcpyTests {
         #expect(Size.battery.arguments(displayPixels: 1500) == ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"])
     }
 
+    @Test func qualityMigrationAndCapabilities() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let phone = Scrcpy.Capabilities(display: "supportedRefreshRates [120.00001, 30.0] supportedModes [{fps=60.0}]",
+                                        encoders: "--video-codec=h264 a\n--video-codec=h265 b")
+        #expect(phone.rates == [30, 60, 120])
+        #expect(phone.codecs == ["h264", "h265"])
+        for profile in Scrcpy.Resolution.allCases {
+            defaults.set(profile.rawValue, forKey: "mirrorMaxSize")
+            let q = Scrcpy.Quality.load(defaults)
+            #expect(q.arguments(displayPixels: 1600, capabilities: phone) == profile.arguments(displayPixels: 1600) + ["--stay-awake"])
+        }
+        defaults.set(false, forKey: "mirrorAudio")
+        defaults.set(false, forKey: "mirrorStayAwake")
+        defaults.set(true, forKey: "mirrorScreenOff")
+        var q = Scrcpy.Quality.load(defaults)
+        #expect(!q.audio && !q.awake && q.screenOff)
+        q.profile = nil
+        q.size = 1728
+        q.codec = "av1"
+        q.fps = 90
+        defaults.set(try JSONEncoder().encode(q), forKey: "mirrorQuality")
+        #expect(Scrcpy.Quality.load(defaults) == q)
+        #expect(q.arguments(displayPixels: 1600, capabilities: phone) == ["--max-size=1728", "--video-bit-rate=2M", "--no-audio", "--turn-screen-off"])
+    }
+
     @Test func checkInterval() {
         let now = Date()
         #expect(!Scrcpy.checkDue(last: now.addingTimeInterval(-86399), now: now, interval: 86400))

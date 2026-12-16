@@ -34,10 +34,6 @@ struct SettingsList: View {
     @State private var clipboardPull = Store.shared.clipboardPull
     @State private var language = SettingsList.selectedLanguage
     private let initialLanguage = SettingsList.selectedLanguage
-    @State private var mirrorAudio = Store.shared.mirrorAudio
-    @State private var mirrorScreenOff = Store.shared.mirrorScreenOff
-    @State private var mirrorStayAwake = Store.shared.mirrorStayAwake
-    @State private var mirrorMaxSize = Store.shared.mirrorMaxSize
     @State private var confirmForgetAll = false
     @State private var confirmReset = false
 
@@ -322,35 +318,8 @@ struct SettingsList: View {
 
     private var mirroring: some View {
         Section {
-            Toggle(isOn: $mirrorAudio) {
-                Text("Play the phone's sound on the Mac")
-            }
-            .onChange(of: mirrorAudio) { _, v in Store.shared.mirrorAudio = v }
-            Toggle(isOn: $mirrorScreenOff) {
-                Text("Turn off the phone's screen while mirroring")
-            }
-            .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
-            Toggle(isOn: $mirrorStayAwake) {
-                Text("Keep the phone awake while charging")
-            }
-            .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
-            Picker(selection: $mirrorMaxSize) {
-                Text("Automatic").tag(Scrcpy.Resolution.automatic)
-                Text("Full").tag(Scrcpy.Resolution.native)
-                Text("High").tag(Scrcpy.Resolution.high)
-                Text("Balanced").tag(Scrcpy.Resolution.balanced)
-                Text("Battery saver").tag(Scrcpy.Resolution.battery)
-            } label: {
-                Text("Maximum resolution")
-                let pixels = mirrorMaxSize.limit(displayPixels: ScreenMirror.displayPixels)
-                if pixels > 0 {
-                    Text("Up to \(pixels) px on the long edge")
-                } else {
-                    Text("Phone’s native resolution")
-                }
-            }
-            .pickerStyle(.menu)
-            .onChange(of: mirrorMaxSize) { _, v in Store.shared.mirrorMaxSize = v }
+            MirrorOptions(device: state.focusedDevice?.id)
+            Text("Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.").formNote()
             ScrcpySettings()
         } header: {
             Text("Screen mirroring")
@@ -849,5 +818,116 @@ private struct PhoneAlerts: View {
             Text("History only").tag("history")
             Text("Off").tag("off")
         }.disabled(!Store.shared.syncNotifications)
+    }
+}
+
+struct MirrorOptions: View {
+    let device: String?
+    var compact = false
+    @ObservedObject private var mirror = ScreenMirror.shared
+    private var q: Scrcpy.Quality { mirror.quality }
+
+    private func field<T>(_ key: WritableKeyPath<Scrcpy.Quality, T>) -> Binding<T> {
+        Binding(get: { q[keyPath: key] }, set: { value in
+            var next = q
+            next[keyPath: key] = value
+            next.profile = nil
+            mirror.quality = next
+        })
+    }
+
+    private var profile: Binding<Scrcpy.Resolution?> {
+        Binding(get: { q.profile }, set: { value in
+            guard let value else { return }
+            var next = Scrcpy.Quality(profile: value)
+            next.audio = q.audio
+            next.source = q.source
+            next.screenOff = q.screenOff
+            next.awake = q.awake
+            next.onTop = q.onTop
+            mirror.quality = next
+        })
+    }
+
+    var body: some View {
+        let caps = device.flatMap { mirror.capabilities[$0] }
+        let rates = caps?.rates ?? []
+        let codecs = caps?.codecs ?? []
+        Picker("Quality", selection: profile) {
+            Text("Automatic").tag(Scrcpy.Resolution.automatic as Scrcpy.Resolution?)
+            Text("Full").tag(Scrcpy.Resolution.native as Scrcpy.Resolution?)
+            Text("High").tag(Scrcpy.Resolution.high as Scrcpy.Resolution?)
+            Text("Balanced").tag(Scrcpy.Resolution.balanced as Scrcpy.Resolution?)
+            Text("Battery saver").tag(Scrcpy.Resolution.battery as Scrcpy.Resolution?)
+            if q.profile == nil { Text("Custom").tag(nil as Scrcpy.Resolution?) }
+        }
+        Picker("Maximum resolution", selection: field(\.size)) {
+            Text("Automatic").tag(-1)
+            Text("Phone’s native resolution").tag(0)
+            ForEach(Array(Set([1024, 1280, 1920, 2560, 3840, q.size].filter { $0 > 0 })).sorted(), id: \.self) { size in
+                Text(verbatim: "\(size) px").tag(size)
+            }
+        }
+        if !compact {
+            MirrorNumber(label: "Long edge (px)", value: field(\.size), range: 128...16384)
+            if q.size == -1 { Text("Up to \(ScreenMirror.displayPixels) px on the long edge").formNote() }
+            MirrorNumber(label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
+        } else {
+            Picker("Bit rate (Mb/s)", selection: field(\.mbps)) {
+                ForEach(Array(Set([2, 4, 8, 12, 16, 24, 32, q.mbps])).sorted(), id: \.self) { rate in
+                    Text(verbatim: String(rate)).tag(rate)
+                }
+            }
+        }
+        if caps != nil {
+            Picker("Frame rate", selection: Binding(get: { rates.contains(q.fps) ? q.fps : 0 },
+                                                    set: { field(\.fps).wrappedValue = $0 })) {
+                Text("Automatic").tag(0)
+                ForEach(rates, id: \.self) { rate in Text(verbatim: "\(rate) FPS").tag(rate) }
+            }
+            if let first = codecs.first {
+                Picker("Video codec", selection: Binding(get: { codecs.contains(q.codec) ? q.codec : first },
+                                                        set: { field(\.codec).wrappedValue = $0 })) {
+                    ForEach(codecs, id: \.self) { codec in Text(verbatim: codec.uppercased()).tag(codec) }
+                }
+            }
+        } else if !compact {
+            Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
+        }
+        Toggle("Play the phone's sound on the Mac", isOn: field(\.audio))
+        if q.audio {
+            Picker("Audio source", selection: field(\.source)) {
+                Text("Phone output").tag("output")
+                Text("App playback").tag("playback")
+                Text("Phone microphone").tag("mic")
+            }
+        }
+        Toggle("Turn off the phone's screen while mirroring", isOn: field(\.screenOff))
+        Toggle("Keep the phone awake while charging", isOn: field(\.awake))
+        Toggle("Always on top", isOn: field(\.onTop))
+    }
+}
+
+private struct MirrorNumber: View {
+    let label: LocalizedStringKey
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    @State private var draft = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        LabeledContent(label) {
+            TextField("Custom", text: $draft)
+                .labelsHidden().frame(width: 90).multilineTextAlignment(.trailing).focused($editing)
+                .onChange(of: value, initial: true) { _, number in
+                    if !editing { draft = number > 0 ? String(number) : "" }
+                }
+                .onChange(of: draft) { _, text in
+                    if editing, let number = Int(text), range.contains(number), number != value { value = number }
+                }
+                .onChange(of: editing) { _, active in
+                    if !active { draft = value > 0 ? String(value) : "" }
+                }
+        }
     }
 }

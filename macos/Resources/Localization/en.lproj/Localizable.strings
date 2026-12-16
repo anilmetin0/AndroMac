@@ -38,6 +38,7 @@
 "Allow USB debugging on the phone." = "Allow USB debugging on the phone.";
 "Allow" = "Allow";
 "Allowed" = "Allowed";
+"Always on top" = "Always on top";
 "Android Emulator" = "Android Emulator";
 "AndroMac %@ is available" = "AndroMac %@ is available";
 "AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac can't update itself in this folder. Move it to Applications and try again.";
@@ -50,11 +51,13 @@
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
 "Answer" = "Answer";
+"App playback" = "App playback";
 "App" = "App";
 "Appearance" = "Appearance";
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
 "Apps" = "Apps";
+"Audio source" = "Audio source";
 "Auto" = "Auto";
 "Automatic" = "Automatic";
 "Back" = "Back";
@@ -63,6 +66,7 @@
 "Battery %lld%%, %@" = "Battery %lld%%, %@";
 "Battery and media" = "Battery and media";
 "Battery saver" = "Battery saver";
+"Bit rate (Mb/s)" = "Bit rate (Mb/s)";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
 "Bluetooth" = "Bluetooth";
@@ -119,6 +123,7 @@
 "Could not read the shared files. Try sharing them from Finder." = "Could not read the shared files. Try sharing them from Finder.";
 "Could not send files" = "Could not send files";
 "Could not send the action. Reconnect your phone and try again." = "Could not send the action. Reconnect your phone and try again.";
+"Custom" = "Custom";
 "Dark" = "Dark";
 "Decline" = "Decline";
 "Delete old entries" = "Delete old entries";
@@ -138,7 +143,6 @@
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
 "Expanded" = "Expanded";
 "File received" = "File received";
-"Files are saved to Downloads." = "Files are saved to Downloads.";
 "Files" = "Files";
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folder unavailable. Incoming files will go to Downloads." = "Folder unavailable. Incoming files will go to Downloads.";
@@ -149,6 +153,7 @@
 "Forget" = "Forget";
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
+"Frame rate" = "Frame rate";
 "Full" = "Full";
 "full" = "full";
 "General" = "General";
@@ -173,7 +178,6 @@
 "Installing. AndroMac will restart itself." = "Installing. AndroMac will restart itself.";
 "Installing…" = "Installing…";
 "Invalid number" = "Invalid number";
-"It is saved to your Downloads folder and never opened automatically." = "It is saved to your Downloads folder and never opened automatically.";
 "Keep private copies on this Mac" = "Keep private copies on this Mac";
 "Keep the phone awake while charging" = "Keep the phone awake while charging";
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
@@ -183,10 +187,12 @@
 "Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
 "Later" = "Later";
+"Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
 "Light" = "Light";
 "listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
+"Long edge (px)" = "Long edge (px)";
 "macOS could not open Bluetooth call audio. Continue the call on your phone." = "macOS could not open Bluetooth call audio. Continue the call on your phone.";
 "Maximum resolution" = "Maximum resolution";
 "Messages / hour" = "Messages / hour";
@@ -269,8 +275,10 @@
 "Pause" = "Pause";
 "Permissions" = "Permissions";
 "Phone fully charged" = "Phone fully charged";
+"Phone microphone" = "Phone microphone";
 "Phone not connected" = "Phone not connected";
 "Phone number" = "Phone number";
+"Phone output" = "Phone output";
 "Phone settings…" = "Phone settings…";
 "Phone volume" = "Phone volume";
 "Phone" = "Phone";
@@ -283,6 +291,7 @@
 "Previous" = "Previous";
 "Privacy & updates" = "Privacy & updates";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
+"Quality" = "Quality";
 "Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
 "Ready for calls" = "Ready for calls";
@@ -357,6 +366,7 @@
 "Skip" = "Skip";
 "Sound Settings…" = "Sound Settings…";
 "Sound" = "Sound";
+"Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
 "Stop mirroring to install." = "Stop mirroring to install.";
@@ -434,6 +444,7 @@
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
 "Version" = "Version";
 "Vibrate" = "Vibrate";
+"Video codec" = "Video codec";
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
