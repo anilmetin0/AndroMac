@@ -500,3 +500,5 @@
 "Use Downloads" = "İndirilenler’e dön";
 "Folder unavailable. Incoming files will go to Downloads." = "Klasöre erişilemiyor. Gelen dosyalar İndirilenler’e kaydedilecek.";
 "Received files never open automatically." = "Gelen dosyalar otomatik açılmaz.";
+"Alert me when fully charged" = "Şarj tamamlandığında uyar";
+"Phone fully charged" = "Telefon tamamen şarj oldu";

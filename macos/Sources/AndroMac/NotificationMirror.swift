@@ -158,6 +158,16 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// A single warning so the phone's battery does not die while it is out of reach.
     ///
+    func showFullBattery(phone: String, peer: String) {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Phone fully charged")
+        content.body = phone
+        content.sound = .default
+        center.add(.init(identifier: "andromac.full.\(peer)", content: content, trigger: nil)) { error in
+            if let error { NSLog("AndroMac: \(error.localizedDescription)") }
+        }
+    }
+
     /// The identifier carries the device, so successive warnings from ONE phone replace each other
     /// while two phones can each have their own — a shared identifier would let the second phone's
     /// warning quietly overwrite the first one's.

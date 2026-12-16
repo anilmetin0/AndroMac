@@ -20,3 +20,11 @@ import Foundation
         #expect(NotificationDelivery.cutoff(days: days, now: now) == now.addingTimeInterval(-86400 * Double(days)))
     }
 }
+
+@Test func onlyAlertOnChargeTransition() {
+    var cycle = ChargeCycle()
+    #expect(cycle.reachedFull(level: 100, charging: true, status: "full") == false)
+    #expect(cycle.reachedFull(level: 98, charging: true, status: "charging") == false)
+    #expect(cycle.reachedFull(level: 100, charging: true, status: "charging") == true)
+    #expect(cycle.reachedFull(level: 100, charging: true, status: "full") == false)
+}
