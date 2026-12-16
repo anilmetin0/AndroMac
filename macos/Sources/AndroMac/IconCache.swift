@@ -27,9 +27,12 @@ final class IconCache: ObservableObject {
         var image: NSImage?
         init(_ image: NSImage?) { self.image = image }
     }
-    private var images: [String: Slot] = [:]
+    // A waiting row must keep observing its slot even under cache pressure.
+    private var pending: [String: Slot] = [:]
+    private let images = NSCache<NSString, Slot>()
 
     private init() {
+        images.totalCostLimit = 8 * 1024 * 1024
         let base = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AndroMac/icons", isDirectory: true)
@@ -61,12 +64,15 @@ final class IconCache: ObservableObject {
 
     /// The icon used by the panel and the lists; served from memory after the first read.
     func image(for pkg: String) -> NSImage? {
-        if let slot = images[pkg] { return slot.image }
-        let url = cachedURL(for: pkg)
-        let slot = Slot(url.flatMap { NSImage(contentsOf: $0) })
-        // A file that failed to load should still be retried on the next lookup.
-        if url == nil || slot.image != nil { images[pkg] = slot }
-        return slot.image
+        if let slot = images.object(forKey: pkg as NSString) ?? pending[pkg] { return slot.image }
+        guard let url = cachedURL(for: pkg) else {
+            let slot = Slot(nil)
+            pending[pkg] = slot
+            return slot.image
+        }
+        guard let image = NSImage(contentsOf: url) else { return nil }
+        images.setObject(Slot(image), forKey: pkg as NSString, cost: image.bitmapCost)
+        return image
     }
 
     /// Ask the phone that posted the notification for the icon, once per session.
@@ -100,10 +106,11 @@ final class IconCache: ObservableObject {
                 }
             }
 
-            let image = NSImage(data: data)
-            if let slot = images[pkg] { slot.image = image }
-            else if let image { images[pkg] = Slot(image) }
-            if image == nil { images[pkg] = nil }
+            if let image = NSImage(data: data) {
+                let slot = pending.removeValue(forKey: pkg) ?? images.object(forKey: pkg as NSString) ?? Slot(nil)
+                slot.image = image
+                images.setObject(slot, forKey: pkg as NSString, cost: image.bitmapCost)
+            }
         }
         missing.remove(pkg)
     }
@@ -118,7 +125,8 @@ final class IconCache: ObservableObject {
     /// inherit them.
     func clear() {
         objectWillChange.send() // All rows must subscribe to fresh slots after reset.
-        images.removeAll()
+        images.removeAllObjects()
+        pending.removeAll()
         requested.removeAll()
         missing.removeAll()
         guard !DemoMode.isOn else { return }
@@ -126,5 +134,12 @@ final class IconCache: ObservableObject {
         writes.sync {}
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for file in files where file.pathExtension == "png" { try? FileManager.default.removeItem(at: file) }
+    }
+}
+
+extension NSImage {
+    /// Approximate decoded RGBA storage without forcing a rasterization.
+    var bitmapCost: Int {
+        representations.reduce(0) { $0 + $1.pixelsWide * $1.pixelsHigh * 4 }
     }
 }
