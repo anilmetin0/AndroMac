@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.URL
+import java.net.URI
 import javax.net.ssl.HttpsURLConnection
 
 /**
@@ -274,7 +274,7 @@ object UpdateCheck {
     }
 
     private fun https(url: String, userAgent: String): String? {
-        val conn = URL(url).openConnection() as HttpsURLConnection
+        val conn = URI(url).toURL().openConnection() as HttpsURLConnection
         conn.connectTimeout = TIMEOUT_MS
         conn.readTimeout = TIMEOUT_MS
         conn.setRequestProperty("Accept", "application/vnd.github+json")

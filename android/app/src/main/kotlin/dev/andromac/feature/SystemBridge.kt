@@ -105,8 +105,8 @@ class SystemBridge(private val context: Context) {
     fun stop() {
         if (!watching) return
         watching = false
-        runCatching { context.unregisterReceiver(ringerWatcher) }
-        runCatching { context.contentResolver.unregisterContentObserver(settingsWatcher) }
+        val _ = runCatching { context.unregisterReceiver(ringerWatcher) }
+        val _ = runCatching { context.contentResolver.unregisterContentObserver(settingsWatcher) }
     }
 
     /** Send the current ringer and volume. Cheap: one small message, only on connect or a change. */

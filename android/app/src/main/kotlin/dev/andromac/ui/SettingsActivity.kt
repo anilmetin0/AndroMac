@@ -72,7 +72,7 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
                                 if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
-                                else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                                else { val _ = runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
                             }
                         }
                     }

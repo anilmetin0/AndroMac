@@ -156,7 +156,7 @@ class SmsBridge(context: Context, private val store: Store) {
             }.onFailure { Log.i(Link.TAG, "sms observer not registered: ${it.message}") }.isSuccess
         } else {
             watching = false
-            runCatching { resolver.unregisterContentObserver(observer) }
+            val _ = runCatching { resolver.unregisterContentObserver(observer) }
             handler.removeCallbacks(notify)
             changePending = false
         }
@@ -178,7 +178,9 @@ class SmsBridge(context: Context, private val store: Store) {
             Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms._ID),
             "${Telephony.Sms.TYPE} != ${Sms.TYPE_DRAFT}", null, "${Telephony.Sms.DATE} DESC",
         )?.use { c ->
-            while (c.moveToNext() && collector.add(c.getLong(0), c.getLong(1))) Unit
+            while (c.moveToNext()) {
+                if (!collector.add(c.getLong(0), c.getLong(1))) break
+            }
         }
         // Pass two: the full row of each thread's latest message, at most 50.
         val ids = collector.rowIds()
@@ -212,7 +214,9 @@ class SmsBridge(context: Context, private val store: Store) {
             arrayOf(Telephony.Sms._ID, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
             "${Telephony.Sms.THREAD_ID} = ?", arrayOf(threadId.toString()), "${Telephony.Sms.DATE} DESC",
         )?.use { c ->
-            while (c.moveToNext() && collector.add(c.getLong(0), c.getString(1).orEmpty(), c.getLong(2), c.getInt(3))) Unit
+            while (c.moveToNext()) {
+                if (!collector.add(c.getLong(0), c.getString(1).orEmpty(), c.getLong(2), c.getInt(3))) break
+            }
         }
         Protocol.smsMessages(threadId, Sms.STATE_OK, collector.messages())
     }.getOrElse {
