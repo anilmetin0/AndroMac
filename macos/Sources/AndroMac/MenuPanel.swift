@@ -163,6 +163,7 @@ struct MenuPanel: View {
                     }
                 }
             }
+            guard !DemoMode.isOn else { return }
             NotificationMirror.shared.refreshAuthorization()
             updates.checkIfDue()
             // Android cannot push a copy on its own, so opening the panel is when the Mac asks.

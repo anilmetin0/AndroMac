@@ -4,6 +4,18 @@ import Combine
 import SwiftUI
 
 @main
+enum EntryPoint {
+    @MainActor static func main() throws {
+        // Bypass scene restoration, status items and the pairing window observer entirely.
+        if DemoMode.isOn {
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            try DemoMode.render()
+        } else {
+            AndroMacApp.main()
+        }
+    }
+}
+
 struct AndroMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var state = AppState.shared
@@ -142,15 +154,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 else { return }
                 NSApp.setActivationPolicy(.accessory)
             }
-        }
-
-        // A demo instance fills the UI from DemoMode and never touches the network (see DemoMode).
-        guard !DemoMode.isOn else {
-            DemoMode.seed()
-            DispatchQueue.main.async { self.installStatusItemMenu() }
-            // One runloop turn later: the scenes exist by then, so the demo windows come up on top.
-            DispatchQueue.main.async { DemoMode.openWindows() }
-            return
         }
 
         Task { await Server.shared.start() }
