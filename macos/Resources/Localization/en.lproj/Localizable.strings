@@ -130,6 +130,7 @@
 "Done" = "Done";
 "Downloading AndroMac %@… %lld%%" = "Downloading AndroMac %@… %lld%%";
 "Downloading… %lld%%" = "Downloading… %lld%%";
+"Downloads" = "Downloads";
 "End call" = "End call";
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.";
@@ -139,6 +140,7 @@
 "Files are saved to Downloads." = "Files are saved to Downloads.";
 "Files" = "Files";
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
+"Folder unavailable. Incoming files will go to Downloads." = "Folder unavailable. Incoming files will go to Downloads.";
 "Folds the notification" = "Folds the notification";
 "Forget %@?" = "Forget %@?";
 "Forget all devices" = "Forget all devices";
@@ -280,6 +282,7 @@
 "Ready to install. AndroMac restarts into it when it is not in use." = "Ready to install. AndroMac restarts into it when it is not in use.";
 "Ready" = "Ready";
 "Receive files" = "Receive files";
+"Received files never open automatically." = "Received files never open automatically.";
 "Received from phone" = "Received from phone";
 "Reconnects" = "Reconnects";
 "Refresh" = "Refresh";
@@ -298,6 +301,7 @@
 "Ring" = "Ring";
 "Ringer" = "Ringer";
 "Ringtone" = "Ringtone";
+"Save files to" = "Save files to";
 "Scan to download it from GitHub" = "Scan to download it from GitHub";
 "Scan to get the app" = "Scan to get the app";
 "scrcpy %@ available" = "scrcpy %@ available";
@@ -412,6 +416,7 @@
 "Uptime" = "Uptime";
 "Use colored icons" = "Use colored icons";
 "Use development builds on this Mac and its paired phones." = "Use development builds on this Mac and its paired phones.";
+"Use Downloads" = "Use Downloads";
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";

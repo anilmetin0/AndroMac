@@ -20,6 +20,7 @@ struct SettingsList: View {
     @State private var notificationSound = Store.shared.notificationSound
     /// Picked in the main window's sidebar.
     let section: SettingsSection
+    @ObservedObject private var transfer = FileTransfer.shared
     @State private var fileTransfer = Store.shared.fileTransfer
     @State private var fileAutoAccept = Store.shared.fileAutoAccept
     @State private var syncBattery = Store.shared.syncBattery
@@ -282,10 +283,16 @@ struct SettingsList: View {
             }
             .disabled(!fileTransfer)
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
+            LabeledContent("Save files to") {
+                Button(transfer.folderPath.isEmpty ? String(localized: "Downloads") : transfer.folderPath) {
+                    transfer.chooseFolder()
+                }.lineLimit(1).truncationMode(.middle)
+                if !transfer.folderPath.isEmpty {
+                    Button("Use Downloads") { try? transfer.setFolder(nil) }
+                }
+            }
         } header: {
             Text("Files")
-        } footer: {
-            Text("Files are saved to Downloads.").formNote()
         }
     }
 
