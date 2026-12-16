@@ -378,6 +378,10 @@ struct DeviceCard: View {
                 mirror.toggle(deviceID: device.id, host: live?.host, title: title)
             }
             Divider()
+            if running {
+                MirrorOptions(device: device.id, compact: true)
+                Divider()
+            }
             Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.calls)) }
         }
     }

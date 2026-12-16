@@ -40,6 +40,38 @@ final class ScreenMirror: ObservableObject {
 
     var inUse: Bool { !processes.isEmpty || phases.values.contains(.starting) }
 
+    @Published private(set) var capabilities = [String: Scrcpy.Capabilities]()
+    @Published var quality = Scrcpy.Quality.load(.standard) {
+        didSet {
+            guard oldValue != quality, !DemoMode.isOn else { return }
+            UserDefaults.standard.set(try? JSONEncoder().encode(quality), forKey: "mirrorQuality")
+            pending?.cancel()
+            guard !processes.isEmpty else { return }
+            pending = Task {
+                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+                for (id, process) in processes where process.isRunning && restarts[id] == nil {
+                    restarts[id] = Self.geometry(pid: process.processIdentifier)
+                    phases[id] = .starting
+                    process.terminate()
+                }
+            }
+        }
+    }
+    private var pending: Task<Void, Never>?
+    private var sessions = [String: (serial: String, title: String, tools: Tools)]()
+    private var restarts = [String: [String]]()
+
+    private static func geometry(pid: pid_t) -> [String] {
+        guard let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]],
+              let window = windows.first(where: { $0[kCGWindowOwnerPID as String] as? Int32 == pid }),
+              let bounds = window[kCGWindowBounds as String] as? [String: NSNumber],
+              let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return [] }
+        // CG reports the frame from the top left. SDL asks for the content area.
+        let content = NSWindow.contentRect(forFrameRect: frame, styleMask: [.titled, .resizable, .closable, .miniaturizable])
+        return ["--window-x=\(Int(content.minX))", "--window-y=\(Int(frame.minY + frame.height - content.height))",
+                "--window-width=\(Int(content.width))", "--window-height=\(Int(content.height))"]
+    }
+
     private var processes: [String: Process] = [:]
     /// The last start request per phone, so a retry, a successful pairing, or the phone reporting
     /// that Wireless debugging came on can pick up where the user left off.
@@ -105,6 +137,10 @@ final class ScreenMirror: ObservableObject {
                 // does nothing to a screen that is already on.
                 _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
                                    timeout: .seconds(3))
+                async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
+                let list = await Self.run(tools.scrcpy, ["--serial=\(serial)", "--list-encoders"],
+                                          environment: tools.environment)
+                capabilities[deviceID] = await Scrcpy.Capabilities(display: display.out, encoders: list.out)
                 launch(deviceID: deviceID, serial: serial, title: title, tools: tools)
             case .failure(let problem):
                 phases[deviceID] = problem.phase
@@ -124,10 +160,13 @@ final class ScreenMirror: ObservableObject {
     }
 
     func stop(_ deviceID: String) {
+        restarts[deviceID] = nil
         processes[deviceID]?.terminate()
     }
 
     func stopAll() {
+        pending?.cancel()
+        restarts.removeAll()
         processes.values.forEach { $0.terminate() }
     }
 
@@ -181,13 +220,12 @@ final class ScreenMirror: ObservableObject {
         return Int(content.height * screen.backingScaleFactor)
     }
 
-    private func launch(deviceID: String, serial: String, title: String, tools: Tools) {
+    private func launch(deviceID: String, serial: String, title: String, tools: Tools, geometry: [String] = []) {
         let store = Store.shared
         var args = ["--serial=\(serial)", "--window-title=\(title)"]
-        if !store.mirrorAudio { args.append("--no-audio") }
-        if store.mirrorScreenOff { args.append("--turn-screen-off") }
-        if store.mirrorStayAwake { args.append("--stay-awake") }
-        args += store.mirrorMaxSize.arguments(displayPixels: Self.displayPixels)
+        args += geometry
+        args += quality.arguments(displayPixels: Self.displayPixels,
+                                  capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""))
         // AndroMac already carries the clipboard; two syncs of the same text would echo.
         if store.syncClipboard { args.append("--no-clipboard-autosync") }
 
@@ -215,16 +253,23 @@ final class ScreenMirror: ObservableObject {
         }
         do {
             try process.run()
+            sessions[deviceID] = (serial, title, tools)
             processes[deviceID] = process
             phases[deviceID] = .running
         } catch {
             phases[deviceID] = .failed(error.localizedDescription)
+            releaseServer()
         }
     }
 
     /// 0 is the window being closed, 2 the phone going away mid-session; neither is worth a message.
     private func finished(_ deviceID: String, status: Int32, reason: Process.TerminationReason, error: String?) {
         processes[deviceID] = nil
+        if let session = sessions.removeValue(forKey: deviceID),
+           let geometry = restarts.removeValue(forKey: deviceID) {
+            launch(deviceID: deviceID, serial: session.serial, title: session.title, tools: session.tools, geometry: geometry)
+            return
+        }
         defer { releaseServer() }
         if status == 0 || status == 2 || reason == .uncaughtSignal {
             phases[deviceID] = nil
@@ -303,7 +348,8 @@ final class ScreenMirror: ObservableObject {
     /// The output goes to a temporary file rather than a pipe: any adb command may fork the adb
     /// server, which inherits the descriptor and lives on, and a pipe read would then wait for
     /// the daemon forever. A file is simply read once the command itself has exited.
-    nonisolated static func run(_ tool: URL, _ args: [String], timeout: Duration = .seconds(15)) async -> (status: Int32, out: String) {
+    nonisolated static func run(_ tool: URL, _ args: [String], timeout: Duration = .seconds(15),
+                                environment: [String: String] = Tools.baseEnvironment) async -> (status: Int32, out: String) {
         await Task.detached {
             let file = FileManager.default.temporaryDirectory
                 .appendingPathComponent("andromac-adb-\(UUID().uuidString).txt")
@@ -316,7 +362,7 @@ final class ScreenMirror: ObservableObject {
             let process = Process()
             process.executableURL = tool
             process.arguments = args
-            process.environment = Tools.baseEnvironment
+            process.environment = environment
             process.standardInput = FileHandle.nullDevice
             process.standardOutput = output
             process.standardError = output

@@ -369,30 +369,6 @@ final class Store: @unchecked Sendable {
 
     // MARK: screen mirroring (scrcpy flags, ScreenMirror.swift)
 
-    /// The phone's sound on the Mac. Android 11 and later; scrcpy skips it quietly below that.
-    var mirrorAudio: Bool {
-        get { flag("mirrorAudio", default: true) }
-        set { write(newValue, "mirrorAudio") }
-    }
-
-    /// Turn the phone's own display off while it is shown on the Mac. It keeps running.
-    var mirrorScreenOff: Bool {
-        get { flag("mirrorScreenOff", default: false) }
-        set { write(newValue, "mirrorScreenOff") }
-    }
-
-    /// Keep the phone from sleeping while it is mirrored and plugged in.
-    var mirrorStayAwake: Bool {
-        get { flag("mirrorStayAwake", default: true) }
-        set { write(newValue, "mirrorStayAwake") }
-    }
-
-    /// Keep the original pixel values and the native default.
-    var mirrorMaxSize: Scrcpy.Resolution {
-        get { Scrcpy.Resolution(rawValue: defaults.integer(forKey: "mirrorMaxSize")) ?? .native }
-        set { write(newValue.rawValue, "mirrorMaxSize") }
-    }
-
     // MARK: updates
 
     /// Default ON. One request to api.github.com at launch and when the panel opens,

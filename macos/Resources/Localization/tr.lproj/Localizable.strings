@@ -39,7 +39,6 @@
 "in use" = "kullanımda";
 "Incoming file" = "Gelen dosya";
 "Install AndroMac on the phone and open it" = "Telefona AndroMac'i kur ve aç";
-"It is saved to your Downloads folder and never opened automatically." = "İndirilenler klasörüne kaydedilir, hiçbir zaman kendiliğinden açılmaz.";
 "Keychain access denied — restart the app and allow it" = "Keychain erişimi reddedildi — uygulamayı yeniden başlat ve izin ver";
 "Language" = "Dil";
 "listener was cancelled" = "dinleyici iptal edildi";
@@ -461,7 +460,6 @@
 "Alert at" = "Uyarı düzeyi";
 "Check for updates daily" = "Güncellemeleri her gün denetle";
 "Connects your phone for calls" = "Aramalar için telefonu Mac’e bağlar";
-"Files are saved to Downloads." = "Dosyalar İndirilenler klasörüne kaydedilir.";
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Tüm telefonları unutursan bu Mac’teki bildirim ve pano geçmişi silinir.";
 "Get the phone’s clipboard when opening the panel" = "Panel açıldığında telefonun panosunu al";
 "Keep private copies on this Mac" = "Özel olarak işaretlenenleri bu Mac’te tut";
@@ -486,7 +484,6 @@
 "Battery saver" = "Pil tasarrufu";
 "High" = "Yüksek";
 "Phone’s native resolution" = "Telefonun kendi çözünürlüğü";
-"Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
 "Calls and verification codes still alert you." = "Aramalar ve doğrulama kodları için uyarı almaya devam edersiniz.";
 "Delete old entries" = "Eski kayıtları sil";
 "Never" = "Hiçbir zaman";
@@ -494,7 +491,7 @@
 "7 days" = "7 gün";
 "30 days" = "30 gün";
 "Show only the app name in banners" = "Afişlerde yalnızca uygulama adını göster";
-"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Yalnızca başlık, telefondan gönderilen içeriği sınırlar.";
+"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Sadece başlık, telefondan gönderilen içeriği sınırlar.";
 "Save files to" = "Kayıt klasörü";
 "Downloads" = "İndirilenler";
 "Use Downloads" = "İndirilenler’e dön";
@@ -510,3 +507,17 @@
 "Use shared settings" = "Ortak ayarları kullan";
 "Silent banners" = "Sessiz afişler";
 "History only" = "Yalnızca geçmiş";
+"Quality" = "Kalite";
+"Custom" = "Özel";
+"Long edge (px)" = "Uzun kenar (px)";
+"Bit rate (Mb/s)" = "Bit hızı (Mb/sn)";
+"Frame rate" = "Kare hızı";
+"Video codec" = "Video kodeki";
+"Always on top" = "Her zaman üstte";
+"Audio source" = "Ses kaynağı";
+"Phone output" = "Telefonun ses çıkışı";
+"App playback" = "Uygulama sesi";
+"Phone microphone" = "Telefon mikrofonu";
+"Start mirroring to see the phone’s frame rates and codecs." = "Telefonun kare hızlarını ve kodeklerini görmek için yansıtmayı başlatın.";
+"Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Sol ⌘ veya ⌥ tuşuyla birlikte gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R, tam ekran için F tuşuna basın.";
+"Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
