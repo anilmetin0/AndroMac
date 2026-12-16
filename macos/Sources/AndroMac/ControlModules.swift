@@ -313,9 +313,11 @@ private struct RingerToggle: View {
 /// Reports its content's size rounded up to whole points. The panel's window follows its content's
 /// height, and a fractional one sent AppKit into a constraint loop that aborts the app.
 struct WholePoints: Layout {
+    let maxHeight: CGFloat
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let size = subviews.first?.sizeThatFits(proposal) ?? .zero
-        return CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
+        let size = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: size.width.rounded(.up), height: min(size.height.rounded(.up), maxHeight.rounded(.down)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
