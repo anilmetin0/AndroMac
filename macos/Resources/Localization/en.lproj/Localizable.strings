@@ -396,6 +396,7 @@
 "Up to %lld px on the long edge" = "Up to %lld px on the long edge";
 "Up to date · checked %@" = "Up to date · checked %@";
 "Update" = "Update";
+"Update check failed" = "Update check failed";
 "Update AndroMac on the phone" = "Update AndroMac on the phone";
 "Update AndroMac on this Mac" = "Update AndroMac on this Mac";
 "Updates" = "Updates";
