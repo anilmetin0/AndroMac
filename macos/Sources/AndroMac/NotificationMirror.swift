@@ -110,22 +110,23 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         )
 
         let content = UNMutableNotificationContent()
-        content.title = redacted ? app : title
-        content.subtitle = redacted ? "" : app
-        content.body = redacted ? String(localized: "Content hidden") : text
+        let privateBanner = UserDefaults.standard.bool(forKey: "appNameOnly")
+        content.title = privateBanner || redacted ? app : title
+        content.subtitle = privateBanner || redacted ? "" : app
+        content.body = privateBanner ? "" : redacted ? String(localized: "Content hidden") : text
         content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
         // A web address in the text gets an Open link button; never on a redacted notification.
-        let link = redacted ? nil : WebLink.find(in: summary)
+        let link = privateBanner || redacted ? nil : WebLink.find(in: summary)
         if let link { content.userInfo["link"] = link.absoluteString }
         // A one-time code gets Copy code, the same code the panel row offers.
-        if let code { content.userInfo["code"] = code }
+        if let code, !privateBanner { content.userInfo["code"] = code }
 
         // A category is ALWAYS registered: even with no actions we still offer "Mute".
         content.categoryIdentifier = registerCategory(
-            for: actions, link: link != nil, code: code != nil
+            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil
         )
 
         // Attach the picture or avatar if there is one, the app icon otherwise. The temporary copy
@@ -133,7 +134,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
         // The picture is decrypted into that temporary file only; UserNotifications needs a file.
         var temporaryFile: URL?
-        let pictureData = redacted ? nil : image?.data ?? history.imageData(named: imageName)
+        let pictureData = privateBanner || redacted ? nil : image?.data ?? history.imageData(named: imageName)
         let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
         let picture = pictureData.flatMap { data in
             pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
