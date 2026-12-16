@@ -42,11 +42,15 @@ struct NowPlaying: View {
     /// Decoded once per cover: the body runs on every play and pause.
     private var cover: NSImage? { media.art.flatMap(Self.decoded) }
 
-    private static let cache = NSCache<NSData, NSImage>()
+    private static let cache: NSCache<NSData, NSImage> = {
+        let cache = NSCache<NSData, NSImage>()
+        cache.totalCostLimit = 8 * 1024 * 1024
+        return cache
+    }()
     private static func decoded(_ data: Data) -> NSImage? {
         if let image = cache.object(forKey: data as NSData) { return image }
         guard let image = NSImage(data: data) else { return nil }
-        cache.setObject(image, forKey: data as NSData)
+        cache.setObject(image, forKey: data as NSData, cost: image.bitmapCost + data.count)
         return image
     }
 

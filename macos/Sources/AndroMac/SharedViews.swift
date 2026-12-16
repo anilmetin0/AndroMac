@@ -207,7 +207,11 @@ struct NotificationPicture: View {
         .accessibilityHidden(true)
     }
 
-    @MainActor private static let cache = NSCache<NSString, CGImage>()
+    @MainActor private static let cache: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.totalCostLimit = 8 * 1024 * 1024
+        return cache
+    }()
 
     @MainActor
     private static func load(_ entry: NotificationHistory.Entry, pixels: CGFloat) async -> CGImage? {
@@ -223,7 +227,7 @@ struct NotificationPicture: View {
                 history.imageData(named: name).flatMap { thumbnail($0, maxPixels: pixels * 2) }
             }.value
         }
-        if let image { cache.setObject(image, forKey: key) }
+        if let image { cache.setObject(image, forKey: key, cost: image.bytesPerRow * image.height) }
         return image
     }
 
