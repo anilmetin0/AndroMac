@@ -217,12 +217,14 @@ final class Store: @unchecked Sendable {
     /// Forget one phone. The others stay.
     func unpair(id: String) {
         mutation.lock(); defer { mutation.unlock() }
+        forget("alerts." + id)
         pairedDevices = pairedDevices.filter { $0.id != id }
     }
 
     func unpairAll() {
         // A concurrent lastSeen update must not write the old list back after Forget All.
         mutation.lock(); defer { mutation.unlock() }
+        for device in pairedDevices { forget("alerts." + device.id) }
         pairedDevices = []
     }
 

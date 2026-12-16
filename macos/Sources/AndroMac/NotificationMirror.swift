@@ -79,7 +79,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.
-        let banner = AppModes.shared.showsBanner(pkg)
+        let mode = Store.shared.pairedDevices.count > 1 ? UserDefaults.standard.string(forKey: "alerts." + peer) : nil
+        guard mode != "off" else { return }
+        let banner = mode != "history" && AppModes.shared.showsBanner(pkg)
         let keep = AppModes.shared.keepsHistory(pkg)
 
         // Every package without an icon on disk is asked for once per session, whatever this
@@ -114,7 +116,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.title = privateBanner || redacted ? app : title
         content.subtitle = privateBanner || redacted ? "" : app
         content.body = privateBanner ? "" : redacted ? String(localized: "Content hidden") : text
-        content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
+        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : .default
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
