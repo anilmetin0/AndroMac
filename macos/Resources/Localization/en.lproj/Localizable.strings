@@ -155,6 +155,7 @@
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
 "High" = "High";
+"History only" = "History only";
 "History" = "History";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
@@ -350,6 +351,7 @@
 "Shows the whole text" = "Shows the whole text";
 "Shows your phone's notifications" = "Shows your phone's notifications";
 "Silence alerts while using the phone" = "Silence alerts while using the phone";
+"Silent banners" = "Silent banners";
 "Silent" = "Silent";
 "Skip this version" = "Skip this version";
 "Skip" = "Skip";
@@ -426,6 +428,7 @@
 "Use Downloads" = "Use Downloads";
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
+"Use shared settings" = "Use shared settings";
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";

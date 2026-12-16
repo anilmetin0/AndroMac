@@ -269,6 +269,11 @@ struct SettingsList: View {
                 Text("Show phone notifications")
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
+            if Store.shared.pairedDevices.count > 1 {
+                ForEach(Store.shared.pairedDevices) { phone in
+                    PhoneAlerts(phone: phone)
+                }
+            }
             Toggle(isOn: $quietWhileInUse) {
                 Text("Silence alerts while using the phone")
                 Text("Calls and verification codes still alert you.")
@@ -826,4 +831,23 @@ extension Snooze {
     }
 
     func select() { UserDefaults.standard.set(end().timeIntervalSince1970, forKey: "muteEnd") }
+}
+
+private struct PhoneAlerts: View {
+    let phone: PairedDevice
+    @AppStorage private var mode: String
+
+    init(phone: PairedDevice) {
+        self.phone = phone
+        _mode = AppStorage(wrappedValue: "default", "alerts." + phone.id)
+    }
+
+    var body: some View {
+        Picker(AppState.displayName(phone.name) ?? String(localized: "Phone"), selection: $mode) {
+            Text("Use shared settings").tag("default")
+            Text("Silent banners").tag("silent")
+            Text("History only").tag("history")
+            Text("Off").tag("off")
+        }.disabled(!Store.shared.syncNotifications)
+    }
 }
