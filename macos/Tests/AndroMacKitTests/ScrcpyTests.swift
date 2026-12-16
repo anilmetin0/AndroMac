@@ -3,6 +3,16 @@ import Testing
 @testable import AndroMacKit
 
 struct ScrcpyTests {
+    @Test func resolutionPreferences() {
+        typealias Size = Scrcpy.Resolution
+        #expect([0, 1920, 1280, 1024].compactMap(Size.init(rawValue:)) == [.native, .high, .balanced, .battery])
+        #expect(Size.native.arguments(displayPixels: 1500).isEmpty)
+        #expect(Size.automatic.arguments(displayPixels: 1500) == ["--max-size=1500"])
+        #expect(Size.high.arguments(displayPixels: 1500) == ["--max-size=1920"])
+        #expect(Size.balanced.arguments(displayPixels: 1500) == ["--max-size=1280", "--video-bit-rate=4M", "--max-fps=60"])
+        #expect(Size.battery.arguments(displayPixels: 1500) == ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"])
+    }
+
     @Test func versionsAndDigest() {
         #expect(Scrcpy.newer("5.10", than: "5.9.9"))
         #expect(!Scrcpy.newer("5.1", than: "5.1.0"))

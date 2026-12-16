@@ -284,16 +284,21 @@ struct SettingsList: View {
             }
             .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
             Picker(selection: $mirrorMaxSize) {
-                Text("Full").tag(0)
-                Text("1920").tag(1920)
-                Text("1280").tag(1280)
-                Text("1024").tag(1024)
+                Text("Automatic").tag(Scrcpy.Resolution.automatic)
+                Text("Full").tag(Scrcpy.Resolution.native)
+                Text("High").tag(Scrcpy.Resolution.high)
+                Text("Balanced").tag(Scrcpy.Resolution.balanced)
+                Text("Battery saver").tag(Scrcpy.Resolution.battery)
             } label: {
                 Text("Maximum resolution")
-                Text("Lower resolutions use less bandwidth.")
+                let pixels = mirrorMaxSize.limit(displayPixels: ScreenMirror.displayPixels)
+                if pixels > 0 {
+                    Text("Up to \(pixels) px on the long edge")
+                } else {
+                    Text("Phone’s native resolution")
+                }
             }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
+            .pickerStyle(.menu)
             .onChange(of: mirrorMaxSize) { _, v in Store.shared.mirrorMaxSize = v }
             ScrcpySettings()
         } header: {
