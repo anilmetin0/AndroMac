@@ -56,7 +56,6 @@
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
 "Ask the phone for its clipboard when the panel opens" = "Ask the phone for its clipboard when the panel opens";
-"Asks api.github.com once a day, sending only the app version." = "Asks api.github.com once a day, sending only the app version.";
 "Auto" = "Auto";
 "Automatically, when I copy" = "Automatically, when I copy";
 "Back" = "Back";
@@ -80,6 +79,7 @@
 "Checking the download against the release checksum…" = "Checking the download against the release checksum…";
 "Checking the download…" = "Checking the download…";
 "Checking…" = "Checking…";
+"Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.";
 "Choose the Bluetooth phone to use for calls." = "Choose the Bluetooth phone to use for calls.";
 "Choose up to 50 files in Finder, then share them with AndroMac." = "Choose up to 50 files in Finder, then share them with AndroMac.";
 "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent." = "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent.";
@@ -138,7 +138,6 @@
 "File received" = "File received";
 "Files" = "Files";
 "Files are saved to Downloads. Auto-accept applies to every paired phone." = "Files are saved to Downloads. Auto-accept applies to every paired phone.";
-"Find" = "Find";
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folds the notification" = "Folds the notification";
 "Forget" = "Forget";
@@ -146,8 +145,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -155,16 +154,18 @@
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
 "in use" = "in use";
-"Included" = "Included";
 "Incoming call" = "Incoming call";
 "Incoming file" = "Incoming file";
+"Install" = "Install";
 "Install %@" = "Install %@";
 "Install AndroMac on the phone and open it" = "Install AndroMac on the phone and open it";
+"Install AndroMac updates automatically" = "Install AndroMac updates automatically";
 "Install now" = "Install now";
 "Install this update and restart" = "Install this update and restart";
-"Install updates automatically" = "Install updates automatically";
+"Installation failed. Check for updates and try again." = "Installation failed. Check for updates and try again.";
 "Installing and restarting…" = "Installing and restarting…";
 "Installing. AndroMac will restart itself." = "Installing. AndroMac will restart itself.";
+"Installing…" = "Installing…";
 "Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first." = "Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first.";
 "Invalid number" = "Invalid number";
 "It is saved to your Downloads folder and never opened automatically." = "It is saved to your Downloads folder and never opened automatically.";
@@ -178,6 +179,7 @@
 "last seen %@" = "last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
+"Licenses" = "Licenses";
 "Light" = "Light";
 "listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
@@ -188,7 +190,6 @@
 "Messages is off on the phone" = "Messages is off on the phone";
 "Metrics" = "Metrics";
 "Microphone" = "Microphone";
-"Mirror" = "Mirror";
 "Mirror notifications" = "Mirror notifications";
 "Mirror this phone's screen" = "Mirror this phone's screen";
 "More" = "More";
@@ -283,6 +284,7 @@
 "Reconnects" = "Reconnects";
 "Refresh" = "Refresh";
 "Reject" = "Reject";
+"Release notes" = "Release notes";
 "Remove" = "Remove";
 "Reply" = "Reply";
 "Report a Problem" = "Report a Problem";
@@ -300,7 +302,7 @@
 "Scan to download it from GitHub" = "Scan to download it from GitHub";
 "Scan to get the app" = "Scan to get the app";
 "scrcpy" = "scrcpy";
-"Screen" = "Screen";
+"scrcpy %@ available" = "scrcpy %@ available";
 "Screen mirroring" = "Screen mirroring";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
 "Screen Mirroring Settings…" = "Screen Mirroring Settings…";
@@ -327,6 +329,7 @@
 "Show all from %@" = "Show all from %@";
 "Show battery percentage in the menu bar" = "Show battery percentage in the menu bar";
 "Show less" = "Show less";
+"Show license files" = "Show license files";
 "Show more" = "Show more";
 "Show the phone's battery" = "Show the phone's battery";
 "Show the picture" = "Show the picture";
@@ -338,13 +341,12 @@
 "Silent" = "Silent";
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
-"SMS" = "SMS";
 "Sound" = "Sound";
 "Sound Settings…" = "Sound Settings…";
 "Status" = "Status";
 "Step %lld of %lld" = "Step %lld of %lld";
-"Stop" = "Stop";
 "Stop mirroring" = "Stop mirroring";
+"Stop mirroring to install." = "Stop mirroring to install.";
 "Stop ringing" = "Stop ringing";
 "Stored only on this Mac. Cleared when you forget all devices." = "Stored only on this Mac. Cleared when you forget all devices.";
 "Sync & sharing" = "Sync & sharing";
@@ -418,3 +420,8 @@
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone's notifications, clipboard, files and calls on your Mac" = "Your Android phone's notifications, clipboard, files and calls on your Mac";
 "Your phone's battery is low" = "Your phone's battery is low";
+"Find" = "Find";
+"Mirror" = "Mirror";
+"Screen" = "Screen";
+"SMS" = "SMS";
+"Stop" = "Stop";

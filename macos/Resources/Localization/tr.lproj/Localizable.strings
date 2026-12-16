@@ -187,7 +187,6 @@
 "1920" = "1920";
 "Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin verin.";
 "Dismiss" = "Kapat";
-"Included" = "Uygulamayla birlikte";
 "Keep the phone awake while plugged in" = "Şarjdayken telefonu uyanık tut";
 "Mirror this phone's screen" = "Bu telefonun ekranını yansıt";
 "Not installed" = "Yüklü değil";
@@ -208,7 +207,6 @@
 "Waiting for the Keychain to unlock" = "Anahtar Zinciri'nin açılması bekleniyor";
 
 "Apps appear here after their first notification." = "Uygulamalar ilk bildirimlerinden sonra burada görünür.";
-"Asks api.github.com once a day, sending only the app version." = "Günde bir kez api.github.com'a sorar, yalnızca uygulama sürümünü gönderir.";
 "Battery %lld%%, %@" = "Pil %%%lld, %@";
 "Connect a phone" = "Telefon bağla";
 "Connecting to %@…" = "%@ cihazına bağlanılıyor…";
@@ -227,7 +225,6 @@
 
 "AndroMac was updated to %@" = "AndroMac %@ sürümüne güncellendi";
 "Nightly builds" = "Nightly sürümler";
-"Install updates automatically" = "Güncellemeleri otomatik kur";
 "No notifications yet" = "Henüz bildirim yok";
 "Nothing copied yet" = "Henüz bir şey kopyalanmadı";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Telefonda AndroMac'i aç, aynı Wi‑Fi'da olsun.";
@@ -381,7 +378,6 @@
 "App" = "Uygulama";
 "Banner" = "Bildirim";
 "Open messages" = "Mesajları aç";
-"Screen" = "Ekran";
 "Sent from phone" = "Telefondan gönderim";
 "Sends when it connects" = "Bağlanınca gönderilir";
 
@@ -461,10 +457,7 @@
 "Light" = "Açık";
 "Multicolor" = "Çok renkli";
 
-"Find" = "Bul";
-"Mirror" = "Yansıt";
 "On" = "Açık";
-"SMS" = "SMS";
 
 "Clear All" = "Tümünü Temizle";
 
@@ -473,7 +466,6 @@
 
 "Sound" = "Ses";
 
-"Stop" = "Durdur";
 "Stop ringing" = "Çalmayı durdur";
 
 "Alarms" = "Alarm";
@@ -482,3 +474,19 @@
 "Ringtone" = "Zil sesi";
 
 "Sound Settings…" = "Ses Ayarları…";
+
+"Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "AndroMac ve scrcpy güncellemeleri her gün GitHub’da denetlenir. scrcpy’yi ne zaman yükleyeceğinizi siz seçersiniz.";
+"Install" = "Yükle";
+"Install AndroMac updates automatically" = "AndroMac güncellemelerini otomatik yükle";
+"Installation failed. Check for updates and try again." = "Yükleme başarısız oldu. Güncellemeleri denetleyip yeniden deneyin.";
+"Installing…" = "Yükleniyor…";
+"Licenses" = "Lisanslar";
+"Release notes" = "Sürüm notları";
+"scrcpy %@ available" = "scrcpy %@ hazır";
+"Show license files" = "Lisans dosyalarını göster";
+"Stop mirroring to install." = "Yüklemek için yansıtmayı durdurun.";
+"Screen" = "Ekran";
+"Find" = "Bul";
+"Mirror" = "Yansıt";
+"SMS" = "SMS";
+"Stop" = "Durdur";

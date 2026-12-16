@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Settings → Calls & screen now offers verified scrcpy updates. Install one when mirroring is idle. The bundled tools remain available as a backup.
 - The sidebar, history filters, conversation rows and settings now share the panel’s spacing and text styles.
 - The menu bar panel now has one row of phone shortcuts, a smaller player and an inline volume slider. Settings is in More.
 - Clicking a mirrored notification opens its place in notification history.

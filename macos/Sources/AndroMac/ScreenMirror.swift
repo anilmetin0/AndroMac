@@ -38,6 +38,8 @@ final class ScreenMirror: ObservableObject {
 
     @Published private(set) var phases: [String: Phase] = [:]
 
+    var inUse: Bool { !processes.isEmpty || phases.values.contains(.starting) }
+
     private var processes: [String: Process] = [:]
     /// The last start request per phone, so a retry, a successful pairing, or the phone reporting
     /// that Wireless debugging came on can pick up where the user left off.
@@ -88,9 +90,13 @@ final class ScreenMirror: ObservableObject {
     func start(deviceID: String, host: String?, title: String) {
         guard !phase(deviceID).busy, processes[deviceID] == nil else { return }
         requests[deviceID] = (host, title)
-        guard let tools = Tools.find() else { phases[deviceID] = .notInstalled; return }
         phases[deviceID] = .starting
         Task {
+            await ScrcpyUpdate.shared.installation?.value
+            guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
+                phases[deviceID] = .notInstalled
+                return
+            }
             await ensureServer(tools.adb)
             switch await Self.resolve(host: host, adb: tools.adb) {
             case .success(let serial):
@@ -128,12 +134,16 @@ final class ScreenMirror: ObservableObject {
     /// The code from the phone's "Pair device with pairing code" dialog. The dialog advertises its
     /// own port over mDNS, so the code is the only thing the user has to carry across.
     func pair(deviceID: String, code: String) {
-        guard let request = requests[deviceID], let host = request.host,
-              let tools = Tools.find() else { return }
+        guard let request = requests[deviceID], let host = request.host else { return }
         let code = code.filter(\.isNumber)
         guard code.count == 6 else { return }
         phases[deviceID] = .starting
         Task {
+            await ScrcpyUpdate.shared.installation?.value
+            guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
+                phases[deviceID] = .notInstalled
+                return
+            }
             await ensureServer(tools.adb)
             // The pairing service can take a moment to show up after the dialog opens.
             var service: String?
@@ -337,11 +347,11 @@ final class ScreenMirror: ObservableObject {
             return env
         }
 
-        /// scrcpy from the bundle first, then Homebrew. adb is the one already on the machine
+        /// Prefer a verified update, then the bundle, then Homebrew. adb is the one already on the machine
         /// when there is one (Homebrew, the Android SDK), the bundled copy otherwise: two adb
         /// clients of different versions each kill the other's server on port 5037, which would
         /// drop Android Studio's devices, or this mirror when Studio takes its server back.
-        static func find() -> Tools? {
+        static func find(downloaded: URL? = nil) -> Tools? {
             let files = FileManager.default
             let home = files.homeDirectoryForCurrentUser.path
             let sdk = ProcessInfo.processInfo.environment["ANDROID_HOME"] ?? "\(home)/Library/Android/sdk"
@@ -349,6 +359,12 @@ final class ScreenMirror: ObservableObject {
                 paths.first { files.isExecutableFile(atPath: $0) }.map { URL(fileURLWithPath: $0) }
             }
             let systemAdb = first(["/opt/homebrew/bin/adb", "/usr/local/bin/adb", "\(sdk)/platform-tools/adb"])
+            if let downloaded {
+                return Tools(scrcpy: downloaded.appendingPathComponent("scrcpy"),
+                             adb: systemAdb ?? downloaded.appendingPathComponent("adb"),
+                             server: downloaded.appendingPathComponent("scrcpy-server"),
+                             icon: downloaded.appendingPathComponent("scrcpy.png"))
+            }
             if let scrcpy = Bundle.main.url(forAuxiliaryExecutable: "scrcpy"),
                let bundledAdb = Bundle.main.url(forAuxiliaryExecutable: "adb"),
                let server = Bundle.main.url(forResource: "scrcpy-server", withExtension: nil) {
