@@ -101,10 +101,12 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         guard banner else { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
+        let summary = redacted ? "" : title + "\n" + text
+        let code = redacted ? nil : VerificationCode.find(in: summary)
         let quiet = AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,
-            call: msg["call"] as? Bool == true
+            call: msg["call"] as? Bool == true, hasCode: code != nil
         )
 
         let content = UNMutableNotificationContent()
@@ -116,11 +118,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
         // A web address in the text gets an Open link button; never on a redacted notification.
-        let summary = redacted ? "" : title + "\n" + text
         let link = redacted ? nil : WebLink.find(in: summary)
         if let link { content.userInfo["link"] = link.absoluteString }
         // A one-time code gets Copy code, the same code the panel row offers.
-        let code = redacted ? nil : VerificationCode.find(in: summary)
         if let code { content.userInfo["code"] = code }
 
         // A category is ALWAYS registered: even with no actions we still offer "Mute".

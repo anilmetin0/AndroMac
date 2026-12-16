@@ -236,6 +236,7 @@ struct SettingsList: View {
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             Toggle(isOn: $quietWhileInUse) {
                 Text("Silence alerts while using the phone")
+                Text("Calls and verification codes still alert you.")
             }
             .disabled(!syncNotifications)
             .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
