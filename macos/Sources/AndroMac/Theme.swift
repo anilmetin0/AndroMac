@@ -368,7 +368,7 @@ struct AccentPicker: View {
 
     var body: some View {
         LabeledContent("Color") {
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 dot("", fill: AnyShapeStyle(AngularGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple, .pink, .red], center: .center)),
                     title: String(localized: "Multicolor"))
                 ForEach(AppTheme.accents, id: \.name) { item in
@@ -386,6 +386,8 @@ struct AccentPicker: View {
                 .overlay(Circle().fill(.white).frame(width: 6, height: 6).opacity(on ? 1 : 0))
                 .padding(2)
                 .overlay(Circle().strokeBorder(.primary.opacity(on ? 0.35 : 0), lineWidth: 1.5))
+                .padding(2)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(title)

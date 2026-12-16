@@ -100,12 +100,14 @@ struct PairingView: View {
         }
         .padding(Theme.Space.large)
         .frame(width: Theme.promptWidth)
+        .onExitCommand { decide(false) }
     }
 
     /// The six digits are read as three plus three: this grouping speeds up comparing them by eye
     /// with the code on the phone.
     private var code: some View {
         Text(grouped)
+            .accessibilityLabel(Text(verbatim: request.sas.map(String.init).joined(separator: " ")))
             .font(Theme.Font.pageTitle.monospacedDigit())
             .tracking(6)
             .frame(maxWidth: .infinity)

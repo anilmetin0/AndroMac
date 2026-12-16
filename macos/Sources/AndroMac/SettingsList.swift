@@ -311,7 +311,9 @@ struct SettingsList: View {
         ForEach(Store.shared.pairedDevices) { device in
             Section {
                 LabeledContent {
-                    Button("Forget", role: .destructive) { unpair(device.id) }
+                    Button("Forget…", role: .destructive) {
+                        DeviceCard.confirmForget(device, title: DeviceCard.name(device, nil))
+                    }
                         .controlSize(.small)
                 } label: {
                     VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -347,7 +349,7 @@ struct SettingsList: View {
                     // It also wipes both histories and the app list, so it asks first.
                     Button("Forget all devices", role: .destructive) { confirmForgetAll = true }
                         .confirmationDialog("Forget all devices?", isPresented: $confirmForgetAll) {
-                            Button("Forget all devices", role: .destructive) { unpair(nil) }
+                            Button("Forget all devices", role: .destructive) { unpairAll() }
                         } message: {
                             Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
                         }
@@ -482,20 +484,12 @@ struct SettingsList: View {
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// Forget one device, or every device when `id` is nil. A forgotten phone is hung up on at
-    /// once; forgetting one leaves the other phones connected (PROTOCOL §3).
-    private func unpair(_ id: String?) {
-        if let id {
-            Store.shared.unpair(id: id)
-            Task { await Server.shared.disconnect(id) }
-            return
-        } else {
-            Store.shared.unpairAll()
-            NotificationHistory.shared.clear()
-            ClipboardHistory.shared.clear()
-            AppModes.shared.clear()
-            IconCache.shared.clear()
-        }
+    private func unpairAll() {
+        Store.shared.unpairAll()
+        NotificationHistory.shared.clear()
+        ClipboardHistory.shared.clear()
+        AppModes.shared.clear()
+        IconCache.shared.clear()
         Task { await Server.shared.stop(); await Server.shared.start() }
     }
 
@@ -601,6 +595,7 @@ private struct UpdateSettings: View {
             }
             if case .downloading(let percent) = updater.phase {
                 ProgressView(value: Double(percent), total: 100)
+                    .accessibilityLabel(Text("Update"))
             }
             if let installStatus {
                 Text(installStatus)
