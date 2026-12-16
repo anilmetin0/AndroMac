@@ -140,7 +140,7 @@ private struct PhoneSwitcher: View {
                         if i != index { select(phones[i].id) }
                     }
             )
-            .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.84), value: held)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.26), value: held)
         }
         .frame(height: Self.height)
         // Only the moving lens is glass. A second glass layer here would sit directly under it.
@@ -465,7 +465,7 @@ private struct MirrorStatus: View {
                             Image(systemName: "xmark").font(Theme.Font.caption)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.detail)
                         .accessibilityLabel("Dismiss")
                     }
                 }

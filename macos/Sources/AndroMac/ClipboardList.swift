@@ -50,7 +50,7 @@ struct ClipboardList: View {
                     } header: {
                         Text(HistoryList.heading(group.day))
                             .font(Theme.Font.body.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.detail)
                             .padding(.leading, Theme.Space.small)
                     }
                 }
@@ -80,6 +80,7 @@ private struct ClipboardRow: View, Equatable {
 
     let entry: ClipboardHistory.Entry
     let preview: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let justCopied: Bool
     let onTap: () -> Void
 
@@ -100,7 +101,7 @@ private struct ClipboardRow: View, Equatable {
                         RelativeTime(date: entry.date)
                     }
                     .font(Theme.Font.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.detail)
                 }
 
                 Spacer(minLength: Theme.Space.small)
@@ -110,8 +111,8 @@ private struct ClipboardRow: View, Equatable {
                     .font(Theme.Font.body)
                     .foregroundStyle(justCopied ? Color.green : Color.secondary)
                     .accessibilityHidden(true)
-                    .contentTransition(.symbolEffect(.replace))
-                    .animation(.easeOut(duration: 0.18), value: justCopied)
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: justCopied)
             }
             .padding(.horizontal, Theme.Space.large)
             .padding(.vertical, Theme.Space.tight)
