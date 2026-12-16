@@ -13,6 +13,8 @@ struct SettingsList: View {
     @AppStorage("colorIcons") private var colorIcons = true
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
+    @AppStorage("clipboardDays") private var clipboardDays = 0
+    @AppStorage("notificationDays") private var notificationDays = 0
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     /// Picked in the main window's sidebar.
@@ -182,6 +184,12 @@ struct SettingsList: View {
     // These controls are also available beside their history lists.
     private var clipboard: some View {
         Section {
+            Picker("Delete old entries", selection: $clipboardDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
+            }
             Toggle(isOn: $syncClipboard) {
                 Text("Sync clipboard")
             }
@@ -230,6 +238,12 @@ struct SettingsList: View {
 
     private var notifications: some View {
         Section {
+            Picker("Delete old entries", selection: $notificationDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
+            }
             Toggle(isOn: $syncNotifications) {
                 Text("Show phone notifications")
             }
