@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measures a screenshot of the menu bar panel against Control Center's geometry (SPEC below).
 
-Usage: uv run --with pillow --with numpy macos/scripts/measure-panel.py <panel.png> [--two-phones]
+Usage: uv run --with pillow --with numpy macos/scripts/measure-panel.py <panel.png> [--two-phones] [--compact]
 
 The screenshot is one panel window from `screencapture -o -l <window>` while it is key,
 on a Retina display (2 px = 1 pt), in dark appearance: the layout is the same in light, where
@@ -83,6 +83,33 @@ def main():
         ok = abs(value - target) <= tol
         results.append(ok)
         print(f"{'PASS' if ok else 'FAIL'}  {name:28s} {value:7.1f} pt  (target {target} ±{tol})")
+
+    if "--compact" in sys.argv:
+        # Look for four simultaneous horizontal chords, independent of the header height.
+        check("width", w / SCALE, 330, 0)
+        chords = []
+        for y in range(int(48 * SCALE), min(h, int(180 * SCALE))):
+            line = lum[y]
+            base = np.median(line[6:16])
+            spans = runs(abs(line - base) > 9, int(28 * SCALE))
+            if len(spans) == 4:
+                chords.append((y, spans))
+        if not chords:
+            sys.exit("FAIL  no single row of four shortcuts")
+        mid, spans = max(chords, key=lambda item: sum(b - a for a, b in item[1]))
+        for i, (a, b) in enumerate(spans):
+            check(f"shortcut {i + 1} diameter", (b - a) / SCALE, 40, 1)
+            check(f"shortcut {i + 1} centre", (a + b) / (2 * SCALE), 47.25 + i * 78.5, 1)
+        # A playing track spans most of the panel. The slider is much shorter vertically.
+        band = np.median(lum[mid:, int(80 * SCALE):int(250 * SCALE)], axis=1)
+        edge = np.median(lum[mid:, 6:16], axis=1)
+        tracks = runs(abs(band - edge) > 3, int(60 * SCALE))
+        if tracks and tracks[0][0] < 80 * SCALE:
+            a, b = tracks[0]
+            check("track", (b - a) / SCALE, 92, 1)
+        else:
+            print("SKIP  no media surface detected")
+        sys.exit(0 if all(results) else 1)
 
     # Band through the middle of the left tiles, away from their rounded ends.
     found = modules(lum, int(w * 0.25), int(w * 0.28), bg)

@@ -4,76 +4,30 @@ import SwiftUI
 // The phone's controls, plain as the system's own menu bar menus: rows on the panel's material,
 // a fill only on round buttons, a highlight only under the pointer.
 
-/// A one-tap action: a round button with its name under it, as Control Center labels a module.
-/// A quiet fill at rest, the accent while on (mirroring).
 struct ActionCircle: View {
     let symbol: String
-    let title: String
-    var subtitle: String = ""
     let help: String
     var active = false
     let action: () -> Void
 
-    /// Control Center's wide tile: a round glyph plate, then the name and its state.
-    static let height = Theme.Module.height
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var plate: Color { colorScheme == .dark ? .white.opacity(0.28) : .black.opacity(0.08) }
 
     var body: some View {
-        Button(action: action) { label }
-            .modifier(TileStyle())
-            .opacity(enabled ? 1 : 0.45)
-            .help(help)
-            .accessibilityLabel(help)
-    }
-
-    private var label: some View {
-        HStack(spacing: 10) {
+        Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
-                // On, the plate turns white and the glyph takes the accent, as Wi-Fi's does.
-                .foregroundStyle(active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(active ? Color.accentColor : Color.primary)
                 .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                // Off, a plain light plate: the vibrant .primary fill washed out to near the tile's own.
-                .background(Circle().fill(active ? AnyShapeStyle(.white) : AnyShapeStyle(plate)))
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
-                if !subtitle.isEmpty {
-                    Text(subtitle)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
+                .background(Circle().fill(active ? Color.white : Color.primary.opacity(0.09)))
+                .contentShape(Circle())
+                .hoverCircle()
         }
-        .padding(.leading, Theme.Module.inset)
-        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)
-        .contentShape(Capsule())
-    }
-}
-
-/// The tile's own Liquid Glass on 26+: it bends the panel behind it and answers the pointer and
-/// the press. The system's glass button padded the label and pinched a tall capsule's ends.
-private struct TileStyle: ViewModifier {
-    private let shape = RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous)
-    func body(content: Content) -> some View {
-        if #available(macOS 26, *) {
-            // Plain, so the glass gives the press its own response (it brightens and stretches
-            // toward the pointer, as Control Center's tiles do); a shrink on top fought it.
-            content
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: shape)
-        } else {
-            content
-                .buttonStyle(PressDown())
-                .background { Color.clear.glassSurface(in: shape) }
-        }
+        .buttonStyle(PressDown())
+        .opacity(enabled ? 1 : 0.45)
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -83,7 +37,7 @@ struct NowPlaying: View {
     let media: AppState.Media
     let deviceID: String
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Decoded once per cover: the body runs on every play and pause.
     private var cover: NSImage? { media.art.flatMap(Self.decoded) }
@@ -97,48 +51,18 @@ struct NowPlaying: View {
     }
 
     var body: some View {
-        if let cover {
-            // As Music's Now Playing: the cover, and behind everything the same cover blurred and
-            // saturated into a colour field, darkened so white text and controls read on any art.
-            content(cover)
-                .padding(Theme.Space.small + 2)
-                .frame(maxWidth: .infinity, minHeight: Theme.Module.tall, maxHeight: Theme.Module.tall)
-                .environment(\.colorScheme, .dark)
-                .background {
-                    // Filled into the card's own frame: a bare scaledToFill image grows past it.
-                    // Drawn into a canvas of the card's own size: a filled Image is laid out past
-                    // its frame, and there it took the clicks of every button above the card.
-                    Canvas { context, size in
-                        let side = max(size.width / cover.size.width, size.height / cover.size.height)
-                        let w = cover.size.width * side, h = cover.size.height * side
-                        context.draw(Image(nsImage: cover),
-                                     in: CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2,
-                                                width: w, height: h))
-                    }
-                    .blur(radius: 36, opaque: true)
-                    .saturation(1.6)
-                    .id(media.art)
-                    .transition(.opacity)
-                        .overlay(LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.4)],
-                                                startPoint: .top, endPoint: .bottom))
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.module, style: .continuous))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                .animation(.easeInOut(duration: 0.5), value: media.art)
-        } else {
-            content(nil)
-                .frame(maxWidth: .infinity, minHeight: Theme.Module.tall, maxHeight: Theme.Module.tall)
-        }
+        content(cover)
+            .padding(Theme.Space.small)
+            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
     }
 
-    private static let artSize: CGFloat = 64
+    private static let artSize: CGFloat = 40
 
     private func content(_ cover: NSImage?) -> some View {
         // As Control Center's Now Playing: the cover and the track on top, the controls under
         // them across the card, centred, with the player's own buttons at either end.
-        VStack(spacing: Theme.Space.small) {
-            HStack(spacing: Theme.Space.medium) {
+        VStack(spacing: Theme.Space.tight) {
+            HStack(spacing: Theme.Space.small) {
                 Group {
                     if let cover {
                         Image(nsImage: cover)
@@ -154,9 +78,8 @@ struct NowPlaying: View {
                 }
                 .frame(width: Self.artSize, height: Self.artSize)
                 // Concentric with the card: its radius less the inset the cover sits at.
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.module - 10, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large - Theme.Space.small, style: .continuous))
                 .allowsHitTesting(false)
-                .shadow(color: .black.opacity(cover == nil ? 0 : 0.3), radius: 6, y: 2)
                 .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -165,7 +88,7 @@ struct NowPlaying: View {
                         .lineLimit(1)
                     Text(byline)
                         .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.detail)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -175,11 +98,11 @@ struct NowPlaying: View {
                 customSlot(media.actions.first)
                 Spacer(minLength: 0)
                 HStack(spacing: Theme.Space.large) {
-                    control("backward.fill", String(localized: "Previous"), "previous", size: 17)
+                    control("backward.fill", String(localized: "Previous"), "previous", size: 15)
                     control(media.playing ? "pause.fill" : "play.fill",
                             media.playing ? String(localized: "Pause") : String(localized: "Play"),
-                            media.playing ? "pause" : "play", size: 24)
-                    control("forward.fill", String(localized: "Next"), "next", size: 17)
+                            media.playing ? "pause" : "play", size: 20)
+                    control("forward.fill", String(localized: "Next"), "next", size: 15)
                 }
                 Spacer(minLength: 0)
                 customSlot(media.actions.dropFirst().first)
@@ -202,7 +125,7 @@ struct NowPlaying: View {
                         Image(systemName: "ellipsis").font(.system(size: 15, weight: .medium))
                     }
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.detail)
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
                 .hoverCircle()
@@ -217,7 +140,7 @@ struct NowPlaying: View {
         }
     }
 
-    private static let controlSize: CGFloat = 34
+    private static let controlSize: CGFloat = 32
 
     /// The player's PNG as a template, so it takes the card's colour as the system glyphs do.
     private static func template(_ data: Data) -> NSImage? {
@@ -241,7 +164,7 @@ struct NowPlaying: View {
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .medium))
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Circle())
                 .hoverCircle()
@@ -275,7 +198,7 @@ struct SoundRow: View {
     }
 }
 
-/// Control Center's Sound module: titled, on a glass module of its own. The chevron opens the
+/// Control Center's Sound module: on the panel material. The chevron opens the
 /// phone's other volumes under the media slider, as Android's own Sound settings list them.
 struct SoundModule: View {
     let deviceID: String
@@ -290,7 +213,7 @@ struct SoundModule: View {
         VStack(alignment: .leading, spacing: 4) {
             Button(action: toggle) {
                 HStack {
-                    Text("Sound").font(.system(size: 13, weight: .semibold))
+                    Text("Sound").font(Theme.Font.heading)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .semibold))
@@ -303,15 +226,11 @@ struct SoundModule: View {
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             PhoneControls(deviceID: deviceID, system: system)
-            if expanded { page.transition(.opacity.combined(with: .move(edge: .top))) }
+            if expanded { page.transition(.opacity) }
         }
-        .padding(.horizontal, Theme.Module.inset)
-        .padding(.vertical, expanded ? 12 : 0)
-        .frame(maxWidth: .infinity, minHeight: Theme.Module.height, maxHeight: expanded ? nil : Theme.Module.height)
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.
         .fixedSize(horizontal: false, vertical: true)
-        .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
     }
 
     /// Laid out as Control Center's own opened Sound and Display modules: sections parted by
@@ -410,8 +329,8 @@ struct PressDown: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.7 : 1)
-            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.1), value: configuration.isPressed)
     }
 }

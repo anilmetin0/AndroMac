@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Menü çubuğu panelinde telefon kısayolları tek sırada. Oynatıcı küçüldü, ses çubuğu doğrudan panelde. Ayarlar, Daha Fazla menüsünde.
 - Telefondan gelen bildirime tıklayınca bildirim geçmişi açılır ve ilgili satır vurgulanır.
 - Paneldeki Ses modülü Kontrol Merkezi'ndeki gibi açılıyor: telefonun zil sesi, bildirim ve alarm ses düzeyi, yuvarlak Çal, Titreşim ve Sessiz düğmeleri, Ses Ayarları.
 - Panelin yüksekliği tam noktaya yuvarlanıyor; kesirli bir yükseklik artık uygulamayı çökertmiyor.

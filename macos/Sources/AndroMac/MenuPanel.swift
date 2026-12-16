@@ -44,9 +44,9 @@ struct MenuPanel: View {
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
-    private static let unfold = Animation.smooth(duration: 0.3)
+    private static let unfold = Animation.snappy(duration: 0.28)
     /// A stack opening: a little give at the end, as the cards settle on macOS.
-    private static let stackSpring = Animation.spring(duration: 0.42, bounce: 0.12)
+    private static let stackSpring = Animation.spring(duration: 0.32, bounce: 0.12)
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -84,7 +84,7 @@ struct MenuPanel: View {
             } else {
                 onboarding
             }
-            // Paired, the phone's header carries the gear; a second Settings at the foot repeated it.
+            // Paired, the phone's menu includes Settings; a second Settings at the foot repeated it.
             if !isPaired {
                 Divider()
                 Button { state.showMainWindow(.setting(.general)) } label: {
@@ -606,7 +606,7 @@ struct MenuPanel: View {
         .frame(height: Self.stackLineHeight)
     }
 
-    /// `settings: false` where a gear beside the menu already opens Settings.
+    /// `settings: false` inside the main window.
     static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {
         var items: [PanelMenu.Item] = [
             .action(String(localized: "Open window"), symbol: "macwindow") {

@@ -17,23 +17,11 @@ enum Theme {
         static let caption: SwiftUI.Font = .caption
     }
 
-    /// Control Center's module, measured from its screenshot: macos/scripts/measure-panel.py holds
-    /// the targets and checks the panel against them.
     enum Module {
-        static let height: CGFloat = 62.5
-        static let gap: CGFloat = 13.5
-        /// Two modules and the gap between them: the track.
-        static let tall: CGFloat = height * 2 + gap
-        /// Past half the height: the half-width tiles are capsules, as Control Center's are; the
-        /// tall media module keeps 33.
-        static let radius: CGFloat = 33
-        /// A full-width module (the phone box, Sound) is rounded less: on Control Center's Display
-        /// and Sound modules the corner runs 20.5 pt down the edge, a capsule's runs 25.
-        static let wideRadius: CGFloat = 25
-        static let circle: CGFloat = 36
-        /// The circle sits as far from the module's left edge as from its top and bottom.
-        static let inset: CGFloat = (height - circle) / 2
+        static let circle: CGFloat = 40
     }
+
+    static let detail = Color.primary.opacity(0.8)
 
     /// One spacing scale, 4-point based. Control Center density: tight inside a group, one step
     /// more between groups.
@@ -60,8 +48,6 @@ enum Theme {
         static let panelIcon: CGFloat = 26
         static let headerIcon: CGFloat = 28
         static let statusDot: CGFloat = 8
-        /// An action tile under the phone.
-        static let tile: CGFloat = 44
         /// A capsule control: a chip, "Show more".
         static let capsule: CGFloat = 22
         /// The app icon in a window row, and the picture beside it.
@@ -72,9 +58,6 @@ enum Theme {
     /// Smaller radii for inset highlights, larger ones for standalone surfaces.
     enum Radius {
         static let small: CGFloat = 6
-        /// Every module in the panel, as Control Center rounds its modules.
-        static let module: CGFloat = Module.radius
-        static let wideModule: CGFloat = Module.wideRadius
         /// A row's hover and open highlight on the panel: round enough to read as the system's
         /// own menu highlight rather than a box.
         static let row: CGFloat = 10
@@ -241,12 +224,12 @@ struct SectionTitle: View {
             if let count {
                 Text(verbatim: "\(count)")
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.detail)
                     .contentTransition(.numericText())
             }
         }
         .font(Theme.Font.heading)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
         .contentShape(Rectangle())
     }
 
