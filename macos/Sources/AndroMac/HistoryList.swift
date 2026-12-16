@@ -164,7 +164,7 @@ struct HistoryRow: View {
     /// Half the × button: how far it reaches past the card's corner.
     static let closeRoom = Theme.Space.small
 
-    private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
+    private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
 
     var body: some View {
         HStack(alignment: .top, spacing: Theme.Space.medium) {

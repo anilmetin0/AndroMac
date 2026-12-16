@@ -684,7 +684,7 @@ struct NotificationRow: View {
     private var summary: String { Self.summary(entry) }
 
     /// The one-time code in a notification, when there is one worth offering.
-    static func code(_ entry: NotificationHistory.Entry) -> String? { VerificationCode.find(in: summary(entry)) }
+    static func code(_ entry: NotificationHistory.Entry) -> String? { VerificationCode.find(title: entry.title, text: entry.text) }
 
     private var code: String? { layout.code }
 

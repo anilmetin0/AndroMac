@@ -244,22 +244,22 @@ struct SettingsList: View {
                 Text("7 days").tag(7)
                 Text("30 days").tag(30)
             }
-            Menu {
-                ForEach(Snooze.options, id: \.self) { option in
-                    Button(option.label) { option.select() }
-                }
-            } label: {
-                Text("Mute all notifications")
-                if Snooze.active {
+            LabeledContent("Mute all notifications") {
+                Menu {
+                    ForEach(Snooze.options, id: \.self) { option in
+                        Button(option.label) { option.select() }
+                    }
+                } label: {
                     let end = Date(timeIntervalSince1970: muteEnd)
-                    Text(end == .distantFuture ? Snooze.indefinite.label : end.formatted())
-                }
+                    if !Snooze.active { Text("Off") }
+                    else { Text(end == .distantFuture ? Snooze.indefinite.label : end.formatted()) }
+                }.fixedSize()
             }
             .task(id: muteEnd) {
                 let end = Date(timeIntervalSince1970: muteEnd)
                 guard end > Date(), end < .distantFuture else { return }
-                try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
-                if !Task.isCancelled && !Snooze.active { muteEnd = 0 }
+                try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow), tolerance: .seconds(1))
+                if !Task.isCancelled && !DemoMode.isOn && !Snooze.active { muteEnd = 0 }
             }
             Toggle(isOn: $syncNotifications) {
                 Text("Show phone notifications")
@@ -267,7 +267,7 @@ struct SettingsList: View {
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             if Store.shared.pairedDevices.count > 1 {
                 ForEach(Store.shared.pairedDevices) { phone in
-                    PhoneAlerts(phone: phone)
+                    PhoneAlerts(phone: phone).disabled(!syncNotifications)
                 }
             }
             Toggle(isOn: $quietWhileInUse) {
@@ -280,6 +280,7 @@ struct SettingsList: View {
                 Text("Show only the app name in banners")
                 Text("The panel and history keep what the phone sends. Title only limits what leaves the phone.")
             }
+            .disabled(!syncNotifications)
             Toggle(isOn: $notificationSound) {
                 Text("Play notification sounds")
             }
@@ -817,7 +818,7 @@ private struct PhoneAlerts: View {
             Text("Silent banners").tag("silent")
             Text("History only").tag("history")
             Text("Off").tag("off")
-        }.disabled(!Store.shared.syncNotifications)
+        }
     }
 }
 
@@ -917,8 +918,9 @@ private struct MirrorNumber: View {
 
     var body: some View {
         LabeledContent(label) {
-            TextField("Custom", text: $draft)
-                .labelsHidden().frame(width: 90).multilineTextAlignment(.trailing).focused($editing)
+            TextField(label, text: $draft, prompt: Text("Custom"))
+                .labelsHidden().textFieldStyle(.roundedBorder)
+                .frame(width: 90).multilineTextAlignment(.trailing).focused($editing)
                 .onChange(of: value, initial: true) { _, number in
                     if !editing { draft = number > 0 ? String(number) : "" }
                 }
