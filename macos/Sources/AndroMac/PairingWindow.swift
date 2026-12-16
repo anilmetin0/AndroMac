@@ -9,14 +9,31 @@ import SwiftUI
 @MainActor
 enum PairingWindow {
 
+    // Escape must reject even when no SwiftUI control has focus.
+    private final class Prompt: NSWindow {
+        var reject: (() -> Void)?
+
+        override func sendEvent(_ event: NSEvent) {
+            if event.type == .keyDown, event.keyCode == 53 {
+                reject?()
+                return
+            }
+            super.sendEvent(event)
+        }
+    }
+
     private static var window: NSWindow?
 
     static func show(_ request: AppState.PairingRequest,
                      decide: @MainActor @escaping (Bool) -> Void) {
         close()
-        let window = NSWindow(
+        let window = Prompt(
             contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false
         )
+        window.reject = {
+            close()
+            decide(false)
+        }
         window.title = "AndroMac"
         window.level = .floating
         window.isReleasedWhenClosed = false
@@ -100,7 +117,6 @@ struct PairingView: View {
         }
         .padding(Theme.Space.large)
         .frame(width: Theme.promptWidth)
-        .onExitCommand { decide(false) }
     }
 
     /// The six digits are read as three plus three: this grouping speeds up comparing them by eye
