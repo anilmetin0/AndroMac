@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measures a screenshot of the menu bar panel against Control Center's geometry (SPEC below).
 
-Usage: uv run --with pillow --with numpy macos/scripts/measure-panel.py <panel.png> [--two-phones] [--compact]
+Usage: uv run --with pillow --with numpy macos/scripts/measure-panel.py <panel.png> [--two-phones] [--compact [--folded folded.png] [--max-height points]]
 
 The screenshot is one panel window from `screencapture -o -l <window>` while it is key,
 on a Retina display (2 px = 1 pt), in dark appearance: the layout is the same in light, where
@@ -87,6 +87,17 @@ def main():
     if "--compact" in sys.argv:
         # Look for four simultaneous horizontal chords, independent of the header height.
         check("width", w / SCALE, 330, 0)
+        height = h / SCALE
+        check("whole-point height", height, round(height), 0)
+        if "--folded" in sys.argv:
+            with Image.open(sys.argv[sys.argv.index("--folded") + 1]) as folded:
+                grew = folded.width == w and folded.height < h
+                results.append(grew)
+                print(f"{'PASS' if grew else 'FAIL'}  disclosure {folded.height / SCALE:g} → {height:g} pt")
+        if "--max-height" in sys.argv:
+            limit = float(sys.argv[sys.argv.index("--max-height") + 1])
+            results.append(height <= limit)
+            print(f"{'PASS' if height <= limit else 'FAIL'}  visible screen limit {limit:g} pt")
         chords = []
         for y in range(int(48 * SCALE), min(h, int(180 * SCALE))):
             line = lum[y]

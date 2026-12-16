@@ -139,7 +139,9 @@ struct MenuPanel: View {
             }
             // ANDROMAC_DEMO_PANEL=animate unfolds a notification two seconds in, so the
             // motion can be recorded without a click.
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "animate" {
+            let mode = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"]
+            if DemoMode.isOn, mode == "animate" || mode == "detail" {
+                if mode == "detail" { openClip = "last" }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                     // The one with action buttons, the tallest kind of open row.
                     if let entry = history.entries.first(where: { !$0.buttons.isEmpty }) ?? history.entries.first {
@@ -149,15 +151,15 @@ struct MenuPanel: View {
             }
             // ANDROMAC_DEMO_PANEL=grow opens the notification list two seconds in, then folds it
             // two seconds later, so the window's resize can be measured.
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "stack" {
+            if DemoMode.isOn, mode == "stack" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                     if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
                 }
             }
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "grow" {
+            if DemoMode.isOn, mode == "grow" {
                 for delay in [2.0, 4.0] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        withAnimation(Self.unfold) { allNotifications.toggle() }
+                        withAnimation(reduceMotion ? nil : Self.unfold) { allNotifications.toggle() }
                     }
                 }
             }
@@ -708,8 +710,8 @@ private struct GrownList<Header: View, Rows: View>: View {
             }
             .modifier(ScrollEdges(value: $edges))
             .scrollIndicators(.automatic)
-            // ANDROMAC_DEMO_MANY=1 starts the lists scrolled to the end, rows under their titles.
-            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] != "stack" ? .center : nil)
+            // Only the scroll-edge fixture starts away from the top.
+            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && DemoMode.panelOpen ? .center : nil)
         }
         .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + height))
     }
