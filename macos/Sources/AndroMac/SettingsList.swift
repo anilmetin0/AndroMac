@@ -11,6 +11,7 @@ struct SettingsList: View {
     @State private var launchAtLogin = Store.shared.launchAtLogin
     @State private var launchError: String?
     @AppStorage("colorIcons") private var colorIcons = true
+    @AppStorage("fullAlert") private var fullAlert = false
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
     @AppStorage("clipboardDays") private var clipboardDays = 0
@@ -397,6 +398,7 @@ struct SettingsList: View {
                 Text("Show the phone's battery")
             }
             .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
+            Toggle("Alert me when fully charged", isOn: $fullAlert).disabled(!syncBattery)
             Toggle(isOn: $lowBatteryAlert) {
                 Text("Alert me on low battery")
             }

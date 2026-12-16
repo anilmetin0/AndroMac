@@ -29,6 +29,7 @@
 "Alarms" = "Alarms";
 "Alert at" = "Alert at";
 "Alert me on low battery" = "Alert me on low battery";
+"Alert me when fully charged" = "Alert me when fully charged";
 "All" = "All";
 "Allow access" = "Allow access";
 "Allow Do Not Disturb access on the phone to silence it" = "Allow Do Not Disturb access on the phone to silence it";
@@ -262,6 +263,7 @@
 "Pairs with this Mac over Bluetooth" = "Pairs with this Mac over Bluetooth";
 "Pause" = "Pause";
 "Permissions" = "Permissions";
+"Phone fully charged" = "Phone fully charged";
 "Phone not connected" = "Phone not connected";
 "Phone number" = "Phone number";
 "Phone settings…" = "Phone settings…";

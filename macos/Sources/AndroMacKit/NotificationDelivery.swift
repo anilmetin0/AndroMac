@@ -9,3 +9,15 @@ public enum NotificationDelivery {
         enabled && phoneInUse == true && !call && !hasCode
     }
 }
+
+public struct ChargeCycle: Sendable {
+    private var full: Bool?
+    public init() {}
+
+    public mutating func reachedFull(level: Int, charging: Bool, status: String) -> Bool {
+        let wasFull = full
+        if level < 100 && status != "full" { full = false }
+        else if charging || status == "full" { full = true }
+        return wasFull == false && full == true
+    }
+}

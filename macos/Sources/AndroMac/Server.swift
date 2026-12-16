@@ -74,6 +74,7 @@ actor Server {
 
     /// Phones already warned about in this session (`checkLowBattery`). Per device — one phone
     /// going flat must not silence the warning for the other.
+    private var cycles = [String: ChargeCycle]()
     private var lowBatteryAlerted: Set<String> = []
 
     /// PROTOCOL §6.1 — ONLY the Mac sends the liveness probe; the phone sets up no timer.
@@ -621,6 +622,7 @@ actor Server {
         // Only for a session that existed, so pausing an offline phone does not stamp it.
         if session != nil { Store.shared.updateDevice(id: deviceID) { $0.lastSeen = Date() } }
         await session?.close()
+        cycles[deviceID] = nil
         lowBatteryAlerted.remove(deviceID)
 
         // The transfer and the counters always hear of it: a reconnect replaces the socket, and a
@@ -738,6 +740,10 @@ actor Server {
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.battery = b }
+            }
+            if cycles[deviceID, default: ChargeCycle()].reachedFull(level: level, charging: b.charging, status: b.status),
+               UserDefaults.standard.bool(forKey: "fullAlert") {
+                await NotificationMirror.shared.showFullBattery(phone: name, peer: deviceID)
             }
             await checkLowBattery(b, from: deviceID)
 
