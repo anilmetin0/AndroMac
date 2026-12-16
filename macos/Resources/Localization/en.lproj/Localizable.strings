@@ -197,8 +197,12 @@
 "More" = "More";
 "Most frequent" = "Most frequent";
 "Multicolor" = "Multicolor";
+"Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for Today" = "Mute for Today";
+"Mute until 6 PM" = "Mute until 6 PM";
+"Mute until tomorrow at 8 AM" = "Mute until tomorrow at 8 AM";
+"Mute until turned off" = "Mute until turned off";
 "Muted. Click to unmute" = "Muted. Click to unmute";
 "Network" = "Network";
 "Never checked" = "Never checked";
@@ -298,6 +302,7 @@
 "Reset AndroMac…" = "Reset AndroMac…";
 "Reset counters" = "Reset counters";
 "Restart" = "Restart";
+"Resume alerts" = "Resume alerts";
 "Retry" = "Retry";
 "Ring this phone" = "Ring this phone";
 "Ring" = "Ring";

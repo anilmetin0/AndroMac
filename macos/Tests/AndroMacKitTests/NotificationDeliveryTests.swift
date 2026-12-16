@@ -28,3 +28,13 @@ import Foundation
     #expect(cycle.reachedFull(level: 100, charging: true, status: "charging") == true)
     #expect(cycle.reachedFull(level: 100, charging: true, status: "full") == false)
 }
+
+@Test func muteDeadlines() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    let now = Date(timeIntervalSince1970: 3600)
+    #expect(Snooze.hour.end(now: now).timeIntervalSince1970 == 7200)
+    #expect(Snooze.evening.end(now: now, calendar: calendar).timeIntervalSince1970 == 64800)
+    #expect(Snooze.tomorrow.end(now: now, calendar: calendar).timeIntervalSince1970 == 115200)
+    #expect(Snooze.indefinite.end() == .distantFuture)
+}

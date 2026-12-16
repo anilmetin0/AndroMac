@@ -15,6 +15,7 @@ struct SettingsList: View {
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
     @AppStorage("clipboardDays") private var clipboardDays = 0
+    @AppStorage("muteEnd") private var muteEnd = 0.0
     @AppStorage("notificationDays") private var notificationDays = 0
     @AppStorage("appNameOnly") private var appNameOnly = false
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
@@ -246,6 +247,23 @@ struct SettingsList: View {
                 Text("1 day").tag(1)
                 Text("7 days").tag(7)
                 Text("30 days").tag(30)
+            }
+            Menu {
+                ForEach(Snooze.options, id: \.self) { option in
+                    Button(option.label) { option.select() }
+                }
+            } label: {
+                Text("Mute all notifications")
+                if Snooze.active {
+                    let end = Date(timeIntervalSince1970: muteEnd)
+                    Text(end == .distantFuture ? Snooze.indefinite.label : end.formatted())
+                }
+            }
+            .task(id: muteEnd) {
+                let end = Date(timeIntervalSince1970: muteEnd)
+                guard end > Date(), end < .distantFuture else { return }
+                try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
+                if !Task.isCancelled && !Snooze.active { muteEnd = 0 }
             }
             Toggle(isOn: $syncNotifications) {
                 Text("Show phone notifications")
@@ -790,4 +808,22 @@ struct TitleDisclosure<Content: View>: View {
             .buttonStyle(.plain)
         }
     }
+}
+
+extension Snooze {
+    var label: String {
+        switch self {
+        case .off: String(localized: "Resume alerts")
+        case .hour: String(localized: "Mute for 1 Hour")
+        case .evening: String(localized: "Mute until 6 PM")
+        case .tomorrow: String(localized: "Mute until tomorrow at 8 AM")
+        case .indefinite: String(localized: "Mute until turned off")
+        }
+    }
+
+    static var options: [Self] {
+        allCases.filter { ($0 != .off || active) && ($0 != .evening || Calendar.current.component(.hour, from: Date()) < 18) }
+    }
+
+    func select() { UserDefaults.standard.set(end().timeIntervalSince1970, forKey: "muteEnd") }
 }
