@@ -386,7 +386,7 @@ struct SettingsList: View {
                     Button("Forget", role: .destructive) { unpair(device.id) }
                         .controlSize(.small)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Space.tight) {
                         Text(AppState.displayName(device.name) ?? String(localized: "Phone"))
                         TimelineView(.everyMinute) { context in
                             Text(deviceDetail(device, now: context.date))
@@ -640,7 +640,7 @@ extension View {
     /// trails it otherwise).
     func formNote() -> some View {
         self.font(Theme.Font.label)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.detail)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -689,7 +689,7 @@ private struct SettingsHeader: View {
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
             AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
-            Text(section.title).font(Theme.Font.heading)
+            Text(section.title).font(Theme.Font.pageTitle)
             Spacer(minLength: 0)
         }
         .padding(.vertical, Theme.Space.small)

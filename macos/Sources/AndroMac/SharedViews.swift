@@ -72,7 +72,7 @@ struct EmptyState: View {
                 .font(.title2)
                 .foregroundStyle(.tertiary)
             Text(message)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.detail)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 320)
