@@ -42,12 +42,12 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     }
 
     func refresh() {
-        NotificationMirror.shared.refreshAuthorization()
         // A demo shows one fixed mix, so a screenshot does not depend on the machine it ran on.
         if DemoMode.isOn {
             microphone = .notAsked; bluetooth = .allowed
             return
         }
+        NotificationMirror.shared.refreshAuthorization()
         let microphone: Grant = switch AVCaptureDevice.authorizationStatus(for: .audio) {
             case .authorized: .allowed
             case .notDetermined: .notAsked

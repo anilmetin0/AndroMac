@@ -123,7 +123,7 @@ final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) { Self.open[id] = nil }
 }
 
-private struct ShareFilesView: View {
+struct ShareFilesView: View {
     let urls: [URL]
     let close: () -> Void
     @EnvironmentObject private var state: AppState
