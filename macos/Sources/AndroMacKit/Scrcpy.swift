@@ -46,6 +46,15 @@ public enum Scrcpy {
     static let executables = ["scrcpy", "adb"]
     static let receipt = ".andromac.json"
 
+    static func readArchive(_ input: FileHandle, limit: Int = 128 * 1024 * 1024) throws -> Data {
+        var tar = Data()
+        while let chunk = try input.read(upToCount: 65536), !chunk.isEmpty {
+            guard chunk.count <= limit - tar.count else { throw Failure.invalid }
+            tar.append(chunk)
+        }
+        return tar
+    }
+
     // Only read the flat, short-name tar layout published by Genymobile. Never pass an
     // archive path to the filesystem. Reject links, PAX/GNU overrides and nested paths.
     static func unpack(_ tar: Data, folder: String) throws -> [String: Data] {
@@ -83,6 +92,12 @@ public enum Scrcpy {
         (try? FileManager.default.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType) == .typeDirectory
     }
 
+    static func hasReceipt(_ dir: URL) -> Bool {
+        let path = dir.appendingPathComponent(receipt).path
+        return directory(dir) &&
+            (try? FileManager.default.attributesOfItem(atPath: path)[.type] as? FileAttributeType) == .typeRegular
+    }
+
     static func hashes(_ dir: URL) throws -> [String: String] {
         var hashes = [String: String]()
         for name in files {
@@ -100,7 +115,7 @@ public enum Scrcpy {
         let candidates = names.filter { newer($0, than: bundled) }
         for name in candidates.sorted(by: { newer($0, than: $1) }) {
             let dir = root.appendingPathComponent(name)
-            guard directory(dir), let data = try? Data(contentsOf: dir.appendingPathComponent(receipt)),
+            guard hasReceipt(dir), let data = try? Data(contentsOf: dir.appendingPathComponent(receipt)),
                   let expected = try? JSONDecoder().decode([String: String].self, from: data),
                   (try? hashes(dir)) == expected else { continue }
             return dir
@@ -124,10 +139,13 @@ public enum Scrcpy {
         gzip.arguments = ["-dc", archive.path]
         gzip.standardOutput = pipe
         try gzip.run()
-        var tar = Data()
-        while let chunk = try pipe.fileHandleForReading.read(upToCount: 65536), !chunk.isEmpty {
-            guard tar.count < 128 * 1024 * 1024 else { gzip.terminate(); throw Failure.invalid }
-            tar.append(chunk)
+        let tar: Data
+        do {
+            tar = try readArchive(pipe.fileHandleForReading)
+        } catch {
+            if gzip.isRunning { gzip.terminate() }
+            gzip.waitUntilExit()
+            throw error
         }
         gzip.waitUntilExit()
         guard gzip.terminationStatus == 0 else { throw Failure.invalid }
@@ -142,14 +160,14 @@ public enum Scrcpy {
         try JSONEncoder().encode(hashes(stage)).write(to: stage.appendingPathComponent(receipt))
         let dest = root.appendingPathComponent(version)
         if fm.fileExists(atPath: dest.path) {
-            guard directory(dest), fm.fileExists(atPath: dest.appendingPathComponent(receipt).path) else { throw Failure.invalid }
+            guard hasReceipt(dest) else { throw Failure.invalid }
             _ = try fm.replaceItemAt(dest, withItemAt: stage)
         } else {
             try fm.moveItem(at: stage, to: dest)
         }
         for name in (try? fm.contentsOfDirectory(atPath: root.path)) ?? [] where newer(version, than: name) {
             let old = root.appendingPathComponent(name)
-            if directory(old), fm.fileExists(atPath: old.appendingPathComponent(receipt).path) {
+            if hasReceipt(old) {
                 try? fm.removeItem(at: old)
             }
         }
