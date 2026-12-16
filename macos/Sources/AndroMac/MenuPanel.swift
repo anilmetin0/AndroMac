@@ -628,7 +628,12 @@ struct MenuPanel: View {
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {
             items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
-                history.clear()
+                let alert = NSAlert()
+                alert.messageText = String(localized: "Clear the notification history?")
+                alert.addButton(withTitle: String(localized: "Cancel"))
+                alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
+                NSApp.activate(ignoringOtherApps: true)
+                if alert.runModal() == .alertSecondButtonReturn { history.clear() }
             })
         }
         return items + [

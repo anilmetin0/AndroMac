@@ -5,6 +5,18 @@ import SwiftUI
 // The small building blocks of the menu bar panel.
 
 extension View {
+    /// Keep mouse click counts for double-click shortcuts, and expose the single action to keyboards.
+    fileprivate func rowActivation(_ action: @escaping () -> Void) -> some View {
+        focusable(interactions: .activate)
+            .onKeyPress(keys: [.space, .return]) { _ in
+                action()
+                return .handled
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+    }
+
     /// The menu-item highlight macOS draws under the pointer, bled past the row's edges so the
     /// text column does not move.
     func hoverHighlight() -> some View { modifier(HoverHighlight()) }
@@ -499,7 +511,9 @@ struct QuietButton: View {
     }
 
     var body: some View {
-        Button(title, action: action)
+        Button(action: action) {
+            Text(title).frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+        }
             .buttonStyle(.plain)
             .font(Theme.Font.label)
             .foregroundStyle(.secondary)
@@ -626,7 +640,7 @@ struct NotificationRow: View {
     }
 
     /// The open card's first line: title, app and time, as when folded.
-    private static let headerHeight: CGFloat = 20
+    private static let headerHeight: CGFloat = Theme.Size.actionRow
 
     /// The text under the open card's title: the whole of it, blank lines folded away.
     private static func bodyText(_ entry: NotificationHistory.Entry) -> String {
@@ -761,8 +775,7 @@ struct NotificationRow: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: tapped)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
+            .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
             .accessibilityHint(Text("Shows the whole notification"))
             if let code { copyCode(code) }
             else if let link = layout.link { OpenLinkButton(url: link) }
@@ -783,7 +796,7 @@ struct NotificationRow: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture(perform: onToggle)
-                        .accessibilityAddTraits(.isButton)
+                        .rowActivation(onToggle)
                         .accessibilityHint(Text("Folds the notification"))
                     if !Self.bodyText(entry).isEmpty {
                         ScrollView {
@@ -990,9 +1003,9 @@ struct ClipRow: View {
                     onToggle()
                     if isDoubleClick { onToggle(); onCopy() }
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint(Text("Shows the whole text"))
+                .rowActivation(onToggle)
+                .accessibilityAction(named: Text("Copy to the Mac clipboard")) { onCopy() }
+                .accessibilityHint(open ? Text("Show less") : Text("Shows the whole text"))
                 if open {
                     Image(systemName: "chevron.up")
                         .font(Theme.Font.caption.weight(.semibold))
@@ -1274,8 +1287,9 @@ struct ClearCorner: View {
             .frame(height: 18)
             .background(.regularMaterial, in: Capsule())
             // A bigger target than the glyph: 16 points is hard to hit.
-            .padding(3)
-            .contentShape(Capsule())
+            .padding(.horizontal, 4)
+            .padding(.vertical, 3)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }

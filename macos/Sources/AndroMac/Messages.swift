@@ -387,7 +387,7 @@ struct MessagesView: View {
         .listStyle(.inset)
         .scrollContentBackground(.hidden)
         .overlay {
-            if model.phase == .loading { ProgressView().controlSize(.small) }
+            if model.phase == .loading { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
         }
         .emptyState(model.phase == .ready && model.threads.isEmpty, symbol: "message",
                     message: String(localized: "No messages"))
@@ -401,7 +401,7 @@ struct MessagesView: View {
         case .disconnected:
             EmptyState(symbol: "iphone.slash", message: String(localized: "Phone not connected"))
         case .loading:
-            ProgressView()
+            ProgressView().accessibilityLabel(Text("Messages"))
         case .off:
             EmptyState(symbol: "message", message: String(localized: "Turn on Messages on your phone"))
         case .noPermission:
@@ -508,7 +508,7 @@ private struct ConversationView: View {
                 }
             }
             .overlay {
-                if model.conversationLoading && bubbles.isEmpty { ProgressView().controlSize(.small) }
+                if model.conversationLoading && bubbles.isEmpty { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
             }
             Divider()
             Composer(model: model, draft: model.draft)
@@ -641,7 +641,12 @@ private struct BubbleView: View {
                 HStack(spacing: Theme.Space.tight) {
                     if failed { Image(systemName: "exclamationmark.circle.fill") }
                     Text(note)
-                    if let retry { Button("Retry", action: retry).buttonStyle(.link) }
+                    if let retry {
+                        Button(action: retry) {
+                            Text("Retry").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.link)
+                    }
                 }
                 .font(Theme.Font.caption)
                 .foregroundStyle(failed ? Color.red : Color.secondary)

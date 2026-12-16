@@ -104,7 +104,10 @@ struct UpdateView: View {
                 // Clipped too: scrolled notes would otherwise run past the rounded corners.
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                Button(showAll ? "Show less" : "Show all") { showAll.toggle() }
+                Button { showAll.toggle() } label: {
+                    Text(showAll ? "Show less" : "Show all")
+                        .frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                }
                     .buttonStyle(.link)
                     .font(Theme.Font.label)
             }
@@ -112,6 +115,7 @@ struct UpdateView: View {
             // The automatic download may already be under way; Install now then waits for it.
             if case .downloading(let percent) = updater.phase {
                 ProgressView(value: Double(percent), total: 100)
+                    .accessibilityLabel(Text("Update"))
             }
 
             if case .failed(let reason) = updater.phase {

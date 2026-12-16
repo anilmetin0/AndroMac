@@ -149,7 +149,7 @@ private struct ShareFilesView: View {
             }
             if phones.isEmpty {
                 HStack(spacing: Theme.Space.small) {
-                    ProgressView().controlSize(.small)
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
                     Text("Waiting for phone").font(Theme.Font.body)
                 }
                 Text("Open AndroMac on the phone, on the same Wi‑Fi.")

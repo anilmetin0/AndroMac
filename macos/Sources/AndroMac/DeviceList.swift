@@ -400,7 +400,7 @@ struct DeviceCard: View {
                 })
             }
         }
-        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: confirmForget))
+        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         if let system = live?.controls.system {
             items += [.separator, .header(String(localized: "Ringer"))]
             items += PhoneControls.ringerItems(deviceID: device.id, system: system)
@@ -408,7 +408,7 @@ struct DeviceCard: View {
         return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
     }
 
-    private func confirmForget() {
+    static func confirmForget(_ device: PairedDevice, title: String) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Forget \(title)?")
         alert.informativeText = String(localized: "To use it with this Mac again, pair it again.")
@@ -444,7 +444,7 @@ private struct MirrorStatus: View {
         if let message = message(phase) {
             VStack(alignment: .leading, spacing: Theme.Space.tight) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
-                    if phase.busy { ProgressView().controlSize(.mini) }
+                    if phase.busy { ProgressView().controlSize(.mini).accessibilityHidden(true) }
                     Text(message)
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
@@ -453,6 +453,8 @@ private struct MirrorStatus: View {
                     if !phase.busy {
                         Button { mirror.dismiss(deviceID) } label: {
                             Image(systemName: "xmark").font(Theme.Font.caption)
+                                .frame(width: Theme.Size.actionRow, height: Theme.Size.actionRow)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.detail)
@@ -649,8 +651,10 @@ struct PhonePage: View {
                     } footer: {
                         HStack {
                             Spacer()
-                            Button("Phone settings…") { state.requestedTab = .setting(.devices) }
-                                .buttonStyle(.link)
+                            Button { state.requestedTab = .setting(.devices) } label: {
+                                Text("Phone settings…").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.link)
                         }
                     }
                     BluetoothCallSettings()

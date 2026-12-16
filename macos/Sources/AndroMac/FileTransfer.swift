@@ -585,6 +585,7 @@ struct FileConsentView: View {
                 Spacer(minLength: 0)
                 Button("Decline") { decide(false) }
                     .secondaryAction()
+                    .keyboardShortcut(.cancelAction)
                 Button("Accept") { decide(true) }
                     .prominentAction()
                     .keyboardShortcut(.defaultAction)

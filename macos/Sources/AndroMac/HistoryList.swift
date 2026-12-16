@@ -191,8 +191,11 @@ struct HistoryRow: View {
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
                     if NotificationText.isLong(text, foldedLines: Self.foldedLines) {
-                        Button(expanded ? "Show less" : "Show more") {
+                        Button {
                             withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
+                        } label: {
+                            Text(expanded ? "Show less" : "Show more")
+                                .frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
                         }
                         .buttonStyle(.link)
                         .font(Theme.Font.label)
@@ -214,10 +217,15 @@ struct HistoryRow: View {
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
                 else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
                 if entry.image != nil, !expanded {
-                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
-                        .contentShape(Rectangle())
-                        .onTapGesture { withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded = true } }
-                        .help("Show the picture")
+                    Button {
+                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded = true }
+                    } label: {
+                        NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Show the picture"))
+                    .help("Show the picture")
                 }
                 }
             }
