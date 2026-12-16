@@ -320,7 +320,7 @@ enum DemoMode {
         }
         // AppKit-backed controls need a hosting view. Never order the backing window in.
         let view = NSHostingView(rootView: snapshot().environmentObject(AppState.shared).themed()
-            .environment(\.controlActiveState, .active).background(Color(nsColor: .windowBackgroundColor)))
+            .environment(\.controlActiveState, .active))
         let window = NSWindow(contentRect: NSRect(x: -32000, y: -32000, width: 900, height: 640),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.orderOut(nil)
@@ -331,6 +331,15 @@ enum DemoMode {
             throw CocoaError(.fileWriteUnknown)
         }
         view.cacheDisplay(in: view.bounds, to: bitmap)
+        // Offscreen material has no desktop behind it. Supply an opaque backdrop for the PNG.
+        guard let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        context.setBlendMode(.destinationOver)
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            context.setFillColor(NSColor.windowBackgroundColor.cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: bitmap.pixelsWide, height: bitmap.pixelsHigh))
+        }
         guard !window.isVisible, !NSApp.isActive,
               let png = bitmap.representation(using: .png, properties: [:]) else {
             throw CocoaError(.fileWriteUnknown)
