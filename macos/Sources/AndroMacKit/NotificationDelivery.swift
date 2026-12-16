@@ -21,3 +21,21 @@ public struct ChargeCycle: Sendable {
         return wasFull == false && full == true
     }
 }
+
+public enum Snooze: CaseIterable {
+    case off, hour, evening, tomorrow, indefinite
+
+    public func end(now: Date = Date(), calendar: Calendar = .current) -> Date {
+        switch self {
+        case .off: return .distantPast
+        case .hour: return now.addingTimeInterval(3600)
+        case .indefinite: return .distantFuture
+        case .evening, .tomorrow:
+            let start = self == .tomorrow ? calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now) : now
+            return calendar.nextDate(after: start, matching: DateComponents(hour: self == .evening ? 18 : 8, minute: 0),
+                                     matchingPolicy: .nextTime) ?? now
+        }
+    }
+
+    public static var active: Bool { UserDefaults.standard.double(forKey: "muteEnd") > Date().timeIntervalSince1970 }
+}

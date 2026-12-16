@@ -502,3 +502,8 @@
 "Received files never open automatically." = "Gelen dosyalar otomatik açılmaz.";
 "Alert me when fully charged" = "Şarj tamamlandığında uyar";
 "Phone fully charged" = "Telefon tamamen şarj oldu";
+"Mute all notifications" = "Tüm bildirimleri sessize al";
+"Resume alerts" = "Sessize almayı kapat";
+"Mute until 6 PM" = "Bu akşam 18.00’e kadar";
+"Mute until tomorrow at 8 AM" = "Yarın 08.00’e kadar";
+"Mute until turned off" = "Kapatana kadar";

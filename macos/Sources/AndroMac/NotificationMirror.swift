@@ -103,7 +103,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
         let code = redacted ? nil : VerificationCode.find(in: summary)
-        let quiet = AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
+        let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,
             call: msg["call"] as? Bool == true, hasCode: code != nil
@@ -269,7 +269,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // PROTOCOL §6.9 — the existing notifications delivered on connect are marked `silent`;
         // showing banners would mean a shower of pop-ups on every connect. They only land in the list.
         let silent = notification.request.content.userInfo["silent"] as? Bool == true
-        return silent ? [.list] : [.banner, .list, .sound]
+        return silent || Snooze.active ? [.list] : [.banner, .list, .sound]
     }
 
     nonisolated func userNotificationCenter(

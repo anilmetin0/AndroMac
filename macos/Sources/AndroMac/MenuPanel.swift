@@ -619,6 +619,13 @@ struct MenuPanel: View {
         if settings {
             items.append(.action(String(localized: "Settings…"), symbol: "gearshape") { state.showSettings() })
         }
+        if Store.shared.isPaired {
+            items += [.separator, .header(String(localized: "Mute all notifications"))]
+            items += Snooze.options.map { option in
+                .action(option.label, symbol: option == .off ? "bell" : "bell.slash") { option.select() }
+            }
+            items.append(.separator)
+        }
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {
             items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
