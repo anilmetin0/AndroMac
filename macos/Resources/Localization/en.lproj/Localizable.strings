@@ -20,9 +20,6 @@
 "%lld sent · %lld received" = "%lld sent · %lld received";
 "%lld%%" = "%lld%%";
 "%lld%% — plug in the charger" = "%lld%% — plug in the charger";
-"1024" = "1024";
-"1280" = "1280";
-"1920" = "1920";
 "Accept" = "Accept";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
 "Advanced" = "Advanced";
@@ -55,10 +52,13 @@
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
 "Auto" = "Auto";
+"Automatic" = "Automatic";
 "Back" = "Back";
+"Balanced" = "Balanced";
 "Banner" = "Banner";
 "Battery %lld%%, %@" = "Battery %lld%%, %@";
 "Battery and media" = "Battery and media";
+"Battery saver" = "Battery saver";
 "Bluetooth" = "Bluetooth";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
@@ -141,11 +141,12 @@
 "Forget all devices?" = "Forget all devices?";
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
+"High" = "High";
 "History" = "History";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
@@ -177,7 +178,6 @@
 "Light" = "Light";
 "listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
-"Lower resolutions use less bandwidth." = "Lower resolutions use less bandwidth.";
 "macOS could not open Bluetooth call audio. Continue the call on your phone." = "macOS could not open Bluetooth call audio. Continue the call on your phone.";
 "Maximum resolution" = "Maximum resolution";
 "Messages" = "Messages";
@@ -260,8 +260,8 @@
 "Phone settings…" = "Phone settings…";
 "Phone volume" = "Phone volume";
 "Phones" = "Phones";
+"Phone’s native resolution" = "Phone’s native resolution";
 "Play" = "Play";
-"Silence alerts while using the phone" = "Silence alerts while using the phone";
 "Play notification sounds" = "Play notification sounds";
 "Play the phone's sound on the Mac" = "Play the phone's sound on the Mac";
 "Preparing to broadcast…" = "Preparing to broadcast…";
@@ -331,6 +331,7 @@
 "Shows the whole notification" = "Shows the whole notification";
 "Shows the whole text" = "Shows the whole text";
 "Shows your phone's notifications" = "Shows your phone's notifications";
+"Silence alerts while using the phone" = "Silence alerts while using the phone";
 "Silent" = "Silent";
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
@@ -392,6 +393,7 @@
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "unknown" = "unknown";
 "Unmute" = "Unmute";
+"Up to %lld px on the long edge" = "Up to %lld px on the long edge";
 "Up to date · checked %@" = "Up to date · checked %@";
 "Update" = "Update";
 "Update AndroMac on the phone" = "Update AndroMac on the phone";

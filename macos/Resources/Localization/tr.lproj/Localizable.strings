@@ -171,9 +171,6 @@
 
 "The download could not be opened." = "İndirilen dosya açılamadı.";
 
-"1024" = "1024";
-"1280" = "1280";
-"1920" = "1920";
 "Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin verin.";
 "Dismiss" = "Kapat";
 "Mirror this phone's screen" = "Bu telefonun ekranını yansıt";
@@ -381,7 +378,6 @@
 /* macOS settings */
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
 "Calls & screen" = "Aramalar ve ekran";
-"Lower resolutions use less bandwidth." = "Düşük çözünürlük daha az ağ trafiği oluşturur.";
 "Phones" = "Telefonlar";
 "Privacy & updates" = "Gizlilik ve güncelleme";
 "Sync & sharing" = "Eşitleme ve paylaşım";
@@ -488,3 +484,10 @@
 "Use this Bluetooth phone for calls." = "Aramalarda bu Bluetooth telefonunu kullan.";
 "Uses the Mac’s microphone for calls" = "Aramalarda Mac’in mikrofonunu kullanır";
 "When I copy" = "Kopyaladığımda";
+
+"Automatic" = "Otomatik";
+"Balanced" = "Dengeli";
+"Battery saver" = "Pil tasarrufu";
+"High" = "Yüksek";
+"Phone’s native resolution" = "Telefonun kendi çözünürlüğü";
+"Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";

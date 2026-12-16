@@ -385,10 +385,10 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "mirrorStayAwake") }
     }
 
-    /// The longer side of the picture in pixels, 0 for the phone's own resolution.
-    var mirrorMaxSize: Int {
-        get { [0, 1920, 1280, 1024].contains(defaults.integer(forKey: "mirrorMaxSize")) ? defaults.integer(forKey: "mirrorMaxSize") : 0 }
-        set { write(newValue, "mirrorMaxSize") }
+    /// Keep the original pixel values and the native default.
+    var mirrorMaxSize: Scrcpy.Resolution {
+        get { Scrcpy.Resolution(rawValue: defaults.integer(forKey: "mirrorMaxSize")) ?? .native }
+        set { write(newValue.rawValue, "mirrorMaxSize") }
     }
 
     // MARK: updates

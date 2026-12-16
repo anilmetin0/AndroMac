@@ -2,6 +2,25 @@ import CryptoKit
 import Foundation
 
 public enum Scrcpy {
+    public enum Resolution: Int {
+        case automatic = -1, native = 0, high = 1920, balanced = 1280, battery = 1024
+
+        public func limit(displayPixels: Int) -> Int {
+            self == .automatic ? displayPixels : rawValue
+        }
+
+        public func arguments(displayPixels: Int) -> [String] {
+            let size = limit(displayPixels: displayPixels)
+            var args = size > 0 ? ["--max-size=\(size)"] : []
+            switch self {
+            case .battery: args += ["--video-bit-rate=2M", "--max-fps=30"]
+            case .balanced: args += ["--video-bit-rate=4M", "--max-fps=60"]
+            default: break
+            }
+            return args
+        }
+    }
+
     public enum Failure: Error { case invalid }
 
     public static func version(_ value: String) -> AppVersion? {

@@ -174,13 +174,20 @@ final class ScreenMirror: ObservableObject {
 
     // MARK: scrcpy
 
+    // scrcpy creates its own window after launch. Budget for a portrait window on this display.
+    static var displayPixels: Int {
+        guard let screen = NSScreen.main else { return 0 }
+        let content = NSWindow.contentRect(forFrameRect: screen.visibleFrame, styleMask: .titled)
+        return Int(content.height * screen.backingScaleFactor)
+    }
+
     private func launch(deviceID: String, serial: String, title: String, tools: Tools) {
         let store = Store.shared
         var args = ["--serial=\(serial)", "--window-title=\(title)"]
         if !store.mirrorAudio { args.append("--no-audio") }
         if store.mirrorScreenOff { args.append("--turn-screen-off") }
         if store.mirrorStayAwake { args.append("--stay-awake") }
-        if store.mirrorMaxSize > 0 { args.append("--max-size=\(store.mirrorMaxSize)") }
+        args += store.mirrorMaxSize.arguments(displayPixels: Self.displayPixels)
         // AndroMac already carries the clipboard; two syncs of the same text would echo.
         if store.syncClipboard { args.append("--no-clipboard-autosync") }
 
