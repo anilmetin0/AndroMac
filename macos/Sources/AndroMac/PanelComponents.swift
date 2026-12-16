@@ -47,24 +47,16 @@ extension View {
     /// Notification Center's swipe: swiped left, with two fingers or dragged with the pointer, the
     /// row uncovers a Clear button and stays there; Clear removes it, a swipe back or a click on
     /// the row covers it again. Only a swipe across most of the row removes it at once.
-    /// On 27+ the system's own swipe actions (the list sets `swipeActionsContainer`); our copy before.
     @ViewBuilder
     func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View {
         // Our own even on 27: the system's swipe outside a List draws a small red pill, where
         // Notification Center uncovers a full-height Clear.
         modifier(SwipeToRemove(onRemove: onRemove))
     }
+}
 
-    /// Lets the rows of a scroll view (not a List) take swipe actions, on 27+.
-    @ViewBuilder
-    func swipeContainer() -> some View {
-        // The macOS 27 SDK (Swift 6.4) has it; CI's Xcode 26 does not know the name at all.
-        #if compiler(>=6.4)
-        if #available(macOS 27.0, *) { self.swipeActionsContainer() } else { self }
-        #else
-        self
-        #endif
-    }
+extension Notification.Name {
+    static let resetPanelSwipe = Notification.Name("andromac.resetPanelSwipe")
 }
 
 private struct SwipeToRemove: ViewModifier {
@@ -100,7 +92,6 @@ private struct SwipeToRemove: ViewModifier {
                             .frame(width: 28)
                         Color.black
                     }
-                    .padding(.horizontal, -Theme.highlightBleed)
                     // Room below for a stack's edges, which hang under the card.
                     .padding(.bottom, -16)
                 } else {
@@ -162,9 +153,8 @@ private struct SwipeToRemove: ViewModifier {
                     if delta != 0 && !removing { settle() }
                 }
             }
-            .onDisappear {
-                if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
-            }
+            .onDisappear(perform: reset)
+            .onReceive(NotificationCenter.default.publisher(for: .resetPanelSwipe)) { _ in reset() }
             .accessibilityAction(named: Text("Clear")) { onRemove() }
             // The trackpad's tick as the swipe passes the point where letting go clears the row,
             // and again if it comes back, as Mail's full swipe does; another as the row snaps open.
@@ -173,6 +163,12 @@ private struct SwipeToRemove: ViewModifier {
     }
 
     /// True when the event moved the row and is not passed on.
+    private func reset() {
+        if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+        delta = 0
+        rest = 0
+    }
+
     private func scrolled(_ event: NSEvent) -> Bool {
         guard event.hasPreciseScrollingDeltas, !removing else { return false }
         // Momentum after the fingers lift is the scroll coasting, not the user.
@@ -195,13 +191,13 @@ private struct SwipeToRemove: ViewModifier {
         if -end >= Self.full { remove(); return }
         let open = -end >= Self.reveal / 2
         if open { NotificationCenter.default.post(name: Self.opened, object: id) }
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
             rest = open ? -Self.reveal : 0
         }
     }
 
     private func close() {
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15)) { rest = 0 }
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { rest = 0 }
     }
 
     private func remove() {

@@ -124,15 +124,16 @@ struct MenuPanel: View {
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
         // The next glance starts folded: a list grown last time made the panel run off the screen.
-        .onDisappear {
-            guard !DemoMode.panelOpen else { return }
-            allClips = false
-            allNotifications = false
-            openClip = nil
-            openRow = nil
+        .onDisappear(perform: resetPanel)
+        // MenuBarExtra may order out the window without dismantling its SwiftUI tree.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+            guard let window = panelAnchor.view?.window, note.object as? NSWindow === window,
+                  !window.isVisible else { return }
+            resetPanel()
         }
         // Opening the panel is the Mac-side "app opened" moment; the check itself is opt-in and daily.
         .onAppear {
+            NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
             if let screen = panelAnchor.view?.window?.screen {
                 screenHeight = screen.visibleFrame.height
             }
@@ -439,6 +440,16 @@ struct MenuPanel: View {
         }
     }
 
+    private func resetPanel() {
+        guard !DemoMode.panelOpen else { return }
+        NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
+        allClips = false
+        allNotifications = false
+        openClip = nil
+        openRow = nil
+        openStacks.removeAll()
+    }
+
     /// A binding, not `inout`: an inout argument is written back after the function returns,
     /// outside `withAnimation`, and the row then opened without any animation.
     private func toggle(_ open: Binding<String?>, _ id: String) {
@@ -678,6 +689,7 @@ private struct GrownList<Header: View, Rows: View>: View {
                 VStack(alignment: .leading, spacing: 0) { rows }
                     .padding(.horizontal, Self.bleed)
             }
+            .clipped()
             .padding(.horizontal, -Self.bleed)
             // Rows leaving under the title fade out instead of being cut, as the system's soft
             // scroll edge does (`scrollEdgeEffectStyle` draws nothing in a menu bar extra).
@@ -696,7 +708,6 @@ private struct GrownList<Header: View, Rows: View>: View {
             }
             .modifier(ScrollEdges(value: $edges))
             .scrollIndicators(.automatic)
-            .swipeContainer()
             // ANDROMAC_DEMO_MANY=1 starts the lists scrolled to the end, rows under their titles.
             .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] != "stack" ? .center : nil)
         }
