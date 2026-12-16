@@ -172,6 +172,7 @@ final class NotificationHistory: ObservableObject {
             let old = current[index]
             current[index] = Entry(id: entry.phoneID, app: entry.app, pkg: entry.pkg, title: entry.title,
                                    text: entry.text, date: old.date, image: entry.image, peer: entry.peer, actions: entry.actions)
+            guard current[index] != entries[index] else { return }
             entries = current
             if let image = old.image, image != entry.image { deleteImages([image]) }
             scheduleSave()
@@ -194,7 +195,7 @@ final class NotificationHistory: ObservableObject {
             if let image = entry.image { images.insert(image) }
             return true
         }
-        activeIDs.subtract(ids)
+        if !activeIDs.isDisjoint(with: ids) { activeIDs.subtract(ids) }
         deleteImages(images)
         scheduleSave()
     }
