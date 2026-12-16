@@ -1,0 +1,133 @@
+import CryptoKit
+import Foundation
+
+public enum Scrcpy {
+    public enum Failure: Error { case invalid }
+
+    public static func version(_ value: String) -> AppVersion? {
+        guard value.wholeMatch(of: /[0-9]{1,6}\.[0-9]{1,6}(\.[0-9]{1,6})?/) != nil else { return nil }
+        return AppVersion.find(in: value + ".0")
+    }
+
+    public static func newer(_ candidate: String, than current: String) -> Bool {
+        guard let next = version(candidate), let base = version(current) else { return false }
+        return next > base
+    }
+
+    static func digest(_ data: Data) -> String {
+        "sha256:" + Data(SHA256.hash(data: data)).lowercaseHex
+    }
+
+    static let files: Set<String> = ["scrcpy", "scrcpy-server", "adb", "scrcpy.png", "LICENSE"]
+    static let executables = ["scrcpy", "adb"]
+    static let receipt = ".andromac.json"
+
+    // Only read the flat, short-name tar layout published by Genymobile. Never pass an
+    // archive path to the filesystem. Reject links, PAX/GNU overrides and nested paths.
+    static func unpack(_ tar: Data, folder: String) throws -> [String: Data] {
+        var result = [String: Data]()
+        var offset = 0
+        while offset + 512 <= tar.count {
+            let header = tar[offset..<(offset + 512)]
+            if header.allSatisfy({ $0 == 0 }) {
+                guard Set(result.keys) == files, tar[offset...].allSatisfy({ $0 == 0 }) else { throw Failure.invalid }
+                return result
+            }
+            func field(_ range: Range<Int>) -> String {
+                String(decoding: header[(offset + range.lowerBound)..<(offset + range.upperBound)].prefix { $0 != 0 }, as: UTF8.self)
+            }
+            let path = field(0..<100)
+            let type = header[offset + 156]
+            guard field(345..<500).isEmpty, field(157..<257).isEmpty,
+                  let size = Int(field(124..<136), radix: 8), size >= 0, size <= tar.count - offset - 512
+            else { throw Failure.invalid }
+            offset += 512
+            if type == 53, path == folder + "/", size == 0 { continue }
+            let parts = path.components(separatedBy: "/")
+            guard type == 48 || type == 0, parts.count == 2, parts[0] == folder,
+                  !["", ".", ".."].contains(parts[1]), !parts[1].contains("\\") else { throw Failure.invalid }
+            if let name = files.first(where: { $0 == parts[1] }) {
+                guard result[name] == nil, size > 0 else { throw Failure.invalid }
+                result[name] = tar.subdata(in: offset..<(offset + size))
+            }
+            offset += (size + 511) / 512 * 512
+        }
+        throw Failure.invalid
+    }
+
+    static func directory(_ url: URL) -> Bool {
+        (try? FileManager.default.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType) == .typeDirectory
+    }
+
+    static func hashes(_ dir: URL) throws -> [String: String] {
+        var hashes = [String: String]()
+        for name in files {
+            let url = dir.appendingPathComponent(name)
+            guard try FileManager.default.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType == .typeRegular,
+                  !executables.contains(name) || FileManager.default.isExecutableFile(atPath: url.path)
+            else { throw Failure.invalid }
+            hashes[name] = digest(try Data(contentsOf: url, options: .mappedIfSafe))
+        }
+        return hashes
+    }
+
+    public static func installed(in root: URL, bundled: String) -> URL? {
+        guard directory(root), let names = try? FileManager.default.contentsOfDirectory(atPath: root.path) else { return nil }
+        let candidates = names.filter { newer($0, than: bundled) }
+        for name in candidates.sorted(by: { newer($0, than: $1) }) {
+            let dir = root.appendingPathComponent(name)
+            guard directory(dir), let data = try? Data(contentsOf: dir.appendingPathComponent(receipt)),
+                  let expected = try? JSONDecoder().decode([String: String].self, from: data),
+                  (try? hashes(dir)) == expected else { continue }
+            return dir
+        }
+        return nil
+    }
+
+    public static func install(_ data: Data, digest expected: String, folder: String, version: String,
+                               in root: URL, verify: (URL) throws -> Void) throws {
+        guard digest(data) == expected, self.version(version) != nil else { throw Failure.invalid }
+        let fm = FileManager.default
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        guard directory(root) else { throw Failure.invalid }
+        let stage = root.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: stage, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: stage) }
+        let archive = stage.appendingPathComponent("release.gz")
+        try data.write(to: archive)
+        let gzip = Process(), pipe = Pipe()
+        gzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
+        gzip.arguments = ["-dc", archive.path]
+        gzip.standardOutput = pipe
+        try gzip.run()
+        var tar = Data()
+        while let chunk = try pipe.fileHandleForReading.read(upToCount: 65536), !chunk.isEmpty {
+            guard tar.count < 128 * 1024 * 1024 else { gzip.terminate(); throw Failure.invalid }
+            tar.append(chunk)
+        }
+        gzip.waitUntilExit()
+        guard gzip.terminationStatus == 0 else { throw Failure.invalid }
+        try fm.removeItem(at: archive)
+        // Write verified bytes into new files. Never clear quarantine or alter system policy.
+        for (name, bytes) in try unpack(tar, folder: folder) {
+            let url = stage.appendingPathComponent(name)
+            try bytes.write(to: url, options: .withoutOverwriting)
+            try fm.setAttributes([.posixPermissions: executables.contains(name) ? 0o755 : 0o644], ofItemAtPath: url.path)
+        }
+        try verify(stage)
+        try JSONEncoder().encode(hashes(stage)).write(to: stage.appendingPathComponent(receipt))
+        let dest = root.appendingPathComponent(version)
+        if fm.fileExists(atPath: dest.path) {
+            guard directory(dest), fm.fileExists(atPath: dest.appendingPathComponent(receipt).path) else { throw Failure.invalid }
+            _ = try fm.replaceItemAt(dest, withItemAt: stage)
+        } else {
+            try fm.moveItem(at: stage, to: dest)
+        }
+        for name in (try? fm.contentsOfDirectory(atPath: root.path)) ?? [] where newer(version, than: name) {
+            let old = root.appendingPathComponent(name)
+            if directory(old), fm.fileExists(atPath: old.appendingPathComponent(receipt).path) {
+                try? fm.removeItem(at: old)
+            }
+        }
+    }
+}
