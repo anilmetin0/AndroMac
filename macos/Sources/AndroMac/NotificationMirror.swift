@@ -311,7 +311,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             await AppModes.shared.mute(pkg, until: Date().addingTimeInterval(3600))
 
         case UNNotificationDefaultActionIdentifier:
-            break        // a plain click: do nothing on the phone
+            guard !id.isEmpty, !peer.isEmpty else { return }
+            await MainActor.run {
+                NotificationHistory.shared.reveal = .init(id: id, peer: peer)
+                AppState.shared.showMainWindow(.notifications)
+            }
 
         case let identifier where identifier.hasPrefix("a"):
             guard let index = Int(identifier.dropFirst()) else { return }

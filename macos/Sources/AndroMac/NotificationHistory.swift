@@ -84,7 +84,14 @@ final class NotificationHistory: ObservableObject {
     private var saveTask: Task<Void, Never>?
     /// Nothing is written before the file was read: a save before that would replace the stored
     /// history with only what arrived since launch.
-    private var loaded = false
+    @Published private(set) var loaded = false
+
+    struct Reveal {
+        let token = UUID()
+        let id: String
+        let peer: String
+    }
+    @Published var reveal: Reveal?
     private var loadTask: Task<Void, Never>?
 
     private init() {

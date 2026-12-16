@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Clicking a mirrored notification opens its place in notification history.
 - The panel's Sound module opens like Control Center's: the phone's ringtone, notification and alarm volumes, Ring, Vibrate and Silent as round toggles, and Sound Settings.
 - The panel's height is rounded to whole points, so a fractional height can no longer abort the app.
 - While the phone rings, the Ring tile turns into Stop; a tap stops the ring from the Mac.
