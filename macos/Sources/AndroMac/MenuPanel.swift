@@ -262,7 +262,7 @@ struct MenuPanel: View {
                 if !updater.phase.busy {
                     Image(systemName: "chevron.right")
                         .font(Theme.Font.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.detail)
                 }
             }
             .contentShape(Rectangle())
@@ -300,7 +300,7 @@ struct MenuPanel: View {
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
                     .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.detail)
             }
             .contentShape(Rectangle())
         }
@@ -593,11 +593,9 @@ struct MenuPanel: View {
             .onTapGesture { setStack(stack.id, open: false) }
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Show less"))
-            // Notification Center's own pair: Show Less and a round ×, the same glass at one height.
+            // Notification Center's own pair: Show Less and a round ×, both at one height.
             Button("Show less") { setStack(stack.id, open: false) }
-                .secondaryAction()
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
+                .rowAction()
             Button {
                 withAnimation(reduceMotion ? nil : Self.unfold) {
                     openStacks.remove(stack.id)
@@ -606,7 +604,9 @@ struct MenuPanel: View {
             } label: {
                 Image(systemName: "xmark")
             }
-            .glassIcon()
+            .buttonBorderShape(.circle)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
             .help(String(localized: "Clear all from \(stack.entries[0].app)"))
             .accessibilityLabel(String(localized: "Clear all from \(stack.entries[0].app)"))
         }
@@ -718,6 +718,7 @@ private struct GrownList<Header: View, Rows: View>: View {
 /// Which edges have rows past them. macOS 14 has no scroll geometry; there the edges stay sharp.
 private struct ScrollEdges: ViewModifier {
     struct Hidden: Equatable { var top = false; var bottom = false }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var value: Hidden
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *) {
@@ -725,7 +726,7 @@ private struct ScrollEdges: ViewModifier {
                 Hidden(top: g.contentOffset.y + g.contentInsets.top > 1,
                        bottom: g.contentOffset.y + g.containerSize.height < g.contentSize.height - 1)
             } action: { _, edges in
-                withAnimation(.easeOut(duration: 0.15)) { value = edges }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { value = edges }
             }
         } else {
             content

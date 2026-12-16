@@ -50,6 +50,8 @@ enum Theme {
         static let statusDot: CGFloat = 8
         /// A capsule control: a chip, "Show more".
         static let capsule: CGFloat = 22
+        static let actionRow: CGFloat = 24
+        static let actionLabel: CGFloat = 16
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40
@@ -118,6 +120,13 @@ extension View {
         } else {
             self.buttonStyle(.bordered)
         }
+    }
+
+    /// Bordered controls stay inside scrolling content. Glass casts shadows across the scroll edge.
+    func rowAction() -> some View {
+        buttonBorderShape(.capsule)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
     }
 
     /// A round icon control in the panel's control layer: Liquid Glass on 26+, a bordered circle

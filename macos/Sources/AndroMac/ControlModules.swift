@@ -277,7 +277,7 @@ struct SoundModule: View {
     }
 
     private func toggle() {
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.1)) { expanded.toggle() }
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
     }
 }
 
@@ -337,6 +337,6 @@ struct PressDown: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.7 : 1)
-            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.1), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: configuration.isPressed)
     }
 }

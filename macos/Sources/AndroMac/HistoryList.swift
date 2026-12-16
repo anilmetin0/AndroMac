@@ -101,7 +101,7 @@ struct HistoryList: View {
     }
 
     fileprivate static func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(.snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
     }
 
     /// Filters stay in the content layer below the window toolbar.
@@ -249,7 +249,7 @@ struct HistoryRow: View {
         .padding(.top, Self.closeRoom)
         .padding(.leading, Self.closeRoom)
         .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
     }
 
