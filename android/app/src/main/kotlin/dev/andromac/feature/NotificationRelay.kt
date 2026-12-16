@@ -64,7 +64,7 @@ class NotificationRelay : NotificationListenerService() {
         if (instance === this) instance = null
         // After an app update, or after an OEM kills the service, the system does not rebind
         // on its own; without asking for it the mirror silently stops working.
-        runCatching { requestRebind(ComponentName(this, NotificationRelay::class.java)) }
+        val _ = runCatching { requestRebind(ComponentName(this, NotificationRelay::class.java)) }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -380,7 +380,7 @@ class NotificationRelay : NotificationListenerService() {
             val self = instance ?: return
             val sbn = self.find(key) ?: return
             if (self.store.modeFor(sbn.packageName) == Store.MODE_OFF) return
-            runCatching { self.cancelNotification(key) }
+            val _ = runCatching { self.cancelNotification(key) }
         }
     }
 

@@ -27,7 +27,7 @@ object ClipHistory {
             preview = lazy { text.lineSequence().first() }
             while (entries.size > MAX) entries.removeLast()
         }
-        listeners.forEach { runCatching { it() } }
+        listeners.forEach { val _ = runCatching { it() } }
     }
 
     // Read a snapshot under the lock, then scan only once and outside the history lock.
@@ -40,7 +40,7 @@ object ClipHistory {
             entries.clear()
             preview = null
         }
-        listeners.forEach { runCatching { it() } }
+        listeners.forEach { val _ = runCatching { it() } }
     }
 
     fun addListener(l: () -> Unit) { listeners += l }

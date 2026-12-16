@@ -60,7 +60,7 @@ class Session internal constructor(
         // Deliberately NOT under the monitor: closing the socket is what unblocks a [send]
         // stuck writing to a peer that stopped reading. Taking the lock first would let a
         // stalled write hang whoever closes the link, including the main thread in onDestroy.
-        runCatching { socket.close() }
+        val _ = runCatching { socket.close() }
         zeroKeys()
     }
 

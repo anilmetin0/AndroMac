@@ -263,7 +263,7 @@ private fun PermissionRow(permission: Permission, tick: Int) {
         } else null,
         interaction = Modifier.clickable(role = Role.Button, onClickLabel = if (granted) null else action) {
             if (!permission.granted(activity)) activity.grant(permission)
-            else runCatching { activity.startActivity(permission.settingsIntent(activity)) }
+            else { val _ = runCatching { activity.startActivity(permission.settingsIntent(activity)) } }
         },
     ) { Text(stringResource(permission.titleRes)) }
 }

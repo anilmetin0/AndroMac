@@ -44,7 +44,7 @@ class BatteryReporter(private val context: Context, private val store: Store) {
 
     @Synchronized
     fun stop() {
-        receiver?.let { runCatching { context.unregisterReceiver(it) } }
+        receiver?.let { val _ = runCatching { context.unregisterReceiver(it) } }
         receiver = null
         lastLevel = -1
         lastCharging = null

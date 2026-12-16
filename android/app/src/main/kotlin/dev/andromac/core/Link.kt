@@ -58,7 +58,7 @@ object Link {
             val next = update(discoveredMacs)
             (next != discoveredMacs).also { discoveredMacs = next }
         }
-        if (changed) listeners.forEach { runCatching { it(state) } }
+        if (changed) listeners.forEach { val _ = runCatching { it(state) } }
     }
 
     private val listeners = CopyOnWriteArrayList<(State) -> Unit>()
@@ -73,7 +73,7 @@ object Link {
     internal fun setState(s: State) {
         if (s == state) return
         state = s
-        listeners.forEach { runCatching { it(s) } }
+        listeners.forEach { val _ = runCatching { it(s) } }
     }
 
     /**
@@ -117,7 +117,7 @@ object Link {
     fun hangUp(last: JSONObject): Boolean {
         val s = session ?: return false
         io.execute {
-            runCatching { s.send(last) }
+            val _ = runCatching { s.send(last) }
             s.close()
         }
         timer.schedule({ s.close() }, HANG_UP_GRACE_MS, TimeUnit.MILLISECONDS)

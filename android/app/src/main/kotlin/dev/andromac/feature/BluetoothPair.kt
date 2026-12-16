@@ -106,7 +106,7 @@ object BluetoothPair {
         timeout = null
         val r = receiver ?: return false
         receiver = null
-        runCatching { ctx.unregisterReceiver(r) }
+        val _ = runCatching { ctx.unregisterReceiver(r) }
         return true
     }
 
@@ -129,7 +129,7 @@ object BluetoothPair {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        runCatching {
+        val _ = runCatching {
             nm.notify(
                 NOTIF_ID,
                 Notification.Builder(ctx, CHANNEL)
