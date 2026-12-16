@@ -40,6 +40,7 @@ import java.nio.ByteBuffer
 class NotificationRelay : NotificationListenerService() {
 
     private lateinit var store: Store
+    private val power by lazy { getSystemService(android.os.PowerManager::class.java) }
     private val keyguard: KeyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
 
     override fun onCreate() {
@@ -168,6 +169,8 @@ class NotificationRelay : NotificationListenerService() {
                 redacted = redacted,
                 actions = if (redacted) emptyList() else actions,
                 image = image,
+                phoneInUse = power.isInteractive && !keyguard.isKeyguardLocked,
+                call = n.category == Notification.CATEGORY_CALL,
             )
         )
     }

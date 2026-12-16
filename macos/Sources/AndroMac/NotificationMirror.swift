@@ -101,7 +101,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         guard banner else { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
-        let quiet = AppModes.shared.isQuiet(pkg)
+        let quiet = AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
+            enabled: Store.shared.quietWhileInUse,
+            phoneInUse: msg["phoneInUse"] as? Bool,
+            call: msg["call"] as? Bool == true
+        )
 
         let content = UNMutableNotificationContent()
         content.title = redacted ? app : title

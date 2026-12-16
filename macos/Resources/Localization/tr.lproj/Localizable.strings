@@ -476,6 +476,7 @@
 "Keep the phone awake while charging" = "Şarj olurken telefonu uyanık tut";
 "Maximum resolution" = "En yüksek çözünürlük";
 "On the phone, open AndroMac → Permissions." = "Telefon izinleri için AndroMac → İzinler bölümünü aç.";
+"Silence alerts while using the phone" = "Telefonu kullanırken bildirimleri sessize al";
 "Play notification sounds" = "Bildirim sesi çal";
 "Show phone battery in the menu bar" = "Menü çubuğunda telefonun pil düzeyini göster";
 "Show phone notifications" = "Telefon bildirimlerini göster";

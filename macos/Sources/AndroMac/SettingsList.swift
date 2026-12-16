@@ -13,6 +13,7 @@ struct SettingsList: View {
     @AppStorage("colorIcons") private var colorIcons = true
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
+    @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     /// Picked in the main window's sidebar.
     let section: SettingsSection
@@ -233,6 +234,11 @@ struct SettingsList: View {
                 Text("Show phone notifications")
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
+            Toggle(isOn: $quietWhileInUse) {
+                Text("Silence alerts while using the phone")
+            }
+            .disabled(!syncNotifications)
+            .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
             Toggle(isOn: $notificationSound) {
                 Text("Play notification sounds")
             }

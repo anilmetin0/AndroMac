@@ -312,6 +312,11 @@ final class Store: @unchecked Sendable {
         set { write(newValue.sorted(), "historyOffApps") }
     }
 
+    var quietWhileInUse: Bool {
+        get { flag("quietWhileInUse", default: false) }
+        set { write(newValue, "quietWhileInUse") }
+    }
+
     /// Whether a mirrored notification plays the system sound. `silent` ones never do.
     var notificationSound: Bool {
         get { flag("notificationSound", default: true) }
