@@ -456,11 +456,6 @@
 "scrcpy %@ available" = "scrcpy %@ hazır";
 "Show license files" = "Lisans dosyalarını göster";
 "Stop mirroring to install." = "Yüklemek için yansıtmayı durdur.";
-"Screen" = "Ekran";
-"Find" = "Bul";
-"Mirror" = "Yansıt";
-"SMS" = "SMS";
-"Stop" = "Durdur";
 
 "Accept files from all paired phones without asking" = "Eşleşmiş telefonlardan gelen dosyaları sormadan kabul et";
 "Alert at" = "Uyarı düzeyi";

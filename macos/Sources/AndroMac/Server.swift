@@ -720,7 +720,7 @@ actor Server {
 
         // The phone found this Mac older than itself, and its user asked to update here.
         case "update_now":
-            await MainActor.run { Task { await UpdateCheck.shared.checkNow(manual: true) } }
+            Task { @MainActor in await UpdateCheck.shared.checkNow(manual: true) }
 
         case "update_channel":
             guard let nightly = msg["nightly"] as? Bool else { break }
