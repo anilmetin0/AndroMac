@@ -1,24 +1,26 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>AndroMac · Menu bar</title>
 <style>
+/* Native targets in points. Header 40, actions 40, player 92 (8 + 40 + 4 + 32 + 8).
+   Press 250 ms, disclosure 280 ms, Sound 300 ms, notification stack 320 ms. */
 :root{color-scheme:light dark;--fill:light-dark(#0001,#fff2);--muted:light-dark(#444,#ddd)}
 *{box-sizing:border-box}body{font:13px system-ui;margin:24px;background:Canvas;color:CanvasText}
 main{width:330px;padding:12px;border-radius:20px;background:light-dark(#eeeef0,#282a2e);display:grid;gap:12px}
 header,nav,section,article,footer{display:flex;align-items:center;gap:8px}span{flex:1}small{display:block;color:var(--muted);font-size:11px}
 nav,article{background:var(--fill);border-radius:16px;padding:8px}nav{padding:3px;text-align:center}nav b{background:var(--fill);border-radius:12px;padding:4px;flex:1}
-header{height:40px}i,button{display:grid;place-items:center;background:var(--fill);border:0;border-radius:50%;width:40px;height:40px;font:20px system-ui;color:inherit}
+header{height:40px}summary{list-style:none}summary:after{content:"›";float:right}details[open] summary:after{transform:rotate(90deg)}i,button{display:grid;place-items:center;background:var(--fill);border:0;border-radius:50%;width:40px;height:40px;font:20px system-ui;color:inherit}
 i{background:#0865d9;color:white;width:32px;height:32px}button:hover{background:light-dark(#0002,#fff3)}button:active{transform:scale(.96)}
-section{justify-content:space-around}article{padding:12px}aside{display:grid;gap:4px;background:var(--fill);padding:8px;border-radius:16px}
+section{justify-content:space-around}main>section{margin-inline:-4px}svg{fill:currentColor;width:20px;height:20px}article{padding:12px}aside{display:grid;gap:4px;background:var(--fill);padding:8px;border-radius:16px}
 figure{margin:0;width:40px;height:40px;border-radius:8px;background:radial-gradient(circle at 50% 65%,#ffe69b 18%,transparent 19%),linear-gradient(#56275f,#e68149 65%,#402648 66%)}
 footer{height:32px;justify-content:space-around;font-size:17px}hr{border:none;border-top:1px solid var(--fill);width:100%;margin:0}
 input{width:100%;height:16px}p{margin:0;line-height:26px}summary{font-weight:600}
-@media(prefers-reduced-motion:no-preference){button{transition:transform .2s,background .12s}details[open] div{animation:show .3s ease-in-out}@keyframes show{from{opacity:0}}}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .25s,background .12s}details[open] div{animation:show .3s ease-in-out}@keyframes show{from{opacity:0}}}
 </style>
 <main>
 <nav><b>Pixel 9</b><span>Galaxy Tab S9</span></nav>
 <header><i>▯</i><span><b>Pixel 9</b><small>Connected</small></span><b>78% ▰</b> •••</header>
 <section>
-<button title="Ring this phone">♢</button><button title="Mirror screen">⧉</button><button title="Messages">●</button><button title="Send files">▰</button>
+<button title="Ring this phone"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 0-2 2 7 7 0 0 0-5 7v3l-2 3v1h18v-1l-2-3v-3a7 7 0 0 0-5-7 2 2 0 0 0-2-2M9 19a3 3 0 0 0 6 0"/></svg></button><button title="Mirror screen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h15v4h-2V5H4v10h2v2H2ZM8 9h15v12H8Zm2 2v8h11v-8Z"/></svg></button><button title="Messages"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3C-1 3-1 15 5 18l-2 4 7-2C26 22 27 3 12 3"/></svg></button><button title="Send files"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h8l2 2h10v13H2Z"/></svg></button>
 </section><hr>
 <aside><section><figure></figure><span><b>Sunlight</b><small>Hozier</small></span></section><footer>⤨　 ◀◀　 Ⅱ　 ▶▶　 ♡</footer></aside>
 <div><details><summary>Sound</summary><div>Ringtone · Notifications · Alarm</div></details><input aria-label="Volume" type="range" value="42"></div>
