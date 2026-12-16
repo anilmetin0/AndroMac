@@ -483,7 +483,7 @@ struct MenuPanel: View {
             .hoverHighlight()
         }
         .buttonStyle(.plain)
-        .contextMenu { Button("Open in window", action: openWindow) }
+        .contextMenu { Button("Open in window", systemImage: "macwindow", action: openWindow) }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
     }

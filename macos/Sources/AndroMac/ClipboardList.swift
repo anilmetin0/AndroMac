@@ -37,14 +37,14 @@ struct ClipboardList: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                             .contextMenu {
-                                Button("Copy to clipboard") {
+                                Button("Copy to clipboard", systemImage: "doc.on.doc") {
                                     Task { await ClipboardWatcher.shared.restore(entry.text) }
                                 }
-                                Button("Send to phone") {
+                                Button("Send to phone", systemImage: "paperplane") {
                                     Task { await ClipboardWatcher.shared.sendManually(entry.text) }
                                 }
                                 Divider()
-                                Button("Delete", role: .destructive) { history.remove(entry) }
+                                Button("Delete", systemImage: "trash", role: .destructive) { history.remove(entry) }
                             }
                         }
                     } header: {
