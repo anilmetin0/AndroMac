@@ -305,7 +305,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Sayfa | İçinde ne var |
 |---|---|
 | Mesajlar | Solda telefonun SMS konuşmaları, sağda açık olan. ⌘N yeni mesaj başlatır, ⌘⇧M sayfayı her yerden açar. |
-| Bildirimler | Bildirim geçmişi; arama ve temizleme düğmesi. Ayarları: **Bildirimleri yansıt**, **Yansıtılan bildirimlerde ses çal** ve geçmişteki kayıt sayısı. |
+| Bildirimler | Bildirim geçmişi, arama, temizleme, **Telefon bildirimlerini göster** ve **Bildirim sesi çal**. **Telefonu kullanırken bildirimleri sessize al** başlangıçta kapalıdır. Bu seçenek etkinse telefonun ekranı ve kilidi açıkken bildirimler panelde kalır, Mac’te ses çalmaz ve afiş görünmez. Aramalar bu ayardan etkilenmez. Telefonda **Sadece telefon kilitliyken** açıksa kilit açıkken bildirimler Mac’e hiç gönderilmez. |
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki her uygulama için Tam, Sadece başlık ya da Kapalı. |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
