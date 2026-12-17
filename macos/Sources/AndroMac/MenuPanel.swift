@@ -61,9 +61,9 @@ struct MenuPanel: View {
     /// How tall the panel may grow: well short of the screen's bottom, as Control Center's menus
     /// stop, and the lists scroll inside it from there.
     @State private var visibleHeight = NSScreen.main?.visibleFrame.height ?? .infinity
-    /// Three quarters of the screen for one grown list; with both grown, room for both, still
-    /// short of the screen's bottom.
-    private var screenHeight: CGFloat { visibleHeight * (allClips && allNotifications ? 0.9 : 0.75) }
+    /// Three quarters of the screen while both lists are folded; a grown list takes the panel
+    /// further down, still short of the screen's bottom. At 0.75 a grown list had no room left.
+    private var screenHeight: CGFloat { visibleHeight * (allClips || allNotifications ? 0.9 : 0.75) }
     @State private var deviceHeight: CGFloat = 0
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
@@ -291,11 +291,11 @@ struct MenuPanel: View {
 
     private func updateLine(_ release: Release) -> String {
         switch updater.phase {
-        case .downloading(let p): return String(localized: "Downloading AndroMac \(release.label)… \(p)%")
+        case .downloading(let p): return String(localized: "Downloading AndroMac \(release.displayName)… \(p)%")
         case .verifying: return String(localized: "Checking the download…")
         case .installing: return String(localized: "Installing and restarting…")
         case .failed(let reason): return reason
-        case .idle: return String(localized: "AndroMac \(release.label) is available")
+        case .idle: return String(localized: "AndroMac \(release.displayName) is available")
         }
     }
 

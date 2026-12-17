@@ -9,18 +9,17 @@ enum UpdateWindow {
 
     private static var window: NSWindow?
 
-    static func show(_ release: Release) {
+    @discardableResult
+    static func show(_ release: Release) -> NSWindow {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
         close()
-        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         // The title names the window in Mission Control and the Window menu; the view shows it.
-        window.title = "AndroMac " + release.label
+        window.title = "AndroMac " + release.displayName
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         let host = NSHostingController(rootView: UpdateView(release: release) { close() })
-        // The window follows the view, so Show all makes it taller.
-        host.sizingOptions = .preferredContentSize
         window.contentViewController = host
         // Sized from the view now: left to the hosting controller, the window sometimes came up
         // zero points wide.
@@ -28,6 +27,7 @@ enum UpdateWindow {
         window.center()
         self.window = window
         AppState.bringForward(window)
+        return window
     }
 
     static func close() {
@@ -35,22 +35,15 @@ enum UpdateWindow {
         window = nil
     }
 
-    /// `ANDROMAC_DEMO=1 ANDROMAC_DEMO_UPDATE=1` raises the window with an invented release, for
-    /// the screenshot. Nothing in it can install: `Updater` refuses to run in a demo.
-    static func showDemoIfAsked() {
-        guard DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_UPDATE"] == "1" else { return }
+    static var demoRelease: Release {
         let body = """
-        ## What's new
+        ### New
 
         - **Settings** has its own window, with every section in the sidebar.
         - The clipboard history keeps the last 20 items, and one click copies an item back.
         - The phone's name shows while it connects.
         - Pictures in notifications, sealed on disk like the histories.
         - Updates show what changed and install themselves.
-
-        ## Changes in this release
-
-        ### New
 
         - **Mac:** Reset AndroMac in Settings → General (0fd351c)
         - **Android:** Material 3 look with wallpaper colours (a67af19)
@@ -60,16 +53,14 @@ enum UpdateWindow {
         - **Mac:** Run one copy at a time (1e8edd0)
         - **Mac:** Clearing a history no longer crashes (5c0ffee)
 
-        <sub>Build 212 · commit fd7d47a · APK signing: release · checksums in SHA256SUMS.txt</sub>
+        **Install:** see the README. <!-- Build 354 · commit fd7d47a · version 1.12.0 -->
         """
-        let base = "https://github.com/\(Release.repo)/releases/download/v1.1.0/"
-        let assets = ["AndroMac-1.1.0-macOS-arm64.dmg", "SHA256SUMS.txt"].map {
+        let base = "https://github.com/\(Release.repo)/releases/download/nightly/"
+        let assets = ["AndroMac-nightly-macOS-arm64.dmg", "SHA256SUMS.txt"].map {
             Release.Asset(name: $0, url: URL(string: base + $0)!, size: 0)
         }
-        let release = Release(version: AppVersion(1, 1, 0), commit: "fd7d47a", url: Release.latestURL,
-                              assets: assets, build: 212, body: body)
-        // After the demo's main window, which would otherwise take the focus.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { show(release) }
+        return Release(version: AppVersion(1, 12, 0), commit: "fd7d47a", url: Release.latestURL,
+                       assets: assets, build: 354, prerelease: true, body: body)
     }
 }
 
@@ -78,21 +69,28 @@ struct UpdateView: View {
     let release: Release
     let dismiss: @MainActor () -> Void
     @ObservedObject private var updater = Updater.shared
-    /// Long notes start folded, so the buttons are in view without scrolling.
-    private static let width: CGFloat = 420
-    private static let notesCollapsed: CGFloat = 144
-    private static let notesExpanded: CGFloat = 360
-    @State private var showAll = false
+    private let notes: String
 
-    /// The Turkish notes when the app runs in Turkish, the English ones otherwise.
-    private var notes: String {
-        release.notes(turkish: Bundle.main.preferredLocalizations.first == "tr")
+    init(release: Release, dismiss: @escaping @MainActor () -> Void) {
+        self.release = release
+        self.dismiss = dismiss
+        notes = release.notes(turkish: Bundle.main.preferredLocalizations.first == "tr")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.medium) {
-            Text("AndroMac " + release.label)
-                .font(Theme.Font.heading)
+        VStack(alignment: .leading, spacing: Theme.Space.large) {
+            HStack(spacing: Theme.Space.medium) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable().frame(width: 64, height: 64).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                    Text("A new version of AndroMac is available")
+                        .font(Theme.Font.pageTitle)
+                    let current = release.prerelease && UpdateCheck.currentBuild > 0
+                        ? String(UpdateCheck.currentBuild) : UpdateCheck.current.description
+                    Text("\(release.displayName) · Currently \(current)")
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             if !notes.isEmpty {
                 ScrollView {
@@ -100,16 +98,10 @@ struct UpdateView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Theme.Space.medium)
                 }
-                .frame(height: showAll ? Self.notesExpanded : Self.notesCollapsed)
+                .frame(height: 252)
                 // Clipped too: scrolled notes would otherwise run past the rounded corners.
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                Button { showAll.toggle() } label: {
-                    Text(showAll ? "Show less" : "Show all")
-                        .frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
-                }
-                    .buttonStyle(.link)
-                    .font(Theme.Font.label)
             }
 
             // The automatic download may already be under way; Install now then waits for it.
@@ -126,12 +118,11 @@ struct UpdateView: View {
             }
 
             HStack(spacing: Theme.Space.small) {
-                Button("Skip this version") {
+                QuietButton(String(localized: "Skip this version")) {
                     Store.shared.updateSkipped = release.label
                     Updater.shared.cancelWaiting()
                     dismiss()
                 }
-                .secondaryAction()
                 Spacer(minLength: 0)
                 Button("Later") { dismiss() }
                     .secondaryAction()
@@ -154,8 +145,8 @@ struct UpdateView: View {
             }
             .controlSize(.regular)
         }
-        .padding(Theme.Space.large)
-        .frame(width: Self.width)
+        .padding(Theme.Space.xxlarge)
+        .frame(width: 508)
     }
 }
 
@@ -166,7 +157,7 @@ struct ReleaseNotes: View {
     let markdown: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.tight) {
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
             ForEach(Array(markdown.split(separator: "\n").enumerated()), id: \.offset) { index, line in
                 row(String(line), first: index == 0)
             }

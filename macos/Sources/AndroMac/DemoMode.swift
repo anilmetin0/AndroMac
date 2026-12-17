@@ -30,6 +30,9 @@ enum DemoMode {
         }
 
         Store.shared.updateCheck = false
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] == "updates" {
+            Store.shared.updateBeta = true
+        }
 
         let phone = PairedDevice(key: key(0x11), name: "Pixel 9")
         let tablet = PairedDevice(key: key(0x22), name: "Galaxy Tab S9",
@@ -148,7 +151,7 @@ enum DemoMode {
         case "permissions": .privacy
         default: SettingsSection(rawValue: settings)
         }
-        switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] {
+        switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] ?? (section == nil ? nil : "settings") {
         case "notifications": state.requestedTab = .notifications
         case "settings":
             let tab = MainWindow.Tab.setting(section ?? .general)
@@ -293,7 +296,9 @@ enum DemoMode {
     private static func snapshot() -> some View {
         let env = ProcessInfo.processInfo.environment
         let state = AppState.shared
-        if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
+        if env["ANDROMAC_DEMO_UPDATE"] == "1" {
+            UpdateView(release: UpdateWindow.demoRelease) {}
+        } else if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
             PairingView(request: request) { _ in }
@@ -301,7 +306,7 @@ enum DemoMode {
             FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {
             ShareFilesView(urls: [URL(fileURLWithPath: path)]) {}
-        } else if env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {
+        } else if env["ANDROMAC_DEMO_SETTINGS"] != nil || env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {
             MainWindow().frame(width: 900, height: 640)
         } else {
             MenuPanel().frame(width: Theme.panelWidth)
@@ -335,8 +340,12 @@ enum DemoMode {
             NSApp.setActivationPolicy(.regular)
             NSApp.finishLaunching()
             NSApp.activate(ignoringOtherApps: true)
-            window.makeKeyAndOrderFront(nil)
-            print(window.windowNumber)
+            if env["ANDROMAC_DEMO_UPDATE"] == "1" {
+                print(UpdateWindow.show(UpdateWindow.demoRelease).windowNumber)
+            } else {
+                window.makeKeyAndOrderFront(nil)
+                print(window.windowNumber)
+            }
             fflush(stdout)
             NSApp.run()
         }

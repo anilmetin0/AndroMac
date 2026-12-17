@@ -63,6 +63,12 @@ public struct Release: Equatable, Sendable {
         return commit.map { "\(base) (\($0))" } ?? base
     }
 
+    /// Keep label (including the commit) for skip and installation identity.
+    public var displayName: String {
+        if prerelease, let build { return "Nightly \(build)" }
+        return version.description
+    }
+
     public static let repo = "anilmetin0/AndroMac"
 
     /// The designated requirement of every published build: CI signs with the "AndroMac
@@ -208,12 +214,27 @@ public struct Release: Equatable, Sendable {
             if !inside { english.append(line) }
             if seen { folded.append(line) }
         }
-        // Runs of blank lines collapse into one, and none at either end.
-        var out: [String] = []
-        for line in (turkish && seen ? folded : english) where !(line.isEmpty && (out.last?.isEmpty ?? true)) {
-            out.append(line)
+        // Defer headings so an Android-only section leaves no empty title.
+        var out: [String] = [], headings: [String] = []
+        var blank = false
+        for line in (turkish && seen ? folded : english) {
+            if line.isEmpty { blank = true; continue }
+            if line.hasPrefix("#") {
+                let level = line.prefix { $0 == "#" }.count
+                headings.removeAll { $0.prefix { $0 == "#" }.count >= level }
+                headings.append(line)
+                continue
+            }
+            let text = line.replacing(/\s+\([0-9a-fA-F]{7,40}\)\s*$/, with: "")
+            if text.contains(/^\s*([-*] +)?(\*\*)?Android:/) { continue }
+            let note = text.replacing(/^(\s*(?:[-*] +)?)(\*\*)?Mac:(\*\*)? +/) { String($0.1) }
+            for item in headings + [note] {
+                if blank && !out.isEmpty { out.append("") }
+                out.append(item)
+            }
+            headings.removeAll()
+            blank = false
         }
-        while out.last?.isEmpty == true { out.removeLast() }
         return out.joined(separator: "\n")
     }
 }
