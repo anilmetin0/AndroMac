@@ -99,7 +99,6 @@
 "Traffic" = "Trafik";
 "unknown" = "bilinmiyor";
 "Up to date · checked %@" = "Güncel · %@ denetlendi";
-"Updates" = "Güncellemeler";
 "Uptime" = "Çalışma süresi";
 "Version" = "Sürüm";
 "Waiting for phone" = "Telefon bekleniyor";
@@ -195,7 +194,6 @@
 "Open on phone" = "Telefonda aç";
 "Play the phone's sound on the Mac" = "Telefonun sesini Mac'te çal";
 "Resolution" = "Çözünürlük";
-"scrcpy" = "scrcpy";
 "Screen mirroring" = "Ekran yansıtma";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Ekran yansıtma için scrcpy gerekli: brew install scrcpy";
 "Screen mirroring stopped unexpectedly." = "Ekran yansıtma beklenmedik şekilde durdu.";
@@ -412,7 +410,6 @@
 "Lower resolutions use less bandwidth." = "Düşük çözünürlük daha az ağ trafiği oluşturur.";
 "Phones" = "Telefonlar";
 "Prevent sleep while mirroring a phone connected to power." = "Şarjdaki telefonun ekranı yansıtılırken uykuya geçmesini önle.";
-"Privacy & updates" = "Gizlilik ve güncelleme";
 "Sync & sharing" = "Eşitleme ve paylaşım";
 "Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
 
@@ -482,3 +479,7 @@
 "Ringtone" = "Zil sesi";
 
 "Sound Settings…" = "Ses Ayarları…";
+"Automatic updates" = "Otomatik güncellemeler";
+"End-to-end encrypted" = "Uçtan uca şifreli";
+"Privacy & security" = "Gizlilik ve güvenlik";
+"Software Update" = "Yazılım güncelleme";
