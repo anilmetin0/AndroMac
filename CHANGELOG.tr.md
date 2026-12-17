@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Güncellemeler: yerel test için imzalanan Mac kopyası yayınlanan sürümlere güncellenebiliyor; kendiliğinden kurulmayan güncelleme Mac'te ve telefonda bir kez bildirimle haber veriliyor; Mac kontrolü sistem zamanlayıcısıyla yapıyor, güncel olan telefon her yeniden bağlanmada GitHub'a tekrar sormuyor.
 - Bildirim kartları macOS Bildirim Merkezi gibi davranıyor: imleç üzerindeyken × açık kartta da çıkıyor, saat yerine › geliyor, ilk eylem köşede bekliyor ve Bildirimler başlığı paneldekiler için Tümünü Sil sunuyor. Temizle yerine macOS gibi "Sil" yazıyor.
 - Pano ve Bildirimler birlikte genişletilince menü çubuğu paneli de uzuyor.
 - İşe yaramayan metinler kaldırıldı (depolama ve anahtar ayrıntıları, Bonjour satırı, Android'deki "Depolamaya hiç kaydedilmez"); kopan bağlantı artık yeniden kurulduğunu söylüyor.

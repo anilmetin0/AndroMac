@@ -398,35 +398,41 @@ fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
 
 /**
  * The daily check, also when the link to the Mac comes up, so a phone whose app is rarely opened
- * still updates itself. No timer of its own: the connection is the moment, and the network is up.
- * Goes no further than automatic install at app open would: on, Android 12+, allowed to install,
- * not metered, not skipped. Main thread only.
+ * still hears of a new build. No timer of its own: the connection is the moment, and the network
+ * is up. It installs only where automatic install at app open would (on, Android 12+, allowed to
+ * install, not metered, not skipped); otherwise a release not skipped gets one notification per
+ * process ([Updater.announce]). Main thread only.
  */
 fun Context.updateInBackgroundIfDue(store: Store) {
-    if (!store.updateCheck || !autoInstallUpdates || Build.VERSION.SDK_INT < 31 || checksInFlight > 0) return
+    if (!store.updateCheck || checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle) return
     if (System.currentTimeMillis() - store.updateLastCheck < UpdateCheck.INTERVAL_MS) return
-    if (getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) return
-    if (!Updater.canInstall(this) || Updater.state != UpdateCheck.Step.Idle) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
     checksInFlight++
     UpdateCheck.checkAsync(version, build, commit, beta) { result ->
         android.os.Handler(mainLooper).post {
             checksInFlight--
-            val release = result.getOrNull() ?: return@post
-            if (beta != betaUpdates) return@post
+            // Up to date (null) is an answer too: without it every reconnect would ask GitHub again.
+            if (result.isFailure || beta != betaUpdates) return@post
+            val release = result.getOrNull()
             lastFound = release
             lastFoundBeta = beta
             checkedThisProcess = true
             store.updateFound = release
             store.updateFoundBeta = beta
             store.updateLastCheck = System.currentTimeMillis()
-            if (release.label != store.updateSkipped && release.apk != null && release.checksums != null &&
-                UpdateCheck.isNewer(release, version, build, commit, beta)
+            if (release == null || release.label == store.updateSkipped || !UpdateCheck.isNewer(release, version, build, commit, beta)) return@post
+            val metered = getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
+            if (autoInstallUpdates && Build.VERSION.SDK_INT >= 31 && !metered && Updater.canInstall(this) &&
+                release.apk != null && release.checksums != null
             ) Updater.install(this, release, whenAway = true)
+            else if (announcedLabel != release.label) { announcedLabel = release.label; Updater.announce(this, release) }
         }
     }
 }
+
+/** The release [updateInBackgroundIfDue] last put in a notification, so a day later it is not said again. */
+private var announcedLabel: String? = null
 
 /**
  * The Mac's user tapped Update for this phone: the check above without its daily, automatic and
@@ -438,7 +444,8 @@ fun Context.updateNow(store: Store) {
         startActivity(Intent(this, UpdateSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return
     }
-    if (checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle) return
+    // A failed attempt may be retried: a person asked.
+    if (checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle && Updater.state !is UpdateCheck.Step.Failed) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
     checksInFlight++

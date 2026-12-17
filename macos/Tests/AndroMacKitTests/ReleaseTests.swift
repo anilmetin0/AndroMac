@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import Testing
 @testable import AndroMacKit
 
@@ -12,6 +13,13 @@ struct ReleaseTests {
     @Test func latestURLPointsAtThisRepositoryOnly() {
         #expect(Release.latestURL.absoluteString == "https://github.com/anilmetin0/AndroMac/releases/latest")
         #expect(Release.latestURL.absoluteString.hasPrefix("https://github.com/\(Release.repo)/"))
+    }
+
+    /// The updater compiles this at runtime; a typo would make every signed copy refuse every release.
+    @Test func signerRequirementCompilesAndPinsTheApp() {
+        var requirement: SecRequirement?
+        #expect(SecRequirementCreateWithString(Release.signerRequirement as CFString, [], &requirement) == errSecSuccess)
+        #expect(Release.signerRequirement.hasPrefix(#"identifier "dev.andromac" and certificate leaf = H""#))
     }
 
     private func release(_ version: AppVersion, build: Int?, beta: Bool = false) -> Release {

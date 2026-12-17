@@ -423,7 +423,7 @@ final class Updater: ObservableObject {
 
     /// The unpacked directory must contain exactly the app we expect, and nothing is installed
     /// until it does: identifier, name, version and build are all checked against the release,
-    /// and the signature against this copy's own (`checkSignature`).
+    /// and the signature against this copy's own or the release signer's (`checkSignature`).
     private nonisolated static func validate(_ directory: URL, expecting release: Release) throws -> URL {
         let app = directory.appendingPathComponent("AndroMac.app")
         guard FileManager.default.fileExists(atPath: app.path),
@@ -442,15 +442,23 @@ final class Updater: ObservableObject {
     }
 
     /// A copy signed with a real identity only accepts a bundle that meets its own designated
-    /// requirement, so a release signed by anyone else is refused even with a matching checksum.
+    /// requirement or the one every published release meets (`Release.signerRequirement`), so a
+    /// build signed by anyone else is refused even with a matching checksum.
     private nonisolated static func checkSignature(of app: URL) throws {
-        guard let requirement = ownRequirement else { return }
+        guard let own = ownRequirement else { return }
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
-              SecStaticCodeCheckValidity(code, [], requirement) == errSecSuccess else {
+              [own, releaseRequirement].contains(where: { $0.map { SecStaticCodeCheckValidity(code, [], $0) == errSecSuccess } ?? false })
+        else {
             throw UpdateError.message(String(localized: "The download is not signed like this copy of AndroMac."))
         }
     }
+
+    private nonisolated(unsafe) static let releaseRequirement: SecRequirement? = {
+        var requirement: SecRequirement?
+        return SecRequirementCreateWithString(Release.signerRequirement as CFString, [], &requirement) == errSecSuccess
+            ? requirement : nil
+    }()
 
     /// This copy's designated requirement, or nil when it is unsigned or signed ad hoc: an ad-hoc
     /// requirement is its own cdhash, which no other build can meet. Read, and logged, once.
