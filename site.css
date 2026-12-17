@@ -144,6 +144,8 @@ section, .install { scroll-margin-top: 89px; }
 .phone::before { content: ""; position: absolute; top: 4cqi; left: 50%; width: 4.4cqi; height: 4.4cqi; margin-left: -2.2cqi; border-radius: 50%; background: #05101c; z-index: 2; }
 .stage .phone { left: 51cqi; top: 33cqi; width: calc(46cqi * 1.016); box-sizing: content-box; border: .8cqi solid #05101c; border-radius: 6cqi; box-shadow: 0 0 0 .3cqi #2a3442, 0 20px 50px rgb(0 0 0 / .35); animation: up .6s var(--ease) .3s backwards; }
 .phone .scr { padding: 0 5cqi; }
+.phone .shot { display: block; width: 100%; height: 100%; }
+.phone.live::before { display: none; }
 .ph-status { display: flex; justify-content: space-between; align-items: center; font-size: 3.4cqi; padding: 4.4cqi 7cqi 0; }
 .ph-status svg { width: 9cqi; height: auto; }
 .ph-status i { display: block; width: 5.6cqi; height: 2.8cqi; border-radius: .6cqi; background: #e6e8ec; }
