@@ -35,9 +35,7 @@ struct HistoryList: View {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
                         ForEach(group.entries, id: \.self) { entry in
-                            // Pass the active state explicitly so a new search does not rebuild unchanged cards.
-                            let showActions = !entry.buttons.isEmpty && history.activeIDs.contains(entry.id)
-                            HistoryRow(entry: entry, showActions: showActions)
+                            HistoryRow(entry: entry)
                                 // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                 .listRowInsets(EdgeInsets(
                                     top: 0, leading: 0,
@@ -132,7 +130,6 @@ struct HistoryList: View {
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
-    let showActions: Bool
     @State private var copied = false
     @State private var hovered = false
     /// A long notification shows its first lines until opened, as Notification Center folds one.
@@ -180,8 +177,8 @@ struct HistoryRow: View {
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity)
                 }
-                // Only while the phone still has the notification: a dead button is just grey.
-                if showActions {
+                // As in the panel: greyed, with the reason on hover, once the phone no longer has it.
+                if !entry.buttons.isEmpty {
                     NotificationActions(entry: entry, inline: true)
                         .padding(.top, Theme.Space.tight)
                 }
