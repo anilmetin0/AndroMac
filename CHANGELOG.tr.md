@@ -10,6 +10,8 @@ derlemeler bunun yerine commit'lerini listeler.
 ## Unreleased
 
 ### Değişenler
+- **Android:** GitHub güncelleme denetimlerini bir süre sınırladığında Güncellemeler bunu söyler ve birkaç dakika sonra yeniden denemeni ister; bağlantı yok demez.
+- **Mac:** Panelde iki liste de açıkken pano alanın üçte birini, bildirimler kalanını alır.
 
 - Mac’te Yazılım Güncelleme, yüklü sürümle yeni sürümü birlikte gösteriyor. Sürüm notlarını kaydırarak okuyabilirsiniz.
 - Mac, tek satırlık pano önizlemelerinde daha az bellek kullanıyor. Eşitleme durduğunda pano denetimi de hemen duruyor.

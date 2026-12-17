@@ -543,8 +543,7 @@ struct MenuPanel: View {
         }
     }
 
-    /// What each list needs, then shared out within the panel's height: with both grown, each
-    /// keeps at least half of the room and takes whatever the other leaves.
+    /// What each list needs, then shared out within the panel's height.
     private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
         let clips = clipCount == 0 ? 0 : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
         let notifications = shown.reduce(CGFloat(0)) { sum, group in
@@ -555,9 +554,10 @@ struct MenuPanel: View {
         let budget = screenHeight - 2 * Theme.panelInset - deviceHeight
             - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
         guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
-        let half = budget / 2
-        return (clips <= half ? clips : max(half, budget - notifications),
-                notifications <= half ? notifications : max(half, budget - clips))
+        // Notification cards are three times a clipboard row's height, so the clipboard keeps a
+        // third of the room and the notifications the rest; either takes what the other leaves.
+        let clipShare = min(clips, max(budget / 3, budget - notifications))
+        return (clipShare, budget - clipShare)
     }
 
     private func notifications(_ all: [Stack], shown: [ShownStack], height: CGFloat) -> some View {

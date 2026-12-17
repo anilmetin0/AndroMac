@@ -164,6 +164,7 @@
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
     <string name="update_status_available">%1$s mevcut · %2$s denetlendi</string>
+    <string name="update_status_busy">GitHub şu an yoğun. Birkaç dakika sonra yeniden dene.</string>
     <string name="update_status_error">GitHub\'a ulaşılamadı. Bağlantını kontrol et.</string>
     <string name="update_downloading">İndiriliyor…</string>
     <string name="update_verifying">İndirilen dosya doğrulanıyor…</string>

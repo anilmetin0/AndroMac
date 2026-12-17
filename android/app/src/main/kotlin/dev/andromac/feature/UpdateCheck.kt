@@ -136,6 +136,9 @@ object UpdateCheck {
     /** Returns the response body, null for 404, throws for anything else. */
     fun interface Fetch { fun get(url: String): String? }
 
+    /** GitHub turned the request away for now (rate limit), as opposed to no connection. */
+    class Busy : IOException("GitHub rate limit")
+
     /**
      * The release to offer when it [isNewer] than the running build, or null when up to date.
      * Stable reads `releases/latest`, which never returns a prerelease; beta reads the last ten
@@ -284,6 +287,9 @@ object UpdateCheck {
             when (val code = conn.responseCode) {
                 404 -> return null
                 200 -> Unit
+                // GitHub allows 60 unsigned requests an hour per address, shared by every device
+                // on the network: past that it answers 403 or 429, which is not a dead connection.
+                403, 429 -> throw Busy()
                 else -> throw IOException("HTTP $code")
             }
             // Bounded read: the response is trusted for its content, not for its size.
