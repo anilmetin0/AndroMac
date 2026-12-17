@@ -58,7 +58,6 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        refresh()
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.settings_title), onBack = ::finish) {
@@ -73,7 +72,7 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
                                 if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
-                                else runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                                else { val _ = runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
                             }
                         }
                     }
@@ -121,18 +120,18 @@ class SettingsActivity : ComponentActivity() {
                 item {
                     GroupCard {
                         item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
+                        item { NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) } }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.settings_general)) }
+                item {
+                    GroupCard {
                         // In-app language selection arrived with API 33; below that the row has nothing to open.
                         if (Build.VERSION.SDK_INT >= 33) item {
                             NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_language) {
                                 startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                             }
                         }
-                        item { NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) } }
-                    }
-                }
-                item { SectionHeader(stringResource(R.string.settings_support)) }
-                item {
-                    GroupCard {
                         item {
                             NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
                                 open(HelpActivity::class.java)

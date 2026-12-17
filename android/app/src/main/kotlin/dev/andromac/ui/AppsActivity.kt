@@ -49,7 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.lifecycleScope
 import dev.andromac.R
 import dev.andromac.core.Protocol
@@ -59,8 +58,8 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
-import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,7 +86,7 @@ class AppsActivity : ComponentActivity() {
     /** Bumped when a tier changes, so the list reads the stored tiers again. */
     private var modes by mutableIntStateOf(0)
     private val iconLoader = Dispatchers.IO.limitedParallelism(1)
-    private lateinit var icons: LruCache<String, ImageBitmap>
+    private var icons by mutableStateOf<LruCache<String, ImageBitmap>?>(null)
     private var picking by mutableStateOf<Protocol.AppLabel?>(null)
     private var forgetting by mutableStateOf(false)
 
@@ -98,10 +97,12 @@ class AppsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        load()
+        lifecycleScope.launch {
+            load(withContext(Dispatchers.Default) { store.appsByLabel })
+        }
         setAndroMacContent {
             val apps = rows
-            val cache = icons
+            val cache = icons ?: return@setAndroMacContent
             var menu by remember { mutableStateOf(false) }
             AndroMacScaffold(
                 stringResource(R.string.apps_title), onBack = ::finish,
@@ -131,7 +132,7 @@ class AppsActivity : ComponentActivity() {
                             modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.s),
                         )
                     }
-                    itemsIndexed(apps, key = { _, row -> row.pkg }) { index, row ->
+                    itemsIndexed(apps, key = { _, row -> row.pkg }, contentType = { _, _ -> "app" }) { index, row ->
                         // Keep one block ahead during a scroll without walking the rest of the list.
                         val nextIndex = index + ICON_BATCH
                         if (index % ICON_BATCH == 0 && nextIndex in INITIAL_ICONS until apps.size) {
@@ -150,7 +151,7 @@ class AppsActivity : ComponentActivity() {
                                 if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
                             },
                             // The default (Full) reads quietly; restricted apps stand out in the accent colour.
-                            trailingContent = {
+                            supportingContent = {
                                 Text(
                                     stringResource(modeLabels[mode]), style = MaterialTheme.typography.labelLarge,
                                     color = if (mode == Store.MODE_FULL) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
@@ -158,7 +159,7 @@ class AppsActivity : ComponentActivity() {
                             },
                             modifier = Modifier.animateItem(),
                             interaction = Modifier.clickable(role = Role.Button) { picking = row },
-                        ) { Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text(row.label) }
                     }
                 }
             }
@@ -198,7 +199,7 @@ class AppsActivity : ComponentActivity() {
                         forgetting = false
                         store.forgetApps()
                         AppModeSync.push(store)
-                        load()
+                        load(emptyList())
                     }) { Text(stringResource(R.string.apps_forget)) }
                 },
                 dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(android.R.string.cancel)) } },
@@ -206,8 +207,8 @@ class AppsActivity : ComponentActivity() {
         }
     }
 
-    private fun load() {
-        rows = store.appsByLabel
+    private fun load(entries: List<Protocol.AppLabel>) {
+        rows = entries
         modes++
         // Each list owns its cache so a late load cannot repopulate it after Forget.
         val cache = LruCache<String, ImageBitmap>(48)

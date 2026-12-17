@@ -27,6 +27,7 @@ class BatteryReporter(private val context: Context, private val store: Store) {
     private var receiver: BroadcastReceiver? = null
     private var lastLevel = -1
     private var lastCharging: Boolean? = null
+    private var lastFull = false
     private var lastSentAt = 0L
     private var held: JSONObject? = null
     private val power = context.getSystemService(PowerManager::class.java)
@@ -44,10 +45,11 @@ class BatteryReporter(private val context: Context, private val store: Store) {
 
     @Synchronized
     fun stop() {
-        receiver?.let { runCatching { context.unregisterReceiver(it) } }
+        receiver?.let { val _ = runCatching { context.unregisterReceiver(it) } }
         receiver = null
         lastLevel = -1
         lastCharging = null
+        lastFull = false
         held = null
     }
 
@@ -78,7 +80,8 @@ class BatteryReporter(private val context: Context, private val store: Store) {
 
         val now = System.currentTimeMillis()
         val levelChanged = level != lastLevel
-        val chargeChanged = charging != lastCharging
+        val full = statusCode == BatteryManager.BATTERY_STATUS_FULL || (charging && level == 100)
+        val chargeChanged = charging != lastCharging || (full && !lastFull)
         if (!levelChanged && !chargeChanged) return
         if (!chargeChanged && now - lastSentAt < MIN_INTERVAL_MS) return
 
@@ -96,6 +99,7 @@ class BatteryReporter(private val context: Context, private val store: Store) {
             held = null
             lastLevel = level
             lastCharging = charging
+            lastFull = full
             lastSentAt = now
         }
     }

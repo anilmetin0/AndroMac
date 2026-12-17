@@ -4,6 +4,18 @@ import Combine
 import SwiftUI
 
 @main
+enum EntryPoint {
+    @MainActor static func main() throws {
+        // Bypass scene restoration, status items and the pairing window observer entirely.
+        if DemoMode.isOn {
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            try DemoMode.render()
+        } else {
+            AndroMacApp.main()
+        }
+    }
+}
+
 struct AndroMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var state = AppState.shared
@@ -31,25 +43,31 @@ struct AndroMacApp: App {
         .commands {
             // ⌘, goes to Settings inside the main window; this app has no separate Settings scene.
             CommandGroup(replacing: .appSettings) {
-                Button("Settings…") { state.showSettings() }
+                Button("Settings…", systemImage: "gearshape") { state.showSettings() }
                     .keyboardShortcut(",", modifiers: .command)
             }
             // ⌘Q closes the windows like ⌘W, and AndroMac keeps running in the menu bar. Quitting is
             // in the menu bar icon: the panel's More menu or a right click. Logout, shutdown and
             // updates call `terminate` directly and are not affected.
             CommandGroup(replacing: .appTermination) {
-                Button("Close AndroMac Windows") { AppState.closeAppWindows() }
+                Button("Close AndroMac Windows", systemImage: "xmark.rectangle") { AppState.closeAppWindows() }
                     .keyboardShortcut("q", modifiers: .command)
             }
             // Messages is a page of the main window; ⌘⇧M still goes straight to it.
             CommandGroup(after: .toolbar) {
-                Button("Messages") { state.showMessages() }
+                Button("Messages", systemImage: "message") { state.showMessages() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
             }
             CommandGroup(replacing: .help) {
-                Link("AndroMac Help", destination: URL(string: "https://github.com/anilmetin0/AndroMac#readme")!)
-                Link("AndroMac on GitHub", destination: Release.repositoryURL)
-                Link("Report a Problem", destination: URL(string: "https://github.com/anilmetin0/AndroMac/issues/new/choose")!)
+                Link(destination: URL(string: "https://github.com/anilmetin0/AndroMac#readme")!) {
+                    Label("AndroMac Help", systemImage: "questionmark.circle")
+                }
+                Link(destination: Release.repositoryURL) {
+                    Label("AndroMac on GitHub", systemImage: "link")
+                }
+                Link(destination: URL(string: "https://github.com/anilmetin0/AndroMac/issues/new/choose")!) {
+                    Label("Report a Problem", systemImage: "exclamationmark.bubble")
+                }
             }
         }
 
@@ -138,15 +156,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        // A demo instance fills the UI from DemoMode and never touches the network (see DemoMode).
-        guard !DemoMode.isOn else {
-            DemoMode.seed()
-            DispatchQueue.main.async { self.installStatusItemMenu() }
-            // One runloop turn later: the scenes exist by then, so the demo windows come up on top.
-            DispatchQueue.main.async { DemoMode.openWindows() }
-            return
-        }
-
         Task { await Server.shared.start() }
         ShareExtension.enable()
         BluetoothCalls.shared.bootstrap()
@@ -187,9 +196,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let view = gesture.view else { return }
         let menu = NSMenu()
         menu.addItem(withTitle: String(localized: "Open AndroMac"), action: #selector(openMain), keyEquivalent: "")
+            .showSymbol("macwindow")
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
+            .showSymbol("gearshape")
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Quit AndroMac"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+            .showSymbol("power")
         for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.maxY + 4), in: view)
     }

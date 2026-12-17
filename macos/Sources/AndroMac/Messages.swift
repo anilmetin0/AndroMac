@@ -387,7 +387,7 @@ struct MessagesView: View {
         .listStyle(.inset)
         .scrollContentBackground(.hidden)
         .overlay {
-            if model.phase == .loading { ProgressView().controlSize(.small) }
+            if model.phase == .loading { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
         }
         .emptyState(model.phase == .ready && model.threads.isEmpty, symbol: "message",
                     message: String(localized: "No messages"))
@@ -401,7 +401,7 @@ struct MessagesView: View {
         case .disconnected:
             EmptyState(symbol: "iphone.slash", message: String(localized: "Phone not connected"))
         case .loading:
-            ProgressView()
+            ProgressView().accessibilityLabel(Text("Messages"))
         case .off:
             EmptyState(symbol: "message", message: String(localized: "Turn on Messages on your phone"))
         case .noPermission:
@@ -425,7 +425,7 @@ private struct ThreadRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: Theme.Space.medium) {
             // The sender's initial on a round plate; the accent dot beside the time marks unread.
-            // As Messages draws a contact without a photo: white initials on a grey gradient.
+            // As Messages draws a contact without a photo: white initials on a grey circle.
             Group {
                 // A number with no name gets the person, as Messages draws an unknown sender.
                 if let letter = thread.title.first(where: { $0.isLetter }) {
@@ -434,11 +434,10 @@ private struct ThreadRow: View {
                     Image(systemName: "person.fill")
                 }
             }
-                .font(.system(size: 17, weight: .medium, design: .rounded))
+                .font(Theme.Font.pageTitle)
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(LinearGradient(colors: [Color(white: 0.64), Color(white: 0.52)],
-                                           startPoint: .top, endPoint: .bottom), in: Circle())
+                .background(Color(white: 0.42), in: Circle())
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
                     Text(thread.title)
@@ -450,16 +449,16 @@ private struct ThreadRow: View {
                     }
                     RelativeTime(date: thread.date)
                         .font(Theme.Font.label)
-                        .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(selected ? Color.white : Theme.detail)
                         .fixedSize()
                 }
                 Text(thread.snippet)
                     .font(Theme.Font.body)
-                    .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(selected ? Color.white : Theme.detail)
                     .lineLimit(2)
             }
         }
-        .padding(.vertical, Theme.Space.tight)
+        .padding(.vertical, Theme.Space.small)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
@@ -509,7 +508,7 @@ private struct ConversationView: View {
                 }
             }
             .overlay {
-                if model.conversationLoading && bubbles.isEmpty { ProgressView().controlSize(.small) }
+                if model.conversationLoading && bubbles.isEmpty { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
             }
             Divider()
             Composer(model: model, draft: model.draft)
@@ -632,7 +631,7 @@ private struct BubbleView: View {
                 .textSelection(.enabled)
                 .foregroundStyle(outgoing ? Color.white : Color.primary)
                 .padding(.horizontal, Theme.Space.medium)
-                .padding(.vertical, 7)
+                .padding(.vertical, Theme.Space.small)
                 .background(outgoing ? Color.accentColor : Color.secondary.opacity(0.18),
                             in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .opacity(note != nil && !failed ? 0.7 : 1)
@@ -642,7 +641,12 @@ private struct BubbleView: View {
                 HStack(spacing: Theme.Space.tight) {
                     if failed { Image(systemName: "exclamationmark.circle.fill") }
                     Text(note)
-                    if let retry { Button("Retry", action: retry).buttonStyle(.link) }
+                    if let retry {
+                        Button(action: retry) {
+                            Text("Retry").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.link)
+                    }
                 }
                 .font(Theme.Font.caption)
                 .foregroundStyle(failed ? Color.red : Color.secondary)

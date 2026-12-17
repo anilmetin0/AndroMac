@@ -33,7 +33,67 @@ final class FileTransfer: ObservableObject {
     private var batchID = ""
 
     private let maxQueue = 50
-    private let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    @Published private(set) var folderPath = UserDefaults.standard.string(forKey: "receivePath") ?? ""
+
+    func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            do { try self.setFolder(url) }
+            catch { NSApp.presentError(error) }
+        }
+    }
+
+    func setFolder(_ url: URL?) throws {
+        let scoped = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
+        let bookmark = scoped ? try url?.bookmarkData(options: .withSecurityScope) : nil
+        UserDefaults.standard.set(bookmark, forKey: "receiveBookmark")
+        UserDefaults.standard.set(url?.path, forKey: "receivePath")
+        folderPath = url?.path ?? ""
+    }
+
+    private final class Destination {
+        let url: URL
+        let scoped: Bool
+
+        init(_ url: URL, scoped: Bool = false) {
+            self.url = url
+            self.scoped = scoped
+        }
+
+        deinit { if scoped { url.stopAccessingSecurityScopedResource() } }
+    }
+
+    private func destination() -> Destination {
+        let standard = Destination(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0])
+        guard !folderPath.isEmpty else { return standard }
+        var folder = Destination(URL(fileURLWithPath: folderPath))
+        if let data = UserDefaults.standard.data(forKey: "receiveBookmark") {
+            var stale = false
+            if let url = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope, .withoutUI],
+                                  bookmarkDataIsStale: &stale), url.startAccessingSecurityScopedResource() {
+                folder = Destination(url, scoped: true)
+                if stale || folderPath != url.path { try? setFolder(url) }
+            } else {
+                return revertFolder(standard)
+            }
+        }
+        var directory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: folder.url.path, isDirectory: &directory),
+              directory.boolValue, FileManager.default.isWritableFile(atPath: folder.url.path)
+        else { return revertFolder(standard) }
+        return folder
+    }
+
+    private func revertFolder(_ standard: Destination) -> Destination {
+        try? setFolder(nil)
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Folder unavailable. Incoming files will go to Downloads.")
+        UNUserNotificationCenter.current().add(.init(identifier: "receiveFolder", content: content, trigger: nil)) { _ in }
+        return standard
+    }
 
     // MARK: entry points (Server)
 
@@ -235,6 +295,7 @@ final class FileTransfer: ObservableObject {
         let peer: String
         let name: String            // sanitized
         let size: Int64
+        let folder: Destination
         let part: URL
         /// Nil until the user accepted: nothing is written to disk before `file_accept` (§5 step 2).
         var handle: FileHandle?
@@ -243,7 +304,8 @@ final class FileTransfer: ObservableObject {
         var received: Int64 = 0
         var nextSeq = 0
 
-        init(id: String, peer: String, name: String, size: Int64, part: URL) {
+        init(id: String, peer: String, name: String, size: Int64, part: URL, folder: Destination) {
+            self.folder = folder
             self.id = id; self.peer = peer; self.name = name; self.size = size; self.part = part
         }
     }
@@ -255,14 +317,16 @@ final class FileTransfer: ObservableObject {
         if incoming != nil { await reject(id, "busy", to: peer); return }
         guard Store.shared.fileTransfer else { await reject(id, "disabled", to: peer); return }
         guard size <= FileTransferMath.maxFileSize else { await reject(id, "too_large", to: peer); return }
-        guard size <= freeSpace() else { await reject(id, "no_space", to: peer); return }
+        let folder = destination()
+        let downloads = folder.url
+        guard size <= freeSpace(downloads) else { await reject(id, "no_space", to: peer); return }
 
         let name = FileNames.sanitize(msg["name"] as? String ?? "")
         // `partName` cuts the name so the temp component fits in 255 bytes.
         // A random suffix, and the file is created exclusively in `accept`: a sender-chosen name
         // must not be able to truncate and then delete a `.part` file that belongs to something else.
         let part = downloads.appendingPathComponent(FileNames.partName(name, tag: String(Self.newID().prefix(8))))
-        let inc = Incoming(id: id, peer: peer, name: name, size: size, part: part)
+        let inc = Incoming(id: id, peer: peer, name: name, size: size, part: part, folder: folder)
         incoming = inc
 
         // Auto-accept applies only to paired phones: nothing else can reach this code.
@@ -350,6 +414,7 @@ final class FileTransfer: ObservableObject {
     /// Quarantine first, then the final name: like a browser download, Gatekeeper sees the file
     /// before anything else can. The attribute travels with the rename.
     private func place(_ inc: Incoming) throws -> URL {
+        let downloads = inc.folder.url
         var part = inc.part
         var values = URLResourceValues()
         values.quarantineProperties = [
@@ -393,7 +458,7 @@ final class FileTransfer: ObservableObject {
         await Server.shared.send(["t": "file_reject", "id": id, "reason": reason], to: peer)
     }
 
-    private func freeSpace() -> Int64 {
+    private func freeSpace(_ downloads: URL) -> Int64 {
         (try? downloads.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
             .volumeAvailableCapacityForImportantUsage ?? 0
     }
@@ -576,7 +641,7 @@ struct FileConsentView: View {
             .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
                 .fill(Color.secondary.opacity(0.10)))
 
-            Text("It is saved to your Downloads folder and never opened automatically.")
+            Text("Received files never open automatically.")
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -585,6 +650,7 @@ struct FileConsentView: View {
                 Spacer(minLength: 0)
                 Button("Decline") { decide(false) }
                     .secondaryAction()
+                    .keyboardShortcut(.cancelAction)
                 Button("Accept") { decide(true) }
                     .prominentAction()
                     .keyboardShortcut(.defaultAction)

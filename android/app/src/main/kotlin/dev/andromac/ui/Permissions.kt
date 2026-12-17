@@ -12,7 +12,8 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -249,23 +250,20 @@ private fun PermissionRow(permission: Permission, tick: Int) {
     val activity = LocalActivity.current!!
     val granted = remember(tick, permission) { permission.granted(activity) }
     val stopped = remember(tick, permission) { !granted && permission.stopped(activity) }
+    val action = stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow)
     SegmentRow(
-        supportingContent = { Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes)) },
-        trailingContent = {
-            if (granted) {
-                Icon(
-                    painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted),
-                    tint = LocalStatusColors.current.ok,
-                )
-            } else {
-                FilledTonalButton(onClick = { activity.grant(permission) }) {
-                    Text(stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow))
-                }
+        supportingContent = {
+            Column {
+                Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes))
+                if (!granted) Text(action, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         },
-        interaction = Modifier.clickable(role = Role.Button) {
+        trailingContent = if (granted) {
+            { Icon(painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted), tint = LocalStatusColors.current.ok) }
+        } else null,
+        interaction = Modifier.clickable(role = Role.Button, onClickLabel = if (granted) null else action) {
             if (!permission.granted(activity)) activity.grant(permission)
-            else runCatching { activity.startActivity(permission.settingsIntent(activity)) }
+            else { val _ = runCatching { activity.startActivity(permission.settingsIntent(activity)) } }
         },
     ) { Text(stringResource(permission.titleRes)) }
 }

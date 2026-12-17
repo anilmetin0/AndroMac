@@ -105,11 +105,11 @@ class Discovery(context: Context) {
     }
 
     private fun stop() {
-        listener?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+        listener?.let { val _ = runCatching { nsd.stopServiceDiscovery(it) } }
         listener = null
         unwatchAll()
         synchronized(this) { queued.clear() }
-        lock?.let { runCatching { it.release() } }
+        lock?.let { val _ = runCatching { it.release() } }
         lock = null
     }
 
@@ -151,14 +151,14 @@ class Discovery(context: Context) {
             override fun onServiceInfoCallbackUnregistered() = Unit
         }
         synchronized(this) { watchers += cb }
-        runCatching { nsd.registerServiceInfoCallback(info, direct, cb) }
+        val _ = runCatching { nsd.registerServiceInfoCallback(info, direct, cb) }
     }
 
     private fun unwatchAll() {
         if (Build.VERSION.SDK_INT < 34) return
         val open = synchronized(this) { watchers.toList().also { watchers.clear() } }
         open.forEach { cb ->
-            runCatching { nsd.unregisterServiceInfoCallback(cb as NsdManager.ServiceInfoCallback) }
+            val _ = runCatching { nsd.unregisterServiceInfoCallback(cb as NsdManager.ServiceInfoCallback) }
         }
     }
 

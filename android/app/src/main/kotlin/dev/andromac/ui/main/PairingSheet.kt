@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,8 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -128,9 +129,10 @@ private fun DevicesPair() {
 /** "482915" as two boxes of three: the eye compares three digits at a time. */
 @Composable
 private fun CodeBoxes(sas: String) {
-    Row(
-        Modifier.semantics { contentDescription = sas.chunked(3).joinToString(" ") },
-        horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
+    FlowRow(
+        Modifier.clearAndSetSemantics { contentDescription = sas.chunked(3).joinToString(" ") },
+        horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
     ) {
         for (group in sas.chunked(3)) {
             Box(

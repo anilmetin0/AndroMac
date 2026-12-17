@@ -15,23 +15,13 @@ struct DeviceList: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Re-read on each redraw: pairing and unpairing both change it, and it is a handful of items.
-    /// `state.pairedDevicesChanged` is what makes that redraw happen after a write (see `Store`).
-    private var paired: [PairedDevice] {
-        _ = state.pairedDevicesChanged
-        return Store.shared.pairedDevices
-    }
-
-    /// The phone that is open. It follows the focused device, so switching also decides which
-    /// phone the clipboard and file buttons under the card talk to.
-    private var selected: PairedDevice? {
-        paired.first { $0.id == state.focusedDeviceID } ?? paired.first
-    }
-
     var body: some View {
+        let _ = state.pairedDevicesChanged
+        let paired = Store.shared.pairedDevices
+        let selected = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Navigation, so it sits on the panel above the card, not inside it.
-            if paired.count > 1 { switcher }
+            if paired.count > 1 { switcher(paired, selected: selected) }
             // Only the open phone's card: one without a track has no player, and keeping every
             // card laid out held the tallest one's height as an empty gap under the actions.
             if let selected {
@@ -54,7 +44,7 @@ struct DeviceList: View {
     /// Up to three phones: segments under a glass thumb that can be held and dragged across them,
     /// as the system's own on macOS 26. More would not fit a readable name, so they become a menu.
     @ViewBuilder
-    private var switcher: some View {
+    private func switcher(_ paired: [PairedDevice], selected: PairedDevice?) -> some View {
         // The segmented picker snaps between phones even on macOS 27. Keep the lens under
         // the pointer and commit the new device only when the user releases it.
         if paired.count > 3 {
@@ -140,7 +130,7 @@ private struct PhoneSwitcher: View {
                         if i != index { select(phones[i].id) }
                     }
             )
-            .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.84), value: held)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.26), value: held)
         }
         .frame(height: Self.height)
         // Only the moving lens is glass. A second glass layer here would sit directly under it.
@@ -202,16 +192,8 @@ struct DeviceCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: inWindow ? Theme.Space.medium : Theme.Module.gap) {
-            // In the panel the phone heads it on a tile of its own, as Weather heads its menu.
-            if inWindow {
-                header
-            } else {
-                header
-                    .padding(.horizontal, Theme.Module.inset)
-                    .frame(height: ActionCircle.height)
-                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.wideModule, style: .continuous))
-            }
+        VStack(alignment: .leading, spacing: Theme.Space.medium) {
+            header.frame(minHeight: Theme.Module.circle)
             if connected {
                 actions
                 let playback = live?.controls.media
@@ -279,7 +261,7 @@ struct DeviceCard: View {
                 // In the window this is the phone's page already.
                 if !inWindow { state.showMainWindow(.phone) }
             } label: {
-              HStack(spacing: Theme.Space.small + 2) {
+              HStack(spacing: Theme.Space.small) {
                 // As Control Center's device modules: the device in a circle, filled in the
                 // accent colour while it is connected.
                 PhoneBadge(connected: connected)
@@ -294,7 +276,7 @@ struct DeviceCard: View {
                     Text(statusLine)
                         .lineLimit(1)
                         .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.detail)
                 }
               }
                 .contentShape(Rectangle())
@@ -308,10 +290,6 @@ struct DeviceCard: View {
             // the bottom could only ever describe one of them.
             if let battery = live?.battery, Store.shared.syncBattery {
                 BatteryLine(battery: battery)
-            }
-            // Settings one click away, as Control Center's modules end with theirs.
-            if !inWindow {
-                IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
             }
             more
         }
@@ -335,12 +313,8 @@ struct DeviceCard: View {
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        // Two by two, as Control Center lays out its wide tiles.
-        Grid(horizontalSpacing: Theme.Module.gap, verticalSpacing: Theme.Module.gap) {
-            GridRow {
+        HStack(spacing: Theme.Space.small) {
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
-                         title: String(localized: "Ring"),
-                         subtitle: ringing ? String(localized: "Stop") : String(localized: "Find"),
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
                          active: ringing) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
@@ -354,32 +328,25 @@ struct DeviceCard: View {
             }
             .disabled(live?.caps.contains("find_phone") != true)
             mirrorButton
-            }
-            GridRow {
-            ActionCircle(symbol: "message.fill", title: String(localized: "Messages"),
-                         subtitle: String(localized: "SMS"),
+            ActionCircle(symbol: "message.fill",
                          help: String(localized: "Open messages")) {
                 state.showMessages(for: device.id)
             }
             .disabled(live?.caps.contains("sms") != true)
             .contextMenu {
-                Button(String(localized: "Open messages")) { state.showMessages(for: device.id) }
+                Button(String(localized: "Open messages"), systemImage: "message") { state.showMessages(for: device.id) }
             }
-            ActionCircle(symbol: "folder.fill", title: String(localized: "Files"),
-                         subtitle: String(localized: "Send"),
+            ActionCircle(symbol: "folder.fill",
                          help: String(localized: "Send files to this phone")) {
                 chooseFiles()
             }
             .disabled(live?.caps.contains("file") != true)
             .contextMenu {
-                Button(String(localized: "Send files to this phone")) { chooseFiles() }
+                Button(String(localized: "Send files to this phone"), systemImage: "folder") { chooseFiles() }
                 Divider()
-                Button(String(localized: "Sharing Settings…")) { state.showMainWindow(.setting(.sharing)) }
-            }
+                Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
             }
         }
-        // One container renders the four together; its spacing is under their gap, so they stay apart.
-        .glassGroup(spacing: 4)
     }
 
     /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
@@ -400,19 +367,22 @@ struct DeviceCard: View {
         let running = mirror.phase(device.id) == .running
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                            title: String(localized: "Screen"),
-                            subtitle: running ? String(localized: "On") : String(localized: "Mirror"),
                             help: label, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
         // A right click reaches the module's settings, as Control Center's tiles do.
         .contextMenu {
-            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")) {
+            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+                   systemImage: running ? "stop.circle" : "rectangle.on.rectangle") {
                 mirror.toggle(deviceID: device.id, host: live?.host, title: title)
             }
             Divider()
-            Button(String(localized: "Screen Mirroring Settings…")) { state.showMainWindow(.setting(.calls)) }
+            if running {
+                MirrorOptions(device: device.id, compact: true)
+                Divider()
+            }
+            Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.calls)) }
         }
     }
 
@@ -435,15 +405,15 @@ struct DeviceCard: View {
                 })
             }
         }
-        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: confirmForget))
+        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         if let system = live?.controls.system {
             items += [.separator, .header(String(localized: "Ringer"))]
             items += PhoneControls.ringerItems(deviceID: device.id, system: system)
         }
-        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: false)
+        return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
     }
 
-    private func confirmForget() {
+    static func confirmForget(_ device: PairedDevice, title: String) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Forget \(title)?")
         alert.informativeText = String(localized: "To use it with this Mac again, pair it again.")
@@ -479,7 +449,7 @@ private struct MirrorStatus: View {
         if let message = message(phase) {
             VStack(alignment: .leading, spacing: Theme.Space.tight) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
-                    if phase.busy { ProgressView().controlSize(.mini) }
+                    if phase.busy { ProgressView().controlSize(.mini).accessibilityHidden(true) }
                     Text(message)
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
@@ -488,9 +458,11 @@ private struct MirrorStatus: View {
                     if !phase.busy {
                         Button { mirror.dismiss(deviceID) } label: {
                             Image(systemName: "xmark").font(Theme.Font.caption)
+                                .frame(width: Theme.Size.actionRow, height: Theme.Size.actionRow)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.detail)
                         .accessibilityLabel("Dismiss")
                     }
                 }
@@ -628,8 +600,8 @@ struct PhoneControls: View {
     }
 
     static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
-        ("normal", "bell", "Ring"),
-        ("vibrate", "iphone.radiowaves.left.and.right", "Vibrate"),
+        ("normal", "bell.fill", "Ring"),
+        ("vibrate", "waveform", "Vibrate"),
         ("silent", "bell.slash", "Silent"),
     ]
 
@@ -673,7 +645,7 @@ struct PhonePage: View {
     /// The phone, then its calls, in the grouped form every settings page uses, so edges and
     /// widths line up with the rest of the window.
     var body: some View {
-        _ = state.pairedDevicesChanged
+        let _ = state.pairedDevicesChanged
         let paired = Store.shared.pairedDevices
         let device = paired.first { $0.id == state.focusedDeviceID } ?? paired.first
         return Group {
@@ -684,8 +656,10 @@ struct PhonePage: View {
                     } footer: {
                         HStack {
                             Spacer()
-                            Button("Phone settings…") { state.requestedTab = .setting(.devices) }
-                                .buttonStyle(.link)
+                            Button { state.requestedTab = .setting(.devices) } label: {
+                                Text("Phone settings…").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.link)
                         }
                     }
                     BluetoothCallSettings()

@@ -84,7 +84,20 @@ final class NotificationHistory: ObservableObject {
     private var saveTask: Task<Void, Never>?
     /// Nothing is written before the file was read: a save before that would replace the stored
     /// history with only what arrived since launch.
-    private var loaded = false
+    @Published private(set) var loaded = false
+
+    struct Reveal {
+        let token = UUID()
+        let id: String
+        let peer: String
+    }
+    @Published var reveal: Reveal?
+    func prune() {
+        guard let cutoff = NotificationDelivery.cutoff(days: UserDefaults.standard.integer(forKey: "notificationDays")) else { return }
+        let expired = Set(entries.lazy.filter { $0.date <= cutoff }.map(\.id))
+        if !expired.isEmpty { remove(ids: expired) }
+    }
+
     private var loadTask: Task<Void, Never>?
 
     private init() {
@@ -165,6 +178,7 @@ final class NotificationHistory: ObservableObject {
             let old = current[index]
             current[index] = Entry(id: entry.phoneID, app: entry.app, pkg: entry.pkg, title: entry.title,
                                    text: entry.text, date: old.date, image: entry.image, peer: entry.peer, actions: entry.actions)
+            guard current[index] != entries[index] else { return }
             entries = current
             if let image = old.image, image != entry.image { deleteImages([image]) }
             scheduleSave()
@@ -187,7 +201,7 @@ final class NotificationHistory: ObservableObject {
             if let image = entry.image { images.insert(image) }
             return true
         }
-        activeIDs.subtract(ids)
+        if !activeIDs.isDisjoint(with: ids) { activeIDs.subtract(ids) }
         deleteImages(images)
         scheduleSave()
     }
@@ -239,6 +253,7 @@ final class NotificationHistory: ObservableObject {
                 if entries.count > limit { entries.removeLast(entries.count - limit) }
             }
             sweepImages()
+            prune()
             if !fresh.isEmpty { scheduleSave() }        // what arrived before the load was not saved
         }
     }

@@ -22,10 +22,6 @@ enum DemoMode {
     @MainActor
     static func seed() {
         guard isOn else { return }
-        // A demo instance is driven by hand, so it takes the Dock icon and the keyboard focus that
-        // the accessory policy would deny it.
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
         // ANDROMAC_DEMO_APPEARANCE=light or dark, for both screenshots without touching the system's.
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_APPEARANCE"] {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
@@ -173,10 +169,6 @@ enum DemoMode {
                 address: "192.168.1.63"
             )
         }
-        // ANDROMAC_DEMO_FILE=1 raises the incoming-file prompt; its buttons only close it.
-        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_FILE"] == "1" {
-            FileConsentWindow.show(phone: phone.name, name: "Holiday photos.zip", size: 48_200_000) { _ in }
-        }
     }
 
     /// Newest first. The two pictures are drawn in code (`picture`), so no photo is in the repository.
@@ -297,94 +289,63 @@ enum DemoMode {
         return ctx.makeImage()
     }
 
-    /// The panel and the window as plain windows, so a screenshot needs no clicking.
-    ///
-    /// `MenuBarExtra(.window)` cannot be opened from code, and driving the status item through the
-    /// accessibility API is a coin flip. The views are the shipping ones; only the container is not.
-    @MainActor
-    static func openWindows() {
-        guard isOn else { return }
+    @MainActor @ViewBuilder
+    private static func snapshot() -> some View {
+        let env = ProcessInfo.processInfo.environment
         let state = AppState.shared
-
-        let panel = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: Theme.panelWidth, height: 10),
-            // Titled rather than borderless: a borderless window cannot become key, and every
-            // switch in it would then be drawn in its inactive grey.
-            styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false
-        )
-        panel.titlebarAppearsTransparent = true
-        panel.titleVisibility = .hidden
-        panel.standardWindowButton(.closeButton)?.isHidden = true
-        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
-        panel.standardWindowButton(.zoomButton)?.isHidden = true
-        // Hugs the content like the real panel. The titled container reserves a titlebar the menu
-        // bar panel does not have; it came back as a safe area the size of the titlebar, which the
-        // fitting size counted and `ignoresSafeArea` then left empty at the bottom. No safe area at
-        // all, and the window follows the view's own size from then on.
-        // Only this standalone window lacks the MenuBarExtra glass supplied by macOS.
-        let host = NSHostingController(rootView: MenuPanel().environmentObject(state).background {
-            if #available(macOS 26, *) {
-                Rectangle().fill(.clear).glassEffect(.regular, in: Rectangle()).allowsHitTesting(false)
-            }
-        })
-        host.safeAreaRegions = []
-        host.sizingOptions = [.preferredContentSize]
-        panel.contentViewController = host
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        // No corner radius of its own: a titled window's corner on macOS 27 measures the same
-        // 16 pt as the real panel's (`Theme.Radius.panel`).
-        panel.center()
-        panel.makeKeyAndOrderFront(nil)
-        held.append(panel)
-
-        // The main window is the real `Window` scene, so the sidebar and toolbar get the system's
-        // own chrome. Its `openWindow` is handed over by the menu bar label once that is on screen.
-        state.openMainWindow?()
-        // The screen that was asked for is the one that gets focus: an inactive window draws its
-        // switches and selection in grey, which is not what a screenshot of it should show. A
-        // prompt (pairing, incoming file) first, then the tab, otherwise the panel keeps it.
-        let wantsTab = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] != nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            let prompt = NSApp.windows.first { $0.level == .floating && $0.isVisible }
-            let main = wantsTab
-                ? NSApp.windows.first { $0.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true }
-                : nil
-            (prompt ?? main)?.makeKeyAndOrderFront(nil)
-            if let path = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SHARE"] {
-                FileSending.share([URL(fileURLWithPath: path)])
-            }
-            // ANDROMAC_DEMO_INSPECTOR=1 opens the page's settings two seconds in, the way the
-            // toolbar button does, to record the motion.
-            // ANDROMAC_DEMO_INSPECTOR=2 closes it again two seconds later.
-            if let times = Int(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_INSPECTOR"] ?? "") {
-                for i in 0..<times {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2 + 2 * Double(i)) {
-                        MainWindow.toggleSettings(state, animate: true)
-                    }
-                }
-            }
-            // ANDROMAC_DEMO_REOPEN=settings or notifications closes the main window and opens it
-            // again the way the panel does, to watch the window come up.
-            if let tab = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_REOPEN"] {
-                NSApp.windows.first { $0.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true }?.close()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    if tab == "settings" { state.showSettings() } else { state.showMainWindow(.notifications) }
-                }
-            }
-            // ANDROMAC_DEMO_ONBOARDING=welcome, permissions, pair, calls or done opens the welcome
-            // window on that page, on top of the rest.
-            if let page = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_ONBOARDING"] {
-                OnboardingWindow.show(at: OnboardingView.Step(rawValue: page) ?? .welcome)
-                // Brought forward again once the main window has settled, or that one keeps the focus.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { OnboardingWindow.show() }
-            }
+        if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
+            OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
+        } else if let request = state.pairing {
+            PairingView(request: request) { _ in }
+        } else if env["ANDROMAC_DEMO_FILE"] == "1" {
+            FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
+        } else if let path = env["ANDROMAC_DEMO_SHARE"] {
+            ShareFilesView(urls: [URL(fileURLWithPath: path)]) {}
+        } else if env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {
+            MainWindow().frame(width: 900, height: 640)
+        } else {
+            MenuPanel().frame(width: Theme.panelWidth)
         }
     }
 
-    /// NSWindow does not retain itself when nothing else does.
-    @MainActor private static var held: [NSWindow] = []
+    @MainActor
+    static func render() throws {
+        seed()
+        let env = ProcessInfo.processInfo.environment
+        if let tab = env["ANDROMAC_DEMO_REOPEN"] {
+            AppState.shared.requestedTab = tab == "settings" ? .setting(.general) : .notifications
+        }
+        if let times = Int(env["ANDROMAC_DEMO_INSPECTOR"] ?? ""), !times.isMultiple(of: 2) {
+            AppState.shared.pageSettingsShown.toggle()
+        }
+        // AppKit-backed controls need a hosting view. Never order the backing window in.
+        let view = NSHostingView(rootView: snapshot().environmentObject(AppState.shared).themed()
+            .environment(\.controlActiveState, .active))
+        let window = NSWindow(contentRect: NSRect(x: -32000, y: -32000, width: 900, height: 640),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.orderOut(nil)
+        window.contentView = view
+        window.setContentSize(view.fittingSize)
+        view.layoutSubtreeIfNeeded()
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        // Offscreen material has no desktop behind it. Supply an opaque backdrop for the PNG.
+        guard let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        context.setBlendMode(.destinationOver)
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            context.setFillColor(NSColor.windowBackgroundColor.cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: bitmap.pixelsWide, height: bitmap.pixelsHigh))
+        }
+        guard !window.isVisible, !NSApp.isActive,
+              let png = bitmap.representation(using: .png, properties: [:]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        try png.write(to: URL(fileURLWithPath: env["ANDROMAC_DEMO_OUTPUT"] ?? "andromac-demo.png"))
+    }
 
     /// A key that only has to be a stable 33 bytes: the demo never runs a handshake.
     private static func key(_ byte: UInt8) -> Data {

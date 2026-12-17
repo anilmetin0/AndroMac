@@ -28,7 +28,7 @@ struct MenuPanel: View {
     /// ANDROMAC_DEMO_PANEL=open starts a demo with the newest copy unfolded and the
     /// notifications grown, for the screenshots of both.
     @State private var openClip: String? = DemoMode.panelOpen ? "last" : nil
-    /// Sections grown in place to their whole list, scrolling past `listMax`.
+    /// Sections grown in place to their whole list, scrolling at the screen edge.
     @State private var allClips = false
     @State private var allNotifications = DemoMode.panelOpen
     /// The notification row unfolded to its whole text; one at a time.
@@ -36,17 +36,33 @@ struct MenuPanel: View {
     /// Notification stacks the user opened, by their newest entry.
     @State private var openStacks: Set<String> = []
 
+    // Offscreen captures render once, so seed the requested state before layout.
+    init() {
+        guard DemoMode.isOn else { return }
+        let history = NotificationHistory.shared
+        switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
+        case "detail", "animate":
+            _openRow = State(initialValue: (history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id)
+            if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "detail" {
+                _openClip = State(initialValue: "last")
+            }
+        case "stack":
+            if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) {
+                _openStacks = State(initialValue: [stack.id])
+            }
+        case "grow": _allNotifications = State(initialValue: true)
+        default: break
+        }
+    }
+
     private let recentCount = 3
-    /// The tallest a grown section gets before it scrolls, so the panel stays on screen.
-    private static let listMax: CGFloat = 300
+    @State private var screenHeight = NSScreen.main?.visibleFrame.height ?? .infinity
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
-    private static let unfold = Animation.smooth(duration: 0.3)
-    /// A stack opening: a little give at the end, as the cards settle on macOS.
-    private static let stackSpring = Animation.spring(duration: 0.42, bounce: 0.12)
+    private static let unfold = Animation.smooth(duration: 0.28)
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -55,7 +71,7 @@ struct MenuPanel: View {
         // row starts at the same inset from the panel's edge.
         // Whole points: the window follows this height, and a fractional one sent AppKit into a
         // constraint loop that aborts the app.
-        WholePoints {
+        WholePoints(maxHeight: screenHeight) {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             // Only when it says something the device list cannot: the app is not paired yet, or the
             // listener itself is down. Otherwise every phone reports its own state one row below,
@@ -78,13 +94,13 @@ struct MenuPanel: View {
             if isPaired {
                 DeviceList()
                 Divider()
-                clipboard
+                clipboard.layoutPriority(-1)
                 Divider()
-                notifications
+                notifications.layoutPriority(-1)
             } else {
                 onboarding
             }
-            // Paired, the phone's header carries the gear; a second Settings at the foot repeated it.
+            // Paired, the phone's menu includes Settings; a second Settings at the foot repeated it.
             if !isPaired {
                 Divider()
                 Button { state.showMainWindow(.setting(.general)) } label: {
@@ -127,39 +143,20 @@ struct MenuPanel: View {
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
         // The next glance starts folded: a list grown last time made the panel run off the screen.
-        .onDisappear {
-            guard !DemoMode.panelOpen else { return }
-            allClips = false
-            allNotifications = false
-            openClip = nil
-            openRow = nil
+        .onDisappear(perform: resetPanel)
+        // MenuBarExtra may order out the window without dismantling its SwiftUI tree.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+            guard let window = panelAnchor.view?.window, note.object as? NSWindow === window,
+                  !window.isVisible else { return }
+            resetPanel()
         }
         // Opening the panel is the Mac-side "app opened" moment; the check itself is opt-in and daily.
         .onAppear {
-            // ANDROMAC_DEMO_PANEL=animate unfolds a notification two seconds in, so the
-            // motion can be recorded without a click.
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "animate" {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    // The one with action buttons, the tallest kind of open row.
-                    if let entry = history.entries.first(where: { !$0.buttons.isEmpty }) ?? history.entries.first {
-                        toggle($openRow, entry.id)
-                    }
-                }
+            NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
+            if let screen = panelAnchor.view?.window?.screen {
+                screenHeight = screen.visibleFrame.height
             }
-            // ANDROMAC_DEMO_PANEL=grow opens the notification list two seconds in, then folds it
-            // two seconds later, so the window's resize can be measured.
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "stack" {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                    if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) { setStack(stack.id, open: true) }
-                }
-            }
-            if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "grow" {
-                for delay in [2.0, 4.0] {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        withAnimation(Self.unfold) { allNotifications.toggle() }
-                    }
-                }
-            }
+            guard !DemoMode.isOn else { return }
             NotificationMirror.shared.refreshAuthorization()
             updates.checkIfDue()
             // Android cannot push a copy on its own, so opening the panel is when the Mac asks.
@@ -261,7 +258,7 @@ struct MenuPanel: View {
                 if !updater.phase.busy {
                     Image(systemName: "chevron.right")
                         .font(Theme.Font.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.detail)
                 }
             }
             .contentShape(Rectangle())
@@ -299,7 +296,7 @@ struct MenuPanel: View {
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
                     .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.detail)
             }
             .contentShape(Rectangle())
         }
@@ -439,6 +436,16 @@ struct MenuPanel: View {
         }
     }
 
+    private func resetPanel() {
+        guard !DemoMode.panelOpen else { return }
+        NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
+        allClips = false
+        allNotifications = false
+        openClip = nil
+        openRow = nil
+        openStacks.removeAll()
+    }
+
     /// A binding, not `inout`: an inout argument is written back after the function returns,
     /// outside `withAnimation`, and the row then opened without any animation.
     private func toggle(_ open: Binding<String?>, _ id: String) {
@@ -470,16 +477,14 @@ struct MenuPanel: View {
             .hoverHighlight()
         }
         .buttonStyle(.plain)
-        .contextMenu { Button("Open in window", action: openWindow) }
+        .contextMenu { Button("Open in window", systemImage: "macwindow", action: openWindow) }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
     }
 
-    /// A list at its own height, scrolling once grown past `listMax`. Fixed height: inside
-    /// `.menuBarExtraStyle(.window)` a list with a flexible height collapses the second time the
-    /// panel is opened.
+    /// Keep an explicit ideal height even on subsequent menu openings.
     private func grownList(_ height: CGFloat, header: some View, @ViewBuilder rows: () -> some View) -> some View {
-        GrownList(height: height, max: Self.listMax, header: header, rows: rows())
+        GrownList(height: min(height, screenHeight), header: header, rows: rows())
     }
 
     // MARK: notifications
@@ -499,7 +504,7 @@ struct MenuPanel: View {
     }
 
     private func setStack(_ id: String, open: Bool) {
-        withAnimation(reduceMotion ? nil : Self.stackSpring) {
+        withAnimation(reduceMotion ? nil : Self.unfold) {
             if open { openStacks.insert(id) } else { openStacks.remove(id) }
         }
     }
@@ -562,10 +567,8 @@ struct MenuPanel: View {
                         }
                     }
                 }
-                // A new notification slides in at the top while the oldest leaves at the bottom,
-                // so the list keeps its height and the menu bar window never resizes.
-                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown.map(\.stack.id))
-                .animation(reduceMotion ? nil : Self.stackSpring, value: openStacks)
+                .animation(reduceMotion ? nil : Self.unfold, value: shown.map(\.stack.id))
+                .animation(reduceMotion ? nil : Self.unfold, value: openStacks)
             }
         }
     }
@@ -586,27 +589,27 @@ struct MenuPanel: View {
             .onTapGesture { setStack(stack.id, open: false) }
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Show less"))
-            // Notification Center's own pair: Show Less and a round ×, the same glass at one height.
+            // Notification Center's own pair: Show Less and a round ×, both at one height.
             Button("Show less") { setStack(stack.id, open: false) }
-                .secondaryAction()
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
+                .rowAction()
             Button {
-                withAnimation(reduceMotion ? nil : Self.stackSpring) {
+                withAnimation(reduceMotion ? nil : Self.unfold) {
                     openStacks.remove(stack.id)
                     history.remove(ids: Set(stack.entries.map(\.id)))
                 }
             } label: {
                 Image(systemName: "xmark")
             }
-            .glassIcon()
+            .buttonBorderShape(.circle)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
             .help(String(localized: "Clear all from \(stack.entries[0].app)"))
             .accessibilityLabel(String(localized: "Clear all from \(stack.entries[0].app)"))
         }
         .frame(height: Self.stackLineHeight)
     }
 
-    /// `settings: false` where a gear beside the menu already opens Settings.
+    /// `settings: false` inside the main window.
     static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {
         var items: [PanelMenu.Item] = [
             .action(String(localized: "Open window"), symbol: "macwindow") {
@@ -616,10 +619,22 @@ struct MenuPanel: View {
         if settings {
             items.append(.action(String(localized: "Settings…"), symbol: "gearshape") { state.showSettings() })
         }
+        if Store.shared.isPaired {
+            items += [.separator, .header(String(localized: "Mute all notifications"))]
+            items += Snooze.options.map { option in
+                .action(option.label, symbol: option == .off ? "bell" : "bell.slash") { option.select() }
+            }
+            items.append(.separator)
+        }
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {
             items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
-                history.clear()
+                let alert = NSAlert()
+                alert.messageText = String(localized: "Clear the notification history?")
+                alert.addButton(withTitle: String(localized: "Cancel"))
+                alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
+                NSApp.activate(ignoringOtherApps: true)
+                if alert.runModal() == .alertSecondButtonReturn { history.clear() }
             })
         }
         return items + [
@@ -656,15 +671,16 @@ private struct AnimatedHeight: ViewModifier, Animatable {
         // Whole points: a fractional height kept AppKit re-solving the window's constraints until
         // it gave up and aborted (the 70.5 pt crash).
         // Clipped to the height only: the rows' highlight and cards reach past the sides.
-        content.frame(height: height.rounded(), alignment: .top)
+        let ideal = height.rounded()
+        content.frame(minHeight: min(ideal, Theme.Size.sectionTitle + Theme.Space.tight + ClipRow.foldedHeight),
+                      idealHeight: ideal, maxHeight: ideal, alignment: .top)
             .mask { Rectangle().padding(.horizontal, -Theme.highlightBleed - 8) }
     }
 }
 
-/// A section's rows under its title, scrolling past `max`.
+/// A section's rows under its title, scrolling when the window cannot grow further.
 private struct GrownList<Header: View, Rows: View>: View {
     let height: CGFloat
-    let max: CGFloat
     let header: Header
     let rows: Rows
     /// Whether rows lie past the top and the bottom edge, each faded there.
@@ -681,6 +697,7 @@ private struct GrownList<Header: View, Rows: View>: View {
                 VStack(alignment: .leading, spacing: 0) { rows }
                     .padding(.horizontal, Self.bleed)
             }
+            .clipped()
             .padding(.horizontal, -Self.bleed)
             // Rows leaving under the title fade out instead of being cut, as the system's soft
             // scroll edge does (`scrollEdgeEffectStyle` draws nothing in a menu bar extra).
@@ -698,20 +715,18 @@ private struct GrownList<Header: View, Rows: View>: View {
                 .padding(.horizontal, -Self.bleed)
             }
             .modifier(ScrollEdges(value: $edges))
-            // Scrolls whenever the rows pass the cap: an unfolded row can push them past it unasked.
-            .scrollDisabled(height <= max)
             .scrollIndicators(.automatic)
-            .swipeContainer()
-            // ANDROMAC_DEMO_MANY=1 starts the lists scrolled to the end, rows under their titles.
-            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] != "stack" ? .center : nil)
+            // Only the scroll-edge fixture starts away from the top.
+            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && DemoMode.panelOpen ? .center : nil)
         }
-        .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + min(height, max)))
+        .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + height))
     }
 }
 
 /// Which edges have rows past them. macOS 14 has no scroll geometry; there the edges stay sharp.
 private struct ScrollEdges: ViewModifier {
     struct Hidden: Equatable { var top = false; var bottom = false }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var value: Hidden
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *) {
@@ -719,7 +734,7 @@ private struct ScrollEdges: ViewModifier {
                 Hidden(top: g.contentOffset.y + g.contentInsets.top > 1,
                        bottom: g.contentOffset.y + g.containerSize.height < g.contentSize.height - 1)
             } action: { _, edges in
-                withAnimation(.easeOut(duration: 0.15)) { value = edges }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { value = edges }
             }
         } else {
             content

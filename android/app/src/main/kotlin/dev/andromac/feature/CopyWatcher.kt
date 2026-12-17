@@ -168,7 +168,7 @@ class CopyWatcher : AccessibilityService() {
             Log.i(Link.TAG, "copy watcher was stuck; turning it off and on again")
             // Android reads the setting through an observer, which may fold two quick writes into one.
             Handler(Looper.getMainLooper()).postDelayed({
-                runCatching { Settings.Secure.putString(cr, key, all) }
+                val _ = runCatching { Settings.Secure.putString(cr, key, all) }
             }, 1_000)
             return true
         }

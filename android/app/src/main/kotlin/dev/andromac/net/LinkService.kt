@@ -132,14 +132,14 @@ class LinkService : Service() {
                 pairingRequested = true
                 notOurs.clear()              // "not ours" was measured against the old pin
                 current?.close()             // pairing another Mac while connected to one
-                runCatching { connection?.socket?.close() }
+                val _ = runCatching { connection?.socket?.close() }
                 restartLadder()
             }
             ACTION_CONNECT -> {
                 connectRequested = true
                 // Explicit recovery must break a half-open read, not only wake the backoff wait.
                 current?.close()
-                runCatching { connection?.socket?.close() }
+                val _ = runCatching { connection?.socket?.close() }
                 restartLadder()
             }
             // Another saved Mac became the active one: drop the old link and dial the new pin.
@@ -147,7 +147,7 @@ class LinkService : Service() {
                 notOurs.clear()
                 connectRequested = true
                 current?.close()
-                runCatching { connection?.socket?.close() }
+                val _ = runCatching { connection?.socket?.close() }
                 restartLadder()
             }
             // The notification action and the QS tile: the auto-connect switch, one tap away.
@@ -181,15 +181,15 @@ class LinkService : Service() {
         stopObservingShowMacBattery()
         // The read blocks on the socket: running=false alone would not wake it for 300 s.
         current?.close()
-        runCatching { connection?.socket?.close() }
+        val _ = runCatching { connection?.socket?.close() }
         worker?.interrupt()
         wake()
         battery.stop()
         system.close()
         sms.close()
         val cm = getSystemService(ConnectivityManager::class.java)
-        netCallbacks.forEach { runCatching { cm.unregisterNetworkCallback(it) } }
-        screenReceiver?.let { runCatching { unregisterReceiver(it) } }
+        netCallbacks.forEach { val _ = runCatching { cm.unregisterNetworkCallback(it) } }
+        screenReceiver?.let { val _ = runCatching { unregisterReceiver(it) } }
         knockSocket?.close()
         Link.detach()
         Link.setState(Link.State.Stopped)
@@ -429,7 +429,7 @@ class LinkService : Service() {
         } catch (e: IOException) {
             Log.i(Link.TAG, "could not connect to $host:$port (${e.message})")
             lastConnectRefused = ReconnectPolicy.isRefusal(e)
-            runCatching { socket.close() }
+            val _ = runCatching { socket.close() }
             if (connection?.socket === socket) connection = null
             null
         }
@@ -585,7 +585,7 @@ class LinkService : Service() {
 
     /** Waits up to [ms] (0 = until woken). Returns immediately if a [wake] already arrived. */
     private fun await(ms: Long) {
-        runCatching {
+        val _ = runCatching {
             if (ms <= 0) wakeups.acquire() else wakeups.tryAcquire(ms, TimeUnit.MILLISECONDS)
         }
         wakeups.drainPermits()          // a burst of wake-ups is still just one wake-up
@@ -627,7 +627,7 @@ class LinkService : Service() {
                     addressed -= network
                     val lost = connection?.takeIf { it.network == network }
                     if (lost != null) {
-                        runCatching { lost.socket.close() }
+                        val _ = runCatching { lost.socket.close() }
                         restartLadder()
                     } else if (lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
                         wake()

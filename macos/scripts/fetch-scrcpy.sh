@@ -6,8 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="5.0.1"
-SHA256="33611e51977a8289e2e124b220f727895181ef2eb9060e0987a4dc2db9cf0d6b"
+VERSION="5.1"
+SHA256="7b7a3323ab4936bcfee60b4312c58406a8367339f528f5d3a0b871798a8eaa26"
 NAME="scrcpy-macos-aarch64-v$VERSION"
 DEST="vendor/scrcpy"
 

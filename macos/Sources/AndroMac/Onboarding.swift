@@ -264,7 +264,9 @@ struct OnboardingView: View {
             dots
             HStack(spacing: Theme.Space.small) {
                 if step != .done {
-                    Button("Skip") { finish() }
+                    Button(action: finish) {
+                        Text("Skip").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                    }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
                         .keyboardShortcut(.cancelAction)

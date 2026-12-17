@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -123,7 +122,7 @@ class UpdateSettingsActivity : ComponentActivity() {
                                     else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                                 }
                                 ReleaseNotes(state.notes)
-                                Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.align(Alignment.End)) { Text(state.button) }
+                                Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.fillMaxWidth()) { Text(state.button) }
                             }
                         }
                     }

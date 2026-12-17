@@ -143,7 +143,7 @@ class MediaBridge(context: Context, private val store: Store) {
             manager.addOnActiveSessionsChangedListener(sessionsListener, component)
             manager.getActiveSessions(component)
         } catch (e: SecurityException) {
-            runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
+            val _ = runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
             if (!warned) {
                 warned = true
                 Log.i(Link.TAG, "cannot read media sessions, no notification access: ${e.message}")
@@ -157,15 +157,15 @@ class MediaBridge(context: Context, private val store: Store) {
     private fun unregister() {
         if (!registered) return
         registered = false
-        runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
-        controller?.let { runCatching { it.unregisterCallback(callback) } }
+        val _ = runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
+        controller?.let { val _ = runCatching { it.unregisterCallback(callback) } }
         controller = null
         pending?.let(handler::removeCallbacks)
         pending = null
     }
 
     private fun onSessions(sessions: List<MediaController>) {
-        controller?.let { runCatching { it.unregisterCallback(callback) } }
+        controller?.let { val _ = runCatching { it.unregisterCallback(callback) } }
         // A playing session wins; otherwise the first one carrying metadata. A single paused
         // session must show up too, so the user can resume it from the Mac.
         controller = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }

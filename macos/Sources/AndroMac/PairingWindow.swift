@@ -9,14 +9,31 @@ import SwiftUI
 @MainActor
 enum PairingWindow {
 
+    // Escape must reject even when no SwiftUI control has focus.
+    private final class Prompt: NSWindow {
+        var reject: (() -> Void)?
+
+        override func sendEvent(_ event: NSEvent) {
+            if event.type == .keyDown, event.keyCode == 53 {
+                reject?()
+                return
+            }
+            super.sendEvent(event)
+        }
+    }
+
     private static var window: NSWindow?
 
     static func show(_ request: AppState.PairingRequest,
                      decide: @MainActor @escaping (Bool) -> Void) {
         close()
-        let window = NSWindow(
+        let window = Prompt(
             contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false
         )
+        window.reject = {
+            close()
+            decide(false)
+        }
         window.title = "AndroMac"
         window.level = .floating
         window.isReleasedWhenClosed = false
@@ -106,6 +123,7 @@ struct PairingView: View {
     /// with the code on the phone.
     private var code: some View {
         Text(grouped)
+            .accessibilityLabel(Text(verbatim: request.sas.map(String.init).joined(separator: " ")))
             .font(Theme.Font.pageTitle.monospacedDigit())
             .tracking(6)
             .frame(maxWidth: .infinity)

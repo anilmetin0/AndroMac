@@ -11,7 +11,6 @@
 "%lld%%" = "%%%lld";
 "%lld%% — plug in the charger" = "%%%lld — şarja tak";
 "Accept" = "Kabul et";
-"Accept files automatically" = "Dosyaları otomatik kabul et";
 "Android Emulator" = "Android Emülatör";
 "AndroMac" = "AndroMac";
 "AndroMac %@ is available" = "AndroMac %@ mevcut";
@@ -22,7 +21,6 @@
 "Cancel" = "İptal";
 "Pause" = "Duraklat";
 "charging" = "şarj oluyor";
-"Check for updates" = "Güncellemeleri denetle";
 "Check now" = "Şimdi denetle";
 "Checking…" = "Denetleniyor…";
 "Clear" = "Temizle";
@@ -41,7 +39,6 @@
 "in use" = "kullanımda";
 "Incoming file" = "Gelen dosya";
 "Install AndroMac on the phone and open it" = "Telefona AndroMac'i kur ve aç";
-"It is saved to your Downloads folder and never opened automatically." = "İndirilenler klasörüne kaydedilir, hiçbir zaman kendiliğinden açılmaz.";
 "Keychain access denied — restart the app and allow it" = "Keychain erişimi reddedildi — uygulamayı yeniden başlat ve izin ver";
 "Language" = "Dil";
 "listener was cancelled" = "dinleyici iptal edildi";
@@ -86,7 +83,6 @@
 "Send to phone" = "Telefona gönder";
 "Sent to phone" = "Telefona gönderildi";
 "Settings" = "Ayarlar";
-"Show battery percentage in the menu bar" = "Pil yüzdesini menü çubuğunda göster";
 "Status" = "Durum";
 "System" = "Sistem";
 "Tap \"Pair\" on the phone" = "Telefonda \"Eşleştir\"e dokun";
@@ -107,8 +103,6 @@
 
 "Get the app on the phone" = "Uygulamayı telefona kur";
 
-"Automatically, when I copy" = "Kopyaladığım anda, kendiliğinden";
-"Never send a concealed clipboard" = "Gizli işaretli panoyu asla gönderme";
 "Only when I ask" = "Yalnızca ben isteyince";
 
 "Another phone wants to pair" = "Başka bir telefon eşleşmek istiyor";
@@ -128,13 +122,9 @@
 "Forget all devices" = "Bütün cihazları unut";
 
 "Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones." = "Bonjour Mac’i Wi‑Fi’de bulur. VPN adresleri için Ayarlar → Telefonlar’a bak.";
-"Files are saved to Downloads. Auto-accept applies to every paired phone." = "Dosyalar İndirilenler'e kaydedilir. Otomatik kabul, eşleşmiş bütün telefonlar için geçerlidir.";
-"Send automatically" = "Otomatik gönder";
-"Stored only on this Mac. Cleared when you forget all devices." = "Yalnızca bu Mac'te saklanır. Bütün cihazları unutunca silinir.";
 
 
 "Allow Do Not Disturb access on the phone to silence it" = "Sessize almak için telefonda Rahatsız Etmeyin erişimi ver";
-"Ask the phone for its clipboard when the panel opens" = "Panel açıldığında telefondan panosunu iste";
 "Checking the download against the release checksum…" = "İndirilen dosya sürüm sağlama toplamına göre doğrulanıyor…";
 "Checking the download…" = "İndirilen dosya doğrulanıyor…";
 "Connect" = "Bağlan";
@@ -163,7 +153,6 @@
 "Vibrate" = "Titreşim";
 
 "Alert me on low battery" = "Düşük pilde uyar";
-"Alert threshold" = "Uyarı eşiği";
 "Allowed" = "İzin verildi";
 "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Eşitleme, Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.";
 "History" = "Geçmiş";
@@ -172,7 +161,6 @@
 "Notifications are off for AndroMac" = "AndroMac için bildirimler kapalı";
 "Open Notification settings" = "Bildirim ayarlarını aç";
 "Permissions" = "İzinler";
-"Play a sound for mirrored notifications" = "Yansıtılan bildirimlerde ses çal";
 "Retry" = "Yeniden dene";
 
 
@@ -181,19 +169,13 @@
 
 "The download could not be opened." = "İndirilen dosya açılamadı.";
 
-"1024" = "1024";
-"1280" = "1280";
-"1920" = "1920";
 "Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin verin.";
 "Dismiss" = "Kapat";
-"Included" = "Uygulamayla birlikte";
-"Keep the phone awake while plugged in" = "Şarjdayken telefonu uyanık tut";
 "Mirror this phone's screen" = "Bu telefonun ekranını yansıt";
 "Not installed" = "Yüklü değil";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle'yi açın ve kodu buraya girin.";
 "Open on phone" = "Telefonda aç";
 "Play the phone's sound on the Mac" = "Telefonun sesini Mac'te çal";
-"Resolution" = "Çözünürlük";
 "Screen mirroring" = "Ekran yansıtma";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Ekran yansıtma için scrcpy gerekli: brew install scrcpy";
 "Screen mirroring stopped unexpectedly." = "Ekran yansıtma beklenmedik şekilde durdu.";
@@ -206,13 +188,11 @@
 "Waiting for the Keychain to unlock" = "Anahtar Zinciri'nin açılması bekleniyor";
 
 "Apps appear here after their first notification." = "Uygulamalar ilk bildirimlerinden sonra burada görünür.";
-"Asks api.github.com once a day, sending only the app version." = "Günde bir kez api.github.com'a sorar, yalnızca uygulama sürümünü gönderir.";
 "Battery %lld%%, %@" = "Pil %%%lld, %@";
 "Connect a phone" = "Telefon bağla";
 "Connecting to %@…" = "%@ cihazına bağlanılıyor…";
 "Copy" = "Kopyala";
 "Copy to the Mac clipboard" = "Mac panosuna kopyala";
-"Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first." = "Telefonda \"Diğer uygulamaların üzerinde göster\" izni varsa anında, yoksa telefon önce sorar.";
 "Keychain access denied. Restart the app and allow it." = "Anahtar Zinciri erişimi reddedildi. Uygulamayı yeniden başlatıp izin verin.";
 "More" = "Diğer";
 "Notifications from your phone appear here." = "Telefonunuzdan gelen bildirimler burada görünür.";
@@ -225,11 +205,9 @@
 
 "AndroMac was updated to %@" = "AndroMac %@ sürümüne güncellendi";
 "Nightly builds" = "Nightly sürümler";
-"Install updates automatically" = "Güncellemeleri otomatik kur";
 "No notifications yet" = "Henüz bildirim yok";
 "Nothing copied yet" = "Henüz bir şey kopyalanmadı";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Telefonda AndroMac'i aç, aynı Wi‑Fi'da olsun.";
-"Updates itself" = "Kendini günceller";
 "Updates through Homebrew" = "Homebrew ile güncellenir";
 
 "AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac bu klasörde kendini güncelleyemiyor. Uygulamalar klasörüne taşıyıp yeniden dene.";
@@ -310,7 +288,6 @@
 "Advanced" = "Gelişmiş";
 "Allow" = "İzin ver";
 "Allow access" = "Erişime izin ver";
-"Android permissions are on the phone, in AndroMac → Permissions" = "Android izinleri telefonda, AndroMac → İzinler altında";
 "AndroMac is in the menu bar" = "AndroMac menü çubuğunda";
 "Answer calls with the Mac's microphone and speakers" = "Aramaları Mac'in mikrofonu ve hoparlörüyle yanıtla";
 "Back" = "Geri";
@@ -319,15 +296,11 @@
 "Calls" = "Aramalar";
 "Calls on your Mac" = "Aramalar Mac'te";
 "Connect your phone" = "Telefonunu bağla";
-"Connects calls" = "Aramaları bağlar";
 "Continue" = "Devam";
 "Done" = "Bitti";
 "Finds your phone on Wi-Fi" = "Telefonunu Wi-Fi'da bulur";
-"Holds this Mac's identity key" = "Bu Mac'in kimlik anahtarını tutar";
 "If macOS can't open the call audio, the call stays on the phone" = "macOS arama sesini açamazsa görüşme telefonda sürer";
-"Lets you talk on calls from the Mac" = "Aramalarda Mac'ten konuşmanı sağlar";
 "Microphone" = "Mikrofon";
-"Mirror notifications" = "Bildirimleri yansıt";
 "None paired over Bluetooth" = "Bluetooth ile eşlenmiş telefon yok";
 "Not set up" = "Kurulmadı";
 "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Wi-Fi ağında bir kez eşle. Wi-Fi veya kendi VPN’in üzerinden yeniden bağlan.";
@@ -340,7 +313,6 @@
 "Setup" = "Kurulum";
 "Show the phone's battery" = "Telefonun pilini göster";
 "Show welcome again" = "Karşılama ekranını yeniden göster";
-"Show what's playing" = "Çalanı göster";
 "Shows your phone's notifications" = "Telefonunun bildirimlerini gösterir";
 "Skip" = "Atla";
 "Step %lld of %lld" = "Adım %lld/%lld";
@@ -379,7 +351,6 @@
 "App" = "Uygulama";
 "Banner" = "Bildirim";
 "Open messages" = "Mesajları aç";
-"Screen" = "Ekran";
 "Sent from phone" = "Telefondan gönderim";
 "Sends when it connects" = "Bağlanınca gönderilir";
 
@@ -390,7 +361,6 @@
 "Ringer" = "Zil modu";
 
 
-"Colored icons" = "Renkli simgeler";
 
 "Copy address" = "Adresi kopyala";
 "Open window" = "Pencereyi aç";
@@ -405,11 +375,7 @@
 /* macOS settings */
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
 "Calls & screen" = "Aramalar ve ekran";
-"Choose the Bluetooth phone to use for calls." = "Aramalarda kullanacağın Bluetooth telefonu seç.";
-"Keep copies marked as private on this Mac." = "Özel olarak işaretlenen kopyaları bu Mac’te tut.";
-"Lower resolutions use less bandwidth." = "Düşük çözünürlük daha az ağ trafiği oluşturur.";
 "Phones" = "Telefonlar";
-"Prevent sleep while mirroring a phone connected to power." = "Şarjdaki telefonun ekranı yansıtılırken uykuya geçmesini önle.";
 "Sync & sharing" = "Eşitleme ve paylaşım";
 "Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
 
@@ -435,7 +401,6 @@
 "Muted. Click to unmute" = "Sessizde. Açmak için tıkla";
 "On this Mac" = "Bu Mac’te";
 "Quietly" = "Sessizce";
-"Title only leaves the content on the phone; Off keeps the whole notification there. Quietly sends it to Notification Center without a banner or sound." = "Sadece başlık, içeriği telefonda bırakır; Kapalı, bildirimin tamamını telefonda tutar. Sessizce, bildirimi afiş ve ses olmadan Bildirim Merkezi’ne gönderir.";
 
 "AndroMac Settings…" = "AndroMac Ayarları…";
 
@@ -448,6 +413,7 @@
 "The phone runs AndroMac %@" = "Telefonda AndroMac %@ var";
 "This Mac runs an older AndroMac than the phone" = "Bu Mac'teki AndroMac telefondakinden eski";
 "Update" = "Güncelle";
+"Update check failed" = "Güncelleme denetlenemedi";
 "Update AndroMac on the phone" = "Telefondaki AndroMac'i güncelle";
 "Update AndroMac on this Mac" = "Bu Mac'teki AndroMac'i güncelle";
 
@@ -458,10 +424,7 @@
 "Light" = "Açık";
 "Multicolor" = "Çok renkli";
 
-"Find" = "Bul";
-"Mirror" = "Yansıt";
 "On" = "Açık";
-"SMS" = "SMS";
 
 "Clear All" = "Tümünü Temizle";
 
@@ -470,7 +433,6 @@
 
 "Sound" = "Ses";
 
-"Stop" = "Durdur";
 "Stop ringing" = "Çalmayı durdur";
 
 "Alarms" = "Alarm";
@@ -483,3 +445,83 @@
 "End-to-end encrypted" = "Uçtan uca şifreli";
 "Privacy & security" = "Gizlilik ve güvenlik";
 "Software Update" = "Yazılım güncelleme";
+
+"Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "AndroMac ve scrcpy güncellemeleri her gün GitHub’da denetlenir. scrcpy’yi ne zaman yükleyeceğini sen seçersin.";
+"Install" = "Yükle";
+"Install AndroMac updates automatically" = "AndroMac güncellemelerini otomatik yükle";
+"Installation failed. Check for updates and try again." = "Yükleme başarısız oldu. Güncellemeleri denetleyip yeniden dene.";
+"Installing…" = "Yükleniyor…";
+"Licenses" = "Lisanslar";
+"Release notes" = "Sürüm notları";
+"scrcpy %@ available" = "scrcpy %@ hazır";
+"Show license files" = "Lisans dosyalarını göster";
+"Stop mirroring to install." = "Yüklemek için yansıtmayı durdur.";
+
+"Accept files from all paired phones without asking" = "Eşleşmiş telefonlardan gelen dosyaları sormadan kabul et";
+"Alert at" = "Uyarı düzeyi";
+"Check for updates daily" = "Güncellemeleri her gün denetle";
+"Connects your phone for calls" = "Aramalar için telefonu Mac’e bağlar";
+"Forgetting all phones clears notification and clipboard history on this Mac." = "Tüm telefonları unutursan bu Mac’teki bildirim ve pano geçmişi silinir.";
+"Get the phone’s clipboard when opening the panel" = "Panel açıldığında telefonun panosunu al";
+"Keep private copies on this Mac" = "Özel olarak işaretlenenleri bu Mac’te tut";
+"Keep the phone awake while charging" = "Şarj olurken telefonu uyanık tut";
+"Maximum resolution" = "En yüksek çözünürlük";
+"On the phone, open AndroMac → Permissions." = "Telefon izinleri için AndroMac → İzinler bölümünü aç.";
+"Silence alerts while using the phone" = "Telefonu kullanırken bildirimleri sessize al";
+"Play notification sounds" = "Bildirim sesi çal";
+"Show phone battery in the menu bar" = "Menü çubuğunda telefonun pil düzeyini göster";
+"Show phone notifications" = "Telefon bildirimlerini göster";
+"Show what’s playing on the phone" = "Telefonda ne çaldığını göster";
+"Stores the key used to recognize this Mac" = "Bu Mac’i tanıtan anahtarı saklar";
+"Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "“Sadece başlık” iletiyi gizler. “Sessizce” bildirimleri ses ve afiş olmadan Bildirim Merkezi’ne gönderir.";
+"To skip confirmation, allow AndroMac to display over other apps on the phone." = "Telefonda “Diğer uygulamaların üzerinde göster” izni varsa onay gerekmez.";
+"Use colored icons" = "Renkli simgeler kullan";
+"Use this Bluetooth phone for calls." = "Aramalarda bu Bluetooth telefonunu kullan.";
+"Uses the Mac’s microphone for calls" = "Aramalarda Mac’in mikrofonunu kullanır";
+"When I copy" = "Kopyaladığımda";
+
+"Automatic" = "Otomatik";
+"Balanced" = "Dengeli";
+"Battery saver" = "Pil tasarrufu";
+"High" = "Yüksek";
+"Phone’s native resolution" = "Telefonun kendi çözünürlüğü";
+"Calls and verification codes still alert you." = "Aramalar ve doğrulama kodları için uyarı almaya devam edersiniz.";
+"Delete old entries" = "Eski kayıtları sil";
+"Never" = "Hiçbir zaman";
+"1 day" = "1 gün";
+"7 days" = "7 gün";
+"30 days" = "30 gün";
+"Show only the app name in banners" = "Afişlerde yalnızca uygulama adını göster";
+"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Sadece başlık, telefondan gönderilen içeriği sınırlar.";
+"Save files to" = "Kayıt klasörü";
+"Downloads" = "İndirilenler";
+"Use Downloads" = "İndirilenler’e dön";
+"Folder unavailable. Incoming files will go to Downloads." = "Klasöre erişilemiyor. Gelen dosyalar İndirilenler’e kaydedilecek.";
+"Received files never open automatically." = "Gelen dosyalar otomatik açılmaz.";
+"Alert me when fully charged" = "Şarj tamamlandığında uyar";
+"Phone fully charged" = "Telefon tamamen şarj oldu";
+"Mute all notifications" = "Tüm bildirimleri sessize al";
+"Resume alerts" = "Sessize almayı kapat";
+"Mute until 6 PM" = "Bu akşam 18.00’e kadar";
+"Mute until tomorrow at 8 AM" = "Yarın 08.00’e kadar";
+"Mute until turned off" = "Kapatana kadar";
+"Use shared settings" = "Ortak ayarları kullan";
+"Silent banners" = "Sessiz afişler";
+"History only" = "Yalnızca geçmiş";
+"Quality" = "Kalite";
+"Custom" = "Özel";
+"Long edge (px)" = "Uzun kenar (px)";
+"Bit rate (Mb/s)" = "Bit hızı (Mb/sn)";
+"Frame rate" = "Kare hızı";
+"Video codec" = "Video kodeki";
+"Always on top" = "Her zaman üstte";
+"Audio source" = "Ses kaynağı";
+"Phone output" = "Telefonun ses çıkışı";
+"App playback" = "Uygulama sesi";
+"Phone microphone" = "Telefon mikrofonu";
+"Start mirroring to see the phone’s frame rates and codecs." = "Telefonun kare hızlarını ve kodeklerini görmek için yansıtmayı başlatın.";
+"Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Sol ⌘ veya ⌥ tuşuyla birlikte gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R, tam ekran için F tuşuna basın.";
+"Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
+
+/* TODO translate */
+"scrcpy" = "scrcpy";
