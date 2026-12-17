@@ -52,6 +52,9 @@ enum Theme {
         static let capsule: CGFloat = 22
         static let actionRow: CGFloat = 24
         static let actionLabel: CGFloat = 16
+        /// One action under an opened notification card, as Notification Center lists them:
+        /// a full-width line of text under a hairline.
+        static let cardAction: CGFloat = 30
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40
@@ -123,6 +126,12 @@ extension View {
     }
 
     /// Bordered controls stay inside scrolling content. Glass casts shadows across the scroll edge.
+    /// An action line under an opened notification card: a hairline over it, the title centred
+    /// across the card, a faint fill under the pointer, darker while pressed.
+    func cardAction() -> some View {
+        buttonStyle(CardActionStyle())
+    }
+
     func rowAction() -> some View {
         buttonBorderShape(.capsule)
             .buttonStyle(.bordered)
@@ -397,5 +406,36 @@ struct AccentPicker: View {
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+struct CardActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        Hover { hovered in
+            VStack(spacing: 0) {
+                Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
+                configuration.label
+                    .font(Theme.Font.label)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: Theme.Size.cardAction)
+                    .foregroundStyle(enabled ? .primary : .tertiary)
+                    .background {
+                        RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous)
+                            .fill(configuration.isPressed ? Theme.hover : hovered && enabled ? Color(nsColor: .quaternarySystemFill) : .clear)
+                            .padding(.vertical, 2)
+                    }
+                    .contentShape(Rectangle())
+            }
+        }
+    }
+
+    /// The pointer's state for a button style, which has no `@State` of its own.
+    private struct Hover<Content: View>: View {
+        @ViewBuilder let content: (Bool) -> Content
+        @State private var hovered = false
+        var body: some View { content(hovered).onHover { hovered = $0 } }
     }
 }

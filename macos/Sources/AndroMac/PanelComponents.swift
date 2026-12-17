@@ -559,11 +559,11 @@ struct NotificationRow: View {
             let count = CGFloat(extras + (oneRow ? entry.buttons.count : 0))
             buttonWidth = floor((textWidth + textIndent - (count - 1) * Theme.Space.tight) / count) - 16
             if open {
-                let buttons = entry.buttons.isEmpty || oneRow ? 0
-                    : NotificationActions.height(entry, inline: actionsInline(entry)) + Theme.Space.tight
+                // The phone's actions, then Copy code, Copy text and Open link, one line each.
+                let actions = entry.buttons.count + (code == nil ? 0 : 1) + 1 + (link == nil ? 0 : 1)
                 bodyHeight = textHeight(entry)
                 let top = max(headerHeight + 2 + bodyHeight, entry.image == nil ? 0 : pictureSize)
-                cardHeight = top + Theme.Space.small + Theme.Size.actionRow + buttons + 2 * cardPadV
+                cardHeight = top + Theme.Space.small + CGFloat(actions) * NotificationActions.rowHeight + 2 * cardPadV
             } else {
                 bodyHeight = 0
                 cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
@@ -822,28 +822,17 @@ struct NotificationRow: View {
                 if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
             }
 
-            HStack(spacing: Theme.Space.tight) {
-                if layout.oneRow {
-                    NotificationActions(entry: entry, inline: true, buttonWidth: layout.buttonWidth)
-                }
-                if let code { copyButton(code, value: code, symbol: "doc.on.doc", monospaced: true) }
-                copyButton(String(localized: "Copy text"), value: Self.fullText(entry), symbol: "doc.on.doc")
+            // As Notification Center's opened card: every action on its own line under a hairline,
+            // so none is cut short.
+            VStack(spacing: 0) {
+                if !entry.buttons.isEmpty { NotificationActions(entry: entry, rows: true) }
+                if let code { copyLine(String(localized: "Copy code \(code)"), value: code) }
+                copyLine(String(localized: "Copy text"), value: Self.fullText(entry))
                 if let link = layout.link {
-                    Button {
-                        NSWorkspace.shared.open(link)
-                    } label: {
-                        Label("Open link", systemImage: "arrow.up.right.square")
-                            .frame(width: layout.buttonWidth, height: Theme.Size.actionLabel)
-                    }
-                    .help(link.absoluteString)
-                    .rowAction()
+                    Button("Open link") { NSWorkspace.shared.open(link) }
+                        .help(link.absoluteString)
+                        .cardAction()
                 }
-            }
-            .font(Theme.Font.label)
-            .frame(height: Theme.Size.actionRow)
-
-            if !entry.buttons.isEmpty && !layout.oneRow {
-                NotificationActions(entry: entry, inline: Self.actionsInline(entry))
             }
         }
     }
@@ -888,6 +877,19 @@ struct NotificationRow: View {
     /// saves retyping it. Fixed at its own size, so the text column is what gives way.
     private func copyCode(_ code: String) -> some View {
         CodeCopyPill(code: code, copied: copied == code) { put(code) }
+    }
+
+    private func copyLine(_ title: String, value: String) -> some View {
+        Button {
+            put(value)
+        } label: {
+            HStack(spacing: Theme.Space.tight) {
+                if copied == value { Image(systemName: "checkmark").transition(.opacity) }
+                Text(verbatim: copied == value ? String(localized: "Copied") : title)
+            }
+            .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: copied)
+        }
+        .cardAction()
     }
 
     private func copyButton(_ title: String, value: String, symbol: String, monospaced: Bool = false) -> some View {
@@ -945,7 +947,9 @@ struct ClipRow: View {
             let rawHeight = textHeight(text)
             // The outer row includes edge whitespace, while its scroll view displays trimmed text.
             bodyHeight = trimmed.utf8.count == text.utf8.count ? rawHeight : textHeight(trimmed)
-            height = foldedHeight + rawHeight + Theme.Space.tight + Theme.Size.actionRow + Theme.Space.small
+            // Copy, and Open link when the text holds one: a line each, as on a notification card.
+            let actions: CGFloat = WebLink.find(in: trimmed) == nil ? 1 : 2
+            height = foldedHeight + rawHeight + Theme.Space.tight + actions * NotificationActions.rowHeight + Theme.Space.small
         }
     }
 
@@ -1075,24 +1079,20 @@ struct ClipRow: View {
                 .frame(height: layout.bodyHeight)
                 .padding(.leading, Self.indent)
 
-                HStack(spacing: Theme.Space.tight) {
+                VStack(spacing: 0) {
                     Button(action: onCopy) {
-                        Label(copied ? String(localized: "Copied") : String(localized: "Copy"),
-                              systemImage: copied ? "checkmark" : "doc.on.doc")
-                            .frame(height: Theme.Size.actionLabel)
-                    }
-                    if let link = WebLink.find(in: trimmed) {
-                        Button { NSWorkspace.shared.open(link) } label: {
-                            Label("Open link", systemImage: "arrow.up.right.square")
-                                .frame(height: Theme.Size.actionLabel)
+                        HStack(spacing: Theme.Space.tight) {
+                            if copied { Image(systemName: "checkmark") }
+                            Text(copied ? String(localized: "Copied") : String(localized: "Copy"))
                         }
-                        .help(link.absoluteString)
                     }
-                    Spacer(minLength: 0)
+                    .cardAction()
+                    if let link = WebLink.find(in: trimmed) {
+                        Button("Open link") { NSWorkspace.shared.open(link) }
+                            .help(link.absoluteString)
+                            .cardAction()
+                    }
                 }
-                .rowAction()
-                .font(Theme.Font.label)
-                .frame(height: Theme.Size.actionRow)
                 .padding(.leading, Self.indent)
         }
     }

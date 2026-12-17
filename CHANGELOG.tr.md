@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Açılan bildirim kartı ve pano kaydı eylemlerini Bildirim Merkezi'ndeki gibi ince çizgiyle ayrılmış tam genişlik satırlarda gösteriyor, hiçbiri kesilmiyor; açılırken Bildirim Merkezi'nin yaylı hareketini kullanıyor.
 - Menü çubuğu paneli son bir günün bildirimlerini gösteriyor ve yalnızca aynı uygulamadan art arda gelenleri grupluyor; daha eskiler penceredeki geçmişte kalıyor. Panel ekranın altına kadar uzamıyor, içinde kaydırılıyor.
 - Menü çubuğu panelinde Daha Fazla'nın yanında Ayarlar düğmesi var. Açılan bölüm artık gri bir şeridin üstünde durmuyor, açılan bildirim kartı normal renginde kalıyor ve basılan düğmeler küçülmek yerine macOS'taki gibi koyulaşıyor.
 - Bildirimi ya da pano kaydını kaydırıp temizlemek menü çubuğu panelinde ve pencerede aynı görünüyor ve aynı hareket ediyor; penceredeki pano geçmişi de artık kaydırılarak temizlenebiliyor.

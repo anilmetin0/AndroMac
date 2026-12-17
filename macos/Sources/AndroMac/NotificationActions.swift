@@ -8,6 +8,8 @@ struct NotificationActions: View {
     var inline = false
     /// Each button's width when a row shares the card's width out evenly; nil sizes to the title.
     var buttonWidth: CGFloat? = nil
+    /// One full-width line each under a hairline, as the panel's opened card lists its actions.
+    var rows = false
     @ObservedObject private var history = NotificationHistory.shared
     @ObservedObject private var state = AppState.shared
     @State private var replying: NotificationAction?
@@ -17,6 +19,9 @@ struct NotificationActions: View {
     @State private var sentIndex: Int?
     @State private var failed = false
     @FocusState private var replyFocused: Bool
+
+    /// One action line under an opened card, hairline included.
+    static let rowHeight = Theme.Size.cardAction + 1
 
     static func height(_ entry: NotificationHistory.Entry, inline: Bool) -> CGFloat {
         let rows = inline ? 1 : CGFloat(entry.buttons.count)
@@ -40,8 +45,9 @@ struct NotificationActions: View {
     }
 
     var body: some View {
-        let layout = inline ? AnyLayout(HStackLayout(spacing: Theme.Space.tight))
-                            : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
+        let layout = rows ? AnyLayout(VStackLayout(spacing: 0))
+            : inline ? AnyLayout(HStackLayout(spacing: Theme.Space.tight))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
         return layout {
             ForEach(entry.buttons, id: \.index) { action in
                 Button {
@@ -62,9 +68,9 @@ struct NotificationActions: View {
                         Text(verbatim: action.title).lineLimit(1)
                     }
                     // In a row, the buttons share the card's width, as Notification Center's do.
-                    .frame(width: buttonWidth, height: Theme.Size.actionLabel)
+                    .frame(width: rows ? nil : buttonWidth, height: Theme.Size.actionLabel)
                 }
-                .rowAction()
+                .modifier(ActionStyle(rows: rows))
                 .disabled(!available || sending)
                 .help(available ? action.title : String(localized: "This notification is no longer available on the connected phone."))
                 .popover(isPresented: Binding(
@@ -93,7 +99,8 @@ struct NotificationActions: View {
         }
         .font(Theme.Font.label)
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: sentIndex)
-        .frame(height: Self.height(entry, inline: inline), alignment: .leading)
+        .frame(height: rows ? CGFloat(entry.buttons.count) * Self.rowHeight : Self.height(entry, inline: inline),
+               alignment: .leading)
         .alert("Could not send the action. Reconnect your phone and try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
@@ -116,5 +123,12 @@ struct NotificationActions: View {
                 failed = true
             }
         }
+    }
+}
+
+private struct ActionStyle: ViewModifier {
+    let rows: Bool
+    func body(content: Content) -> some View {
+        if rows { content.cardAction() } else { content.rowAction() }
     }
 }
