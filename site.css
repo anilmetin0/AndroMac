@@ -304,6 +304,10 @@ section, .install { scroll-margin-top: 89px; }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 55px; margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
 .features li { border-top: 1px solid var(--line); padding-top: 21px; }
 .features p { color: var(--muted); font-size: 17px; margin-top: 13px; }
+.features .fi { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 12px; color: color-mix(in srgb, var(--tint) 80%, white); background: color-mix(in srgb, var(--tint) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 34%, transparent); transition: scale .25s ease-in-out, background-color .25s ease-in-out; }
+.features .fi svg { width: 22px; height: 22px; }
+.features li:hover .fi { scale: 1.08; background: color-mix(in srgb, var(--tint) 32%, transparent); }
+@media (prefers-reduced-motion: reduce) { .features .fi { transition: none; } }
 #features .head { margin: 0; }
 
 /* install */
