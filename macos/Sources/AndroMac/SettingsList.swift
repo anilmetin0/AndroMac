@@ -570,51 +570,42 @@ private struct UpdateSettings: View {
     /// automatic switches under it.
     var body: some View {
         Section {
-            // The version is the first thing asked for in a bug report; the GitHub mark beside it
-            // opens the repository, where the report goes.
             LabeledContent {
-                HStack(spacing: Theme.Space.small) {
-                    Text(Self.version).textSelection(.enabled)
-                    Link(destination: Release.repositoryURL) {
-                        Image("GitHubMark")
-                            .resizable()
-                            .frame(width: 14, height: 14)
-                    }
-                    .foregroundStyle(.secondary)
-                    .help("AndroMac on GitHub")
-                    .accessibilityLabel("AndroMac on GitHub")
+                Link(destination: Release.repositoryURL) {
+                    Image("GitHubMark").resizable().frame(width: 14, height: 14)
                 }
+                .foregroundStyle(.secondary)
+                .help("AndroMac on GitHub")
+                .accessibilityLabel("AndroMac on GitHub")
             } label: {
-                SettingLabel(symbol: "info.circle", title: String(localized: "Version"))
+                SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"))
+                    .textSelection(.enabled)
             }
             LabeledContent {
-                HStack(spacing: Theme.Space.small) {
-                    Button("Check now") { Task { await updates.checkNow(manual: true) } }
+                HStack(spacing: Theme.Space.medium) {
+                    QuietButton(String(localized: "Check now")) { Task { await updates.checkNow(manual: true) } }
                         .disabled(updates.checking || updater.phase.busy)
                     if let release = updates.available {
                         if !Updater.canInstall(release) {
                             Button(String(localized: "Open the release page")) {
                                 NSWorkspace.shared.open(release.url)
                             }
-                        } else if updater.readyLabel == release.label || installFailed {
-                            // Downloaded and verified already, or stopped on the way: straight to it.
-                            Button(installFailed ? String(localized: "Try again") : String(localized: "Install now")) {
-                                Task { await updater.install(release) }
-                            }
-                            .keyboardShortcut(.defaultAction)
-                            .disabled(updater.phase.busy)
                         } else {
-                            // The window shows the notes first; Install now is its default button.
-                            Button(String(localized: "Install \(release.label)")) {
-                                UpdateWindow.show(release)
+                            Button(installFailed ? String(localized: "Try again") : String(localized: "Install \(release.displayName)")) {
+                                if updater.readyLabel == release.label || installFailed {
+                                    Task { await updater.install(release) }
+                                } else {
+                                    UpdateWindow.show(release)
+                                }
                             }
                             .keyboardShortcut(.defaultAction)
                             .disabled(updater.phase.busy)
                         }
                     }
                 }
+                .fixedSize()
             } label: {
-                SettingLabel(symbol: updates.available == nil ? "checkmark.circle" : "arrow.down.circle",
+                SettingLabel(symbol: updates.available == nil ? "arrow.triangle.2.circlepath" : "arrow.down.circle",
                              title: String(localized: "Status"), detail: updateStatus)
             }
             if case .downloading(let percent) = updater.phase {
@@ -666,14 +657,6 @@ private struct UpdateSettings: View {
         }
     }
 
-    private static var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
-        let commit = info?["AndroMacCommit"] as? String ?? "local"
-        return "\(short) (\(build) · \(commit))"
-    }
-
     /// What the installer is doing, or why it stopped. Nil while it has nothing to say.
     private var installStatus: String? {
         switch updater.phase {
@@ -698,7 +681,7 @@ private struct UpdateSettings: View {
         guard let checked = updates.lastChecked else { return String(localized: "Never checked") }
         let ago = checked.formatted(.relative(presentation: .named))
         if let release = updates.available {
-            return String(localized: "\(release.label) available · checked \(ago)")
+            return String(localized: "\(release.displayName) available · checked \(ago)")
         }
         return String(localized: "Up to date · checked \(ago)")
     }

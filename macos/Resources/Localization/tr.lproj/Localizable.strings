@@ -94,7 +94,6 @@
 "unknown" = "bilinmiyor";
 "Up to date · checked %@" = "Güncel · %@ denetlendi";
 "Uptime" = "Çalışma süresi";
-"Version" = "Sürüm";
 "Waiting for phone" = "Telefon bekleniyor";
 "Your phone's battery is low" = "Telefonun pili azaldı";
 
@@ -129,8 +128,8 @@
 "Downloading AndroMac %@… %lld%%" = "AndroMac %@ indiriliyor… %%%lld";
 "Downloading… %lld%%" = "İndiriliyor… %%%lld";
 "Ready to install. AndroMac restarts into it when it is not in use." = "Kurulmaya hazır. AndroMac kullanılmadığında yeniden başlayıp güncellenir.";
-"Install %@" = "%@ sürümünü kur";
-"Install now" = "Şimdi kur";
+"Install %@" = "Yükle (%@)";
+"Install now" = "Şimdi yükle";
 "Install this update and restart" = "Bu güncellemeyi kur ve yeniden başlat";
 "Installing and restarting…" = "Kuruluyor ve yeniden başlatılıyor…";
 "Installing. AndroMac will restart itself." = "Kuruluyor. AndroMac kendini yeniden başlatacak.";
@@ -221,7 +220,6 @@
 "Reset AndroMac?" = "AndroMac sıfırlansın mı?";
 "Reset AndroMac…" = "AndroMac'i sıfırla…";
 
-"Show all" = "Tümünü göster";
 "Show less" = "Daha az göster";
 
 "Open link" = "Bağlantıyı aç";
@@ -528,3 +526,8 @@
 
 /* TODO translate */
 "Restarting the connection…" = "Bağlantı yeniden kuruluyor…";
+
+/* Software Update */
+"%@ · Currently %@" = "%@ · Şu an %@";
+"A new version of AndroMac is available" = "AndroMac için yeni sürüm var";
+"Version %@" = "Sürüm %@";

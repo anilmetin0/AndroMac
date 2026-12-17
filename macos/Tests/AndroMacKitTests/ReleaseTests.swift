@@ -149,7 +149,7 @@ struct ReleaseTests {
 
         ## Changes in this build
 
-        - fix(macos): run one copy at a time (d6125ce)
+        - fix(macos): run one copy at a time
         """)
     }
 
@@ -162,10 +162,24 @@ struct ReleaseTests {
 
         ## Changes in this build
 
-        - fix(macos): run one copy at a time (d6125ce)
+        - fix(macos): run one copy at a time
         """)
         // No folded block: English is better than nothing.
         #expect(Release(version: v100, commit: nil, url: url, body: "- one\n").notes(turkish: true) == "- one")
+    }
+
+    @Test func macOfferKeepsIdentityButHidesCommitAndAndroidSections() {
+        let release = Release(version: v100, commit: "6d1201a", url: url, build: 354, prerelease: true, body: """
+        ### New
+        - **Android:** Notification icons (abcd123)
+        ### Fixed
+        - **Mac:** Pairing (6d1201a)
+        - Mac: Clipboard (aabbccdd)
+        - Android: Calls
+        """)
+        #expect(release.displayName == "Nightly 354")
+        #expect(release.label.contains("6d1201a"))
+        #expect(release.notes(turkish: true) == "### Fixed\n- Pairing\n- Clipboard")
     }
 
     @Test func notesAreBounded() {

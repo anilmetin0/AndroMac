@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Mac’te Yazılım Güncelleme, yüklü sürümle yeni sürümü birlikte gösteriyor. Sürüm notlarını kaydırarak okuyabilirsiniz.
 - Mac, tek satırlık pano önizlemelerinde daha az bellek kullanıyor. Eşitleme durduğunda pano denetimi de hemen duruyor.
 - Android, uzun paylaşım metinlerini önizlerken ve büyük bildirim görsellerini hazırlarken daha az bellek kullanıyor. Yalnızca son kullanılan medya düğmelerinin simgelerini bellekte tutuyor.
 - Güncellemeler: yerel test için imzalanan Mac kopyası yayınlanan sürümlere güncellenebiliyor; kendiliğinden kurulmayan güncelleme Mac'te ve telefonda bir kez bildirimle haber veriliyor; Mac kontrolü sistem zamanlayıcısıyla yapıyor, güncel olan telefon her yeniden bağlanmada GitHub'a tekrar sormuyor.

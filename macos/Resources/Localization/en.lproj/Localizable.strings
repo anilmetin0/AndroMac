@@ -4,6 +4,7 @@
 "%@ is connected" = "%@ is connected";
 "%@ Notifications" = "%@ Notifications";
 "%@ wants to send you a file" = "%@ wants to send you a file";
+"%@ · Currently %@" = "%@ · Currently %@";
 "%@'s battery is low" = "%@'s battery is low";
 "%@, %@" = "%@, %@";
 "%@, %@: %@" = "%@, %@: %@";
@@ -23,6 +24,7 @@
 "1 day" = "1 day";
 "30 days" = "30 days";
 "7 days" = "7 days";
+"A new version of AndroMac is available" = "A new version of AndroMac is available";
 "Accept" = "Accept";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
 "Advanced" = "Advanced";
@@ -154,8 +156,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
@@ -345,7 +347,6 @@
 "Settings…" = "Settings…";
 "Setup" = "Setup";
 "Sharing Settings…" = "Sharing Settings…";
-"Show all" = "Show all";
 "Show all from %@" = "Show all from %@";
 "Show less" = "Show less";
 "Show license files" = "Show license files";
@@ -443,7 +444,7 @@
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
-"Version" = "Version";
+"Version %@" = "Version %@";
 "Vibrate" = "Vibrate";
 "Video codec" = "Video codec";
 "Waiting for phone" = "Waiting for phone";

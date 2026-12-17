@@ -39,7 +39,10 @@ final class UpdateCheck: ObservableObject {
     private init() {
         lastChecked = Store.shared.updateLastCheck
         available = Store.shared.updateFound.flatMap(Self.stillNewer)
-        UpdateWindow.showDemoIfAsked()
+        if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] == "updates" {
+            available = UpdateWindow.demoRelease
+            lastChecked = Date()
+        }
     }
 
     /// The automatic check: on, and not run within the last day. Cheap to call often.
@@ -93,7 +96,7 @@ final class UpdateCheck: ObservableObject {
               !Updater.installsItself(release) else { return }
         offered = true
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "AndroMac \(release.label) is available")
+        content.title = String(localized: "AndroMac \(release.displayName) is available")
         content.userInfo = ["updateAvailable": true]
         let request = UNNotificationRequest(identifier: "andromac.update-available", content: content, trigger: nil)
         Task {
@@ -202,10 +205,8 @@ final class UpdateCheck: ObservableObject {
 
     // MARK: after an update
 
-    /// `1.0.0 (fd7d47a)`, the words the notification uses.
     nonisolated static var currentLabel: String {
-        guard let commit = currentCommit, !commit.isEmpty else { return current.description }
-        return "\(current) (\(commit))"
+        currentBuild > 0 ? "\(current) (\(currentBuild))" : current.description
     }
 
     /// This build in one string: version, CI run and commit.
