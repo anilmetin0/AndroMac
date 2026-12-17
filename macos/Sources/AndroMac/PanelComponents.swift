@@ -712,8 +712,8 @@ struct NotificationRow: View {
         .overlay(alignment: .topLeading) {
             if (hovered || cornerHovered) && !open {
                 ClearCorner(all: stacked > 0, action: onRemove) { cornerHovered = $0 }
-                // Over the icon's corner, still inside the room the list keeps for the highlight.
-                .offset(x: -6, y: -6)
+                // Over the icon's corner; the capsule's top meets the card's, so the list never clips it.
+                .offset(x: -6, y: -3)
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
         }
