@@ -165,26 +165,15 @@
   <section id="privacy" class="sec" aria-labelledby="privacy-h">
     <div class="wrap">
       <h2 id="privacy-h">Your data stays on your network</h2>
-      <p class="sub">The phone and the Mac connect directly over your Wi-Fi with end-to-end encryption. The only request that leaves your network is the daily update check on GitHub.</p>
-      <div class="cards">
-        <div class="card"><h3>No account</h3><p>You pair the two devices once by comparing a six-digit code on both screens.</p></div>
-        <div class="card"><h3>Permissions when you need them</h3><p>SMS, contacts and the accessibility service are optional. Each is asked for when you turn on the feature that uses it.</p></div>
-        <div class="card"><h3>Open source</h3><p>The code for both apps is on GitHub under the MIT license. <a href="privacy/">Read the privacy policy</a></p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="permissions" class="sec tight" aria-labelledby="permissions-h">
-    <div class="wrap">
-      <div class="head"><div><h2 id="permissions-h">What the apps ask for</h2>
-        <p class="intro">Each permission is asked for when you turn on the feature that needs it, with a line on why. Your data moves only between your phone and your Mac on your own network. Details are in the <a href="privacy/">privacy policy</a>.</p></div></div>
-      <ul class="cards">
-        <li class="card"><h3>Notification access</h3><p>Android: reads the phone's notifications to show them on the Mac. You choose which apps.</p></li>
-        <li class="card"><h3>SMS and contacts</h3><p>Android, optional: reads and sends texts for Messages on the Mac. Contacts only put names to numbers. Off until you turn Messages on.</p></li>
-        <li class="card"><h3>Accessibility</h3><p>Android, optional: notices a tap on Copy or the Copied message, then reads the clipboard once. Screen content is never read.</p></li>
-        <li class="card"><h3>Calls and Do Not Disturb</h3><p>Android, optional: Nearby devices to answer calls from the Mac over Bluetooth, and Do Not Disturb access to silence the phone from the Mac.</p></li>
-        <li class="card"><h3>Running in the background</h3><p>Android: local network access, unrestricted battery and start after reboot keep the link to the Mac up. Display over other apps (optional) lets the Mac read the clipboard without a tap. App installs are only for AndroMac's own updates.</p></li>
-        <li class="card"><h3>On the Mac</h3><p>Local network to find the phone, notifications to show it, Bluetooth and the microphone for calls (optional), and the Keychain for the pairing key.</p></li>
+      <p class="sub">Your phone and Mac talk directly over your Wi-Fi, end-to-end encrypted. No account and no cloud. <a href="privacy/">Privacy policy</a></p>
+      <h3 id="permissions" class="perm-h">What the apps ask for</h3>
+      <ul class="perms">
+        <li style="--tint:#ef4444"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><h4>Notifications</h4><p>To show your phone’s notifications on the Mac.</p></div></li>
+        <li style="--tint:#10b981"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 13h5"/></svg></span><div><h4>SMS and contacts</h4><p>Only when you turn on Messages.</p></div></li>
+        <li style="--tint:#3b82f6"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></span><div><h4>Accessibility</h4><p>Optional. Sends what you copy without opening the app.</p></div></li>
+        <li style="--tint:#34d399"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg></span><div><h4>Calls and Do Not Disturb</h4><p>Optional. Answer calls and silence the phone from the Mac.</p></div></li>
+        <li style="--tint:#f59e0b"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 20 0"/><circle cx="12" cy="20" r="1"/></svg></span><div><h4>Network and battery</h4><p>Keeps the phone connected to your Mac.</p></div></li>
+        <li style="--tint:#94a3b8"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div><h4>On the Mac</h4><p>Local network, notifications, and Bluetooth for calls.</p></div></li>
       </ul>
     </div>
   </section>

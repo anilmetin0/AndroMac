@@ -216,7 +216,6 @@ section, .install { scroll-margin-top: 89px; }
 .sub, .intro { margin-top: 21px; font-size: 18px; color: var(--muted); max-width: 52ch; }
 .head { margin: 0; }
 #privacy { padding-bottom: 89px; }
-#permissions { padding-top: 0; }
 #changes { padding-top: 0; }
 
 /* the story: the step in the middle of the window drives both screens */
@@ -297,17 +296,21 @@ section, .install { scroll-margin-top: 89px; }
 .card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 21px; padding: 34px; transition: border-color .25s ease-in-out; }
 .card:hover { border-color: var(--line-2); }
 .card p { margin-top: 13px; color: var(--muted); font-size: 17px; line-height: 1.6; }
-#permissions .head { margin-bottom: 0; }
-#permissions .intro { max-width: 62ch; }
 
 /* what it does */
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 55px; margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
 .features li { border-top: 1px solid var(--line); padding-top: 21px; }
 .features p { color: var(--muted); font-size: 17px; margin-top: 13px; }
-.features .fi { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 12px; color: color-mix(in srgb, var(--tint) 80%, white); background: color-mix(in srgb, var(--tint) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 34%, transparent); transition: scale .25s ease-in-out, background-color .25s ease-in-out; }
-.features .fi svg { width: 22px; height: 22px; }
+.perm-h { margin: 55px 0 0; font-size: 21px; }
+.perms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 21px 34px; margin: 21px 0 0; padding: 0; list-style: none; }
+.perms li { display: flex; gap: 16px; align-items: flex-start; }
+.perms h4 { margin: 0; font-size: 17px; }
+.perms p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+:is(.features, .perms) .fi { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 12px; color: color-mix(in srgb, var(--tint) 80%, white); background: color-mix(in srgb, var(--tint) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 34%, transparent); transition: scale .25s ease-in-out, background-color .25s ease-in-out; }
+.features .fi svg, .perms .fi svg { width: 22px; height: 22px; }
 .features li:hover .fi { scale: 1.08; background: color-mix(in srgb, var(--tint) 32%, transparent); }
-@media (prefers-reduced-motion: reduce) { .features .fi { transition: none; } }
+.perms .fi { flex: none; margin: 0; }
+@media (prefers-reduced-motion: reduce) { :is(.features, .perms) .fi { transition: none; } }
 #features .head { margin: 0; }
 
 /* install */
@@ -474,7 +477,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 21px; }
   .step { scroll-margin-top: calc(var(--pin) + var(--scene) + 10px); min-height: auto; padding: 21px 0 21px 21px; }
   .snote { width: 50%; right: 3%; top: 14px; font-size: 12px; }
   .story-stage .mac { left: 4%; width: 42%; }
-  .features { grid-template-columns: 1fr 1fr; }
+  .features, .perms { grid-template-columns: 1fr 1fr; }
   .installs { grid-template-columns: 1fr; }
   .downloads { grid-template-columns: 1fr; }
   .changes { grid-template-columns: 1fr 1fr; }
@@ -491,7 +494,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 21px; }
   .lang > * { padding-inline: 8px; }
   .btn.sm { padding: 0 13px; }
   .actions .btn { flex: 1 1 100%; }
-  .features, .changes { grid-template-columns: 1fr; }
+  .features, .changes, .perms { grid-template-columns: 1fr; }
   .card { padding: 21px; }
   .install .btn { font-size: 15px; padding-inline: 8px; gap: 4px; }
   .install [data-size] { white-space: nowrap; }
