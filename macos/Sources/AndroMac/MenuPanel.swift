@@ -60,6 +60,7 @@ struct MenuPanel: View {
     /// stop, and the lists scroll inside it from there.
     @State private var screenHeight = (NSScreen.main?.visibleFrame.height ?? .infinity) * MenuPanel.heightShare
     private static let heightShare: CGFloat = 0.75
+    @State private var deviceHeight: CGFloat = 0
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
@@ -97,6 +98,7 @@ struct MenuPanel: View {
 
             if isPaired {
                 DeviceList()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
                 Divider()
                 clipboard.layoutPriority(-1)
                 Divider()
@@ -372,7 +374,7 @@ struct MenuPanel: View {
                     .frame(height: ClipRow.foldedHeight)
             } else {
                 let layout = rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text) }
-                let height = CGFloat(rows.count - 1) * ClipRow.foldedHeight + (layout?.height ?? ClipRow.foldedHeight)
+                let (height, _) = listHeights
                 grownList(height,
                           header: header) {
                     ForEach(rows, id: \.id) { clip in
@@ -517,17 +519,38 @@ struct MenuPanel: View {
         }
     }
 
-    private var notifications: some View {
+    private var shownStacks: [(stack: Stack, layouts: [NotificationRow.Layout])] {
         let all = history.menuStacks
-        let shown = all.prefix(allNotifications ? all.count : recentCount).map { stack in
+        return all.prefix(allNotifications ? all.count : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
                 NotificationRow.Layout($0, open: openRow == $0.id, stacked: stacked(stack, $0))
             })
         }
-        let height = shown.reduce(CGFloat(0)) { sum, group in
+    }
+
+    /// What each list needs, then shared out within the panel's height: with both grown, each
+    /// keeps at least half of the room and takes whatever the other leaves.
+    private var listHeights: (clips: CGFloat, notifications: CGFloat) {
+        let (clipRows, _) = clipPool
+        let open = clipRows.first { $0.id == openClip }.map { ClipRow.Layout($0.text).height }
+        let clips = clipRows.isEmpty ? 0 : CGFloat(clipRows.count - 1) * ClipRow.foldedHeight + (open ?? ClipRow.foldedHeight)
+        let notifications = shownStacks.reduce(CGFloat(0)) { sum, group in
             sum + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
                 + (openStacks.contains(group.stack.id) ? Self.stackLineHeight : 0)
         }
+        // Everything else in the panel: the phone, two dividers, the two section titles.
+        let budget = screenHeight - 2 * Theme.panelInset - deviceHeight
+            - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
+        guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
+        let half = budget / 2
+        return (clips <= half ? clips : max(half, budget - notifications),
+                notifications <= half ? notifications : max(half, budget - clips))
+    }
+
+    private var notifications: some View {
+        let all = history.menuStacks
+        let shown = shownStacks
+        let (_, height) = listHeights
         let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications) {
             state.showMainWindow(.notifications)
         }
