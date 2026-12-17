@@ -66,6 +66,12 @@ loadStats().then((stats) => {
   set("stars", stats.stars.toLocaleString(root.lang));
   set("downloads", stats.downloads.toLocaleString(root.lang));
   set("version", stats.version);
+  const schema = document.getElementById("app-schema");
+  const app = JSON.parse(schema.textContent);
+  if (app.softwareVersion !== stats.version) {
+    app.softwareVersion = stats.version;
+    schema.textContent = JSON.stringify(app);
+  }
   const mb = (bytes) => (bytes / 1e6).toLocaleString(root.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
   document.querySelectorAll("[data-size]").forEach((el) => { const bytes = stats.size[el.dataset.size]; if (bytes) el.textContent = mb(bytes); });
   const box = document.querySelector(".nightly-name");
