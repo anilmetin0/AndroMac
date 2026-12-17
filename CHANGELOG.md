@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- The menu bar panel has a Settings button beside More. An opened section no longer sits on a grey bar, a notification card stays its normal shade once open, and pressed buttons darken as on macOS instead of shrinking.
 - Swiping a notification or a clipboard item to clear it looks and moves the same in the menu bar panel and the window; the window's clipboard history can now be swiped too.
 - In the menu bar panel, opening a notification, a stack or a clipboard item also opens its section, its chevron turned down, as clicking the section title does.
 - Settings are regrouped: General keeps startup, language and appearance; Software Update holds the version and every update switch; Privacy & security holds encryption and permissions; Advanced holds network, metrics, setup and reset. Every row has a quiet icon, and Advanced no longer centres its headings and buttons.

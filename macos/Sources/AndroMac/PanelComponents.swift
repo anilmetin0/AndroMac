@@ -701,7 +701,7 @@ struct NotificationRow: View {
         .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
-            card(hovered || open ? Theme.hover : Color(nsColor: .tertiarySystemFill))
+            card(Color(nsColor: hovered && !open ? .secondarySystemFill : .tertiarySystemFill))
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)

@@ -291,6 +291,11 @@ struct DeviceCard: View {
             if let battery = live?.battery, Store.shared.syncBattery {
                 BatteryLine(battery: battery)
             }
+            // Settings one click away, beside More, as the gear in a System Settings pane.
+            if !inWindow {
+                IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
+                    .help("Settings")
+            }
             more
         }
     }

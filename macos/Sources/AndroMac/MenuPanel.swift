@@ -359,7 +359,6 @@ struct MenuPanel: View {
         let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips) {
             state.showMainWindow(.clipboard)
         }
-        .openSectionBar(allClips)
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             if rows.isEmpty {
                 header
@@ -528,7 +527,6 @@ struct MenuPanel: View {
         let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications) {
             state.showMainWindow(.notifications)
         }
-        .openSectionBar(allNotifications)
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             if shown.isEmpty {
                 header
@@ -651,17 +649,6 @@ struct MenuPanel: View {
                 NSApplication.shared.terminate(nil)
             },
         ]
-    }
-}
-
-private extension View {
-    /// An opened section's title on a faint bar, as Other Networks sits in the Wi-Fi menu.
-    func openSectionBar(_ open: Bool) -> some View {
-        // The same reach as a row's highlight, so the bar and the rows under it share both edges.
-        padding(.horizontal, Theme.highlightBleed)
-            .background(open ? Color(nsColor: .tertiarySystemFill) : .clear,
-                        in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-            .padding(.horizontal, -Theme.highlightBleed)
     }
 }
 
