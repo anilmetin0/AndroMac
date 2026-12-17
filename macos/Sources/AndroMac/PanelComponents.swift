@@ -710,8 +710,8 @@ struct NotificationRow: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
-            if (hovered || cornerHovered) && !open {
-                ClearCorner(all: stacked > 0, action: onRemove) { cornerHovered = $0 }
+            if hovered || cornerHovered {
+                ClearCorner(all: stacked > 0 && !open, action: onRemove) { cornerHovered = $0 }
                 // Over the icon's corner; the capsule's top meets the card's, so the list never clips it.
                 .offset(x: -6, y: -3)
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
@@ -795,6 +795,15 @@ struct NotificationRow: View {
             if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
         }
         .frame(maxHeight: .infinity)
+        // Notification Center's quick action: the first action at the corner under the pointer.
+        .overlay(alignment: .bottomTrailing) {
+            if hovered, stacked == 0, !entry.buttons.isEmpty, code == nil, layout.link == nil {
+                NotificationActions(entry: entry, rows: true, limit: 1)
+                    // Beside the picture, never over it.
+                    .padding(.trailing, entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small)
+                    .transition(.opacity)
+            }
+        }
     }
 
     /// Opened as Notification Center opens one: the same icon and title line, the whole text
@@ -873,10 +882,19 @@ struct NotificationRow: View {
                 .font(Theme.Font.heading)
                 .lineLimit(1)
             Spacer(minLength: 0)
+            // Under the pointer the time gives way to Notification Center's ›: the card opens.
             RelativeTime(date: entry.date)
                 .font(Theme.Font.caption)
                 .foregroundStyle(Theme.detail)
                 .fixedSize()
+                .opacity(hovered ? 0 : 1)
+                .overlay(alignment: .trailing) {
+                    if hovered {
+                        Image(systemName: "chevron.right")
+                            .font(Theme.Font.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
         }
     }
 

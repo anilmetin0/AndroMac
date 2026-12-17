@@ -6,7 +6,7 @@
     <!-- status -->
     <string name="pair">Eşleştir</string>
     <string name="unpair">Bu Mac\'i unut</string>
-    <string name="unpair_confirm">Kayıtlı Mac anahtarı silinecek. Yeniden eşleştirmen gerekir.</string>
+    <string name="unpair_confirm">Bu Mac\'i yeniden kullanmak için eşleştirmen gerekir.</string>
     <string name="state_connected">Bağlı</string>
     <string name="state_searching">Mac aranıyor…</string>
     <string name="state_unpaired">Eşleştirilmemiş</string>
@@ -159,7 +159,7 @@
     <string name="update_title">Güncellemeler</string>
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
-    <string name="update_check_note">Günde bir kez GitHub\'a bakar, yalnızca sürümü gönderir</string>
+    <string name="update_check_note">Günde bir kez GitHub\'a bakar</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
@@ -197,7 +197,7 @@
 
     <string name="settings_files">Dosya aktarımı</string>
     <string name="sms_title">Mesajlar</string>
-    <string name="sms_intro">Yalnızca SMS; MMS ve sohbet uygulamaları dahil değil. Mac\'te hiçbir şey saklanmaz.</string>
+    <string name="sms_intro">Yalnızca SMS; MMS ve sohbet uygulamaları dahil değil.</string>
     <string name="sms_enable">Mac\'te mesajlar</string>
     <string name="sms_enable_note">Mac\'te konuşmalar ve yanıtlar</string>
     <string name="sms_access">Erişim</string>
@@ -208,7 +208,7 @@
 
     <!-- Dosya aktarımı ekranı ve bildirimleri -->
     <string name="file_title">Dosya aktarımı</string>
-    <string name="file_intro">Dosyalar İndirilenler klasörüne kaydedilir. Otomatik kabul yalnızca eşleştirdiğin Mac için geçerlidir.</string>
+    <string name="file_intro">Dosyalar İndirilenler klasörüne kaydedilir.</string>
     <string name="file_section">Alma</string>
     <string name="file_enable">Mac\'ten dosya al</string>
     <string name="file_enable_note">Paylaşım menüsünde “Mac\'e gönder” de görünür</string>
@@ -377,7 +377,7 @@
     <string name="settings_source">GitHub\'da AndroMac</string>
     <string name="reset_title">AndroMac\'i sıfırla</string>
     <string name="reset_summary">Eşleşmeyi ve tüm ayarları sil</string>
-    <string name="reset_confirm">Mac ile eşleşme, bu telefonun kimlik anahtarı, tüm ayarlar, uygulama filtresi kademeleri, pano geçmişi ve bekleyen güncelleme silinir. Mac\'in yeniden eşleşmesi gerekir.</string>
+    <string name="reset_confirm">Mac ile eşleşme, tüm ayarlar, uygulama filtresi kademeleri, pano geçmişi ve bekleyen güncelleme silinir. Mac\'in yeniden eşleşmesi gerekir.</string>
     <string name="reset_action">Sıfırla</string>
 
     <!-- main screen: status with the Mac\'s name -->
@@ -388,7 +388,6 @@
     <!-- clipboard history -->
     <string name="history_title">Pano geçmişi</string>
     <string name="history_empty">Henüz bir şey kopyalanmadı</string>
-    <string name="history_note">Depolamaya hiç kaydedilmez</string>
     <string name="history_send">Mac\'e gönder</string>
     <string name="history_clear_confirm">Pano geçmişi temizlensin mi?</string>
     <string name="history_clear">Temizle</string>

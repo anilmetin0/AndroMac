@@ -51,6 +51,9 @@ struct MenuPanel: View {
                 _openStacks = State(initialValue: [stack.id])
             }
         case "grow": _allNotifications = State(initialValue: true)
+        case "growboth":
+            _allNotifications = State(initialValue: true)
+            _allClips = State(initialValue: true)
         default: break
         }
     }
@@ -58,8 +61,10 @@ struct MenuPanel: View {
     private let recentCount = 3
     /// How tall the panel may grow: well short of the screen's bottom, as Control Center's menus
     /// stop, and the lists scroll inside it from there.
-    @State private var screenHeight = (NSScreen.main?.visibleFrame.height ?? .infinity) * MenuPanel.heightShare
-    private static let heightShare: CGFloat = 0.75
+    @State private var visibleHeight = NSScreen.main?.visibleFrame.height ?? .infinity
+    /// Three quarters of the screen for one grown list; with both grown, room for both, still
+    /// short of the screen's bottom.
+    private var screenHeight: CGFloat { visibleHeight * (allClips && allNotifications ? 0.9 : 0.75) }
     @State private var deviceHeight: CGFloat = 0
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
@@ -160,7 +165,7 @@ struct MenuPanel: View {
         .onAppear {
             NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
             if let screen = panelAnchor.view?.window?.screen {
-                screenHeight = screen.visibleFrame.height * Self.heightShare
+                visibleHeight = screen.visibleFrame.height
             }
             guard !DemoMode.isOn else { return }
             NotificationMirror.shared.refreshAuthorization()
@@ -467,9 +472,10 @@ struct MenuPanel: View {
     /// it again, its chevron turning down. A section with nothing more to show opens its page in
     /// the window instead; either way the window is in the row's context menu.
     private func sectionHeader(_ title: LocalizedStringKey, count: Int? = nil, hidden: Int,
-                               grown: Binding<Bool>, openWindow: @escaping () -> Void) -> some View {
+                               grown: Binding<Bool>, clearAll: (() -> Void)? = nil,
+                               openWindow: @escaping () -> Void) -> some View {
         let grows = hidden > 0 || grown.wrappedValue
-        return Button {
+        return ClearAllOnHover(action: clearAll) { Button {
             if grows { withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() } }
             else { openWindow() }
         } label: {
@@ -488,6 +494,7 @@ struct MenuPanel: View {
         .contextMenu { Button("Open in window", systemImage: "macwindow", action: openWindow) }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
+        }
     }
 
     /// Keep an explicit ideal height even on subsequent menu openings.
@@ -551,7 +558,9 @@ struct MenuPanel: View {
         let all = history.menuStacks
         let shown = shownStacks
         let (_, height) = listHeights
-        let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications) {
+        // Clear All takes what the panel shows; older notifications stay in the window.
+        let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications,
+                                   clearAll: all.isEmpty ? nil : { history.remove(ids: Set(all.flatMap { $0.entries.map(\.id) })) }) {
             state.showMainWindow(.notifications)
         }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -701,6 +710,28 @@ private struct AnimatedHeight: ViewModifier, Animatable {
 }
 
 /// A section's rows under its title, scrolling when the window cannot grow further.
+/// Notification Center's header ×: under the pointer it shows, and opens into Clear All.
+private struct ClearAllOnHover<Content: View>: View {
+    let action: (() -> Void)?
+    @ViewBuilder let content: Content
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        // Over the header, just before its chevron: nothing beside it moves when it shows.
+        content
+            .overlay(alignment: .trailing) {
+                if let action, hovered {
+                    ClearCorner(all: true, action: action)
+                        .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
+                        .transition(.opacity)
+                }
+            }
+            .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+    }
+}
+
 private struct GrownList<Header: View, Rows: View>: View {
     let height: CGFloat
     let header: Header

@@ -10,6 +10,8 @@ struct NotificationActions: View {
     var buttonWidth: CGFloat? = nil
     /// One full-width line each under a hairline, as the panel's opened card lists its actions.
     var rows = false
+    /// Only the first actions: the quick action a hovered card shows.
+    var limit: Int?
     @ObservedObject private var history = NotificationHistory.shared
     @ObservedObject private var state = AppState.shared
     @State private var replying: NotificationAction?
@@ -49,7 +51,7 @@ struct NotificationActions: View {
             : inline ? AnyLayout(HStackLayout(spacing: Theme.Space.tight))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
         return layout {
-            ForEach(entry.buttons, id: \.index) { action in
+            ForEach(entry.buttons.prefix(limit ?? entry.buttons.count), id: \.index) { action in
                 Button {
                     if action.reply {
                         reply = ""

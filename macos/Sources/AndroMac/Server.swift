@@ -235,7 +235,7 @@ actor Server {
             // Sleep, a network change or an OS cancellation also land here; we stay quiet only if
             // the user stopped us, otherwise the listener never returns and the app goes deaf.
             guard !stopping else { break }
-            await restartListener(reason: String(localized: "listener was cancelled"))
+            await restartListener(reason: "listener was cancelled")
         default:
             break
         }
@@ -258,7 +258,9 @@ actor Server {
     }
 
     private func restartListener(reason: String) async {
-        await MainActor.run { AppState.shared.status = .failed(reason) }
+        // The reason is for the log; the user sees only that the connection is coming back.
+        NSLog("AndroMac: restarting the listener (%@)", reason)
+        await MainActor.run { AppState.shared.status = .failed(String(localized: "Restarting the connection…")) }
         listener?.stateUpdateHandler = nil
         listener?.cancel()
         listener = nil

@@ -16,14 +16,13 @@
 "AndroMac %@ is available" = "AndroMac %@ mevcut";
 "AndroMac Help" = "AndroMac Yardım";
 "Apps" = "Uygulamalar";
-"Bonjour service" = "Bonjour servisi";
 "Can't connect" = "Bağlanamadı";
 "Cancel" = "İptal";
 "Pause" = "Duraklat";
 "charging" = "şarj oluyor";
 "Check now" = "Şimdi denetle";
 "Checking…" = "Denetleniyor…";
-"Clear" = "Temizle";
+"Clear" = "Sil";
 "Clipboard" = "Pano";
 "Connected" = "Bağlı";
 "Content hidden" = "İçerik gizli";
@@ -41,7 +40,6 @@
 "Install AndroMac on the phone and open it" = "Telefona AndroMac'i kur ve aç";
 "Keychain access denied — restart the app and allow it" = "Keychain erişimi reddedildi — uygulamayı yeniden başlat ve izin ver";
 "Language" = "Dil";
-"listener was cancelled" = "dinleyici iptal edildi";
 "Messages" = "Mesajlar";
 "Messages / hour" = "Mesaj / saat";
 "Metrics" = "Ölçümler";
@@ -121,11 +119,10 @@
 "Forget" = "Unut";
 "Forget all devices" = "Bütün cihazları unut";
 
-"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones." = "Bonjour Mac’i Wi‑Fi’de bulur. VPN adresleri için Ayarlar → Telefonlar’a bak.";
+"For VPN addresses, see Settings → Phones." = "VPN adresleri için Ayarlar → Telefonlar’a bak.";
 
 
 "Allow Do Not Disturb access on the phone to silence it" = "Sessize almak için telefonda Rahatsız Etmeyin erişimi ver";
-"Checking the download against the release checksum…" = "İndirilen dosya sürüm sağlama toplamına göre doğrulanıyor…";
 "Checking the download…" = "İndirilen dosya doğrulanıyor…";
 "Connect" = "Bağlan";
 "Disconnect" = "Bağlantıyı kes";
@@ -219,7 +216,7 @@
 "Forget all devices?" = "Bütün cihazlar unutulsun mu?";
 
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "AndroMac'in bu Mac'te tuttuğu her şeyi siler, ardından uygulamayı yeniden başlatır.";
-"Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Eşleşmiş telefonlar, bildirim ve pano geçmişi, bunlardaki resimler, uygulama simgeleri, tüm ayarlar ve bu Mac'in kimlik anahtarı silinir. Her telefonun yeniden eşleşmesi gerekir.";
+"Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again." = "Eşleşmiş telefonlar, bildirim ve pano geçmişi, bunlardaki resimler, uygulama simgeleri ve tüm ayarlar silinir. Her telefonun yeniden eşleşmesi gerekir.";
 "Reset AndroMac" = "AndroMac'i sıfırla";
 "Reset AndroMac?" = "AndroMac sıfırlansın mı?";
 "Reset AndroMac…" = "AndroMac'i sıfırla…";
@@ -426,7 +423,7 @@
 
 "On" = "Açık";
 
-"Clear All" = "Tümünü Temizle";
+"Clear All" = "Tümünü Sil";
 
 "Screen Mirroring Settings…" = "Ekran Yansıtma Ayarları…";
 "Sharing Settings…" = "Paylaşım Ayarları…";
@@ -492,12 +489,11 @@
 "7 days" = "7 gün";
 "30 days" = "30 gün";
 "Show only the app name in banners" = "Afişlerde yalnızca uygulama adını göster";
-"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "Panel ve geçmiş telefondan gelen içeriği korur. Sadece başlık, telefondan gönderilen içeriği sınırlar.";
+"The panel and history still show the whole notification." = "Panel ve geçmiş bildirimin tamamını göstermeye devam eder.";
 "Save files to" = "Kayıt klasörü";
 "Downloads" = "İndirilenler";
 "Use Downloads" = "İndirilenler’e dön";
 "Folder unavailable. Incoming files will go to Downloads." = "Klasöre erişilemiyor. Gelen dosyalar İndirilenler’e kaydedilecek.";
-"Received files never open automatically." = "Gelen dosyalar otomatik açılmaz.";
 "Alert me when fully charged" = "Şarj tamamlandığında uyar";
 "Phone fully charged" = "Telefon tamamen şarj oldu";
 "Mute all notifications" = "Tüm bildirimleri sessize al";
@@ -529,3 +525,6 @@
 
 /* TODO translate */
 "Options" = "Seçenekler";
+
+/* TODO translate */
+"Restarting the connection…" = "Bağlantı yeniden kuruluyor…";
