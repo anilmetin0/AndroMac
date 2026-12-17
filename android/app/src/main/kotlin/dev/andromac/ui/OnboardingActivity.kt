@@ -74,7 +74,10 @@ class OnboardingActivity : ComponentActivity() {
         RECOMMENDED(R.string.onboarding_recommended_title, 0, Permission.Kind.RECOMMENDED),
         OPTIONAL(R.string.onboarding_optional_title, R.string.onboarding_optional_body, Permission.Kind.OPTIONAL),
         // The guide below the title says the rest.
-        CONNECT(R.string.onboarding_connect_title, 0),
+        CONNECT(R.string.onboarding_connect_title, 0);
+
+        // Local network access is requested at Pair, where Android 17 shows its device picker.
+        val permissions = kind?.let { Permission.current(it).filterNot { p -> p == Permission.LOCAL_NETWORK } }.orEmpty()
     }
 
     private lateinit var store: Store
@@ -171,7 +174,7 @@ class OnboardingActivity : ComponentActivity() {
                 )
             }
             if (s.kind != null) {
-                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { permissionRows(stepPermissions(s), tick) } }
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { permissionRows(s.permissions, tick) } }
             }
             if (s == Step.CONNECT) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) {
@@ -237,12 +240,8 @@ class OnboardingActivity : ComponentActivity() {
     // ---------------------------------------------------------------- steps
 
     /** A permission step with nothing left to grant. The others are never complete on their own. */
-    /** Local network access is asked for at Pair, where Android 17 shows it as a device picker. */
-    private fun stepPermissions(s: Step): List<Permission> =
-        Permission.current(s.kind!!).filter { it != Permission.LOCAL_NETWORK }
-
     private fun isComplete(s: Step): Boolean =
-        s.kind != null && stepPermissions(s).all { it.granted(this) }
+        s.kind != null && s.permissions.all { it.granted(this) }
 
     private fun next() {
         handler.removeCallbacks(advance)
