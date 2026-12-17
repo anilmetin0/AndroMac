@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Mac banners are grouped per phone app in Notification Center instead of all under AndroMac, and an app's name no longer shows twice when it is also the title.
 - In the window's Notifications, a card shows its phone actions even after the phone dismissed the notification, greyed with the reason on hover, as the panel does.
 - The panel's Sound module opens like Control Center's: the phone's ringtone, notification and alarm volumes, Ring, Vibrate and Silent as round toggles, and Sound Settings.
 - The panel's height is rounded to whole points, so a fractional height can no longer abort the app.

@@ -104,8 +104,12 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let quiet = AppModes.shared.isQuiet(pkg)
 
         let content = UNMutableNotificationContent()
-        content.title = redacted ? app : title
-        content.subtitle = redacted ? "" : app
+        // The app's name once: as the title when there is none of its own, else as the subtitle
+        // (e-Devlet's title is "e-Devlet", and it showed twice).
+        content.title = redacted || title.isEmpty ? app : title
+        content.subtitle = content.title.caseInsensitiveCompare(app) == .orderedSame ? "" : app
+        // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
+        content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
         content.body = redacted ? String(localized: "Content hidden") : text
         content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
