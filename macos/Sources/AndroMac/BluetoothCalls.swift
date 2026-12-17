@@ -366,18 +366,22 @@ struct BluetoothCallSettings: View {
                             .disabled(calls.pairing)
                     }
                 } label: {
-                    Text(phone.name)
-                    Text("Pairs with this Mac over Bluetooth")
+                    SettingLabel(symbol: "dot.radiowaves.left.and.right", title: phone.name,
+                                 detail: String(localized: "Pairs with this Mac over Bluetooth"))
                 }
             }
             if calls.phones.isEmpty {
-                LabeledContent("Phone", value: String(localized: "None paired over Bluetooth"))
+                LabeledContent {
+                    Text("None paired over Bluetooth")
+                } label: {
+                    SettingLabel(symbol: "phone", title: String(localized: "Phone"))
+                }
             } else {
                 Picker(selection: $calls.selectedID) {
                     ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
                 } label: {
-                    Text("Phone")
-                    Text("Choose the Bluetooth phone to use for calls.")
+                    SettingLabel(symbol: "phone", title: String(localized: "Phone"),
+                                 detail: String(localized: "Choose the Bluetooth phone to use for calls."))
                 }
                 .disabled(calls.connected || calls.connecting)
             }

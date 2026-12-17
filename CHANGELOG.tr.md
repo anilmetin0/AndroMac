@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Ayarlar yeniden düzenlendi: Genel'de açılış, dil ve görünüm; Yazılım güncelleme'de sürüm ve bütün güncelleme ayarları; Gizlilik ve güvenlik'te şifreleme ve izinler; Gelişmiş'te ağ, ölçümler, kurulum ve sıfırlama. Her satırda sade bir simge var; Gelişmiş'teki başlık ve düğmeler artık ortaya kaymıyor.
 - Mac bildirimleri Bildirim Merkezi'nde hepsi AndroMac altında değil, telefondaki uygulamaya göre gruplanıyor; başlıkla aynıysa uygulama adı iki kez yazılmıyor.
 - Penceredeki Bildirimler'de telefonda kapanmış bildirimin eylem düğmeleri de görünüyor; panelde olduğu gibi soluk, üzerine gelince nedeni yazıyor.
 - Paneldeki Ses modülü Kontrol Merkezi'ndeki gibi açılıyor: telefonun zil sesi, bildirim ve alarm ses düzeyi, yuvarlak Çal, Titreşim ve Sessiz düğmeleri, Ses Ayarları.

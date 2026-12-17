@@ -81,7 +81,9 @@ struct MainWindow: View {
             case .setting(.devices): return "smartphone"
             case .setting(.sharing): return "arrow.left.arrow.right"
             case .setting(.calls): return "phone.fill"
+            case .setting(.updates): return "arrow.down.circle.fill"
             case .setting(.privacy): return "hand.raised.fill"
+            case .setting(.advanced): return "slider.horizontal.3"
             }
         }
 
@@ -95,6 +97,7 @@ struct MainWindow: View {
             case .setting(.devices): return .teal
             case .setting(.sharing): return .cyan
             case .setting(.calls): return .green
+            case .setting(.updates): return .purple
             case .setting(.privacy): return .orange
             case .setting: return .gray
             }

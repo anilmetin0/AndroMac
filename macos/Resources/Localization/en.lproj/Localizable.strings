@@ -58,6 +58,7 @@
 "Ask the phone for its clipboard when the panel opens" = "Ask the phone for its clipboard when the panel opens";
 "Asks api.github.com once a day, sending only the app version." = "Asks api.github.com once a day, sending only the app version.";
 "Auto" = "Auto";
+"Automatic updates" = "Automatic updates";
 "Automatically, when I copy" = "Automatically, when I copy";
 "Back" = "Back";
 "Banner" = "Banner";
@@ -131,6 +132,7 @@
 "Downloading AndroMac %@… %lld%%" = "Downloading AndroMac %@… %lld%%";
 "Downloading… %lld%%" = "Downloading… %lld%%";
 "End call" = "End call";
+"End-to-end encrypted" = "End-to-end encrypted";
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
@@ -146,8 +148,8 @@
 "Forget all devices" = "Forget all devices";
 "Forget all devices?" = "Forget all devices?";
 "Forget…" = "Forget…";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "History" = "History";
@@ -174,8 +176,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Lets you talk on calls from the Mac" = "Lets you talk on calls from the Mac";
 "Light" = "Light";
@@ -271,7 +273,7 @@
 "Preparing to broadcast…" = "Preparing to broadcast…";
 "Prevent sleep while mirroring a phone connected to power." = "Prevent sleep while mirroring a phone connected to power.";
 "Previous" = "Previous";
-"Privacy & updates" = "Privacy & updates";
+"Privacy & security" = "Privacy & security";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
@@ -299,7 +301,6 @@
 "Ringtone" = "Ringtone";
 "Scan to download it from GitHub" = "Scan to download it from GitHub";
 "Scan to get the app" = "Scan to get the app";
-"scrcpy" = "scrcpy";
 "Screen" = "Screen";
 "Screen mirroring" = "Screen mirroring";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
@@ -339,6 +340,7 @@
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
 "SMS" = "SMS";
+"Software Update" = "Software Update";
 "Sound" = "Sound";
 "Sound Settings…" = "Sound Settings…";
 "Status" = "Status";
@@ -400,7 +402,6 @@
 "Update" = "Update";
 "Update AndroMac on the phone" = "Update AndroMac on the phone";
 "Update AndroMac on this Mac" = "Update AndroMac on this Mac";
-"Updates" = "Updates";
 "Updates itself" = "Updates itself";
 "Updates through Homebrew" = "Updates through Homebrew";
 "Uptime" = "Uptime";

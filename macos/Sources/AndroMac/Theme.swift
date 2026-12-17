@@ -306,7 +306,7 @@ struct AppearancePicker: View {
     @AppStorage(AppTheme.appearanceKey) private var mode = ""
 
     var body: some View {
-        LabeledContent("Appearance") {
+        LabeledContent {
             HStack(spacing: 14) {
                 tile("light", title: String(localized: "Light")) { WindowSketch(dark: false) }
                 tile("dark", title: String(localized: "Dark")) { WindowSketch(dark: true) }
@@ -319,6 +319,8 @@ struct AppearancePicker: View {
                     }
                 }
             }
+        } label: {
+            SettingLabel(symbol: "circle.lefthalf.filled", title: String(localized: "Appearance"))
         }
         .onChange(of: mode) { _, new in AppTheme.apply(new) }
     }
@@ -375,7 +377,7 @@ struct AccentPicker: View {
     @AppStorage(AppTheme.accentKey) private var accent = ""
 
     var body: some View {
-        LabeledContent("Color") {
+        LabeledContent {
             HStack(spacing: 8) {
                 dot("", fill: AnyShapeStyle(AngularGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple, .pink, .red], center: .center)),
                     title: String(localized: "Multicolor"))
@@ -383,6 +385,8 @@ struct AccentPicker: View {
                     dot(item.name, fill: AnyShapeStyle(item.color), title: item.name.capitalized)
                 }
             }
+        } label: {
+            SettingLabel(symbol: "paintbrush", title: String(localized: "Color"))
         }
     }
 

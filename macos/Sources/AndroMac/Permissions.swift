@@ -146,7 +146,7 @@ struct PermissionList: View {
                     PermissionStatus(text: String(localized: "Allowed"), tone: .green)
                 }
             } label: {
-                PermissionLabel(symbol: "key", title: String(localized: "Keychain"),
+                SettingLabel(symbol: "key", title: String(localized: "Keychain"),
                                 detail: String(localized: "Holds this Mac's identity key"))
             }
         }
@@ -172,7 +172,7 @@ private struct PermissionRow: View {
                     .controlSize(.small)
             }
         } label: {
-            PermissionLabel(symbol: symbol, title: title, detail: detail)
+            SettingLabel(symbol: symbol, title: title, detail: detail)
         }
     }
 
@@ -204,10 +204,12 @@ private struct PermissionRow: View {
     }
 }
 
-private struct PermissionLabel: View {
+/// A settings row's title: a quiet symbol in its own column, the title, and a line under it.
+/// Shared by every settings page, so the icons line up in one column everywhere.
+struct SettingLabel: View {
     let symbol: String
     let title: String
-    let detail: String
+    var detail: String? = nil
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
@@ -215,11 +217,15 @@ private struct PermissionLabel: View {
                 .font(Theme.Font.heading)
                 .foregroundStyle(.secondary)
                 .frame(width: 22)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail)
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
+                if let detail {
+                    Text(detail)
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

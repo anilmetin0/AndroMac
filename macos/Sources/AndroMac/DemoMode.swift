@@ -149,7 +149,7 @@ enum DemoMode {
         let section: SettingsSection? = switch settings {
         case "files": .sharing
         case "mirroring": .calls
-        case "permissions", "updates", "advanced": .privacy
+        case "permissions": .privacy
         default: SettingsSection(rawValue: settings)
         }
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TAB"] {
