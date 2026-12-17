@@ -254,31 +254,39 @@ if (notes) {
     if (!btn || btn.hasAttribute("aria-disabled")) return;
     btn.setAttribute("aria-disabled", "true");
     const label = btn.textContent;
+    // Keep the pill's width so the shorter "Copied" does not shift the card.
+    btn.style.minWidth = `${btn.offsetWidth}px`;
     btn.textContent = tr ? "Kopyalandı" : "Copied";
     const box = stage.getBoundingClientRect();
     const at = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; };
     const phone = at(stage.querySelector(".phone"));
     const panel = at(stage.querySelector(".panel"));
-    // The panel's clipboard row: 49% down the screenshot, 95% of its width, 12.5% of its width tall.
-    const row = { x: panel.x + panel.w * 0.025, y: panel.y + panel.h * 0.492, w: panel.w * 0.95, h: panel.w * 0.125 };
+    // Spots in the 660 x 1390 panel screenshot: the first clipboard row and the "3" beside its title.
+    const spot = (x, y, w, h) => ({ x: panel.x + panel.w * x / 660, y: panel.y + panel.h * y / 1390, w: panel.w * w / 660, h: panel.h * h / 1390 });
+    const row = spot(24, 716, 612, 52);
+    const count = spot(157, 668, 24, 32);
+    const px = panel.w / 660;
     const chip = document.createElement("span");
     chip.className = "fly"; chip.setAttribute("aria-hidden", "true"); chip.textContent = "123456";
     const landed = document.createElement("span");
     landed.className = "landed"; landed.setAttribute("aria-hidden", "true");
-    landed.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="txt">123456</span><span class="ok">${tr ? "Kopyalandı" : "Copied"}</span>`;
-    Object.assign(landed.style, { left: `${row.x}px`, top: `${row.y - row.h / 2}px`, width: `${row.w}px`, height: `${row.h}px`, fontSize: `${panel.w * 0.042}px` });
+    landed.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/></svg><span class="txt">123456</span><span class="ago">${tr ? "şimdi" : "now"}</span>`;
+    Object.assign(landed.style, { left: `${row.x}px`, top: `${row.y}px`, width: `${row.w}px`, height: `${row.h}px`, fontSize: `${22 * px}px` });
+    const bump = document.createElement("span");
+    bump.className = "bump"; bump.setAttribute("aria-hidden", "true"); bump.textContent = "4";
+    Object.assign(bump.style, { left: `${count.x}px`, top: `${count.y}px`, width: `${count.w}px`, height: `${count.h}px`, fontSize: `${24 * px}px` });
     const finish = () => {
-      chip.remove(); stage.append(landed);
+      chip.remove(); stage.append(landed, bump);
       setTimeout(() => {
-        if (motion.matches) landed.remove();
-        else landed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => landed.remove());
-        btn.textContent = label; btn.removeAttribute("aria-disabled");
+        const done = () => { landed.remove(); bump.remove(); btn.textContent = label; btn.style.minWidth = ""; btn.removeAttribute("aria-disabled"); };
+        if (motion.matches) return done();
+        Promise.all([landed, bump].map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in-out" }).finished)).then(done);
       }, 2400);
     };
     if (motion.matches) return finish();
     stage.append(chip);
     const from = { x: phone.x + phone.w / 2, y: phone.y + phone.h * 0.14 };
-    const to = { x: row.x + row.w * 0.3, y: row.y };
+    const to = { x: row.x + row.w * 0.2, y: row.y + row.h / 2 };
     const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 60 };
     chip.animate([
       { transform: `translate(${from.x}px, ${from.y}px) translate(-50%, -50%) scale(.6)`, opacity: 0 },
