@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Menü çubuğu panelinde bir bildirim, bildirim yığını ya da pano kaydı açılınca bölümü de açılıyor; başlıktaki ok, başlığa tıklanmış gibi aşağı dönüyor.
 - Ayarlar yeniden düzenlendi: Genel'de açılış, dil ve görünüm; Yazılım güncelleme'de sürüm ve bütün güncelleme ayarları; Gizlilik ve güvenlik'te şifreleme ve izinler; Gelişmiş'te ağ, ölçümler, kurulum ve sıfırlama. Her satırda sade bir simge var; Gelişmiş'teki başlık ve düğmeler artık ortaya kaymıyor.
 - Mac bildirimleri Bildirim Merkezi'nde hepsi AndroMac altında değil, telefondaki uygulamaya göre gruplanıyor; başlıkla aynıysa uygulama adı iki kez yazılmıyor.
 - Penceredeki Bildirimler'de telefonda kapanmış bildirimin eylem düğmeleri de görünüyor; panelde olduğu gibi soluk, üzerine gelince nedeni yazıyor.

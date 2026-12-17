@@ -376,7 +376,10 @@ struct MenuPanel: View {
                         ClipRow(text: clip.text, direction: clip.direction, date: clip.date,
                                 layout: openClip == clip.id ? layout : nil,
                                 copied: copiedClip == clip.id,
-                                onToggle: { toggle($openClip, clip.id) },
+                                onToggle: {
+                                    toggle($openClip, clip.id)
+                                    if openClip != nil { withAnimation(reduceMotion ? nil : Self.unfold) { allClips = true } }
+                                },
                                 onCopy: { copy(clip) },
                                 onOpenHistory: { state.showMainWindow(.clipboard) },
                                 onRemove: { remove(clip) })
@@ -506,6 +509,8 @@ struct MenuPanel: View {
     private func setStack(_ id: String, open: Bool) {
         withAnimation(reduceMotion ? nil : Self.unfold) {
             if open { openStacks.insert(id) } else { openStacks.remove(id) }
+            // Opening a stack opens the section too, as its header's chevron does.
+            if open { allNotifications = true }
         }
     }
 
@@ -541,7 +546,10 @@ struct MenuPanel: View {
                         ForEach(Array(group.layouts.enumerated()), id: \.element.entry.id) { index, layout in
                             let entry = layout.entry
                             NotificationRow(layout: layout,
-                                            onToggle: { toggle($openRow, entry.id) },
+                                            onToggle: {
+                                                toggle($openRow, entry.id)
+                                                if openRow != nil { withAnimation(reduceMotion ? nil : Self.unfold) { allNotifications = true } }
+                                            },
                                             onRemove: {
                                                 if openRow == entry.id { openRow = nil }
                                                 // A folded stack goes whole, as Clear on one does in

@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- In the menu bar panel, opening a notification, a stack or a clipboard item also opens its section, its chevron turned down, as clicking the section title does.
 - Settings are regrouped: General keeps startup, language and appearance; Software Update holds the version and every update switch; Privacy & security holds encryption and permissions; Advanced holds network, metrics, setup and reset. Every row has a quiet icon, and Advanced no longer centres its headings and buttons.
 - Mac banners are grouped per phone app in Notification Center instead of all under AndroMac, and an app's name no longer shows twice when it is also the title.
 - In the window's Notifications, a card shows its phone actions even after the phone dismissed the notification, greyed with the reason on hover, as the panel does.
