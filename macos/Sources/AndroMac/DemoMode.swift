@@ -321,12 +321,25 @@ enum DemoMode {
         // AppKit-backed controls need a hosting view. Never order the backing window in.
         let view = NSHostingView(rootView: snapshot().environmentObject(AppState.shared).themed()
             .environment(\.controlActiveState, .active))
-        let window = NSWindow(contentRect: NSRect(x: -32000, y: -32000, width: 900, height: 640),
+        let window = KeyableWindow(contentRect: NSRect(x: -32000, y: -32000, width: 900, height: 640),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.orderOut(nil)
         window.contentView = view
         window.setContentSize(view.fittingSize)
         view.layoutSubtreeIfNeeded()
+        // Liquid Glass draws only in a window on screen. ANDROMAC_DEMO_ONSCREEN=1 shows it and
+        // prints its window number for `screencapture -l`; the caller ends the process.
+        if env["ANDROMAC_DEMO_ONSCREEN"] == "1" {
+            window.backgroundColor = .windowBackgroundColor
+            window.setFrameOrigin(NSPoint(x: 80, y: 80))
+            NSApp.setActivationPolicy(.regular)
+            NSApp.finishLaunching()
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            print(window.windowNumber)
+            fflush(stdout)
+            NSApp.run()
+        }
         guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             throw CocoaError(.fileWriteUnknown)
         }
@@ -347,7 +360,12 @@ enum DemoMode {
         try png.write(to: URL(fileURLWithPath: env["ANDROMAC_DEMO_OUTPUT"] ?? "andromac-demo.png"))
     }
 
-    /// A key that only has to be a stable 33 bytes: the demo never runs a handshake.
+    /// Borderless, yet key: controls on screen then draw active, as in the open panel.
+private final class KeyableWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+}
+
+/// A key that only has to be a stable 33 bytes: the demo never runs a handshake.
     private static func key(_ byte: UInt8) -> Data {
         Data([0x02] + [UInt8](repeating: byte, count: 32))
     }

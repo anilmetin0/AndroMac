@@ -8,7 +8,8 @@ enum EntryPoint {
     @MainActor static func main() throws {
         // Bypass scene restoration, status items and the pairing window observer entirely.
         if DemoMode.isOn {
-            NSApplication.shared.setActivationPolicy(.prohibited)
+            let onscreen = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_ONSCREEN"] == "1"
+            NSApplication.shared.setActivationPolicy(onscreen ? .regular : .prohibited)
             try DemoMode.render()
         } else {
             AndroMacApp.main()

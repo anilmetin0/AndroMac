@@ -391,10 +391,10 @@ sorun var demektir; bir issue aç. Ayrıntılar [ENERGY.md](ENERGY.md)'de (İngi
 <td colspan="4" align="center"><img src="images/macos-window.png" alt="macOS'ta AndroMac ana penceresi" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings.png" alt="macOS'ta Ayarlar, Cihazlar" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings.png" alt="macOS'ta Ayarlar, Genel" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="macOS'ta Ayarlar, Aramalar" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="macOS'ta Ayarlar, Aramalar ve ekran" width="640"></td>
 </tr>
 </table>
 
