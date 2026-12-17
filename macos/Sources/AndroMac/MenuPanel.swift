@@ -554,9 +554,10 @@ struct MenuPanel: View {
         let budget = screenHeight - 2 * Theme.panelInset - deviceHeight
             - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
         guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
-        // Notification cards are three times a clipboard row's height, so the clipboard keeps a
-        // third of the room and the notifications the rest; either takes what the other leaves.
-        let clipShare = min(clips, max(budget / 3, budget - notifications))
+        // Notification cards are three times a clipboard row's height and carry more, so the
+        // clipboard keeps a quarter of the room (four rows or so) and the notifications the rest;
+        // either takes what the other leaves.
+        let clipShare = min(clips, max(budget / 4, budget - notifications))
         return (clipShare, budget - clipShare)
     }
 
