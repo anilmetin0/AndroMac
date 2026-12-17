@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- An opened notification card or clipboard item lists its actions as Notification Center does, one full-width line each under a hairline, so none is cut short, and it opens with Notification Center's spring.
 - The menu bar panel shows the last day's notifications and stacks only those that came one after another from the same app; older ones stay in the window's history. The panel stops well above the bottom of the screen and scrolls inside.
 - The menu bar panel has a Settings button beside More. An opened section no longer sits on a grey bar, a notification card stays its normal shade once open, and pressed buttons darken as on macOS instead of shrinking.
 - Swiping a notification or a clipboard item to clear it looks and moves the same in the menu bar panel and the window; the window's clipboard history can now be swiped too.

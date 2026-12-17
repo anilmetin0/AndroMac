@@ -65,7 +65,8 @@ struct MenuPanel: View {
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
-    private static let unfold = Animation.smooth(duration: 0.28)
+    /// Notification Center's own motion: a spring that settles without a visible bounce.
+    private static let unfold = Animation.spring(duration: 0.35, bounce: 0.08)
 
     private var isPaired: Bool { Store.shared.isPaired }
 
