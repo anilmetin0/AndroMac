@@ -258,6 +258,29 @@ object Updater {
         val _ = runCatching { nm.notify(NOTIF_CONFIRM, n) }
     }
 
+    /**
+     * A check in the background found [release] and will not install it by itself (automatic
+     * install off, mobile data, no install permission, Android 11): one notification in the
+     * update slot, whose tap opens the app, where the offer with its notes comes up.
+     */
+    fun announce(ctx: Context, release: UpdateCheck.Release) {
+        val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL, ctx.getString(R.string.settings_updates), NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        val tap = PendingIntent.getActivity(ctx, NOTIF_CONFIRM, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = Notification.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(ctx.getString(R.string.update_card_title))
+            .setContentText(ctx.getString(R.string.update_card_body, release.label))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        // Without the notification permission this is a no-op; the app still offers it when opened.
+        val _ = runCatching { nm.notify(NOTIF_CONFIRM, n) }
+    }
+
     private fun download(ctx: Context, asset: UpdateCheck.Asset): File {
         val directory = File(ctx.cacheDir, "update").apply { mkdirs() }
         // One file, always the same name: a failed attempt cannot pile up copies in the cache.

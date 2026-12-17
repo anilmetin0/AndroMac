@@ -46,28 +46,62 @@ final class UpdateCheck: ObservableObject {
     ///
     /// Opening the panel is also the moment a downloaded update that was waiting for the Mac to
     /// be idle gets another go, whatever the daily window says.
-    func checkIfDue() {
+    ///
+    /// `announce`: the scheduled run, with no panel open; a release that will not install itself
+    /// is then said in one notification (`announceAvailable`).
+    func checkIfDue(announce: Bool = false) {
         guard !DemoMode.isOn else { return }
         Updater.shared.installIfWaiting()
         guard Store.shared.updateCheck else { return }
         if let lastChecked, Date().timeIntervalSince(lastChecked) < Self.interval { return }
-        Task { await checkNow() }
+        Task {
+            await checkNow()
+            if announce { announceAvailable() }
+        }
     }
 
-    /// A menu bar app runs for weeks and its panel may stay closed: once an hour the daily check
-    /// gets a chance too (`checkIfDue` still asks GitHub at most once a day), and a prepared
-    /// update another go at installing while idle. The tolerance lets the system batch the wake.
+    /// A menu bar app runs for weeks and its panel may stay closed: about once an hour the daily
+    /// check gets a chance too (`checkIfDue` still asks GitHub at most once a day), and a prepared
+    /// update another go at installing while idle. The system scheduler picks the moment, and
+    /// holds it back on battery saver or under thermal pressure.
     func keepChecking() {
-        guard ticker == nil, !DemoMode.isOn else { return }
-        ticker = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(3600), tolerance: .seconds(600))
-                self?.checkIfDue()
+        guard !scheduled, !DemoMode.isOn else { return }
+        scheduled = true
+        Self.scheduler.schedule { done in
+            Task { @MainActor in
+                UpdateCheck.shared.checkIfDue(announce: true)
+                done(.finished)
             }
         }
     }
 
-    private var ticker: Task<Void, Never>?
+    private var scheduled = false
+
+    private static let scheduler: NSBackgroundActivityScheduler = {
+        let scheduler = NSBackgroundActivityScheduler(identifier: "dev.andromac.update-check")
+        scheduler.repeats = true
+        scheduler.interval = 3600
+        scheduler.tolerance = 600
+        scheduler.qualityOfService = .utility
+        return scheduler
+    }()
+
+    /// A release found in the background that is neither installing itself nor skipped: one
+    /// notification per run, and its click opens the update window (`NotificationMirror`).
+    private func announceAvailable() {
+        guard let release = available, !offered, release.label != Store.shared.updateSkipped,
+              !Updater.installsItself(release) else { return }
+        offered = true
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "AndroMac \(release.label) is available")
+        content.userInfo = ["updateAvailable": true]
+        let request = UNNotificationRequest(identifier: "andromac.update-available", content: content, trigger: nil)
+        Task {
+            do { try await UNUserNotificationCenter.current().add(request) } catch {
+                NSLog("AndroMac: could not post the update notification: \(error.localizedDescription)")
+            }
+        }
+    }
 
     /// The check at launch, plus the offer that follows it.
     ///

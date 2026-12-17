@@ -65,6 +65,12 @@ public struct Release: Equatable, Sendable {
 
     public static let repo = "anilmetin0/AndroMac"
 
+    /// The designated requirement of every published build: CI signs with the "AndroMac
+    /// Self-Signed" certificate (build.yml), pinned here by its SHA-1. A copy signed another way
+    /// (a local Apple Development build) still accepts a release that meets it.
+    public static let signerRequirement =
+        #"identifier "dev.andromac" and certificate leaf = H"d0abf67f22ff18ba19ff5c4a04ee1c5d5ab18b8c""#
+
     /// The page that always points at the current stable build, whatever the version is.
     ///
     /// This is what the QR code in Settings encodes, so the phone can be pointed at the APK
