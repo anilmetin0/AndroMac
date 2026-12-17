@@ -48,11 +48,8 @@ struct HistoryList: View {
                                     ))
                                     .listRowBackground(Color.clear)
                                     .listRowSeparator(.hidden)
-                                    // The system's own swipe: Clear is uncovered, a full swipe clears.
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        // Grey, as Notification Center's: clearing is not a deletion on the phone.
-                                        Button("Clear") { Self.remove(entry) }.tint(.gray)
-                                    }
+                                    // The panel's swipe, so Clear looks and moves the same in both places.
+                                    .swipeToRemove { Self.remove(entry) }
                                     .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                             }
                         } header: {

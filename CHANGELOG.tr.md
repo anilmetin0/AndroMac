@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Bildirimi ya da pano kaydını kaydırıp temizlemek menü çubuğu panelinde ve pencerede aynı görünüyor ve aynı hareket ediyor; penceredeki pano geçmişi de artık kaydırılarak temizlenebiliyor.
 - Menü çubuğu panelinde bir bildirim, bildirim yığını ya da pano kaydı açılınca bölümü de açılıyor; başlıktaki ok, başlığa tıklanmış gibi aşağı dönüyor.
 - Ayarlar yeniden düzenlendi: Genel'de açılış, dil ve görünüm; Yazılım güncelleme'de sürüm ve bütün güncelleme ayarları; Gizlilik ve güvenlik'te şifreleme ve izinler; Gelişmiş'te ağ, ölçümler, kurulum ve sıfırlama. Her satırda sade bir simge var; Gelişmiş'teki başlık ve düğmeler artık ortaya kaymıyor.
 - Mac bildirimleri Bildirim Merkezi'nde hepsi AndroMac altında değil, telefondaki uygulamaya göre gruplanıyor; başlıkla aynıysa uygulama adı iki kez yazılmıyor.
