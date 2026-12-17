@@ -32,6 +32,8 @@ struct ClipboardList: View {
                                 }
                             }
                             .equatable()
+                            // As in the panel and the notification history: swiped left, Clear.
+                            .swipeToRemove { withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { history.remove(entry) } }
                             .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                                       bottom: Theme.Space.tight, trailing: Theme.Space.small))
                             .listRowBackground(Color.clear)
