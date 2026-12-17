@@ -31,29 +31,36 @@ final class NotificationHistory: ObservableObject {
         }
     }
 
-    /// Every notification from one app in one stack, newest app first, as Notification Center
-    /// groups them.
+    /// The panel's cards: the last day's notifications, newest first, those that came one after
+    /// another from the same app in one stack.
     struct Stack: Identifiable {
         var entries: [Entry]
         var id: String { entries[0].id }
     }
 
     private var cachedStacks: [Stack]?
+    /// The day's cut moves on its own, so the stacks are worked out again now and then.
+    private var stacksAt = Date.distantPast
 
     var menuStacks: [Stack] {
-        if let cachedStacks { return cachedStacks }
+        if let cachedStacks, Date().timeIntervalSince(stacksAt) < 600 { return cachedStacks }
+        // The panel is for what is new: the last day, older ones stay in the window's history.
+        // Only notifications that came one after another from the same app stack, as a burst
+        // of messages does; the same app hours apart is a separate card.
+        let since = Date().addingTimeInterval(-24 * 3600)
         var out: [Stack] = []
-        var index: [String: Int] = [:]
-        for entry in entries.prefix(50) {
+        var lastKey: String?
+        for entry in entries.prefix(50) where entry.date >= since {
             let key = entry.pkg.isEmpty ? entry.app : entry.pkg
-            if let i = index[key] {
-                out[i].entries.append(entry)
+            if key == lastKey, !out.isEmpty {
+                out[out.count - 1].entries.append(entry)
             } else {
-                index[key] = out.count
                 out.append(Stack(entries: [entry]))
             }
+            lastKey = key
         }
         cachedStacks = out
+        stacksAt = Date()
         return out
     }
 

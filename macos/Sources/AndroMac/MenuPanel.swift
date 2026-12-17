@@ -56,7 +56,10 @@ struct MenuPanel: View {
     }
 
     private let recentCount = 3
-    @State private var screenHeight = NSScreen.main?.visibleFrame.height ?? .infinity
+    /// How tall the panel may grow: well short of the screen's bottom, as Control Center's menus
+    /// stop, and the lists scroll inside it from there.
+    @State private var screenHeight = (NSScreen.main?.visibleFrame.height ?? .infinity) * MenuPanel.heightShare
+    private static let heightShare: CGFloat = 0.75
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
     /// How far a row's highlight reaches past the text column (`hoverHighlight`).
@@ -154,7 +157,7 @@ struct MenuPanel: View {
         .onAppear {
             NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
             if let screen = panelAnchor.view?.window?.screen {
-                screenHeight = screen.visibleFrame.height
+                screenHeight = screen.visibleFrame.height * Self.heightShare
             }
             guard !DemoMode.isOn else { return }
             NotificationMirror.shared.refreshAuthorization()
@@ -530,7 +533,7 @@ struct MenuPanel: View {
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
             if shown.isEmpty {
                 header
-                Text("No notifications yet")
+                Text(history.entries.isEmpty ? LocalizedStringKey("No notifications yet") : "No new notifications")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
