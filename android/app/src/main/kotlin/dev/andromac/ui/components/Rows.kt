@@ -9,14 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -27,10 +29,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,9 +48,9 @@ import dev.andromac.ui.theme.LocalStatusColors
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = AndroMacSpacing.inCard, end = AndroMacSpacing.inCard, top = AndroMacSpacing.s).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(start = AndroMacSpacing.inCard, end = AndroMacSpacing.inCard, top = AndroMacSpacing.m).semantics { heading() },
     )
 }
 
@@ -71,7 +75,7 @@ class GroupScope internal constructor() {
 @Composable
 fun GroupCard(
     modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    container: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: GroupScope.() -> Unit,
 ) {
     val items = GroupScope().apply(content).items
@@ -107,7 +111,7 @@ fun SegmentRow(
         leadingContent = leadingContent,
         trailingContent = trailingContent,
         supportingContent = supportingContent,
-        modifier = modifier.clip(segment.shapes.shape).then(interaction),
+        modifier = modifier.clip(segment.shapes.shape).then(interaction).minimumInteractiveComponentSize(),
         content = content,
     )
 }
@@ -123,11 +127,11 @@ fun NoteText(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** The tinted square a row's icon sits in. */
+/** The tinted circle a row's icon sits in. */
 @Composable
 fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer) {
     Box(
-        Modifier.size(AndroMacSize.rowIcon).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer),
+        Modifier.size(AndroMacSize.rowIcon).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(AndroMacSize.icon)) }
 }
@@ -147,8 +151,8 @@ fun NavRow(
 ) {
     SegmentRow(
         supportingContent = subtitle?.let { { Text(it, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis) } },
-        leadingContent = icon?.let { { IconBox(it) } },
-        trailingContent = if (chevron) {
+        leadingContent = if (compactTextLayout()) null else icon?.let { { IconBox(it) } },
+        trailingContent = if (chevron && !compactTextLayout()) {
             { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else null,
         modifier = modifier
@@ -171,7 +175,7 @@ fun SwitchRow(
 ) {
     SegmentRow(
         supportingContent = subtitle?.let { { Text(it) } },
-        leadingContent = icon?.let { { IconBox(it) } },
+        leadingContent = if (compactTextLayout()) null else icon?.let { { IconBox(it) } },
         // The row carries the semantics; the switch itself stays out of TalkBack's way.
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {}) },
         modifier = modifier
@@ -181,11 +185,11 @@ fun SwitchRow(
     ) { Text(title, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
-/** A label and a value on one line (the connection details). */
+/** A label above its value so long addresses have the full width (the connection details). */
 @Composable
 fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
     SegmentRow(
-        trailingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        supportingContent = { Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         modifier = modifier,
     ) { Text(label) }
 }
@@ -193,6 +197,7 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
 /** One step of a guide or a permission: a done mark or an open circle, the step, its live state. */
 @Composable
 fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    val progress = stringResource(if (done) R.string.step_complete else R.string.step_pending)
     SegmentRow(
         supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         leadingContent = {
@@ -202,6 +207,6 @@ fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier 
                 tint = if (done) LocalStatusColors.current.ok else MaterialTheme.colorScheme.outline,
             )
         },
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) { stateDescription = progress },
     ) { Text(title) }
 }

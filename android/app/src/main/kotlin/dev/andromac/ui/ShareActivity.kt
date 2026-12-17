@@ -8,10 +8,14 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogWindowProvider
@@ -90,12 +94,12 @@ class ShareActivity : ComponentActivity() {
                 AlertDialog(
                     onDismissRequest = { done(null) },
                     title = { Text(stringResource(R.string.share_text_title)) },
-                    text = preview?.let { { Text(it) } },
+                    text = preview?.let { { Text(it, Modifier.verticalScroll(rememberScrollState())) } },
                     confirmButton = {
                         val dialogWindow = (LocalView.current.parent as DialogWindowProvider).window
                         // Keep obscured taps from reaching the approval control.
                         SideEffect { dialogWindow.decorView.filterTouchesWhenObscured = true }
-                        TextButton(onClick = {
+                        Button(onClick = {
                             val sent = ClipboardBridge(this, store).sendText(text, description)
                             done(getString(if (sent) R.string.clip_sent else R.string.clip_offline))
                         }) { Text(stringResource(R.string.share_target)) }

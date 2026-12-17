@@ -71,7 +71,7 @@ do not claim microphone or speaker support without testing both directions on ha
 | Xcode | 26 or later, for the Swift 6.2 toolchain |
 | JDK | 25 |
 | Android SDK | platform 37 (Android 17), build-tools 36.0.0 |
-| Gradle | 9.9.3, through the wrapper, downloaded automatically |
+| Gradle | 9.9.4, through the wrapper, downloaded automatically |
 | Android Gradle Plugin | 9.5.3, with its built-in Kotlin |
 | Kotlin | 2.5.0, for the plain-JVM `vectors` module only |
 | Python 3 | for `macos/scripts/update-strings.sh` and `scripts/bump-scrcpy.sh` |
@@ -88,13 +88,18 @@ scripts/verify-crypto.sh && scripts/verify-handshake.sh   # proof first
 
 macos/scripts/fetch-scrcpy.sh                             # optional: bundle scrcpy and adb
 macos/build.sh                                            # → macos/build/AndroMac.app
-open macos/build/AndroMac.app
+open -g -j macos/build/AndroMac.app
 
 android/gradlew -p android :app:installDebug              # phone attached over adb
 ```
 
 `android/gradlew -p android :app:assembleDebug` builds the APK without installing it.
 `macos/build.sh debug` builds the unoptimized macOS binary.
+
+Keep tests and screenshots headless. Skip the manual launch above. Run the built executable
+with a temporary HOME, ANDROMAC_DEMO=1 and ANDROMAC_DEMO_OUTPUT pointing to a PNG.
+It renders the panel offscreen and exits. Set ANDROMAC_DEMO_TAB=settings for the main view.
+Never activate the app or order a test window onscreen.
 
 Unit tests live next to the pure logic they cover and run without a device:
 

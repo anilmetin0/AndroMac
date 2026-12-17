@@ -361,7 +361,7 @@ struct BluetoothCallSettings: View {
             if let phone = pairable, !calls.connected, !calls.connecting {
                 LabeledContent {
                     HStack(spacing: Theme.Space.small) {
-                        if calls.pairing { ProgressView().controlSize(.small) }
+                        if calls.pairing { ProgressView().controlSize(.small).accessibilityLabel(Text("Pair")) }
                         Button("Pair") { calls.pair(with: phone.id) }
                             .disabled(calls.pairing)
                     }
@@ -381,7 +381,7 @@ struct BluetoothCallSettings: View {
                     ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
                 } label: {
                     SettingLabel(symbol: "phone", title: String(localized: "Phone"),
-                                 detail: String(localized: "Choose the Bluetooth phone to use for calls."))
+                                 detail: String(localized: "Use this Bluetooth phone for calls."))
                 }
                 .disabled(calls.connected || calls.connecting)
             }
@@ -391,7 +391,7 @@ struct BluetoothCallSettings: View {
                 }
                 Button("Refresh") { calls.refresh() }
                 Spacer(minLength: 0)
-                if calls.connecting { ProgressView().controlSize(.small) }
+                if calls.connecting { ProgressView().controlSize(.small).accessibilityLabel(Text("Connect")) }
                 if calls.connected || calls.connecting {
                     Button("Disconnect") { calls.disable() }
                 } else if !calls.phones.isEmpty {

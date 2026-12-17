@@ -40,6 +40,7 @@ import java.nio.ByteBuffer
 class NotificationRelay : NotificationListenerService() {
 
     private lateinit var store: Store
+    private val power by lazy { getSystemService(android.os.PowerManager::class.java) }
     private val keyguard: KeyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
 
     override fun onCreate() {
@@ -63,7 +64,7 @@ class NotificationRelay : NotificationListenerService() {
         if (instance === this) instance = null
         // After an app update, or after an OEM kills the service, the system does not rebind
         // on its own; without asking for it the mirror silently stops working.
-        runCatching { requestRebind(ComponentName(this, NotificationRelay::class.java)) }
+        val _ = runCatching { requestRebind(ComponentName(this, NotificationRelay::class.java)) }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -168,6 +169,8 @@ class NotificationRelay : NotificationListenerService() {
                 redacted = redacted,
                 actions = if (redacted) emptyList() else actions,
                 image = image,
+                phoneInUse = power.isInteractive && !keyguard.isKeyguardLocked,
+                call = n.category == Notification.CATEGORY_CALL,
             )
         )
     }
@@ -377,7 +380,7 @@ class NotificationRelay : NotificationListenerService() {
             val self = instance ?: return
             val sbn = self.find(key) ?: return
             if (self.store.modeFor(sbn.packageName) == Store.MODE_OFF) return
-            runCatching { self.cancelNotification(key) }
+            val _ = runCatching { self.cancelNotification(key) }
         }
     }
 

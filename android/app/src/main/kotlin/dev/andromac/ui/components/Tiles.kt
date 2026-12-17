@@ -17,7 +17,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -45,12 +44,12 @@ fun ActionTile(
         modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description },
     ) {
         Row(
-            Modifier.padding(horizontal = AndroMacSpacing.l).clearAndSetSemantics {},
+            Modifier.padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.m).clearAndSetSemantics {},
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
         ) {
             Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon))
-            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.titleSmall)
         }
     }
 }

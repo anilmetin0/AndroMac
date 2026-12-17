@@ -3,27 +3,35 @@
 package dev.andromac.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -40,13 +48,14 @@ fun AndroMacScaffold(
     spacing: Dp = AndroMacSpacing.s,
     content: LazyListScope.() -> Unit,
 ) {
+    val stacked = compactTextLayout()
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { if (!stacked) Text(title, Modifier.semantics { heading() }) },
                 navigationIcon = {
                     if (onBack != null) IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
@@ -56,16 +65,26 @@ fun AndroMacScaffold(
             )
         },
     ) { inner ->
-        LazyColumn(
-            modifier = Modifier.padding(inner).consumeWindowInsets(inner),
-            contentPadding = PaddingValues(
-                start = AndroMacSpacing.screen,
-                end = AndroMacSpacing.screen,
-                top = AndroMacSpacing.s,
-                bottom = AndroMacSpacing.xl,
-            ),
-            verticalArrangement = Arrangement.spacedBy(spacing),
-            content = content,
-        )
+        Box(Modifier.padding(inner).consumeWindowInsets(inner).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    start = AndroMacSpacing.screen,
+                    end = AndroMacSpacing.screen,
+                    top = AndroMacSpacing.s,
+                    bottom = AndroMacSpacing.xl,
+                ),
+                verticalArrangement = Arrangement.spacedBy(spacing),
+            ) {
+                if (stacked) item(key = "screen-title", contentType = "heading") {
+                    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                }
+                content()
+            }
+        }
     }
 }
+
+@Composable
+internal fun compactTextLayout(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() < 360.dp || fontScale >= 1.3f }

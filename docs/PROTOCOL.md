@@ -356,6 +356,11 @@ lands in the history and in Notification Center. `redacted=true` means the app i
 only" tier. In that case `title`, `text` and `actions` are sent empty, so the content never leaves
 the phone.
 
+Optional booleans: `phoneInUse` samples an interactive screen with the keyguard unlocked at
+send time. No state updates follow. With the Mac preference enabled, true requests quiet
+delivery (including verification codes), except for `call=true` (Android category CALL).
+This never overrides `silent` or app filters. Missing flags mean false. Older Macs ignore both.
+
 Apps on the full tier can also send a picture:
 ```json
 {"t":"notification", ..., "img":"<base64 JPEG or PNG>","img_kind":"picture"}

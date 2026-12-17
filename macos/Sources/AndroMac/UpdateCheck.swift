@@ -5,11 +5,9 @@ import UserNotifications
 
 /// Finds the newest AndroMac release on GitHub.
 ///
-/// This is the ONLY code in the app that talks to anything beyond the local network, and it runs
-/// solely when the user turned it on: at launch, when the panel opens and hourly, at most once a day.
-/// One HTTPS GET to api.github.com per check (`releases/latest`, or `releases?per_page=10` on the
-/// nightly channel); the request carries the app version in the User-Agent and nothing else. What
-/// counts as "newer" is `Release.isNewer` in AndroMacKit. Mirrors `UpdateCheck.kt` on Android.
+/// Scheduled checks share a daily interval with scrcpy. Each project has its own GitHub
+/// request and failure handling. Manual checks work even when the schedule is disabled.
+/// Release.isNewer in AndroMacKit decides which AndroMac builds to offer.
 @MainActor
 final class UpdateCheck: ObservableObject {
 
@@ -136,6 +134,7 @@ final class UpdateCheck: ObservableObject {
         // A demo sends nothing beyond this Mac; its update window has its own invented release.
         guard !checking, !DemoMode.isOn else { return }
         checking = true
+        Task { await ScrcpyUpdate.shared.check(manual: manual) }
         defer {
             checking = false
             if offerAfterCheck { offerAfterCheck = false; offerIfAvailable() }

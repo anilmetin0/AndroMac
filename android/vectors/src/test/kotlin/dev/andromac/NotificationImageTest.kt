@@ -63,6 +63,20 @@ class NotificationImageTest {
         assertTrue(sent.isNew("k", "b"))            // removed on the phone, posted again
     }
 
+    @Test
+    fun notificationIncludesPhoneUseAndIdentifiesCalls() {
+        for (active in listOf(false, true)) {
+            val packet = Protocol.notification(
+                "id", "App", "pkg", "", "", silent = false, redacted = true,
+                actions = emptyList(), phoneInUse = active, call = true,
+            )
+            val json = JSONObject(packet.json().decodeToString())
+            assertEquals(active, json.getBoolean("phoneInUse"))
+            assertTrue(json.getBoolean("call"))
+        }
+        assertFalse(message(null).has("call"))
+    }
+
     private fun message(image: Protocol.Image?, redacted: Boolean = false) = Protocol.notification(
         id = "k", app = "App", pkg = "p", title = "t", text = "x",
         silent = false, redacted = redacted, actions = emptyList(), image = image,

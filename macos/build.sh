@@ -24,6 +24,7 @@ if [[ -d vendor/scrcpy ]]; then
     cp vendor/scrcpy/scrcpy vendor/scrcpy/adb "$APP/Contents/MacOS/"
     cp vendor/scrcpy/scrcpy-server vendor/scrcpy/scrcpy.png "$APP/Contents/Resources/"
     mkdir -p "$APP/Contents/Resources/Licenses"
+    cp vendor/scrcpy/.version "$APP/Contents/Resources/scrcpy-version.txt"
     cp vendor/scrcpy/LICENSE "$APP/Contents/Resources/Licenses/scrcpy-LICENSE.txt"
     cp ../THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/Licenses/"
 fi

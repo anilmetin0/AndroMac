@@ -52,26 +52,26 @@ fun ConnectionCard(
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(AndroMacSize.icon)) }
                 Column(Modifier.weight(1f)) {
-                    Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
+                    Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
                         Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(state.dot))
-                        Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+                        Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer)
                     }
                     state.detail?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer.copy(alpha = 0.8f))
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer.copy(alpha = 0.8f))
                     }
                 }
             }
-            // A standard-size button under the text, only while there is something to do.
+            // A full-width action under the status, only while there is something to do.
             state.primaryLabel?.let {
-                Button(onClick = onPrimary, modifier = Modifier.align(Alignment.End)) { Text(it) }
+                Button(onClick = onPrimary, modifier = Modifier.fillMaxWidth()) { Text(it) }
             }
         }
     }
     if (onClick != null) {
-        Surface(onClick = onClick, color = colors.primaryContainer, shape = MaterialTheme.shapes.large, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(onClick = onClick, color = colors.secondaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth(), content = body)
     } else {
-        Surface(color = colors.primaryContainer, shape = MaterialTheme.shapes.large, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(color = colors.secondaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth(), content = body)
     }
 }

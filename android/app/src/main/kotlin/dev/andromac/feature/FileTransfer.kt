@@ -89,7 +89,7 @@ object FileTransfer {
         val r = ctx.contentResolver
         var name: String? = null
         var size = -1L
-        runCatching {
+        val _ = runCatching {
             r.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
                     name = c.getString(0)
@@ -190,7 +190,7 @@ object FileTransfer {
     }
 
     private fun closeOut() {
-        out?.let { runCatching { it.input.close() } }
+        out?.let { val _ = runCatching { it.input.close() } }
         out = null
     }
 
@@ -261,7 +261,7 @@ object FileTransfer {
         val output = item?.let { runCatching { r.openOutputStream(it, "w") }.getOrNull() }
         if (item == null || output == null) {
             Log.w(Link.TAG, "could not create the Downloads entry")
-            item?.let { runCatching { r.delete(it, null, null) } }
+            item?.let { val _ = runCatching { r.delete(it, null, null) } }
             Link.send(Protocol.fileReject(offer.id, "write_error"))
             return
         }
@@ -383,8 +383,8 @@ object FileTransfer {
     private fun discardIn(ctx: Context) {
         val i = inc ?: return
         inc = null
-        runCatching { i.output?.close() }
-        i.item?.let { runCatching { ctx.contentResolver.delete(it, null, null) } }
+        val _ = runCatching { i.output?.close() }
+        i.item?.let { val _ = runCatching { ctx.contentResolver.delete(it, null, null) } }
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_IN)
     }
 
@@ -434,7 +434,7 @@ object FileTransfer {
                 discardIn(app)
             }
             ACTION_CANCEL_QUEUE -> {
-                queue.forEach { runCatching { it.input.close() } }
+                queue.forEach { val _ = runCatching { it.input.close() } }
                 queue.clear()
                 if (out == null) app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
             }
@@ -462,7 +462,7 @@ object FileTransfer {
         if (o.sent == 0L) {
             queue.addFirst(o)
         } else {
-            runCatching { o.input.close() }
+            val _ = runCatching { o.input.close() }
             notify(app, NOTIF_OUT, R.string.file_failed_send, o.name, ongoing = false)
         }
         showWaiting(app)

@@ -193,7 +193,7 @@ object Updater {
         confirm = null
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_CONFIRM)
         val installer = ctx.packageManager.packageInstaller
-        installer.mySessions.forEach { runCatching { installer.abandonSession(it.sessionId) } }
+        installer.mySessions.forEach { val _ = runCatching { installer.abandonSession(it.sessionId) } }
         sessionId = -1
         publish(Step.Idle)
     }
@@ -255,7 +255,7 @@ object Updater {
             .setAutoCancel(true)
             .build()
         // Without the notification permission this is a no-op; the Install button still works.
-        runCatching { nm.notify(NOTIF_CONFIRM, n) }
+        val _ = runCatching { nm.notify(NOTIF_CONFIRM, n) }
     }
 
     private fun download(ctx: Context, asset: UpdateCheck.Asset): File {
@@ -335,7 +335,7 @@ object Updater {
             }
         } catch (e: Exception) {
             // A half-written session would sit in the installer until the next reboot.
-            runCatching { installer.abandonSession(id) }
+            val _ = runCatching { installer.abandonSession(id) }
             throw e
         }
     }

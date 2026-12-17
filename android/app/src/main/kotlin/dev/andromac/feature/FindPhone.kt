@@ -60,7 +60,7 @@ object FindPhone {
         running = true
         raiseAlarmVolume(ctx)
         playAlarm(ctx)
-        runCatching { vibrator(ctx).vibrate(VibrationEffect.createWaveform(PATTERN, 0)) }
+        val _ = runCatching { vibrator(ctx).vibrate(VibrationEffect.createWaveform(PATTERN, 0)) }
         show(ctx)
         val t = Runnable { end(ctx) }
         timeout = t
@@ -72,9 +72,9 @@ object FindPhone {
         timeout = null
         if (!running) return
         running = false
-        ringtone?.let { runCatching { it.stop() } }
+        ringtone?.let { val _ = runCatching { it.stop() } }
         ringtone = null
-        runCatching { vibrator(ctx).cancel() }
+        val _ = runCatching { vibrator(ctx).cancel() }
         restoreAlarmVolume(ctx)
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
     }
@@ -121,7 +121,7 @@ object FindPhone {
         val saved = store.savedAlarmVolume
         if (saved < 0) return
         store.savedAlarmVolume = -1
-        runCatching {
+        val _ = runCatching {
             ctx.getSystemService(AudioManager::class.java)
                 .setStreamVolume(AudioManager.STREAM_ALARM, saved, 0)
         }

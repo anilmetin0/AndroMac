@@ -14,6 +14,10 @@ raised. Nightly builds list their commits instead.
 - Settings are regrouped: General keeps startup, language and appearance; Software Update holds the version and every update switch; Privacy & security holds encryption and permissions; Advanced holds network, metrics, setup and reset. Every row has a quiet icon, and Advanced no longer centres its headings and buttons.
 - Mac banners are grouped per phone app in Notification Center instead of all under AndroMac, and an app's name no longer shows twice when it is also the title.
 - In the window's Notifications, a card shows its phone actions even after the phone dismissed the notification, greyed with the reason on hover, as the panel does.
+- Settings → Calls & screen now offers verified scrcpy updates. Install one when mirroring is idle. The bundled tools remain available as a backup.
+- The sidebar, history filters, conversation rows and settings now share the panel’s spacing and text styles.
+- The menu bar panel now has one row of phone shortcuts, a smaller player and an inline volume slider. Settings is in More.
+- Clicking a mirrored notification opens its place in notification history.
 - The panel's Sound module opens like Control Center's: the phone's ringtone, notification and alarm volumes, Ring, Vibrate and Silent as round toggles, and Sound Settings.
 - The panel's height is rounded to whole points, so a fractional height can no longer abort the app.
 - While the phone rings, the Ring tile turns into Stop; a tap stops the ring from the Mac.

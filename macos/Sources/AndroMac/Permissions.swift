@@ -42,12 +42,12 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     }
 
     func refresh() {
-        NotificationMirror.shared.refreshAuthorization()
         // A demo shows one fixed mix, so a screenshot does not depend on the machine it ran on.
         if DemoMode.isOn {
             microphone = .notAsked; bluetooth = .allowed
             return
         }
+        NotificationMirror.shared.refreshAuthorization()
         let microphone: Grant = switch AVCaptureDevice.authorizationStatus(for: .audio) {
             case .authorized: .allowed
             case .notDetermined: .notAsked
@@ -147,7 +147,7 @@ struct PermissionList: View {
                 }
             } label: {
                 SettingLabel(symbol: "key", title: String(localized: "Keychain"),
-                                detail: String(localized: "Holds this Mac's identity key"))
+                             detail: String(localized: "Stores the key used to recognize this Mac"))
             }
         }
     }
@@ -198,8 +198,8 @@ private struct PermissionRow: View {
         switch kind {
         case .notifications: return String(localized: "Shows your phone's notifications")
         case .localNetwork: return String(localized: "Finds your phone on Wi-Fi")
-        case .bluetooth: return String(localized: "Connects calls")
-        case .microphone: return String(localized: "Lets you talk on calls from the Mac")
+        case .bluetooth: return String(localized: "Connects your phone for calls")
+        case .microphone: return String(localized: "Uses the Mac’s microphone for calls")
         }
     }
 }

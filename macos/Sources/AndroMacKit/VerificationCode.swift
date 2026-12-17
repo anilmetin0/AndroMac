@@ -72,6 +72,10 @@ public enum VerificationCode {
     // swiftlint:enable force_try
 
     /// The code in this text, or `nil` when there is nothing worth offering.
+    public static func find(title: String, text: String) -> String? {
+        find(in: [title, text].filter { !$0.isEmpty }.joined(separator: " · ").replacingOccurrences(of: "\n", with: " "))
+    }
+
     public static func find(in text: String) -> String? {
         let text = String(text.prefix(maxLength))
         guard text.utf8.contains(where: { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }) else { return nil }

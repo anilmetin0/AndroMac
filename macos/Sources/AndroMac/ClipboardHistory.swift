@@ -86,6 +86,13 @@ final class ClipboardHistory: ObservableObject {
     /// Nothing is written before the file was read: a save before that would replace the stored
     /// history with only what arrived since launch.
     private var loaded = false
+    private func prune() {
+        guard let cutoff = NotificationDelivery.cutoff(days: UserDefaults.standard.integer(forKey: "clipboardDays")) else { return }
+        guard entries.contains(where: { $0.date <= cutoff }) else { return }
+        entries.removeAll { $0.date <= cutoff }
+        scheduleSave()
+    }
+
     private var loadTask: Task<Void, Never>?
 
     private init() {
@@ -101,6 +108,7 @@ final class ClipboardHistory: ObservableObject {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // If the same text arrives twice in a row, do not store it again; move the newest to the top.
+        prune()
         if entries.first?.text == text { return }
         entries.removeAll { $0.text == text }
         entries.insert(Entry(text: text, direction: direction), at: 0)
@@ -146,6 +154,7 @@ final class ClipboardHistory: ObservableObject {
                 entries = fresh + decoded.filter { old in !fresh.contains { $0.id == old.id } }
                 if entries.count > limit { entries.removeLast(entries.count - limit) }
             }
+            prune()
             if !fresh.isEmpty { scheduleSave() }        // what arrived before the load was not saved
         }
     }

@@ -8,7 +8,9 @@ struct HistoryList: View {
 
     @ObservedObject private var history = NotificationHistory.shared
     /// The window's search field, which belongs to the window rather than to the page.
-    let query: String
+    @Binding var query: String
+    @State private var highlighted: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
 
@@ -31,43 +33,67 @@ struct HistoryList: View {
             // their whole content, not the notification key: the list keeps a row's measured height
             // for as long as its identity lasts, so a notification updated in place (short text, then
             // the long one) stayed at the old height and showed half a line until it was scrolled.
-            List {
-                ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                    Section {
-                        ForEach(group.entries, id: \.self) { entry in
-                            HistoryRow(entry: entry)
-                                // The row's own top and leading room holds the × (HistoryRow.closeRoom).
-                                .listRowInsets(EdgeInsets(
-                                    top: 0, leading: 0,
-                                    bottom: Theme.Space.tight, trailing: Theme.Space.small
-                                ))
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
-                                // The system's own swipe: Clear is uncovered, a full swipe clears.
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    // Grey, as Notification Center's: clearing is not a deletion on the phone.
-                                    Button("Clear") { Self.remove(entry) }.tint(.gray)
-                                }
-                                .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(historyDays(matches, date: \.date), id: \.day) { group in
+                        Section {
+                            ForEach(group.entries, id: \.self) { entry in
+                                // As in the panel: shown greyed, with the reason on hover, once the phone no longer has it.
+                                let showActions = !entry.buttons.isEmpty
+                                HistoryRow(entry: entry, showActions: showActions, selected: highlighted == entry.id)
+                                    // The row's own top and leading room holds the × (HistoryRow.closeRoom).
+                                    .listRowInsets(EdgeInsets(
+                                        top: 0, leading: 0,
+                                        bottom: 0, trailing: Theme.Space.small
+                                    ))
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                                    // The system's own swipe: Clear is uncovered, a full swipe clears.
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        // Grey, as Notification Center's: clearing is not a deletion on the phone.
+                                        Button("Clear") { Self.remove(entry) }.tint(.gray)
+                                    }
+                                    .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+                            }
+                        } header: {
+                            Text(Self.heading(group.day))
+                                .font(Theme.Font.body.weight(.semibold))
+                                .foregroundStyle(Theme.detail)
+                                .padding(.leading, Theme.Space.small)
                         }
-                    } header: {
-                        Text(Self.heading(group.day))
-                            .font(Theme.Font.body.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, Theme.Space.small)
                     }
                 }
+                .listStyle(.inset)
+                .scrollContentBackground(.hidden)
+                .softScrollEdges()
+                .emptyState(
+                    matches.isEmpty,
+                    symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
+                    message: history.entries.isEmpty
+                        ? String(localized: "Notifications from your phone appear here.")
+                        : String(localized: "No notifications match your search.")
+                )
+                .onChange(of: history.reveal?.token, initial: true) {
+                    guard history.reveal != nil else { return }
+                    query = ""
+                    app = nil
+                    highlighted = nil
+                }
+                // Wait for both the disk load and the unfiltered List to commit before scrolling.
+                .task(id: query.isEmpty && app == nil && (history.loaded || DemoMode.isOn) ? history.reveal?.token : nil) {
+                    guard query.isEmpty, app == nil, history.loaded || DemoMode.isOn,
+                          let request = history.reveal else { return }
+                    defer {
+                        if history.reveal?.token == request.token { history.reveal = nil }
+                    }
+                    guard let target = matches.first(where: { $0.matchesBanner(id: request.id, peer: request.peer) }) else { return }
+                    proxy.scrollTo(target, anchor: .center)
+                    highlighted = target.id
+                    try? await Task.sleep(for: .seconds(1.4))
+                    guard history.reveal?.token == request.token else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { highlighted = nil }
+                }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .softScrollEdges()
-            .emptyState(
-                matches.isEmpty,
-                symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
-                message: history.entries.isEmpty
-                    ? String(localized: "Notifications from your phone appear here.")
-                    : String(localized: "No notifications match your search.")
-            )
         }
         .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.
@@ -75,10 +101,10 @@ struct HistoryList: View {
     }
 
     fileprivate static func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(.snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
     }
 
-    /// "All" and one capsule per app: the chosen one is the prominent glass, the rest plain glass.
+    /// Filters stay in the content layer below the window toolbar.
     private func chips(_ apps: [String]) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: Theme.Space.small) {
@@ -87,7 +113,6 @@ struct HistoryList: View {
                     chip(name, selected: app == name) { app = name }
                 }
             }
-            .glassGroup()
             .padding(.horizontal, Theme.Space.xxlarge)
         }
         .scrollIndicators(.never)
@@ -100,21 +125,20 @@ struct HistoryList: View {
 
     @ViewBuilder
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        let button = Button(action: action) {
+        Button(action: action) {
             Text(verbatim: title)
-                .font(Theme.Font.label)
+                .font(Theme.Font.label.weight(.medium))
                 .lineLimit(1)
-                .frame(maxWidth: Self.chipLabelWidth)
+                .frame(maxWidth: Self.chipLabelWidth, minHeight: Theme.Size.sectionTitle)
+                .padding(.horizontal, Theme.Space.medium)
+                .background(selected ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.06), in: Capsule())
+                .overlay { if selected { Capsule().strokeBorder(Color.accentColor) } }
+                .contentShape(Capsule())
         }
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
+        .buttonStyle(.plain)
         .fixedSize(horizontal: true, vertical: false)
         .help(Text(verbatim: title))
-        if selected {
-            button.prominentAction().accessibilityAddTraits(.isSelected)
-        } else {
-            button.secondaryAction()
-        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     static func heading(_ day: Date) -> String {
@@ -125,19 +149,22 @@ struct HistoryList: View {
     }
 }
 
-/// A notification as Notification Center draws one: its own glass card, the icon, then app and
+/// A notification as Notification Center draws one: a flat card, the icon, then app and
 /// time on one line over the title and text, the code to copy and the picture at the trailing
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
 struct HistoryRow: View {
     let entry: NotificationHistory.Entry
+    let showActions: Bool
+    let selected: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
     @State private var hovered = false
     /// A long notification shows its first lines until opened, as Notification Center folds one.
     @State private var expanded = false
     /// Half the × button: how far it reaches past the card's corner.
-    static let closeRoom: CGFloat = 10
+    static let closeRoom = Theme.Space.small
 
-    private var code: String? { VerificationCode.find(in: entry.title + " " + entry.text) }
+    private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
 
     var body: some View {
         HStack(alignment: .top, spacing: Theme.Space.medium) {
@@ -149,8 +176,8 @@ struct HistoryRow: View {
                     Spacer(minLength: Theme.Space.small)
                     RelativeTime(date: entry.date).fixedSize()
                 }
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
+                .font(Theme.Font.label)
+                .foregroundStyle(Theme.detail)
                 HStack(alignment: .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
@@ -164,8 +191,11 @@ struct HistoryRow: View {
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
                     if NotificationText.isLong(text, foldedLines: Self.foldedLines) {
-                        Button(expanded ? "Show less" : "Show more") {
-                            withAnimation(.snappy(duration: 0.25)) { expanded.toggle() }
+                        Button {
+                            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
+                        } label: {
+                            Text(expanded ? "Show less" : "Show more")
+                                .frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
                         }
                         .buttonStyle(.link)
                         .font(Theme.Font.label)
@@ -177,8 +207,8 @@ struct HistoryRow: View {
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity)
                 }
-                // As in the panel: greyed, with the reason on hover, once the phone no longer has it.
-                if !entry.buttons.isEmpty {
+                // Only while the phone still has the notification: a dead button is just grey.
+                if showActions {
                     NotificationActions(entry: entry, inline: true)
                         .padding(.top, Theme.Space.tight)
                 }
@@ -187,10 +217,15 @@ struct HistoryRow: View {
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
                 else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
                 if entry.image != nil, !expanded {
-                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
-                        .contentShape(Rectangle())
-                        .onTapGesture { withAnimation(.snappy(duration: 0.25)) { expanded = true } }
-                        .help("Show the picture")
+                    Button {
+                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded = true }
+                    } label: {
+                        NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Show the picture"))
+                    .help("Show the picture")
                 }
                 }
             }
@@ -200,6 +235,14 @@ struct HistoryRow: View {
         .background {
             Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
+        .overlay {
+            if selected {
+                RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
         // The panel's own ×, on the card's rounded corner as Notification Center puts it: the
         // overlay sits on the card, not on the room around it, whose corner is off the card.
         .overlay(alignment: .topLeading) {
@@ -214,7 +257,7 @@ struct HistoryRow: View {
         .padding(.top, Self.closeRoom)
         .padding(.leading, Self.closeRoom)
         .onHover { hovered = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
     }
 

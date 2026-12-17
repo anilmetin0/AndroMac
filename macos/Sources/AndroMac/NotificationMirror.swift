@@ -53,7 +53,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// `image` is the message's `img`, already validated and re-encoded off the main thread
     /// (Server); nil when there was none, or when the phone sent none because it already did.
-    func show(_ msg: [String: Any], image: NotificationImage.Clean?, from peer: String) {
+    func show(_ msg: [String: Any], image: NotificationImage.Clean?, from peer: String, mode: String?) {
         // Incoming fields are untrusted: we do not assume the sender clipped them (PROTOCOL,
         // incoming data limits). A notification with an empty `id` cannot be correlated, so the
         // message is dropped.
@@ -74,12 +74,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let history = NotificationHistory.shared
         let historyID = Self.identifier(id, peer: peer)
         let actions = redacted ? [] : NotificationAction.parse(msg["actions"])
+        history.prune()
         history.markActive(historyID)
         if silent, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
 
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.
-        let banner = AppModes.shared.showsBanner(pkg)
+        let banner = mode != "history" && AppModes.shared.showsBanner(pkg)
         let keep = AppModes.shared.keepsHistory(pkg)
 
         // Every package without an icon on disk is asked for once per session, whatever this
@@ -101,31 +102,36 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         guard banner else { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
-        let quiet = AppModes.shared.isQuiet(pkg)
+        let summary = redacted ? "" : title + "\n" + text
+        let code = redacted ? nil : VerificationCode.find(title: title, text: text)
+        let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
+            enabled: Store.shared.quietWhileInUse,
+            phoneInUse: msg["phoneInUse"] as? Bool,
+            call: msg["call"] as? Bool == true, hasCode: code != nil
+        )
 
         let content = UNMutableNotificationContent()
+        let privateBanner = UserDefaults.standard.bool(forKey: "appNameOnly")
         // The app's name once: as the title when there is none of its own, else as the subtitle
         // (e-Devlet's title is "e-Devlet", and it showed twice).
-        content.title = redacted || title.isEmpty ? app : title
+        content.title = privateBanner || redacted || title.isEmpty ? app : title
         content.subtitle = content.title.caseInsensitiveCompare(app) == .orderedSame ? "" : app
         // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
         content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
-        content.body = redacted ? String(localized: "Content hidden") : text
-        content.sound = (silent || quiet || !Store.shared.notificationSound) ? nil : .default
+        content.body = privateBanner ? "" : redacted ? String(localized: "Content hidden") : text
+        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : .default
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
         // A web address in the text gets an Open link button; never on a redacted notification.
-        let summary = redacted ? "" : title + "\n" + text
-        let link = redacted ? nil : WebLink.find(in: summary)
+        let link = privateBanner || redacted ? nil : WebLink.find(in: summary)
         if let link { content.userInfo["link"] = link.absoluteString }
         // A one-time code gets Copy code, the same code the panel row offers.
-        let code = redacted ? nil : VerificationCode.find(in: summary)
-        if let code { content.userInfo["code"] = code }
+        if let code, !privateBanner { content.userInfo["code"] = code }
 
         // A category is ALWAYS registered: even with no actions we still offer "Mute".
         content.categoryIdentifier = registerCategory(
-            for: actions, link: link != nil, code: code != nil
+            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil
         )
 
         // Attach the picture or avatar if there is one, the app icon otherwise. The temporary copy
@@ -133,7 +139,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
         // The picture is decrypted into that temporary file only; UserNotifications needs a file.
         var temporaryFile: URL?
-        let pictureData = redacted ? nil : image?.data ?? history.imageData(named: imageName)
+        let pictureData = privateBanner || redacted ? nil : image?.data ?? history.imageData(named: imageName)
         let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
         let picture = pictureData.flatMap { data in
             pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
@@ -157,6 +163,16 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// A single warning so the phone's battery does not die while it is out of reach.
     ///
+    func showFullBattery(phone: String, peer: String) {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Phone fully charged")
+        content.body = phone
+        content.sound = .default
+        center.add(.init(identifier: "andromac.full.\(peer)", content: content, trigger: nil)) { error in
+            if let error { NSLog("AndroMac: \(error.localizedDescription)") }
+        }
+    }
+
     /// The identifier carries the device, so successive warnings from ONE phone replace each other
     /// while two phones can each have their own — a shared identifier would let the second phone's
     /// warning quietly overwrite the first one's.
@@ -258,7 +274,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // PROTOCOL §6.9 — the existing notifications delivered on connect are marked `silent`;
         // showing banners would mean a shower of pop-ups on every connect. They only land in the list.
         let silent = notification.request.content.userInfo["silent"] as? Bool == true
-        return silent ? [.list] : [.banner, .list, .sound]
+        return silent || Snooze.active ? [.list] : [.banner, .list, .sound]
     }
 
     nonisolated func userNotificationCenter(
@@ -315,7 +331,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             await AppModes.shared.mute(pkg, until: Date().addingTimeInterval(3600))
 
         case UNNotificationDefaultActionIdentifier:
-            break        // a plain click: do nothing on the phone
+            guard !id.isEmpty, !peer.isEmpty else { return }
+            await MainActor.run {
+                NotificationHistory.shared.reveal = .init(id: id, peer: peer)
+                AppState.shared.showMainWindow(.notifications)
+            }
 
         case let identifier where identifier.hasPrefix("a"):
             guard let index = Int(identifier.dropFirst()) else { return }

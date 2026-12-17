@@ -11,11 +11,18 @@ struct SettingsList: View {
     @State private var launchAtLogin = Store.shared.launchAtLogin
     @State private var launchError: String?
     @AppStorage("colorIcons") private var colorIcons = true
+    @AppStorage("fullAlert") private var fullAlert = false
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
     @State private var lowBatteryThreshold = Store.shared.lowBatteryThreshold
+    @AppStorage("clipboardDays") private var clipboardDays = 0
+    @AppStorage("muteEnd") private var muteEnd = 0.0
+    @AppStorage("notificationDays") private var notificationDays = 0
+    @AppStorage("appNameOnly") private var appNameOnly = false
+    @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     /// Picked in the main window's sidebar.
     let section: SettingsSection
+    @ObservedObject private var transfer = FileTransfer.shared
     @State private var fileTransfer = Store.shared.fileTransfer
     @State private var fileAutoAccept = Store.shared.fileAutoAccept
     @State private var syncBattery = Store.shared.syncBattery
@@ -27,15 +34,6 @@ struct SettingsList: View {
     @State private var clipboardPull = Store.shared.clipboardPull
     @State private var language = SettingsList.selectedLanguage
     private let initialLanguage = SettingsList.selectedLanguage
-    @ObservedObject private var updates = UpdateCheck.shared
-    @ObservedObject private var updater = Updater.shared
-    @State private var updateCheck = Store.shared.updateCheck
-    @State private var updateAutoInstall = Store.shared.updateAutoInstall
-    @State private var updateBeta = Store.shared.updateBeta
-    @State private var mirrorAudio = Store.shared.mirrorAudio
-    @State private var mirrorScreenOff = Store.shared.mirrorScreenOff
-    @State private var mirrorStayAwake = Store.shared.mirrorStayAwake
-    @State private var mirrorMaxSize = Store.shared.mirrorMaxSize
     @State private var confirmForgetAll = false
     @State private var confirmReset = false
 
@@ -59,7 +57,7 @@ struct SettingsList: View {
             case .calls:
                 BluetoothCallSettings()
                 mirroring
-            case .updates: updatesSection
+            case .updates: UpdateSettings()
             case .privacy:
                 encryption
                 permissions
@@ -97,12 +95,14 @@ struct SettingsList: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle(isOn: $showBatteryInMenuBar) {
-                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show battery percentage in the menu bar"))
+                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"))
             }
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
+        }
 
+        Section {
             Picker(selection: $language) {
                 Text("System").tag("")
                 // The .lproj folders in the bundle determine the list: adding a new translation
@@ -134,7 +134,7 @@ struct SettingsList: View {
             AppearancePicker()
             AccentPicker()
             Toggle(isOn: $colorIcons) {
-                SettingLabel(symbol: "paintpalette", title: String(localized: "Colored icons"))
+                SettingLabel(symbol: "paintpalette", title: String(localized: "Use colored icons"))
             }
         }
     }
@@ -142,6 +142,14 @@ struct SettingsList: View {
     // These controls are also available beside their history lists.
     private var clipboard: some View {
         Section {
+            Picker(selection: $clipboardDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
+            } label: {
+                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
+            }
             Toggle(isOn: $syncClipboard) {
                 SettingLabel(symbol: "doc.on.clipboard", title: String(localized: "Sync clipboard"))
             }
@@ -149,11 +157,18 @@ struct SettingsList: View {
                 Store.shared.syncClipboard = v
                 Task { await ClipboardWatcher.shared.refresh() }
             }
-            Picker(selection: $clipboardAutoSend) {
-                Text("Automatically, when I copy").tag(true)
-                Text("Only when I ask").tag(false)
-            } label: {
-                SettingLabel(symbol: "paperplane", title: String(localized: "Send automatically"))
+            let layout = section == .clipboard
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
+                : AnyLayout(HStackLayout())
+            layout {
+                SettingLabel(symbol: "paperplane", title: String(localized: "Send to phone"))
+                if section != .clipboard { Spacer() }
+                Picker("Send to phone", selection: $clipboardAutoSend) {
+                    Text("When I copy").tag(true)
+                    Text("Only when I ask").tag(false)
+                }
+                .labelsHidden()
+                .fixedSize()
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardAutoSend) { _, v in
@@ -162,13 +177,13 @@ struct SettingsList: View {
             }
 
             Toggle(isOn: $clipboardSkipSensitive) {
-                SettingLabel(symbol: "eye.slash", title: String(localized: "Never send a concealed clipboard"), detail: String(localized: "Keep copies marked as private on this Mac."))
+                SettingLabel(symbol: "eye.slash", title: String(localized: "Keep private copies on this Mac"))
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
 
             Toggle(isOn: $clipboardPull) {
-                SettingLabel(symbol: "arrow.down.doc", title: String(localized: "Ask the phone for its clipboard when the panel opens"))
+                SettingLabel(symbol: "arrow.down.doc", title: String(localized: "Get the phone’s clipboard when opening the panel"))
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
@@ -177,18 +192,61 @@ struct SettingsList: View {
         } footer: {
             // Being straight about the asymmetry is better than a symmetric-looking setting that
             // silently does nothing in one direction.
-            Text("Instant with \"Display over other apps\" allowed on the phone, otherwise the phone asks first.").formNote()
+            Text("To skip confirmation, allow AndroMac to display over other apps on the phone.").formNote()
         }
     }
 
     private var notifications: some View {
         Section {
+            Picker(selection: $notificationDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
+            } label: {
+                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
+            }
+            LabeledContent {
+                Menu {
+                    ForEach(Snooze.options, id: \.self) { option in
+                        Button(option.label) { option.select() }
+                    }
+                } label: {
+                    let end = Date(timeIntervalSince1970: muteEnd)
+                    if !Snooze.active { Text("Off") }
+                    else { Text(end == .distantFuture ? Snooze.indefinite.label : end.formatted()) }
+                }.fixedSize()
+            } label: {
+                SettingLabel(symbol: "moon", title: String(localized: "Mute all notifications"))
+            }
+            .task(id: muteEnd) {
+                let end = Date(timeIntervalSince1970: muteEnd)
+                guard end > Date(), end < .distantFuture else { return }
+                try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow), tolerance: .seconds(1))
+                if !Task.isCancelled && !DemoMode.isOn && !Snooze.active { muteEnd = 0 }
+            }
             Toggle(isOn: $syncNotifications) {
-                SettingLabel(symbol: "bell", title: String(localized: "Mirror notifications"))
+                SettingLabel(symbol: "bell", title: String(localized: "Show phone notifications"))
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
+            if Store.shared.pairedDevices.count > 1 {
+                ForEach(Store.shared.pairedDevices) { phone in
+                    PhoneAlerts(phone: phone).disabled(!syncNotifications)
+                }
+            }
+            Toggle(isOn: $quietWhileInUse) {
+                SettingLabel(symbol: "iphone.radiowaves.left.and.right", title: String(localized: "Silence alerts while using the phone"),
+                             detail: String(localized: "Calls and verification codes still alert you."))
+            }
+            .disabled(!syncNotifications)
+            .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
+            Toggle(isOn: $appNameOnly) {
+                SettingLabel(symbol: "eye.slash", title: String(localized: "Show only the app name in banners"),
+                             detail: String(localized: "The panel and history keep what the phone sends. Title only limits what leaves the phone."))
+            }
+            .disabled(!syncNotifications)
             Toggle(isOn: $notificationSound) {
-                SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Play a sound for mirrored notifications"))
+                SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Play notification sounds"))
             }
             .disabled(!syncNotifications)
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
@@ -209,159 +267,34 @@ struct SettingsList: View {
             }
             .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
             Toggle(isOn: $fileAutoAccept) {
-                SettingLabel(symbol: "checkmark.circle", title: String(localized: "Accept files automatically"))
+                SettingLabel(symbol: "checkmark.circle", title: String(localized: "Accept files from all paired phones without asking"))
             }
             .disabled(!fileTransfer)
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
+            LabeledContent {
+                Button(transfer.folderPath.isEmpty ? String(localized: "Downloads") : transfer.folderPath) {
+                    transfer.chooseFolder()
+                }.lineLimit(1).truncationMode(.middle)
+                if !transfer.folderPath.isEmpty {
+                    Button("Use Downloads") { try? transfer.setFolder(nil) }
+                }
+            } label: {
+                SettingLabel(symbol: "folder", title: String(localized: "Save files to"))
+            }
         } header: {
             Text("Files")
-        } footer: {
-            Text("Files are saved to Downloads. Auto-accept applies to every paired phone.").formNote()
         }
     }
 
     private var mirroring: some View {
         Section {
-            Toggle(isOn: $mirrorAudio) {
-                SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Play the phone's sound on the Mac"))
-            }
-            .onChange(of: mirrorAudio) { _, v in Store.shared.mirrorAudio = v }
-            Toggle(isOn: $mirrorScreenOff) {
-                SettingLabel(symbol: "iphone.slash", title: String(localized: "Turn off the phone's screen while mirroring"))
-            }
-            .onChange(of: mirrorScreenOff) { _, v in Store.shared.mirrorScreenOff = v }
-            Toggle(isOn: $mirrorStayAwake) {
-                SettingLabel(symbol: "powerplug", title: String(localized: "Keep the phone awake while plugged in"), detail: String(localized: "Prevent sleep while mirroring a phone connected to power."))
-            }
-            .onChange(of: mirrorStayAwake) { _, v in Store.shared.mirrorStayAwake = v }
-            Picker(selection: $mirrorMaxSize) {
-                Text("Full").tag(0)
-                Text("1920").tag(1920)
-                Text("1280").tag(1280)
-                Text("1024").tag(1024)
-            } label: {
-                SettingLabel(symbol: "aspectratio", title: String(localized: "Resolution"), detail: String(localized: "Lower resolutions use less bandwidth."))
-            }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
-            .onChange(of: mirrorMaxSize) { _, v in Store.shared.mirrorMaxSize = v }
-            LabeledContent {
-                Text(mirrorTools)
-            } label: {
-                SettingLabel(symbol: "rectangle.on.rectangle", title: "scrcpy")
-            }
+            MirrorOptions(device: state.focusedDevice?.id)
+            Text("Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.").formNote()
+            ScrcpySettings()
         } header: {
             Text("Screen mirroring")
         } footer: {
             Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
-        }
-    }
-
-    /// Where the running copy of scrcpy comes from, so a bug report can say. Looked up when the
-    /// settings open, not on every redraw: it stats a handful of paths.
-    @State private var mirrorTools: String = {
-        guard let tools = ScreenMirror.Tools.find() else { return String(localized: "Not installed") }
-        return tools.server == nil ? tools.scrcpy.path : String(localized: "Included")
-    }()
-
-    /// Laid out as System Settings → Software Update: what runs and what is new first, the
-    /// automatic switches under it.
-    @ViewBuilder
-    private var updatesSection: some View {
-        Section {
-            // The version is the first thing asked for in a bug report; the GitHub mark beside it
-            // opens the repository, where the report goes.
-            LabeledContent {
-                HStack(spacing: Theme.Space.small) {
-                    Text(Self.version).textSelection(.enabled)
-                    Link(destination: Release.repositoryURL) {
-                        Image("GitHubMark")
-                            .resizable()
-                            .frame(width: 14, height: 14)
-                    }
-                    .foregroundStyle(.secondary)
-                    .help("AndroMac on GitHub")
-                    .accessibilityLabel("AndroMac on GitHub")
-                }
-            } label: {
-                SettingLabel(symbol: "info.circle", title: String(localized: "Version"))
-            }
-            LabeledContent {
-                HStack(spacing: Theme.Space.small) {
-                    Button("Check now") { Task { await updates.checkNow(manual: true) } }
-                        .disabled(updates.checking || updater.phase.busy)
-                    if let release = updates.available {
-                        if !Updater.canInstall(release) {
-                            Button(String(localized: "Open the release page")) {
-                                NSWorkspace.shared.open(release.url)
-                            }
-                        } else if updater.readyLabel == release.label || installFailed {
-                            // Downloaded and verified already, or stopped on the way: straight to it.
-                            Button(installFailed ? String(localized: "Try again") : String(localized: "Install now")) {
-                                Task { await updater.install(release) }
-                            }
-                            .keyboardShortcut(.defaultAction)
-                            .disabled(updater.phase.busy)
-                        } else {
-                            // The window shows the notes first; Install now is its default button.
-                            Button(String(localized: "Install \(release.label)")) {
-                                UpdateWindow.show(release)
-                            }
-                            .keyboardShortcut(.defaultAction)
-                            .disabled(updater.phase.busy)
-                        }
-                    }
-                }
-            } label: {
-                SettingLabel(symbol: updates.available == nil ? "checkmark.circle" : "arrow.down.circle",
-                             title: String(localized: "Status"), detail: updateStatus)
-            }
-            if case .downloading(let percent) = updater.phase {
-                ProgressView(value: Double(percent), total: 100)
-            }
-            if let installStatus {
-                Text(installStatus)
-                    .font(Theme.Font.label)
-                    .foregroundStyle(installFailed ? .red : .secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-
-        Section {
-            Toggle(isOn: $updateCheck) {
-                SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Check for updates"))
-            }
-            .onChange(of: updateCheck) { _, v in
-                Store.shared.updateCheck = v
-                if v { updates.checkIfDue() }
-            }
-            Toggle(isOn: $updateAutoInstall) {
-                // Homebrew only ever carries stable releases.
-                SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install updates automatically"),
-                             detail: Updater.homebrew != nil && !updateBeta
-                                ? String(localized: "Updates through Homebrew") : String(localized: "Updates itself"))
-            }
-            .onChange(of: updateAutoInstall) { _, v in
-                Store.shared.updateAutoInstall = v
-                if !v { updater.cancelWaiting() }
-            }
-            Toggle(isOn: $updateBeta) {
-                SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
-                             detail: String(localized: "Use development builds on this Mac and its paired phones."))
-            }
-            .onChange(of: updateBeta) { _, v in
-                // Already stored: the phone moved its switch and this one followed.
-                guard v != Store.shared.updateBeta else { return }
-                Store.shared.updateBeta = v
-                updates.channelChanged()
-                // One channel on both sides: the phones move their own switch (PROTOCOL §5).
-                Task { await Server.shared.send(["t": "update_channel", "nightly": v]) }
-            }
-            .onReceive(updates.$followedChannel) { _ in updateBeta = Store.shared.updateBeta }
-        } header: {
-            Text("Automatic updates")
-        } footer: {
-            Text("Asks api.github.com once a day, sending only the app version.").formNote()
         }
     }
 
@@ -373,7 +306,9 @@ struct SettingsList: View {
         ForEach(Store.shared.pairedDevices) { device in
             Section {
                 LabeledContent {
-                    Button("Forget", role: .destructive) { unpair(device.id) }
+                    Button("Forget…", role: .destructive) {
+                        DeviceCard.confirmForget(device, title: DeviceCard.name(device, nil))
+                    }
                         .controlSize(.small)
                 } label: {
                     TimelineView(.everyMinute) { context in
@@ -408,7 +343,7 @@ struct SettingsList: View {
                     // It also wipes both histories and the app list, so it asks first.
                     Button("Forget all devices", role: .destructive) { confirmForgetAll = true }
                         .confirmationDialog("Forget all devices?", isPresented: $confirmForgetAll) {
-                            Button("Forget all devices", role: .destructive) { unpair(nil) }
+                            Button("Forget all devices", role: .destructive) { unpairAll() }
                         } message: {
                             Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
                         }
@@ -423,34 +358,15 @@ struct SettingsList: View {
                 SettingLabel(symbol: "laptopcomputer", title: String(localized: "This Mac"))
             }
         }
-        if !state.macEndpoints.isEmpty {
-            Section("This Mac’s addresses") {
-                ForEach(state.macEndpoints, id: \.self) { endpoint in
-                    LabeledContent {
-                        Button {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(endpoint, forType: .string)
-                        } label: {
-                            Label("Copy address", systemImage: "doc.on.doc")
-                                .labelStyle(.iconOnly)
-                        }
-                        .controlSize(.small)
-                        .help("Copy address")
-                    } label: {
-                        Text(endpoint)
-                            .monospaced()
-                            .textSelection(.enabled)
-                    }
-                }
-            }
-        }
-
-        // What every phone reports about itself; off, the phone never sends it.
         Section("Battery and media") {
             Toggle(isOn: $syncBattery) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
             }
             .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
+            Toggle(isOn: $fullAlert) {
+                SettingLabel(symbol: "battery.100percent.bolt", title: String(localized: "Alert me when fully charged"))
+            }
+            .disabled(!syncBattery)
             Toggle(isOn: $lowBatteryAlert) {
                 SettingLabel(symbol: "battery.25percent", title: String(localized: "Alert me on low battery"))
             }
@@ -459,20 +375,44 @@ struct SettingsList: View {
             Picker(selection: $lowBatteryThreshold) {
                 ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
             } label: {
-                SettingLabel(symbol: "gauge.with.dots.needle.33percent", title: String(localized: "Alert threshold"))
+                SettingLabel(symbol: "gauge.with.dots.needle.33percent", title: String(localized: "Alert at"))
             }
             .pickerStyle(.segmented)
             .controlSize(.small)
             .disabled(!syncBattery || !lowBatteryAlert)
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
             Toggle(isOn: $syncMedia) {
-                SettingLabel(symbol: "music.note", title: String(localized: "Show what's playing"))
+                SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
             }
             .onChange(of: syncMedia) { _, v in
                 Store.shared.syncMedia = v
                 // The device card reads the switch from `Store`, which publishes nothing:
                 // without this the last track stays on screen until something else redraws.
                 if !v { state.objectWillChange.send() }
+            }
+        }
+
+        if !state.macEndpoints.isEmpty {
+            Section {
+                TitleDisclosure("This Mac’s addresses") {
+                    ForEach(state.macEndpoints, id: \.self) { endpoint in
+                        LabeledContent {
+                            Button {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(endpoint, forType: .string)
+                            } label: {
+                                Label("Copy address", systemImage: "doc.on.doc")
+                                    .labelStyle(.iconOnly)
+                            }
+                            .controlSize(.small)
+                            .help("Copy address")
+                        } label: {
+                            Text(endpoint)
+                                .monospaced()
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
             }
         }
 
@@ -496,7 +436,7 @@ struct SettingsList: View {
         } header: {
             Text("Permissions")
         } footer: {
-            Text("Android permissions are on the phone, in AndroMac → Permissions").formNote()
+            Text("On the phone, open AndroMac → Permissions.").formNote()
         }
         .onAppear { SystemPermissions.shared.refresh() }
     }
@@ -509,7 +449,7 @@ struct SettingsList: View {
                          title: String(localized: "End-to-end encrypted"),
                          detail: String(localized: "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service."))
         } footer: {
-            Text("Stored only on this Mac. Cleared when you forget all devices.").formNote()
+            Text("Forgetting all phones clears notification and clipboard history on this Mac.").formNote()
         }
     }
 
@@ -571,7 +511,7 @@ struct SettingsList: View {
     /// State, then what tells two phones apart: where it is on the Wi-Fi and when it was last here.
     private func deviceDetail(_ device: PairedDevice, now: Date) -> String {
         let parts: [String?]
-        if let live = state.devices.first(where: { $0.id == device.id }) {
+        if state.devices.contains(where: { $0.id == device.id }) {
             parts = [String(localized: "Connected")]
         } else {
             parts = [String(localized: "Offline"),
@@ -580,20 +520,12 @@ struct SettingsList: View {
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// Forget one device, or every device when `id` is nil. A forgotten phone is hung up on at
-    /// once; forgetting one leaves the other phones connected (PROTOCOL §3).
-    private func unpair(_ id: String?) {
-        if let id {
-            Store.shared.unpair(id: id)
-            Task { await Server.shared.disconnect(id) }
-            return
-        } else {
-            Store.shared.unpairAll()
-            NotificationHistory.shared.clear()
-            ClipboardHistory.shared.clear()
-            AppModes.shared.clear()
-            IconCache.shared.clear()
-        }
+    private func unpairAll() {
+        Store.shared.unpairAll()
+        NotificationHistory.shared.clear()
+        ClipboardHistory.shared.clear()
+        AppModes.shared.clear()
+        IconCache.shared.clear()
         Task { await Server.shared.stop(); await Server.shared.start() }
     }
 
@@ -622,6 +554,122 @@ struct SettingsList: View {
                           "relaunch", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
         try? task.run()
         NSApp.terminate(nil)
+    }
+}
+
+private struct UpdateSettings: View {
+    @ObservedObject private var updates = UpdateCheck.shared
+    @ObservedObject private var updater = Updater.shared
+    @State private var updateCheck = Store.shared.updateCheck
+    @State private var updateAutoInstall = Store.shared.updateAutoInstall
+    @State private var updateBeta = Store.shared.updateBeta
+
+    /// Laid out as System Settings → Software Update: what runs and what is new first, the
+    /// automatic switches under it.
+    var body: some View {
+        Section {
+            // The version is the first thing asked for in a bug report; the GitHub mark beside it
+            // opens the repository, where the report goes.
+            LabeledContent {
+                HStack(spacing: Theme.Space.small) {
+                    Text(Self.version).textSelection(.enabled)
+                    Link(destination: Release.repositoryURL) {
+                        Image("GitHubMark")
+                            .resizable()
+                            .frame(width: 14, height: 14)
+                    }
+                    .foregroundStyle(.secondary)
+                    .help("AndroMac on GitHub")
+                    .accessibilityLabel("AndroMac on GitHub")
+                }
+            } label: {
+                SettingLabel(symbol: "info.circle", title: String(localized: "Version"))
+            }
+            LabeledContent {
+                HStack(spacing: Theme.Space.small) {
+                    Button("Check now") { Task { await updates.checkNow(manual: true) } }
+                        .disabled(updates.checking || updater.phase.busy)
+                    if let release = updates.available {
+                        if !Updater.canInstall(release) {
+                            Button(String(localized: "Open the release page")) {
+                                NSWorkspace.shared.open(release.url)
+                            }
+                        } else if updater.readyLabel == release.label || installFailed {
+                            // Downloaded and verified already, or stopped on the way: straight to it.
+                            Button(installFailed ? String(localized: "Try again") : String(localized: "Install now")) {
+                                Task { await updater.install(release) }
+                            }
+                            .keyboardShortcut(.defaultAction)
+                            .disabled(updater.phase.busy)
+                        } else {
+                            // The window shows the notes first; Install now is its default button.
+                            Button(String(localized: "Install \(release.label)")) {
+                                UpdateWindow.show(release)
+                            }
+                            .keyboardShortcut(.defaultAction)
+                            .disabled(updater.phase.busy)
+                        }
+                    }
+                }
+            } label: {
+                SettingLabel(symbol: updates.available == nil ? "checkmark.circle" : "arrow.down.circle",
+                             title: String(localized: "Status"), detail: updateStatus)
+            }
+            if case .downloading(let percent) = updater.phase {
+                ProgressView(value: Double(percent), total: 100)
+                    .accessibilityLabel(Text("Update"))
+            }
+            if let installStatus {
+                Text(installStatus)
+                    .font(Theme.Font.label)
+                    .foregroundStyle(installFailed ? .red : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        Section {
+            Toggle(isOn: $updateCheck) {
+                SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Check for updates daily"))
+            }
+            .onChange(of: updateCheck) { _, v in
+                Store.shared.updateCheck = v
+                if v { updates.checkIfDue() }
+            }
+            Toggle(isOn: $updateAutoInstall) {
+                // Homebrew only ever carries stable releases.
+                SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install AndroMac updates automatically"),
+                             detail: Updater.homebrew != nil && !updateBeta ? String(localized: "Updates through Homebrew") : nil)
+            }
+            .onChange(of: updateAutoInstall) { _, v in
+                Store.shared.updateAutoInstall = v
+                if !v { updater.cancelWaiting() }
+            }
+            Toggle(isOn: $updateBeta) {
+                SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
+                             detail: String(localized: "Use development builds on this Mac and its paired phones."))
+            }
+            .onChange(of: updateBeta) { _, v in
+                // Already stored: the phone moved its switch and this one followed.
+                guard v != Store.shared.updateBeta else { return }
+                Store.shared.updateBeta = v
+                updates.channelChanged()
+                // One channel on both sides: the phones move their own switch (PROTOCOL §5).
+                Task { await Server.shared.send(["t": "update_channel", "nightly": v]) }
+            }
+            .onReceive(updates.$followedChannel) { _ in updateBeta = Store.shared.updateBeta }
+        } header: {
+            Text("Automatic updates")
+        } footer: {
+            Text("Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.").formNote()
+        }
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        let commit = info?["AndroMacCommit"] as? String ?? "local"
+        return "\(short) (\(build) · \(commit))"
     }
 
     /// What the installer is doing, or why it stopped. Nil while it has nothing to say.
@@ -652,14 +700,6 @@ struct SettingsList: View {
         }
         return String(localized: "Up to date · checked \(ago)")
     }
-
-    private static var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
-        let commit = info?["AndroMacCommit"] as? String ?? "local"
-        return "\(short) (\(build) · \(commit))"
-    }
 }
 
 extension View {
@@ -667,7 +707,7 @@ extension View {
     /// trails it otherwise).
     func formNote() -> some View {
         self.font(Theme.Font.label)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.detail)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -720,7 +760,7 @@ private struct SettingsHeader: View {
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
             AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
-            Text(section.title).font(Theme.Font.heading)
+            Text(section.title).font(Theme.Font.pageTitle)
             Spacer(minLength: 0)
         }
         .padding(.vertical, Theme.Space.small)
@@ -745,14 +785,10 @@ private struct MetricsSection: View {
             row("arrow.clockwise", String(localized: "Reconnects"), "\(stats.reconnects)")
             let topTypes = stats.topTypes
             if !topTypes.isEmpty {
-                row("chart.bar", String(localized: "Most frequent"),
+                row("list.number", String(localized: "Most frequent"),
                     topTypes.map { "\($0.type) ×\($0.count)" }.joined(separator: ", "))
             }
-            LabeledContent {
-                Button("Reset counters") { stats.reset() }
-            } label: {
-                EmptyView()
-            }
+            Button("Reset counters") { stats.reset() }
         } header: {
             Text("Metrics")
         }
@@ -763,6 +799,188 @@ private struct MetricsSection: View {
             Text(verbatim: value)
         } label: {
             SettingLabel(symbol: symbol, title: title)
+        }
+    }
+}
+
+/// A disclosure group whose whole title row opens it, as in System Settings; SwiftUI's own
+/// opens only from its chevron on macOS.
+struct TitleDisclosure<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
+    @State private var open = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) { content() } label: {
+            Button {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { open.toggle() }
+            } label: {
+                Text(title).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+extension Snooze {
+    var label: String {
+        switch self {
+        case .off: String(localized: "Resume alerts")
+        case .hour: String(localized: "Mute for 1 Hour")
+        case .evening: String(localized: "Mute until 6 PM")
+        case .tomorrow: String(localized: "Mute until tomorrow at 8 AM")
+        case .indefinite: String(localized: "Mute until turned off")
+        }
+    }
+
+    static var options: [Self] {
+        allCases.filter { ($0 != .off || active) && ($0 != .evening || Calendar.current.component(.hour, from: Date()) < 18) }
+    }
+
+    func select() { UserDefaults.standard.set(end().timeIntervalSince1970, forKey: "muteEnd") }
+}
+
+private struct PhoneAlerts: View {
+    let phone: PairedDevice
+    @AppStorage private var mode: String
+
+    init(phone: PairedDevice) {
+        self.phone = phone
+        _mode = AppStorage(wrappedValue: "default", "alerts." + phone.id)
+    }
+
+    var body: some View {
+        Picker(selection: $mode) {
+            Text("Use shared settings").tag("default")
+            Text("Silent banners").tag("silent")
+            Text("History only").tag("history")
+            Text("Off").tag("off")
+        } label: {
+            SettingLabel(symbol: "smartphone", title: AppState.displayName(phone.name) ?? String(localized: "Phone"))
+        }
+    }
+}
+
+struct MirrorOptions: View {
+    let device: String?
+    var compact = false
+
+    /// Row icons as on every settings page; the phone card's menu stays text only.
+    @ViewBuilder
+    private func label(_ symbol: String, _ title: String.LocalizationValue) -> some View {
+        if compact { Text(String(localized: title)) } else { SettingLabel(symbol: symbol, title: String(localized: title)) }
+    }
+    @ObservedObject private var mirror = ScreenMirror.shared
+    private var q: Scrcpy.Quality { mirror.quality }
+
+    private func field<T>(_ key: WritableKeyPath<Scrcpy.Quality, T>) -> Binding<T> {
+        Binding(get: { q[keyPath: key] }, set: { value in
+            var next = q
+            next[keyPath: key] = value
+            next.profile = nil
+            mirror.quality = next
+        })
+    }
+
+    private var profile: Binding<Scrcpy.Resolution?> {
+        Binding(get: { q.profile }, set: { value in
+            guard let value else { return }
+            var next = Scrcpy.Quality(profile: value)
+            next.audio = q.audio
+            next.source = q.source
+            next.screenOff = q.screenOff
+            next.awake = q.awake
+            next.onTop = q.onTop
+            mirror.quality = next
+        })
+    }
+
+    var body: some View {
+        let caps = device.flatMap { mirror.capabilities[$0] }
+        let rates = caps?.rates ?? []
+        let codecs = caps?.codecs ?? []
+        Picker(selection: profile) {
+            Text("Automatic").tag(Scrcpy.Resolution.automatic as Scrcpy.Resolution?)
+            Text("Full").tag(Scrcpy.Resolution.native as Scrcpy.Resolution?)
+            Text("High").tag(Scrcpy.Resolution.high as Scrcpy.Resolution?)
+            Text("Balanced").tag(Scrcpy.Resolution.balanced as Scrcpy.Resolution?)
+            Text("Battery saver").tag(Scrcpy.Resolution.battery as Scrcpy.Resolution?)
+            if q.profile == nil { Text("Custom").tag(nil as Scrcpy.Resolution?) }
+        } label: { label("dial.medium", "Quality") }
+        Picker(selection: field(\.size)) {
+            Text("Automatic").tag(-1)
+            Text("Phone’s native resolution").tag(0)
+            ForEach(Array(Set([1024, 1280, 1920, 2560, 3840, q.size].filter { $0 > 0 })).sorted(), id: \.self) { size in
+                Text(verbatim: "\(size) px").tag(size)
+            }
+        } label: { label("aspectratio", "Maximum resolution") }
+        if !compact {
+            MirrorNumber(label: "Long edge (px)", value: field(\.size), range: 128...16384)
+            if q.size == -1 { Text("Up to \(ScreenMirror.displayPixels) px on the long edge").formNote() }
+            MirrorNumber(label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
+        } else {
+            Picker(selection: field(\.mbps)) {
+                ForEach(Array(Set([2, 4, 8, 12, 16, 24, 32, q.mbps])).sorted(), id: \.self) { rate in
+                    Text(verbatim: String(rate)).tag(rate)
+                }
+            } label: { label("speedometer", "Bit rate (Mb/s)") }
+        }
+        if caps != nil {
+            Picker(selection: Binding(get: { rates.contains(q.fps) ? q.fps : 0 },
+                                                    set: { field(\.fps).wrappedValue = $0 })) {
+                Text("Automatic").tag(0)
+                ForEach(rates, id: \.self) { rate in Text(verbatim: "\(rate) FPS").tag(rate) }
+            } label: { label("film", "Frame rate") }
+            if let first = codecs.first {
+                Picker(selection: Binding(get: { codecs.contains(q.codec) ? q.codec : first },
+                                                        set: { field(\.codec).wrappedValue = $0 })) {
+                    ForEach(codecs, id: \.self) { codec in Text(verbatim: codec.uppercased()).tag(codec) }
+                } label: { label("cpu", "Video codec") }
+            }
+        } else if !compact {
+            Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
+        }
+        Toggle(isOn: field(\.audio)) { label("speaker.wave.2", "Play the phone's sound on the Mac") }
+        if q.audio {
+            Picker(selection: field(\.source)) {
+                Text("Phone output").tag("output")
+                Text("App playback").tag("playback")
+                Text("Phone microphone").tag("mic")
+            } label: { label("mic", "Audio source") }
+        }
+        Toggle(isOn: field(\.screenOff)) { label("iphone.slash", "Turn off the phone's screen while mirroring") }
+        Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
+        Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
+    }
+}
+
+private struct MirrorNumber: View {
+    let label: LocalizedStringKey
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    @State private var draft = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        LabeledContent(label) {
+            TextField(label, text: $draft, prompt: Text("Custom"))
+                .labelsHidden().textFieldStyle(.roundedBorder)
+                .frame(width: 90).multilineTextAlignment(.trailing).focused($editing)
+                .onChange(of: value, initial: true) { _, number in
+                    if !editing { draft = number > 0 ? String(number) : "" }
+                }
+                .onChange(of: draft) { _, text in
+                    if editing, let number = Int(text), range.contains(number), number != value { value = number }
+                }
+                .onChange(of: editing) { _, active in
+                    if !active { draft = value > 0 ? String(value) : "" }
+                }
         }
     }
 }

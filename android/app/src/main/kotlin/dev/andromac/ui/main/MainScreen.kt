@@ -2,6 +2,7 @@ package dev.andromac.ui.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /** What the home screen shows; [dev.andromac.ui.MainActivity] rebuilds it whenever something changes. */
@@ -84,27 +86,27 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             IconButton(onClick = actions.onSettings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title)) }
         },
     ) {
-        item {
+        item(key = "connection", contentType = "connection") {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary,
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
         }
-        if (ui.missingPermissions.isNotEmpty()) item { PermissionCard(ui.missingPermissions, actions) }
-        if (ui.guide != null) item { ConnectionGuide(ui.guide, onHelp = actions.onHelp) }
-        if (ui.updateBody != null) item {
+        if (ui.missingPermissions.isNotEmpty()) item(key = "permissions", contentType = "permissions") { PermissionCard(ui.missingPermissions, actions) }
+        if (ui.guide != null) item(key = "guide", contentType = "guide") { ConnectionGuide(ui.guide, onHelp = actions.onHelp) }
+        if (ui.updateBody != null) item(key = "update", contentType = "update") {
             GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate) }
             }
         }
-        if (ui.versionMismatch != null) item {
+        if (ui.versionMismatch != null) item(key = "mismatch", contentType = "mismatch") {
             GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
-        item { SectionHeader(stringResource(R.string.home_section_actions)) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+        item(key = "actions-heading", contentType = "heading") { SectionHeader(stringResource(R.string.home_section_actions)) }
+        item(key = "actions", contentType = "actions") {
+            FlowRow(maxItemsInEachRow = if (compactTextLayout()) 1 else 2, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                 ActionTile(
                     stringResource(R.string.sync_clipboard), R.drawable.ic_send, actions.onSendClip,
                     Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
@@ -115,13 +117,13 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 )
             }
         }
-        item {
+        item(key = "history", contentType = "history") {
             GroupCard {
                 item { NavRow(stringResource(R.string.history_title), subtitle = ui.clipPreview, subtitleLines = 1, icon = R.drawable.ic_clipboard, onClick = actions.onHistory) }
             }
         }
-        item { SectionHeader(stringResource(R.string.section_sync)) }
-        item {
+        item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync)) }
+        item(key = "sync", contentType = "sync") {
             GroupCard {
                 item {
                     SwitchRow(
@@ -154,17 +156,17 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
 
 @Composable
 private fun PermissionCard(missing: List<Permission>, actions: MainActions) {
-    GroupCard(container = MaterialTheme.colorScheme.errorContainer) {
+    GroupCard() {
         block {
             Row(Modifier.padding(start = AndroMacSpacing.l, end = AndroMacSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.primary)
                 Text(
                     stringResource(R.string.permission_banner_title), style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f).padding(start = AndroMacSpacing.l),
                 )
                 IconButton(onClick = actions.onDismissPermissions) {
-                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.permission_banner_dismiss), tint = MaterialTheme.colorScheme.onErrorContainer)
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.permission_banner_dismiss), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -199,7 +201,7 @@ fun UpdateOfferDialog(
             }
         },
         dismissButton = {
-            Row {
+            FlowRow {
                 TextButton(onClick = onSkip) { Text(stringResource(R.string.update_skip)) }
                 TextButton(onClick = onLater) { Text(stringResource(R.string.update_later)) }
             }

@@ -8,16 +8,19 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,10 +56,23 @@ class ClipboardHistoryActivity : ComponentActivity() {
         bridge = ClipboardBridge(this, Store(this))
         setAndroMacContent {
             val history = entries
+            var confirmClear by remember { mutableStateOf(false) }
+            if (confirmClear) AlertDialog(
+                onDismissRequest = { confirmClear = false },
+                title = { Text(stringResource(R.string.history_clear_confirm)) },
+                confirmButton = {
+                    TextButton(onClick = { confirmClear = false; ClipHistory.clear() }) {
+                        Text(stringResource(R.string.history_clear))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) }
+                },
+            )
             AndroMacScaffold(
                 stringResource(R.string.history_title), onBack = ::finish,
                 actions = {
-                    if (history.isNotEmpty()) IconButton(onClick = { ClipHistory.clear() }) {
+                    if (history.isNotEmpty()) IconButton(onClick = { confirmClear = true }) {
                         Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.history_clear))
                     }
                 },
@@ -65,7 +81,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                 if (history.isEmpty()) {
                     item { NoteText(stringResource(R.string.history_empty)) }
                 } else {
-                    itemsIndexed(history, key = { _, row -> row.id }) { index, entry ->
+                    itemsIndexed(history, key = { _, row -> row.id }, contentType = { _, _ -> "clip" }) { index, entry ->
                         val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
                         SegmentRow(
                             segment = Segment(ListItemDefaults.segmentedShapes(index, history.size), MaterialTheme.colorScheme.surfaceContainer),
@@ -82,7 +98,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                                 }
                             },
                             modifier = Modifier.animateItem(),
-                            interaction = Modifier.combinedClickable(role = Role.Button, onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
+                            interaction = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
                         ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                     }
                     item { NoteText(stringResource(R.string.history_note), Modifier.padding(top = AndroMacSpacing.xs)) }

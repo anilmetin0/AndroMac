@@ -1,0 +1,114 @@
+import Foundation
+import Testing
+@testable import AndroMacKit
+
+struct ScrcpyTests {
+    @Test func resolutionPreferences() {
+        typealias Size = Scrcpy.Resolution
+        #expect([0, 1920, 1280, 1024].compactMap(Size.init(rawValue:)) == [.native, .high, .balanced, .battery])
+        #expect(Size.native.arguments(displayPixels: 1500).isEmpty)
+        #expect(Size.automatic.arguments(displayPixels: 1500) == ["--max-size=1500"])
+        #expect(Size.high.arguments(displayPixels: 1500) == ["--max-size=1920"])
+        #expect(Size.balanced.arguments(displayPixels: 1500) == ["--max-size=1280", "--video-bit-rate=4M", "--max-fps=60"])
+        #expect(Size.battery.arguments(displayPixels: 1500) == ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"])
+    }
+
+    @Test func qualityMigrationAndCapabilities() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let phone = Scrcpy.Capabilities(display: "supportedRefreshRates [120.00001, 30.0] supportedModes [{fps=60.0}]",
+                                        encoders: "--video-codec=h264 a\n--video-codec=h265 b")
+        #expect(phone.rates == [30, 60, 120])
+        #expect(phone.codecs == ["h264", "h265"])
+        for profile in Scrcpy.Resolution.allCases {
+            defaults.set(profile.rawValue, forKey: "mirrorMaxSize")
+            let q = Scrcpy.Quality.load(defaults)
+            #expect(q.arguments(displayPixels: 1600, capabilities: phone) == profile.arguments(displayPixels: 1600) + ["--stay-awake"])
+        }
+        defaults.set(false, forKey: "mirrorAudio")
+        defaults.set(false, forKey: "mirrorStayAwake")
+        defaults.set(true, forKey: "mirrorScreenOff")
+        var q = Scrcpy.Quality.load(defaults)
+        #expect(!q.audio && !q.awake && q.screenOff)
+        q.profile = nil
+        q.size = 1728
+        q.codec = "av1"
+        q.fps = 90
+        defaults.set(try JSONEncoder().encode(q), forKey: "mirrorQuality")
+        #expect(Scrcpy.Quality.load(defaults) == q)
+        #expect(q.arguments(displayPixels: 1600, capabilities: phone) == ["--max-size=1728", "--video-bit-rate=2M", "--no-audio", "--turn-screen-off"])
+    }
+
+    @Test func checkInterval() {
+        let now = Date()
+        #expect(!Scrcpy.checkDue(last: now.addingTimeInterval(-86399), now: now, interval: 86400))
+        #expect(Scrcpy.checkDue(last: now.addingTimeInterval(-86400), now: now, interval: 86400))
+        #expect(Scrcpy.checkDue(last: now.addingTimeInterval(1), now: now, interval: 86400))
+        #expect(Scrcpy.newer("5.1", than: "5.0.1"))
+    }
+
+    @Test func versionsAndDigest() {
+        #expect(Scrcpy.newer("5.10", than: "5.9.9"))
+        #expect(!Scrcpy.newer("5.1", than: "5.1.0"))
+        #expect(!Scrcpy.newer("../6.0", than: "5.1"))
+        #expect(Scrcpy.digest(Data("abc".utf8)) == "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        #expect(throws: Scrcpy.Failure.self) {
+            try Scrcpy.install(Data(), digest: "sha256:abc", folder: "v", version: "5.1", in: .temporaryDirectory) { _ in }
+        }
+    }
+
+    @Test func archiveLimitIncludesTheLastChunk() throws {
+        func read(limit: Int) throws -> Data {
+            let pipe = Pipe()
+            try pipe.fileHandleForWriting.write(contentsOf: Data([1, 2, 3]))
+            try pipe.fileHandleForWriting.close()
+            return try Scrcpy.readArchive(pipe.fileHandleForReading, limit: limit)
+        }
+        #expect(try read(limit: 3) == Data([1, 2, 3]))
+        #expect(throws: Scrcpy.Failure.self) { try read(limit: 2) }
+    }
+
+    @Test func pathsAndLinks() throws {
+        func entry(_ path: String, type: UInt8 = 48) -> Data {
+            var data = Data(count: 1024)
+            data.replaceSubrange(0..<path.utf8.count, with: path.utf8)
+            data[124] = 49
+            data[156] = type
+            return data
+        }
+        let valid = Scrcpy.files.reduce(Data()) { $0 + entry("v/" + $1) } + Data(count: 1024)
+        #expect(try Scrcpy.unpack(valid, folder: "v").count == 5)
+        for bad in [entry("/tmp/a"), entry("v/../a"), entry("../a"), entry("v/a", type: 50), entry("v/a", type: 49)] {
+            #expect(throws: Scrcpy.Failure.self) { try Scrcpy.unpack(bad + valid, folder: "v") }
+        }
+    }
+
+    @Test func fallback() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        let dir = root.appendingPathComponent("5.1")
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        for name in Scrcpy.files {
+            try Data([1]).write(to: dir.appendingPathComponent(name))
+            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.appendingPathComponent(name).path)
+        }
+        try JSONEncoder().encode(Scrcpy.hashes(dir)).write(to: dir.appendingPathComponent(Scrcpy.receipt))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0")?.path == dir.path)
+        #expect(Scrcpy.installed(in: root, bundled: "5.1") == nil)
+        let receipt = dir.appendingPathComponent(Scrcpy.receipt)
+        let saved = root.appendingPathComponent("saved")
+        try fm.moveItem(at: receipt, to: saved)
+        try fm.createSymbolicLink(at: receipt, withDestinationURL: saved)
+        #expect(!Scrcpy.hasReceipt(dir))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        try fm.removeItem(at: receipt)
+        try fm.moveItem(at: saved, to: receipt)
+        #expect(Scrcpy.hasReceipt(dir))
+        try Data([2]).write(to: dir.appendingPathComponent("adb"))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        try fm.removeItem(at: dir.appendingPathComponent("scrcpy"))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+    }
+}

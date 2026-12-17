@@ -12,17 +12,15 @@ struct NotificationActions: View {
     @ObservedObject private var state = AppState.shared
     @State private var replying: NotificationAction?
     @State private var reply = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sending = false
     @State private var sentIndex: Int?
     @State private var failed = false
     @FocusState private var replyFocused: Bool
 
-    /// A small capsule button's height.
-    private static let buttonHeight: CGFloat = 24
-
     static func height(_ entry: NotificationHistory.Entry, inline: Bool) -> CGFloat {
         let rows = inline ? 1 : CGFloat(entry.buttons.count)
-        return rows * buttonHeight + (rows - 1) * Theme.Space.tight
+        return rows * Theme.Size.actionRow + (rows - 1) * Theme.Space.tight
     }
 
     /// Whether the buttons fit side by side in `width`: each title at the button font plus the
@@ -64,11 +62,9 @@ struct NotificationActions: View {
                         Text(verbatim: action.title).lineLimit(1)
                     }
                     // In a row, the buttons share the card's width, as Notification Center's do.
-                    .frame(width: buttonWidth)
+                    .frame(width: buttonWidth, height: Theme.Size.actionLabel)
                 }
-                .buttonBorderShape(.capsule)
-                .secondaryAction()
-                .controlSize(.small)
+                .rowAction()
                 .disabled(!available || sending)
                 .help(available ? action.title : String(localized: "This notification is no longer available on the connected phone."))
                 .popover(isPresented: Binding(
@@ -96,8 +92,8 @@ struct NotificationActions: View {
             }
         }
         .font(Theme.Font.label)
-        .animation(.snappy(duration: 0.2), value: sentIndex)
-        .frame(height: Self.height(entry, inline: inline), alignment: .topLeading)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: sentIndex)
+        .frame(height: Self.height(entry, inline: inline), alignment: .leading)
         .alert("Could not send the action. Reconnect your phone and try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }

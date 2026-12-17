@@ -217,12 +217,14 @@ final class Store: @unchecked Sendable {
     /// Forget one phone. The others stay.
     func unpair(id: String) {
         mutation.lock(); defer { mutation.unlock() }
+        forget("alerts." + id)
         pairedDevices = pairedDevices.filter { $0.id != id }
     }
 
     func unpairAll() {
         // A concurrent lastSeen update must not write the old list back after Forget All.
         mutation.lock(); defer { mutation.unlock() }
+        for device in pairedDevices { forget("alerts." + device.id) }
         pairedDevices = []
     }
 
@@ -312,6 +314,11 @@ final class Store: @unchecked Sendable {
         set { write(newValue.sorted(), "historyOffApps") }
     }
 
+    var quietWhileInUse: Bool {
+        get { flag("quietWhileInUse", default: false) }
+        set { write(newValue, "quietWhileInUse") }
+    }
+
     /// Whether a mirrored notification plays the system sound. `silent` ones never do.
     var notificationSound: Bool {
         get { flag("notificationSound", default: true) }
@@ -361,30 +368,6 @@ final class Store: @unchecked Sendable {
     }
 
     // MARK: screen mirroring (scrcpy flags, ScreenMirror.swift)
-
-    /// The phone's sound on the Mac. Android 11 and later; scrcpy skips it quietly below that.
-    var mirrorAudio: Bool {
-        get { flag("mirrorAudio", default: true) }
-        set { write(newValue, "mirrorAudio") }
-    }
-
-    /// Turn the phone's own display off while it is shown on the Mac. It keeps running.
-    var mirrorScreenOff: Bool {
-        get { flag("mirrorScreenOff", default: false) }
-        set { write(newValue, "mirrorScreenOff") }
-    }
-
-    /// Keep the phone from sleeping while it is mirrored and plugged in.
-    var mirrorStayAwake: Bool {
-        get { flag("mirrorStayAwake", default: true) }
-        set { write(newValue, "mirrorStayAwake") }
-    }
-
-    /// The longer side of the picture in pixels, 0 for the phone's own resolution.
-    var mirrorMaxSize: Int {
-        get { [0, 1920, 1280, 1024].contains(defaults.integer(forKey: "mirrorMaxSize")) ? defaults.integer(forKey: "mirrorMaxSize") : 0 }
-        set { write(newValue, "mirrorMaxSize") }
-    }
 
     // MARK: updates
 

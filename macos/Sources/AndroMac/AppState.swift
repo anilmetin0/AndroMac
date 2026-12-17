@@ -233,16 +233,8 @@ final class AppState: ObservableObject {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         NotificationCenter.default.post(name: Self.closePanel, object: nil)
-        // Already open: forward at once, in the same click, and a pulse to show where it is. The
-        // waits below are for a window still being made; spent on this one they held the pulse
-        // back by most of a second.
         if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
-            // The pulse shows where a window behind others is; on the window in use it only
-            // made it grow and shrink at every click inside it.
-            let inUse = window.isKeyWindow
             Self.bringForward(window)
-            // A beat after the activation, or the growing half ran in one step.
-            if !inUse { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Self.pulse(window) } }
             return
         }
         Task { @MainActor in
@@ -259,30 +251,6 @@ final class AppState: ObservableObject {
             }
         }
     }
-
-    /// Grows the window a little and lets it settle back, twice as fast as the system's zoom.
-    private static func pulse(_ window: NSWindow) {
-        // Not in full screen or over a pulse still running, whose frame is already the grown one.
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-              !window.styleMask.contains(.fullScreen), !pulsing else { return }
-        pulsing = true
-        let frame = window.frame
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.12
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            window.animator().setFrame(frame.insetBy(dx: -8, dy: -8), display: true)
-        }, completionHandler: {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.18
-                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                window.animator().setFrame(frame, display: true)
-            } completionHandler: {
-                MainActor.assumeIsolated { pulsing = false }
-            }
-        })
-    }
-
-    private static var pulsing = false
 
     /// ⌘Q: every titled window closes, which hands the Dock icon back (see `AppDelegate`). The
     /// menu bar panel is not titled and stays.
