@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -35,7 +34,6 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
-import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -101,7 +99,6 @@ class ClipboardHistoryActivity : ComponentActivity() {
                             interaction = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
                         ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                     }
-                    item { NoteText(stringResource(R.string.history_note), Modifier.padding(top = AndroMacSpacing.xs)) }
                 }
             }
         }

@@ -11,6 +11,9 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Bildirim kartları macOS Bildirim Merkezi gibi davranıyor: imleç üzerindeyken × açık kartta da çıkıyor, saat yerine › geliyor, ilk eylem köşede bekliyor ve Bildirimler başlığı paneldekiler için Tümünü Sil sunuyor. Temizle yerine macOS gibi "Sil" yazıyor.
+- Pano ve Bildirimler birlikte genişletilince menü çubuğu paneli de uzuyor.
+- İşe yaramayan metinler kaldırıldı (depolama ve anahtar ayrıntıları, Bonjour satırı, Android'deki "Depolamaya hiç kaydedilmez"); kopan bağlantı artık yeniden kurulduğunu söylüyor.
 - Açılan bildirim kartı telefonun eylemlerini macOS 26 Bildirim Merkezi'ndeki gibi sağda kapsül düğmelerle gösteriyor; Kodu kopyala, Metni kopyala ve Bağlantıyı aç kartın ⋯ menüsüne taşındı. Kartın köşesindeki ×, imleç üzerine gelince kaybolmuyor; Temizle tıklanabiliyor.
 - Menü çubuğu panelinde Pano ve Bildirimler birlikte genişletilince panelin yüksekliğini paylaşıyorlar: her biri en az yarısını alıyor, öbürünün bıraktığını kullanıyor ve ikisi de kendi içinde kaydırılıyor.
 - Açılan bildirim kartı ve pano kaydı eylemlerini Bildirim Merkezi'ndeki gibi ince çizgiyle ayrılmış tam genişlik satırlarda gösteriyor, hiçbiri kesilmiyor; açılırken Bildirim Merkezi'nin yaylı hareketini kullanıyor.

@@ -12,7 +12,7 @@
     <!-- status -->
     <string name="pair">Pair</string>
     <string name="unpair">Forget this Mac</string>
-    <string name="unpair_confirm">The saved Mac key will be deleted. You will have to pair again.</string>
+    <string name="unpair_confirm">To use this Mac again, you will have to pair again.</string>
     <string name="state_connected">Connected</string>
     <string name="state_searching">Looking for your Mac…</string>
     <string name="state_unpaired">Not paired</string>
@@ -167,7 +167,7 @@
     <string name="update_title">Updates</string>
     <string name="update_section_check">Check</string>
     <string name="update_check">Check for updates</string>
-    <string name="update_check_note">Once a day from GitHub. Sends only the app version</string>
+    <string name="update_check_note">Once a day from GitHub</string>
     <string name="update_status_never">Never checked</string>
     <string name="update_status_checking">Checking…</string>
     <string name="update_status_uptodate">Up to date · checked %1$s</string>
@@ -206,7 +206,7 @@
 
     <string name="settings_files">File transfer</string>
     <string name="sms_title">Messages</string>
-    <string name="sms_intro">SMS only, no MMS or chat apps. Nothing is stored on the Mac.</string>
+    <string name="sms_intro">SMS only, no MMS or chat apps.</string>
     <string name="sms_enable">Messages on your Mac</string>
     <string name="sms_enable_note">Conversations and replies on the Mac</string>
     <string name="sms_access">Access</string>
@@ -217,7 +217,7 @@
 
     <!-- File transfer screen and notifications -->
     <string name="file_title">File transfer</string>
-    <string name="file_intro">Files go to Downloads. Auto-accept applies only to your paired Mac.</string>
+    <string name="file_intro">Files go to Downloads.</string>
     <string name="file_section">Receiving</string>
     <string name="file_enable">Receive files from the Mac</string>
     <string name="file_enable_note">Also shows “Send to Mac” in the share sheet</string>
@@ -387,7 +387,7 @@
     <string name="settings_source">AndroMac on GitHub</string>
     <string name="reset_title">Reset AndroMac</string>
     <string name="reset_summary">Erase the pairing and all settings</string>
-    <string name="reset_confirm">This erases the pairing with your Mac, this phone\'s identity key, all settings, app filter tiers, clipboard history and any pending update. The Mac will have to pair again.</string>
+    <string name="reset_confirm">This erases the pairing with your Mac, all settings, app filter tiers, clipboard history and any pending update. The Mac will have to pair again.</string>
     <string name="reset_action">Reset</string>
 
     <!-- main screen: status with the Mac\'s name -->
@@ -398,7 +398,6 @@
     <!-- clipboard history -->
     <string name="history_title">Clipboard history</string>
     <string name="history_empty">Nothing copied yet</string>
-    <string name="history_note">Never saved to storage</string>
     <string name="history_send">Send to Mac</string>
     <string name="history_clear_confirm">Clear clipboard history?</string>
     <string name="history_clear">Clear</string>

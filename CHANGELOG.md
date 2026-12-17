@@ -11,6 +11,9 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- Notification cards behave as in macOS Notification Center: under the pointer the × shows on opened cards too, the time gives way to ›, the first action waits at the corner, and the Notifications title offers Clear All for what the panel shows. Clear reads "Sil" in Turkish, as on macOS.
+- With both Clipboard and Notifications grown, the menu bar panel grows taller too.
+- Removed text that told nothing useful (storage and key details, the Bonjour service row, "Never saved to storage" on Android); a dropped connection now says it is reconnecting.
 - An opened notification card shows the phone's actions as capsules at its trailing edge, as Notification Center does on macOS 26; Copy code, Copy text and Open link moved to the card's ⋯ menu. The × at a card's corner stays while the pointer moves onto it, so Clear can be clicked.
 - With both Clipboard and Notifications grown in the menu bar panel, the two share its height: each keeps at least half and takes what the other leaves, and both scroll inside.
 - An opened notification card or clipboard item lists its actions as Notification Center does, one full-width line each under a hairline, so none is cut short, and it opens with Notification Center's spring.

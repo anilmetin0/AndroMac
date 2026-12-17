@@ -242,7 +242,7 @@ struct SettingsList: View {
             .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
             Toggle(isOn: $appNameOnly) {
                 SettingLabel(symbol: "eye.slash", title: String(localized: "Show only the app name in banners"),
-                             detail: String(localized: "The panel and history keep what the phone sends. Title only limits what leaves the phone."))
+                             detail: String(localized: "The panel and history still show the whole notification."))
             }
             .disabled(!syncNotifications)
             Toggle(isOn: $notificationSound) {
@@ -463,11 +463,6 @@ struct SettingsList: View {
                 SettingLabel(symbol: "wifi", title: String(localized: "This Mac's address"))
             }
             LabeledContent {
-                Text(verbatim: "_andromac._tcp").textSelection(.enabled)
-            } label: {
-                SettingLabel(symbol: "bonjour", title: String(localized: "Bonjour service"))
-            }
-            LabeledContent {
                 Button("Open Local Network settings") { SystemPermissions.openSettings(.localNetwork) }
             } label: {
                 SettingLabel(symbol: "network", title: String(localized: "Local Network"))
@@ -475,7 +470,7 @@ struct SettingsList: View {
         } header: {
             Text("Network")
         } footer: {
-            Text("Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.").formNote()
+            Text("For VPN addresses, see Settings → Phones.").formNote()
         }
 
         MetricsSection()
@@ -497,7 +492,7 @@ struct SettingsList: View {
                         }
                     }
                 } message: {
-                    Text("Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.")
+                    Text("Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again.")
                 }
             } label: {
                 SettingLabel(symbol: "arrow.counterclockwise", title: String(localized: "Reset AndroMac"),
@@ -679,7 +674,7 @@ private struct UpdateSettings: View {
             guard updater.readyLabel != nil else { return nil }
             return String(localized: "Ready to install. AndroMac restarts into it when it is not in use.")
         case .downloading(let percent): return String(localized: "Downloading… \(percent)%")
-        case .verifying: return String(localized: "Checking the download against the release checksum…")
+        case .verifying: return String(localized: "Checking the download…")
         case .installing: return String(localized: "Installing. AndroMac will restart itself.")
         case .failed(let reason): return reason
         }

@@ -71,8 +71,6 @@
 "Bluetooth" = "Bluetooth";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
-"Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones." = "Bonjour finds the Mac on Wi-Fi. For VPN addresses, see Settings → Phones.";
-"Bonjour service" = "Bonjour service";
 "Calls" = "Calls";
 "Calls & screen" = "Calls & screen";
 "Calls and verification codes still alert you." = "Calls and verification codes still alert you.";
@@ -83,7 +81,6 @@
 "charging" = "charging";
 "Check for updates daily" = "Check for updates daily";
 "Check now" = "Check now";
-"Checking the download against the release checksum…" = "Checking the download against the release checksum…";
 "Checking the download…" = "Checking the download…";
 "Checking…" = "Checking…";
 "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.";
@@ -141,7 +138,7 @@
 "End call" = "End call";
 "End-to-end encrypted" = "End-to-end encrypted";
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
-"Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons, all settings and this Mac's identity key. Every phone has to pair again.";
+"Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
 "Expanded" = "Expanded";
 "File received" = "File received";
@@ -149,6 +146,7 @@
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folder unavailable. Incoming files will go to Downloads." = "Folder unavailable. Incoming files will go to Downloads.";
 "Folds the notification" = "Folds the notification";
+"For VPN addresses, see Settings → Phones." = "For VPN addresses, see Settings → Phones.";
 "Forget" = "Forget";
 "Forget %@?" = "Forget %@?";
 "Forget all devices" = "Forget all devices";
@@ -186,13 +184,12 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
 "Light" = "Light";
-"listener was cancelled" = "listener was cancelled";
 "Local Network" = "Local Network";
 "Long edge (px)" = "Long edge (px)";
 "macOS could not open Bluetooth call audio. Continue the call on your phone." = "macOS could not open Bluetooth call audio. Continue the call on your phone.";
@@ -302,7 +299,6 @@
 "Ready for calls" = "Ready for calls";
 "Ready to install. AndroMac restarts into it when it is not in use." = "Ready to install. AndroMac restarts into it when it is not in use.";
 "Receive files" = "Receive files";
-"Received files never open automatically." = "Received files never open automatically.";
 "Received from phone" = "Received from phone";
 "Reconnects" = "Reconnects";
 "Refresh" = "Refresh";
@@ -316,6 +312,7 @@
 "Reset AndroMac…" = "Reset AndroMac…";
 "Reset counters" = "Reset counters";
 "Restart" = "Restart";
+"Restarting the connection…" = "Restarting the connection…";
 "Resume alerts" = "Resume alerts";
 "Retry" = "Retry";
 "Ring" = "Ring";
@@ -394,7 +391,7 @@
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
-"The panel and history keep what the phone sends. Title only limits what leaves the phone." = "The panel and history keep what the phone sends. Title only limits what leaves the phone.";
+"The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";

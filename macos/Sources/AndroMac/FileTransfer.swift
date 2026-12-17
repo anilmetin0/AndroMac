@@ -641,11 +641,6 @@ struct FileConsentView: View {
             .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
                 .fill(Color.secondary.opacity(0.10)))
 
-            Text("Received files never open automatically.")
-                .font(Theme.Font.label)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
             HStack(spacing: Theme.Space.small) {
                 Spacer(minLength: 0)
                 Button("Decline") { decide(false) }
