@@ -21,11 +21,12 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// Live numbers from the GitHub API, kept for an hour in sessionStorage. The page already holds the
+// Live numbers through ungh.cc, a cached GitHub proxy without the API's 60 requests an hour per
+// visitor, kept for an hour in sessionStorage. The page already holds the
 // values from the day it was written, so a blocked, offline or rate-limited API changes nothing.
 // SHA256SUMS.txt is left out of the download count: the apps fetch it on every update to check
 // the download, so it is not a download of AndroMac.
-const API = "https://api.github.com/repos/anilmetin0/AndroMac";
+const API = "https://ungh.cc/repos/anilmetin0/AndroMac";
 const STATS_KEY = "andromac-stats";
 
 /** @returns {Promise<{stars: number, downloads: number, version: string, size: {dmg?: number, apk?: number}, nightly?: string} | null>} */
@@ -35,23 +36,23 @@ async function loadStats() {
     if (cached && Date.now() - cached.at < 36e5) return cached.data;
   } catch {}
   try {
-    const [repo, releases] = await Promise.all([API, API + "/releases?per_page=100"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject()))));
-    if (!Number.isFinite(repo.stargazers_count) || !Array.isArray(releases)) return null;
+    const [{ repo }, { releases }] = await Promise.all([API, API + "/releases"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject()))));
+    if (!Number.isFinite(repo?.stars) || !Array.isArray(releases)) return null;
     let downloads = 0;
     for (const release of releases) {
       for (const asset of release.assets || []) {
-        if (/\.(apk|dmg)$/.test(asset.name)) downloads += asset.download_count;
+        if (/\.(apk|dmg)$/.test(asset.downloadUrl)) downloads += asset.downloadCount;
       }
     }
-    const stable = releases.find((r) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag_name));
+    const stable = releases.find((r) => !r.prerelease && !r.draft && /^v?\d/.test(r.tag));
     if (!stable || !downloads) return null;
     const size = {};
     for (const asset of stable.assets || []) {
-      if (asset.name.endsWith(".dmg")) size.dmg = asset.size;
-      if (asset.name.endsWith(".apk")) size.apk = asset.size;
+      if (asset.downloadUrl.endsWith(".dmg")) size.dmg = asset.size;
+      if (asset.downloadUrl.endsWith(".apk")) size.apk = asset.size;
     }
-    const nightly = releases.find((r) => r.tag_name === "nightly")?.name?.replace(/^AndroMac nightly\s*/i, "");
-    const data = { stars: repo.stargazers_count, downloads, version: stable.tag_name.replace(/^v/, ""), size, nightly };
+    const nightly = releases.find((r) => r.tag === "nightly")?.name?.replace(/^AndroMac nightly\s*/i, "");
+    const data = { stars: repo.stars, downloads, version: stable.tag.replace(/^v/, ""), size, nightly };
     try { sessionStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data })); } catch {}
     return data;
   } catch {
