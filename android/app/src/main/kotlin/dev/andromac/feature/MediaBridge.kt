@@ -222,7 +222,7 @@ class MediaBridge(context: Context, private val store: Store) {
 
     /**
      * The player's own buttons (shuffle, repeat, like), two at most, as the lock screen shows
-     * them. Their icons live in the player's package; each is drawn once and kept.
+     * them. Their icons live in the player's package; keep the recently used ones.
      */
     private fun customActions(c: MediaController, playback: PlaybackState?): List<Protocol.MediaAction> =
         playback?.customActions.orEmpty().take(MAX_ACTIONS).map { a ->
@@ -230,7 +230,9 @@ class MediaBridge(context: Context, private val store: Store) {
             Protocol.MediaAction(a.action, a.name?.toString().orEmpty(), icon)
         }
 
-    private val iconCache = HashMap<String, String?>()
+    private val iconCache = object : LinkedHashMap<String, String?>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String?>): Boolean = size > 32
+    }
 
     /** A small PNG of one of the player's drawables, in base64; null when it cannot be drawn. */
     private fun actionIcon(pkg: String, res: Int): String? = runCatching {

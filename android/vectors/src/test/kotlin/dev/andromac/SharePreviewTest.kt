@@ -17,6 +17,8 @@ class SharePreviewTest {
 
     @Test
     fun longTextIsCutWithAnEllipsis() {
+        assertEquals("ab…", SharePreview.of("  ab 😀more  ", 4))
+        assertEquals("abc", SharePreview.of("  abc  ", 3))
         val out = SharePreview.of("a".repeat(5_000))
         assertEquals(SharePreview.MAX + 1, out.length)
         assertTrue(out.endsWith("…"))

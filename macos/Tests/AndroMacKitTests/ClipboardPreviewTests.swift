@@ -2,6 +2,13 @@ import Testing
 @testable import AndroMacKit
 
 struct ClipboardPreviewTests {
+    @Test func compactLineAndLateEdits() {
+        let line = String(repeating: "abc def ", count: 8191) + "z"
+        #expect(ClipboardPreview.oneLine(line) == line)
+        #expect(ClipboardPreview.oneLine(line + "  end ") == line + " end")
+        #expect(ClipboardPreview.oneLine(line + "____") == line + "___")
+    }
+
     @Test func joinedEmojiAndWhitespaceSeparateRuleRuns() {
         let text = "----   -----👩‍💻====\t====\u{200D}"
         #expect(ClipboardPreview.oneLine(text).utf8.elementsEqual("--- ---👩‍💻=== ===\u{200D}".utf8))

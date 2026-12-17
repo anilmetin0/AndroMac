@@ -11,6 +11,8 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- The Mac uses less memory for single-line clipboard previews and stops checking the clipboard as soon as syncing stops.
+- Android uses less memory when previewing long shared text and preparing large notification pictures. It keeps only recently used media button icons.
 - Updates: a Mac copy signed for local testing can update to published builds; an update that will not install by itself is announced once with a notification, on the Mac and on the phone; the Mac checks through the system scheduler, and a phone that is up to date no longer asks GitHub again on every reconnect.
 - Notification cards behave as in macOS Notification Center: under the pointer the × shows on opened cards too, the time gives way to ›, the first action waits at the corner, and the Notifications title offers Clear All for what the panel shows. Clear reads "Sil" in Turkish, as on macOS.
 - With both Clipboard and Notifications grown, the menu bar panel grows taller too.
