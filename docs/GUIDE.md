@@ -392,10 +392,10 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 <td colspan="4" align="center"><img src="images/macos-window.png" alt="The AndroMac main window on macOS" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings.png" alt="Settings on macOS, Devices" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings.png" alt="Settings on macOS, General" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls &amp; screen" width="640"></td>
 </tr>
 </table>
 

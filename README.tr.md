@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/macos-panel.png" alt="macOS'ta AndroMac menü çubuğu paneli" width="360">
+  <img src="docs/images/macos-panel-tr.png" alt="macOS'ta AndroMac menü çubuğu paneli" width="360">
   &nbsp;&nbsp;
   <img src="docs/images/android-home.png" alt="Android'de AndroMac ana ekranı" width="276">
 </p>
