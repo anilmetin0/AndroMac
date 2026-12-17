@@ -10,6 +10,8 @@ raised. Nightly builds list their commits instead.
 ## Unreleased
 
 ### Changed
+- **Android:** When GitHub limits update checks for a while, Updates says so and asks to try again in a few minutes, instead of saying the connection is down.
+- **Mac:** With both lists open in the panel, the clipboard keeps a third of the room and notifications get the rest.
 
 - On Mac, Software Update shows the installed and available versions together, with scrollable release notes.
 - The Mac uses less memory for single-line clipboard previews and stops checking the clipboard as soon as syncing stops.

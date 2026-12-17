@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.util.Log
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
@@ -373,6 +374,7 @@ fun Activity.runUpdateCheck(store: Store, done: () -> Unit) {
                 lastUpdateError = null
             }.onFailure { e ->
                 lastUpdateError = e.javaClass.simpleName
+                Log.w("AndroMac", "update check failed", e)
             }
             done()
         }
@@ -468,6 +470,7 @@ fun Context.updateNow(store: Store) {
 /** One line: what the install is doing or why it stopped, else what the last check found. */
 fun Activity.updateStatus(store: Store): String {
     installLine()?.let { return it }
+    if (lastUpdateError == UpdateCheck.Busy::class.java.simpleName) return getString(R.string.update_status_busy)
     if (lastUpdateError != null) return getString(R.string.update_status_error)
     val last = store.updateLastCheck
     if (last == 0L) return getString(R.string.update_status_never)

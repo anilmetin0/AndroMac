@@ -172,6 +172,7 @@
     <string name="update_status_checking">Checking…</string>
     <string name="update_status_uptodate">Up to date · checked %1$s</string>
     <string name="update_status_available">%1$s available · checked %2$s</string>
+    <string name="update_status_busy">GitHub is busy right now. Try again in a few minutes.</string>
     <string name="update_status_error">Could not reach GitHub. Check the connection.</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_verifying">Checking the download…</string>
