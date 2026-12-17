@@ -154,7 +154,7 @@ enum class Permission(
     val applies: Boolean get() = Build.VERSION.SDK_INT >= minSdk
 
     /** What the runtime dialog asks for: [runtime], plus any that Android grants with it. */
-    open val runtimes: List<String> get() = listOfNotNull(runtime)
+    open val runtimes: List<String> = listOfNotNull(runtime)
 
     /**
      * On in Settings but not working: after a crash Android keeps an accessibility service off
@@ -172,16 +172,20 @@ enum class Permission(
     enum class Kind { REQUIRED, RECOMMENDED, OPTIONAL }
 
     companion object {
+        // SDK membership is fixed for the process. Grant checks must stay live.
+        private val listedPermissions = entries.filter { it.listed && it.applies }
+        private val byKind = listedPermissions.groupBy { it.kind }
+
         /** Every permission this Android version has, in order. */
         fun current(kind: Kind? = null): List<Permission> =
-            entries.filter { it.listed && it.applies && (kind == null || it.kind == kind) }
+            if (kind == null) listedPermissions else byKind[kind].orEmpty()
 
         fun missing(ctx: Context): List<Permission> = current().filter { !it.granted(ctx) }
         fun missingRequired(ctx: Context): List<Permission> = current(Kind.REQUIRED).filter { !it.granted(ctx) }
 
         /** "All granted" or "2 not granted", for the row summaries. */
         fun summary(ctx: Context): String {
-            val n = missing(ctx).size
+            val n = current().count { !it.granted(ctx) }
             return if (n == 0) ctx.getString(R.string.permissions_all_granted)
             else ctx.resources.getQuantityString(R.plurals.permissions_missing, n, n)
         }

@@ -19,7 +19,6 @@ struct MenuPanel: View {
 
     @ObservedObject private var updates = UpdateCheck.shared
     @ObservedObject private var updater = Updater.shared
-    @ObservedObject private var transfer = FileTransfer.shared
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var clips = ClipboardHistory.shared
     /// The clipboard row that was just copied, for its check mark.
@@ -105,9 +104,14 @@ struct MenuPanel: View {
                 DeviceList()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
                 Divider()
-                clipboard.layoutPriority(-1)
+                let pool = clipPool
+                let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text) }
+                let stacks = history.menuStacks
+                let shown = shownStacks(stacks)
+                let heights = listHeights(clipCount: pool.rows.count, open: layout, shown: shown)
+                clipboard(pool.rows, count: pool.count, layout: layout, height: heights.clips).layoutPriority(-1)
                 Divider()
-                notifications.layoutPriority(-1)
+                notifications(stacks, shown: shown, height: heights.notifications).layoutPriority(-1)
             } else {
                 onboarding
             }
@@ -190,20 +194,26 @@ struct MenuPanel: View {
     // MARK: files
 
     /// A transfer in flight, under the clipboard row it was started from.
-    private func files(_ p: FileTransfer.Progress) -> some View {
-        HStack(spacing: Theme.Space.small) {
-            Image(systemName: p.outgoing ? "arrow.up.doc" : "arrow.down.doc")
-                .font(Theme.Font.label)
-                .foregroundStyle(.secondary)
-            Text(p.name)
-                .font(Theme.Font.label)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer(minLength: Theme.Space.tight)
-            Text(p.waiting ? String(localized: "Waiting for phone") : "\(p.percent)%")
-                .font(Theme.Font.label.monospacedDigit())
-                .foregroundStyle(.secondary)
-            QuietButton(String(localized: "Cancel")) { transfer.cancel() }
+    private struct TransferRow: View {
+        @ObservedObject private var transfer = FileTransfer.shared
+
+        var body: some View {
+            if let p = transfer.progress {
+                HStack(spacing: Theme.Space.small) {
+                    Image(systemName: p.outgoing ? "arrow.up.doc" : "arrow.down.doc")
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.secondary)
+                    Text(p.name)
+                        .font(Theme.Font.label)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: Theme.Space.tight)
+                    Text(p.waiting ? String(localized: "Waiting for phone") : "\(p.percent)%")
+                        .font(Theme.Font.label.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    QuietButton(String(localized: "Cancel")) { transfer.cancel() }
+                }
+            }
         }
     }
 
@@ -365,8 +375,7 @@ struct MenuPanel: View {
     /// section in place to the last twenty. A click on a row unfolds its whole text, selectable,
     /// with Copy and Open link under it; the copy button on the row copies at once, and so does ⌘C
     /// for the newest. Sending goes by itself, so no row carries a Send button.
-    private var clipboard: some View {
-        let (rows, count) = clipPool
+    private func clipboard(_ rows: [Clip], count: Int, layout: ClipRow.Layout?, height: CGFloat) -> some View {
         let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips) {
             state.showMainWindow(.clipboard)
         }
@@ -378,8 +387,6 @@ struct MenuPanel: View {
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                let layout = rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text) }
-                let (height, _) = listHeights
                 grownList(height,
                           header: header) {
                     ForEach(rows, id: \.id) { clip in
@@ -397,7 +404,7 @@ struct MenuPanel: View {
                     }
                 }
             }
-            if let progress = transfer.progress { files(progress) }
+            TransferRow()
         }
         .background {
             // ⌘C while the panel is open copies the phone's last clipboard; not while a row is
@@ -526,8 +533,9 @@ struct MenuPanel: View {
         }
     }
 
-    private var shownStacks: [(stack: Stack, layouts: [NotificationRow.Layout])] {
-        let all = history.menuStacks
+    private typealias ShownStack = (stack: Stack, layouts: [NotificationRow.Layout])
+
+    private func shownStacks(_ all: [Stack]) -> [ShownStack] {
         return all.prefix(allNotifications ? all.count : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
                 NotificationRow.Layout($0, open: openRow == $0.id, stacked: stacked(stack, $0))
@@ -537,11 +545,9 @@ struct MenuPanel: View {
 
     /// What each list needs, then shared out within the panel's height: with both grown, each
     /// keeps at least half of the room and takes whatever the other leaves.
-    private var listHeights: (clips: CGFloat, notifications: CGFloat) {
-        let (clipRows, _) = clipPool
-        let open = clipRows.first { $0.id == openClip }.map { ClipRow.Layout($0.text).height }
-        let clips = clipRows.isEmpty ? 0 : CGFloat(clipRows.count - 1) * ClipRow.foldedHeight + (open ?? ClipRow.foldedHeight)
-        let notifications = shownStacks.reduce(CGFloat(0)) { sum, group in
+    private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
+        let clips = clipCount == 0 ? 0 : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
+        let notifications = shown.reduce(CGFloat(0)) { sum, group in
             sum + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
                 + (openStacks.contains(group.stack.id) ? Self.stackLineHeight : 0)
         }
@@ -554,10 +560,7 @@ struct MenuPanel: View {
                 notifications <= half ? notifications : max(half, budget - clips))
     }
 
-    private var notifications: some View {
-        let all = history.menuStacks
-        let shown = shownStacks
-        let (_, height) = listHeights
+    private func notifications(_ all: [Stack], shown: [ShownStack], height: CGFloat) -> some View {
         // Clear All takes what the panel shows; older notifications stay in the window.
         let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications,
                                    clearAll: all.isEmpty ? nil : { history.remove(ids: Set(all.flatMap { $0.entries.map(\.id) })) }) {
