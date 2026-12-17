@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import kotlin.test.assertSame
+import kotlin.test.assertContentEquals
 import kotlin.test.assertTrue
 
 class NotificationImageTest {
@@ -28,21 +28,24 @@ class NotificationImageTest {
         val big = ByteArray(NotificationImage.MAX_BYTES + 1)
         val qualities = mutableListOf<Int>()
 
-        assertSame(small, NotificationImage.encode(true, { small }, { error("no jpeg") }))
+        assertContentEquals(small, NotificationImage.encode(true, { it.write(small) }, { _, _ -> error("no jpeg") }))
 
         val jpeg = ByteArray(5000)
-        assertSame(jpeg, NotificationImage.encode(true, { big }, { qualities += it; jpeg }))
+        assertContentEquals(jpeg, NotificationImage.encode(true, { it.write(big) }) { quality, out ->
+            qualities += quality
+            out.write(jpeg)
+        })
         assertEquals(listOf(NotificationImage.QUALITY), qualities)
 
         qualities.clear()
-        val retried = NotificationImage.encode(false, { error("no png") }) {
-            qualities += it
-            if (it == NotificationImage.QUALITY) big else jpeg
+        val retried = NotificationImage.encode(false, { error("no png") }) { quality, out ->
+            qualities += quality
+            out.write(if (quality == NotificationImage.QUALITY) big else jpeg)
         }
-        assertSame(jpeg, retried)
+        assertContentEquals(jpeg, retried)
         assertEquals(listOf(NotificationImage.QUALITY, NotificationImage.RETRY_QUALITY), qualities)
 
-        assertNull(NotificationImage.encode(false, { error("no png") }) { big })
+        assertNull(NotificationImage.encode(false, { error("no png") }) { _, out -> out.write(big) })
     }
 
     @Test

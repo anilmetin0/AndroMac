@@ -173,7 +173,7 @@ actor ClipboardWatcher {
     private static let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
 
     private func poll() async {
-        guard Store.shared.syncClipboard, Store.shared.clipboardAutoSend else { return }
+        guard !Task.isCancelled, Store.shared.syncClipboard, Store.shared.clipboardAutoSend else { return }
         let pb = NSPasteboard.general
         let current = pb.changeCount
         guard current != lastChangeCount else { return }

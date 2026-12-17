@@ -10,9 +10,12 @@ object SharePreview {
 
     /** Trimmed, at most [max] characters plus `…`, never cutting a surrogate pair in half. */
     fun of(text: String, max: Int = MAX): String {
-        val t = text.trim()
-        if (t.length <= max) return t
-        val end = if (Character.isHighSurrogate(t[max - 1])) max - 1 else max
-        return t.substring(0, end).trimEnd() + "…"
+        val start = text.indexOfFirst { !it.isWhitespace() }
+        if (start < 0) return ""
+        val end = text.indexOfLast { !it.isWhitespace() } + 1
+        if (end - start <= max) return text.substring(start, end)
+        val cut = start + max
+        val limit = if (Character.isHighSurrogate(text[cut - 1])) cut - 1 else cut
+        return text.substring(start, limit).trimEnd() + "…"
     }
 }

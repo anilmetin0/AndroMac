@@ -1,5 +1,6 @@
 package dev.andromac.core
 
+import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import kotlin.math.roundToInt
 
@@ -36,10 +37,24 @@ object NotificationImage {
      * A small transparent image as PNG; otherwise JPEG at [QUALITY], once more at [RETRY_QUALITY]
      * when that is over [MAX_BYTES], and nothing when the retry is still over.
      */
-    fun encode(hasAlpha: Boolean, png: () -> ByteArray, jpeg: (quality: Int) -> ByteArray): ByteArray? {
-        if (hasAlpha) png().takeIf { it.size <= SMALL_PNG }?.let { return it }
-        return jpeg(QUALITY).takeIf { it.size <= MAX_BYTES }
-            ?: jpeg(RETRY_QUALITY).takeIf { it.size <= MAX_BYTES }
+    fun encode(
+        hasAlpha: Boolean,
+        png: (ByteArrayOutputStream) -> Unit,
+        jpeg: (quality: Int, out: ByteArrayOutputStream) -> Unit,
+    ): ByteArray? {
+        // Reuse the encoder buffer across attempts. Only copy the image that will be sent.
+        val out = ByteArrayOutputStream()
+        if (hasAlpha) {
+            png(out)
+            if (out.size() <= SMALL_PNG) return out.toByteArray()
+            out.reset()
+        }
+        jpeg(QUALITY, out)
+        if (out.size() > MAX_BYTES) {
+            out.reset()
+            jpeg(RETRY_QUALITY, out)
+        }
+        return if (out.size() <= MAX_BYTES) out.toByteArray() else null
     }
 
     /** Tells a new picture from the same one posted again: a digest of the scaled pixels. */

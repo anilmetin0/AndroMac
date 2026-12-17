@@ -7,10 +7,28 @@ package enum ClipboardPreview {
 
     package static func oneLine(_ text: String) -> String {
         var source = text
+        // Keep the original storage for already compact text, including cached previews.
+        if source.withUTF8(isCompact) { return text }
         if let preview = source.withUTF8(compact) { return preview }
         let line = spaces.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ")
         return rules.stringByReplacingMatches(in: line, range: NSRange(line.startIndex..., in: line), withTemplate: "$1$1$1")
             .trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func isCompact(_ bytes: UnsafeBufferPointer<UInt8>) -> Bool {
+        guard bytes.last != 32 else { return false }
+        var previous: UInt8 = 32
+        for byte in bytes {
+            switch byte {
+            case 9...13, 0xC2, 0xE1...0xE3: return false
+            case 32 where previous == 32: return false
+            case UInt8(ascii: "-"), UInt8(ascii: "="), UInt8(ascii: "_"), UInt8(ascii: "*"):
+                if previous == byte { return false }
+            default: break
+            }
+            previous = byte
+        }
+        return true
     }
 
     private static func compact(_ bytes: UnsafeBufferPointer<UInt8>) -> String? {

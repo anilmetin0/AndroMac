@@ -26,7 +26,6 @@ import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
-import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 
 /**
@@ -186,8 +185,8 @@ class NotificationRelay : NotificationListenerService() {
         val flat by lazy { bitmap.onWhite() }
         val bytes = NotificationImage.encode(
             bitmap.hasAlpha(),
-            png = { bitmap.encoded(Bitmap.CompressFormat.PNG, 100) },
-            jpeg = { quality -> flat.encoded(Bitmap.CompressFormat.JPEG, quality) },
+            png = { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) },
+            jpeg = { quality, out -> flat.compress(Bitmap.CompressFormat.JPEG, quality, out) },
         ) ?: return null
         return Protocol.Image(bytes, kind)
     }
@@ -252,9 +251,6 @@ class NotificationRelay : NotificationListenerService() {
             Canvas(it).apply { drawColor(Color.WHITE); drawBitmap(this@onWhite, 0f, 0f, null) }
         }
     }
-
-    private fun Bitmap.encoded(format: Bitmap.CompressFormat, quality: Int): ByteArray =
-        ByteArrayOutputStream().use { compress(format, quality, it); it.toByteArray() }
 
     // The typed getParcelable(key, Class) is unreliable on API 33, so the untyped one is used.
     @Suppress("DEPRECATION")
