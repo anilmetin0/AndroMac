@@ -1,7 +1,6 @@
-# Weekly: looks for a new scrcpy release (which also brings its adb) and opens an issue for it.
-# scripts/bump-scrcpy.sh makes the change. The workflow cannot commit it: main only takes commits
-# whose checks ran on a push, a push made with GITHUB_TOKEN starts no workflow, and Actions may not
-# open pull requests in this repository.
+# Weekly: looks for a new scrcpy release (which also brings its adb) and opens a pull request that
+# bundles it, made by scripts/bump-scrcpy.sh's own steps. A pull request opened with GITHUB_TOKEN
+# starts no workflow; merging it is a push to main, which runs the build and the nightly.
 name: scrcpy
 
 on:
@@ -17,13 +16,13 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: read
-      issues: write
+      contents: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Look for a new release
+      - name: Bundle the latest release
         id: bump
         run: |
           gh api repos/Genymobile/scrcpy/releases/latest > "$RUNNER_TEMP/release.json"
@@ -33,15 +32,20 @@ jobs:
             "https://github.com/Genymobile/scrcpy/releases/download/$tag/SHA256SUMS.txt"
           version="$(python3 .github/scripts/bump-scrcpy.py "$RUNNER_TEMP/SHA256SUMS.txt" < "$RUNNER_TEMP/release.json")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Open an issue
+      - name: Open a pull request
         if: steps.bump.outputs.version != ''
         env:
           VERSION: ${{ steps.bump.outputs.version }}
         run: |
-          title="Bundle scrcpy $VERSION"
-          if [[ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')" ]]; then
+          branch="scrcpy-$VERSION"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]]; then
             exit 0
           fi
-          gh issue create --title "$title" --body "scrcpy $VERSION is out: https://github.com/Genymobile/scrcpy/releases/tag/v$VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "fix(macos): bundle scrcpy $VERSION"
+          git push --force-with-lease origin "$branch"
+          gh pr create --head "$branch" --title "fix(macos): bundle scrcpy $VERSION" --body "scrcpy $VERSION is out: https://github.com/Genymobile/scrcpy/releases/tag/v$VERSION
 
-          Run \`scripts/bump-scrcpy.sh\`, check the bundle with \`macos/scripts/fetch-scrcpy.sh\`, and commit the change as \`fix(macos): bundle scrcpy $VERSION\`."
+          The pinned version and hash in macos/scripts/fetch-scrcpy.sh and THIRD-PARTY-NOTICES.md are updated. The build checks the hash again when it downloads the bundle."

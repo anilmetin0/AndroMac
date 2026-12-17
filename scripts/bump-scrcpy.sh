@@ -4,9 +4,8 @@
 # from the release's SHA256SUMS.txt; fetch-scrcpy.sh checks it again when the app is built.
 # Commit the change as "fix(macos): bundle scrcpy <version>".
 #
-# The scrcpy workflow opens an issue when a new release is out. It cannot make this commit itself:
-# main only takes commits whose checks ran on a push, and a push made with GITHUB_TOKEN starts no
-# workflow.
+# The scrcpy workflow opens a pull request with this change when a new release is out; this script
+# is for doing it by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
