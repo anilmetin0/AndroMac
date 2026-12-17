@@ -83,29 +83,48 @@ for (const link of langLinks) {
   for (const type of ["pointerdown", "focus", "click"]) link.addEventListener(type, () => { link.hash = here(); });
 }
 
-// The story: the step that crosses the middle of the window drives both screens.
+const menu = document.querySelector(".sections-toggle");
+if (menu) {
+  const close = () => menu.setAttribute("aria-expanded", "false");
+  menu.addEventListener("click", () => menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("focusin", (e) => { if (!e.target.closest("#sections, .sections-toggle")) close(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      close();
+      menu.focus();
+    }
+  });
+}
+
+// Observe one line, reading all step positions only when an edge crosses it.
 const story = document.querySelector(".story");
 if (story) {
   const steps = [...story.querySelectorAll(".step")];
-  const show = (i) => {
-    story.dataset.step = i;
-    steps.forEach((s, j) => (j === i ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
+  const pin = story.querySelector(".story-pin");
+  let line, observer;
+  const select = () => {
+    const i = steps.findLastIndex((s) => s.getBoundingClientRect().top <= line);
+    const current = Math.max(0, i);
+    if (Number(story.dataset.step) === current) return;
+    story.dataset.step = current;
+    steps.forEach((s, j) => (j === current ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
   };
-  steps.forEach((s, i) => s.addEventListener("click", () => show(i)));
-  if ("IntersectionObserver" in window) {
-    // Narrow screens pin the devices over the top of the window, so the band sits lower
-    const narrow = matchMedia("(max-width: 900px)");
-    let io;
-    const watch = () => {
-      io?.disconnect();
-      io = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) show(Number(e.target.dataset.step));
-      }, { rootMargin: narrow.matches ? "-65% 0px -25% 0px" : "-45% 0px -45% 0px" });
-      steps.forEach((s) => io.observe(s));
-    };
-    watch();
-    narrow.addEventListener("change", watch);
-  }
+  const watch = () => {
+    observer?.disconnect();
+    const style = getComputedStyle(pin);
+    const pinned = style.position === "sticky" && style.order === "-1";
+    const top = pinned ? parseFloat(style.top) + pin.offsetHeight : 0;
+    line = Math.round((innerHeight + top) / 2);
+    observer = new IntersectionObserver(select, { rootMargin: `-${line}px 0px ${line - innerHeight}px 0px` });
+    steps.forEach((s) => observer.observe(s));
+  };
+  watch();
+  window.addEventListener("resize", watch);
+  steps.forEach((s) => s.addEventListener("click", () => {
+    const r = s.getBoundingClientRect();
+    window.scrollBy({ top: r.top + r.height / 2 - line });
+  }));
 }
 
 // "What's new": the first versioned section of the changelog, bold leads only
@@ -156,7 +175,7 @@ if (changes) {
 // the run ends with the verification code on top. Copy code shows the code travelling from the
 // phone to the Mac panel's clipboard row.
 const notes = document.querySelector(".notes");
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 if (notes) {
   const codeCard = notes.querySelector(".banner").innerHTML;
   const icons = {
@@ -186,32 +205,48 @@ if (notes) {
     const card = document.createElement("div");
     card.className = "banner"; card.innerHTML = inner;
     notes.prepend(card);
-    [...notes.children].forEach((el, i) => {
-      el.dataset.depth = i;
-      if (before.has(el)) {
-        const dy = before.get(el) - el.getBoundingClientRect().top;
-        if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.2, .75, .2, 1)" });
-      }
-    });
+    const cards = [...notes.children];
+    cards.forEach((el, i) => { el.dataset.depth = i; });
+    const shifts = cards.slice(1).map((el) => [el, before.get(el) - el.getBoundingClientRect().top]);
+    for (const [el, dy] of shifts) {
+      if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 450, easing: "ease-in-out" });
+    }
     card.animate([{ opacity: 0, transform: "translateY(-14px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.16, 1, .3, 1)" });
-    for (const old of [...notes.children].slice(max())) {
+    for (const old of cards.slice(max())) {
+      old.inert = true;
       old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => old.remove());
     }
   };
-  let step = 0;
-  const next = () => {
-    if (document.hidden || notes.matches(":hover")) return setTimeout(next, 1000);
-    if (step < items.length) { push(html(items[step++])); setTimeout(next, 2600); }
-    else push(codeCard);
-  };
-  notes.querySelector(".banner").dataset.depth = 0;
-  if (!still) setTimeout(next, 4000);
-
   const stage = notes.closest(".stage");
+  let step = 0, timer;
+  const next = () => {
+    if (document.hidden || notes.matches(":hover, :focus-within")) {
+      timer = setTimeout(next, 1000);
+    } else if (step < items.length) {
+      push(html(items[step++]));
+      timer = setTimeout(next, 2600);
+    } else push(codeCard);
+  };
+  const syncMotion = () => {
+    clearTimeout(timer);
+    if (motion.matches) {
+      for (const el of stage.querySelectorAll(".banner, .fly, .landed")) {
+        for (const animation of el.getAnimations()) animation.finish();
+      }
+      if (!notes.querySelector(".banner:first-child .code")) {
+        notes.innerHTML = `<div class="banner">${codeCard}</div>`;
+      }
+      step = 0;
+    } else timer = setTimeout(next, 4000);
+    notes.firstElementChild.dataset.depth = 0;
+  };
+  motion.addEventListener("change", syncMotion);
+  syncMotion();
+
   notes.addEventListener("click", (e) => {
     const btn = e.target.closest(".code");
-    if (!btn || btn.disabled) return;
-    btn.disabled = true;
+    if (!btn || btn.hasAttribute("aria-disabled")) return;
+    btn.setAttribute("aria-disabled", "true");
     const label = btn.textContent;
     btn.textContent = tr ? "Kopyalandı" : "Copied";
     const box = stage.getBoundingClientRect();
@@ -229,11 +264,12 @@ if (notes) {
     const finish = () => {
       chip.remove(); stage.append(landed);
       setTimeout(() => {
-        landed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => landed.remove());
-        btn.textContent = label; btn.disabled = false;
+        if (motion.matches) landed.remove();
+        else landed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => landed.remove());
+        btn.textContent = label; btn.removeAttribute("aria-disabled");
       }, 2400);
     };
-    if (still) return finish();
+    if (motion.matches) return finish();
     stage.append(chip);
     const from = { x: phone.x + phone.w / 2, y: phone.y + phone.h * 0.14 };
     const to = { x: row.x + row.w * 0.3, y: row.y };

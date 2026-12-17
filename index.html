@@ -26,12 +26,12 @@
   <link rel="icon" href="images/icon.png" sizes="256x256" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preload" href="fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="images/macos-panel-640.webp?v=4" as="image" type="image/webp" imagesrcset="images/macos-panel-320.webp?v=4 320w, images/macos-panel-640.webp?v=4 640w" imagesizes="(max-width: 600px) 46vw, 320px" fetchpriority="high">
+  <link rel="preload" href="images/macos-panel-660.webp?v=5" as="image" type="image/webp" imagesrcset="images/macos-panel-330.webp?v=5 330w, images/macos-panel-660.webp?v=5 660w" imagesizes="(max-width: 600px) 46vw, 330px" fetchpriority="high">
   <meta name="theme-color" content="#0c1622">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AndroMac", "url": "https://anilmetin0.github.io/AndroMac/", "description": "Free, open-source app that syncs your Android phone with your Mac over Wi-Fi: notifications, SMS, clipboard, files, calls and the screen. No account, no cloud.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later, Android 10 or later", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://anilmetin0.github.io/AndroMac/#download", "codeRepository": "https://github.com/anilmetin0/AndroMac", "inLanguage": "en", "image": "https://anilmetin0.github.io/AndroMac/images/og.png?v=3", "author": {"@type": "Person", "name": "anilmetin0", "url": "https://github.com/anilmetin0"}, "featureList": ["Notifications with actions and inline reply", "SMS on the Mac", "Clipboard sync both ways", "File transfer both ways", "Calls over Bluetooth", "Screen mirroring", "Battery and media controls"]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is AndroMac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both apps are free and open source under the MIT License, with no account, no ads and no cloud service. The phone and the Mac talk to each other directly on your Wi-Fi."}}, {"@type": "Question", "name": "How is it different from KDE Connect or Phone Link?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems. AndroMac is built only for Android and the Mac, so it uses the Mac's own parts: a menu bar panel, Notification Center with actions and inline reply, SMS replies from a Messages window, calls over Bluetooth and the phone's screen in a window."}}, {"@type": "Question", "name": "How do I install it?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, paste the four Homebrew lines into Terminal. Without Homebrew, open the DMG, drag AndroMac to Applications and run the xattr line. On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them."}}, {"@type": "Question", "name": "macOS says AndroMac is damaged or can't be opened", "acceptedAnswer": {"@type": "Answer", "text": "The app is signed with its own certificate and is not notarized, so macOS blocks the first launch. Run this once in Terminal: xattr -dr com.apple.quarantine /Applications/AndroMac.app Or open the app, let macOS refuse it, then press Open Anyway in System Settings → Privacy & Security."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Both apps check once a day and can install what they find. Settings → Updates on either side has the check switch, Install updates automatically and Nightly builds. If Homebrew installed the Mac app, brew upgrade --cask andromac also moves it to the new version."}}, {"@type": "Question", "name": "What does screen mirroring need?", "acceptedAnswer": {"@type": "Answer", "text": "Wireless debugging on the phone. Tap Build number seven times to unlock Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too. The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done."}}, {"@type": "Question", "name": "How do I remove AndroMac?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, run brew uninstall --cask andromac, or drag the app to the Trash if you installed it from the DMG. On the phone, uninstall it like any other app."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is AndroMac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both apps are free and open source under the MIT License, with no account, no ads and no cloud service. The phone and the Mac talk to each other directly on your Wi-Fi."}}, {"@type": "Question", "name": "How is it different from KDE Connect or Phone Link?", "acceptedAnswer": {"@type": "Answer", "text": "Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems. AndroMac shows phone notifications in macOS Notification Center. Open it from the menu bar to read and reply to texts."}}, {"@type": "Question", "name": "How do I install it?", "acceptedAnswer": {"@type": "Answer", "text": "Paste the Homebrew commands into Terminal on your Mac. If you don’t use Homebrew, download the DMG from the same section, open it and drag AndroMac to Applications. On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them."}}, {"@type": "Question", "name": "macOS says AndroMac is damaged or can't be opened", "acceptedAnswer": {"@type": "Answer", "text": "The app is signed with its own certificate and is not notarized, so macOS blocks the first launch. Run this once in Terminal: xattr -dr com.apple.quarantine /Applications/AndroMac.app Or open the app, let macOS refuse it, then press Open Anyway in System Settings → Privacy & Security."}}, {"@type": "Question", "name": "How do updates work?", "acceptedAnswer": {"@type": "Answer", "text": "Both apps check once a day and can install what they find. Settings → Updates on either side has the check switch, Install updates automatically and Nightly builds. If Homebrew installed the Mac app, brew upgrade --cask andromac also moves it to the new version."}}, {"@type": "Question", "name": "What does screen mirroring need?", "acceptedAnswer": {"@type": "Answer", "text": "Wireless debugging on the phone. Tap Build number seven times to unlock Developer options, then turn on Wireless debugging. A USB cable with USB debugging on works too. The first time, press the mirror button in the Mac panel and type the code from Pair device with pairing code on the phone. Turn Wireless debugging off when you are done."}}, {"@type": "Question", "name": "How do I remove AndroMac?", "acceptedAnswer": {"@type": "Answer", "text": "On the Mac, run brew uninstall --cask andromac, or drag the app to the Trash if you installed it from the DMG. On the phone, uninstall it like any other app."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,10 +39,13 @@
   <div class="wrap">
     <a class="brand" href="./" aria-label="AndroMac"><img src="images/icon-68.png" alt="" width="34" height="34"><span class="brand-name">AndroMac</span></a>
     <nav aria-label="Main">
-      <a class="navlink" href="#how">How it works</a>
-      <a class="navlink" href="#privacy">Privacy</a>
-      <a class="navlink" href="#faq">FAQ</a>
-      <a class="gh" href="https://github.com/anilmetin0/AndroMac"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span><span class="star" aria-hidden="true">★</span><span data-stars>7</span><span class="sr"> stars</span></a>
+      <button class="sections-toggle" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
+      <div id="sections">
+        <a class="navlink" href="#how">How it works</a>
+        <a class="navlink" href="#privacy">Privacy</a>
+        <a class="navlink" href="#faq">FAQ</a>
+      </div>
+      <a class="gh" aria-label="AndroMac GitHub" href="https://github.com/anilmetin0/AndroMac"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 4.58c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-text">GitHub</span><span class="star" aria-hidden="true">★</span><span data-stars>7</span><span class="sr"> stars</span></a>
       <div class="lang" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="tr/" hreflang="tr" lang="tr" aria-label="TR (Türkçe)">TR</a></div>
       <a class="btn sm" href="#download">Download</a>
     </nav>
@@ -55,9 +58,9 @@
       <div class="hero-copy">
         <p class="eyebrow">Free for Mac and Android</p>
         <h1>Your Android phone, on your Mac</h1>
-        <p class="lede">A menu bar app on your Mac and a companion app on your Android phone. Notifications, texts, calls, clipboard, files, music and the phone's screen come to the Mac over Wi-Fi.</p>
+        <p class="lede">See phone notifications on your Mac, reply to messages and send files between devices.</p>
         <div class="actions">
-          <a class="btn" href="#mac">Download for Mac</a>
+          <a class="btn" href="#mac">Install on Mac</a>
           <a class="btn ghost" href="#android">Get the Android app</a>
         </div>
         <p class="reqs">Mac with Apple silicon, macOS 14 or later. Android 10 or later.</p>
@@ -66,8 +69,8 @@
         <div class="stage">
         <div class="stage-in">
         <picture>
-          <source type="image/webp" srcset="images/macos-panel-320.webp?v=4 320w, images/macos-panel-640.webp?v=4 640w" sizes="(max-width: 600px) 46vw, 320px">
-          <img class="panel" src="images/macos-panel.png" width="640" height="1060" fetchpriority="high" alt="AndroMac menu-bar panel on the Mac: a Pixel 9 at 78% and charging, a song playing, the clipboard, and recent phone notifications including a verification code with a copy button.">
+          <source type="image/webp" srcset="images/macos-panel-330.webp?v=5 330w, images/macos-panel-660.webp?v=5 660w" sizes="(max-width: 600px) 46vw, 330px">
+          <img class="panel" src="images/macos-panel.png" width="660" height="1390" fetchpriority="high" alt="AndroMac menu-bar panel on the Mac: a Pixel 9 at 78% and charging, a song playing, the clipboard, and recent phone notifications including a verification code with a copy button.">
         </picture>
         <div class="phone live" role="img" aria-label="AndroMac on Android: connected to a MacBook Pro, with battery, clipboard, notifications and media sync on."><div class="scr">
           <div class="ph-status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 34 14"><path d="M7 12.5 1 5.6a9.4 9.4 0 0 1 12 0Z" fill="currentColor"/><rect x="22" y="1.5" width="8" height="11.5" rx="1.6" fill="currentColor"/></svg></div>
@@ -83,7 +86,7 @@
           <div class="banner">
           <span class="app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.5 4 2 7.6 2 12c0 2.2 1.1 4.2 3 5.6L4 21l4.2-2.1c1.2.4 2.5.6 3.8.6 5.5 0 10-3.6 10-8S17.5 4 12 4z"/></svg></span>
           <span><span class="meta"><b>Messages</b><span>now</span></span><b>Bank</b><br>Your verification code is 123456</span>
-          <button class="code" type="button">Copy code</button>
+          <button class="code" aria-label="Copy code (demo only)" type="button">Copy code</button>
         </div>
         </div>
       </div>
@@ -105,18 +108,17 @@
   <section id="how" class="sec story" data-step="0" aria-labelledby="how-h">
     <div class="wrap">
       <h2 id="how-h">What reaches your Mac</h2>
-      <p class="sub">Scroll down, or pick a step to see it on both screens.</p>
       <div class="story-grid">
         <ol class="steps">
           <li><button type="button" class="step" data-step="0" aria-current="step"><span class="n">01</span><span class="st">Notifications and codes</span><span class="sb">Phone notifications appear in Notification Center with the app's icon and actions. When your bank texts you a code, one click copies it.</span></button></li>
-          <li><button type="button" class="step" data-step="1"><span class="n">02</span><span class="st">A shared clipboard</span><span class="sb">Copy something on the phone and paste it on the Mac, or the other way round. The Mac keeps a history you can search.</span></button></li>
-          <li><button type="button" class="step" data-step="2"><span class="n">03</span><span class="st">Files in both directions</span><span class="sb">Share a photo to AndroMac on the phone and it lands in Downloads on the Mac. From the Mac, send files with Finder's Share menu.</span></button></li>
+          <li><button type="button" class="step" data-step="1"><span class="n">02</span><span class="st">A shared clipboard</span><span class="sb">Copy a note on your phone and paste it on your Mac. It works in both directions.</span></button></li>
+          <li><button type="button" class="step" data-step="2"><span class="n">03</span><span class="st">File sharing</span><span class="sb">Share a photo to AndroMac on the phone and it lands in Downloads on the Mac. From the Mac, send files with Finder's Share menu.</span></button></li>
           <li><button type="button" class="step" data-step="3"><span class="n">04</span><span class="st">Calls</span><span class="sb">When the phone rings, the Mac shows who is calling and you can answer or decline over Bluetooth.</span></button></li>
         </ol>
         <div class="story-pin">
           <div class="story-stage">
             <div class="mac">
-              <img src="images/macos-panel-640.webp?v=4" width="640" height="1060" alt="The AndroMac menu bar panel on the Mac." loading="lazy">
+              <img src="images/macos-panel-660.webp?v=5" width="660" height="1390" alt="The AndroMac menu bar panel on the Mac." loading="lazy">
               <div class="clip-hit v1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="txt">Meet at 8 by the pier</span><span class="from">From Pixel 9</span></div>
             </div>
             <div class="phone" aria-hidden="true">
@@ -146,14 +148,14 @@
     <div class="wrap">
       <div class="head"><h2 id="features-h">What it does</h2></div>
       <ul class="features">
-        <li><h3>Notifications</h3><p>Phone notifications show up in Notification Center with the app icon, pictures and actions. Reply inline. One-time codes get a Copy code button.</p></li>
-        <li><h3>Clipboard</h3><p>Copy on one device, paste on the other. The Mac keeps a searchable history.</p></li>
+        <li><h3>Notifications</h3><p>Choose which apps can send notifications to your Mac. Reply directly from the notification.</p></li>
+        <li><h3>Clipboard history</h3><p>Search your clipboard on the Mac to find text you copied earlier.</p></li>
         <li><h3>Battery</h3><p>Battery level and charging state in the menu bar, with a warning when it runs low.</p></li>
         <li><h3>Media and sound</h3><p>Play, pause and skip. Set the ringer and volume. Make a lost phone ring.</p></li>
-        <li><h3>Files</h3><p>Send files in both directions: from Finder's Share menu, a drop target at the top of the screen, or the phone's share sheet. Every transfer is checked with SHA-256.</p></li>
+        <li><h3>Files</h3><p>Drag files to the top of your Mac screen to send them to your phone. AndroMac checks that each file arrives intact.</p></li>
         <li><h3>Messages</h3><p>Read your SMS conversations on the Mac, reply, or start a new text sent through the phone's SIM. Off until you turn it on.</p></li>
-        <li><h3>Calls</h3><p>Incoming calls show up on the Mac, and you answer or decline over Bluetooth. Call audio on the Mac depends on what macOS supports.</p></li>
-        <li><h3>Screen mirroring</h3><p>Use the phone's screen with your mouse, keyboard and sound, through the bundled scrcpy.</p></li>
+        <li><h3>Call audio</h3><p>Whether you can hear the call on your Mac depends on macOS support.</p></li>
+        <li><h3>Screen mirroring</h3><p>See your phone screen and hear its audio on your Mac. Use your mouse and keyboard to control the phone.</p></li>
         <li><h3>Several phones</h3><p>Pair more than one phone with a Mac. Each keeps its own settings.</p></li>
         <li><h3>Updates</h3><p>The apps update themselves, through Homebrew if Homebrew installed them. Nightly builds are optional.</p></li>
         <li><h3>Private</h3><p>End-to-end encrypted over your own Wi-Fi. No account and no cloud.</p></li>
@@ -184,7 +186,7 @@
         <li class="card"><h3>Accessibility</h3><p>Android, optional: notices a tap on Copy or the Copied message, then reads the clipboard once. Screen content is never read.</p></li>
         <li class="card"><h3>Calls and Do Not Disturb</h3><p>Android, optional: Nearby devices to answer calls from the Mac over Bluetooth, and Do Not Disturb access to silence the phone from the Mac.</p></li>
         <li class="card"><h3>Running in the background</h3><p>Android: local network access, unrestricted battery and start after reboot keep the link to the Mac up. Display over other apps (optional) lets the Mac read the clipboard without a tap. App installs are only for AndroMac's own updates.</p></li>
-        <li class="card"><h3>On the Mac</h3><p>Local network to find the phone, notifications to show it, Bluetooth and the microphone for calls (optional), and the Keychain for the pairing key. The <code>xattr</code> line removes the download flag from AndroMac only and changes no system setting.</p></li>
+        <li class="card"><h3>On the Mac</h3><p>Local network to find the phone, notifications to show it, Bluetooth and the microphone for calls (optional), and the Keychain for the pairing key.</p></li>
       </ul>
     </div>
   </section>
@@ -196,13 +198,8 @@
         <div class="card install" id="mac">
           <span class="num" aria-hidden="true">1</span>
           <h3>Install on the Mac</h3>
-          <p>Open the DMG and drag AndroMac to Applications. The first time, open System Settings › Privacy & Security and press Open Anyway.</p>
+          <p>Paste these Homebrew commands into Terminal.</p>
           <p class="meta">Apple silicon, macOS 14 or later · Version <span data-version>1.12.0</span></p>
-          <a class="btn" href="download/AndroMac-macOS-arm64.dmg" download>Download for Mac · <span data-size="dmg">7.8 MB</span></a>
-          <details class="more-box">
-            <summary>Install with Homebrew instead<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-            <div class="more-body">
-<p class="label">Install with Homebrew in Terminal:</p>
           <div class="term"><pre id="brew" tabindex="0">brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac
@@ -216,6 +213,11 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           </div>
           <p class="note">The app is not notarized, so the last line removes the quarantine flag macOS adds to downloads.</p>
           <p class="note">The app updates itself. To update manually with Homebrew: <code>brew upgrade --cask andromac</code>.</p>
+          <details class="more-box">
+            <summary>No Homebrew? Download the DMG<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="more-body">
+              <a href="download/AndroMac-macOS-arm64.dmg" download>Download DMG · <span data-size="dmg">7.8 MB</span></a>
+              <p>Open the DMG and drag AndroMac to Applications. The first time, open System Settings › Privacy & Security and press Open Anyway.</p>
             </div>
           </details>
         </div>
@@ -237,8 +239,8 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           <p>Open AndroMac on both and tap Pair on the phone. If the six-digit codes match, confirm on both.</p>
           <p class="meta"><a href="https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md">Read the full guide</a></p>
           <div class="pair-shot"><picture>
-            <source type="image/webp" srcset="images/macos-pairing-380.webp?v=3 380w, images/macos-pairing-760.webp?v=3 760w" sizes="(max-width: 600px) 70vw, 300px">
-            <img src="images/macos-pairing.png" width="760" height="556" loading="lazy" alt="The pairing window on the Mac, with a six-digit code and Reject and Pair buttons.">
+            <source type="image/webp" srcset="images/macos-pairing-360.webp?v=4 360w, images/macos-pairing-720.webp?v=4 720w" sizes="(max-width: 600px) 70vw, 300px">
+            <img src="images/macos-pairing.png" width="720" height="442" loading="lazy" alt="The pairing window on the Mac, with a six-digit code and Reject and Pair buttons.">
           </picture></div>
         </div>
       </div>
@@ -295,13 +297,13 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
           <summary>How is it different from KDE Connect or Phone Link?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
             <p>Phone Link from Microsoft works only with Windows PCs. KDE Connect is built for many systems.</p>
-            <p>AndroMac is built only for Android and the Mac, so it uses the Mac's own parts: a menu bar panel, Notification Center with actions and inline reply, SMS replies from a Messages window, calls over Bluetooth and the phone's screen in a window.</p>
+            <p>AndroMac shows phone notifications in macOS Notification Center. Open it from the menu bar to read and reply to texts.</p>
           </div>
         </details>
         <details>
           <summary>How do I install it?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
           <div class="ans">
-            <p>On the Mac, paste the four <a href="#mac">Homebrew lines</a> into Terminal. Without Homebrew, open the DMG, drag AndroMac to Applications and run the <code>xattr</code> line.</p>
+            <p>Paste the <a href="#mac">Homebrew commands</a> into Terminal on your Mac. If you don’t use Homebrew, download the DMG from the same section, open it and drag AndroMac to Applications.</p>
             <p>On the phone, download the APK and allow installs from your browser when Android asks. Then open AndroMac on both and pair them.</p>
           </div>
         </details>
@@ -357,7 +359,7 @@ xattr -dr com.apple.quarantine /Applications/AndroMac.app</pre></div>
         <h2 id="end-h">Get AndroMac for your Mac and phone</h2>
         <p class="sub">It takes a few minutes to set up, and it costs nothing.</p>
         <div class="actions">
-          <a class="btn" href="#mac">Download for Mac</a>
+          <a class="btn" href="#mac">Install on Mac</a>
           <a class="btn ghost" href="#android">Get the Android app</a>
         </div>
       </div>
