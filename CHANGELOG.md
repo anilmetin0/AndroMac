@@ -11,6 +11,7 @@ raised. Nightly builds list their commits instead.
 
 ### Changed
 
+- An opened notification card shows the phone's actions as capsules at its trailing edge, as Notification Center does on macOS 26; Copy code, Copy text and Open link moved to the card's ⋯ menu. The × at a card's corner stays while the pointer moves onto it, so Clear can be clicked.
 - With both Clipboard and Notifications grown in the menu bar panel, the two share its height: each keeps at least half and takes what the other leaves, and both scroll inside.
 - An opened notification card or clipboard item lists its actions as Notification Center does, one full-width line each under a hairline, so none is cut short, and it opens with Notification Center's spring.
 - The menu bar panel shows the last day's notifications and stacks only those that came one after another from the same app; older ones stay in the window's history. The panel stops well above the bottom of the screen and scrolls inside.

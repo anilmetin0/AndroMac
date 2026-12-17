@@ -21,7 +21,7 @@ struct NotificationActions: View {
     @FocusState private var replyFocused: Bool
 
     /// One action line under an opened card, hairline included.
-    static let rowHeight = Theme.Size.cardAction + 1
+    static let rowHeight = Theme.Size.cardAction
 
     static func height(_ entry: NotificationHistory.Entry, inline: Bool) -> CGFloat {
         let rows = inline ? 1 : CGFloat(entry.buttons.count)
@@ -45,7 +45,7 @@ struct NotificationActions: View {
     }
 
     var body: some View {
-        let layout = rows ? AnyLayout(VStackLayout(spacing: 0))
+        let layout = rows ? AnyLayout(HStackLayout(spacing: Theme.Space.tight))
             : inline ? AnyLayout(HStackLayout(spacing: Theme.Space.tight))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
         return layout {
@@ -99,7 +99,7 @@ struct NotificationActions: View {
         }
         .font(Theme.Font.label)
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: sentIndex)
-        .frame(height: rows ? CGFloat(entry.buttons.count) * Self.rowHeight : Self.height(entry, inline: inline),
+        .frame(height: rows ? Self.rowHeight : Self.height(entry, inline: inline),
                alignment: .leading)
         .alert("Could not send the action. Reconnect your phone and try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}

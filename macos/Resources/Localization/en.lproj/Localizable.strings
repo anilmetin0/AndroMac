@@ -156,8 +156,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
@@ -186,8 +186,8 @@
 "Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
@@ -267,6 +267,7 @@
 "Open this phone" = "Open this phone";
 "Open window" = "Open window";
 "Opening AndroMac…" = "Opening AndroMac…";
+"Options" = "Options";
 "Pair" = "Pair";
 "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";

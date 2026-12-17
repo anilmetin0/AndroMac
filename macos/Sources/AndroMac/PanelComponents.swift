@@ -559,11 +559,11 @@ struct NotificationRow: View {
             let count = CGFloat(extras + (oneRow ? entry.buttons.count : 0))
             buttonWidth = floor((textWidth + textIndent - (count - 1) * Theme.Space.tight) / count) - 16
             if open {
-                // The phone's actions, then Copy code, Copy text and Open link, one line each.
-                let actions = entry.buttons.count + (code == nil ? 0 : 1) + 1 + (link == nil ? 0 : 1)
+                // The phone's actions in one trailing row; copying and links wait in the ⋯ menu.
+                let actions = entry.buttons.isEmpty ? 0 : 1
                 bodyHeight = textHeight(entry)
                 let top = max(headerHeight + 2 + bodyHeight, entry.image == nil ? 0 : pictureSize)
-                cardHeight = top + Theme.Space.small + CGFloat(actions) * NotificationActions.rowHeight + 2 * cardPadV
+                cardHeight = top + (actions == 0 ? 0 : Theme.Space.small + CGFloat(actions) * NotificationActions.rowHeight) + 2 * cardPadV
             } else {
                 bodyHeight = 0
                 cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
@@ -690,6 +690,9 @@ struct NotificationRow: View {
 
     @State private var copied: String?
     @State private var hovered = false
+    /// The × sits half outside the card: under the pointer it keeps itself shown, or moving onto
+    /// it left the card and took it away.
+    @State private var cornerHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -707,8 +710,8 @@ struct NotificationRow: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
-            if hovered && !open {
-                ClearCorner(all: stacked > 0, action: onRemove)
+            if (hovered || cornerHovered) && !open {
+                ClearCorner(all: stacked > 0, action: onRemove) { cornerHovered = $0 }
                 // Over the icon's corner, still inside the room the list keeps for the highlight.
                 .offset(x: -6, y: -6)
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
@@ -801,7 +804,10 @@ struct NotificationRow: View {
             HStack(alignment: .top, spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                 VStack(alignment: .leading, spacing: 2) {
-                    foldedHeader
+                    HStack(spacing: Theme.Space.tight) {
+                        foldedHeader
+                        optionsMenu
+                    }
                         .frame(height: Self.headerHeight)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -822,19 +828,41 @@ struct NotificationRow: View {
                 if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
             }
 
-            // As Notification Center's opened card: every action on its own line under a hairline,
-            // so none is cut short.
-            VStack(spacing: 0) {
-                if !entry.buttons.isEmpty { NotificationActions(entry: entry, rows: true) }
-                if let code { copyLine(String(localized: "Copy code \(code)"), value: code) }
-                copyLine(String(localized: "Copy text"), value: Self.fullText(entry))
-                if let link = layout.link {
-                    Button("Open link") { NSWorkspace.shared.open(link) }
-                        .help(link.absoluteString)
-                        .cardAction()
-                }
+            // As Notification Center's opened card: the phone's actions as capsules at the trailing
+            // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu.
+            if !entry.buttons.isEmpty {
+                NotificationActions(entry: entry, rows: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
+    }
+
+    /// Notification Center's ⋯ on an opened card: what is done with the text itself.
+    private var optionsMenu: some View {
+        Menu {
+            if let code {
+                Button(String(localized: "Copy code \(code)"), systemImage: "number") { put(code) }
+            }
+            Button(String(localized: "Copy text"), systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
+            if let link = layout.link {
+                Button("Open link", systemImage: "arrow.up.right.square") { NSWorkspace.shared.open(link) }
+            }
+            Divider()
+            NotificationAppMenu(entry: entry, onClear: onRemove)
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(Theme.Font.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                .contentShape(Rectangle())
+                .hoverCircle()
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Options")
+        .accessibilityLabel("Options")
     }
 
     /// As Notification Center's card: the title in bold, the time at the far end. The app shows
@@ -877,19 +905,6 @@ struct NotificationRow: View {
     /// saves retyping it. Fixed at its own size, so the text column is what gives way.
     private func copyCode(_ code: String) -> some View {
         CodeCopyPill(code: code, copied: copied == code) { put(code) }
-    }
-
-    private func copyLine(_ title: String, value: String) -> some View {
-        Button {
-            put(value)
-        } label: {
-            HStack(spacing: Theme.Space.tight) {
-                if copied == value { Image(systemName: "checkmark").transition(.opacity) }
-                Text(verbatim: copied == value ? String(localized: "Copied") : title)
-            }
-            .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: copied)
-        }
-        .cardAction()
     }
 
     private func copyButton(_ title: String, value: String, symbol: String, monospaced: Bool = false) -> some View {
@@ -947,9 +962,8 @@ struct ClipRow: View {
             let rawHeight = textHeight(text)
             // The outer row includes edge whitespace, while its scroll view displays trimmed text.
             bodyHeight = trimmed.utf8.count == text.utf8.count ? rawHeight : textHeight(trimmed)
-            // Copy, and Open link when the text holds one: a line each, as on a notification card.
-            let actions: CGFloat = WebLink.find(in: trimmed) == nil ? 1 : 2
-            height = foldedHeight + rawHeight + Theme.Space.tight + actions * NotificationActions.rowHeight + Theme.Space.small
+            // Copy, and Open link when the text holds one: capsules in one row, as on a notification card.
+            height = foldedHeight + rawHeight + Theme.Space.tight + NotificationActions.rowHeight + Theme.Space.small
         }
     }
 
@@ -1079,7 +1093,7 @@ struct ClipRow: View {
                 .frame(height: layout.bodyHeight)
                 .padding(.leading, Self.indent)
 
-                VStack(spacing: 0) {
+                HStack(spacing: Theme.Space.tight) {
                     Button(action: onCopy) {
                         HStack(spacing: Theme.Space.tight) {
                             if copied { Image(systemName: "checkmark") }
@@ -1093,6 +1107,7 @@ struct ClipRow: View {
                             .cardAction()
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, Self.indent)
         }
     }
@@ -1272,6 +1287,7 @@ extension EnvironmentValues {
 struct ClearCorner: View {
     let all: Bool
     let action: () -> Void
+    var onHover: (Bool) -> Void = { _ in }
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1302,7 +1318,7 @@ struct ClearCorner: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovered = $0 }
+        .onHover { hovered = $0; onHover($0) }
         .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: hovered)
         .help(title)
         .accessibilityLabel(title)
