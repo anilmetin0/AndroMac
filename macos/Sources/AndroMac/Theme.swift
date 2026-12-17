@@ -54,7 +54,7 @@ enum Theme {
         static let actionLabel: CGFloat = 16
         /// One action under an opened notification card, as Notification Center lists them:
         /// a full-width line of text under a hairline.
-        static let cardAction: CGFloat = 30
+        static let cardAction: CGFloat = 26
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40
@@ -413,22 +413,17 @@ struct CardActionStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
+        // macOS 26 Notification Center: a capsule per action, trailing on the opened card.
         Hover { hovered in
-            VStack(spacing: 0) {
-                Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
-                configuration.label
-                    .font(Theme.Font.label)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: Theme.Size.cardAction)
-                    .foregroundStyle(enabled ? .primary : .tertiary)
-                    .background {
-                        RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous)
-                            .fill(configuration.isPressed ? Theme.hover : hovered && enabled ? Color(nsColor: .quaternarySystemFill) : .clear)
-                            .padding(.vertical, 2)
-                    }
-                    .contentShape(Rectangle())
-            }
+            configuration.label
+                .font(Theme.Font.label.weight(.medium))
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(height: Theme.Size.cardAction)
+                .foregroundStyle(enabled ? .primary : .tertiary)
+                .background(Capsule().fill(configuration.isPressed ? Color(nsColor: .tertiarySystemFill)
+                    : hovered && enabled ? Color(nsColor: .secondarySystemFill) : Color(nsColor: .quaternarySystemFill)))
+                .contentShape(Capsule())
         }
     }
 

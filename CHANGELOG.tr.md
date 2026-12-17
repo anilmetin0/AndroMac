@@ -11,6 +11,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ### Değişenler
 
+- Açılan bildirim kartı telefonun eylemlerini macOS 26 Bildirim Merkezi'ndeki gibi sağda kapsül düğmelerle gösteriyor; Kodu kopyala, Metni kopyala ve Bağlantıyı aç kartın ⋯ menüsüne taşındı. Kartın köşesindeki ×, imleç üzerine gelince kaybolmuyor; Temizle tıklanabiliyor.
 - Menü çubuğu panelinde Pano ve Bildirimler birlikte genişletilince panelin yüksekliğini paylaşıyorlar: her biri en az yarısını alıyor, öbürünün bıraktığını kullanıyor ve ikisi de kendi içinde kaydırılıyor.
 - Açılan bildirim kartı ve pano kaydı eylemlerini Bildirim Merkezi'ndeki gibi ince çizgiyle ayrılmış tam genişlik satırlarda gösteriyor, hiçbiri kesilmiyor; açılırken Bildirim Merkezi'nin yaylı hareketini kullanıyor.
 - Menü çubuğu paneli son bir günün bildirimlerini gösteriyor ve yalnızca aynı uygulamadan art arda gelenleri grupluyor; daha eskiler penceredeki geçmişte kalıyor. Panel ekranın altına kadar uzamıyor, içinde kaydırılıyor.
