@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
 </p>
-<p align="center">Android telefonun ve Mac’in Wi-Fi veya kendi VPN’in üzerinden eşitlenir.</p>
+<p align="center">Android bildirimlerini Mac’te yanıtla, dosya paylaş ve telefon ekranını yansıt.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -25,29 +25,19 @@
   <img src="docs/images/android-home-tr.png" alt="Android'de AndroMac ana ekranı" width="276">
 </p>
 
-# AndroMac nedir?
+## Özellikler
 
-AndroMac, Android telefonunu Mac’ine Wi-Fi ağında veya dışarıdayken Tailscale gibi kendi VPN’in
-üzerinden bağlar. Hesap gerekmez, bulut hizmeti kullanılmaz. Telefonunun pilini, bildirimlerini,
-panosunu, müziğini ve ekranını Mac’inde gör, iki yönde dosya gönder.
+- **Bildirimler ve SMS** — Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder.
+- **Dosyalar ve pano** — Finder’dan veya telefonun paylaşım menüsünden dosya gönder. Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişinde ara.
+- **Ekran yansıtma** — [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
+- **Aramalar ve ses** — Bluetooth ile aramaları yanıtla veya reddet. Görüşme sesinin Mac’e aktarılması sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
+- **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
 
-# Özellikler
+Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. Dışarıdayken Tailscale gibi kendi VPN’ini kullanabilirsin. Hesap veya bulut depolama gerekmez.
 
-- Pil seviyesi, şarj durumu ve menü çubuğunda düşük pil uyarısı
-- İki yönde pano, Mac'te aranabilir bir geçmişle
-- Bildirim Merkezi'nde bildirimler; uygulamanın ikonu, varsa görseli, eylemleri, satır içi yanıt ve uygulama başına ayarla
-- Medya denetimleri, zil ve ses düzeyi, kaybolan telefonu çaldıran bir düğme
-- İki yönde dosya; Finder'ın Paylaş menüsü, Mac'in menü çubuğu simgesine bırakma ve telefonun paylaşım menüsü
-- Mac'te SMS konuşmaları: oku, telefon üzerinden yanıtla ya da yeni mesaj yaz
-- Bluetooth arama denetimleri ve Mac'ten tek adımda Bluetooth eşleştirme; Mac'te görüşme sesi sistem desteğine bağlı
-- Fare, klavye ve sesle ekran yansıtma, uygulamayla gelen [scrcpy](https://github.com/Genymobile/scrcpy) ile
-- Bir Mac'e birden fazla telefon, bir telefona birden fazla Mac
-- Telefon ve Mac aynı ağdayken kendiliğinden bağlanma; Hızlı Ayarlar karesiyle hemen bağlanma
-- Kendi kendine kurulan güncellemeler; uygulamayı Homebrew kurduysa onun üzerinden, isteğe bağlı nightly kanalıyla
+[Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 
-[Rehber](docs/GUIDE.tr.md) her özelliği, her ayarı ve bir şey çalışmadığında ne yapacağını anlatır.
-
-# Kurulum
+## Kurulum
 
 ### Mac, Homebrew ile
 
@@ -104,7 +94,7 @@ kez aç. Adresi elle girmek için [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzak
 
 Her adımın ayrıntısı ve telefon Mac'i bulamazsa ne yapacağın [rehberde](docs/GUIDE.tr.md#kurulum).
 
-# Derleme
+## Derleme
 
 ```bash
 macos/scripts/fetch-scrcpy.sh && macos/build.sh   # → macos/build/AndroMac.app
@@ -115,7 +105,7 @@ Xcode 26 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zin
 değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de. Ağ protokolü
 [docs/PROTOCOL.md](docs/PROTOCOL.md)'de, pil kuralları [docs/ENERGY.md](docs/ENERGY.md)'de.
 
-# Lisans
+## Lisans
 
 AndroMac [MIT Lisansı](LICENSE) ile lisanslanmıştır. Mac paketi, kendi lisanslarıyla dağıtılan
 programlar da taşır; kaynaklarıyla birlikte [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)'de
@@ -125,7 +115,7 @@ listelenir:
 - Android Açık Kaynak Projesi'nin [adb](https://android.googlesource.com/platform/packages/modules/adb/)'si, Apache Lisansı 2.0 ile
 - scrcpy'nin içindeki [FFmpeg](https://ffmpeg.org/legal.html) ve [libusb](https://github.com/libusb/libusb), LGPL 2.1 ile; [SDL](https://github.com/libsdl-org/SDL), zlib Lisansı ile
 
-# Katkıda bulunma
+## Katkıda bulunma
 
 <a href="https://github.com/anilmetin0/AndroMac/graphs/contributors"><img src="https://contrib.rocks/image?repo=anilmetin0/AndroMac" alt="Katkıda bulunanlar"></a>
 
@@ -140,7 +130,7 @@ listelenir:
 - Bir güvenlik açığı mı buldun? Issue'da değil, [SECURITY.md](SECURITY.md)'de anlatıldığı gibi
   gizli olarak bildir.
 
-# Teşekkürler
+## Teşekkürler
 
 Bu projelere, belirli bir sıra olmadan teşekkürler:
 

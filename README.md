@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
 </p>
-<p align="center">Your Android phone and your Mac, kept in sync over Wi-Fi or your own VPN.</p>
+<p align="center">Reply to Android notifications, transfer files and mirror your phone on your Mac.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -25,30 +25,19 @@
   <img src="docs/images/android-home.png" alt="The AndroMac main screen on Android" width="276">
 </p>
 
-# What is AndroMac?
+## Features
 
-AndroMac connects an Android phone to a Mac over Wi-Fi or, away from home, through your own
-VPN such as Tailscale. No account or cloud service. See your phone’s battery, notifications,
-clipboard, music and screen on your Mac, and send files both ways.
+- **Notifications and SMS** — Choose which apps can notify you, reply from your Mac or start a new text through your phone.
+- **Files and clipboard** — Send files from Finder or Android’s share sheet. Copy text on either device and paste it on the other. Search clipboard history on your Mac.
+- **Screen mirroring** — View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
+- **Calls and audio** — Answer or decline calls over Bluetooth. Call audio on the Mac depends on system support. You can also control playback and volume.
+- **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
 
-# Features
+Paired devices reconnect over Wi-Fi. Away from home, you can use your own VPN such as Tailscale. No account or cloud storage is required.
 
-- Battery level, charging state and a low-battery warning in the menu bar
-- Clipboard in both directions, with a searchable history on the Mac
-- Notifications in Notification Center with the app's icon and any picture they carry, actions, inline reply and a setting per app
-- Media controls, ringer and volume, and a button that makes a lost phone ring
-- Files in both directions, with Finder's Share menu, dropping them on the Mac's menu bar icon, and the phone's share sheet
-- SMS conversations on the Mac: read them and reply or start a new text through the phone
-- Bluetooth call controls, with one-step Bluetooth pairing from the Mac; call audio on the Mac depends on system support
-- Screen mirroring with mouse, keyboard and sound, through the bundled [scrcpy](https://github.com/Genymobile/scrcpy)
-- Several phones on one Mac, and several Macs on one phone
-- Connects by itself whenever the phone and Mac share a network; a Quick Settings tile connects now
-- Updates that install themselves, through Homebrew when it installed the app, with an optional nightly channel
+[Settings and troubleshooting](docs/GUIDE.md)
 
-The [guide](docs/GUIDE.md) explains each feature and setting, and what to do when something does
-not work.
-
-# Install
+## Install
 
 ### Mac, with Homebrew
 
@@ -106,7 +95,7 @@ address option.
 The [guide](docs/GUIDE.md#install) has every step in detail, and help if the phone cannot find
 the Mac.
 
-# Building
+## Building
 
 ```bash
 macos/scripts/fetch-scrcpy.sh && macos/build.sh   # → macos/build/AndroMac.app
@@ -117,7 +106,7 @@ You need Xcode 26 or later, JDK 25 and the Android SDK with platform 37. [CONTRI
 has the full toolchain, the tests and the rules for changes. The network protocol is described in
 [docs/PROTOCOL.md](docs/PROTOCOL.md) and the battery rules in [docs/ENERGY.md](docs/ENERGY.md).
 
-# Licensing
+## Licensing
 
 AndroMac is licensed under the [MIT License](LICENSE). The Mac package also carries programs
 distributed under their own licenses, listed with their sources in
@@ -127,7 +116,7 @@ distributed under their own licenses, listed with their sources in
 - [adb](https://android.googlesource.com/platform/packages/modules/adb/) from the Android Open Source Project, licensed under the Apache License 2.0
 - [FFmpeg](https://ffmpeg.org/legal.html) and [libusb](https://github.com/libusb/libusb) inside scrcpy, licensed under the LGPL 2.1, and [SDL](https://github.com/libsdl-org/SDL), licensed under the zlib License
 
-# Contributing
+## Contributing
 
 <a href="https://github.com/anilmetin0/AndroMac/graphs/contributors"><img src="https://contrib.rocks/image?repo=anilmetin0/AndroMac" alt="Contributors"></a>
 
@@ -141,7 +130,7 @@ distributed under their own licenses, listed with their sources in
 - Found a security problem? Report it privately, as described in [SECURITY.md](SECURITY.md), not
   in an issue.
 
-# Credits
+## Credits
 
 Thanks to these projects, in no particular order:
 
