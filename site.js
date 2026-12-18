@@ -115,6 +115,7 @@ for (const link of langLinks) {
 const menu = document.querySelector(".sections-toggle");
 if (menu) {
   const close = () => menu.setAttribute("aria-expanded", "false");
+  matchMedia("(max-width: 900px)").addEventListener("change", close);
   menu.addEventListener("click", () => menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true"));
   document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
   document.addEventListener("focusin", (e) => { if (!e.target.closest("#sections, .sections-toggle")) close(); });
@@ -141,10 +142,30 @@ if (story) {
   };
   const watch = () => {
     observer?.disconnect();
-    const style = getComputedStyle(pin);
-    const pinned = style.position === "sticky" && style.order === "-1";
-    const top = pinned ? parseFloat(style.top) + pin.offsetHeight : 0;
-    line = Math.round((innerHeight + top) / 2);
+    if (matchMedia("(max-width: 900px)").matches) {
+      if (!steps[0].isConnected) return;
+      steps.forEach((step, index) => {
+        const preview = pin.firstElementChild.cloneNode(true);
+        preview.setAttribute("aria-hidden", "true");
+        preview.querySelectorAll(".screen, .clip-hit, .snote").forEach(view => {
+          if (!view.classList.contains("v" + index)) view.remove();
+        });
+        step.removeAttribute("aria-current");
+        const copy = document.createElement("div");
+        copy.className = "step";
+        copy.append(...step.childNodes);
+        step.replaceWith(copy, preview);
+      });
+      return;
+    }
+    story.querySelectorAll(".steps div.step").forEach((copy, index) => {
+      copy.nextElementSibling.remove();
+      steps[index].append(...copy.childNodes);
+      copy.replaceWith(steps[index]);
+    });
+    delete story.dataset.step;
+    line = Math.round(innerHeight / 2);
+    select();
     observer = new IntersectionObserver(select, { rootMargin: `-${line}px 0px ${line - innerHeight}px 0px` });
     steps.forEach((s) => observer.observe(s));
   };
