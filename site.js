@@ -21,23 +21,23 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// Live numbers through ungh.cc, a cached GitHub proxy without the API's 60 requests an hour per
-// visitor, kept for an hour in sessionStorage. The page already holds the
-// values from the day it was written, so a blocked, offline or rate-limited API changes nothing.
+const repo = "anilmetin0/AndroMac";
+
 // SHA256SUMS.txt is left out of the download count: the apps fetch it on every update to check
 // the download, so it is not a download of AndroMac.
-const API = "https://ungh.cc/repos/anilmetin0/AndroMac";
 const STATS_KEY = "andromac-stats";
 
-/** @returns {Promise<{stars: number, downloads: number, version: string, size: {dmg?: number, apk?: number}, nightly?: string} | null>} */
+/** @returns {Promise<{downloads: number, version: string, size: {dmg?: number, apk?: number}, nightly?: string} | null>} */
 async function loadStats() {
   try {
     const cached = JSON.parse(sessionStorage.getItem(STATS_KEY));
     if (cached && Date.now() - cached.at < 36e5) return cached.data;
   } catch {}
   try {
-    const [{ repo }, { releases }] = await Promise.all([API, API + "/releases"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject()))));
-    if (!Number.isFinite(repo?.stars) || !Array.isArray(releases)) return null;
+    const response = await fetch(`https://ungh.cc/repos/${repo}/releases`);
+    if (!response.ok) return null;
+    const { releases } = await response.json();
+    if (!Array.isArray(releases)) return null;
     let downloads = 0;
     for (const release of releases) {
       for (const asset of release.assets || []) {
@@ -52,7 +52,7 @@ async function loadStats() {
       if (asset.downloadUrl.endsWith(".apk")) size.apk = asset.size;
     }
     const nightly = releases.find((r) => r.tag === "nightly")?.name?.replace(/^AndroMac nightly\s*/i, "");
-    const data = { stars: repo.stars, downloads, version: stable.tag.replace(/^v/, ""), size, nightly };
+    const data = { downloads, version: stable.tag.replace(/^v/, ""), size, nightly };
     try { sessionStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data })); } catch {}
     return data;
   } catch {
@@ -63,7 +63,6 @@ async function loadStats() {
 loadStats().then((stats) => {
   if (!stats) return;
   const set = (attr, text) => document.querySelectorAll("[data-" + attr + "]").forEach((el) => { el.textContent = text; });
-  set("stars", stats.stars.toLocaleString(root.lang));
   set("downloads", stats.downloads.toLocaleString(root.lang));
   set("version", stats.version);
   const schema = document.getElementById("app-schema");
@@ -76,6 +75,30 @@ loadStats().then((stats) => {
   document.querySelectorAll("[data-size]").forEach((el) => { const bytes = stats.size[el.dataset.size]; if (bytes) el.textContent = mb(bytes); });
   const box = document.querySelector(".nightly-name");
   if (box && stats.nightly) { box.querySelector("[data-nightly]").textContent = stats.nightly; box.hidden = false; }
+});
+
+// Keep stars independent of release data. Shared IPs can hit GitHub's rate limit.
+async function refreshStars() {
+  for (const url of [`https://api.github.com/repos/${repo}`, `https://ungh.cc/repos/${repo}`]) {
+    try {
+      const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(5000) });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const stars = data.stargazers_count ?? data.repo?.stars;
+      if (!Number.isSafeInteger(stars) || stars < 0) continue;
+      for (const el of document.querySelectorAll("[data-stars]")) el.textContent = stars.toLocaleString(root.lang);
+      return;
+    } catch {}
+  }
+}
+
+refreshStars();
+let checkedAt = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - checkedAt >= 60000) {
+    checkedAt = Date.now();
+    refreshStars();
+  }
 });
 
 // The other language's link keeps the section you are reading.
