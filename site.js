@@ -79,12 +79,12 @@ loadStats().then((stats) => {
 
 // Keep stars independent of release data. Shared IPs can hit GitHub's rate limit.
 async function refreshStars() {
-  for (const url of [`https://api.github.com/repos/${repo}`, `https://ungh.cc/repos/${repo}`]) {
+  for (const url of [`https://api.github.com/repos/${repo}`, `https://img.shields.io/github/stars/${repo}.json`]) {
     try {
       const response = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(5000) });
       if (!response.ok) continue;
       const data = await response.json();
-      const stars = data.stargazers_count ?? data.repo?.stars;
+      const stars = data.stargazers_count ?? (/^\d+$/.test(data.message) ? Number(data.message) : null);
       if (!Number.isSafeInteger(stars) || stars < 0) continue;
       for (const el of document.querySelectorAll("[data-stars]")) el.textContent = stars.toLocaleString(root.lang);
       return;
