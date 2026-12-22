@@ -49,6 +49,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Yeni bir Mac'in kodunu reddedince telefon, eşleşmiş olduğu Mac'le kalıyor.
 - Telefon, aldığı dosya bozuksa bunu söylüyor, birlikte gönderilen dosyalar için tek sonuç gösteriyor ve güncellemeyi kurmadan önce aktarımın bitmesini bekliyor.
 - Bildirimlerdeki uzun düğme adları kesilmek yerine alt satıra geçiyor.
+- Telefondaki AndroMac bildirimine dokunmak her seferinde yeni bir ekran açmak yerine açık olan ekrana dönüyor.
 
 ### Performans
 - İki uygulama da pano önizlemeleri, bildirim görselleri ve simgeler için daha az bellek kullanıyor. Eşitleme durunca Mac panoyu denetlemeyi hemen bırakıyor.
