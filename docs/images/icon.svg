@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824" role="img" aria-label="AndroMac">
+  <linearGradient id="navy" x2="0" y2="1"><stop stop-color="#2a5385"/><stop offset="1" stop-color="#11233a"/></linearGradient>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#navy)"/>
+  <g transform="translate(215.36 305.25) scale(8.9891)">
+    <path fill="#fff" d="M61,9 A9,9 0 0 0 52,0 H14 A9,9 0 0 0 5,9 V29 A9,9 0 0 0 14,38 H45.5 V32 H14 A3,3 0 0 1 11,29 V9 A3,3 0 0 1 14,6 H52 A3,3 0 0 1 55,9 Z M45.5,40 H3 A3,3 0 0 0 3,46 H45.5 Z"/>
+    <path fill="#74e4ce" d="M54.5,13 H61 A5,5 0 0 1 66,18 V41 A5,5 0 0 1 61,46 H54.5 A5,5 0 0 1 49.5,41 V18 A5,5 0 0 1 54.5,13 Z"/>
+  </g>
+</svg>

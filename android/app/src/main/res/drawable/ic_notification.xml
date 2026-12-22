@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Status bar icon: the launcher silhouette (phone + laptop) reduced to a 24dp canvas, white
-    alpha only; the system tints it. Bezels are 1.2dp so the shapes stay crisp at 1x.
+    Status bar icon: the launcher's drawing on a 24dp canvas, white alpha only; the system tints it.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -9,20 +8,22 @@
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="#FFFFFF">
-    <!-- phone -->
-    <path
-        android:fillColor="@android:color/white"
-        android:fillType="evenOdd"
-        android:pathData="M4.2,5 h3.6 a1.2,1.2 0 0 1 1.2,1.2 v11.6 a1.2,1.2 0 0 1 -1.2,1.2 h-3.6 a1.2,1.2 0 0 1 -1.2,-1.2 v-11.6 a1.2,1.2 0 0 1 1.2,-1.2 Z
-                          M4.2,7 h3.6 v10 h-3.6 Z" />
-    <!-- laptop screen -->
-    <path
-        android:fillColor="@android:color/white"
-        android:fillType="evenOdd"
-        android:pathData="M12,6.5 h8 a1,1 0 0 1 1,1 v6 a1,1 0 0 1 -1,1 h-8 a1,1 0 0 1 -1,-1 v-6 a1,1 0 0 1 1,-1 Z
-                          M12.2,7.7 h7.6 v5.6 h-7.6 Z" />
-    <!-- laptop base -->
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M10.75,15.5 h10.5 a0.75,0.75 0 0 1 0,1.5 h-10.5 a0.75,0.75 0 0 1 0,-1.5 Z" />
+    <group
+        android:scaleX="0.3333"
+        android:scaleY="0.3333"
+        android:translateX="1.0"
+        android:translateY="4.33">
+        <!-- the Mac's screen -->
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M61,9 A9,9 0 0 0 52,0 H14 A9,9 0 0 0 5,9 V29 A9,9 0 0 0 14,38 H45.5 V32 H14 A3,3 0 0 1 11,29 V9 A3,3 0 0 1 14,6 H52 A3,3 0 0 1 55,9 Z" />
+        <!-- its base -->
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M45.5,40 H3 A3,3 0 0 0 3,46 H45.5 Z" />
+        <!-- the phone -->
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M54.5,13 H61 A5,5 0 0 1 66,18 V41 A5,5 0 0 1 61,46 H54.5 A5,5 0 0 1 49.5,41 V18 A5,5 0 0 1 54.5,13 Z" />
+    </group>
 </vector>

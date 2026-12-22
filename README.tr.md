@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="AndroMac simgesi">
+  <img src="docs/images/icon.svg" width="112" alt="AndroMac simgesi">
 </p>
 <h1 align="center">AndroMac</h1>
 <p align="center">
