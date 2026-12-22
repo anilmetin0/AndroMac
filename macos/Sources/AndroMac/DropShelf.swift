@@ -159,11 +159,10 @@ struct ShelfView: View {
     private func row(_ phone: DropShelf.Model.Phone) -> some View {
         let targeted = model.target == phone.id
         return HStack(spacing: Theme.Space.small) {
-            Image(systemName: targeted ? "iphone.gen3.radiowaves.left.and.right" : "iphone.gen3")
+            Image(systemName: "smartphone")
                 .font(Theme.Font.body)
                 .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: Theme.Size.panelIcon)
-                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 Text(phone.name).font(Theme.Font.body.weight(.medium)).lineLimit(1)
                 Text(phone.connected ? String(localized: "Connected") : String(localized: "Sends when it connects"))

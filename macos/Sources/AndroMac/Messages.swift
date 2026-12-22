@@ -412,7 +412,7 @@ struct MessagesView: View {
     private var detail: some View {
         switch model.phase {
         case .disconnected:
-            EmptyState(symbol: "iphone.slash", message: String(localized: "Phone not connected"))
+            EmptyState(symbol: "smartphone", message: String(localized: "Phone not connected"))
         case .loading:
             ProgressView().accessibilityLabel(Text("Messages"))
         case .off:

@@ -231,7 +231,7 @@ private fun MainScreenPreview() {
     dev.andromac.ui.theme.AndroMacTheme {
         MainScreen(
             MainUiState(
-                card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok),
+                card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok, connected = true),
                 cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true, media = false, battery = true,
                 clipPreview = "https://example.com/a/fairly/long/link", canSendClip = true, canSendFiles = false,

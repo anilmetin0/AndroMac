@@ -22,7 +22,7 @@ final class ClipboardHistory: ObservableObject {
         case received      // phone -> Mac
 
         /// Where the copy was made: an arrow said only up or down, not which device.
-        var symbol: String { self == .sent ? "laptopcomputer" : "iphone" }
+        var symbol: String { self == .sent ? "laptopcomputer" : "smartphone" }
         var label: String {
             self == .sent
                 ? String(localized: "Sent to phone") : String(localized: "Received from phone")

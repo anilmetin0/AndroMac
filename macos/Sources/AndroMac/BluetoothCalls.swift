@@ -496,7 +496,7 @@ struct CallCard: View {
                 if calls.audioConnected {
                     button(calls.muted ? "mic.slash.fill" : "mic.fill", calls.muted ? "Unmute microphone" : "Mute microphone",
                            on: calls.muted) { calls.toggleMute() }
-                    button("iphone", "Use phone audio") { calls.usePhoneAudio() }
+                    button("smartphone", "Use phone audio") { calls.usePhoneAudio() }
                 } else {
                     button("laptopcomputer", "Use Mac audio") { calls.useMacAudio() }
                 }
