@@ -372,7 +372,7 @@ enum DemoMode {
               let png = bitmap.representation(using: .png, properties: [:]) else {
             throw CocoaError(.fileWriteUnknown)
         }
-        try png.write(to: URL(fileURLWithPath: env["ANDROMAC_DEMO_OUTPUT"] ?? "andromac-demo.png"))
+        try png.write(to: URL(fileURLWithPath: env["ANDROMAC_DEMO_OUTPUT"] ?? "build/andromac-demo.png"))
     }
 
     /// Borderless, yet key: controls on screen then draw active, as in the open panel.
