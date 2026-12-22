@@ -9,161 +9,49 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
-### Değişenler
-- AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor. İki uygulama da telif bilgisini gösteriyor ve lisans metnini içeriyor.
-- **Android:** GitHub güncelleme denetimlerini bir süre sınırladığında Güncellemeler bunu söyler ve birkaç dakika sonra yeniden denemeni ister; bağlantı yok demez.
-- **Mac:** Panelde iki liste de açıkken pano dört satır kadar yer tutar, bildirimler kalanını alır.
+AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor. İki tarafın da tasarımı yeni, altındaki bağlantı daha hızlı ve daha kararlı.
 
-- Mac’te Yazılım Güncelleme, yüklü sürümle yeni sürümü birlikte gösteriyor. Sürüm notlarını kaydırarak okuyabilirsiniz.
-- Mac, tek satırlık pano önizlemelerinde daha az bellek kullanıyor. Eşitleme durduğunda pano denetimi de hemen duruyor.
-- Android, uzun paylaşım metinlerini önizlerken ve büyük bildirim görsellerini hazırlarken daha az bellek kullanıyor. Yalnızca son kullanılan medya düğmelerinin simgelerini bellekte tutuyor.
-- Güncellemeler: yerel test için imzalanan Mac kopyası yayınlanan sürümlere güncellenebiliyor; kendiliğinden kurulmayan güncelleme Mac'te ve telefonda bir kez bildirimle haber veriliyor; Mac kontrolü sistem zamanlayıcısıyla yapıyor, güncel olan telefon her yeniden bağlanmada GitHub'a tekrar sormuyor.
-- Bildirim kartları macOS Bildirim Merkezi gibi davranıyor: imleç üzerindeyken × açık kartta da çıkıyor, saat yerine › geliyor, ilk eylem köşede bekliyor ve Bildirimler başlığı paneldekiler için Tümünü Sil sunuyor. Temizle yerine macOS gibi "Sil" yazıyor.
-- Pano ve Bildirimler birlikte genişletilince menü çubuğu paneli de uzuyor.
-- İşe yaramayan metinler kaldırıldı (depolama ve anahtar ayrıntıları, Bonjour satırı, Android'deki "Depolamaya hiç kaydedilmez"); kopan bağlantı artık yeniden kurulduğunu söylüyor.
-- Açılan bildirim kartı telefonun eylemlerini macOS 26 Bildirim Merkezi'ndeki gibi sağda kapsül düğmelerle gösteriyor; Kodu kopyala, Metni kopyala ve Bağlantıyı aç kartın ⋯ menüsüne taşındı. Kartın köşesindeki ×, imleç üzerine gelince kaybolmuyor; Temizle tıklanabiliyor.
-- Menü çubuğu panelinde Pano ve Bildirimler birlikte genişletilince panelin yüksekliğini paylaşıyorlar: her biri en az yarısını alıyor, öbürünün bıraktığını kullanıyor ve ikisi de kendi içinde kaydırılıyor.
-- Açılan bildirim kartı ve pano kaydı eylemlerini Bildirim Merkezi'ndeki gibi ince çizgiyle ayrılmış tam genişlik satırlarda gösteriyor, hiçbiri kesilmiyor; açılırken Bildirim Merkezi'nin yaylı hareketini kullanıyor.
-- Menü çubuğu paneli son bir günün bildirimlerini gösteriyor ve yalnızca aynı uygulamadan art arda gelenleri grupluyor; daha eskiler penceredeki geçmişte kalıyor. Panel ekranın altına kadar uzamıyor, içinde kaydırılıyor.
-- Menü çubuğu panelinde Daha Fazla'nın yanında Ayarlar düğmesi var. Açılan bölüm artık gri bir şeridin üstünde durmuyor, açılan bildirim kartı normal renginde kalıyor ve basılan düğmeler küçülmek yerine macOS'taki gibi koyulaşıyor.
-- Bildirimi ya da pano kaydını kaydırıp temizlemek menü çubuğu panelinde ve pencerede aynı görünüyor ve aynı hareket ediyor; penceredeki pano geçmişi de artık kaydırılarak temizlenebiliyor.
-- Menü çubuğu panelinde bir bildirim, bildirim yığını ya da pano kaydı açılınca bölümü de açılıyor; başlıktaki ok, başlığa tıklanmış gibi aşağı dönüyor.
-- Ayarlar yeniden düzenlendi: Genel'de açılış, dil ve görünüm; Yazılım güncelleme'de sürüm ve bütün güncelleme ayarları; Gizlilik ve güvenlik'te şifreleme ve izinler; Gelişmiş'te ağ, ölçümler, kurulum ve sıfırlama. Her satırda sade bir simge var; Gelişmiş'teki başlık ve düğmeler artık ortaya kaymıyor.
-- Mac bildirimleri Bildirim Merkezi'nde hepsi AndroMac altında değil, telefondaki uygulamaya göre gruplanıyor; başlıkla aynıysa uygulama adı iki kez yazılmıyor.
-- Penceredeki Bildirimler'de telefonda kapanmış bildirimin eylem düğmeleri de görünüyor; panelde olduğu gibi soluk, üzerine gelince nedeni yazıyor.
-- Ayarlar → Aramalar ve ekran bölümünden doğrulanmış scrcpy güncellemelerini yansıtma kapalıyken yükleyebilirsiniz. Uygulamayla gelen sürüm yedek olarak kalır.
-- Kenar çubuğu, geçmiş filtreleri, konuşma satırları ve ayarlarda paneldeki aralıklar ve yazı stilleri kullanılıyor.
-- Menü çubuğu panelinde telefon kısayolları tek sırada. Oynatıcı küçüldü, ses çubuğu doğrudan panelde. Ayarlar, Daha Fazla menüsünde.
-- Telefondan gelen bildirime tıklayınca bildirim geçmişi açılır ve ilgili satır vurgulanır.
-- Paneldeki Ses modülü Kontrol Merkezi'ndeki gibi açılıyor: telefonun zil sesi, bildirim ve alarm ses düzeyi, yuvarlak Çal, Titreşim ve Sessiz düğmeleri, Ses Ayarları.
-- Panelin yüksekliği tam noktaya yuvarlanıyor; kesirli bir yükseklik artık uygulamayı çökertmiyor.
-- Telefon çalarken Çaldır kutucuğu Durdur'a dönüşüyor; dokununca çalma Mac'ten duruyor.
-- Paneldeki bildirim kartları Bildirim Merkezi'ndeki gibi düz: cam yerine sistem dolgusu, 18 pt köşe, kenar çizgisi ve gölge yok; açılan yığının Daha az göster ve × düğmeleri aynı boyda sistem cam düğmeleri.
-- Satırlar, bölüm başlıkları ve kartlar fareyle üstlerine gelince Pil menüsündeki gibi açılıyor; önceden vurgu zor seçiliyordu.
-- Telefon kutusu ve Ses, Kontrol Merkezi'nin geniş modülleri gibi kutucuklardan daha az yuvarlak; telefon seçicide seçili bölüm vurgu rengi yerine gri ve açık temada da okunuyor.
-- Penceredeki Bildirimler'de kartın ×'i, paneldeki gibi kartın kendi yuvarlak köşesinde; iki kartın arasında boşlukta durmuyor.
-- Kaydırılan bildirim listesi başlığın altında bulanık bant olmadan soluyor.
-- Paneldeki modüller Kontrol Merkezi'nin köşe ve yüksekliğini paylaşıyor: telefon kutusu, kutucuklar, şarkı kartı, bildirim kartları ve başlıklı yeni Ses modülü.
-- Liquid Glass, Apple'ın önerdiği gibi yalnız içeriğin üstünde yüzen kontrollerde: penceredeki kartlar, kenar çubuğundaki telefon kartı, karşılama, eşleştirme ve güncelleme panelleri sistem dolgusunu kullanıyor; Mesajlar yazı alanı kapsül.
-- Bildirim kartları üstteki telefon kutusu ve kutucuklarla aynı hizada; yığında alttaki kartlar Bildirim Merkezi'ndeki gibi daha dar.
-- Ekran ve Dosyalar'a sağ tıklayınca ayarlarına gidiliyor.
-- Çaldır, Ekran, Mesajlar ve Dosyalar, Kontrol Merkezi'nin geniş cam kutucukları oldu, ikişer ikişer ve her biri durumuyla.
-- Bildirimin köşesindeki ×, fareyle üstüne gelince Temizle'ye, yığında Tümünü Temizle'ye açılıyor.
-- Genel'de Görünüm (Açık, Koyu, Otomatik) ve vurgu rengi seçimi var, Sistem Ayarları'ndaki gibi çizilmiş.
-- Mesajlar, Apple Mesajlar'a benziyor: gri baş harf ya da numarada kişi simgesi, listenin kendi seçimi, tam adlar.
-- Telefon seçici, Liquid Glass mercekli sistem segment kontrolü oldu.
-- Penceredeki telefon kartına tıklamak pencereyi büyütmüyor; telefon simgesi her yerde aynı.
-- Bildirim simgeleri Bildirim Merkezi boyunda; düğmeler kapsül; kaydırırken Temizle tek satırda kalıyor; pano satırındaki kopyala düğmesi cam.
-- Kenar çubuğu simgeleri varsayılan olarak renkli kutucuk.
+### Güncellemeden önce
+- Mac'i ve telefonu birlikte güncelle. Sürümler farklıysa iki uygulama da hangisinin geride olduğunu söyler.
+- Otomatik bağlanma artık hep açık. Bağlantısını kestiğin telefon yeniden bağlanır; istemediğin telefon için Unut'u kullan.
+- AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
-- Şarkı kartının bulanık kapağı artık üstündeki düğmeleri kapatmıyor: Çaldır, Ekran, çark ve ⋯ yeniden tıklanıyor.
-- Telefon ses çubuğu bırakıldığı yerde kalıyor, bir an eski değere geri atlamıyor.
-- Mac ile telefonda farklı AndroMac sürümleri varsa iki taraf da hangisinin eski olduğunu söylüyor ve Güncelle düğmesi gösteriyor.
-- Penceredeki uzun bildirim dört satır ve Devamını göster ile görünüyor; resmi tam boy açılıyor.
-- Panelde telefon değiştirince panel o telefonun boyuna iniyor, boş alan kalmıyor.
-- **Bildirimler Bildirim Merkezi'ndeki gibi.** Her biri kendi yuvarlak kartında, açık ve koyu
-  modda panelden açık tonda; aynı uygulamanın bildirimleri üst üste yığılır, alttaki kartların
-  kenarı görünür, tıklayınca yığın uygulamanın adı ve "Daha az göster" ile açılır.
-- Şarkı kartında kontroller şarkının altında ortada; iki yanda çalarının kendi düğmeleri var
-  (Spotify'da karıştır ve beğen, Apple Music'te favori).
-- Çaldır, Ekran, Mesajlar, Dosyalar düğmeleri ve telefonun başlık kutusu Denetim Merkezi'ndeki
-  gibi Liquid Glass.
-- Bildirim kaydırılırken, bırakınca silineceği noktada ve satır açılıp yerine oturduğunda
-  trackpad tık diye titrer.
-- Kapalı yığın kaydırılınca alttaki kenarları da kayar, Temizle yığının hepsini siler.
-- Kapalı yığının herhangi bir yerine tıklamak yığını açar, uygulamanın adına tıklamak kapatır;
-  Pano ve Bildirimler başlık satırının tamamı listeyi büyütür, yalnız ok değil.
-- Mac yeniden başlayınca telefon kopmuş bağlantıda kalmaz: Mac'in haberi üzerine yoklar, yanıt
-  gelmezse birkaç saniyede yeniden bağlanır.
-- Bildirim kartları Bildirim Merkezi'ne uyar: kalın başlık, saat en sağda, metin iki satıra
-  kadar; açılan yığının başında uygulamanın adı, Daha az göster ve yığının hepsini silen yuvarlak
-  düğme var, kartlar birbirinin altından kayarak açılır.
-- Mac'in adresi değişince uzaktaki telefonlara haber verir; telefonlar eski adresi aramak yerine
-  Mac'i yeniden bulur.
-- Bildirimler, Bildirim Merkezi'ndeki gibi bütün listede uygulamaya göre yığılır; kartların
-  çerçevesi kalktı. Şarkı kartında kapak büyüdü, düğmeler yanına geçti, arkadaki bulanık kapak
-  daha canlı; kapaktaki harf rozeti kalktı.
-- Son görülme: Mac'in kenar çubuğundaki kart ve telefonun ana ekranı karşı tarafın en son ne
-  zaman bağlı olduğunu yazar. Paneldeki ikinci Ayarlar satırı kalktı, başlıktaki çark duruyor.
-- Açılan bildirim simgesini ve başlık satırını korur, metnin tamamını resminin yanında gösterir,
-  düğmelerini Bildirim Merkezi'ndeki gibi tek sırada eşit genişlikte dizer.
-- **Panel yumuşakça büyüyüp küçülür:** bir liste ya da satır açılınca yeni boyuna atlamaz.
-  Bölüm başlığının altına kayan satırlar kesilmez, silikleşip bulanıklaşır.
-- **Mac'te albüm kapağı.** Çalan şarkı kapağıyla görünür; kapağın köşesinde çalan uygulamanın
-  simgesi, arkada aynı kapak bulanık zemin olarak durur. Telefon kapağı her şarkıda bir kez gönderir.
-- Yuvarlak Çaldır, Ekran, Mesajlar ve Dosyalar düğmeleri fareyle üstüne gelince daha az parlar.
-- Ayarlar → Gelişmiş artık yalnız okuyla değil başlığından da açılır; AndroMac'i Sıfırla ne
-  yaptığını söyleyen satırında durur.
-- **Telefonda Material 3 listeleri ve köşeleri.** Gruplu ayar satırları Material'in parçalı
-  listesini kullanır, kartlar temanın köşe ölçüsünü alır.
-- Telefon uygulaması Mac uygulamasıyla aynı hızda hareket eder: animasyonlar daha kısa ve daha az sekmeli.
-- Telefon yerel ağ iznini uygulama açılır açılmaz değil, Eşle ya da Bağlan'a basınca ister; Android 17 bu izni seçilecek cihazların listesi olarak gösterir.
-- Telefondaki Ayarlar'da hata raporu paylaşan bir Geliştirici bölümü var: sürümler, bağlantı durumu ve uygulamanın son kayıtları.
-- Telefonda eşitleme kutucuklarının ve Ayarlar'daki her satırın bir simgesi var.
-- **Daha sade menü çubuğu paneli.** Sistem menülerindeki gibi panelin kendi zemininde satırlar;
-  cam yalnızca düğmelerde. Telefonun adı, durumu ve pili tek satırda. Çaldır, Ekran, Mesajlar ve
-  Dosyalar adları altında yazan dört yuvarlak düğme. Çalan şarkı Şimdi Çalıyor'daki gibi, altında
-  ses düzeyi ve zil modu. Her pano satırı hangi cihazdan ve ne zaman geldiğini gösterir. Telefon
-  değiştirmek için ada tıklayın ya da camı sürükleyin.
-- **Otomatik bağlanma hep açık.** Telefon ve Mac aynı ağdayken kendiliğinden bağlanır; iki tarafta
-  da anahtar ve Bağlantıyı kes kalktı. Kapalı kalmış bir telefon geri gelir.
-- **Ayarlar daha az konuşuyor.** Sayfa başlıklarının altındaki cümle ve ayarın adını tekrarlayan
-  notlar kalktı. Telefonlar sayfasında telefonlar en üstte; adresler ve anahtar parmak izi yalnız
-  fareyle üzerine gelince görünür.
-- **Daha düzenli telefon uygulaması.** Bağlıyken ana ekran tek ekrana sığar: daha küçük Mac'e
-  gönder düğmeleri, tek satırlık eşitleme satırları, ham adres yok. Ayar ekranlarında geliştirici
-  terimleri kalktı.
-- **Panelden daha fazlası.** Pano satırları ve bildirimler yerinde açılır; metnin tamamı
-  seçilebilir, altında Kopyala ya da Bağlantıyı aç vardır. "2 tane daha göster" listeyi panelin
-  içinde büyütür; bölüm başlığı tam geçmişi pencerede açar.
-- **Sayfanın ayarları hiçbir şeyi kaydırmadan yanında açılır.** Pencere ayarların genişliği kadar
-  büyür, liste yerinde kalır.
-- **Bildirimler Bildirim Merkezi'ndeki gibi görünür ve temizlenir.** Pencerede her biri kendi cam
-  kartında durur; uygulama ve saat başlığın üstündedir. Pencerede ya da panelde bir bildirimi sola
-  kaydırınca yanında Temizle çıkar; satırın sonuna kadar kaydırınca hemen temizlenir. Üzerine
-  gelince köşede çıkan × ve sağ tık menüsündeki Temizle de aynı işi yapar. Paneldeki kopyalar da
-  kaydırılarak silinir; çift tıklama kopyayı ya da bildirimdeki kodu kopyalar.
-- Ayarlar bir tık uzakta: paneldeki telefon adının yanında çark var. Oradaki ad ve pencerenin kenar
-  çubuğunun üstündeki telefon kartı telefonun kendi sayfasını açar.
-- Telefon şarj olurken menü çubuğunda yüzdenin yanında şimşek, panelde içinde şimşek olan pil
-  görünür; macOS kendi pilini böyle gösterir.
-- Birlikte gönderilen dosyalar Mac'te de telefonda da hepsinin adını taşıyan tek bildirimle gelir;
-  Mac'te bildirime tıklayınca hepsi Finder'da seçili açılır.
-- Bildirim kartlarında saat hep aynı köşede durur; düğmeler yalnız bildirim telefonda hâlâ
-  duruyorsa görünür. Kopyalanan metindeki uzun tire dizileri listelerde kısalır.
-- Penceredeki telefon sayfası aramaları da içerir, ayar sayfalarıyla aynı düzende; pencerenin
-  arkasında masaüstü bulanık görünür. Panelde telefon başlığı kendi kutusunda durur, bildirimin ×
-  düğmesi satırın sağ köşesindedir, kaydırınca tam boy Temizle çıkar.
-- Panelde aynı uygulamanın bildirimleri Bildirim Merkezi'ndeki gibi üst üste toplanır, en yeninin
-  altında "… uygulamasından 2 tane daha" yazar. Sağ tıkta 1 Saat Sessize Al, Bugün İçin Sessize Al,
-  Sessiz Teslim Et, Kapat ve Bildirim Ayarları var; afişte 1 Saat Sessize Al ve Kapat. Sessizdeki
-  uygulamanın bildirimleri listeye yine düşer, afiş ve ses olmadan.
-- Paneldeki bölümler Wi-Fi menüsündeki Diğer Ağlar gibi açılır: dönen bir ok, açık başlık hafif
-  bir şeritte. Uygulamalar sayfasında her uygulama için bu Mac'te Afiş, Sessizce ya da Kapalı
-  seçilir; sessize alınan uygulamada ay simgesi görünür. Panel, sistem menüleri gibi AndroMac Ayarları… satırıyla biter; bildirimin × düğmesi yeniden sol üst köşede ve daha kolay tıklanır, liste açılırken satırlar yumuşakça belirir. Pencerede hiçbir satır ayrı bir kartta durmaz; panelde ve pencerede fareyle üstüne gelinen satır bir menü öğesi kadar belirgin vurgulanır. Panelin pano satırlarında da uzun çizgiler (-----) kısalır.
+### Yeni
+- **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirime sağ tıkla; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
+- **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
+- **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor.
+- **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
+- **Çalan parça.** Parçanın kapağı, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
+- **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
+- **Ev dışında.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor.
+- **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
+- Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor.
+- Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
+- Telefon tam dolunca uyarı ve telefonda Mac'in pili.
+- Ekran yansıtma ve uygulama pencereleri için ş, ğ, ı gibi harfleri de yazan bir klavye ayarı.
+- AndroMac başka dillere hazır. README her dilin ne kadarının bittiğini, [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) nasıl yardım edebileceğini gösteriyor.
+- Telefondaki Geliştirici ayarları sorun bildirimi paylaşabiliyor. Dosya adları, adresler ve kopyaladıkların içinde yer almıyor.
 
 ### Düzeltilenler
+- Telefonda kopyaladıkların, saniyeler arayla kopyalasan ya da bağlantı sessizce kopmuş olsa bile panel açılmadan Mac'e ulaşıyor.
+- Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanıyor.
+- Büyük bir dosya yavaş ağda bağlantıyı artık koparmıyor. Gönderilemeyen dosya sessizce kaybolmuyor, bildiriliyor.
+- Birden çok telefonda, ağa katılan telefon paneli, Mesajlar'ı ve bırakılan dosyaları kullandığın telefondan artık almıyor.
+- Mac'te temizlenen bildirimler telefon yeniden bağlanınca geri gelmiyor.
+- Yazıp göndermediğin mesaj kısa bir kopmada silinmiyor.
+- Bir telefonu unutmak bildirimlerini ve bekleyen dosyalarını siliyor; son telefonu unutmak iki geçmişi de temizliyor.
+- Paneldeki Tümünü Temizle, bütün geçmişi silecekse önce soruyor.
+- Pencereleri ⌘Q ile kapatmak, yanıt bekleyen eşleştirme ya da dosya sorusunu artık kapatmıyor.
+- Güncelleme, süren aramanın bitmesini bekliyor.
+- Parola yöneticisinden kopyalanan metin artık panelde görünmüyor.
+- APFS olmayan harici disklere dosya alınabiliyor; çıkarılan disk seçtiğin klasörü sıfırlamıyor.
+- Yeni bir Mac'in kodunu reddedince telefon, eşleşmiş olduğu Mac'le kalıyor.
+- Telefon, aldığı dosya bozuksa bunu söylüyor, birlikte gönderilen dosyalar için tek sonuç gösteriyor ve güncellemeyi kurmadan önce aktarımın bitmesini bekliyor.
+- Bildirimlerdeki uzun düğme adları kesilmek yerine alt satıra geçiyor.
 
-- Telefonda kopyalananlar paneli açmadan yine Mac'e gelir. Ağın sessizce kopardığı bağlantı bir
-  sonraki kopyalamadan sonra dört saniye içinde yeniden kurulur; otomatik bağlanması kapalı kalan
-  telefon artık uzak durmaz.
-- Telefon, Mac'in ağından uzaktayken birkaç dakikada bir yeniden denemeyi bırakır, ağ değişimini
-  bekler.
-- Gelen dosyanın bildirimine tıklayınca dosya Finder'da gösterilir, AndroMac penceresi ayrıca açılmaz.
-- Ayarlar ve öbür pencereler, ilk açılışta biraz geç gelseler de, o an kullandığın uygulamanın
-  önünde açılır.
-- Güncelleme, eşleştirme, dosya ve paylaşım pencereleri normal uygulama pencereleri gibi öne
-  gelir: odağı alır, Dock'ta, ⌘-Tab'de ve App Exposé'de görünür.
-- Menü çubuğu paneli bir pencere açınca kapanır; zaten açık olan pencere nerede olduğunu
-  gösterir.
-- Telefonda kopyalanan metin, paneli açmadan daha sık Mac'e gelir: "Bağlantı adresini kopyala",
-  "Copy link address" gibi düğmeler de kopya sayılır; telefon yeniden bağlanırken yapılan kopya
-  bağlantı gelince gider.
-- Galaxy telefonda birkaç saniye arayla yapılan kopyaların hepsi Mac'e gelir ve kopya, telefon
-  "Kopyalandı" gösterdiği anda gider. Önceden 8 saniye içindeki ikinci kopya kayboluyordu.
-- AndroMac telefonun Etkin uygulamalar listesinden durdurulunca kopya senkronu, Erişilebilirlik
-  kapatılıp açılana kadar kapalı kalmaz. İzin bir kez adb ile verilirse (`adb shell pm grant
-  dev.andromac android.permission.WRITE_SECURE_SETTINGS`) uygulama onu kendisi yeniden açar.
+### Performans
+- İki uygulama da pano önizlemeleri, bildirim görselleri ve simgeler için daha az bellek kullanıyor. Eşitleme durunca Mac panoyu denetlemeyi hemen bırakıyor.
+- Telefon, Mac'in ağından uzaktayken yeniden denemek yerine ağın değişmesini bekliyor.
 
 ## 1.12.0 - 2026-11-24
 

@@ -32,6 +32,7 @@ Official builds come only from this repository and [anilmetin0.github.io/AndroMa
 - **Notifications and SMS** — Choose which apps can notify you, reply from your Mac or start a new text through your phone.
 - **Files and clipboard** — Send files from Finder or Android’s share sheet. Copy text on either device and paste it on the other. Search clipboard history on your Mac.
 - **Screen mirroring** — View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
+- **Phone apps on your Mac** — Open an app from your phone in its own window and resize it like any other. The phone’s own screen stays free.
 - **Calls and audio** — Answer or decline calls over Bluetooth. Call audio on the Mac depends on system support. You can also control playback and volume.
 - **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
 
@@ -108,6 +109,13 @@ You need Xcode 26 or later, JDK 25 and the Android SDK with platform 37. [CONTRI
 has the full toolchain, the tests and the rules for changes. The network protocol is described in
 [docs/PROTOCOL.md](docs/PROTOCOL.md) and the battery rules in [docs/ENERGY.md](docs/ENERGY.md).
 
+## Languages
+
+<img src="docs/images/translations.svg" alt="How much of each language is translated">
+
+Missing yours, or found a text that sounds wrong? [Help translate AndroMac](docs/TRANSLATING.md).
+You do not need to write code.
+
 ## Licensing
 
 Copyright (C) 2026 Anıl Metin and AndroMac contributors
@@ -117,12 +125,13 @@ a modified version, it has to stay under the same license, with its source code 
 changes marked and the copyright notices kept. Everything
 published before 2.0.0 was released under the MIT License and stays available under it.
 
-The [NOTICE](NOTICE) file adds terms under section 7 of the license: keep the author attribution, do
-not misrepresent where the code comes from, and give a modified version its own name and icon.
+The [NOTICE](NOTICE) file adds terms under section 7 of the license: keep the author attribution,
+do not misrepresent where the code comes from, and mark a modified version as different. The
+AndroMac name and icon are not covered by the license.
 
-The Mac package also carries programs
-distributed under their own licenses, listed with their sources in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md):
+The Mac package also carries programs distributed under their own licenses, and the Android app
+contains AndroidX and Kotlin libraries under the Apache License 2.0. All are listed with their
+sources in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Screen mirroring uses:
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), licensed under the [Apache License 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
 - [adb](https://android.googlesource.com/platform/packages/modules/adb/) from the Android Open Source Project, licensed under the Apache License 2.0
@@ -135,6 +144,7 @@ distributed under their own licenses, listed with their sources in
 - Found a bug? Open an [issue](https://github.com/anilmetin0/AndroMac/issues/new/choose) with the
   bug report form. Include both version lines exactly as the apps show them, for example
   `1.1.0 (42 · e105e58)`.
+- Speak another language? See [TRANSLATING.md](docs/TRANSLATING.md).
 - Have an idea? Use the feature request form. [CONTRIBUTING.md](CONTRIBUTING.md) explains what
   fits the project.
 - Want to change code? Fork, branch from `main`, run the checks in

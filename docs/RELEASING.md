@@ -11,7 +11,8 @@ every push and pull request; only a push to `main` publishes at the end.
    session over loopback.
 3. `swift test` and `./gradlew :vectors:test`: the unit tests on both sides.
 4. `./gradlew :app:lintDebug`: Android lint.
-5. `macos/scripts/update-strings.sh --check`: every localization key exists in every language.
+5. `macos/scripts/update-strings.sh --check` and `scripts/translations.py --check`: English and
+   Turkish are complete, placeholders match, and the percentages are up to date.
 6. `brew style Casks/*.rb`, the cask's version equals `VERSION`, and its checksum is
    `:no_check` until `v<VERSION>` exists.
 7. The macOS bundle and the Android APK are built and uploaded as workflow artifacts.
@@ -90,10 +91,8 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
   and CI fails when the two disagree. Its `sha256` is `:no_check` until `v<VERSION>` is
   published, and CI fails when a new version carries a pinned one. `scripts/pin-cask.sh` then
   pins the checksum from the release's `SHA256SUMS.txt`, after checking it against the DMG the
-  release serves. CI cannot make that commit: `main` takes only commits whose checks ran on a
-  push, and a push made with `GITHUB_TOKEN` starts no workflow. Until the checksum is pinned,
-  the cask installs unverified. `andromac@nightly` stays `:no_check`: its DMG changes on every
-  push under one URL. The cask declares `auto_updates true`: the
+  release serves. Until the checksum is pinned, the cask installs unverified, so run it right after
+  the release. `andromac@nightly` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
   app updates itself, through `brew upgrade` when Homebrew installed it.
 - Obtainium keys on the tag name, which changes once per version, so it sees each stable release
   without extra options. The nightly release keeps one tag, so Obtainium may not notice a new
@@ -129,12 +128,9 @@ a new Mac certificate means one more Keychain prompt for every user.
 Dependabot opens weekly pull requests for the workflow actions and the Gradle setup.
 `.github/workflows/dependabot.yml` merges one as soon as the build has passed on its head commit.
 `.github/workflows/scrcpy.yml` checks every Tuesday for a new scrcpy release, which also brings
-its adb, and opens an issue for it. `scripts/bump-scrcpy.sh` updates the pinned version and hash
-in `macos/scripts/fetch-scrcpy.sh` and the versions in `THIRD-PARTY-NOTICES.md`; the commit goes
-to `main` like any other, so the nightly carries it. The workflow cannot make that commit for the
-same reason CI cannot pin the cask, and Actions may not open pull requests here. A stable release with it still takes a raised `VERSION`.
+its adb, and opens a pull request that bundles it. `scripts/bump-scrcpy.sh` does the same by hand:
+it updates the pinned version and hash in `macos/scripts/fetch-scrcpy.sh` and the versions in
+`THIRD-PARTY-NOTICES.md`. Merging either is a push to `main`, so the nightly carries it; a stable
+release with it still takes a raised `VERSION`.
 
-`main` refuses force-pushes and deletion, and only takes commits whose `macOS · verify + .app` and
-`Android · APK` checks passed (repository rulesets). Checks from a run started by hand
-(`workflow_dispatch`) do not count; a new commit has to be pushed to another branch first, and
-`main` then fast-forwards to it once its run passes. Pull requests merge by squash only.
+`main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.

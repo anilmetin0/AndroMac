@@ -179,6 +179,7 @@ arriving. To stop using a phone with this Mac, forget it in Settings → Phones.
 | Several Macs | Phone | A phone can remember more than one Mac and switch between them in Settings → Connection. |
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets Copy code and the panel shows a copy button for it. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
+| Phone apps | Phone to Mac | A phone app in its own resizable window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
 | Updates | Both | Each app checks once a day and installs updates itself. See [Updates](#updates). |
 
@@ -243,6 +244,19 @@ While Wireless debugging is off the panel says so, and **Open on phone** opens t
 the phone. Once it is on, the Mac continues by itself. Choose a preset or enter a custom long edge and bit rate in **Calls & screen → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
 
 Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌘ or ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
+
+If letters such as ş, ğ or ı do not arrive when you type, turn on **Type with the phone's keyboard layout** in the same settings. The phone then treats your keyboard as one plugged into it, so choose the same layout as on the Mac under **Physical keyboard** in the phone's settings.
+
+#### A phone app in its own window
+
+Open **Apps** in the AndroMac window and click an app. It opens in a window of its own, on a display
+the phone keeps only for it, so the phone's screen stays as it was. Resize the window and the app
+lays itself out again. You can also right-click a notification and choose **Open in a Window**. An app
+that is already open comes to the front, and a dot under its icon shows that it is open.
+
+This uses the same connection and quality settings as screen mirroring, so Wireless debugging has to
+be on. The first window plays the phone's sound and the next ones are silent. Some apps, such as
+banking or video apps, do not allow it and show a black window or open on the phone instead.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
@@ -309,14 +323,15 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Messages | The phone's SMS conversations on the left, the open one on the right. ⌘N starts a new text, ⌘⇧M opens the page from anywhere. |
 | Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. |
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
-| Apps | Full, Title only or Off for every app on the phone. |
+| Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
 | Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
-| Files | **Receive files** and **Accept files automatically** (on by default). |
-| Calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
-| Screen mirroring | Quality, long edge, bit rate, FPS, codec, audio source, phone display, stay awake and always on top. |
-| Permissions | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
-| Updates | See [Updates](#updates). |
+| App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
+| Sync & sharing | **Receive files** and **Accept files automatically** (on by default). |
+| Calls & screen, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
+| Calls & screen, mirroring | Quality, long edge, bit rate, FPS, codec, audio source, phone display, stay awake, always on top and the keyboard layout. |
+| Privacy & security | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
+| Software Update | See [Updates](#updates). |
 | Advanced | The privacy note explains that sync is end-to-end encrypted over Wi-Fi or your own VPN. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |
 
 Choose Never, 1, 7 or 30 days separately for notifications and clipboard. The Mac removes expired entries on load and when adding an entry. App name only hides banner content, pictures and message actions. Title only filters content on the phone, including for history.
@@ -402,7 +417,7 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 ## Building and contributing
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) has the toolchain, the build, the tests, the repository
-layout and how to add a language. [RELEASING.md](RELEASING.md) describes the release pipeline,
+layout. [TRANSLATING.md](TRANSLATING.md) shows how to add a language. [RELEASING.md](RELEASING.md) describes the release pipeline,
 [PROTOCOL.md](PROTOCOL.md) the network protocol and [ENERGY.md](ENERGY.md) the battery rules.
 
 Licensed under the [GNU General Public License v3.0](../LICENSE) or later.
