@@ -503,9 +503,11 @@ final class Store: @unchecked Sendable {
     func forgetIdentity() {
         guard !DemoMode.isOn else { flags { cachedKey = nil }; return }
         keychainLock.lock(); defer { keychainLock.unlock() }
-        let status = SecItemDelete(baseQuery() as CFDictionary)   // every matching item
-        if status != errSecSuccess && status != errSecItemNotFound {
-            NSLog("AndroMac: Keychain delete failed (\(status))")
+        for query in [baseQuery(), protectedQuery()] {
+            let status = SecItemDelete(query as CFDictionary)   // every matching item
+            if ![errSecSuccess, errSecItemNotFound, errSecMissingEntitlement].contains(status) {
+                NSLog("AndroMac: Keychain delete failed (\(status))")
+            }
         }
         flags { cachedKey = nil; deniedFlag = false; lockedFlag = false }
     }
@@ -520,6 +522,14 @@ final class Store: @unchecked Sendable {
         ]
     }
 
+    /// The data protection keychain. It goes by the team that signed the app, so it never asks,
+    /// not even after an update. Only a build with a provisioning profile may use it (build.sh);
+    /// any other gets `errSecMissingEntitlement` and stays with the login keychain, which asks
+    /// again for every new build that Apple's certificate does not vouch for.
+    private func protectedQuery() -> [String: Any] {
+        baseQuery().merging([kSecUseDataProtectionKeychain as String: true]) { $1 }
+    }
+
     private enum KeychainResult {
         case found(Data)
         case missing            // never written -> generating a new key is correct
@@ -528,7 +538,18 @@ final class Store: @unchecked Sendable {
     }
 
     private func keychainRead() -> KeychainResult {
-        var query = baseQuery()
+        let protected = keychainRead(protectedQuery())
+        // Any answer but "not there" is the answer: a new key over a failed read would unpair every phone.
+        guard case .missing = protected else { return protected }
+        let login = keychainRead(baseQuery())
+        // The last time it asks: from here on the key is read from the other keychain. The old
+        // copy stays for a version from before the move.
+        if case .found(let data) = login { _ = keychainAdd(data, to: protectedQuery()) }
+        return login
+    }
+
+    private func keychainRead(_ base: [String: Any]) -> KeychainResult {
+        var query = base
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
@@ -537,7 +558,7 @@ final class Store: @unchecked Sendable {
         switch status {
         case errSecSuccess:
             return (out as? Data).map(KeychainResult.found) ?? .missing
-        case errSecItemNotFound:
+        case errSecItemNotFound, errSecMissingEntitlement:
             return .missing
         case errSecInteractionNotAllowed:
             // A locked Keychain is temporary; treating it as a permanent refusal would break the pairing.
@@ -549,12 +570,17 @@ final class Store: @unchecked Sendable {
         }
     }
 
-    private func keychainWrite(_ data: Data) {
-        var query = baseQuery()
+    private func keychainAdd(_ data: Data, to base: [String: Any]) -> OSStatus {
+        var query = base
         SecItemDelete(query as CFDictionary)
         query[kSecValueData as String] = data
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        let status = SecItemAdd(query as CFDictionary, nil)
+        return SecItemAdd(query as CFDictionary, nil)
+    }
+
+    private func keychainWrite(_ data: Data) {
+        var status = keychainAdd(data, to: protectedQuery())
+        if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery()) }
         if status != errSecSuccess {
             NSLog("AndroMac: Keychain write failed (\(status))")
         }

@@ -41,6 +41,10 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>INSendMessageIntent</string>
+	</array>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_andromac._tcp</string>

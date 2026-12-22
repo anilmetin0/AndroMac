@@ -255,6 +255,16 @@ struct ReleaseTests {
         #expect(r.checksums?.name == "SHA256SUMS.txt")
     }
 
+    /// Copies up to 1.12.0 can only take the old name; the Developer ID build beside it comes first.
+    @Test func theDeveloperIDImageComesFirst() throws {
+        let link = URL(string: "https://github.com/anilmetin0/AndroMac")!
+        let old = Release.Asset(name: "AndroMac-2.1.0-macOS-arm64.dmg", url: link, size: 1)
+        let new = Release.Asset(name: "AndroMac-2.1.0-macOS.dmg", url: link, size: 1)
+        let version = try #require(AppVersion.find(in: "2.1.0"))
+        #expect(Release(version: version, commit: nil, url: link, assets: [old, new]).macImage == new)
+        #expect(Release(version: version, commit: nil, url: link, assets: [old]).macImage == old)
+    }
+
     /// The updater downloads whatever this returns, so an asset served from anywhere but this
     /// repository's releases is dropped rather than trusted.
     @Test func assetsFromElsewhereAreDropped() throws {
