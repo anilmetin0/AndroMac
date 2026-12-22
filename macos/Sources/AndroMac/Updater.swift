@@ -200,7 +200,7 @@ final class Updater: ObservableObject {
     private static var isIdle: Bool {
         !NSApp.windows.contains { $0.isVisible && !String(describing: type(of: $0)).contains("StatusBarWindow") }
             && FileTransfer.shared.progress == nil
-            && !ScreenMirror.shared.phases.values.contains { $0 == .running || $0 == .starting }
+            && !ScreenMirror.shared.inUse
             && AppState.shared.pairing == nil
             && !BluetoothCalls.shared.active && !BluetoothCalls.shared.incoming
     }
@@ -212,6 +212,7 @@ final class Updater: ObservableObject {
         watchers = [
             FileTransfer.shared.$progress.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             ScreenMirror.shared.$phases.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
+            ScreenMirror.shared.$open.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             AppState.shared.$pairing.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             BluetoothCalls.shared.$active.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             BluetoothCalls.shared.$incoming.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),

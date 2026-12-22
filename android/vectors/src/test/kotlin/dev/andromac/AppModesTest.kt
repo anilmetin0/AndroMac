@@ -10,6 +10,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppModesTest {
+    @Test fun launcherAppsCarryNameAndPackage() {
+        val message = Protocol.launcherApps(listOf(Protocol.AppLabel("com.whatsapp", "WhatsApp \"İş\"")))
+        assertEquals("launcher_apps", message.getString("t"))
+        val app = JSONObject(message.toString()).getJSONArray("apps").getJSONObject(0)
+        assertEquals("com.whatsapp", app.getString("pkg"))
+        assertEquals("WhatsApp \"İş\"", app.getString("label"))
+    }
+
     @Test fun cachedLabelsKeepOrderAndEscapingButNotPreviousTiers() {
         val labels = listOf("İş/📚", "a\u0000b\n\t", "\\\"},{\"mode\":0", "")
         val apps = labels.mapIndexed { index, label -> Protocol.AppLabel("app.$index", label) }

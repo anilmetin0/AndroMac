@@ -52,7 +52,7 @@ enum DemoMode {
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
                                           temperature: 29.4, updated: Date()),
-                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms"],
+                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "apps"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
             ),
@@ -121,8 +121,8 @@ enum DemoMode {
                         ? "A photo and a long description of where it was taken and why it matters" : entry.text,
                     date: now.addingTimeInterval(Double(round * notifications.count + index) * -420),
                     image: entry.image, peer: phone.id,
-                    actions: index == 1 ? [NotificationAction(index: 0, title: "Reply", reply: true),
-                                          NotificationAction(index: 1, title: long ? "Mark as read and archive" : "Mark as read", reply: false)] : []
+                    actions: index == 1 ? [NotificationAction(index: 0, title: sample("Reply", "Yanıtla"), reply: true),
+                                          NotificationAction(index: 1, title: long ? sample("Mark as read and archive", "Okundu işaretle ve arşivle") : sample("Mark as read", "Okundu işaretle"), reply: false)] : []
                 )
             )
         }
@@ -131,6 +131,7 @@ enum DemoMode {
         NotificationHistory.shared.entries.forEach { NotificationHistory.shared.markActive($0.id) }
 
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_APPS_EMPTY"] != "1" {
+            PhoneApps.shared.replace(with: PhoneApp.list(launcher.map { ["pkg": $0.0, "label": $0.1] }), from: phone.id)
             let modes: [String: AppModes.Mode] = [
                 "org.thoughtcrime.securesms": .titleOnly,
                 "com.google.android.apps.photos": .off,
@@ -142,7 +143,7 @@ enum DemoMode {
         }
 
         ClipboardHistory.shared.record("https://github.com/anilmetin0/AndroMac", direction: .sent)
-        ClipboardHistory.shared.record("Meeting room B, 14:30", direction: .received)
+        ClipboardHistory.shared.record(sample("Meeting room B, 14:30", "B toplantı odası, 14.30"), direction: .received)
         ClipboardHistory.shared.record("brew install --cask andromac", direction: .sent)
 
         // ANDROMAC_DEMO_TAB picks which tab the window opens on, so each screenshot is one launch
@@ -163,6 +164,7 @@ enum DemoMode {
             state.pageSettingsShown = tab.page != tab
         case "clipboard": state.requestedTab = .clipboard
         case "apps": state.requestedTab = .apps
+        case "appNotifications": state.requestedTab = .appNotifications
         case "messages": state.requestedTab = .messages
         case "phone": state.requestedTab = .phone
         default: break
@@ -180,27 +182,36 @@ enum DemoMode {
 
     /// Newest first. The two pictures are drawn in code (`picture`), so no photo is in the repository.
     private static let notifications: [(app: String, pkg: String, title: String, text: String, image: String?)] = [
-        ("Messages", "com.google.android.apps.messaging", "Bank", "Your verification code is 123456", nil),
-        ("Signal", "org.thoughtcrime.securesms", "Deniz", "Photo", "demo-beach"),
-        ("Calendar", "com.google.android.calendar", "Standup", "In 10 minutes · Room B", nil),
-        ("Photos", "com.google.android.apps.photos", "Memories", "A day at the coast, one year ago", "demo-sunset"),
-        ("Maps", "com.google.android.apps.maps", "Traffic", "12 min to home, light traffic", nil),
-        ("Podcasts", "com.google.android.apps.podcasts", "New episode", "Search Engine · 41 min", nil),
+        (sample("Messages", "Mesajlar"), "com.google.android.apps.messaging", sample("Bank", "Banka"),
+         sample("Your verification code is 123456", "Doğrulama kodunuz: 123456"), nil),
+        ("Signal", "org.thoughtcrime.securesms", "Deniz", sample("Photo", "Fotoğraf"), "demo-beach"),
+        (sample("Calendar", "Takvim"), "com.google.android.calendar", sample("Standup", "Haftalık toplantı"),
+         sample("In 10 minutes · Room B", "10 dakika sonra · B odası"), nil),
+        (sample("Photos", "Fotoğraflar"), "com.google.android.apps.photos", sample("Memories", "Anılar"),
+         sample("A day at the coast, one year ago", "Bir yıl önce, sahilde bir gün"), "demo-sunset"),
+        (sample("Maps", "Haritalar"), "com.google.android.apps.maps", sample("Traffic", "Trafik"),
+         sample("12 min to home, light traffic", "Eve 12 dk, trafik az"), nil),
+        ("Podcasts", "com.google.android.apps.podcasts", sample("New episode", "Yeni bölüm"), sample("Search Engine · 41 min", "Search Engine · 41 dk"), nil),
     ]
 
     // MARK: messages
+
+    /// The sample's own language, so a Turkish screenshot is Turkish throughout.
+    private static func sample(_ en: String, _ tr: String) -> String {
+        Bundle.main.preferredLocalizations.first == "tr" ? tr : en
+    }
 
     /// Invented conversations for the Messages page, newest first, as the phone sends them.
     static var smsThreads: [SMS.Thread] {
         let now = Date()
         return [
-            SMS.Thread(id: 42, address: "+90 555 111 22 33", name: "Deniz", snippet: "On my way, 10 minutes",
+            SMS.Thread(id: 42, address: "+90 555 111 22 33", name: "Deniz", snippet: smsMessages(42).last!.body,
                        date: now.addingTimeInterval(-240), unread: 1),
-            SMS.Thread(id: 17, address: "+90 532 444 55 66", name: "Ece", snippet: "See you Saturday",
+            SMS.Thread(id: 17, address: "+90 532 444 55 66", name: "Ece", snippet: smsMessages(17).last!.body,
                        date: now.addingTimeInterval(-3 * 3600), unread: 0),
-            SMS.Thread(id: 8, address: "+44 20 7946 0958", name: nil, snippet: "Your parcel arrives tomorrow between 9 and 12",
+            SMS.Thread(id: 8, address: "+44 20 7946 0958", name: nil, snippet: smsMessages(8).last!.body,
                        date: now.addingTimeInterval(-26 * 3600), unread: 0),
-            SMS.Thread(id: 3, address: "BANK", name: nil, snippet: "Your verification code is 123456",
+            SMS.Thread(id: 3, address: sample("BANK", "BANKA"), name: nil, snippet: smsMessages(3).last!.body,
                        date: now.addingTimeInterval(-3 * 86400), unread: 0),
         ]
     }
@@ -211,19 +222,19 @@ enum DemoMode {
         let lines: [(String, Bool, TimeInterval)]
         switch thread {
         case 42: lines = [
-            ("Are we still on for dinner tonight?", false, -26 * 3600),
-            ("Yes! 8 at the usual place", true, -25.9 * 3600),
-            ("Perfect", false, -25.8 * 3600),
-            ("Leaving the office now", true, -900),
-            ("On my way, 10 minutes", false, -240),
+            (sample("Are we still on for dinner tonight?", "Akşam yemeği hâlâ geçerli mi?"), false, -26 * 3600),
+            (sample("Yes! 8 at the usual place", "Evet! 8'de her zamanki yerde"), true, -25.9 * 3600),
+            (sample("Perfect", "Harika"), false, -25.8 * 3600),
+            (sample("Leaving the office now", "Ofisten şimdi çıkıyorum"), true, -900),
+            (sample("On my way, 10 minutes", "Yoldayım, 10 dakikaya oradayım"), false, -240),
         ]
         case 17: lines = [
-            ("Did you book the cabin?", true, -3.2 * 3600),
-            ("Done, two nights", false, -3.1 * 3600),
-            ("See you Saturday", false, -3 * 3600),
+            (sample("Did you book the cabin?", "Dağ evini ayırttın mı?"), true, -3.2 * 3600),
+            (sample("Done, two nights", "Tamamdır, iki gece"), false, -3.1 * 3600),
+            (sample("See you Saturday", "Cumartesi görüşürüz"), false, -3 * 3600),
         ]
-        case 8: lines = [("Your parcel arrives tomorrow between 9 and 12", false, -26 * 3600)]
-        case 3: lines = [("Your verification code is 123456", false, -3 * 86400)]
+        case 8: lines = [(sample("Your parcel arrives tomorrow between 9 and 12", "Kargonuz yarın 9 ile 12 arasında teslim edilecek"), false, -26 * 3600)]
+        case 3: lines = [(sample("Your verification code is 123456", "Doğrulama kodunuz 123456"), false, -3 * 86400)]
         default: lines = []
         }
         return lines.enumerated().map { index, line in
@@ -267,6 +278,37 @@ enum DemoMode {
         "com.google.android.apps.maps": ("map.fill", .systemGreen),
         "com.google.android.apps.podcasts": ("mic.fill", .systemPurple),
         "com.spotify.music": ("music.note", .systemGreen),
+        "com.android.settings": ("gearshape.fill", .systemGray),
+        "com.android.camera2": ("camera.fill", .darkGray),
+        "com.google.android.deskclock": ("clock.fill", .systemIndigo),
+        "com.google.android.contacts": ("person.fill", .systemBlue),
+        "com.google.android.calculator": ("plus.forwardslash.minus", .systemOrange),
+        "com.google.android.keep": ("note.text", .systemYellow),
+        "com.google.android.apps.weather": ("cloud.sun.fill", .systemCyan),
+        "com.google.android.apps.recorder": ("waveform", .systemRed),
+        "com.google.android.apps.fitness": ("figure.run", .systemPink),
+        "com.google.android.documentsui": ("folder.fill", .systemTeal),
+    ]
+
+    /// The Apps page: the phone's launcher, in the language the picture is taken in.
+    @MainActor private static let launcher: [(String, String)] = [
+        ("com.google.android.apps.messaging", sample("Messages", "Mesajlar")),
+        ("org.thoughtcrime.securesms", "Signal"),
+        ("com.google.android.calendar", sample("Calendar", "Takvim")),
+        ("com.google.android.apps.photos", sample("Photos", "Fotoğraflar")),
+        ("com.google.android.apps.maps", sample("Maps", "Haritalar")),
+        ("com.google.android.apps.podcasts", "Podcasts"),
+        ("com.spotify.music", "Spotify"),
+        ("com.android.settings", sample("Settings", "Ayarlar")),
+        ("com.android.camera2", sample("Camera", "Kamera")),
+        ("com.google.android.deskclock", sample("Clock", "Saat")),
+        ("com.google.android.contacts", sample("Contacts", "Kişiler")),
+        ("com.google.android.calculator", sample("Calculator", "Hesap Makinesi")),
+        ("com.google.android.keep", sample("Notes", "Notlar")),
+        ("com.google.android.apps.weather", sample("Weather", "Hava Durumu")),
+        ("com.google.android.apps.recorder", sample("Recorder", "Ses Kaydedici")),
+        ("com.google.android.apps.fitness", "Fitness"),
+        ("com.google.android.documentsui", sample("Files", "Dosyalar")),
     ]
 
     /// A small landscape for a notification picture: sky, sun, sea.

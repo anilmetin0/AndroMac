@@ -884,6 +884,7 @@ struct MirrorOptions: View {
             next.screenOff = q.screenOff
             next.awake = q.awake
             next.onTop = q.onTop
+            next.hardwareKeyboard = q.hardwareKeyboard
             mirror.quality = next
         })
     }
@@ -944,6 +945,12 @@ struct MirrorOptions: View {
         Toggle(isOn: field(\.screenOff)) { label("iphone.slash", "Turn off the phone's screen while mirroring") }
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
+        Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {
+            label("keyboard", "Type with the phone's keyboard layout")
+        }
+        if !compact {
+            Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
+        }
     }
 }
 

@@ -1212,6 +1212,10 @@ struct NotificationAppMenu: View {
     var body: some View {
         if !entry.pkg.isEmpty {
             let pkg = entry.pkg
+            if let app = PhoneApp(pkg: pkg, label: entry.app),
+               let phone = AppState.shared.devices.first(where: { $0.id == entry.peer }) {
+                Button("Open in a Window", systemImage: "macwindow") { PhoneApps.open(app, on: phone) }
+            }
             Section(String(localized: "\(entry.app) Notifications")) {
                 if modes.isMuted(pkg) {
                     Button("Unmute", systemImage: "bell") { modes.mute(pkg, until: nil) }
@@ -1234,7 +1238,7 @@ struct NotificationAppMenu: View {
         }
         Button("Clear", systemImage: "trash", action: onClear)
         Divider()
-        Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.apps) }
+        Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.appNotifications) }
     }
 }
 

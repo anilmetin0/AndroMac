@@ -313,7 +313,8 @@ final class AppState: ObservableObject {
 
     private static func forgetTraces(of id: String) {
         FileTransfer.shared.forget(id)
-        ScreenMirror.shared.stop(id)
+        ScreenMirror.shared.stopAll(of: id)
+        PhoneApps.shared.forget(id)
     }
 
     /// Whether one of the app's own windows is still on screen, so closing another does not take

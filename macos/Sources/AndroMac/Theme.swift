@@ -62,6 +62,8 @@ enum Theme {
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40
+        /// An app on the Apps page.
+        static let launcherIcon: CGFloat = 52
     }
 
     /// Smaller radii for inset highlights, larger ones for standalone surfaces.

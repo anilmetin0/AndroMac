@@ -850,6 +850,13 @@ actor Server {
                 AppModes.shared.replace(with: apps, from: deviceID)
             }
 
+        case "launcher_apps":
+            let apps = PhoneApp.list(msg["apps"] as? [[String: Any]] ?? [])
+            await MainActor.run {
+                guard Store.shared.device(id: deviceID) != nil else { return }
+                PhoneApps.shared.replace(with: apps, from: deviceID)
+            }
+
         case "app_icon":
             guard let pkg = msg["pkg"] as? String, pkg.count <= 256, let png = msg["png"] as? String else { break }
             await IconCache.shared.store(pkg: pkg, base64PNG: png, from: deviceID)

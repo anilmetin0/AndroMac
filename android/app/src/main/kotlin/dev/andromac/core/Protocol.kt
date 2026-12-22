@@ -30,6 +30,8 @@ object Protocol {
     const val T_APP_MODES = "app_modes"
     const val T_APP_MODE = "app_mode"
     const val T_ICON_REQUEST = "icon_request"
+    const val T_APPS_REQUEST = "apps_request"
+    const val T_LAUNCHER_APPS = "launcher_apps"
     const val T_APP_ICON = "app_icon"
     const val T_PING = "ping"
     /** The Mac is about to sleep (PROTOCOL §5). */
@@ -96,7 +98,7 @@ object Protocol {
             JSONArray(
                 listOf(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms",
+                    "debugging", "bt_pair", "sms", "apps",
                 )
             ),
         )
@@ -264,6 +266,11 @@ object Protocol {
             """{"pkg":${JSONObject.quote(pkg)},"label":${JSONObject.quote(label)},"mode":"""
         }
     }
+
+    /** Every app the launcher shows, for the Mac's Apps page. The Mac sorts them. */
+    fun launcherApps(apps: List<AppLabel>) = JSONObject()
+        .put("t", T_LAUNCHER_APPS)
+        .put("apps", JSONArray(apps.map { JSONObject().put("pkg", it.pkg).put("label", it.label) }))
 
     /** Capture the current tiers separately from the reusable, sorted app labels. */
     fun appModes(apps: List<AppLabel>, modes: Map<String, Int>, defaultMode: Int): ByteArray =
