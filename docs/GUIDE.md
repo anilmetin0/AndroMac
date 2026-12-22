@@ -88,7 +88,7 @@ On the Mac, a welcome window opens in the middle of the screen. It goes through 
 for the permission or opens the matching System Settings pane. Open it again with Settings →
 General → **Show welcome again**.
 
-On the phone, the setup goes through a welcome, **Required permissions**, **Recommended** and
+On the phone, the setup goes through a welcome, **Required permissions**, **Stay connected** and
 **Optional** (Calls on your Mac, Do Not Disturb access, Display over other apps), then **Connect to
 your Mac**. A step whose permissions are all granted is skipped. Open it again with Settings →
 Help → **Setup guide**.

@@ -38,7 +38,8 @@
     <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar Wi-Fi veya kendi VPN’in üzerinden Mac’inde</string>
     <string name="onboarding_required_title">Gerekli izinler</string>
     <string name="onboarding_required_body">Bunlar olmadan AndroMac bağlanamaz, bildirimleri de aktaramaz</string>
-    <string name="onboarding_recommended_title">Önerilen</string>
+    <string name="onboarding_recommended_title">Bağlantı açık kalsın</string>
+    <string name="onboarding_recommended_body">Android, pil tasarrufu için AndroMac’i arka planda kapatabilir</string>
     <string name="onboarding_optional_title">İsteğe bağlı</string>
     <string name="onboarding_optional_body">Yalnızca kullanacaklarını aç</string>
     <string name="onboarding_connect_title">Mac’ine bağlan</string>

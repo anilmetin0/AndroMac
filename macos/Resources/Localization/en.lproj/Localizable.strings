@@ -40,6 +40,7 @@
 "Allow SMS access on your phone" = "Allow SMS access on your phone";
 "Allow USB debugging on the phone." = "Allow USB debugging on the phone.";
 "Allowed" = "Allowed";
+"Almost done" = "Almost done";
 "Always on top" = "Always on top";
 "Android Emulator" = "Android Emulator";
 "AndroMac" = "AndroMac";
@@ -192,8 +193,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
@@ -281,6 +282,7 @@
 "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
+"Pair your phone from the menu bar when you're ready" = "Pair your phone from the menu bar when you're ready";
 "Paired" = "Paired";
 "Pairing code" = "Pairing code";
 "Pairing did not finish. Try again, or pair in Bluetooth settings." = "Pairing did not finish. Try again, or pair in Bluetooth settings.";

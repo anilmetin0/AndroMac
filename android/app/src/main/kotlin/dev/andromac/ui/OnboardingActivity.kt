@@ -74,8 +74,7 @@ class OnboardingActivity : ComponentActivity() {
     private enum class Step(val titleRes: Int, val bodyRes: Int, val kind: Permission.Kind? = null) {
         WELCOME(R.string.onboarding_welcome_title, R.string.onboarding_welcome_body),
         REQUIRED(R.string.onboarding_required_title, R.string.onboarding_required_body, Permission.Kind.REQUIRED),
-        // One row whose note already says why.
-        RECOMMENDED(R.string.onboarding_recommended_title, 0, Permission.Kind.RECOMMENDED),
+        RECOMMENDED(R.string.onboarding_recommended_title, R.string.onboarding_recommended_body, Permission.Kind.RECOMMENDED),
         OPTIONAL(R.string.onboarding_optional_title, R.string.onboarding_optional_body, Permission.Kind.OPTIONAL),
         // The guide below the title says the rest.
         CONNECT(R.string.onboarding_connect_title, 0);
@@ -157,7 +156,8 @@ class OnboardingActivity : ComponentActivity() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.xl)
                 .semantics { paneTitle = getString(s.titleRes) },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            // The titles stay in one place as the pages turn; the welcome has nothing below its own.
+            verticalArrangement = if (s == Step.WELCOME) Arrangement.Center else Arrangement.Top,
         ) {
             if (s == Step.WELCOME) {
                 // The app's own icon, masked to the launcher's shape (an adaptive icon has no Compose painter).

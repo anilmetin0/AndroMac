@@ -86,7 +86,7 @@ Mac'te ekranın ortasında bir karşılama penceresi açılır. Sırasıyla **Er
 ister ya da ilgili Sistem Ayarları bölmesini açar. Yeniden açmak için Ayarlar → Genel →
 **Karşılama ekranını yeniden göster**.
 
-Telefonda kurulum bir karşılamayla başlar, sonra **Gerekli izinler**, **Önerilen** ve **İsteğe
+Telefonda kurulum bir karşılamayla başlar, sonra **Gerekli izinler**, **Bağlantı açık kalsın** ve **İsteğe
 bağlı** (Mac'te aramalar, Rahatsız Etmeyin erişimi, Diğer uygulamaların üzerinde göster) gelir,
 en sonda **Mac'ine bağlan** var. Tüm izinleri verilmiş bir adım atlanır. Yeniden açmak için
 Ayarlar → Yardım → **Kurulum rehberi**.
