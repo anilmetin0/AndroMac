@@ -17,6 +17,8 @@ struct MainWindow: View {
         /// The phone on top of the sidebar: the panel's card at window size.
         case phone
         case messages, notifications, clipboard, apps
+        /// Each app's notification rules, among the settings.
+        case appNotifications
         case setting(SettingsSection)
 
         /// "Open Settings" from the panel, the status menu and ⌘,.
@@ -48,6 +50,7 @@ struct MainWindow: View {
             case .notifications: return "Notifications"
             case .clipboard: return "Clipboard"
             case .apps: return "Apps"
+            case .appNotifications: return "App notifications"
             case .setting(let section): return section.title
             }
         }
@@ -57,7 +60,7 @@ struct MainWindow: View {
             switch self {
             case .notifications: return "Search app, title or text"
             case .clipboard: return "Search clipboard history"
-            case .apps: return "Search apps"
+            case .apps, .appNotifications: return "Search apps"
             default: return nil
             }
         }
@@ -69,6 +72,7 @@ struct MainWindow: View {
             case .notifications: return "bell"
             case .clipboard: return "doc.on.clipboard"
             case .apps: return "square.grid.2x2"
+            case .appNotifications: return "app.badge"
             case .setting(let section): return section.symbol
             }
         }
@@ -81,6 +85,7 @@ struct MainWindow: View {
             case .notifications, .setting(.notifications): return "bell.fill"
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
             case .apps: return "square.grid.2x2.fill"
+            case .appNotifications: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
             case .setting(.sharing): return "arrow.left.arrow.right"
@@ -95,7 +100,7 @@ struct MainWindow: View {
             switch self {
             case .messages: return .green
             case .phone: return .teal
-            case .notifications, .setting(.notifications): return .red
+            case .notifications, .setting(.notifications), .appNotifications: return .red
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
             case .setting(.devices): return .teal
@@ -129,7 +134,10 @@ struct MainWindow: View {
                     ForEach(Tab.pages, id: \.self) { row($0) }
                 }
                 Section("Settings") {
-                    ForEach(SettingsSection.sidebar) { row(.setting($0)) }
+                    ForEach(SettingsSection.sidebar) { section in
+                        row(.setting(section))
+                        if section == .devices { row(.appNotifications) }
+                    }
                 }
             }
             .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
@@ -316,7 +324,8 @@ struct MainWindow: View {
         case .messages: MessagesView()
         case .notifications: HistoryList(query: $query)
         case .clipboard: ClipboardList(query: query)
-        case .apps: AppsList(query: query)
+        case .apps: AppLauncher(query: query)
+        case .appNotifications: AppsList(query: query)
         case .setting(let section): SettingsList(section: section)
         }
     }

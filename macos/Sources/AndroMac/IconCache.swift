@@ -89,6 +89,30 @@ final class IconCache: ObservableObject {
         return nil
     }
 
+    /// A folder with this app's icon under the name scrcpy looks for, drawn in the shape and with
+    /// the margin of a Mac app icon; nil while the phone has not sent one.
+    func dockIconFolder(for pkg: String) -> URL? {
+        let side = 256, inset = 25.0
+        guard let icon = image(for: pkg),
+              let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side,
+                                            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return nil }
+        let rect = NSRect(x: 0, y: 0, width: side, height: side).insetBy(dx: inset, dy: inset)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225).addClip()
+        icon.draw(in: rect)
+        NSGraphicsContext.restoreGraphicsState()
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("andromac-dock/\(url(for: pkg).deletingPathExtension().lastPathComponent)", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("scrcpy.png"))
+        } catch { return nil }
+        return folder
+    }
+
     /// An icon arrived. Only the phone that was asked for this package may supply it.
     func store(pkg: String, base64PNG: String, from peer: String) async {
         guard requested[pkg] == peer else { return }

@@ -42,6 +42,31 @@ struct ScrcpyTests {
         defaults.set(try JSONEncoder().encode(q), forKey: "mirrorQuality")
         #expect(Scrcpy.Quality.load(defaults) == q)
         #expect(q.arguments(displayPixels: 1600, capabilities: phone) == ["--max-size=1728", "--video-bit-rate=2M", "--no-audio", "--turn-screen-off"])
+        // Saved before the keyboard setting existed.
+        #expect(!String(decoding: try JSONEncoder().encode(q), as: UTF8.self).contains("hardwareKeyboard"))
+        q.hardwareKeyboard = true
+        #expect(q.arguments(displayPixels: 1600, capabilities: phone).last == "--keyboard=uhid")
+    }
+
+    @Test func appWindow() throws {
+        let app = try #require(PhoneApp(pkg: "com.android.settings", label: "Settings"))
+        #expect(Scrcpy.appArguments(app, points: (420, 760), scale: 2).starts(with:
+            ["--new-display=840x1520/320", "--flex-display", "--start-app=com.android.settings"]))
+        // The window sets the size, so a limit on the long edge does not apply; the rest does.
+        let q = Scrcpy.Quality.load(try #require(UserDefaults(suiteName: UUID().uuidString)))
+        let phone = Scrcpy.Capabilities(display: "", encoders: "")
+        #expect(!q.arguments(displayPixels: 1600, capabilities: phone, resizable: true).contains { $0.hasPrefix("--max-size") })
+    }
+
+    @Test func phoneApps() {
+        // scrcpy reads `+` and `?` in front of a name as commands, and the name is part of a path.
+        for bad in ["", "settings", "+com.a.b", "?firefox", "com..a", "com.a/../b", "com.a b", "com.1a", String(repeating: "a.b", count: 100)] {
+            #expect(PhoneApp(pkg: bad, label: "x") == nil, "\(bad)")
+        }
+        let apps = PhoneApp.list([["pkg": "com.b", "label": "zebra"], ["pkg": "com.a", "label": "Apple"],
+                                  ["pkg": "com.b", "label": "again"], ["pkg": "com.c"], ["label": "no name"], ["pkg": 3]])
+        #expect(apps.map(\.pkg) == ["com.a", "com.c", "com.b"])
+        #expect(apps[1].label == "com.c")
     }
 
     @Test func checkInterval() {

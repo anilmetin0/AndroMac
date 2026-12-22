@@ -51,6 +51,10 @@ public enum Scrcpy {
         public var screenOff = false
         public var awake = true
         public var onTop = false
+        /// Typed as a keyboard plugged into the phone, by the phone's own layout. scrcpy's default
+        /// can type no letter outside ASCII and a few accents: ş, ğ and ı never arrive. Optional,
+        /// so that settings saved before it still decode.
+        public var hardwareKeyboard: Bool?
 
         public init(profile: Resolution) {
             self.profile = profile
@@ -69,10 +73,11 @@ public enum Scrcpy {
             return q
         }
 
-        public func arguments(displayPixels: Int, capabilities: Capabilities) -> [String] {
+        /// `resizable` is an app's own window: its size is the window's, so the limit on the long edge is left out.
+        public func arguments(displayPixels: Int, capabilities: Capabilities, resizable: Bool = false) -> [String] {
             var args = [String]()
             let pixels = size == -1 ? displayPixels : size
-            if pixels > 0 { args.append("--max-size=\(pixels)") }
+            if pixels > 0, !resizable { args.append("--max-size=\(pixels)") }
             if mbps != 8 { args.append("--video-bit-rate=\(mbps)M") }
             if fps > 0, profile != nil || capabilities.rates.contains(fps) { args.append("--max-fps=\(fps)") }
             let selected = capabilities.codecs.contains(codec) ? codec : capabilities.codecs.first
@@ -82,8 +87,18 @@ public enum Scrcpy {
             if screenOff { args.append("--turn-screen-off") }
             if awake { args.append("--stay-awake") }
             if onTop { args.append("--always-on-top") }
+            if hardwareKeyboard == true { args.append("--keyboard=uhid") }
             return args
         }
+    }
+
+    /// One app on a display of its own that follows the window's size, so the app lays itself out
+    /// again as a Mac window's content does. `points` is the window, `scale` the Mac display's.
+    /// The phone's keyboard stays hidden: the Mac's is the one in use. The phone is kept awake
+    /// while the window is open, because a sleeping phone stops drawing the app.
+    public static func appArguments(_ app: PhoneApp, points: (width: Int, height: Int), scale: Int) -> [String] {
+        ["--new-display=\(points.width * scale)x\(points.height * scale)/\(160 * scale)", "--flex-display",
+         "--start-app=\(app.pkg)", "--no-vd-system-decorations", "--display-ime-policy=hide", "--keep-active"]
     }
 
     public static func checkDue(last: Date, now: Date, interval: TimeInterval) -> Bool {

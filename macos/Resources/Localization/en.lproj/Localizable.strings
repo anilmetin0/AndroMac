@@ -54,6 +54,7 @@
 "Answer" = "Answer";
 "Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
 "App" = "App";
+"App notifications" = "App notifications";
 "App playback" = "App playback";
 "Appearance" = "Appearance";
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
@@ -97,6 +98,7 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Clipboard" = "Clipboard";
 "Close AndroMac Windows" = "Close AndroMac Windows";
+"Close Window" = "Close Window";
 "Collapsed" = "Collapsed";
 "Color" = "Color";
 "Connect" = "Connect";
@@ -157,8 +159,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
@@ -189,8 +191,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
@@ -253,11 +255,14 @@
 "On this Mac" = "On this Mac";
 "Only when I ask" = "Only when I ask";
 "Open" = "Open";
+"Open %@ in a window" = "Open %@ in a window";
+"Open an App…" = "Open an App…";
 "Open AndroMac" = "Open AndroMac";
 "Open AndroMac on the phone to pair it." = "Open AndroMac on the phone to pair it.";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Open AndroMac on the phone, on the same Wi‑Fi.";
 "Open at login" = "Open at login";
 "Open clipboard history" = "Open clipboard history";
+"Open in a Window" = "Open in a Window";
 "Open in window" = "Open in window";
 "Open link" = "Open link";
 "Open Local Network settings" = "Open Local Network settings";
@@ -432,12 +437,15 @@
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
+"Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.";
+"Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
 "Unmute" = "Unmute";
 "Up to %lld px on the long edge" = "Up to %lld px on the long edge";
 "Up to date · checked %@" = "Up to date · checked %@";
 "Update" = "Update";
 "Update AndroMac on the phone" = "Update AndroMac on the phone";
+"Update AndroMac on the phone to open its apps here." = "Update AndroMac on the phone to open its apps here.";
 "Update AndroMac on this Mac" = "Update AndroMac on this Mac";
 "Update check failed" = "Update check failed";
 "Updates through Homebrew" = "Updates through Homebrew";

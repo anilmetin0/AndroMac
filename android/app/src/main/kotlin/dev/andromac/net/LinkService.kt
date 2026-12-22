@@ -40,6 +40,7 @@ import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.BluetoothPair
 import dev.andromac.feature.FindPhone
 import dev.andromac.feature.IconProvider
+import dev.andromac.feature.LauncherApps
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
@@ -534,6 +535,7 @@ class LinkService : Service() {
             )
             Protocol.T_NOTIFICATION_DISMISS -> NotificationRelay.dismiss(msg.optString("id"))
             Protocol.T_ICON_REQUEST -> icons.sendIcon(msg.optString("pkg"))
+            Protocol.T_APPS_REQUEST -> LauncherApps.send(this)
             Protocol.T_APP_MODE -> NotificationRelay.applyMode(
                 msg.optString("pkg"), msg.optInt("mode", -1),
             )

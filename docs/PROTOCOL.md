@@ -195,7 +195,7 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 ```json
 {"t":"hello","name":"Pixel 9","platform":"android","proto":3,
  "caps":["battery","clipboard","notification","find_phone","media","file","system","debugging",
-         "bt_pair","sms"]}
+         "bt_pair","sms","apps"]}
 ```
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
@@ -426,11 +426,21 @@ macOS asks when it sees a package whose icon is not in its on-disk cache. It ask
 session and never again once the icon has been written to disk. If the phone does not
 answer, it may be asked again in the next session.
 
+### `apps_request`, macOS → Android, and `launcher_apps`, Android → macOS
+```json
+{"t":"apps_request"}
+{"t":"launcher_apps","apps":[{"pkg":"com.whatsapp","label":"WhatsApp"}]}
+```
+macOS asks when the user opens the Apps page, only from a phone with `apps` in `hello.caps`. The
+phone answers with every app its launcher shows. macOS keeps the list in memory while the phone is
+paired and asks for missing icons with `icon_request` as they come into view. Opening one of the
+apps goes through scrcpy on a virtual display, not through this protocol.
+
 #### Limits on incoming data
 
 The receiver does not rely on the sender's truncation (clipboard 64 KiB) and enforces its own
 limits: frame 1 MiB; `app_icon` 512 KiB plus a PNG signature check; `notification` fields `id` ≤
-256, `app`/`pkg` ≤ 256, `title`/`text` ≤ 2 KiB; `notification.img` ≤ 96 KiB decoded with `img_kind`
+256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 96 KiB decoded with `img_kind`
 `picture` or `avatar`, a JPEG or PNG signature that ImageIO agrees with, at most 1024 px per side
 (checked before decoding), and re-encoded from its pixels so no metadata is kept (a picture that
 fails any check is dropped and the notification is still shown); `media` fields ≤ 200; `hello.name`
@@ -674,8 +684,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms"]`.
-The Mac sends its own list, which has no `system`, `debugging`, `bt_pair` or `sms`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps"]`.
+The Mac sends its own list, which has no `system`, `debugging`, `bt_pair`, `sms` or `apps`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract

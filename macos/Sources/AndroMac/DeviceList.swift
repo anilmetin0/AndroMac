@@ -373,7 +373,7 @@ struct DeviceCard: View {
     }
 
     private var mirrorButton: some View {
-        let running = mirror.phase(device.id) == .running
+        let running = mirror.isMirroring(device.id)
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
                             help: label, active: running) {
@@ -386,6 +386,8 @@ struct DeviceCard: View {
                    systemImage: running ? "stop.circle" : "rectangle.on.rectangle") {
                 mirror.toggle(deviceID: device.id, host: live?.host, title: title)
             }
+            Button(String(localized: "Open an App…"), systemImage: "square.grid.2x2") { state.showMainWindow(.apps) }
+                .disabled(live?.caps.contains("apps") != true)
             Divider()
             if running {
                 MirrorOptions(device: device.id, compact: true)
@@ -446,7 +448,7 @@ struct DeviceCard: View {
 
 /// What screen mirroring needs from the user, one line and at most one field. Hidden while idle
 /// or running: the button already says which.
-private struct MirrorStatus: View {
+struct MirrorStatus: View {
 
     let deviceID: String
     let name: String
@@ -483,7 +485,7 @@ private struct MirrorStatus: View {
 
     private func message(_ phase: ScreenMirror.Phase) -> String? {
         switch phase {
-        case .idle, .running: return nil
+        case .idle: return nil
         case .starting: return String(localized: "Connecting to \(name)…")
         case .needsDebugging:
             return String(localized: "Turn on Wireless debugging on the phone, or connect it with a USB cable.")
@@ -522,7 +524,7 @@ private struct MirrorStatus: View {
             }
         case .needsApproval, .failed:
             QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
-        case .idle, .starting, .running, .notInstalled:
+        case .idle, .starting, .notInstalled:
             EmptyView()
         }
     }
