@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
@@ -162,6 +163,12 @@ class SettingsActivity : ComponentActivity() {
                             ) { BugReport.share(this@SettingsActivity) }
                         }
                         item {
+                            NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_lock, chevron = false) {
+                                val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
+                                val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
+                            }
+                        }
+                        item {
                             SegmentRow(
                                 leadingContent = { IconBox(R.drawable.ic_info) },
                                 supportingContent = { Text("${state.version}\n${stringResource(R.string.settings_copyright)}") },
@@ -292,7 +299,7 @@ class SettingsActivity : ComponentActivity() {
                 if (Permission.BLUETOOTH_CONNECT.granted(this)) R.string.calls_summary_ready else R.string.calls_summary_allow
             ),
             permissions = Permission.summary(this),
-            updates = if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store),
+            updates = if (BuildConfig.FROM_PLAY) "Google Play" else if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store),
             language = if (Build.VERSION.SDK_INT >= 33) {
                 val locales = getSystemService(LocaleManager::class.java).applicationLocales
                 if (locales.isEmpty) getString(R.string.language_system)

@@ -8,6 +8,8 @@ plugins {
 val andromacVersion = (project.findProperty("andromacVersion") as String?) ?: rootDir.resolveSibling("VERSION").readText().trim()
 val andromacBuild = (project.findProperty("andromacBuild") as String?)?.toIntOrNull() ?: 1
 val andromacCommit = (project.findProperty("andromacCommit") as String?) ?: "local"
+// -Pplay builds for Google Play, without what its rules forbid (src/play/AndroidManifest.xml).
+val play = project.hasProperty("play")
 
 android {
     namespace = "dev.andromac"
@@ -21,7 +23,10 @@ android {
         versionCode = andromacBuild
         versionName = andromacVersion
         resValue("string", "build_commit", andromacCommit)
+        buildConfigField("boolean", "FROM_PLAY", play.toString())
     }
+
+    if (play) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
     // Permanent signing key from environment variables (CI secrets or the output of
     // scripts/setup-android-signing.sh). Without it the release build is signed with the
@@ -58,6 +63,7 @@ android {
 
     buildFeatures {
         resValues = true
+        buildConfig = true
         compose = true
     }
 }

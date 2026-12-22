@@ -13,6 +13,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.FindPhone
@@ -541,10 +542,11 @@ class Store(context: Context) {
      *
      * It was opt-in until 1.0. An app distributed as an APK outside any store has no other way to
      * tell its user that a fix exists, and a stale build of something holding a long-lived key on
-     * the local network is the worse trade. It is one switch away, in Updates.
+     * the local network is the worse trade. It is one switch away, in Updates. Google Play's build
+     * never asks: Play updates it.
      */
     var updateCheck: Boolean
-        get() = prefs.getBoolean(K_UPDATE_CHECK, true)
+        get() = !BuildConfig.FROM_PLAY && prefs.getBoolean(K_UPDATE_CHECK, true)
         set(v) = prefs.edit().putBoolean(K_UPDATE_CHECK, v).apply()
 
     /** The release the user chose to skip, so the launch prompt asks once per release, not daily. */

@@ -5,6 +5,7 @@
 package dev.andromac.ui
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
@@ -88,6 +90,8 @@ enum class Permission(
 
         override fun settingsIntent(ctx: Context): Intent =
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+
+        override val disclosure = R.string.disclosure_notifications
     },
 
     BATTERY(R.string.setup_battery_title, R.string.setup_battery_note, Kind.RECOMMENDED) {
@@ -115,6 +119,7 @@ enum class Permission(
         R.string.setup_sms_title, R.string.setup_sms_note, Kind.OPTIONAL, "android.permission.READ_SMS",
     ) {
         override val runtimes = listOf("android.permission.READ_SMS", "android.permission.SEND_SMS")
+        override val disclosure = R.string.disclosure_sms
         override fun settingsIntent(ctx: Context): Intent = appDetails(ctx)
     },
 
@@ -123,6 +128,7 @@ enum class Permission(
         R.string.setup_contacts_title, R.string.setup_contacts_note, Kind.OPTIONAL,
         "android.permission.READ_CONTACTS", listed = false,
     ) {
+        override val disclosure = R.string.disclosure_sms
         override fun settingsIntent(ctx: Context): Intent = appDetails(ctx)
     },
 
@@ -173,12 +179,17 @@ enum class Permission(
 
     abstract fun settingsIntent(ctx: Context): Intent
 
+    /** Google Play wants the data and its use named, and agreed to, before Android's own question. */
+    open val disclosure: Int? = null
+
     /** Required: a mirror that mirrors nothing without it. Recommended: it works, but drops. */
     enum class Kind { REQUIRED, RECOMMENDED, OPTIONAL }
 
     companion object {
         // SDK membership is fixed for the process. Grant checks must stay live.
-        private val listedPermissions = entries.filter { it.listed && it.applies }
+        // Google Play's build has neither (src/play/AndroidManifest.xml).
+        private val offPlay = if (BuildConfig.FROM_PLAY) setOf(OVERLAY, COPY_WATCHER) else emptySet()
+        private val listedPermissions = entries.filter { it.listed && it.applies && it !in offPlay }
         private val byKind = listedPermissions.groupBy { it.kind }
 
         /** Every permission this Android version has, in order. */
@@ -214,8 +225,16 @@ fun Activity.grant(permission: Permission) = grant(listOf(permission))
  * Several at once, in one request: Android shows their dialogs one after another. Settings, for
  * the first missing one, only when none of them can still be asked for.
  */
-fun Activity.grant(permissions: List<Permission>) {
+fun Activity.grant(permissions: List<Permission>, disclosed: Boolean = false) {
     val missing = permissions.filter { !it.granted(this) }.ifEmpty { return }
+    val disclosure = missing.firstNotNullOfOrNull { it.disclosure }
+    if (BuildConfig.FROM_PLAY && disclosure != null && !disclosed) {
+        AlertDialog.Builder(this).setTitle(missing.first().titleRes).setMessage(disclosure)
+            .setPositiveButton(R.string.permission_allow) { _, _ -> grant(permissions, disclosed = true) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        return
+    }
     Updater.holdForResult()
     val store = Store(this)
     val askable = missing.filter { p ->

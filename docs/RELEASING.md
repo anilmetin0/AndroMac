@@ -114,6 +114,26 @@ Both scripts keep their key and its password in `~/.andromac/` on the machine th
 never in the repository. Back that directory up: a lost Android key closes the upgrade path, and
 a new Mac certificate means one more Keychain prompt for every user.
 
+## Google Play
+
+`./gradlew :app:bundleRelease -Pplay` with the release's `-Pandromac…` values writes
+`android/app/build/outputs/bundle/release/app-release.aab`. That build differs from the APK on
+GitHub in what Play's rules forbid (`android/app/src/play/AndroidManifest.xml`):
+
+- it does not update itself, and its Updates row opens the Play page;
+- it has no automatic copy from the phone (the accessibility service and the overlay). The Quick
+  Settings tile, Share and the Mac's panel still send the clipboard;
+- before notification access, SMS and contacts it says what is read and where it goes.
+
+Play Console asks for these declarations: SMS as cross-device synchronization, contacts as names
+for those messages, and the `connectedDevice` foreground service. Under Data safety nothing is
+collected or shared: everything goes end-to-end encrypted to the user's own Mac. A reviewer has no
+Mac, so add a video of the two apps working together.
+
+Play accepts an app signing key of one's own only as RSA with 2048 bits or more, and the release
+key is EC. Android refuses to put one over the other unless the APKs on GitHub are signed with
+both keys and their lineage: `apksigner sign --next-signer … --lineage … --rotation-min-sdk-version 28`.
+
 ## If something goes wrong
 
 - If the release job failed: a stable re-publish deletes the old release before creating the new
