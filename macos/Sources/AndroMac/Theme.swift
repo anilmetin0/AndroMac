@@ -231,6 +231,7 @@ struct AppIconSquare: View {
 /// A section's name as a macOS menu heads a group ("Energy Mode" in the Battery menu): bold,
 /// secondary, no icon; the count after it quieter still.
 struct SectionTitle: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: LocalizedStringKey
     var count: Int?
     /// Makes the name and count one button, to the section's page in the window.
@@ -249,7 +250,7 @@ struct SectionTitle: View {
                 Text(verbatim: "\(count)")
                     .monospacedDigit()
                     .foregroundStyle(Theme.detail)
-                    .contentTransition(.numericText())
+                    .contentTransition(reduceMotion ? .identity : .numericText())
             }
         }
         .font(Theme.Font.heading)

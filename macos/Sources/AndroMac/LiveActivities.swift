@@ -483,6 +483,7 @@ struct LiveCards: View {
 /// The thick bar of the Mac's own live activities.
 private struct IslandProgress: View {
     let value: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         Capsule().fill(.white.opacity(0.18))
             .overlay(alignment: .leading) {
@@ -492,7 +493,7 @@ private struct IslandProgress: View {
             }
             .clipShape(Capsule())
             .frame(height: 8)
-            .animation(.smooth, value: value)
+            .animation(reduceMotion ? nil : .smooth, value: value)
             .accessibilityElement()
             .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
     }
