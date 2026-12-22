@@ -545,3 +545,7 @@
 "Update AndroMac on the phone to open its apps here." = "Uygulamalarını burada açmak için telefondaki AndroMac’i güncelle.";
 "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "ş, ğ ya da ı gibi harfler telefona gitmiyorsa aç. Telefondaki fiziksel klavye düzeni bu Mac’inkiyle aynı olmalı.";
 "Type with the phone's keyboard layout" = "Telefonun klavye düzeniyle yaz";
+
+"Hide" = "Gizle";
+"Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
+"Timers, directions, deliveries and downloads, in the menu bar while they last" = "Zamanlayıcılar, yol tarifi, teslimatlar ve indirmeler, sürdükleri sürece menü çubuğunda";

@@ -143,6 +143,8 @@
     <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
+    <string name="settings_live">Canlı etkinlikler</string>
+    <string name="settings_live_note">Zamanlayıcı, yol tarifi ve indirmeler</string>
     <string name="settings_battery_note">Telefon pili Mac’te</string>
     <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
     <string name="summary_off">Kapalı</string>
@@ -260,7 +262,7 @@
     <string name="notif_title">Bildirimler</string>
     <string name="notif_section_apps">Uygulamalar</string>
     <string name="notif_section_which">Hangi bildirimler</string>
-    <string name="notif_always_filtered">Kalıcı ve gruplanmış bildirimler hiç gönderilmez.</string>
+    <string name="notif_always_filtered">Kalıcı bildirimlerden yalnızca canlı etkinlikler gönderilir.</string>
     <string name="sync_silent">Sessiz bildirimler</string>
     <string name="silent_note">Düşük öncelikli, sessiz bildirimler</string>
     <string name="only_when_locked">Sadece telefon kilitliyken</string>

@@ -166,7 +166,8 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Pano geçmişi | Mac | İki taraftan son 50 kayıt. Arama, tıklayınca kopyalama, sağ tıkla telefona geri gönderme ya da silme. |
 | Bildirimler | Telefondan Mac'e | Uygulamanın kendi ikonuyla Bildirim Merkezi'ne düşer. Yanıt dahil eylemlerini Mac'ten kullanabilirsin. Bir cihazda kapatınca diğerinde de kapanır. |
 | Uygulama başına ayar | İki yön | Tam, Sadece başlık ya da Kapalı; iki cihazdan da ayarlanır. Kapalı o uygulama için hiçbir şey göndermez. Sadece başlık, metni göndermeden yalnızca uygulamanın adını gönderir. |
-| Eleme | Telefon | Grup özetleri, kalıcı bildirimler ve sessiz bildirimler atlanır. Aynalama yalnızca telefon kilitliyken çalışacak biçimde sınırlanabilir. |
+| Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi, teslimat ve indirmeler, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
+| Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. Aynalama yalnızca telefon kilitliyken çalışacak biçimde sınırlanabilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
 | Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. |
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
@@ -262,6 +263,23 @@ işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm 
 ile kurulanı kullanır. Uygulamayla neyin hangi lisansla geldiği
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) dosyasında.
 
+### Canlı Etkinlikler
+
+Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda
+kendiliğinden belirir. Uygulamanın simgesini ve kalan süreyi, varış saatini ya da yüzdeyi gösterir,
+bitince kaybolur. Tıklayınca kartın tamamı ve telefondaki Duraklat gibi düğmeler açılır. Karttaki
+ada tıklayınca uygulama [kendi penceresinde](#telefon-uygulamasını-kendi-penceresinde-açma) açılır.
+Aynı kartlar panelde de var.
+
+Menü çubuğundaki öğeyi yenisi başlayana kadar kaldırmak için sağ tıklayıp **Gizle**'yi seç. Özelliği
+kapatmak için Mac'te **Ayarlar → Telefonlar → Telefonun Canlı Etkinliklerini göster**, telefonda
+**Ayarlar → Canlı etkinlikler** anahtarını kullan. Uygulama filtresi burada da geçerli: Sadece
+başlık'ta Mac'e metin gitmez, yalnızca süre ya da yüzde gider. Kapalı hiçbir şey göndermez.
+
+Android 16 ve üstünde, Android'in Canlı Güncellemeler özelliğini kullanan bütün uygulamaları kapsar.
+Daha eski sürümlerde zamanlayıcıları, navigasyonu ve ilerleme çubuğu olan bildirimleri kapsar.
+Aramaların ve müziğin panelde kendi yeri var.
+
 ### Telefonun panosu neden isteniyor
 
 Android 10'dan beri bir uygulama panoyu yalnızca ekrandayken okuyabiliyor. Bu yüzden telefon
@@ -287,7 +305,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | **Cihazlar**: Bağlantı ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Cihazlar**: Bağlantı ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Canlı etkinlikler**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve **Bu Mac'i unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
@@ -325,7 +343,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
-| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
+| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pilini, çalanı ve Canlı Etkinlikleri gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
 | Eşitleme ve paylaşım | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
 | Aramalar ve ekran, aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |

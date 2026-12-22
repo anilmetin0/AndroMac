@@ -315,6 +315,7 @@ final class AppState: ObservableObject {
         FileTransfer.shared.forget(id)
         ScreenMirror.shared.stopAll(of: id)
         PhoneApps.shared.forget(id)
+        LiveActivities.shared.sessionEnded(id)
     }
 
     /// Whether one of the app's own windows is still on screen, so closing another does not take

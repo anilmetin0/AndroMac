@@ -44,6 +44,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 27 | SMS is read only when the Mac asks. The phone watches the SMS store only while the link is up and Messages is on, and a burst of changes becomes one `sms_changed` a second later. The Mac asks again only while its Messages page is open. | `SmsBridge.changed`, `Messages.changed` |
 | 28 | Bluetooth calls hold one hands-free link to the selected phone while the feature is on; it is idle between calls and nothing polls it. With the feature off no link is opened. | `BluetoothCalls.bootstrap` |
 | 29 | The Mac reports its internal battery at connect and when the level or power state changes. One IOKit run-loop source serves all connected phones. | `MacPowerSource.swift` / `Server.swift` |
+| 30 | A live activity goes out when it starts, changes or ends, at most once every 2 s for each one, and only when a whole percent, a text or the timer itself changed. A running timer is a single message: the Mac ticks, and only while its display is awake. | `NotificationRelay.scheduleLive` / `LiveActivity.kt` |
 
 ## Costs deliberately pushed onto the Mac
 

@@ -81,6 +81,20 @@ enum DemoMode {
                       "notification": .init(value: 4, max: 7),
                       "alarm": .init(value: 6, max: 7)]
         )
+        // ANDROMAC_DEMO_LIVE=1 has a delivery and a timer under way; "card" draws only their cards.
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LIVE"] != nil {
+            for live in [
+                ["id": "food", "app": sample("Fork & Bowl", "Çatal Kaşık"), "pkg": "com.example.food",
+                 "title": sample("Your order is on its way", "Siparişin yolda"),
+                 "text": sample("Arrives around 13:05", "13.05 gibi kapında"),
+                 "short": sample("12 min", "12 dk"), "progress": 65],
+                ["id": "tea", "app": sample("Clock", "Saat"), "pkg": "com.google.android.deskclock",
+                 "title": sample("Tea", "Çay"), "timer": ["ms": 249_000.0, "down": true],
+                 "actions": [["title": sample("Pause", "Duraklat")], ["title": sample("Add 1 min", "1 dk ekle")]]],
+            ] as [[String: Any]] {
+                LiveActivity(live).map { LiveActivities.shared.arrived($0, from: phone.id) }
+            }
+        }
         // ANDROMAC_DEMO_OFFLINE=1 leaves the tablet paired but not connected, for the offline card.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"] == "1" {
             state.devices.removeAll { $0.id == tablet.id }
@@ -288,6 +302,7 @@ enum DemoMode {
         "com.google.android.apps.recorder": ("waveform", .systemRed),
         "com.google.android.apps.fitness": ("figure.run", .systemPink),
         "com.google.android.documentsui": ("folder.fill", .systemTeal),
+        "com.example.food": ("takeoutbag.and.cup.and.straw.fill", .systemOrange),
     ]
 
     /// The Apps page: the phone's launcher, in the language the picture is taken in.
@@ -348,6 +363,8 @@ enum DemoMode {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
             PairingView(request: request) { _ in }
+        } else if env["ANDROMAC_DEMO_LIVE"] == "card" {
+            LiveCards(island: { let s = IslandState(); s.open = true; return s }()).frame(width: 394, height: 200)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
             FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {

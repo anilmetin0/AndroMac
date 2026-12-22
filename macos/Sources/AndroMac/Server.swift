@@ -641,6 +641,7 @@ actor Server {
             FileTransfer.shared.sessionEnded(deviceID)
             IconCache.shared.forgetRequests(from: deviceID)
             NotificationHistory.shared.disconnected(deviceID)
+            LiveActivities.shared.sessionEnded(deviceID)      // the phone sends them again when it is back
             guard updateUI else { return }
             AppState.shared.removeDevice(id: deviceID)
             if !stillConnected { AppState.shared.status = .listening }
@@ -860,10 +861,22 @@ actor Server {
         case "app_icon":
             guard let pkg = msg["pkg"] as? String, pkg.count <= 256, let png = msg["png"] as? String else { break }
             await IconCache.shared.store(pkg: pkg, base64PNG: png, from: deviceID)
+            await LiveActivities.shared.draw()
 
         case "notification_remove":
             guard let id = msg["id"] as? String else { break }
             await NotificationMirror.shared.remove(id, from: deviceID)
+
+        case "live":
+            guard let activity = LiveActivity(msg) else { break }
+            await MainActor.run {
+                guard Store.shared.device(id: deviceID) != nil else { return }
+                LiveActivities.shared.arrived(activity, from: deviceID)
+            }
+
+        case "live_remove":
+            guard let id = msg["id"] as? String else { break }
+            await LiveActivities.shared.removed(id, from: deviceID)
 
         // PROTOCOL §5 Messages. Parsed and clamped here, off the main thread; the window takes
         // them only from the phone it is showing, and only while it is open.

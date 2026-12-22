@@ -332,6 +332,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SYNC_MEDIA, true)
         set(v) = prefs.edit().putBoolean(K_SYNC_MEDIA, v).apply()
 
+    /** Show timers, routes, deliveries and downloads under way on the Mac. Requires notification access. */
+    var syncLive: Boolean
+        get() = prefs.getBoolean(K_SYNC_LIVE, true)
+        set(v) = prefs.edit().putBoolean(K_SYNC_LIVE, v).apply()
+
     // --- clipboard details ---
 
     /** Write text arriving from the Mac into the clipboard automatically. When off, only a notification is posted. */
@@ -662,6 +667,7 @@ class Store(context: Context) {
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
         const val K_SYNC_CLIPBOARD = "sync_clipboard"
         const val K_SYNC_MEDIA = "sync_media"
+        const val K_SYNC_LIVE = "sync_live"
         const val K_SYNC_NOTIF = "sync_notifications"
         const val K_BLOCKED = "blocked_apps"
         const val K_SEEN = "seen_apps"

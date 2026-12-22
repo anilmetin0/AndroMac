@@ -9,7 +9,7 @@ raised. Nightly builds list their commits instead.
 
 ## Unreleased
 
-AndroMac 2.0 opens your phone's apps in windows on the Mac. Both sides have a new design, with a faster and steadier link underneath.
+AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is under way on the phone in the menu bar. Both sides have a new design, with a faster and steadier link underneath.
 
 ### Before you update
 - Update both the Mac and the phone. When the two run different releases, each says which side is behind.
@@ -18,6 +18,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac. Both sides have a ne
 
 ### New
 - **Phone apps in their own windows.** Click an app on the new Apps page, or right-click a notification, and the app opens in a window you can resize. The phone's own screen stays as it was.
+- **Live Activities.** Start a timer, a route, a delivery or a download on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over.
 - **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. Clipboard items and notifications open in place, with the whole text and their actions, and both lists grow inside the panel.
 - **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. A right click mutes an app for an hour or a day, or delivers it quietly. Copying a verification code takes one click.
 - **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are regrouped, and you can pick light or dark and an accent colour.

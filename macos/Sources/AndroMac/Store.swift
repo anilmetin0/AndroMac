@@ -270,6 +270,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "syncMedia") }
     }
 
+    /// Show the phone's timers, routes, deliveries and downloads in the menu bar (PROTOCOL §5 `live`).
+    var syncLive: Bool {
+        get { flag("syncLive", default: true) }
+        set { write(newValue, "syncLive") }
+    }
+
     /// Receive files from the phone (PROTOCOL §5 `file_offer`). Off → every offer is rejected
     /// with `disabled` before the user is asked.
     var fileTransfer: Bool {

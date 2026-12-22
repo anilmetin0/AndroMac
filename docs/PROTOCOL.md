@@ -404,6 +404,33 @@ actions without removing the history entry.
 `action` is the index into the `actions` array. `reply` is present only if that action carries a
 `RemoteInput`.
 
+### `live` and `live_remove`, Android → macOS
+```json
+{"t":"live","id":"0|com.google.android.deskclock|1|null|10166","app":"Clock",
+ "pkg":"com.google.android.deskclock","title":"Tea","text":"","short":"",
+ "progress":65,"timer":{"ms":249000,"down":true},
+ "actions":[{"title":"Pause","reply":false}]}
+{"t":"live_remove","id":"0|com.google.android.deskclock|1|null|10166"}
+```
+Something under way on the phone: a timer, a route, a delivery, a download. The Mac shows it in the
+menu bar until `live_remove` or the end of the session. After a reconnect the phone sends
+everything still under way again. Empty fields are left out.
+
+- **What qualifies.** An ongoing notification that Android promoted to a Live Update
+  (`FLAG_PROMOTED_ONGOING`, Android 16 and later), or one with a chronometer, a progress bar with an
+  end, the category `navigation`, `stopwatch` or `workout`, or One UI's own live extras
+  (`android.ongoingActivityNoti.style`, which Samsung's clock uses instead of a chronometer). Group summaries, calls, media players,
+  AndroMac's own notifications and `service` notifications that were not promoted never qualify.
+  `FLAG_LOCAL_ONLY` is not looked at here: clocks and browsers set it on timers and downloads with a watch in mind.
+- `progress` is a whole percentage, or -1 while the end is not known.
+- `timer.ms` is what the timer reads at the moment of sending, so the two clocks need not agree.
+  `down` marks a countdown, which goes below zero once it is over. The Mac counts on by itself;
+  with `"paused":true` it does not.
+- `short` is the text of Android's own status bar chip, at most 24 characters.
+- `actions` work as in `notification`: the index goes back in `notification_action`.
+- **Title only** sends `app`, `pkg`, `progress` and `timer`, and nothing else. **Off** sends nothing.
+  The silent and lock filters do not apply: this is a state, not an alert.
+
 ### `app_modes`, Android → macOS
 ```json
 {"t":"app_modes","apps":[{"pkg":"com.whatsapp","label":"WhatsApp","mode":2}]}
@@ -443,7 +470,7 @@ limits: frame 1 MiB; `app_icon` 512 KiB plus a PNG signature check; `notificatio
 256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 96 KiB decoded with `img_kind`
 `picture` or `avatar`, a JPEG or PNG signature that ImageIO agrees with, at most 1024 px per side
 (checked before decoding), and re-encoded from its pixels so no metadata is kept (a picture that
-fails any check is dropped and the notification is still shown); `media` fields ≤ 200; `hello.name`
+fails any check is dropped and the notification is still shown); `live` texts ≤ 200, `progress` within -1...100, `timer.ms` within 100 days, 8 per phone; `media` fields ≤ 200; `hello.name`
 ≤ 64. A field over the limit is truncated; a message with an empty `id` is dropped.
 `file_offer.size` ≤ 4 GiB and ≤ free space, `file_offer.name` ≤ 255 bytes after sanitization,
 `file_chunk.data` ≤ 512 KiB decoded; a `file_chunk` for an id that was not accepted is dropped.
@@ -684,8 +711,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps"]`.
-The Mac sends its own list, which has no `system`, `debugging`, `bt_pair`, `sms` or `apps`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps","live"]`.
+The Mac sends its own list, which has no `system`, `debugging`, `bt_pair`, `sms`, `apps` or `live`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract
@@ -733,3 +760,6 @@ These rules are part of the protocol, and both implementations must follow them:
     when the phone's own ringer or volume changes (a broadcast and a settings observer). The Mac
     never asks for it, and `clipboard_request` is sent only when the user opens the panel or
     presses the button.
+14. A live activity is sent when it starts, changes or ends, 300 ms after the change and at most once
+    every 2 s for each one, except right after one of its buttons was pressed on the Mac. A running
+    timer is one message: the Mac counts on by itself.

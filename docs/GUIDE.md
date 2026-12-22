@@ -168,7 +168,8 @@ arriving. To stop using a phone with this Mac, forget it in Settings → Phones.
 | Clipboard history | Mac | The last 50 entries from both sides. Search, click to copy, right-click to send back to the phone or delete. |
 | Notifications | Phone to Mac | They show up in Notification Center with the app's own icon. You can use their actions, including inline reply, from the Mac. Dismissing on one device dismisses on the other. |
 | Per-app setting | Both ways | Full, Title only, or Off, set from either device. Off sends nothing for that app. Title only sends the app name without the text. |
-| Filtering | Phone | Group summaries, ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
+| Live Activities | Phone to Mac | Timers, directions, deliveries and downloads under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
+| Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
 | Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
@@ -262,6 +263,22 @@ Wireless debugging lets any computer the phone has trusted before control it, so
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
 bundled, and under which licenses, is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 
+### Live Activities
+
+Start a timer, a route, a delivery or a download on the phone and it comes up in the Mac's menu bar
+by itself, with the app's icon and the time left, the arrival time or the percentage. It leaves when
+it is over. Click it for the whole card with the phone's own buttons, such as Pause. Click the
+card's name to open the app [in a window](#a-phone-app-in-its-own-window). The same cards are in the panel.
+
+Right-click the menu bar item and choose **Hide** to remove it until the next one starts. To turn
+the feature off, use **Settings → Phones → Show the phone's Live Activities** on the Mac or
+**Settings → Live activities** on the phone. The app filter applies here too: with Title only the
+Mac gets the timer or the percentage without any text, and Off sends nothing.
+
+On Android 16 and later this covers every app that uses Android's Live Updates. On older versions
+it covers timers, navigation and anything with a progress bar. Calls and music have their own place
+in the panel.
+
 ### Why the phone clipboard is fetched
 
 Since Android 10, an app can only read the clipboard while it is on screen. So the phone does not
@@ -287,7 +304,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Devices**: Connection and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
+| Settings | **Devices**: Connection and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Live activities**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The last 20 texts sent to or received from the Mac. Tap to copy, or tap the send button to send again. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget this Mac**. The phone always reconnects by itself. Addresses are in Connection help. |
@@ -325,7 +342,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
-| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery and what is playing, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
+| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery, what is playing and Live Activities, the low-battery alert and its threshold (10, 15, 20 or 30 percent). A QR code for the releases page installs the APK on the phone. |
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | **Receive files** and **Accept files automatically** (on by default). |
 | Calls & screen, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |

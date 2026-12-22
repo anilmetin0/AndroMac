@@ -202,8 +202,14 @@ struct DeviceCard: View {
                 actions
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
-                if media != nil || live?.controls.system != nil {
+                let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
+                if media != nil || live?.controls.system != nil || !activities.isEmpty {
                     Divider()
+                }
+                ForEach(activities.prefix(3)) { item in
+                    LiveCard(item: item)
+                        .padding(Theme.Space.small)
+                        .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 }
                 if let media {
                     NowPlaying(media: media, deviceID: device.id)

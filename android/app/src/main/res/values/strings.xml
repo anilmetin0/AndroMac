@@ -151,6 +151,8 @@
     <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Phones and enter it in Settings → Advanced → Mac address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
+    <string name="settings_live">Live activities</string>
+    <string name="settings_live_note">Timers, routes and downloads</string>
     <string name="settings_battery_note">Phone battery on the Mac</string>
     <string name="settings_setup_note">Review setup and permissions</string>
     <string name="summary_off">Off</string>
@@ -271,7 +273,7 @@
     <string name="notif_title">Notifications</string>
     <string name="notif_section_apps">Apps</string>
     <string name="notif_section_which">Which notifications</string>
-    <string name="notif_always_filtered">Ongoing and grouped notifications are never sent.</string>
+    <string name="notif_always_filtered">Of the ongoing notifications, only live activities are sent.</string>
     <string name="sync_silent">Silent notifications</string>
     <string name="silent_note">Low priority, no sound or banner</string>
     <string name="only_when_locked">Only while the phone is locked</string>

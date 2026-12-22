@@ -58,6 +58,7 @@ import dev.andromac.R
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
+import dev.andromac.feature.NotificationRelay
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.Segment
@@ -179,6 +180,7 @@ class AppsActivity : ComponentActivity() {
                                     Modifier.fillMaxWidth().selectable(selected = which == current, role = Role.RadioButton) {
                                         store.setMode(row.pkg, which)
                                         AppModeSync.push(store)          // keep the list on the Mac in sync too
+                                        NotificationRelay.liveChanged()
                                         modes++
                                         picking = null
                                     }.minimumInteractiveComponentSize().padding(vertical = AndroMacSpacing.xs),
