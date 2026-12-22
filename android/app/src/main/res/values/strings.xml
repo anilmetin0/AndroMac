@@ -385,6 +385,7 @@
     <string name="settings_title">Settings</string>
     <string name="section_app">Privacy &amp; updates</string>
     <string name="settings_about">About</string>
+    <string name="settings_copyright" translatable="false">© 2026 Anıl Metin · GPLv3</string>
     <string name="settings_source">AndroMac on GitHub</string>
     <string name="reset_title">Reset AndroMac</string>
     <string name="reset_summary">Erase the pairing and all settings</string>

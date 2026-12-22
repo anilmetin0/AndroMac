@@ -61,6 +61,19 @@ android {
     }
 }
 
+// The APK carries the license and the notice, as the Mac app does in Contents/Resources/Licenses.
+abstract class LicenseAssets : DefaultTask() {
+    @get:InputFiles abstract val texts: ConfigurableFileCollection
+    @get:OutputDirectory abstract val output: DirectoryProperty
+
+    @TaskAction fun copy() = texts.forEach { it.copyTo(output.file("licenses/${it.name}.txt").get().asFile, overwrite = true) }
+}
+
+val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
+    texts.from(rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"))
+}
+androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }
+
 // Only the screens use Compose (activity-compose, Material 3); org.json, javax.crypto and
 // NsdManager ship with the platform, so the link, features and receivers have no dependencies.
 dependencies {

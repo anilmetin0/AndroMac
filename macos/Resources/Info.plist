@@ -46,7 +46,7 @@
 		<string>_andromac._tcp</string>
 	</array>
 	<key>NSHumanReadableCopyright</key>
-	<string>MIT licence · github.com/anilmetin0/AndroMac</string>
+	<string>© 2026 Anıl Metin · GPLv3 · github.com/anilmetin0/AndroMac</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To find your Android phone on this network and connect to it.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>

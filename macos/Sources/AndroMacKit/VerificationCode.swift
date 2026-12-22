@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 import Foundation
 
 /// Finds the one-time code inside a notification, so the panel and the banner can offer to copy

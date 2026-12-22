@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 package dev.andromac.ui
 
 import android.app.LocaleManager
@@ -146,7 +150,7 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             SegmentRow(
                                 leadingContent = { IconBox(R.drawable.ic_info) },
-                                supportingContent = { Text(state.version) },
+                                supportingContent = { Text("${state.version}\n${stringResource(R.string.settings_copyright)}") },
                                 trailingContent = {
                                     IconButton(onClick = { openReleasePage("https://github.com/${UpdateCheck.REPO}") }) {
                                         Icon(painterResource(R.drawable.ic_github), stringResource(R.string.settings_source))

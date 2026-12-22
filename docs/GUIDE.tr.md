@@ -404,4 +404,4 @@ Araç zinciri, derleme, testler, depo yapısı ve yeni bir dilin nasıl eklenece
 [CONTRIBUTING.md](../CONTRIBUTING.md)'de (İngilizce). Yayın hattı [RELEASING.md](RELEASING.md)'de,
 ağ protokolü [PROTOCOL.md](PROTOCOL.md)'de, pil kuralları [ENERGY.md](ENERGY.md)'de.
 
-[MIT Lisansı](../LICENSE) ile lisanslanmıştır.
+[GNU Genel Kamu Lisansı v3.0](../LICENSE) veya sonraki sürümüyle lisanslanmıştır.

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 // Generates the app icon from source: the repository keeps no binary image files.
 // build.sh compiles and invokes it:  make-icon <output.iconset directory>
 //

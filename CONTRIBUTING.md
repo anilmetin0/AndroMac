@@ -219,6 +219,8 @@ The in-app language picker lists whatever it finds in the bundle, so no further 
 - In the template, say which devices and OS versions you tested on.
 - Do not bump the `VERSION` file in a feature pull request. Raising it publishes a stable
   release, so it gets its own commit.
+- Contributions are licensed under the project's license, GPL-3.0-or-later, with the
+  additional terms in `NOTICE`. New Swift and Kotlin files start with the same license header.
 
 ## Releases and the Homebrew cask
 
@@ -232,6 +234,7 @@ when the cask and `VERSION` disagree, and anything in `Casks/` must pass `brew s
 README.md, README.tr.md            the short front page
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELOG.md
 VERSION                            the released version; raising it publishes the next stable release
+NOTICE                             copyright and the additional terms under GPLv3 section 7
 THIRD-PARTY-NOTICES.md             what the Mac package bundles for screen mirroring, and the licenses
 Casks/andromac.rb                  Homebrew cask; its version follows VERSION, CI checks it
 Casks/andromac@nightly.rb          the cask for the nightly release, with no version to follow

@@ -6,7 +6,7 @@ the app (and adb being thinned to arm64). AndroMac starts them as child processe
 link to them. `macos/scripts/fetch-scrcpy.sh` pins the exact release and its SHA-256.
 
 The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt` and this file,
-`THIRD-PARTY-NOTICES.md`.
+`THIRD-PARTY-NOTICES.md`, next to AndroMac's own `AndroMac-LICENSE.txt` and `AndroMac-NOTICE.txt`.
 
 The versions below describe the app bundle. Optional updates come directly from Genymobile’s
 GitHub releases and keep the release’s LICENSE alongside the tools in Application Support.
