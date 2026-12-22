@@ -40,9 +40,12 @@ struct NotificationActions: View {
         CGFloat(lines.count) * rowHeight + CGFloat(max(0, lines.count - 1)) * Theme.Space.tight
     }
 
-    private var available: Bool {
+    private var available: Bool { Self.available(entry) }
+
+    /// The phone is here and still shows the notification.
+    static func available(_ entry: NotificationHistory.Entry) -> Bool {
         guard let peer = entry.peer else { return false }
-        return history.activeIDs.contains(entry.id) && state.devices.contains { $0.id == peer }
+        return NotificationHistory.shared.activeIDs.contains(entry.id) && AppState.shared.devices.contains { $0.id == peer }
     }
 
     var body: some View {

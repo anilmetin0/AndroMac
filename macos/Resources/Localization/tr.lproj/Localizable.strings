@@ -250,7 +250,6 @@
 "%lld files" = "%lld dosya";
 "Allow microphone access in System Settings to use call audio on your Mac" = "Mac’te görüşme sesi için Sistem Ayarları’ndan mikrofon erişimine izin ver";
 "Answer" = "Yanıtla";
-"Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth arama bağlantısı kesildi. Telefon yakındayken yeniden bağlan.";
 "Bluetooth settings…" = "Bluetooth ayarları…";
 "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent." = "Her biri en fazla 4 GB olan en çok 50 dosya seç. Klasörler gönderilemez.";
 "Connect your phone to send files" = "Dosya göndermek için telefonunu bağla";
@@ -551,3 +550,7 @@
 "Hide" = "Gizle";
 "Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
 "Timers, directions, deliveries and downloads, in the menu bar while they last" = "Zamanlayıcılar, yol tarifi, teslimatlar ve indirmeler, sürdükleri sürece menü çubuğunda";
+"Track position" = "Parçanın konumu";
+"Mute microphone" = "Mikrofonu kapat";
+"On a call" = "Görüşmede";
+"Unmute microphone" = "Mikrofonu aç";

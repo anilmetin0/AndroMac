@@ -20,11 +20,12 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Phone apps in their own windows.** Click an app on the new Apps page, or right-click a notification, and the app opens in a window you can resize. The phone's own screen stays as it was.
 - **Live Activities.** Start a timer, a route, a delivery or a download on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over.
 - **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. Clipboard items and notifications open in place, with the whole text and their actions, and both lists grow inside the panel.
-- **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. A right click mutes an app for an hour or a day, or delivers it quietly. Copying a verification code takes one click.
+- **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. Copying a verification code takes one click.
 - **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are regrouped, and you can pick light or dark and an accent colour.
-- **What is playing.** The track's cover, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
+- **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
 - **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale.
+- **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **More control over notifications on the Mac.** Settings for each phone, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
 - Choose the folder for received files. Files sent together arrive under one notification.

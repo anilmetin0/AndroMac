@@ -540,8 +540,8 @@ struct QuietButton: View {
 }
 
 /// One notification in the panel. Folded, it is one line of text with the code to copy, a link or
-/// the picture beside it; a click on it unfolds the whole text, selectable, with Copy text, Copy
-/// code and Open link under it. One row is open at a time (MenuPanel).
+/// the picture beside it. A click unfolds it as iOS does: the whole text, selectable, the picture
+/// grown to the card's width and the phone's actions. One row is open at a time (MenuPanel).
 struct NotificationRow: View {
     /// One measurement per visible row, shared by the list, card and stack transition.
     @MainActor
@@ -552,7 +552,11 @@ struct NotificationRow: View {
         let code: String?
         let link: URL?
         let cardHeight: CGFloat
+        let titleHeight: CGFloat
         let bodyHeight: CGFloat
+        /// Where the picture sits on the card: a thumbnail at the trailing edge, or, opened, the
+        /// whole of it under the text. An avatar stays a thumbnail.
+        let picture: CGRect?
         /// The phone's actions on the opened card, one array per line.
         let actions: [[NotificationAction]]
 
@@ -562,16 +566,35 @@ struct NotificationRow: View {
             self.stacked = stacked
             code = NotificationRow.code(entry)
             link = open || code == nil ? NotificationHistory.link(entry) : nil
-            actions = open ? NotificationActions.lines(entry, width: textIndent + textWidth) : []
+            // Only while the phone still has it: a button that can do nothing is just grey.
+            actions = open && NotificationActions.available(entry)
+                ? NotificationActions.lines(entry, width: textIndent + textWidth) : []
             if open {
                 // The phone's actions at the trailing edge; copying and links wait in the ⋯ menu.
-                bodyHeight = textHeight(entry)
-                let top = max(headerHeight + 2 + bodyHeight, iconSize)
-                cardHeight = top + (actions.isEmpty ? 0 : Theme.Space.small + NotificationActions.height(actions)) + 2 * openPadV
+                let large = entry.image == nil ? nil : NotificationPicture.largeSize(entry, fitting: largePicture)
+                let beside = entry.image != nil && large == nil
+                titleHeight = NotificationRow.titleHeight(entry, beside: beside)
+                bodyHeight = textHeight(entry, beside: beside)
+                var height = openPadV + max(titleHeight + 2 + bodyHeight, iconSize)
+                if let large {
+                    height += Theme.Space.small
+                    picture = CGRect(x: (cardWidth - large.width) / 2, y: height, width: large.width, height: large.height)
+                    height += large.height
+                } else {
+                    picture = beside ? Self.thumbnail(centre: openPadV + iconSize / 2) : nil
+                }
+                if !actions.isEmpty { height += Theme.Space.small + NotificationActions.height(actions) }
+                cardHeight = height + openPadV
             } else {
+                titleHeight = 0
                 bodyHeight = 0
                 cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
+                picture = entry.image == nil ? nil : Self.thumbnail(centre: cardHeight / 2)
             }
+        }
+
+        private static func thumbnail(centre: CGFloat) -> CGRect {
+            CGRect(x: cardWidth - cardPadH - pictureSize, y: centre - pictureSize / 2, width: pictureSize, height: pictureSize)
         }
 
         var height: CGFloat { cardHeight + peekHeight(stacked) + cardGap }
@@ -630,18 +653,21 @@ struct NotificationRow: View {
     private static let sideInset: CGFloat = 0
     /// A small capsule button: the phone's actions and the copy buttons share the line.
     private static let openTextMax: CGFloat = 180
+    private static let cardWidth = Theme.panelWidth - 2 * Theme.panelInset
+    /// The room for an opened picture: the card's width, and not so tall that the list is only it.
+    private static let largePicture = CGSize(width: cardWidth - 2 * cardPadH, height: 300)
     /// The open text starts under the app name: the icon and the gap after it.
     private static let textIndent = iconSize + Theme.Space.small
     /// The panel, less its inset on both sides, less the row's inset and the indent.
     private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - 2 * sideInset - 2 * cardPadH - textIndent
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
-    private static func textHeight(_ entry: NotificationHistory.Entry) -> CGFloat {
-        let font = NSFont.preferredFont(forTextStyle: .subheadline)
+    private static func textHeight(_ entry: NotificationHistory.Entry, beside: Bool) -> CGFloat {
+        let font = NSFont.preferredFont(forTextStyle: .body)
         let text = bodyText(entry)
         if text.isEmpty { return 0 }
-        // The picture, when there is one, sits beside the text and narrows it.
-        let width = textWidth - (entry.image == nil ? 0 : pictureSize + Theme.Space.small)
+        // An avatar sits beside the text and narrows it.
+        let width = textWidth - (beside ? pictureSize + Theme.Space.small : 0)
         let bounds = (text as NSString).boundingRect(
             with: CGSize(width: width, height: openTextMax * 2),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
@@ -650,8 +676,16 @@ struct NotificationRow: View {
         return min(ceil(bounds.height) + 2, openTextMax)
     }
 
-    /// The open card's first line: title, app and time, as when folded.
-    private static let headerHeight: CGFloat = Theme.Size.actionRow
+    /// The open card's first line, title and time, or two when the title needs them.
+    private static let headerHeight: CGFloat = ceil(NSLayoutManager().defaultLineHeight(for: .preferredFont(forTextStyle: .headline))) + 1
+    private static func titleHeight(_ entry: NotificationHistory.Entry, beside: Bool) -> CGFloat {
+        let font = NSFont.preferredFont(forTextStyle: .headline)
+        let line = ceil(NSLayoutManager().defaultLineHeight(for: font))
+        let time = (RelativeTime.string(entry.date) as NSString).size(withAttributes: [.font: NSFont.preferredFont(forTextStyle: .caption1)])
+        let room = textWidth - (beside ? pictureSize + Theme.Space.small : 0) - ceil(time.width) - Theme.Space.small - Theme.Space.tight - Theme.Size.capsule
+        let title = (entry.title as NSString).size(withAttributes: [.font: font])
+        return title.width > room ? headerHeight + line : headerHeight
+    }
 
     /// The text under the open card's title: the whole of it, blank lines folded away.
     private static func bodyText(_ entry: NotificationHistory.Entry) -> String {
@@ -709,6 +743,13 @@ struct NotificationRow: View {
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+        // One view folded and opened, so the thumbnail itself grows into the picture.
+        .overlay(alignment: .topLeading) {
+            if let frame = layout.picture {
+                NotificationPicture(entry: entry, size: max(frame.width, frame.height), box: frame.size)
+                    .offset(x: frame.minX, y: frame.minY)
+            }
+        }
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
             if hovered || cornerHovered {
@@ -778,7 +819,7 @@ struct NotificationRow: View {
             HStack(spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                 VStack(alignment: .leading, spacing: 1) {
-                    foldedHeader
+                    header(lines: 1)
                     // In the label's own colour, as a Notification Center banner's text.
                     Text(Self.foldedText(entry))
                         .font(Theme.Font.body)
@@ -793,12 +834,12 @@ struct NotificationRow: View {
             .accessibilityHint(Text("Shows the whole notification"))
             if let code { copyCode(code) }
             else if let link = layout.link { OpenLinkButton(url: link) }
-            if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
+            if entry.image != nil { Color.clear.frame(width: Self.pictureSize, height: Self.pictureSize) }
         }
         .frame(maxHeight: .infinity)
         // Notification Center's quick action: the first action at the corner under the pointer.
         .overlay(alignment: .bottomTrailing) {
-            if hovered, stacked == 0, !entry.buttons.isEmpty, code == nil, layout.link == nil {
+            if hovered, stacked == 0, !entry.buttons.isEmpty, NotificationActions.available(entry), code == nil, layout.link == nil {
                 NotificationActions(entry: entry, lines: [[entry.buttons[0]]])
                     // Beside the picture, never over it.
                     .padding(.trailing, entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small)
@@ -810,15 +851,16 @@ struct NotificationRow: View {
     /// Opened as Notification Center opens one: the same icon and title line, the whole text
     /// under it, and the buttons in one row across the card, sharing its width.
     private var openBody: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
+        let large = (layout.picture?.width ?? 0) > Self.pictureSize
+        return VStack(alignment: .leading, spacing: Theme.Space.small) {
             HStack(alignment: .top, spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: Theme.Space.tight) {
-                        foldedHeader
-                        optionsMenu
+                    HStack(alignment: .top, spacing: Theme.Space.tight) {
+                        header(lines: 2)
+                        optionsMenu.padding(.top, -3)
                     }
-                        .frame(height: Self.headerHeight)
+                        .frame(height: layout.titleHeight, alignment: .top)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture(perform: onToggle)
@@ -827,7 +869,7 @@ struct NotificationRow: View {
                     if !Self.bodyText(entry).isEmpty {
                         ScrollView {
                             Text(Self.bodyText(entry))
-                                .font(Theme.Font.label)
+                                .font(Theme.Font.body)
                                 .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -835,12 +877,13 @@ struct NotificationRow: View {
                         .frame(height: layout.bodyHeight)
                     }
                 }
-                if entry.image != nil { NotificationPicture(entry: entry, size: Self.pictureSize) }
+                if let picture = layout.picture, !large { Color.clear.frame(width: picture.width, height: picture.height) }
             }
+            if let picture = layout.picture, large { Color.clear.frame(height: picture.height) }
 
             // As Notification Center's opened card: the phone's actions as capsules at the trailing
             // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu.
-            if !entry.buttons.isEmpty {
+            if !layout.actions.isEmpty {
                 NotificationActions(entry: entry, lines: layout.actions)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -877,11 +920,11 @@ struct NotificationRow: View {
 
     /// As Notification Center's card: the title in bold, the time at the far end. The app shows
     /// by its icon, and by name over an opened stack.
-    private var foldedHeader: some View {
+    private func header(lines: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.small) {
             Text(entry.title.isEmpty ? entry.app : entry.title)
                 .font(Theme.Font.heading)
-                .lineLimit(1)
+                .lineLimit(lines)
             Spacer(minLength: 0)
             RelativeTime(date: entry.date)
                 .font(Theme.Font.caption)
@@ -1090,86 +1133,6 @@ struct ClipRow: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, Self.indent)
         }
-    }
-}
-
-/// The track playing on the phone plus three controls. No progress bar (PROTOCOL §6.10):
-/// syncing the position would mean a message every second.
-struct MediaRow: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let media: AppState.Media
-    /// The phone playing it. With two phones, Next must skip the track on this one only.
-    let deviceID: String
-
-    var body: some View {
-        HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: media.pkg, fallback: media.app, size: Theme.Size.panelIcon)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(media.title)
-                    .font(Theme.Font.heading)
-                    .lineLimit(1)
-                byline
-            }
-            Spacer(minLength: Theme.Space.tight)
-            control("backward.fill", label: String(localized: "Previous"), cmd: "previous")
-            control(media.playing ? "pause.fill" : "play.fill",
-                    label: media.playing
-                        ? String(localized: "Pause") : String(localized: "Play"),
-                    cmd: media.playing ? "pause" : "play")
-            control("forward.fill", label: String(localized: "Next"), cmd: "next")
-        }
-        .frame(height: Theme.Size.panelIcon)
-    }
-
-    /// Players pad the artist field ("SELIN • Recommended for you"); the part before the first
-    /// bullet is the artist.
-    private var artist: String {
-        let name = media.artist.components(separatedBy: " • ").first ?? ""
-        return name.trimmingCharacters(in: .whitespaces)
-    }
-
-    /// The artist on its own line, whole; the app after it only while both fit, dropped before the
-    /// artist would be cut.
-    @ViewBuilder
-    private var byline: some View {
-        let artistText = Text(artist)
-            .font(Theme.Font.label)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-        let app = media.app == artist ? "" : media.app
-        if artist.isEmpty {
-            if !app.isEmpty { Text(app).font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1) }
-        } else if app.isEmpty {
-            artistText
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Theme.Space.tight) {
-                    artistText
-                    Text(verbatim: "·").font(Theme.Font.caption).foregroundStyle(.tertiary)
-                    Text(app).font(Theme.Font.caption).foregroundStyle(.secondary)
-                }
-                .fixedSize()
-                artistText
-            }
-        }
-    }
-
-    /// Bare glyphs, as Control Center's Now Playing draws them; the highlight comes under the pointer.
-    private func control(_ symbol: String, label: String, cmd: String) -> some View {
-        Button {
-            let deviceID = deviceID
-            Task { await Server.shared.send(["t": "media_control", "cmd": cmd], to: deviceID) }
-        } label: {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .medium))
-                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                .frame(width: 28, height: 28)
-                .contentShape(Circle())
-                .hoverCircle()
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
     }
 }
 

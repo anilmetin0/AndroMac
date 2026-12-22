@@ -74,7 +74,6 @@
 "Bit rate (Mb/s)" = "Bit rate (Mb/s)";
 "Blue" = "Blue";
 "Bluetooth" = "Bluetooth";
-"Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
 "Calls" = "Calls";
 "Calls & screen" = "Calls & screen";
@@ -215,6 +214,7 @@
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for Today" = "Mute for Today";
+"Mute microphone" = "Mute microphone";
 "Mute until 6 PM" = "Mute until 6 PM";
 "Mute until tomorrow at 8 AM" = "Mute until tomorrow at 8 AM";
 "Mute until turned off" = "Mute until turned off";
@@ -252,6 +252,7 @@
 "Offline" = "Offline";
 "OK" = "OK";
 "On" = "On";
+"On a call" = "On a call";
 "On the phone, open AndroMac → Permissions." = "On the phone, open AndroMac → Permissions.";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
 "On this Mac" = "On this Mac";
@@ -432,6 +433,8 @@
 "To use it again, click Connect." = "To use it again, click Connect.";
 "To:" = "To:";
 "Today" = "Today";
+"Track position" = "Track position";
+"Trackpad and keyboard" = "Trackpad and keyboard";
 "Traffic" = "Traffic";
 "Try again" = "Try again";
 "Turn Off" = "Turn Off";
@@ -446,6 +449,7 @@
 "Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
 "Unmute" = "Unmute";
+"Unmute microphone" = "Unmute microphone";
 "Up to %lld px on the long edge" = "Up to %lld px on the long edge";
 "Up to date · checked %@" = "Up to date · checked %@";
 "Update" = "Update";

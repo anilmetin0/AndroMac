@@ -25,7 +25,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 8 | Silent notifications (channel importance < DEFAULT) are not sent at all by default, since a notification that makes no sound on the phone is not worth waking the radio for. | `NotificationRelay.send` (structural filter in `isRelayable`) |
 | 9 | If "only while the phone is locked" is selected, nothing is sent while the phone is in use. | `NotificationRelay.send` |
 | 10 | There is no wakelock. The foreground service keeps the connection up and leaves the CPU free to sleep. | `LinkService.kt` |
-| 11 | Media state is sent only on change (`MediaController.Callback`), with 300 ms coalescing, and identical content is not sent twice. The progress position is not synced, because that would mean a message per second. | `MediaBridge.kt` |
+| 11 | Media state is sent only on change (`MediaController.Callback`), with 300 ms coalescing, and identical content is not sent twice. The position goes with those messages and after a seek; the Mac counts on by itself, once a second and only while the panel shows a playing track. | `MediaBridge.kt` |
 | 12 | "Find my phone" is a single message. The phone stops itself after 30 s, and the Mac sends no second message. | `FindPhone.kt` |
 | 13 | Ringer and volume are reported from a broadcast and a settings observer and never polled: one small `system` message when the link comes up, then one per change the user makes on the phone. | `SystemBridge.kt` |
 | 14 | The Mac asks for the phone's clipboard when it needs it. The phone cannot read it in the background anyway, so the Mac sends `clipboard_request` when the panel opens or the user presses the button, and nothing runs on the phone in between. | `ClipboardBridge.macAskedForClipboard` |

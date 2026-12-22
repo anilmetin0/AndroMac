@@ -44,6 +44,9 @@ struct MenuPanel: View {
         guard DemoMode.isOn else { return }
         let history = NotificationHistory.shared
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
+        case "photo":
+            _openRow = State(initialValue: history.entries.first { $0.image != nil }?.id)
+            _allNotifications = State(initialValue: true)
         case "detail", "animate":
             _openRow = State(initialValue: (history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id)
             if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "detail" {
@@ -103,8 +106,8 @@ struct MenuPanel: View {
             // Mirroring into a Notification Center that refuses us is the quietest failure the app
             // has, so it is said here, once, with the switch one click away.
             if state.notificationsAuthorized == false { notificationsOff }
-            if calls.connected {
-                BluetoothCallControls()
+            if calls.incoming || calls.active {
+                CallCard()
                 if let error = calls.error { Text(error).font(Theme.Font.label).foregroundStyle(.red) }
                 Divider()
             }

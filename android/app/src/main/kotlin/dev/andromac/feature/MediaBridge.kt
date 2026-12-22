@@ -16,6 +16,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
 import dev.andromac.core.Link
@@ -34,8 +35,8 @@ import java.io.ByteArrayOutputStream
  *
  * Energy (PROTOCOL §6.10): fully event-driven. `MediaController.Callback` fires only when
  * the track or the playback state changes; sends are coalesced over 300 ms and an identical
- * body is never re-sent. **Playback position is not synced** — that would mean a message per
- * second; the progress bar is deliberately absent for this reason.
+ * body is never re-sent. The playback position goes with those messages and after a seek; the
+ * Mac counts on from it, so there is no message per second.
  */
 class MediaBridge(context: Context, private val store: Store) {
 
@@ -58,9 +59,13 @@ class MediaBridge(context: Context, private val store: Store) {
         private val status = state?.state ?: -1
         private val actions = state?.actions ?: 0L
         private val buttons = state?.customActions.orEmpty().map { it.action to it.icon }
+        private val progress = state?.let { progress(it, Long.MAX_VALUE) }
 
         fun matches(state: PlaybackState?): Boolean {
             if (status != (state?.state ?: -1) || actions != (state?.actions ?: 0L)) return false
+            if (state != null && progress != null &&
+                !progress(state, Long.MAX_VALUE).follows(progress, status == PlaybackState.STATE_PLAYING)
+            ) return false
             val current = state?.customActions.orEmpty()
             if (buttons.size != current.size) return false
             for (i in buttons.indices) {
@@ -117,7 +122,7 @@ class MediaBridge(context: Context, private val store: Store) {
     }
 
     /** A `media_control` from the Mac. Unknown commands are ignored. */
-    fun control(cmd: String, action: String? = null) {
+    fun control(cmd: String, action: String? = null, position: Long = -1) {
         handler.post {
             if (!store.syncMedia) return@post
             val transport = controller?.transportControls ?: return@post
@@ -126,6 +131,7 @@ class MediaBridge(context: Context, private val store: Store) {
                 "pause" -> transport.pause()
                 "next" -> transport.skipToNext()
                 "previous" -> transport.skipToPrevious()
+                "seek" -> if (position >= 0) transport.seekTo(position)
                 "custom" -> {
                     // Only an action the session offers now: the id comes from the Mac.
                     val id = action ?: return@post
@@ -220,6 +226,9 @@ class MediaBridge(context: Context, private val store: Store) {
             app = packages.appLabel(c.packageName),
             pkg = c.packageName,
             actions = customActions(c, playback),
+            // A live stream has no length.
+            progress = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 && playback != null && playback.position >= 0 }
+                ?.let { duration -> progress(playback!!, duration) },
         )
         publish(media, meta)
     }
@@ -348,6 +357,18 @@ class MediaBridge(context: Context, private val store: Store) {
         /** The settings screen has no handle on the link; this is how it finds the live bridge. */
         @Volatile
         private var active: MediaBridge? = null
+
+        /** The position as of now: a playing session reports it once and lets the reader count on. */
+        private fun progress(state: PlaybackState, duration: Long): Protocol.Media.Progress {
+            val now = SystemClock.elapsedRealtime()
+            val playing = state.state == PlaybackState.STATE_PLAYING && state.lastPositionUpdateTime > 0
+            val since = if (playing) ((now - state.lastPositionUpdateTime) * state.playbackSpeed).toLong() else 0
+            return Protocol.Media.Progress(
+                position = (state.position + since).coerceIn(0, duration), duration = duration,
+                speed = state.playbackSpeed.takeIf { it > 0 } ?: 1f,
+                seekable = state.actions and PlaybackState.ACTION_SEEK_TO != 0L, at = now,
+            )
+        }
 
         fun settingChanged() {
             val bridge = active ?: return

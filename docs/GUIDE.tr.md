@@ -210,7 +210,7 @@ AndroMac bunu senin yerine yapabilir:
    düğme var.
 3. Telefonda Mac'inin adını taşıyan bir bildirim çıkar. Dokun: telefon, gerekirse önce Yakındaki
    cihazlar iznini isteyip Bluetooth eşleştirmesini başlatır. İki ekranda aynı kod çıkar; ikisinde
-   de onayla. Mac sonra aramaları kendisi bağlar.
+   de onayla. Mac sonra aramaları kendisi bağlar, telefon her geri geldiğinde yeniden bağlanır.
 
 Bu bildirime dokunmadan hiçbir şey eşleşmez; böylece bir Mac telefonu başka bir cihazla
 eşleştiremez. Eşleştirme iki dakika sonra vazgeçer. Elle eşleştirmek istersen telefonu macOS Bluetooth ayarlarında eşleştir
@@ -218,7 +218,9 @@ eşleştiremez. Eşleştirme iki dakika sonra vazgeçer. Elle eşleştirmek iste
 **Bağlan**'a bas.
 
 Gelen aramalar panelde ve Bildirim Merkezi'nde **Yanıtla** ve **Reddet** seçenekleriyle görünür.
-Görüşme sırasında **Aramayı bitir**, **Mac sesini kullan** veya **Telefon sesini kullan** seçenekleri var.
+Mac'te yanıtlarsan Mac'in mikrofonu ve hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla
+konuşursun. Görüşme sırasında panel süreyi ve **Mikrofonu kapat**, **Telefon sesini kullan** ya da **Mac
+sesini kullan** ile **Aramayı bitir** düğmelerini gösterir.
 
 Mac'te görüşme sesi için mikrofon izni ve çalışan bir Bluetooth SCO ses kanalı gerekir. Bazı macOS
 ve telefon birleşimleri, arama denetimi bağlansa bile bu kanalı reddeder. AndroMac hatayı gösterip

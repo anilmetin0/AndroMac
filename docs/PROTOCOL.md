@@ -545,9 +545,13 @@ the one it asked.
 ```
 The active media session on the phone (`MediaSessionManager`, which comes with the notification
 access permission). It is sent only when the track, title, artist or playback state changes,
-with a 300 ms coalescing window, and identical content is not sent twice. Position (progress) is
-not synced because that would require a timer (§6.10). If media sync is switched off
+with a 300 ms coalescing window, and identical content is not sent twice. If media sync is switched off
 (`sync_media`), nothing is sent at all.
+
+`position`, `duration` (ms), `speed` and `seek` are optional and come together when the player
+reports them. The Mac counts on from `position` by itself; the phone sends it again only after a
+pause, a seek or a new track, when the player is 1.5 s or more from where the Mac's count would be
+(§6.10). `seek` says whether the player can jump to a position.
 
 `art` (optional) is the track's cover: base64 JPEG, at most 256 px on the long side and 32 KiB,
 from `METADATA_KEY_ART`, `ALBUM_ART` or `DISPLAY_ICON`. It goes once per track (package, title,
@@ -563,7 +567,7 @@ drawable, shown as a template; the Mac takes two at most and checks each icon li
 ```json
 {"t":"media_control","cmd":"play"}
 ```
-`cmd` is one of `play|pause|next|previous|custom`. The phone forwards it to the active session's
+`cmd` is one of `play|pause|next|previous|custom|seek`; `seek` carries `"position"` in ms. The phone forwards it to the active session's
 `transportControls`, or ignores it when there is no session. `custom` carries `"action"`, an `id`
 from `media.actions`; the phone sends it only if the session still offers that action.
 
@@ -746,9 +750,9 @@ These rules are part of the protocol, and both implementations must follow them:
 9. Existing notifications sent when the connection comes up are marked `silent=true`, so a
    connect does not flood the Mac with banners. Notifications re-posted with identical content
    are sent `silent` as well.
-10. Media state is event driven and position is not synced. `MediaController.Callback` fires
-    only when the track or the playback state changes. A progress bar would need a message per
-    second, so there is none.
+10. Media state is event driven. `MediaController.Callback` fires only when the track or the
+    playback state changes. The position goes along with those messages and after a seek; the Mac
+    counts the seconds itself, and only while its panel is open.
 11. Find my phone is a single message, and the phone stops itself after 30 s. The Mac sends no
     "stop" message.
 12. File transfer is driven by acks. Chunks go out until eight are unacked, and each `file_ack`

@@ -37,14 +37,14 @@ final class AppState: ObservableObject {
         var updated: Date
     }
 
-    /// The track playing on the phone. NO progress (position) — PROTOCOL §6.10: that would mean a
-    /// message every second, which the energy contract does not allow.
+    /// The track playing on the phone.
     struct Media: Equatable {
         var playing: Bool
         var title: String
         var artist: String
         var app: String
         var pkg: String
+        var progress: Progress? = nil
         /// The track's cover, re-encoded; it comes once per track and stays until the track changes.
         var art: Data? = nil
         /// The player's own buttons (shuffle, like), as the phone lists them.
@@ -55,6 +55,32 @@ final class AppState: ObservableObject {
             let name: String
             /// A PNG drawn by the player, shown as a template so it takes the card's colour.
             let icon: Data?
+        }
+
+        /// Where the track is. The phone says so once and again only after a jump; in between this
+        /// Mac counts on its own, so nothing is sent per second (PROTOCOL §6.10).
+        struct Progress: Equatable {
+            var position: TimeInterval
+            var duration: TimeInterval
+            var speed: Double
+            var seekable: Bool
+            var at = Date()
+
+            init(position: TimeInterval, duration: TimeInterval, speed: Double = 1, seekable: Bool = true) {
+                (self.position, self.duration, self.speed, self.seekable) = (position, duration, speed, seekable)
+            }
+
+            init?(_ message: [String: Any]) {
+                guard let position = message["position"] as? Double, let duration = message["duration"] as? Double,
+                      (1000...360_000_000).contains(duration), position >= 0 else { return nil }
+                let speed = message["speed"] as? Double ?? 1
+                self.init(position: min(position, duration) / 1000, duration: duration / 1000,
+                          speed: (0...10).contains(speed) ? speed : 1, seekable: message["seek"] as? Bool ?? false)
+            }
+
+            func position(playing: Bool, now: Date) -> TimeInterval {
+                playing ? min(duration, position + max(0, now.timeIntervalSince(at)) * speed) : position
+            }
         }
 
         func sameTrack(_ other: Media?) -> Bool {

@@ -4,6 +4,7 @@
 
 import AppKit
 import AVFoundation
+import CoreBluetooth
 @preconcurrency import IOBluetooth
 import SwiftUI
 import UserNotifications
@@ -29,18 +30,14 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             center.removeDeliveredNotifications(withIdentifiers: [Self.notificationCategoryID])
             center.removePendingNotificationRequests(withIdentifiers: [Self.notificationCategoryID])
             callToken = UUID().uuidString
-            if incoming {
-                let content = UNMutableNotificationContent()
-                content.title = phoneName
-                content.body = String(localized: "Incoming call")
-                content.categoryIdentifier = Self.notificationCategoryID
-                content.userInfo = ["callToken": callToken]
-                content.sound = .default
-                center.add(UNNotificationRequest(identifier: Self.notificationCategoryID, content: content, trigger: nil))
-            }
+            if incoming { announce(sound: .default) }
         }
     }
-    @Published private(set) var active = false
+    @Published private(set) var active = false { didSet { if active != oldValue { startedAt = active ? Date() : nil } } }
+    /// When this call was picked up, as far as this Mac saw it.
+    @Published private(set) var startedAt: Date?
+    /// The Mac's microphone in this call; the next call starts with it on.
+    @Published private(set) var muted = false
     @Published private(set) var audioConnected = false
     @Published private(set) var phoneName = ""
     @Published private(set) var caller = ""
@@ -50,6 +47,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     private var timeout: Task<Void, Never>?
     private var audioTimeout: Task<Void, Never>?
     private var wantsMacAudio = false
+    private var quiet = false
     /// Set while a connected phone is bonding with this Mac on its own (`bt_pair`).
     @Published private(set) var pairing = false
     @Published private(set) var pairNote: String?
@@ -64,6 +62,17 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         ], intentIdentifiers: [])
     }
 
+    private func announce(sound: UNNotificationSound?) {
+        let content = UNMutableNotificationContent()
+        content.title = caller.isEmpty ? phoneName : caller
+        content.body = String(localized: "Incoming call")
+        content.categoryIdentifier = Self.notificationCategoryID
+        content.userInfo = ["callToken": callToken]
+        content.sound = sound
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.notificationCategoryID, content: content, trigger: nil))
+    }
+
     func notificationAction(_ action: String, token: String) {
         guard incoming, token == callToken else { return }
         if action == Self.answerAction { answer() }
@@ -74,7 +83,14 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     func bootstrap() {
         guard UserDefaults.standard.bool(forKey: "bluetoothCallsEnabled") else { return }
         refresh()
-        connect()
+        connect(quietly: true)
+    }
+
+    /// A phone's AndroMac link came up, so it is back in the room: calls connect again by themselves.
+    func phoneArrived() {
+        guard handsFree == nil, CBManager.authorization == .allowedAlways,
+              IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else { return }
+        bootstrap()
     }
 
     func refresh() {
@@ -154,7 +170,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).compactMap(\.addressString)
     }
 
-    func connect() {
+    /// [quietly]: nobody asked just now, so a phone that is away is not an error.
+    func connect(quietly: Bool = false) {
         guard !DemoMode.isOn, let phone = phones.first(where: { $0.id == selectedID }),
               let device = IOBluetoothDevice(addressString: phone.id), device.isPaired() else { return }
         disconnect()
@@ -164,6 +181,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         }
         handsFree = hf
         phoneName = phone.name
+        quiet = quietly
         error = nil
         connecting = true
         // Caller ID and call state; do not advertise codec or conference features we do not implement.
@@ -173,7 +191,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             try? await Task.sleep(for: .seconds(20))
             guard !Task.isCancelled, let self, self.handsFree === hf, !self.connected else { return }
             self.disconnect()
-            self.error = String(localized: "Could not connect calls. Pair your phone in Bluetooth settings and try again.")
+            if !quietly { self.error = String(localized: "Could not connect calls. Pair your phone in Bluetooth settings and try again.") }
         }
     }
 
@@ -184,7 +202,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         handsFree?.disconnect()
         handsFree = nil
         connected = false; connecting = false; incoming = false; active = false
-        audioConnected = false; wantsMacAudio = false; caller = ""
+        audioConnected = false; wantsMacAudio = false; muted = false; caller = ""
     }
 
     func disable() {
@@ -222,6 +240,18 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         wantsMacAudio = false
         audioTimeout?.cancel(); audioTimeout = nil
         handsFree?.transferAudioToPhone()
+    }
+
+    func toggleMute() {
+        guard audioConnected else { return }
+        muted.toggle()
+        handsFree?.isInputMuted = muted
+    }
+
+    /// Sample calls for the demo renders.
+    func showDemo(incoming: Bool) {
+        connected = true; phoneName = "Pixel 9"; caller = "+90 555 010 20 30"
+        self.incoming = incoming; active = !incoming; audioConnected = !incoming
     }
 
     private func microphoneAllowed() async -> Bool {
@@ -276,7 +306,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             connecting = false
             guard status == 0 else {
                 disconnect()
-                error = String(localized: "Could not connect calls. Pair your phone in Bluetooth settings and try again.")
+                if !quiet { error = String(localized: "Could not connect calls. Pair your phone in Bluetooth settings and try again.") }
                 return
             }
             connected = true
@@ -286,8 +316,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             active = device.indicator(IOBluetoothHandsFreeIndicatorCall) != 0
             incoming = device.indicator(IOBluetoothHandsFreeIndicatorCallSetup) == 1
         case .disconnected:
+            // Out of range or Bluetooth off; [phoneArrived] brings it back.
             disconnect()
-            error = String(localized: "Bluetooth calls disconnected. Connect again when your phone is nearby.")
         case .callActive(let value):
             active = value
             if active {
@@ -295,6 +325,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 if wantsMacAudio { openAudio() }
             } else {
                 wantsMacAudio = false
+                muted = false
+                device.isInputMuted = false
                 audioTimeout?.cancel(); audioTimeout = nil
                 device.disconnectSCO()
                 audioConnected = false
@@ -308,8 +340,10 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             if !incoming && !active { caller = "" }
         case .incoming(let number):
             if !incoming { wantsMacAudio = false }
+            let late = incoming && caller != number
             caller = number
             incoming = true
+            if late { announce(sound: nil) }        // the number comes after the first ring
         case .audioOpened(let status):
             audioTimeout?.cancel(); audioTimeout = nil
             // A late SCO callback must not override a switch back to phone audio.
@@ -318,7 +352,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 device.transferAudioToPhone()
                 return
             }
-            if status == 0 { audioConnected = true; error = nil }
+            if status == 0 { audioConnected = true; error = nil; device.isInputMuted = muted }
             else { audioFailed() }
         case .audioClosed:
             audioConnected = false
@@ -402,7 +436,8 @@ struct BluetoothCallSettings: View {
                     Button("Connect") { calls.connect() }
                 }
             }
-            if calls.connected { BluetoothCallControls() }
+            if calls.incoming || calls.active { CallCard() }
+            else if calls.connected { Label("Ready for calls", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary) }
             if let error = calls.error {
                 Text(error)
                     .font(Theme.Font.label)
@@ -423,32 +458,67 @@ struct BluetoothCallSettings: View {
     }
 }
 
-struct BluetoothCallControls: View {
+/// A call in progress or coming in, as a card: who it is, how long, and round buttons.
+struct CallCard: View {
     @ObservedObject private var calls = BluetoothCalls.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
-            Label(calls.phoneName, systemImage: "phone.connection")
-                .font(Theme.Font.heading)
-            if calls.incoming {
-                Text(calls.caller.isEmpty ? String(localized: "Incoming call") : calls.caller)
-                    .font(Theme.Font.body).textSelection(.enabled)
-                HStack {
-                    Button("Answer") { calls.answer() }
-                    Button("Decline", role: .destructive) { calls.endCall() }
-                }
-            } else if calls.active {
-                HStack {
-                    if calls.audioConnected {
-                        Button("Use phone audio") { calls.usePhoneAudio() }
+        HStack(spacing: Theme.Space.small) {
+            Image(systemName: "person.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(.secondary)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Color(nsColor: .tertiarySystemFill)))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(calls.caller.isEmpty ? calls.phoneName : calls.caller)
+                    .font(Theme.Font.heading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Group {
+                    if calls.incoming {
+                        Text("Incoming call")
+                    } else if let start = calls.startedAt {
+                        Text(start, style: .timer).monospacedDigit()
                     } else {
-                        Button("Use Mac audio") { calls.useMacAudio() }
+                        Text("On a call")
                     }
-                    Button("End call", role: .destructive) { calls.endCall() }
                 }
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if calls.incoming {
+                button("phone.down.fill", "Decline", fill: .red) { calls.endCall() }
+                button("phone.fill", "Answer", fill: .green) { calls.answer() }
             } else {
-                Text("Ready for calls").font(Theme.Font.label).foregroundStyle(.secondary)
+                if calls.audioConnected {
+                    button(calls.muted ? "mic.slash.fill" : "mic.fill", calls.muted ? "Unmute microphone" : "Mute microphone",
+                           on: calls.muted) { calls.toggleMute() }
+                    button("iphone", "Use phone audio") { calls.usePhoneAudio() }
+                } else {
+                    button("laptopcomputer", "Use Mac audio") { calls.useMacAudio() }
+                }
+                button("phone.down.fill", "End call", fill: .red) { calls.endCall() }
             }
         }
+        .padding(Theme.Space.small)
+        .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+    }
+
+    private func button(_ symbol: String, _ title: LocalizedStringKey, fill: Color? = nil, on: Bool = false,
+                        action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(fill != nil ? Color.white : on ? Color(nsColor: .windowBackgroundColor) : .primary)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(fill ?? (on ? Color.primary : Color(nsColor: .tertiarySystemFill))))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressDown())
+        .help(Text(title))
+        .accessibilityLabel(Text(title))
     }
 }
