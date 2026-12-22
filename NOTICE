@@ -1,0 +1,26 @@
+AndroMac
+Copyright (C) 2026 Anıl Metin and AndroMac contributors
+https://github.com/anilmetin0/AndroMac
+
+AndroMac is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. It comes without any warranty. The full text is in
+the LICENSE file.
+
+Everything published before version 2.0.0 was released under the MIT License and stays available
+under it.
+
+Additional terms under section 7 of the GNU General Public License, version 3
+
+1. Attribution, section 7(b). Keep the copyright notices and author attributions in the source
+   files, in this NOTICE file and in the legal notices the apps display (the About row in the
+   Android settings, the version row in the Mac settings and the Mac app's copyright line).
+
+2. Origin, section 7(c). Do not misrepresent the origin of this software. Mark modified versions in
+   a reasonable way as different from the original.
+
+3. Names and icons, section 7(e). This license grants no rights under trademark law to the AndroMac
+   name or icon. Saying truthfully that your version is based on AndroMac is fine.
+
+Programs and libraries that ship with the apps keep their own licenses, listed in
+THIRD-PARTY-NOTICES.md.

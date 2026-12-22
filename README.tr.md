@@ -25,6 +25,8 @@
   <img src="docs/images/android-home-tr.png" alt="Android'de AndroMac ana ekranı" width="276">
 </p>
 
+Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/tr/) adresinde yayınlanır.
+
 ## Özellikler
 
 - **Bildirimler ve SMS** — Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder.
@@ -107,7 +109,17 @@ değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de. Ağ protokolü
 
 ## Lisans
 
-AndroMac [MIT Lisansı](LICENSE) ile lisanslanmıştır. Mac paketi, kendi lisanslarıyla dağıtılan
+Copyright (C) 2026 Anıl Metin ve AndroMac'e katkıda bulunanlar
+
+AndroMac [GNU Genel Kamu Lisansı v3.0](LICENSE) veya sonraki sürümüyle lisanslanmıştır. Değiştirilmiş
+bir sürüm dağıtırsan aynı lisansla dağıtman, kaynak kodunu sunman, değişikliklerini belirtmen ve telif
+bildirimlerini koruman gerekir. 2.0.0'dan önceki her şey MIT Lisansı ile yayınlandı ve o lisansla
+kullanılabilir.
+
+[NOTICE](NOTICE) dosyası lisansın 7. maddesine göre ek şartlar getirir: Geliştirici adını koru, kodun
+kaynağını yanlış tanıtma, değiştirilmiş sürüme kendi adını ve simgeni ver.
+
+Mac paketi, kendi lisanslarıyla dağıtılan
 programlar da taşır; kaynaklarıyla birlikte [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)'de
 listelenir:
 

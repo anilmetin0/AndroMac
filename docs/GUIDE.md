@@ -405,4 +405,4 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 layout and how to add a language. [RELEASING.md](RELEASING.md) describes the release pipeline,
 [PROTOCOL.md](PROTOCOL.md) the network protocol and [ENERGY.md](ENERGY.md) the battery rules.
 
-Licensed under the [MIT License](../LICENSE).
+Licensed under the [GNU General Public License v3.0](../LICENSE) or later.

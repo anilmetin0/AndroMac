@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 private let hexDigits = Array("0123456789abcdef".utf8)
 
 extension Sequence where Element == UInt8 {

@@ -25,6 +25,8 @@
   <img src="docs/images/android-home.png" alt="The AndroMac main screen on Android" width="276">
 </p>
 
+Official builds come only from this repository and [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/).
+
 ## Features
 
 - **Notifications and SMS** — Choose which apps can notify you, reply from your Mac or start a new text through your phone.
@@ -108,7 +110,17 @@ has the full toolchain, the tests and the rules for changes. The network protoco
 
 ## Licensing
 
-AndroMac is licensed under the [MIT License](LICENSE). The Mac package also carries programs
+Copyright (C) 2026 Anıl Metin and AndroMac contributors
+
+AndroMac is licensed under the [GNU General Public License v3.0](LICENSE) or later. If you distribute
+a modified version, it has to stay under the same license, with its source code available, your
+changes marked and the copyright notices kept. Everything
+published before 2.0.0 was released under the MIT License and stays available under it.
+
+The [NOTICE](NOTICE) file adds terms under section 7 of the license: keep the author attribution, do
+not misrepresent where the code comes from, and give a modified version its own name and icon.
+
+The Mac package also carries programs
 distributed under their own licenses, listed with their sources in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md):
 

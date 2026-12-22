@@ -10,6 +10,7 @@ raised. Nightly builds list their commits instead.
 ## Unreleased
 
 ### Changed
+- AndroMac is now licensed under the GNU General Public License v3.0 or later. Everything published before 2.0.0 stays available under the MIT License. Both apps show the copyright and carry the license text.
 - **Android:** When GitHub limits update checks for a while, Updates says so and asks to try again in a few minutes, instead of saying the connection is down.
 - **Mac:** With both lists open in the panel, the clipboard keeps about four rows and notifications get the rest.
 

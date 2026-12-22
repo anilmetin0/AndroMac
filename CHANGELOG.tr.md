@@ -10,6 +10,7 @@ derlemeler bunun yerine commit'lerini listeler.
 ## Unreleased
 
 ### Değişenler
+- AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor. İki uygulama da telif bilgisini gösteriyor ve lisans metnini içeriyor.
 - **Android:** GitHub güncelleme denetimlerini bir süre sınırladığında Güncellemeler bunu söyler ve birkaç dakika sonra yeniden denemeni ister; bağlantı yok demez.
 - **Mac:** Panelde iki liste de açıkken pano dört satır kadar yer tutar, bildirimler kalanını alır.
 

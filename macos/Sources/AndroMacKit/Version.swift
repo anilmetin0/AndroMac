@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 import Foundation
 
 /// A version as the release pipeline writes it: `1.0.0`. A `-dev.N` suffix is still parsed and

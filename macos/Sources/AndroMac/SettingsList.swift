@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 import AndroMacKit
 import AppKit
 import SwiftUI
@@ -578,7 +582,8 @@ private struct UpdateSettings: View {
                 .help("AndroMac on GitHub")
                 .accessibilityLabel("AndroMac on GitHub")
             } label: {
-                SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"))
+                SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"),
+                             detail: "© 2026 Anıl Metin · GPLv3")
                     .textSelection(.enabled)
             }
             LabeledContent {
