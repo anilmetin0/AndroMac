@@ -163,7 +163,7 @@ struct ShelfView: View {
                 .font(Theme.Font.body)
                 .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: Theme.Size.panelIcon)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 Text(phone.name).font(Theme.Font.body.weight(.medium)).lineLimit(1)
                 Text(phone.connected ? String(localized: "Connected") : String(localized: "Sends when it connects"))

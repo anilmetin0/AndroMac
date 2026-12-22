@@ -212,6 +212,7 @@ struct NowPlaying: View {
 
 /// The line of a track with the time on either side; dragging it seeks where the player allows.
 private struct TrackProgress: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: AppState.Media.Progress
     let playing: Bool
     let seek: (TimeInterval) -> Void
@@ -244,7 +245,7 @@ private struct TrackProgress: View {
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(Theme.detail)
             }
-            .animation(.easeInOut(duration: 0.15), value: dragged == nil)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: dragged == nil)
             .accessibilityElement()
             .accessibilityLabel("Track position")
             .accessibilityValue(Text(verbatim: "\(Self.clock(position)) / \(Self.clock(progress.duration))"))
