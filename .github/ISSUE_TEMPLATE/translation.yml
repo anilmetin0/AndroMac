@@ -1,0 +1,36 @@
+name: Translation
+description: Offer a new language, or report a wrong or unnatural text.
+title: "Translation: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        How far each language is, and how to translate without writing code: [docs/TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md).
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Deutsch (de)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - I would like to translate AndroMac into this language
+        - A text is wrong or sounds unnatural
+        - A text is cut off or does not fit
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For a wrong text, give the text, where you saw it (Android or macOS) and what it should say. A screenshot helps.
+    validations:
+      required: false
