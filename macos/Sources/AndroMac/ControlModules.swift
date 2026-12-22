@@ -4,6 +4,7 @@
 
 import AppKit
 import Accelerate
+import AndroMacKit
 import SwiftUI
 
 // The phone's controls, plain as the system's own menu bar menus: rows on the panel's material,
@@ -105,6 +106,9 @@ struct NowPlaying: View {
                 .frame(width: Self.artSize, height: Self.artSize)
                 // Concentric with the card: its radius less the inset the cover sits at.
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large - Theme.Space.small, style: .continuous))
+                // The cover steps back while the music is paused, as in Music.
+                .scaleEffect(media.playing ? 1 : 0.86)
+                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
@@ -117,6 +121,8 @@ struct NowPlaying: View {
                         .foregroundStyle(Theme.detail)
                         .lineLimit(1)
                 }
+                .contentTransition(.opacity)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: media.title)
                 Spacer(minLength: 0)
             }
 
@@ -193,14 +199,35 @@ struct NowPlaying: View {
     }
 
     private func control(_ symbol: String, _ label: String, _ cmd: String, size: CGFloat) -> some View {
-        Button {
+        TrackButton(symbol: symbol, label: label, size: size, side: Self.controlSize, bounces: size < 20) {
             let deviceID = deviceID
             Task { await Server.shared.send(["t": "media_control", "cmd": cmd], to: deviceID) }
+        }
+    }
+}
+
+/// Play turns into pause; the two skips bounce, since nothing else about them changes on a click.
+private struct TrackButton: View {
+    let symbol: String
+    let label: String
+    let size: CGFloat
+    let side: CGFloat
+    let bounces: Bool
+    let action: () -> Void
+
+    @State private var clicks = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            if bounces, !reduceMotion { clicks += 1 }
+            action()
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .medium))
                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                .frame(width: Self.controlSize, height: Self.controlSize)
+                .symbolEffect(.bounce, options: .speed(1.5), value: clicks)
+                .frame(width: side, height: side)
                 .contentShape(Circle())
                 .hoverCircle()
         }
@@ -211,13 +238,21 @@ struct NowPlaying: View {
 }
 
 /// The line of a track with the time on either side; dragging it seeks where the player allows.
+/// As in Music it swells under the pointer and again while held, gives a little past its ends,
+/// and glides to where it was clicked.
 private struct TrackProgress: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: AppState.Media.Progress
     let playing: Bool
     let seek: (TimeInterval) -> Void
 
+    /// Where the user put it: while held, and after that until the phone answers.
     @State private var dragged: TimeInterval?
+    @State private var held = false
+    @State private var hovered = false
+    @State private var stretch: CGFloat = 0
+
+    private var thickness: CGFloat { held ? 9 : hovered ? 6 : 4 }
 
     var body: some View {
         // Counts here, once a second, and only while it is on screen and playing.
@@ -226,14 +261,18 @@ private struct TrackProgress: View {
             VStack(spacing: 3) {
                 GeometryReader { box in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.primary.opacity(0.22))
-                        Rectangle().fill(.primary.opacity(0.85))
+                        Capsule().fill(.primary.opacity(held ? 0.32 : 0.22))
+                        Rectangle().fill(.primary.opacity(held ? 1 : 0.85))
                             .frame(width: box.size.width * position / progress.duration)
                     }
                     .clipShape(Capsule())
-                    .frame(height: dragged == nil ? 4 : 7)
+                    .frame(height: thickness)
+                    .scaleEffect(x: held ? 1.02 : 1)
+                    .scaleEffect(x: 1 + abs(stretch) / max(box.size.width, 1), y: 1 - abs(stretch) / 20,
+                                 anchor: stretch < 0 ? .trailing : .leading)
                     .frame(maxHeight: .infinity)
                     .contentShape(Rectangle())
+                    .onHover { hovered = $0 && progress.seekable }
                     .gesture(drag(width: box.size.width), including: progress.seekable ? .all : .none)
                 }
                 .frame(height: 12)
@@ -243,9 +282,14 @@ private struct TrackProgress: View {
                     Text("-" + Self.clock(progress.duration.rounded(.down) - position.rounded(.down)))
                 }
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(Theme.detail)
+                .foregroundStyle(held ? Color.primary : Theme.detail)
+                .contentTransition(.identity)
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: dragged == nil)
+            // The click that starts a hold moves the line too, so it glides there; the drag after
+            // it changes neither value and stays under the pointer.
+            .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: held)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: progress)
             .accessibilityElement()
             .accessibilityLabel("Track position")
             .accessibilityValue(Text(verbatim: "\(Self.clock(position)) / \(Self.clock(progress.duration))"))
@@ -254,19 +298,27 @@ private struct TrackProgress: View {
                 seek(min(max(position + (direction == .increment ? 10 : -10), 0), progress.duration))
             }
         }
-        .onChange(of: progress) { dragged = nil }
+        .sensoryFeedback(.alignment, trigger: stretch != 0) { _, past in past }
+        .onChange(of: progress) { if !held { dragged = nil } }
     }
 
     private func drag(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0)
-            .onChanged { dragged = min(max($0.location.x / width, 0), 1) * progress.duration }
+            .onChanged {
+                let scrub = Scrub(x: $0.location.x, width: width)
+                held = true
+                dragged = scrub.fraction * progress.duration
+                stretch = reduceMotion ? 0 : scrub.stretch
+            }
             .onEnded { _ in
+                held = false
+                stretch = 0
                 guard let target = dragged else { return }
                 seek(target)
                 // Stays where it was let go until the phone answers; a player that ignored it wins.
                 Task {
                     try? await Task.sleep(for: .seconds(2))
-                    if dragged == target { dragged = nil }
+                    if dragged == target, !held { dragged = nil }
                 }
             }
     }
