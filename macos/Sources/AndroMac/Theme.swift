@@ -179,8 +179,11 @@ extension View {
 
     /// A card in the content layer: the system's fill, not glass. Liquid Glass belongs to the
     /// controls that float over content (Apple, "Applying Liquid Glass to custom views").
+    ///
+    /// The plain colour, not `.fill.quaternary`: that one blends with the window's material, and
+    /// under a mask, as while a row is swiped, it has none behind it and turned black.
     func contentSurface<S: Shape>(in shape: S) -> some View {
-        background(.fill.quaternary, in: shape)
+        background(Color(nsColor: .quaternarySystemFill), in: shape)
     }
 
     /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
