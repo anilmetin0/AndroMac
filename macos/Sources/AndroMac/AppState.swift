@@ -430,17 +430,11 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// The menu bar silhouette.
-    ///
-    /// The phone silhouette is kept in EVERY state; only the part that conveys status changes.
-    /// Turning into a battery icon while connected made the app lose its identity — the user could
-    /// no longer tell which menu bar icon was this app.
-    /// The battery detail lives in the panel and, optionally, in the percentage text.
-    var menuBarSymbol: String {
+    var menuBarState: MenuBarIcon.State {
         switch status {
-        case .connected: return "iphone.gen3.radiowaves.left.and.right"
-        case .listening: return Store.shared.isPaired ? "iphone.gen3" : "iphone.gen3.slash"
-        case .stopped, .failed: return "iphone.gen3.slash"
+        case .connected: return battery.map { $0.charging && $0.level < 100 } == true ? .charging : .connected
+        case .listening: return Store.shared.isPaired ? .waiting : .off
+        case .stopped, .failed: return .off
         }
     }
 }

@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Launcher icon foreground: two opposing arrows — out and back. That is the whole app in one
-    picture: two devices, both directions, nothing else. The same drawing is rendered by
-    macos/Resources/make-icon.swift for the Mac icon, from the same coordinates.
+    Launcher icon foreground: the phone in front of the Mac. macos/Resources/make-icon.swift draws
+    the Mac icon from the same coordinates and explains the measures.
 
-    108dp canvas. The safe zone of an adaptive icon is the centred 66dp circle (radius 33); every
-    point of this drawing lies inside it, so no mask shape (circle, squircle, teardrop) clips the
-    arrows. The 10dp shafts are what keeps the pair readable at launcher size.
-
-    Each arrow is ONE closed outline — rounded tail, straight shaft, triangular head — rather than
-    a pill overlapping a triangle, which renders the cap's edge as a seam through the head.
+    108dp canvas, of which a launcher shows the middle 72dp; the mark is 47.5dp wide.
+    All of it lies within 29dp of the centre, inside the 33dp safe zone, so no mask clips it.
 
     The <monochrome> layer for Android 13+ themed icons uses the same drawable: the system tints
     by alpha, so the shapes carry over and the colours drop out.
@@ -19,14 +14,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- out to the phone -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M34,37 L62,37 L62,29 L79,42 L62,55 L62,47 L34,47 a5,5 0 0 1 0,-10 Z" />
-
-    <!-- back to the Mac -->
-    <path
-        android:fillColor="#FF74E4CE"
-        android:pathData="M74,61 L46,61 L46,53 L29,66 L46,79 L46,71 L74,71 a5,5 0 0 0 0,-10 Z" />
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateX="30.24"
+        android:translateY="37.44">
+        <!-- the Mac's screen -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M61,9 A9,9 0 0 0 52,0 H14 A9,9 0 0 0 5,9 V29 A9,9 0 0 0 14,38 H45.5 V32 H14 A3,3 0 0 1 11,29 V9 A3,3 0 0 1 14,6 H52 A3,3 0 0 1 55,9 Z" />
+        <!-- its base -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M45.5,40 H3 A3,3 0 0 0 3,46 H45.5 Z" />
+        <!-- the phone -->
+        <path
+            android:fillColor="#FF74E4CE"
+            android:pathData="M54.5,13 H61 A5,5 0 0 1 66,18 V41 A5,5 0 0 1 61,46 H54.5 A5,5 0 0 1 49.5,41 V18 A5,5 0 0 1 54.5,13 Z" />
+    </group>
 </vector>

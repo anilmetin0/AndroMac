@@ -5,14 +5,12 @@
 // Generates the app icon from source: the repository keeps no binary image files.
 // build.sh compiles and invokes it:  make-icon <output.iconset directory>
 //
-// Design: a deep navy rounded square (macOS corner ratio) carrying two opposing arrows — the
-// white one going out, the mint one coming back. That is the whole app in one picture: two
-// devices, both directions, nothing else. The drawing is the same one as the Android launcher
-// icon (android/app/src/main/res/drawable/ic_launcher_foreground.xml), expressed in the same
-// 108-unit coordinate space so the two icons stay identical.
+// Design: the phone in front of the Mac, on a navy square, standing on the same line. The screen is
+// 56 x 38 like a MacBook's and in the middle of its base; the phone is 16.5 x 33 and ends where the
+// base would. The mark is 0.72 of the square wide, in its exact middle.
 //
-// Every point lies inside the centred radius-33 circle, the safe zone of an Android adaptive
-// icon, so no launcher mask can clip it and the same geometry survives both platforms.
+// docs/images/icon.svg and the Android launcher icon (android/app/src/main/res/drawable/
+// ic_launcher_foreground.xml) draw the same outlines from the same coordinates.
 import AppKit
 
 let out = CommandLine.arguments.dropFirst().first ?? "AppIcon.iconset"
@@ -34,50 +32,37 @@ func bitmap(_ px: Int, draw: (NSRect) -> Void) -> NSBitmapImageRep {
     return rep
 }
 
-/// A filled arrow as ONE closed outline: rounded tail, straight shaft, triangular head.
-///
-/// Drawn as a single contour rather than a pill plus a triangle. Two overlapping subpaths render
-/// the cap's edge as a seam through the head at some sizes, whichever winding rule is used, and
-/// the shadow below picks that seam up as a line.
-///
-/// `tailX` is the flat end, `tipX` the point; the shaft is 10 units tall and the head 26, which is
-/// what keeps the pair readable at 16 px.
-func arrow(tailX: CGFloat, tipX: CGFloat, midY: CGFloat) -> NSBezierPath {
-    let facingRight = tipX > tailX
-    let shaft: CGFloat = 5                      // half the shaft height, and the tail's radius
-    let head: CGFloat = 13                      // half the head height
-    let baseX = facingRight ? tipX - 17 : tipX + 17
-    let capX = facingRight ? tailX + shaft : tailX - shaft
+/// The space the mark is drawn in, y down.
+let markSize = NSSize(width: 66, height: 46)
 
+/// The Mac: screen and base, cut off 4 before the phone that stands in front of them.
+func mac() -> NSBezierPath {
     let path = NSBezierPath()
-    path.move(to: NSPoint(x: capX, y: midY - shaft))
-    path.line(to: NSPoint(x: baseX, y: midY - shaft))
-    path.line(to: NSPoint(x: baseX, y: midY - head))
-    path.line(to: NSPoint(x: tipX, y: midY))
-    path.line(to: NSPoint(x: baseX, y: midY + head))
-    path.line(to: NSPoint(x: baseX, y: midY + shaft))
-    path.line(to: NSPoint(x: capX, y: midY + shaft))
-    // The rounded tail. A semicircle is symmetric, so the flipped design space does not care
-    // which way round it is drawn.
-    path.appendArc(withCenter: NSPoint(x: capX, y: midY), radius: shaft,
-                   startAngle: facingRight ? 90 : 270,
-                   endAngle: facingRight ? 270 : 90)
+    // The screen's outline, 6 thick: along the outside, then back along the inside.
+    path.move(to: NSPoint(x: 61, y: 9))
+    path.appendArc(from: NSPoint(x: 61, y: 0), to: NSPoint(x: 5, y: 0), radius: 9)
+    path.appendArc(from: NSPoint(x: 5, y: 0), to: NSPoint(x: 5, y: 38), radius: 9)
+    path.appendArc(from: NSPoint(x: 5, y: 38), to: NSPoint(x: 45.5, y: 38), radius: 9)
+    path.line(to: NSPoint(x: 45.5, y: 38))
+    path.line(to: NSPoint(x: 45.5, y: 32))
+    path.appendArc(from: NSPoint(x: 11, y: 32), to: NSPoint(x: 11, y: 6), radius: 3)
+    path.appendArc(from: NSPoint(x: 11, y: 6), to: NSPoint(x: 55, y: 6), radius: 3)
+    path.appendArc(from: NSPoint(x: 55, y: 6), to: NSPoint(x: 55, y: 9), radius: 3)
+    path.close()
+    // The base.
+    path.move(to: NSPoint(x: 45.5, y: 40))
+    path.appendArc(from: NSPoint(x: 0, y: 40), to: NSPoint(x: 0, y: 46), radius: 3)
+    path.appendArc(from: NSPoint(x: 0, y: 46), to: NSPoint(x: 45.5, y: 46), radius: 3)
+    path.line(to: NSPoint(x: 45.5, y: 46))
     path.close()
     return path
 }
 
-/// Out to the phone.
-func outbound() -> NSBezierPath {
-    arrow(tailX: 29, tipX: 79, midY: 42)
+func phone() -> NSBezierPath {
+    NSBezierPath(roundedRect: NSRect(x: 49.5, y: 13, width: 16.5, height: 33), xRadius: 5, yRadius: 5)
 }
 
-/// Back to the Mac. The second colour is what makes the pair read as two directions rather than
-/// as one double-headed arrow.
-func inbound() -> NSBezierPath {
-    arrow(tailX: 79, tipX: 29, midY: 66)
-}
-
-let mint = NSColor(calibratedRed: 0.455, green: 0.894, blue: 0.808, alpha: 1)   // #74E4CE
+let mint = NSColor(srgbRed: 0.455, green: 0.894, blue: 0.808, alpha: 1)   // #74E4CE
 
 func render(_ px: Int) -> Data {
     let size = CGFloat(px)
@@ -87,46 +72,24 @@ func render(_ px: Int) -> Data {
         let rect = bounds.insetBy(dx: inset, dy: inset)
         let square = NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225)
 
-        // Same palette as the Android background: #1E3A5F → #0F1D2E, top-left to bottom-right.
+        // The Android background's gradient: #2A5385 at the top, #11233A at the bottom.
         NSGradient(colors: [
-            NSColor(calibratedRed: 0.118, green: 0.227, blue: 0.373, alpha: 1),
-            NSColor(calibratedRed: 0.059, green: 0.114, blue: 0.180, alpha: 1),
-        ])!.draw(in: square, angle: -45)
-
-        // Soft highlight at the top left so the surface does not read as flat. Clipped to the square.
-        NSGraphicsContext.saveGraphicsState()
-        square.addClip()
-        NSGradient(colors: [
-            NSColor.white.withAlphaComponent(0.16),
-            NSColor.white.withAlphaComponent(0.0),
-        ])!.draw(
-            fromCenter: NSPoint(x: rect.minX + rect.width * 0.28, y: rect.maxY - rect.height * 0.22),
-            radius: 0,
-            toCenter: NSPoint(x: rect.minX + rect.width * 0.28, y: rect.maxY - rect.height * 0.22),
-            radius: rect.width * 0.75,
-            options: []
-        )
-        NSGraphicsContext.restoreGraphicsState()
+            NSColor(srgbRed: 0.165, green: 0.325, blue: 0.522, alpha: 1),
+            NSColor(srgbRed: 0.067, green: 0.137, blue: 0.227, alpha: 1),
+        ])!.draw(in: square, angle: -90)
 
         // Thin inner border: keeps the edge visible on dark desktops.
         NSColor.white.withAlphaComponent(0.14).setStroke()
         square.lineWidth = max(1, size * 0.008)
         square.stroke()
 
-        // Map the 108-unit y-down design space onto the square (flip y). The arrows then cover
-        // about 46% of the square's width, the proportion macOS icons use for their glyph.
-        let scale = rect.width / 108
-        var transform = AffineTransform(translationByX: rect.minX, byY: rect.maxY)
+        // The mark's own space onto the middle of the square (flip y).
+        let scale = rect.width * 0.72 / markSize.width
+        var transform = AffineTransform(translationByX: rect.midX - markSize.width * scale / 2,
+                                        byY: rect.midY + markSize.height * scale / 2)
         transform.scale(x: scale, y: -scale)
 
-        // Slight shadow: the arrows sit on the surface instead of looking pasted on it.
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
-        shadow.shadowBlurRadius = size * 0.02
-        shadow.shadowOffset = NSSize(width: 0, height: -size * 0.008)
-        shadow.set()
-
-        for (path, colour) in [(outbound(), NSColor.white), (inbound(), mint)] {
+        for (path, colour) in [(mac(), NSColor.white), (phone(), mint)] {
             path.transform(using: transform)
             colour.setFill()
             path.fill()

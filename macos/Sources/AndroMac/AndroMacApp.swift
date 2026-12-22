@@ -88,10 +88,12 @@ struct AndroMacApp: App {
 private struct MenuBarLabel: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openWindow) private var openWindow
+    /// How full the phone in the icon is.
+    @State private var fill = 0
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: state.menuBarSymbol)
+            Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off : MenuBarIcon.phone[fill])
             if let battery = state.battery, state.showBatteryInMenuBar {
                 Text("\(battery.level)")
                     .font(.system(size: 11).monospacedDigit())
@@ -106,6 +108,25 @@ private struct MenuBarLabel: View {
         .onAppear {
             state.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
         }
+        .task(id: state.menuBarState) { await move(to: state.menuBarState) }
+    }
+
+    /// The phone fills up when it connects and empties when it goes. While it charges it fills up
+    /// again every few seconds: every picture costs the menu bar a redraw, so there are few of them,
+    /// and none with the display asleep, in Low Power Mode or with Reduce Motion on.
+    private func move(to new: MenuBarIcon.State) async {
+        await run(to: new == .connected || new == .charging ? MenuBarIcon.full : 0, step: .milliseconds(70))
+        while new == .charging, (try? await Task.sleep(for: .seconds(6), tolerance: .seconds(1))) != nil {
+            guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled,
+                  CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { continue }
+            fill = 0
+            await run(to: MenuBarIcon.full, step: .milliseconds(220))
+        }
+    }
+
+    private func run(to end: Int, step: Duration) async {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { fill = end; return }
+        while fill != end, (try? await Task.sleep(for: step)) != nil { fill += fill < end ? 1 : -1 }
     }
 }
 

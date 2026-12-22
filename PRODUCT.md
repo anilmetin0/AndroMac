@@ -39,7 +39,7 @@ No account or cloud service. Devices pair and sync directly with end-to-end encr
 
 ## Brand Commitments
 
-- Name: AndroMac. App icon in docs/images/icon.png.
+- Name: AndroMac. App icon in docs/images/icon.svg.
 - Copy: plain and short; no developer status, filler, or periods after headings. Turkish product text, English for public docs (README in both).
 
 ## Evidence on Hand

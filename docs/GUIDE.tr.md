@@ -34,7 +34,8 @@ Güvenlik**'te **Yine de Aç**'a bas.
    bir anahtar kullandığını söyler.
 2. Yerel Ağ sorusuna **İzin ver** de. Verilmezse telefon Mac'i bulamaz. [Karşılama
    penceresi](#karşılama-ve-kurulum) de bunu ister.
-3. AndroMac Dock'ta değil, menü çubuğunda durur. Paneli açmak için telefon simgesine tıkla.
+3. AndroMac Dock'ta değil, menü çubuğunda durur. Paneli açmak için simgesine tıkla: bir Mac ve önünde telefon.
+   Simgedeki telefon, seninki bağlıyken dolu, uzaktayken boştur, şarj olurken de dolup durur.
 4. İsteğe bağlı: Ayarlar → Genel → **Girişte başlat**.
 
 ### Android 10 ve üstü

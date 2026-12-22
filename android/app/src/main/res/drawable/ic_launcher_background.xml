@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon background: a deep navy diagonal gradient. Same palette as the macOS icon. -->
+<!-- Launcher icon background: a navy gradient, lighter at the top. Same colours as the macOS icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -9,10 +9,10 @@
         <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
             <gradient
                 android:startX="0" android:startY="0"
-                android:endX="108" android:endY="108"
+                android:endX="0" android:endY="108"
                 android:type="linear">
-                <item android:offset="0" android:color="#FF1E3A5F" />
-                <item android:offset="1" android:color="#FF0F1D2E" />
+                <item android:offset="0" android:color="#FF2A5385" />
+                <item android:offset="1" android:color="#FF11233A" />
             </gradient>
         </aapt:attr>
     </path>
