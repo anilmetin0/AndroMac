@@ -32,6 +32,7 @@ Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https:/
 - **Bildirimler ve SMS** — Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder.
 - **Dosyalar ve pano** — Finder’dan veya telefonun paylaşım menüsünden dosya gönder. Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişinde ara.
 - **Ekran yansıtma** — [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
+- **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, diğer pencereler gibi boyutlandır. Telefonun ekranı bu sırada boşta kalır.
 - **Aramalar ve ses** — Bluetooth ile aramaları yanıtla veya reddet. Görüşme sesinin Mac’e aktarılması sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
 - **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
 
@@ -107,6 +108,13 @@ Xcode 26 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zin
 değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de. Ağ protokolü
 [docs/PROTOCOL.md](docs/PROTOCOL.md)'de, pil kuralları [docs/ENERGY.md](docs/ENERGY.md)'de.
 
+## Diller
+
+<img src="docs/images/translations.svg" alt="Her dilin ne kadarının çevrildiği">
+
+Senin dilin yok mu ya da bir metin kulağına yanlış mı geliyor? [AndroMac’in çevirisine yardım et](docs/TRANSLATING.md).
+Kod yazman gerekmez.
+
 ## Lisans
 
 Copyright (C) 2026 Anıl Metin ve AndroMac'e katkıda bulunanlar
@@ -117,11 +125,12 @@ bildirimlerini koruman gerekir. 2.0.0'dan önceki her şey MIT Lisansı ile yay�
 kullanılabilir.
 
 [NOTICE](NOTICE) dosyası lisansın 7. maddesine göre ek şartlar getirir: Geliştirici adını koru, kodun
-kaynağını yanlış tanıtma, değiştirilmiş sürüme kendi adını ve simgeni ver.
+kaynağını yanlış tanıtma, değiştirilmiş sürümü farklı olarak belirt. AndroMac adı ve simgesi lisansa
+dahil değildir.
 
-Mac paketi, kendi lisanslarıyla dağıtılan
-programlar da taşır; kaynaklarıyla birlikte [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)'de
-listelenir:
+Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygulaması ise Apache Lisansı
+2.0 ile sunulan AndroidX ve Kotlin kitaplıklarını içerir. Hepsi kaynaklarıyla birlikte
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)'de listelenir. Ekran yansıtma şunları kullanır:
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), [Apache Lisansı 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE) ile
 - Android Açık Kaynak Projesi'nin [adb](https://android.googlesource.com/platform/packages/modules/adb/)'si, Apache Lisansı 2.0 ile
@@ -134,6 +143,7 @@ listelenir:
 - Bir hata mı buldun? Hata bildirimi formuyla bir
   [issue](https://github.com/anilmetin0/AndroMac/issues/new/choose) aç. İki uygulamanın sürüm
   satırını da uygulamada göründüğü gibi yaz, örneğin `1.1.0 (42 · e105e58)`.
+- Başka bir dil mi biliyorsun? [TRANSLATING.md](docs/TRANSLATING.md)'ye bak.
 - Bir fikrin mi var? Özellik isteği formunu kullan. Projeye neyin uyduğu
   [CONTRIBUTING.md](CONTRIBUTING.md)'de anlatılıyor.
 - Kodu mu değiştirmek istiyorsun? Fork'la, `main`'den bir dal aç,

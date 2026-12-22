@@ -41,8 +41,8 @@ polling or a wakelock on the phone will not fit. To talk an idea through first, 
 4. If you touch crypto, the handshake, framing or the message set, run
    `scripts/verify-crypto.sh` and `scripts/verify-handshake.sh`
    ([what they check](#the-two-verification-scripts)).
-5. If you add or change a user-visible string, run `macos/scripts/update-strings.sh --check`
-   (see the string rule under [Rules](#rules)).
+5. If you add or change a user-visible string, run `macos/scripts/update-strings.sh --check` and
+   `scripts/translations.py` (see the string rule under [Rules](#rules)).
 6. If users will notice the change, add an entry under `## Unreleased` in both `CHANGELOG.md` and
    `CHANGELOG.tr.md`.
 7. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org): `feat:`,
@@ -74,7 +74,7 @@ do not claim microphone or speaker support without testing both directions on ha
 | Gradle | 9.9.4, through the wrapper, downloaded automatically |
 | Android Gradle Plugin | 9.5.3, with its built-in Kotlin |
 | Kotlin | 2.5.0, for the plain-JVM `vectors` module only |
-| Python 3 | for `macos/scripts/update-strings.sh` and `scripts/bump-scrcpy.sh` |
+| Python 3 | for `macos/scripts/update-strings.sh`, `scripts/translations.py` and `scripts/bump-scrcpy.sh` |
 
 The Android build targets Java 21 bytecode and `minSdk` 29, which is Android 10.
 
@@ -155,7 +155,8 @@ protocol. No periodic timer on the phone, no polling, no wakelock, and filtering
 before anything is sent. Expensive work belongs on the Mac, which is on wall power. If a change
 needs a new wakeup on the phone, say why in the pull request description.
 
-No third-party dependencies. Neither shipped app has one, and neither should. Network framework,
+No new third-party dependencies. The Mac app has none, and the Android app has only Jetpack
+Compose with Material 3 for its screens and what those bring along. Network framework,
 CryptoKit, AppKit, UserNotifications, `NsdManager`, `javax.crypto` and `org.json` all ship with
 the platforms. The one exception is the `vectors` module, which runs on a plain JVM where
 `org.json` is not part of the runtime, so it declares that one dependency. Screen mirroring adds
@@ -173,45 +174,19 @@ Never hardcode a user-visible string. On Android use resource ids, `@string/sett
 and `getString(R.string.…)`, and add the English text to `values/strings.xml` first. On macOS the
 English literal is the key: `Text("Remove pairing")`, `String(localized: "Restart")`. After adding
 a new one, run `macos/scripts/update-strings.sh` with no flag to regenerate the `.strings` files,
-then fill in the translations it marked `TODO translate`.
+then fill in the Turkish it marked `TODO translate` and delete that comment.
 
 Validate what arrives. A sender's limits do not protect the receiver. Every incoming field has
 its own length check on the receiving side, and new message fields need one too.
 
-## Adding a language
+## Translations
 
-A new language is one translation file per platform and no code change on either side.
+[docs/TRANSLATING.md](docs/TRANSLATING.md) shows how far each language is and how to add or improve
+one. No code change is needed.
 
-### Android
-
-1. Copy `android/app/src/main/res/values/strings.xml` to
-   `android/app/src/main/res/values-<code>/strings.xml`.
-2. Translate the values only. Keep every `name` key, every placeholder such as `%1$s` and `%d`,
-   and every plural form as they are, or the format calls will crash at runtime.
-3. Add the code to `android/app/src/main/res/xml/locales_config.xml`:
-
-   ```xml
-   <locale android:name="<code>" />
-   ```
-
-   That list is what the Android 13+ per-app language picker offers.
-4. Build: `android/gradlew -p android :app:assembleDebug`.
-
-### macOS
-
-1. Copy `macos/Resources/Localization/en.lproj/Localizable.strings` to
-   `macos/Resources/Localization/<code>.lproj/Localizable.strings`.
-2. Translate the right-hand side only. The left-hand side is the key, which is the English source
-   literal; changing it breaks the lookup.
-3. Also copy `macos/Resources/Localization/tr.lproj/InfoPlist.strings` to your `.lproj` and
-   translate it. It holds the Local Network permission text macOS shows on first launch. There is
-   no `en.lproj` version because `Info.plist` already carries the English wording, and
-   `update-strings.sh` does not check this file, so it is easy to forget.
-4. Run `macos/scripts/update-strings.sh --check`. It reports keys that are missing from any
-   `.lproj` and keys that no longer exist in the code. CI runs the same check, so a half-finished
-   translation fails the build.
-
-The in-app language picker lists whatever it finds in the bundle, so no further step is needed.
+A text you add in English also needs its Turkish version, and CI fails without it. Other languages
+may lag behind: their users see the English text until someone translates it. Run
+`scripts/translations.py` afterwards, which updates the percentages.
 
 ## Pull requests
 
@@ -234,8 +209,9 @@ when the cask and `VERSION` disagree, and anything in `Casks/` must pass `brew s
 README.md, README.tr.md            the short front page
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELOG.md
 VERSION                            the released version; raising it publishes the next stable release
+CODE_OF_CONDUCT.md                 how we treat each other, and where to report
 NOTICE                             copyright and the additional terms under GPLv3 section 7
-THIRD-PARTY-NOTICES.md             what the Mac package bundles for screen mirroring, and the licenses
+THIRD-PARTY-NOTICES.md             what the Mac package and the APK bundle, and the licenses
 Casks/andromac.rb                  Homebrew cask; its version follows VERSION, CI checks it
 Casks/andromac@nightly.rb          the cask for the nightly release, with no version to follow
 
@@ -243,6 +219,7 @@ docs/
   GUIDE.md, GUIDE.tr.md            the user guide: install, pairing, features, settings, trust model
   PROTOCOL.md                      the wire protocol both sides are written against
   ENERGY.md                        the energy rules, where each lives, and how to measure them
+  PERF.md                          performance measurements and how to repeat them
   RELEASING.md                     the release checklist and what the pipeline does with it
   images/                          screenshots and the icon the READMEs show
 
@@ -253,19 +230,20 @@ scripts/
   setup-macos-signing.sh           creates the Mac's self-signed certificate and uploads it as
                                    secrets; --local only imports it for local builds
   pin-cask.sh                      pins the stable DMG's checksum in Casks/andromac.rb
+  translations.py                  how much of each language is translated; starts a new one
   bump-scrcpy.sh                   moves the bundled scrcpy and adb to the latest release
 
 .github/
   workflows/build.yml              verify, test, build both apps, publish the release
   workflows/codeql.yml             CodeQL on the workflow files
-  workflows/scrcpy.yml             weekly: opens an issue when scrcpy has a new release
+  workflows/scrcpy.yml             weekly: opens a pull request when scrcpy has a new release
   workflows/coderabbit.yml         asks CodeRabbit to review a Dependabot pull request
   workflows/dependabot.yml         merges a Dependabot pull request once it passed and was approved
   scripts/                         the Python behind bump-scrcpy.sh, and the merge gate's tests
   dependabot.yml                   weekly updates for the actions and the Gradle plugins
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
 
-android/                           minSdk 29, no dependencies
+android/                           minSdk 29; Compose and Material 3 are the only dependencies
   app/src/main/kotlin/dev/andromac/
     core/                          platform-free: Crypto, Session, Protocol, Store, Link, Version,
                                    FileNames, NetworkInfo, MacPick, NotificationImage, Sms,
@@ -274,7 +252,7 @@ android/                           minSdk 29, no dependencies
                                    only while there is no connection), BootReceiver
     feature/                       one file per synced thing: NotificationRelay, ClipboardBridge,
                                    BatteryReporter, MediaBridge, SystemBridge, FileTransfer,
-                                   FindPhone, UpdateCheck, Updater, and their helpers
+                                   FindPhone, LauncherApps, UpdateCheck, Updater, and their helpers
     ui/                            the activities and the Permissions model
   app/src/main/res/                values/ is English, the base language; values-tr/ is Turkish
   vectors/                         runs Crypto, Session and Protocol on a plain JVM for the scripts
@@ -288,9 +266,9 @@ macos/                             Swift package, swift-tools 6.2, macOS 14+, no
   Sources/AndroMacKit/             platform-free: Crypto, Session, Wire, Version, FileNames,
                                    PairedDevice, SealedFile, AdbOutput, ReleaseInfo,
                                    VerificationCode, NotificationAction, NotificationImage,
-                                   NotificationHistoryEntry, SMS, WebLink
+                                   NotificationHistoryEntry, SMS, WebLink, Scrcpy, PhoneApp
   Sources/AndroMac/                the app: Server (Bonjour, handshake limits, dispatch), AppState,
-                                   Store, ScreenMirror, FileTransfer, the updater and the SwiftUI views
+                                   Store, ScreenMirror, PhoneApps, FileTransfer, the updater and the SwiftUI views
   Sources/SelfTest/                the vector printer and handshake responder the scripts use
   Tests/AndroMacKitTests/          Swift Testing unit tests
   Tests/Fixtures/                  recorded GitHub release JSON the update tests read

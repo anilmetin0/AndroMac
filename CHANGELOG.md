@@ -9,160 +9,49 @@ raised. Nightly builds list their commits instead.
 
 ## Unreleased
 
-### Changed
-- AndroMac is now licensed under the GNU General Public License v3.0 or later. Everything published before 2.0.0 stays available under the MIT License. Both apps show the copyright and carry the license text.
-- **Android:** When GitHub limits update checks for a while, Updates says so and asks to try again in a few minutes, instead of saying the connection is down.
-- **Mac:** With both lists open in the panel, the clipboard keeps about four rows and notifications get the rest.
+AndroMac 2.0 opens your phone's apps in windows on the Mac. Both sides have a new design, with a faster and steadier link underneath.
 
-- On Mac, Software Update shows the installed and available versions together, with scrollable release notes.
-- The Mac uses less memory for single-line clipboard previews and stops checking the clipboard as soon as syncing stops.
-- Android uses less memory when previewing long shared text and preparing large notification pictures. It keeps only recently used media button icons.
-- Updates: a Mac copy signed for local testing can update to published builds; an update that will not install by itself is announced once with a notification, on the Mac and on the phone; the Mac checks through the system scheduler, and a phone that is up to date no longer asks GitHub again on every reconnect.
-- Notification cards behave as in macOS Notification Center: under the pointer the × shows on opened cards too, the time gives way to ›, the first action waits at the corner, and the Notifications title offers Clear All for what the panel shows. Clear reads "Sil" in Turkish, as on macOS.
-- With both Clipboard and Notifications grown, the menu bar panel grows taller too.
-- Removed text that told nothing useful (storage and key details, the Bonjour service row, "Never saved to storage" on Android); a dropped connection now says it is reconnecting.
-- An opened notification card shows the phone's actions as capsules at its trailing edge, as Notification Center does on macOS 26; Copy code, Copy text and Open link moved to the card's ⋯ menu. The × at a card's corner stays while the pointer moves onto it, so Clear can be clicked.
-- With both Clipboard and Notifications grown in the menu bar panel, the two share its height: each keeps at least half and takes what the other leaves, and both scroll inside.
-- An opened notification card or clipboard item lists its actions as Notification Center does, one full-width line each under a hairline, so none is cut short, and it opens with Notification Center's spring.
-- The menu bar panel shows the last day's notifications and stacks only those that came one after another from the same app; older ones stay in the window's history. The panel stops well above the bottom of the screen and scrolls inside.
-- The menu bar panel has a Settings button beside More. An opened section no longer sits on a grey bar, a notification card stays its normal shade once open, and pressed buttons darken as on macOS instead of shrinking.
-- Swiping a notification or a clipboard item to clear it looks and moves the same in the menu bar panel and the window; the window's clipboard history can now be swiped too.
-- In the menu bar panel, opening a notification, a stack or a clipboard item also opens its section, its chevron turned down, as clicking the section title does.
-- Settings are regrouped: General keeps startup, language and appearance; Software Update holds the version and every update switch; Privacy & security holds encryption and permissions; Advanced holds network, metrics, setup and reset. Every row has a quiet icon, and Advanced no longer centres its headings and buttons.
-- Mac banners are grouped per phone app in Notification Center instead of all under AndroMac, and an app's name no longer shows twice when it is also the title.
-- In the window's Notifications, a card shows its phone actions even after the phone dismissed the notification, greyed with the reason on hover, as the panel does.
-- Settings → Calls & screen now offers verified scrcpy updates. Install one when mirroring is idle. The bundled tools remain available as a backup.
-- The sidebar, history filters, conversation rows and settings now share the panel’s spacing and text styles.
-- The menu bar panel now has one row of phone shortcuts, a smaller player and an inline volume slider. Settings is in More.
-- Clicking a mirrored notification opens its place in notification history.
-- The panel's Sound module opens like Control Center's: the phone's ringtone, notification and alarm volumes, Ring, Vibrate and Silent as round toggles, and Sound Settings.
-- The panel's height is rounded to whole points, so a fractional height can no longer abort the app.
-- While the phone rings, the Ring tile turns into Stop; a tap stops the ring from the Mac.
-- Panel notification cards are flat, as Notification Center's: a system fill instead of glass, an 18 pt corner, no rim or shadow; an opened stack's Show less and × are the system's glass buttons at one height.
-- Rows, section titles and cards under the pointer lighten as the Battery menu's items do; before, the highlight was barely visible.
-- The phone box and Sound are rounded less than the tiles, as Control Center's wide modules are; the phone switcher's selected segment is grey, not the accent colour, and readable in light mode.
-- In the window's Notifications, a card's × sits on its own rounded corner, as in the panel, not off it between two cards.
-- A scrolled notification list fades under its title without the blurred band.
-- The panel's modules share Control Center's rounding and height: the phone box, the tiles, the track, the notification cards and a new Sound module with its title.
-- Liquid Glass stays on the controls that float over content, as Apple's guidance has it: cards in the window, the sidebar's phone card, onboarding, pairing and update panels use the system fill; the Messages field is a capsule.
-- Notification cards line up with the phone box and tiles above them; a stack's cards under the top one are narrower, as in Notification Center.
-- Right-click Screen or Files for their settings.
-- Ring, Screen, Messages and Files are Control Center's wide glass tiles, two by two, each with its state.
-- A notification's corner × opens into Clear, or Clear All on a stack, under the pointer.
-- General has Appearance (Light, Dark, Auto) and an accent colour, drawn as System Settings draws them.
-- Messages looks like Apple Messages: grey initials or a person for a number, the list's own selection, full names.
-- The phone switcher is the system's segmented control, with the Liquid Glass lens.
-- Clicking the phone card in the window no longer makes the window grow; the phone badge is the same everywhere.
-- Notification icons are Notification Center's size; actions are capsules; Clear stays on one line while swiping; the clipboard row's copy button is glass.
-- Sidebar icons are coloured tiles by default.
+### Before you update
+- Update both the Mac and the phone. When the two run different releases, each says which side is behind.
+- Auto-connect is always on now. A phone you had disconnected connects again; use Forget for one you no longer want.
+- AndroMac is now licensed under the GNU General Public License v3.0 or later. Everything published before 2.0.0 stays available under the MIT License.
 
-- The track card's blurred cover no longer covers the buttons above it: Ring, Screen, the gear and ⋯ take clicks again.
-- The phone volume slider stays where it is released instead of jumping back for a moment.
-- When the Mac and the phone run different AndroMac releases, both say which side is behind, with an Update button.
-- A long notification in the window shows four lines and Show more; its picture opens whole.
-- Switching phones in the panel sizes the panel to that phone instead of keeping an empty gap.
-- **Notifications as Notification Center shows them.** Each one on its own rounded card, lighter
-  than the panel in both light and dark mode; several from one app stack, the cards under the top
-  one edging out below it, and a click on them opens the stack under the app's name with Show less.
-- The track card puts the controls in the middle under the track, with the player's own
-  buttons (Spotify's shuffle and like, Apple Music's favourite) at either end.
-- Ring, Screen, Messages and Files and the phone's heading tile are Liquid Glass, as Control
-  Center's modules are.
-- The trackpad ticks as a swipe passes the point where letting go clears the notification,
-  and as a swiped row snaps open.
-- Swiping a folded stack takes its edges along and Clear removes the whole stack.
-- A click anywhere on a folded stack opens it, a click on its app's name folds it, and the
-  whole Clipboard and Notifications title row grows the list, not only its chevron.
-- After a Mac restart the phone no longer keeps a dead link: the Mac's knock makes it ping, and
-  without an answer it reconnects within seconds.
-- Notification cards follow Notification Center: the title in bold with the time at the far
-  end, up to two lines of text, an opened stack headed by the app's name with Show less and a
-  round Clear for the whole stack; its cards slide out from under one another.
-- When the Mac's address changes it knocks on the phones that are away, so they look it up
-  again instead of dialling the old address.
-- Notifications stack by app across the whole list, as Notification Center groups them; the
-  cards lose their outline. The track card shows a larger cover with the controls beside it
-  on a deeper blur of the art; the letter badge on the cover is gone.
-- Last seen: the Mac's sidebar card and the phone's home screen say when the other side was
-  last connected. The panel's second Settings row is gone; the header's gear stays.
-- An opened notification keeps its icon and title line, shows its whole text beside its picture,
-  and puts its buttons in one row of equal widths, as Notification Center does.
-- **The panel grows and shrinks smoothly** when a list opens or a row unfolds, instead of jumping
-  to its new height. Rows scrolled under a section title fade and blur instead of being cut.
-- **Album art on the Mac.** What is playing shows the track's cover, with the player's icon on its
-  corner, over the same cover blurred into a backdrop. The phone sends it once per track.
-- The round Ring, Screen, Messages and Files buttons light up less under the pointer.
-- Settings → Advanced opens from its title too, not only from its arrow; Reset AndroMac sits on a
-  row with what it does.
-- **On the phone, Material 3 lists and corners.** Grouped settings rows use Material's segmented
-  list, and cards take the theme's corner size.
-- The phone app moves at the Mac app's speed: shorter, less bouncy animations.
-- The phone asks for local network access when you tap Pair or Connect, not as soon as the app opens: Android 17 shows it as a list of devices to choose from.
-- Settings on the phone has a Developer section that shares a bug report: versions, connection state and the app's recent log.
-- On the phone, the sync tiles and every Settings row have an icon.
-- **A plainer menu bar panel.** Rows on the panel's own material, as in the system's menus; glass
-  only on buttons. The phone's name, state and battery share a line. Ring, Screen, Messages and
-  Files are four round buttons with their names under them. What is playing sits as in Now
-  Playing, with the volume and ringer under it. Each clipboard row shows which device it came from
-  and when. To switch phones, click a name or drag the glass between them.
-- **Auto-connect is always on.** The phone and the Mac connect by themselves whenever they share a
-  network; the switch and Disconnect are gone on both sides. A phone that had it off comes back.
-- **Settings say less.** The line under each page title and the notes that repeated a setting's
-  name are gone. Phones come first on the Phones page; addresses and key fingerprints show only on
-  hover.
-- **A tidier phone app.** The home screen fits on one screen when connected: smaller Send to Mac
-  buttons, one-line sync rows, no raw addresses. Settings screens drop developer terms.
-- **More from the panel itself.** Clipboard rows and notifications open in place, with the
-  whole text to select and Copy or Open link under it. "Show 2 more" grows a list inside the
-  panel; the section title opens the full history in the window.
-- **A page's settings open beside it without moving anything.** The window widens by the
-  settings' width and the list keeps its place.
-- **Notifications look and clear as in Notification Center.** In the window each one sits on its
-  own glass card, with the app and time above the title. Swipe one left, in the window or the
-  panel, and Clear appears beside it; a swipe across the whole row clears it at once. × on a
-  card's corner under the pointer and Clear in the right-click menu do the same. Copies in the
-  panel swipe away too, and a double click copies one, or a notification's code.
-- Settings is one click away: a gear sits beside the phone's name in the panel. The phone's name
-  there, and its card on top of the window's sidebar, open the phone's own page.
-- While the phone charges, the menu bar shows a bolt beside its percentage, and the panel shows
-  the battery with the bolt inside, as macOS does for its own.
-- Files sent together arrive under one notification that names them all, on the Mac and on the
-  phone; clicking it on the Mac selects every one of them in Finder.
-- Notification cards keep the time in the same corner, and show their buttons only while the
-  phone still has the notification. Long lines of dashes in a copied text shrink in the lists.
-- The phone's page in the window holds its calls too, laid out as the settings pages are; the
-  window lets the desktop show through, blurred. In the panel the phone heads it on a tile, the ×
-  on a notification sits on the row's far corner, and a swipe uncovers a full-height Clear.
-- Notifications from one app stack in the panel, as in Notification Center, with "2 more from …"
-  under the newest. A right click offers Mute for 1 Hour, Mute for Today, Deliver Quietly, Turn
-  Off and Notification Settings; a banner offers Mute for 1 Hour and Turn Off. A muted or quiet
-  app's notifications still reach the list, with no banner and no sound.
-- The panel's sections open like Other Networks in the Wi-Fi menu: a chevron that turns, the
-  opened title on a faint bar. The Apps page picks Banner, Quietly or Off per app on this Mac, and
-  shows a moon while an app is muted. The panel ends on an AndroMac Settings… row, as system menus do; a notification's × is back on its top-left corner with a bigger target, and rows fade as a list opens. In the window no row sits apart on its own card, and rows in the panel and the window light up under the pointer as brightly as a menu item. Long rules (-----) shrink in the panel's clipboard rows too.
+### New
+- **Phone apps in their own windows.** Click an app on the new Apps page, or right-click a notification, and the app opens in a window you can resize. The phone's own screen stays as it was.
+- **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. Clipboard items and notifications open in place, with the whole text and their actions, and both lists grow inside the panel.
+- **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. A right click mutes an app for an hour or a day, or delivers it quietly. Copying a verification code takes one click.
+- **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are regrouped, and you can pick light or dark and an accent colour.
+- **What is playing.** The track's cover, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
+- **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
+- **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale.
+- **More control over notifications on the Mac.** Settings for each phone, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
+- Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates.
+- Choose the folder for received files. Files sent together arrive under one notification.
+- An alert when the phone is fully charged, and the Mac's battery on the phone.
+- A keyboard setting for screen mirroring and app windows that types letters such as ş, ğ and ı.
+- AndroMac is ready for more languages. The README shows how far each one is, and [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) shows how to help.
+- The phone's Developer settings can share a bug report. It leaves out file names, addresses and what you copied.
 
 ### Fixed
+- Copies made on the phone reach the Mac without opening the panel, also when they are seconds apart or the link had silently dropped.
+- After a restart of the Mac, or a new address, the phone reconnects within seconds.
+- A large file no longer drops the connection on a slow network, and a file that could not be sent is reported instead of vanishing.
+- With several phones, one that joins the network no longer takes the panel, Messages and dropped files away from the phone in use.
+- Notifications cleared on the Mac do not come back when the phone reconnects.
+- An unsent text message survives a short disconnection.
+- Forgetting a phone removes its notifications and waiting files; forgetting the last one clears both histories.
+- Clear All in the panel asks first when it would clear the whole history.
+- Quitting the windows with ⌘Q no longer closes a pairing or file prompt without an answer.
+- An update waits until a call has ended.
+- Text copied from a password manager is no longer shown in the panel.
+- Files can be received on external drives that are not APFS, and an unplugged drive does not reset the chosen folder.
+- Turning down the code of a new Mac keeps the phone paired with the one it had.
+- The phone says so when a received file is damaged, shows one result for files sent together, and waits for a transfer to end before it installs an update.
+- Long button titles on notifications move to the next line instead of being cut.
 
-- Copies made on the phone reach the Mac again without opening the panel. A link the network had
-  silently dropped now reconnects within four seconds of the next copy, and a phone left with
-  auto-connect off no longer stays away.
-- Away from the Mac's network the phone stops retrying every few minutes and waits for a network
-  change instead.
-- Clicking a received file's notification shows the file in Finder without also opening the AndroMac window.
-- Settings and the other windows open in front of the app you were in, also when they take a
-  moment to appear the first time.
-- Update, pairing, file and share windows come forward as an app's windows do: they take the
-  focus and show in the Dock, ⌘-Tab and App Exposé.
-- The menu bar panel closes when it opens a window, and a window that was already open shows
-  where it is.
-- A copy on the phone reaches the Mac without opening the panel more often: buttons such as
-  "Copy link address" and "Kodu kopyala" count as a copy, and a copy made while the phone was
-  still reconnecting goes once the link is back.
-- Copies made a few seconds apart on a Galaxy phone all reach the Mac, and a copy goes as soon
-  as the phone shows "Copied". Before, a second copy within 8 seconds was dropped.
-- Stopping AndroMac from the phone's Active apps list no longer turns off copy sync until
-  Accessibility is toggled. With the permission granted once over adb (`adb shell pm grant
-  dev.andromac android.permission.WRITE_SECURE_SETTINGS`), the app turns it back on itself.
+### Performance
+- Both apps use less memory for clipboard previews, notification pictures and icons, and the Mac stops checking the clipboard as soon as syncing stops.
+- Away from the Mac's network the phone waits for a network change instead of retrying.
 
 ## 1.12.0 - 2026-11-24
 

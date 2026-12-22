@@ -9,7 +9,7 @@ adaptive
 ## Stack
 
 - macOS: SwiftUI with AppKit where SwiftUI falls short; menu bar app (MenuBarExtra panel) plus one main window. Supports macOS 14 and later: Liquid Glass on macOS 26, the same layout on plain materials on 14 and 15.
-- Android: moving from XML views to Jetpack Compose with Material 3 (Expressive components) for the redesign. minSdk 29, targetSdk 37.
+- Android: Jetpack Compose with Material 3 (Expressive components). minSdk 29, targetSdk 37.
 
 ## Users
 

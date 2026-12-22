@@ -135,7 +135,7 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 ### Evden uzaktayken
 
-Önce aynı Wi-Fi ağında eşle. AndroMac bağlıyken iki cihazda da Tailscale veya kendi VPN’ini aç.
+Önce aynı Wi-Fi ağında eşleştir. AndroMac bağlıyken iki cihazda da Tailscale veya kendi VPN’ini aç.
 Telefon böylece Mac’in VPN adreslerini öğrenir. Dışarıdayken iki cihazda da VPN açık olsun.
 Mac’in uyanık kalması ve AndroMac’in çalışması gerekir.
 
@@ -177,11 +177,12 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar, Ayarlar → Bağlantı'dan aralarında geçiş yapılır. |
 | Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde Kodu kopyala çıkar, panel de kod için bir kopyalama düğmesi gösterir. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |
+| Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, boyutlandırılabilen kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |
 | Güncellemeler | İki taraf | İki uygulama da günde bir kez denetler ve güncellemeyi kendisi kurar. Bkz. [Güncellemeler](#güncellemeler). |
 
 Mesajlar özelliği SMS’i destekler. Eşitleme Wi-Fi veya kendi VPN’in üzerinden çalışır. Arama
-denetimleri için telefonu Mac’le Bluetooth üzerinden eşle.
+denetimleri için telefonu Mac’le Bluetooth üzerinden eşleştir.
 
 ### Mac'ten dosya gönderme
 
@@ -241,6 +242,20 @@ Kablosuz hata ayıklama kapalıyken panel bunu söyler; **Telefonda aç** o ayar
 açılınca Mac kendiliğinden devam eder. **Aramalar ve ekran → Ekran yansıtma** bölümünde bir profil seç veya uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
 
 Panelde yansıtma düğmesine sağ tıklayarak da ayarları değiştirebilirsin. Son değişiklikten sonra açık yansıtma oturumları kısa süreliğine yeniden başlar. Sol ⌘ veya ⌥ ile G gerçek boyutu gösterir, W siyah kenarları kaldırır, R telefonu döndürür, F tam ekranı açar.
+
+Yazarken ş, ğ ya da ı gibi harfler telefona gitmiyorsa aynı ayarlardan **Telefonun klavye düzeniyle yaz**'ı aç. Telefon klavyeni kendisine takılmış gibi görür; bu yüzden telefonun ayarlarında **Fiziksel klavye** altından Mac'tekiyle aynı düzeni seç.
+
+#### Telefon uygulamasını kendi penceresinde açma
+
+AndroMac penceresinde **Uygulamalar**'ı aç ve bir uygulamaya tıkla. Uygulama kendi penceresinde,
+telefonun yalnızca onun için açtığı bir ekranda çalışır. Telefonun kendi ekranı olduğu gibi kalır.
+Pencereyi boyutlandırınca uygulama yeni boyuta göre yerleşir. Bir bildirime sağ tıklayıp **Pencerede
+Aç**'ı da seçebilirsin. Zaten açık olan uygulama öne gelir; simgesinin altındaki nokta açık olduğunu
+gösterir.
+
+Ekran yansıtmayla aynı bağlantıyı ve kalite ayarlarını kullanır, yani Kablosuz hata ayıklama açık
+olmalı. Telefonun sesi ilk pencereden gelir, sonrakiler sessizdir. Banka ve video uygulamaları gibi
+bazıları buna izin vermez; siyah bir pencere gösterir ya da telefonda açılır.
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`
@@ -308,17 +323,18 @@ sayfanın ayarlarını listenin yanında açar.
 | Mesajlar | Solda telefonun SMS konuşmaları, sağda açık olan. ⌘N yeni mesaj başlatır, ⌘⇧M sayfayı her yerden açar. |
 | Bildirimler | Bildirim geçmişi, arama, temizleme, **Telefon bildirimlerini göster** ve **Bildirim sesi çal**. **Telefonu kullanırken bildirimleri sessize al** başlangıçta kapalıdır. Bu seçenek etkinse telefonun ekranı ve kilidi açıkken bildirimler panelde kalır, Mac’te ses çalmaz ve afiş görünmez. Aramalarda ve Kodu kopyala eylemi olan bildirimlerde ses çalar ve afiş görünür. Telefonda **Sadece telefon kilitliyken** açıksa kilit açıkken bildirimler Mac’e hiç gönderilmez. |
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
-| Uygulamalar | Telefondaki her uygulama için Tam, Sadece başlık ya da Kapalı. |
+| Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
 | Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pili ile çalanı gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
-| Dosyalar | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
-| Aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
-| Ekran yansıtma | Kalite, uzun kenar, bit hızı, kare hızı, kodek, ses kaynağı, telefon ekranı, uyanık tutma ve her zaman üstte. |
-| İzinler | Bildirimler, Yerel Ağ, Bluetooth, Mikrofon ve Anahtar Zinciri erişimi; her biri ilgili Sistem Ayarları bölmesini açan bir düğmeyle. |
-| Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
+| Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
+| Eşitleme ve paylaşım | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
+| Aramalar ve ekran, aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Aramalar ve ekran, yansıtma | Kalite, uzun kenar, bit hızı, kare hızı, kodek, ses kaynağı, telefon ekranı, uyanık tutma, her zaman üstte ve klavye düzeni. |
+| Gizlilik ve güvenlik | Bildirimler, Yerel Ağ, Bluetooth, Mikrofon ve Anahtar Zinciri erişimi; her biri ilgili Sistem Ayarları bölmesini açan bir düğmeyle. |
+| Yazılım güncelleme | Bkz. [Güncellemeler](#güncellemeler). |
 | Gelişmiş | Gizlilik notu, eşitlemenin Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelendiğini açıklar. **Ağ**'da Mac'in adresi, Bonjour hizmeti ve Yerel Ağ iznine bir kestirme var. **Ölçümler**'de her telefon için saatlik mesaj, trafik ve yeniden bağlanma. |
 
-Bildirim ve pano geçmişi için ayrı ayrı Hiçbir zaman, 1, 7 veya 30 gün seçebilirsiniz. Mac geçmişi yüklerken ve kayıt eklerken süresi dolanları siler. Yalnızca uygulama adı, afişte içeriği, görselleri ve mesaj eylemlerini gizler. Sadece başlık ise geçmişe giden içeriği de telefonda sınırlar.
+Bildirim ve pano geçmişi için ayrı ayrı Hiçbir zaman, 1, 7 veya 30 gün seçebilirsin. Mac geçmişi yüklerken ve kayıt eklerken süresi dolanları siler. Yalnızca uygulama adı, afişte içeriği, görselleri ve mesaj eylemlerini gizler. Sadece başlık ise geçmişe giden içeriği de telefonda sınırlar.
 
 Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir saatliğine, bu akşam 18.00’e, yarın 08.00’e kadar ya da tekrar açana kadar susturabilirsin. Bu seçenek aramaları ve kodları da kapsar. Birden fazla telefon eşliyse her biri için ortak ayarları, sessiz afişleri, yalnızca geçmişi veya kapalı seçeneğini kullanabilirsin.
 

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Out of scope: SMS, call control, more than one Mac, and access over the internet. Requests for those will be closed.
+        Out of scope: MMS, RCS and access over the internet. Requests for those will be closed.
 
         A feature must also fit the energy contract in [docs/ENERGY.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/ENERGY.md): no periodic timer, polling or wakelock on the phone.
 

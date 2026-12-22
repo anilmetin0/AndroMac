@@ -8,7 +8,7 @@
 - [ ] Both apps build: `macos/build.sh` and `android/gradlew -p android :app:assembleDebug`.
 - [ ] Unit tests pass: `(cd macos && swift test)` and `android/gradlew -p android :vectors:test`. New pure logic comes with a test.
 - [ ] If this touches crypto, the handshake, framing or the message set: `scripts/verify-crypto.sh` and `scripts/verify-handshake.sh` pass, and `docs/PROTOCOL.md` is updated.
-- [ ] If this adds or changes user-visible strings: `macos/scripts/update-strings.sh --check` passes.
+- [ ] If this adds or changes user-visible strings: `macos/scripts/update-strings.sh --check` and `scripts/translations.py --check` pass.
 - [ ] The energy contract in `docs/ENERGY.md` still holds. If this adds a wakeup on the phone, the description says why.
 - [ ] No new third-party dependency, or the description explains why the platform cannot do it.
 - [ ] If users will notice this: an entry under `## Unreleased` in `CHANGELOG.md` and `CHANGELOG.tr.md`.
