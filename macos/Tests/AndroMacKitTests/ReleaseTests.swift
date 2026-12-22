@@ -23,7 +23,8 @@ struct ReleaseTests {
     @Test func signerRequirementCompilesAndPinsTheApp() {
         var requirement: SecRequirement?
         #expect(SecRequirementCreateWithString(Release.signerRequirement as CFString, [], &requirement) == errSecSuccess)
-        #expect(Release.signerRequirement.hasPrefix(#"identifier "dev.andromac" and certificate leaf = H""#))
+        #expect(Release.signerRequirement.hasPrefix(#"identifier "dev.andromac" and ("#))
+        #expect(!Release.signerRequirement.contains("\n"))
     }
 
     private func release(_ version: AppVersion, build: Int?, beta: Bool = false) -> Release {

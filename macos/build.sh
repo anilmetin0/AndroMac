@@ -119,7 +119,13 @@ if [[ -z "${CODESIGN_IDENTITY:-}" ]] && security find-certificate -c "$SELF_SIGN
     CODESIGN_IDENTITY="$SELF_SIGNED"
 fi
 IDENTITY="${CODESIGN_IDENTITY:--}"
-SIGN=(codesign --force --sign "$IDENTITY" --timestamp=none)
+SIGN=(codesign --force --sign "$IDENTITY")
+# Notarization needs the hardened runtime and Apple's timestamp.
+if [[ "$IDENTITY" == "Developer ID Application:"* ]]; then
+    SIGN+=(--options runtime --timestamp)
+else
+    SIGN+=(--timestamp=none)
+fi
 [[ -n "${CODESIGN_KEYCHAIN:-}" ]] && SIGN+=(--keychain "$CODESIGN_KEYCHAIN")
 # Nested executables first: the bundle's signature seals them as they are.
 for helper in "$APP/Contents/MacOS/scrcpy" "$APP/Contents/MacOS/adb"; do

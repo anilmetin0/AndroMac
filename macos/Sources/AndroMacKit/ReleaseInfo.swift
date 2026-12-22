@@ -75,11 +75,16 @@ public struct Release: Equatable, Sendable {
 
     public static let repo = "anilmetin0/AndroMac"
 
-    /// The designated requirement of every published build: CI signs with the "AndroMac
-    /// Self-Signed" certificate (build.yml), pinned here by its SHA-1. A copy signed another way
-    /// (a local Apple Development build) still accepts a release that meets it.
-    public static let signerRequirement =
-        #"identifier "dev.andromac" and certificate leaf = H"d0abf67f22ff18ba19ff5c4a04ee1c5d5ab18b8c""#
+    /// What a published build is signed with: the "AndroMac Self-Signed" certificate (build.yml),
+    /// pinned by its SHA-1, or a Developer ID Application certificate of the project's own team.
+    /// Copies up to 1.12.0 accept only the first, so a release has to carry it once more before
+    /// the switch to Developer ID. A copy signed another way (a local Apple Development build)
+    /// still accepts a release that meets this.
+    public static let signerRequirement = #"""
+        identifier "dev.andromac" and (certificate leaf = H"d0abf67f22ff18ba19ff5c4a04ee1c5d5ab18b8c" \#
+        or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists \#
+        and certificate leaf[subject.OU] = "4FHPU4QAXA"))
+        """#
 
     /// The page that always points at the current stable build, whatever the version is.
     ///
