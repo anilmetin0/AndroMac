@@ -35,8 +35,8 @@ import dev.andromac.ui.theme.AndroMacTheme
 /**
  * The share-sheet target ("Send to Mac"). Files queue without opening a screen.
  * Text without a stream goes out as a `clipboard` message
- * (PROTOCOL §5); streams are queued in [FileTransfer], which opens them right here while the
- * sheet's temporary read grant is still valid. Nothing is persisted.
+ * (PROTOCOL §5); streams are queued in [FileTransfer], which opens them while this activity,
+ * and with it the sheet's temporary read grant, is still there. Nothing is persisted.
  *
  * This is an EXPORTED activity, so it only ever reads what the intent carries — it never
  * touches the clipboard itself (see [ClipHelperActivity]) and accepts `content://` Uris only.
@@ -74,19 +74,27 @@ class ShareActivity : ComponentActivity() {
                 getString(if (sent) R.string.clip_sent else R.string.clip_offline)
             }
             !store.fileTransfer -> getString(R.string.file_disabled)
-            else -> {
-                val waiting = !Link.isConnected
-                val dropped = FileTransfer.enqueue(this, streams)
-                val queued = streams.size - dropped
-                // One dial now, also with auto-connect off: the user is waiting on this link.
-                if (waiting && queued > 0) LinkService.start(this, LinkService.ACTION_CONNECT)
-                if (queued == 0) getString(R.string.file_none_queued)
-                else (if (waiting) resources.getQuantityString(R.plurals.file_waiting, queued, queued, mac)
-                      else resources.getQuantityString(R.plurals.file_queued, queued, queued)) +
-                    if (dropped > 0) "\n" + getString(R.string.file_dropped, dropped) else ""
-            }
+            else -> { queueFiles(streams, mac); return }
         }
         done(message)
+    }
+
+    /** Off the main thread: opening a file of a cloud provider can download it first. */
+    private fun queueFiles(streams: List<Uri>, mac: String) {
+        // One dial now, also with auto-connect off: the user is waiting on this link.
+        if (!Link.isConnected) LinkService.start(this, LinkService.ACTION_CONNECT)
+        Thread {
+            val dropped = FileTransfer.enqueue(this, streams)
+            val queued = streams.size - dropped
+            runOnUiThread {
+                done(
+                    if (queued == 0) getString(R.string.file_none_queued)
+                    else (if (Link.isConnected) resources.getQuantityString(R.plurals.file_queued, queued, queued)
+                          else resources.getQuantityString(R.plurals.file_waiting, queued, queued, mac)) +
+                        if (dropped > 0) "\n" + getString(R.string.file_dropped, dropped) else ""
+                )
+            }
+        }.start()
     }
 
     /** One tap sends; Cancel, Back or tapping outside sends nothing. */

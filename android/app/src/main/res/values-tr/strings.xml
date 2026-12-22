@@ -5,8 +5,8 @@
 
     <!-- status -->
     <string name="pair">Eşleştir</string>
-    <string name="unpair">Bu Mac\'i unut</string>
-    <string name="unpair_confirm">Bu Mac\'i yeniden kullanmak için eşleştirmen gerekir.</string>
+    <string name="unpair">Bu Mac’i unut</string>
+    <string name="unpair_confirm">Bu Mac’i yeniden kullanmak için eşleştirmen gerekir.</string>
     <string name="state_connected">Bağlı</string>
     <string name="state_searching">Mac aranıyor…</string>
     <string name="state_unpaired">Eşleştirilmemiş</string>
@@ -17,13 +17,13 @@
 
     <!-- onboarding -->
     <string name="onboarding_title">Bağlanmak için</string>
-    <string name="onboarding_step1">Mac\'te AndroMac\'i aç</string>
+    <string name="onboarding_step1">Mac’te AndroMac’i aç</string>
     <string name="onboarding_step1_found">Mac ağda görüldü</string>
     <string name="onboarding_step1_missing">Mac ağda bulunamadı</string>
     <string name="onboarding_step2">Aynı Wi-Fi ağında ol</string>
     <string name="onboarding_step2_ok">Telefon: %1$s</string>
     <string name="onboarding_step2_none">Wi-Fi bağlantısı yok</string>
-    <string name="onboarding_step3">Eşleştir\'e dokun, kodu karşılaştır</string>
+    <string name="onboarding_step3">Eşleştir’e dokun, kodu karşılaştır</string>
     <string name="onboarding_step3_ready">Hazır</string>
     <string name="onboarding_step3_waiting">Önceki adımları tamamla</string>
     <string name="onboarding_help">Bağlanamıyorum</string>
@@ -34,60 +34,60 @@
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_done">Bitti</string>
     <string name="onboarding_progress">Adım %1$d / %2$d</string>
-    <string name="onboarding_welcome_title">Telefonun, Mac\'inde</string>
+    <string name="onboarding_welcome_title">Telefonun, Mac’inde</string>
     <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar Wi-Fi veya kendi VPN’in üzerinden Mac’inde</string>
     <string name="onboarding_required_title">Gerekli izinler</string>
     <string name="onboarding_required_body">Bunlar olmadan AndroMac bağlanamaz, bildirimleri de aktaramaz</string>
     <string name="onboarding_recommended_title">Önerilen</string>
     <string name="onboarding_optional_title">İsteğe bağlı</string>
     <string name="onboarding_optional_body">Yalnızca kullanacaklarını aç</string>
-    <string name="onboarding_connect_title">Mac\'ine bağlan</string>
+    <string name="onboarding_connect_title">Mac’ine bağlan</string>
 
     <!-- help screen -->
     <string name="help_title">Bağlantı yardımı</string>
     <string name="help_section_state">Şu anki durum</string>
     <string name="help_section_how">Nasıl çalışır</string>
     <string name="help_mac_missing">Mac bulunamıyor</string>
-    <string name="help_mac_missing_steps">• Mac\'te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağı ya da cihaz izolasyonu açık olabilir; bu ağlarda cihazlar birbirini göremez.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
+    <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağı ya da cihaz izolasyonu açık olabilir; bu ağlarda cihazlar birbirini göremez.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
     <string name="help_link_drops">Bağlantı kopuyor</string>
-    <string name="help_link_drops_steps">• Pil optimizasyonundan muaf tut (Ayarlar → İzinler).\n• Router\'da \"AP izolasyonu\" kapalı olmalı.</string>
+    <string name="help_link_drops_steps">• Pil optimizasyonundan muaf tut (Ayarlar → İzinler).\n• Router’da \"AP izolasyonu\" kapalı olmalı.</string>
     <string name="help_notifications_missing">Bildirimler gelmiyor</string>
     <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
-    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac\'in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
+    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac’in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
 
     <!-- header -->
     <string name="back">Geri</string>
     <string name="more">Diğer</string>
 
     <!-- main screen sections -->
-    <string name="home_section_actions">Mac\'e gönder</string>
+    <string name="home_section_actions">Mac’e gönder</string>
     <string name="home_files">Dosyalar</string>
-    <string name="home_send_files">Mac\'e dosya gönder</string>
-    <string name="home_notifications_note">Mac\'te görünür</string>
+    <string name="home_send_files">Mac’e dosya gönder</string>
+    <string name="home_notifications_note">Mac’te görünür</string>
     <string name="home_clipboard_note">İki yönde kopyala, yapıştır</string>
-    <string name="section_sync">Senkronizasyon</string>
+    <string name="section_sync">Eşitleme</string>
 
     <!-- setup -->
     <string name="setup_notif_title">Bildirim erişimi</string>
-    <string name="setup_notif_note">Bildirimleri Mac\'ine aktarır. Gri görünüyorsa: Uygulama bilgisi → ⋮ → Kısıtlı ayarlara izin ver</string>
+    <string name="setup_notif_note">Bildirimleri Mac’ine aktarır. Gri görünüyorsa: Uygulama bilgisi → ⋮ → Kısıtlı ayarlara izin ver</string>
     <string name="permission_banner_title">Gerekli izinleri ver</string>
     <string name="permission_banner_dismiss">Kapat</string>
     <string name="setup_local_network_title">Yerel ağ erişimi</string>
-    <string name="setup_local_network_note">Mac\'ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
+    <string name="setup_local_network_note">Mac’ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
     <string name="setup_post_notif_title">AndroMac bildirimleri</string>
-    <string name="setup_post_notif_note">Bağlantı durumu ve Mac\'in panosu için</string>
+    <string name="setup_post_notif_note">Bağlantı durumu ve Mac’in panosu için</string>
     <string name="setup_battery_title">Sınırsız pil kullanımı</string>
     <string name="setup_battery_note">Bağlantının kopmasını önler</string>
     <string name="setup_dnd_title">Rahatsız Etmeyin erişimi</string>
-    <string name="setup_dnd_note">Telefonu Mac\'ten sessize al</string>
+    <string name="setup_dnd_note">Telefonu Mac’ten sessize al</string>
     <string name="setup_overlay_title">Diğer uygulamaların üzerinde göster</string>
     <string name="setup_overlay_note">Mac, telefona dokunmadan panoyu okuyabilir</string>
-    <string name="setup_bt_title">Mac\'te aramalar</string>
-    <string name="setup_bt_note">Aramaları Bluetooth ile Mac\'ten yanıtla</string>
+    <string name="setup_bt_title">Mac’te aramalar</string>
+    <string name="setup_bt_note">Aramaları Bluetooth ile Mac’ten yanıtla</string>
     <string name="setup_sms_title">SMS</string>
-    <string name="setup_sms_note">Mac\'ten SMS oku ve gönder</string>
+    <string name="setup_sms_note">Mac’ten SMS oku ve gönder</string>
     <string name="setup_contacts_title">Kişiler</string>
     <string name="setup_contacts_note">Numara yerine isim göster</string>
 
@@ -108,7 +108,7 @@
     <!-- bağlantı ekranı -->
     <string name="settings_connection">Bağlantı</string>
     <string name="connection_title">Bağlantı</string>
-    <string name="connection_section_macs">Mac\'ler</string>
+    <string name="connection_section_macs">Mac’ler</string>
     <string name="mac_add">Başka bir Mac eşleştir</string>
     <string name="mac_in_use">Kullanımda</string>
     <string name="mac_last_seen">Son görülme %1$s</string>
@@ -134,13 +134,13 @@
     <string name="settings_sync_sharing">Eşitleme ve paylaşım</string>
     <string name="settings_mac_address">Mac adresi</string>
     <string name="settings_mac_address_auto">Otomatik</string>
-    <string name="settings_mac_address_pair">Önce bir Mac eşle</string>
+    <string name="settings_mac_address_pair">Önce bir Mac eşleştir</string>
     <string name="settings_mac_address_label">IP adresi veya ana makine adı</string>
     <string name="settings_mac_address_hint">Otomatik bulma için boş bırak. IPv6 adresine bağlantı noktası eklemek için [IPv6]:port biçimini kullan.</string>
     <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
     <string name="settings_mac_address_save">Kaydet</string>
     <string name="help_away">Evden uzaktayken</string>
-    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşle. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
+    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_battery_note">Telefon pili Mac’te</string>
@@ -149,9 +149,9 @@
     <string name="calls_summary_ready">Yakındaki cihazlar izni verildi</string>
     <string name="calls_summary_allow">Yakındaki cihazlar iznini ver</string>
     <string name="version_mismatch_title">Sürümler farklı</string>
-    <string name="version_mismatch_mac_older">%1$s AndroMac %2$s kullanıyor. Mac\'te güncellemek için dokunun</string>
-    <string name="version_mismatch_phone_older">Mac daha yeni bir AndroMac kullanıyor. Bu telefonu güncellemek için dokunun</string>
-    <string name="version_mismatch_sent">Mac\'te güncelleme başlatıldı</string>
+    <string name="version_mismatch_mac_older">%1$s AndroMac %2$s kullanıyor. Mac’te güncellemek için dokun</string>
+    <string name="version_mismatch_phone_older">Mac daha yeni bir AndroMac kullanıyor. Bu telefonu güncellemek için dokun</string>
+    <string name="version_mismatch_sent">Mac’te güncelleme başlatıldı</string>
     <string name="update_card_title">Güncelleme var</string>
     <string name="update_card_body">AndroMac %1$s · kurmak için dokun</string>
 
@@ -159,13 +159,13 @@
     <string name="update_title">Güncellemeler</string>
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
-    <string name="update_check_note">Günde bir kez GitHub\'a bakar</string>
+    <string name="update_check_note">Günde bir kez GitHub’a bakar</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
     <string name="update_status_available">%1$s mevcut · %2$s denetlendi</string>
     <string name="update_status_busy">GitHub şu an yoğun. Birkaç dakika sonra yeniden dene.</string>
-    <string name="update_status_error">GitHub\'a ulaşılamadı. Bağlantını kontrol et.</string>
+    <string name="update_status_error">GitHub’a ulaşılamadı. Bağlantını kontrol et.</string>
     <string name="update_downloading">İndiriliyor…</string>
     <string name="update_verifying">İndirilen dosya doğrulanıyor…</string>
     <string name="update_installing">Kuruluyor…</string>
@@ -186,7 +186,7 @@
     <string name="update_download_install">İndir ve kur</string>
     <string name="update_retry">Yeniden dene</string>
     <string name="update_downloading_percent">İndiriliyor… %%%1$d</string>
-    <string name="update_permission">AndroMac\'in uygulama yüklemesine izin ver, sonra düğmeye yeniden dokun.</string>
+    <string name="update_permission">AndroMac’in uygulama yüklemesine izin ver, sonra düğmeye yeniden dokun.</string>
     <string name="update_failed_network">İndirme yarıda kaldı. Bağlantını kontrol et.</string>
     <string name="update_failed_checksum">İndirilen dosya sürümün sağlama toplamıyla eşleşmiyor.</string>
     <string name="update_failed_no_asset">Bu sürümde Android için indirme yok.</string>
@@ -199,8 +199,8 @@
     <string name="settings_files">Dosya aktarımı</string>
     <string name="sms_title">Mesajlar</string>
     <string name="sms_intro">Yalnızca SMS; MMS ve sohbet uygulamaları dahil değil.</string>
-    <string name="sms_enable">Mac\'te mesajlar</string>
-    <string name="sms_enable_note">Mac\'te konuşmalar ve yanıtlar</string>
+    <string name="sms_enable">Mac’te mesajlar</string>
+    <string name="sms_enable_note">Mac’te konuşmalar ve yanıtlar</string>
     <string name="sms_access">Erişim</string>
     <string name="sms_summary_on">Açık</string>
     <string name="sms_summary_allow">SMS iznini ver</string>
@@ -211,13 +211,14 @@
     <string name="file_title">Dosya aktarımı</string>
     <string name="file_intro">Dosyalar İndirilenler klasörüne kaydedilir.</string>
     <string name="file_section">Alma</string>
-    <string name="file_enable">Mac\'ten dosya al</string>
-    <string name="file_enable_note">Paylaşım menüsünde “Mac\'e gönder” de görünür</string>
+    <string name="file_enable">Mac’ten dosya al</string>
+    <string name="file_enable_note">Paylaşım menüsünde “Mac’e gönder” de görünür</string>
     <string name="file_auto_accept">Dosyaları otomatik kabul et</string>
     <string name="file_auto_accept_note">Sormadan kaydet</string>
-    <string name="share_target">Mac\'e gönder</string>
+    <string name="share_target">Mac’e gönder</string>
     <string name="file_channel">Dosya aktarımları</string>
-    <string name="file_channel_desc">Gelen dosya teklifleri, ilerleme ve alınan dosyalar</string>
+    <string name="file_channel_desc">Gelen dosya teklifleri ve tamamlanan aktarımlar</string>
+    <string name="file_channel_progress">Dosya aktarım ilerlemesi</string>
     <string name="file_offer_title">%1$s bir dosya göndermek istiyor</string>
     <string name="file_accept">Kabul et</string>
     <string name="file_decline">Reddet</string>
@@ -230,16 +231,22 @@
         <item quantity="one">%d dosya alındı</item>
         <item quantity="other">%d dosya alındı</item>
     </plurals>
-    <string name="file_sent">Mac\'e gönderildi</string>
-    <string name="file_declined">Mac\'te reddedildi</string>
+    <string name="file_sent">Mac’e gönderildi</string>
+    <plurals name="files_sent">
+        <item quantity="one">%d dosya Mac’e gönderildi</item>
+        <item quantity="other">%d dosya Mac’e gönderildi</item>
+    </plurals>
+    <string name="files_sent_some" tools:ignore="PluralsCandidate">%2$d dosyadan %1$d tanesi Mac’e gönderildi</string>
+    <string name="files_not_sent">Gönderilemeyen: %1$s</string>
+    <string name="file_declined">Mac’te reddedildi</string>
     <string name="file_failed_send">Gönderilemedi</string>
     <string name="file_failed_receive">Alınamadı</string>
     <string name="file_not_connected">%1$s bağlı değil</string>
     <string name="file_disabled">Dosya aktarımı ayarlardan kapalı</string>
     <string name="file_none_queued">Gönderilecek bir şey yok</string>
     <plurals name="file_queued">
-        <item quantity="one">%d dosya Mac\'e gönderiliyor</item>
-        <item quantity="other">%d dosya Mac\'e gönderiliyor</item>
+        <item quantity="one">%d dosya Mac’e gönderiliyor</item>
+        <item quantity="other">%d dosya Mac’e gönderiliyor</item>
     </plurals>
     <plurals name="file_waiting">
         <item quantity="one">%2$s bağlantısı bekleniyor · %1$d dosya</item>
@@ -261,23 +268,23 @@
 
     <!-- clipboard settings screen -->
     <string name="clip_title">Pano</string>
-    <string name="clip_section_incoming">Mac\'ten telefona</string>
-    <string name="clip_section_outgoing">Telefondan Mac\'e</string>
+    <string name="clip_section_incoming">Mac’ten telefona</string>
+    <string name="clip_section_outgoing">Telefondan Mac’e</string>
     <string name="clip_auto_paste">Panoya otomatik yaz</string>
-    <string name="clip_auto_paste_note">Mac\'te kopyalanan metin buraya gelir</string>
+    <string name="clip_auto_paste_note">Mac’te kopyalanan metin buraya gelir</string>
     <string name="clip_notify">Bildirim göster</string>
     <string name="clip_notify_note">Dokununca metin kopyalanır</string>
     <string name="clip_sensitive">Hassas içeriği gönderme</string>
     <string name="clip_sensitive_note">Parolalar ve tek kullanımlık kodlar telefonda kalır</string>
     <string name="setup_accessibility_title">Erişilebilirlik</string>
     <string name="copy_watcher_label">AndroMac</string>
-    <string name="copy_watcher_description">AndroMac\'ı açmadan çalıştırır: kopyaladığın hemen Mac\'e gider, Mac de panoyu isteyebilir. Yalnızca Kopyala dokunuşunu ya da Kopyalandı mesajını fark eder, sonra panoyu bir kez okur. Ekran içeriği okunmaz.</string>
+    <string name="copy_watcher_description">AndroMac’i açmadan çalıştırır: kopyaladığın hemen Mac’e gider, Mac de panoyu isteyebilir. Yalnızca Kopyala dokunuşunu ya da Kopyalandı mesajını fark eder, sonra panoyu bir kez okur. Ekran içeriği okunmaz.</string>
     <string name="clip_auto_send">Kopyaları otomatik gönder</string>
-    <string name="clip_auto_send_on">Açık, kopyalar hemen Mac\'e gider</string>
-    <string name="clip_auto_send_off">Kapalı. Erişilebilirlik\'te AndroMac\'ı aç</string>
+    <string name="clip_auto_send_on">Açık, kopyalar hemen Mac’e gider</string>
+    <string name="clip_auto_send_off">Kapalı. Erişilebilirlik’te AndroMac’i aç</string>
     <string name="copy_watcher_stuck_title">Kopyalar otomatik gönderilmiyor</string>
-    <string name="copy_watcher_stuck_body">Android Erişilebilirlik\'teki AndroMac\'ı durdurdu. Orada kapatıp yeniden aç</string>
-    <string name="clip_send_now">Panoyu Mac\'e gönder</string>
+    <string name="copy_watcher_stuck_body">Android Erişilebilirlik’teki AndroMac’i durdurdu. Orada kapatıp yeniden aç</string>
+    <string name="clip_send_now">Panoyu Mac’e gönder</string>
     <string name="clip_limitation">Hızlı Ayarlar karesinden ya da Paylaş → AndroMac ile de gönderilir.</string>
 
     <!-- app filter -->
@@ -304,21 +311,21 @@
 
     <!-- pairing -->
     <string name="pairing_title">Eşleştirme kodu</string>
-    <string name="pairing_question">Mac ekranındaki kod ile aynı mı? Değilse Reddet\'e dokun: araya giren biri olabilir.</string>
+    <string name="pairing_question">Mac ekranındaki kod ile aynı mı? Değilse Reddet’e dokun: araya giren biri olabilir.</string>
     <string name="pairing_reject">Reddet</string>
     <string name="pairing_review">Kodu karşılaştır</string>
     <string name="key_changed_title">Anahtar değişti</string>
-    <string name="key_changed_body">%1$s daha önce kaydettiğimizden farklı bir anahtar sunuyor.\n\nMac\'e uygulamayı yeniden kurduysan normaldir. Aksi hâlde araya giren biri olabilir.</string>
+    <string name="key_changed_body">%1$s daha önce kaydettiğimizden farklı bir anahtar sunuyor.\n\nMac’e uygulamayı yeniden kurduysan normaldir. Aksi hâlde araya giren biri olabilir.</string>
     <string name="key_changed_reset">Eşleştirmeyi sıfırla</string>
 
     <!-- find my phone -->
     <string name="find_channel">Telefonu bul</string>
     <string name="find_title">Telefon aranıyor</string>
-    <string name="find_text">Mac\'ten istendi</string>
+    <string name="find_text">Mac’ten istendi</string>
     <string name="find_stop">Buldum</string>
 
     <!-- service -->
-    <string name="tile_clip">Panoyu Mac\'e gönder</string>
+    <string name="tile_clip">Panoyu Mac’e gönder</string>
     <string name="tile_link">AndroMac bağlantısı</string>
     <string name="notif_listener_label">AndroMac bildirim aynası</string>
     <string name="version_footer">AndroMac %1$s</string>
@@ -335,21 +342,21 @@
     <!-- clipboard bridge -->
     <string name="clip_incoming_title">Mac panosu</string>
     <string name="clip_paste_action">Panoya yapıştır</string>
-    <string name="clip_request_title">Mac\'in panoyu istedi</string>
-    <string name="clip_request_body">Android, AndroMac\'in panoyu yalnızca ekrandayken okumasına izin verir. Göndermek için dokun.</string>
+    <string name="clip_request_title">Mac’in panoyu istedi</string>
+    <string name="clip_request_body">Android, AndroMac’in panoyu yalnızca ekrandayken okumasına izin verir. Göndermek için dokun.</string>
     <string name="clip_request_action">Panoyu gönder</string>
     <string name="test_notification_title">AndroMac testi</string>
-    <string name="test_notification_body">Bu Mac\'ine ulaştıysa bildirim aktarımı çalışıyor.</string>
+    <string name="test_notification_body">Bu Mac’ine ulaştıysa bildirim aktarımı çalışıyor.</string>
     <string name="channel_mirror">Ekran yansıtma</string>
     <string name="mirror_debugging_title">Kablosuz hata ayıklamayı aç</string>
-    <string name="mirror_debugging_body">Mac\'inin bu ekranı gösterebilmesi için gerekli. Ayarı açmak için dokun.</string>
-    <string name="mirror_developer_body">Mac\'inin bu ekranı göstermesi için Kablosuz hata ayıklama gerekli. Önce Geliştirici seçeneklerini açmak için Derleme numarasına 7 kez dokun.</string>
-    <string name="clip_sent">Mac\'e gönderildi</string>
-    <string name="clip_sent_from_clipboard">Pano Mac\'e gönderildi</string>
+    <string name="mirror_debugging_body">Mac’inin bu ekranı gösterebilmesi için gerekli. Ayarı açmak için dokun.</string>
+    <string name="mirror_developer_body">Mac’inin bu ekranı göstermesi için Kablosuz hata ayıklama gerekli. Önce Geliştirici seçeneklerini açmak için Derleme numarasına 7 kez dokun.</string>
+    <string name="clip_sent">Mac’e gönderildi</string>
+    <string name="clip_sent_from_clipboard">Pano Mac’e gönderildi</string>
     <string name="clip_pasted">Panoya kopyalandı</string>
     <string name="clip_offline">Mac bağlı değil</string>
-    <string name="clip_sensitive_blocked">Hassas içerik gönderilmedi, Ayarlar → Pano\'dan izin verebilirsin</string>
-    <string name="tile_sub_ready">Mac\'e gönder</string>
+    <string name="clip_sensitive_blocked">Hassas içerik gönderilmedi, Ayarlar → Pano’dan izin verebilirsin</string>
+    <string name="tile_sub_ready">Mac’e gönder</string>
 
     <!-- main screen details -->
     <string name="key_changed_tap">Dokunup incele</string>
@@ -375,13 +382,13 @@
     <string name="settings_title">Ayarlar</string>
     <string name="section_app">Gizlilik ve güncellemeler</string>
     <string name="settings_about">Hakkında</string>
-    <string name="settings_source">GitHub\'da AndroMac</string>
-    <string name="reset_title">AndroMac\'i sıfırla</string>
+    <string name="settings_source">GitHub’da AndroMac</string>
+    <string name="reset_title">AndroMac’i sıfırla</string>
     <string name="reset_summary">Eşleşmeyi ve tüm ayarları sil</string>
-    <string name="reset_confirm">Mac ile eşleşme, tüm ayarlar, uygulama filtresi kademeleri, pano geçmişi ve bekleyen güncelleme silinir. Mac\'in yeniden eşleşmesi gerekir.</string>
+    <string name="reset_confirm">Mac ile eşleşme, tüm ayarlar, uygulama filtresi kademeleri, pano geçmişi ve bekleyen güncelleme silinir. Mac’in yeniden eşleşmesi gerekir.</string>
     <string name="reset_action">Sıfırla</string>
 
-    <!-- main screen: status with the Mac\'s name -->
+    <!-- main screen: status with the Mac’s name -->
     <string name="pair_code_with">%1$s · kod %2$s</string>
     <string name="macs_found">Bulunan: %1$s</string>
     <string name="pairing_others">Bu ağda ayrıca: %1$s</string>
@@ -389,24 +396,24 @@
     <!-- clipboard history -->
     <string name="history_title">Pano geçmişi</string>
     <string name="history_empty">Henüz bir şey kopyalanmadı</string>
-    <string name="history_send">Mac\'e gönder</string>
+    <string name="history_send">Mac’e gönder</string>
     <string name="history_clear_confirm">Pano geçmişi temizlensin mi?</string>
     <string name="history_clear">Temizle</string>
-    <string name="history_from_mac">Mac\'ten · %1$s</string>
-    <string name="history_to_mac">Mac\'e · %1$s</string>
+    <string name="history_from_mac">Mac’ten · %1$s</string>
+    <string name="history_to_mac">Mac’e · %1$s</string>
     <string name="just_now">az önce</string>
     <string name="clip_nothing_to_send">Gönderilecek yeni bir şey yok</string>
     <!-- pairing chooser -->
     <string name="pair_choose_title">Bir Mac seç</string>
     <string name="pair_search_again">Yeniden ara</string>
-    <string name="pair_searching">Bu ağdaki Mac\'ler aranıyor…</string>
+    <string name="pair_searching">Bu ağdaki Mac’ler aranıyor…</string>
     <string name="bt_pair_channel">Bluetooth eşleştirme</string>
     <string name="bt_pair_title">%1$s ile eşleştir</string>
-    <string name="bt_pair_text">Mac\'te aramalar için dokunup eşleştir</string>
-    <string name="share_text_title">Bu metin Mac\'in panosuna kopyalansın mı?</string>
+    <string name="bt_pair_text">Mac’te aramalar için dokunup eşleştir</string>
+    <string name="share_text_title">Bu metin Mac’in panosuna kopyalansın mı?</string>
 
     <!-- redesign -->
-    <string name="pairing_secure">Uçtan uca şifreli, yalnız bu Wi-Fi\'de</string>
+    <string name="pairing_secure">Uçtan uca şifreli</string>
     <string name="state_connecting">Bağlanıyor…</string>
     <string name="settings_general">Genel</string>
     <string name="settings_bug_report">Hata raporunu paylaş</string>

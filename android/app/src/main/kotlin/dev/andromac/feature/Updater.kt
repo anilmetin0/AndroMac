@@ -39,7 +39,8 @@ import javax.net.ssl.HttpsURLConnection
  * session asks for no confirmation, which the system grants to an app updating itself
  * (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`); where it
  * does not, the system's own install dialog comes up as before. The automatic install
- * ([install] with `whenAway`) commits only once none of the app's screens is on display.
+ * ([install] with `whenAway`) commits only once none of the app's screens is on display, the user
+ * is not in a picker opened from one, and no file is moving ([commitIfAway]).
  *
  * Every way out of the work ends in [Step.Idle] or [Step.Failed], never in a state nothing
  * leaves: a dropped connection times out, a short or altered download fails its checksum, and a
@@ -58,6 +59,9 @@ object Updater {
     @Volatile
     var state: Step = Step.Idle
         private set
+
+    /** Nothing under way: a new install may start, also after one that failed. */
+    val idle: Boolean get() = state == Step.Idle || state is Step.Failed
 
     /** The session last committed, so [recheck] can tell whether it is still open. */
     @Volatile
@@ -84,8 +88,8 @@ object Updater {
      * Download, verify and start the install. Every step reaches the [addListener] listeners on
      * the main thread, so a screen can follow along; the work happens on a daemon thread of its own.
      *
-     * With [whenAway] the verified APK waits in [Step.Ready] until none of the app's activities
-     * is started, so an update never closes the screen the user is looking at. Main thread only.
+     * With [whenAway] the verified APK waits in [Step.Ready] for [commitIfAway], so an update never
+     * closes the screen the user is looking at. Main thread only.
      */
     fun install(ctx: Context, release: UpdateCheck.Release, whenAway: Boolean = false) {
         if (!whenAway) {
@@ -101,7 +105,7 @@ object Updater {
                 return
             }
         }
-        if (state != Step.Idle && state !is Step.Failed) return
+        if (!idle) return
         val app = ctx.applicationContext
         val apk = release.apk
         val sums = release.checksums
@@ -128,11 +132,11 @@ object Updater {
                 if (whenAway) {
                     publish(Step.Ready)
                     main.post {
-                        val commitNow = {
+                        pendingCommit = {
                             Thread({ commitAndDelete(app, downloaded) }, "andromac-updater")
                                 .apply { isDaemon = true }.start()
                         }
-                        if (started <= 0) commitNow() else pendingCommit = commitNow
+                        commitIfAway()
                     }
                 } else {
                     commitAndDelete(app, downloaded)
@@ -206,6 +210,20 @@ object Updater {
     private var started = 0
     private var watching = false
     private var pendingCommit: (() -> Unit)? = null
+    /** The user left for a picker or a permission screen and is on the way back. */
+    private var comingBack = false
+
+    /** Called right before a screen of ours opens a picker or asks for a permission. Main thread only. */
+    fun holdForResult() { comingBack = true }
+
+    /** From [FileTransfer], on any thread: the last file is through, so a held install may go. */
+    fun transferEnded() { main.post(::commitIfAway) }
+
+    /** Replacing the app ends its process: not under a screen, a picker's result or a file on its way. */
+    private fun commitIfAway() {
+        if (started > 0 || comingBack || FileTransfer.busy) return
+        pendingCommit?.let { pendingCommit = null; it() }
+    }
 
     /**
      * Counts started activities. Called once from [dev.andromac.App.onCreate],
@@ -220,10 +238,10 @@ object Updater {
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
                 // A rotation stops the screen only to start it again at once.
-                if (started <= 0 && !activity.isChangingConfigurations) pendingCommit?.let { pendingCommit = null; it() }
+                if (!activity.isChangingConfigurations) commitIfAway()
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: android.os.Bundle?) {}
-            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) { comingBack = false }
             override fun onActivityPaused(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: android.os.Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
@@ -267,7 +285,10 @@ object Updater {
      * install off, mobile data, no install permission, Android 11): one notification in the
      * update slot, whose tap opens the app, where the offer with its notes comes up.
      */
-    fun announce(ctx: Context, release: UpdateCheck.Release) {
+    fun announce(ctx: Context, release: UpdateCheck.Release) =
+        announce(ctx, ctx.getString(R.string.update_card_title), ctx.getString(R.string.update_card_body, release.label))
+
+    fun announce(ctx: Context, title: String, text: String) {
         val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -276,8 +297,8 @@ object Updater {
         val tap = PendingIntent.getActivity(ctx, NOTIF_CONFIRM, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(ctx.getString(R.string.update_card_title))
-            .setContentText(ctx.getString(R.string.update_card_body, release.label))
+            .setContentTitle(title)
+            .setContentText(text)
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()

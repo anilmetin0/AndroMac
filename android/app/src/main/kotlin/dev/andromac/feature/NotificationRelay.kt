@@ -55,6 +55,7 @@ class NotificationRelay : NotificationListenerService() {
         instance = this
         LinkService.startIfPaired(this)
         pushExisting()
+        MediaBridge.settingChanged()      // this access opens the media sessions too, also on a live link
     }
 
     override fun onDestroy() {

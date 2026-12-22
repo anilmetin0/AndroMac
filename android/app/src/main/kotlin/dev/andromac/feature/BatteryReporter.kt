@@ -26,30 +26,48 @@ import dev.andromac.core.Store
  * ping interval (240 s) late. A charging change is still sent at once, since it is what the
  * user just did.
  */
-class BatteryReporter(private val context: Context, private val store: Store) {
+class BatteryReporter(context: Context, private val store: Store) {
 
+    /** Not the service itself: [active] is static. */
+    private val appContext = context.applicationContext
     private var receiver: BroadcastReceiver? = null
     private var lastLevel = -1
     private var lastCharging: Boolean? = null
     private var lastFull = false
     private var lastSentAt = 0L
     private var held: JSONObject? = null
-    private val power = context.getSystemService(PowerManager::class.java)
+    private val power = appContext.getSystemService(PowerManager::class.java)
 
+    /** When the link comes up. */
+    @Synchronized
     fun start() {
+        active = this
+        register()
+    }
+
+    /** When the link drops. */
+    @Synchronized
+    fun stop() {
+        if (active === this) active = null
+        unregister()
+    }
+
+    @Synchronized
+    private fun applySetting() = if (store.syncBattery) register() else unregister()
+
+    private fun register() {
         if (!store.syncBattery || receiver != null) return
         val r = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) = report(intent)
         }
         receiver = r
         // registerReceiver returns the sticky intent immediately, so the first report is free.
-        val sticky = context.registerReceiver(r, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val sticky = appContext.registerReceiver(r, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         sticky?.let(::report)
     }
 
-    @Synchronized
-    fun stop() {
-        receiver?.let { val _ = runCatching { context.unregisterReceiver(it) } }
+    private fun unregister() {
+        receiver?.let { val _ = runCatching { appContext.unregisterReceiver(it) } }
         receiver = null
         lastLevel = -1
         lastCharging = null
@@ -66,13 +84,6 @@ class BatteryReporter(private val context: Context, private val store: Store) {
 
     @Synchronized
     private fun report(intent: Intent) {
-        // The toggle is rechecked here, not only in start(): turning Battery sync off
-        // mid-session used to leave the receiver registered and frames flowing until the next
-        // reconnect. Unregistering from inside onReceive is allowed.
-        if (!store.syncBattery) {
-            stop()
-            return
-        }
         val raw = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         if (raw < 0 || scale <= 0) return
@@ -116,7 +127,14 @@ class BatteryReporter(private val context: Context, private val store: Store) {
         else -> "unknown"
     }
 
-    private companion object {
-        const val MIN_INTERVAL_MS = 60_000L
+    companion object {
+        private const val MIN_INTERVAL_MS = 60_000L
+
+        /** The switches have no handle on the link; this is how they find the live reporter. */
+        @Volatile
+        private var active: BatteryReporter? = null
+
+        /** Battery sync was turned on or off: apply it to a live link now. */
+        fun settingChanged() { active?.applySetting() }
     }
 }

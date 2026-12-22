@@ -17,10 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
-import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.core.Version
+import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
@@ -78,14 +78,12 @@ class MainActivity : ComponentActivity() {
                     pairingUi(R.string.pairing_title, false, d.peer, d.sas, getString(R.string.pairing_question), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
                     onConfirm = {
                         dialog = null
-                        store.pairedKey = d.key
-                        store.pairedName = d.peer
-                        LinkService.start(this)
+                        store.pair(d.key, d.peer)
+                        LinkService.start(this, LinkService.ACTION_SWITCH)
                     },
                     onDismiss = {
                         dialog = null
-                        store.unpair()
-                        LinkService.start(this)      // otherwise the worker stays parked in await(0)
+                        LinkService.start(this)      // wakes the worker, which returns to the Mac in use before
                     },
                     onBack = {},
                 )
@@ -170,10 +168,10 @@ class MainActivity : ComponentActivity() {
                 }
                 render(Link.state)
             },
-            onBattery = { store.syncBattery = it; render(Link.state) },
+            onBattery = { store.syncBattery = it; BatteryReporter.settingChanged(); render(Link.state) },
             onHistory = { open(ClipboardHistoryActivity::class.java) },
             onSendClip = ::sendClipboard,
-            onSendFiles = { pickFiles.launch("*/*") },
+            onSendFiles = { Updater.holdForResult(); pickFiles.launch("*/*") },
         )
     }
 
@@ -254,7 +252,7 @@ class MainActivity : ComponentActivity() {
         fun lastSeen() = store.activeMac?.lastSeen?.takeIf { it > 0 }
             ?.let { getString(R.string.mac_last_seen, ago(it)) }.orEmpty()
         val guide = if (paired) null else guideState()
-        fun hasNetwork() = guide?.wifiOk ?: (NetworkInfo.localIpv4() != null)
+        fun hasNetwork() = guide?.wifiOk ?: (lanIpv4() != null || hasVpn())
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
         val dot = Color(getColor(when (state) {
@@ -392,17 +390,7 @@ class MainActivity : ComponentActivity() {
 
     // ---------------------------------------------------------------- pairing
 
-    /**
-     * Asks for local network access when it is missing, at the moment the user pairs or connects:
-     * Android 17 shows it as a list of devices to choose from. Granting it starts the link again
-     * (onPermissionsResult); [pickAfterGrant] then opens the Mac picker too.
-     */
-    private fun needsLocalNetwork(): Boolean {
-        val p = Permission.LOCAL_NETWORK
-        if (!p.applies || p.granted(this)) return false
-        grant(p)
-        return true
-    }
+    /** Local network access was asked for on the way to the Mac picker, which opens once it is granted. */
     private var pickAfterGrant = false
 
     private fun openPicker() {

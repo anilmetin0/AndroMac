@@ -61,16 +61,20 @@ android {
     }
 }
 
-// The APK carries the license and the notice, as the Mac app does in Contents/Resources/Licenses.
+// The APK carries the license, the notice and those of the AndroidX and Kotlin libraries in it, as
+// the Mac app does in Contents/Resources/Licenses.
 abstract class LicenseAssets : DefaultTask() {
     @get:InputFiles abstract val texts: ConfigurableFileCollection
     @get:OutputDirectory abstract val output: DirectoryProperty
 
-    @TaskAction fun copy() = texts.forEach { it.copyTo(output.file("licenses/${it.name}.txt").get().asFile, overwrite = true) }
+    @TaskAction fun copy() = texts.forEach { it.copyTo(output.file("licenses/${it.nameWithoutExtension}.txt").get().asFile, overwrite = true) }
 }
 
 val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
-    texts.from(rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"))
+    texts.from(
+        rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
+        rootDir.resolveSibling("THIRD-PARTY-NOTICES.md"), "licenses/Apache-2.0.txt",
+    )
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }
 

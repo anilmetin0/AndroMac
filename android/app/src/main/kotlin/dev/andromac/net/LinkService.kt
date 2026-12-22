@@ -134,6 +134,7 @@ class LinkService : Service() {
             ACTION_PAIR -> intent.getStringExtra(EXTRA_MAC)?.let {
                 pairTarget = it
                 pairingRequested = true
+                store.unpairKeepingSaved()   // only now: the loop never sees unpaired without a request
                 notOurs.clear()              // "not ours" was measured against the old pin
                 current?.close()             // pairing another Mac while connected to one
                 val _ = runCatching { connection?.socket?.close() }
@@ -268,7 +269,8 @@ class LinkService : Service() {
         val discovery = Discovery(this)
 
         reconnect@ while (running) {
-            if (!store.isPaired && !pairingRequested) {
+            // A pairing that came to nothing goes back to the Mac it was to replace.
+            if (!store.isPaired && !pairingRequested && !store.restorePreviousMac()) {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.fgs_no_pair))
                 await(0)                     // indefinite: wakes when the user starts pairing
@@ -305,7 +307,9 @@ class LinkService : Service() {
                         val host = s.inetAddress.hostAddress.orEmpty()
                         val endpoint = NetworkInfo.Endpoint(host, s.port).toString()
                         refusedEndpoint = null
-                        store.seenMac(session.peerStaticPub, host, endpoint, networkKey())
+                        // Reached over a VPN, the LAN this phone is on says nothing about the Mac's.
+                        val onLan = connection?.network?.let { it in lanNetworks } == true
+                        store.seenMac(session.peerStaticPub, host, endpoint, if (onLan) networkKey() else null)
                         serve(session, peerName)
                         store.seenMac(session.peerStaticPub, host)
                     }
@@ -326,6 +330,7 @@ class LinkService : Service() {
                     pairingRequested = false
                     pairTarget = null
                     if (!e.pinMismatch) notOurs.clear()
+                    wakeups.drainPermits()       // a wake left from before the question is no answer to it
                     Link.setState(
                         if (e.pinMismatch) Link.State.KeyChanged(e.peerName, e.sas)
                         else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas)
@@ -344,6 +349,11 @@ class LinkService : Service() {
                     if (connection?.socket === socket) connection = null
                 }
                 if (!running || !expectedKey.contentEquals(store.pairedKey) || connectRequested) continue@reconnect
+            }
+            if (pairingRequested && attempt >= PAIR_ATTEMPTS && store.restorePreviousMac()) {
+                pairingRequested = false
+                pairTarget = null
+                continue
             }
             if (store.isPaired || pairingRequested) sleepBackoff()
         }
@@ -431,7 +441,7 @@ class LinkService : Service() {
             socket.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
             socket
         } catch (e: IOException) {
-            Log.i(Link.TAG, "could not connect to $host:$port (${e.message})")
+            Log.i(Link.TAG, "could not connect (${e.javaClass.simpleName})")     // the message holds the address
             lastConnectRefused = ReconnectPolicy.isRefusal(e)
             val _ = runCatching { socket.close() }
             if (connection?.socket === socket) connection = null
@@ -469,6 +479,7 @@ class LinkService : Service() {
                     Log.i(Link.TAG, "silence timeout, will reconnect")
                     break
                 }
+                Link.heard()
                 handle(msg, session)
             }
         } catch (e: Exception) {
@@ -846,6 +857,8 @@ class LinkService : Service() {
         private const val READ_TIMEOUT_MS = 300_000
         /** The handshake budget both sides enforce (PROTOCOL §3). */
         private const val HANDSHAKE_TIMEOUT_MS = 10_000
+        /** A new Mac that does not answer this many rounds is given up for the one in use before, if any. */
+        private const val PAIR_ATTEMPTS = 3
         /** Paired: how long to keep listening after the first Mac with our Mac's name answers. */
         private const val PAIRED_SETTLE_MS = 1_000L
         /** Repeated `onAvailable` events inside this window do not restart the ladder. */

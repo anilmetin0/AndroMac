@@ -5,18 +5,24 @@
 package dev.andromac.ui
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkCapabilities.TRANSPORT_ETHERNET
+import android.net.NetworkCapabilities.TRANSPORT_VPN
+import android.net.NetworkCapabilities.TRANSPORT_WIFI
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
-import dev.andromac.core.NetworkInfo
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
 import dev.andromac.ui.theme.AndroMacSpacing
+import java.net.Inet4Address
 
 /**
  * The connection guide, on the main screen while unpaired and as the last step of the setup
@@ -33,7 +39,7 @@ data class GuideState(
 
 fun Context.guideState(): GuideState {
     val macSeen = Link.macSeenOnNetwork
-    val ip = NetworkInfo.localIpv4()
+    val ip = lanIpv4()
     val ready = macSeen && ip != null
     return GuideState(
         macSeen = macSeen,
@@ -43,6 +49,32 @@ fun Context.guideState(): GuideState {
         ready = false,
         readyText = getString(if (ready) R.string.onboarding_step3_ready else R.string.onboarding_step3_waiting),
     )
+}
+
+/**
+ * This phone's IPv4 address on Wi-Fi or Ethernet, for example "192.168.1.42", or null on neither:
+ * the private address a carrier hands out on mobile data is no local network.
+ *
+ * Shown in the guide and in Help: the most common reason for a failed connection is that the phone
+ * and the Mac are on DIFFERENT networks. Seeing both addresses side by side makes that obvious —
+ * reading the Wi-Fi name needs the location permission, reading the IP does not.
+ */
+fun Context.lanIpv4(): String? {
+    val cm = getSystemService(ConnectivityManager::class.java)
+    return networks { !it.hasTransport(TRANSPORT_VPN) && (it.hasTransport(TRANSPORT_WIFI) || it.hasTransport(TRANSPORT_ETHERNET)) }
+        .firstNotNullOfOrNull { network ->
+            cm.getLinkProperties(network)?.linkAddresses.orEmpty().map { it.address }
+                .firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
+        }
+}
+
+/** A VPN is up, over which the Mac may be reached from mobile data too. */
+fun Context.hasVpn(): Boolean = networks { it.hasTransport(TRANSPORT_VPN) }.isNotEmpty()
+
+@Suppress("DEPRECATION")        // allNetworks: one look when a screen draws, with no callback to keep
+private fun Context.networks(match: (NetworkCapabilities) -> Boolean): List<Network> {
+    val cm = getSystemService(ConnectivityManager::class.java)
+    return cm.allNetworks.filter { network -> cm.getNetworkCapabilities(network)?.let(match) == true }
 }
 
 @Composable

@@ -4,30 +4,10 @@
 
 package dev.andromac.core
 
-import java.net.Inet4Address
 import java.net.InetAddress
-import java.net.NetworkInterface
 
-/**
- * The device's local network address.
- *
- * Shown in the setup guide: the most common reason for a failed connection is that the phone
- * and the Mac are on DIFFERENT networks (phone on mobile data, Mac on another Wi-Fi). Seeing
- * both addresses side by side makes that obvious at a glance — reading the Wi-Fi name needs
- * the location permission, reading the IP does not.
- */
+/** The addresses the Mac is dialled at: what is accepted, how it is written down, which goes first. */
 object NetworkInfo {
-
-    /** For example "192.168.1.42", or null when there is no local network. */
-    fun localIpv4(): String? = runCatching {
-        NetworkInterface.getNetworkInterfaces()
-            .asSequence()
-            .filter { it.isUp && !it.isLoopback }
-            .flatMap { it.inetAddresses.asSequence() }
-            .filterIsInstance<Inet4Address>()
-            .firstOrNull { it.isSiteLocalAddress }
-            ?.hostAddress
-    }.getOrNull()
 
     private val ipv6 = Regex("[0-9a-fA-F:.]{2,45}")
     private val hostnameLabel = Regex("[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")

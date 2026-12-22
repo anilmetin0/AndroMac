@@ -124,7 +124,7 @@ class SmsBridge(context: Context, private val store: Store) {
                 !granted(Manifest.permission.SEND_SMS) -> Sms.REASON_NO_PERMISSION
                 !Sms.validTo(to) || !Sms.validBody(body) -> Sms.REASON_INVALID
                 // A Wi-Fi tablet installs (the manifest does not require telephony) but has no radio.
-                !packages.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING) -> Sms.REASON_NO_SERVICE
+                !packages.hasSystemFeature(SMS_FEATURE) -> Sms.REASON_NO_SERVICE
                 else -> null
             }
             if (refusal != null) {
@@ -302,6 +302,9 @@ class SmsBridge(context: Context, private val store: Store) {
     companion object {
         private const val CHANGED_COALESCE_MS = 1_000L
         private const val EXTRA_KEY = "key"
+        /** Messaging became a feature of its own in Android 13; no older phone declares it. */
+        private val SMS_FEATURE = if (Build.VERSION.SDK_INT >= 33) PackageManager.FEATURE_TELEPHONY_MESSAGING
+            else PackageManager.FEATURE_TELEPHONY
         /** Where the request code counter wraps; billions of parts away from ever mattering. */
         private const val MAX_REQUEST_CODE = Int.MAX_VALUE - 1_000
 

@@ -78,8 +78,8 @@ class CopyWatcher : AccessibilityService() {
             // Elsewhere an app's toast is the only signal, and one may follow the copy just read.
             now - lastRead < QUIET_MS -> return
         }
-        // Which signal fired, never what it said: enough to tell a missed copy from a stray read.
-        Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)} from ${event.packageName}")
+        // Which signal fired, never what it said or in which app: enough to tell a missed copy from a stray read.
+        Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)}")
         // The app writes the clip right after the tap; a toast already follows the write. A burst
         // of events is one read.
         handler.removeCallbacks(read)
