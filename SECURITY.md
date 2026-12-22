@@ -87,5 +87,7 @@ Out of scope:
   known ceiling of doing P-256 in software outside the keystore, and it is documented
   here so it does not count as a finding on its own. A way to reach that memory from another app
   is a finding.
+- If the Android Keystore refuses to wrap the key, which some devices do, the key is stored
+  unwrapped in the app's private storage, so the phone can still pair.
 - The Bonjour TXT record carries no key material, only a device name and the protocol version.
   The pin decision is made only from the key proven during the handshake.

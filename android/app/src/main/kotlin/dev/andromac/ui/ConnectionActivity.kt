@@ -88,7 +88,7 @@ class ConnectionActivity : ComponentActivity() {
                                     onLongClick = { forgetting = row.mac },
                                     onClick = {
                                         if (row.active) {
-                                            if (!state.connected) LinkService.start(this@ConnectionActivity, LinkService.ACTION_CONNECT)
+                                            if (!state.connected) connectNow()
                                         } else {
                                             store.activate(row.mac)
                                             LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
@@ -99,14 +99,10 @@ class ConnectionActivity : ComponentActivity() {
                             ) { Text(row.name) }
                         }
                         if (state.paired && !state.connected) item {
-                            NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false) {
-                                LinkService.start(this@ConnectionActivity, LinkService.ACTION_CONNECT)
-                            }
+                            NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false, onClick = ::connectNow)
                         }
                         item {
-                            NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false) {
-                                if (search == null) search = MacSearch(this@ConnectionActivity, store).also { it.search() }
-                            }
+                            NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false, onClick = ::openPicker)
                         }
                     }
                 }
@@ -148,6 +144,29 @@ class ConnectionActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         Link.addListener(listener) // Delivers the current state immediately, including on first start.
+    }
+
+    /** Local network access was asked for on the way to the Mac picker, which opens once it is granted. */
+    private var pickAfterGrant = false
+
+    private fun openPicker() {
+        if (needsLocalNetwork()) { pickAfterGrant = true; return }
+        if (search == null) search = MacSearch(this, store).also { it.search() }
+    }
+
+    private fun connectNow() {
+        if (!needsLocalNetwork()) LinkService.start(this, LinkService.ACTION_CONNECT)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        onPermissionsResult(permissions, grantResults)
+        if (pickAfterGrant) {
+            pickAfterGrant = false
+            if (Permission.LOCAL_NETWORK.granted(this)) openPicker()
+        }
     }
 
     override fun onStop() {

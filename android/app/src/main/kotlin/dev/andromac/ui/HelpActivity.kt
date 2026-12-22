@@ -72,7 +72,7 @@ class HelpActivity : ComponentActivity() {
     }
 
     private fun diagnostics(): List<Pair<String, String>> {
-        val ip = NetworkInfo.localIpv4()
+        val ip = lanIpv4()
         val subnet = NetworkInfo.subnetOf(ip)
         val none = getString(R.string.diag_none)
         return listOfNotNull(

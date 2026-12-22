@@ -20,8 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +30,7 @@ import dev.andromac.R
 import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
+import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
@@ -56,7 +57,6 @@ class SettingsActivity : ComponentActivity() {
 
     private var ui by mutableStateOf<Ui?>(null)
     private var confirmReset by mutableStateOf(false)
-    private var editMacAddress by mutableStateOf(false)
     private var activeMac by mutableStateOf<Store.SavedMac?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +64,7 @@ class SettingsActivity : ComponentActivity() {
         store = Store(this)
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
+            var editMacAddress by rememberSaveable { mutableStateOf(false) }
             AndroMacScaffold(stringResource(R.string.settings_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.settings_devices)) }
                 item {
@@ -108,7 +109,7 @@ class SettingsActivity : ComponentActivity() {
                         }
                         item {
                             SwitchRow(
-                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; refresh() },
+                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; BatteryReporter.settingChanged(); refresh() },
                                 subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
                             )
                         }
@@ -188,7 +189,7 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
             }
-            if (editMacAddress) MacAddressDialog()
+            if (editMacAddress) MacAddressDialog { editMacAddress = false }
             if (confirmReset) AlertDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.reset_title)) },
@@ -205,13 +206,13 @@ class SettingsActivity : ComponentActivity() {
 
     /** Summaries are re-read on return: a detail screen may have changed them. */
     @androidx.compose.runtime.Composable
-    private fun MacAddressDialog() {
+    private fun MacAddressDialog(onClose: () -> Unit) {
         val mac = activeMac ?: return
-        var text by remember(mac.key) { mutableStateOf(mac.manualAddress.orEmpty()) }
+        var text by rememberSaveable(mac.key) { mutableStateOf(mac.manualAddress.orEmpty()) }
         val knownPort = mac.addresses?.port ?: mac.endpoint?.let(NetworkInfo::parseLastEndpoint)?.port
         val valid = text.isBlank() || NetworkInfo.parseEndpoint(text, knownPort)?.port != null
         AlertDialog(
-            onDismissRequest = { editMacAddress = false },
+            onDismissRequest = onClose,
             title = { Text(stringResource(R.string.settings_mac_address)) },
             text = {
                 OutlinedTextField(
@@ -230,7 +231,7 @@ class SettingsActivity : ComponentActivity() {
             confirmButton = {
                 TextButton(enabled = valid, onClick = {
                     val address = text.trim().ifEmpty { null }
-                    editMacAddress = false
+                    onClose()
                     if (address != mac.manualAddress) {
                         store.setManualMacAddress(address)
                         refresh()
@@ -239,7 +240,7 @@ class SettingsActivity : ComponentActivity() {
                 }) { Text(stringResource(R.string.settings_mac_address_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editMacAddress = false }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(onClick = onClose) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }

@@ -164,9 +164,13 @@
             out as a clipboard message, streams are queued as file transfers. It reads only
             what the intent carries; the clipboard read/write modes stay in ClipHelperActivity
             (exported=false), otherwise any app could ship the clipboard to the Mac.
+
+            It handles rotation itself: a new instance would queue the files a second time while
+            the first one is still opening them.
         -->
         <activity
             android:name=".ui.ShareActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:label="@string/share_target"
             android:theme="@style/TransparentTheme"

@@ -1,6 +1,11 @@
 # Third-party notices
 
-Neither app links a third-party library. The macOS release package ships two separate programs
+The Android app contains the AndroidX and Kotlin libraries listed under
+[Android app](#android-app). The Mac app links no third-party library.
+
+## Mac app
+
+The macOS release package ships two separate programs
 for screen mirroring as published by their authors, unmodified apart from being re-signed with
 the app (and adb being thinned to arm64). AndroMac starts them as child processes and does not
 link to them. `macos/scripts/fetch-scrcpy.sh` pins the exact release and its SHA-256.
@@ -11,7 +16,7 @@ The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt` a
 The versions below describe the app bundle. Optional updates come directly from Genymobile’s
 GitHub releases and keep the release’s LICENSE alongside the tools in Application Support.
 
-## scrcpy 5.1
+### scrcpy 5.1
 
 - Copyright (C) 2018 Genymobile, Copyright (C) 2018-2026 Romain Vimont
 - License: Apache License 2.0, included in the app as `Contents/Resources/Licenses/scrcpy-LICENSE.txt`
@@ -33,7 +38,7 @@ The scripts that build it from those sources, with the exact configure flags, ar
 To use a different build, delete `scrcpy`, `adb` and `scrcpy-server` from the bundle and install
 scrcpy with Homebrew; AndroMac then uses that copy.
 
-## Android Debug Bridge (adb), platform-tools 37.0.4
+### Android Debug Bridge (adb), platform-tools 37.0.4
 
 - Copyright (c) 2006-2009, The Android Open Source Project
 - License: Apache License 2.0 (the same text in `scrcpy-LICENSE.txt`)
@@ -41,3 +46,50 @@ scrcpy with Homebrew; AndroMac then uses that copy.
 - Source: https://android.googlesource.com/platform/packages/modules/adb/
 - File in the bundle: `Contents/MacOS/adb`, thinned to arm64, otherwise as shipped in the scrcpy
   release, which takes it from `platform-tools_r37.0.4-darwin.zip`.
+
+## Android app
+
+The APK contains these libraries, unmodified apart from the build removing unused code. All of
+them are under the Apache License 2.0, whose text is in
+[`android/app/licenses/Apache-2.0.txt`](android/app/licenses/Apache-2.0.txt) and in the APK as
+`assets/licenses/Apache-2.0.txt`, next to this file, AndroMac's own `LICENSE.txt` and `NOTICE.txt`.
+
+AndroidX, Copyright (C) The Android Open Source Project, https://github.com/androidx/androidx:
+
+| Library | Version |
+|---|---|
+| `androidx.compose.animation`, `foundation`, `material` (ripple), `runtime`, `ui` | 1.13.1 |
+| `androidx.compose.material3` | 1.5.0 |
+| `androidx.activity` | 1.13.0 |
+| `androidx.annotation`, `annotation-experimental` | 1.10.0, 1.4.1 |
+| `androidx.arch.core` | 2.2.0 |
+| `androidx.autofill` | 1.0.0 |
+| `androidx.collection` | 1.6.0 |
+| `androidx.concurrent:concurrent-futures` | 1.1.0 |
+| `androidx.core`, `core-viewtree` | 1.19.0, 1.0.0 |
+| `androidx.customview:customview-poolingcontainer` | 1.0.0 |
+| `androidx.emoji2` | 1.7.0 |
+| `androidx.graphics:graphics-path`, `graphics-shapes` | 1.1.0, 1.0.1 |
+| `androidx.interpolator` | 1.0.0 |
+| `androidx.lifecycle` | 2.10.0 |
+| `androidx.navigationevent` | 1.1.0 |
+| `androidx.profileinstaller` | 1.4.0 |
+| `androidx.savedstate` | 1.5.0 |
+| `androidx.startup` | 1.1.1 |
+| `androidx.tracing` | 1.2.0 |
+| `androidx.versionedparcelable` | 1.1.1 |
+| `androidx.window` | 1.5.0 |
+
+Libraries by others, which AndroidX brings along:
+
+| Library | Version | Copyright | Source |
+|---|---|---|---|
+| Kotlin standard library | 2.5.0 | JetBrains s.r.o. and respective authors and developers | https://github.com/JetBrains/kotlin |
+| kotlinx.coroutines | 1.9.0 | JetBrains s.r.o. and Kotlin Programming Language contributors | https://github.com/Kotlin/kotlinx.coroutines |
+| kotlinx.serialization (core) | 1.7.3 | JetBrains s.r.o. and Kotlin Programming Language contributors | https://github.com/Kotlin/kotlinx.serialization |
+| JetBrains annotations | 23.0.0 | JetBrains s.r.o. | https://github.com/JetBrains/java-annotations |
+| Guava `listenablefuture` | 1.0 | The Guava Authors | https://github.com/google/guava |
+| JSpecify | 1.0.0 | The JSpecify Authors | https://github.com/jspecify/jspecify |
+
+To list them again after an update, run this in `android/`:
+`./gradlew :app:dependencies --configuration releaseRuntimeClasspath`.

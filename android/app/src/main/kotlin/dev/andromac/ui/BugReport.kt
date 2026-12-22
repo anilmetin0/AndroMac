@@ -28,7 +28,8 @@ object BugReport {
             val text = buildString {
                 appendLine("AndroMac ${activity.versionLabel()}")
                 appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
-                appendLine("Link: ${Link.state}")
+                // Only which state: the rest names the Mac and, while pairing, holds the code.
+                appendLine("Link: ${Link.state.toString().substringBefore('(')}")
                 appendLine("Missing permissions: ${Permission.missing(activity).joinToString { it.name }.ifEmpty { "none" }}")
                 appendLine()
                 append(log)

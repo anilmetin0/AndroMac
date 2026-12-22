@@ -31,6 +31,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
+import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.GroupScope
 import dev.andromac.ui.components.SegmentRow
@@ -215,6 +216,7 @@ fun Activity.grant(permission: Permission) = grant(listOf(permission))
  */
 fun Activity.grant(permissions: List<Permission>) {
     val missing = permissions.filter { !it.granted(this) }.ifEmpty { return }
+    Updater.holdForResult()
     val store = Store(this)
     val askable = missing.filter { p ->
         val runtime = p.runtime
@@ -229,6 +231,18 @@ fun Activity.grant(permissions: List<Permission>) {
     val first = missing.first()
     runCatching { startActivity(first.settingsIntent(this)) }
         .onFailure { startActivity(Permission.appDetails(this)) }
+}
+
+/**
+ * Asks for local network access when it is missing, at the moment the user pairs or connects:
+ * Android 17 shows it as a list of devices to choose from. Granting it starts the link again
+ * ([onPermissionsResult]).
+ */
+fun Activity.needsLocalNetwork(): Boolean {
+    val p = Permission.LOCAL_NETWORK
+    if (!p.applies || p.granted(this)) return false
+    grant(p)
+    return true
 }
 
 /**

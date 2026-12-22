@@ -87,7 +87,6 @@ class MacSearch(private val activity: Activity, private val store: Store) {
             store.lastEndpoint = "${peer.host.hostAddress}:${peer.port}"
             LinkService.start(activity, LinkService.ACTION_SWITCH)
         } else {
-            store.unpairKeepingSaved()
             LinkService.start(activity, LinkService.ACTION_PAIR, peer.service)
         }
     }

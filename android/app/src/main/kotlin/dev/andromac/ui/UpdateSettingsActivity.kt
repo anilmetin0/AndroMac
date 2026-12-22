@@ -410,7 +410,7 @@ fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
  * process ([Updater.announce]). Main thread only.
  */
 fun Context.updateInBackgroundIfDue(store: Store) {
-    if (!store.updateCheck || checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle) return
+    if (!store.updateCheck || checksInFlight > 0 || !Updater.idle) return
     if (System.currentTimeMillis() - store.updateLastCheck < UpdateCheck.INTERVAL_MS) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
@@ -442,31 +442,33 @@ private var announcedLabel: String? = null
 
 /**
  * The Mac's user tapped Update for this phone: the check above without its daily, automatic and
- * metered gates, since a person asked. Without the install permission the Updates screen opens,
- * where the switch for it is. Main thread only.
+ * metered gates, since a person asked. What it cannot do by itself it says in a notification:
+ * Android blocks opening a screen from the background. Main thread only.
  */
 fun Context.updateNow(store: Store) {
-    if (!Updater.canInstall(this)) {
-        startActivity(Intent(this, UpdateSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        return
-    }
-    // A failed attempt may be retried: a person asked.
-    if (checksInFlight > 0 || Updater.state != UpdateCheck.Step.Idle && Updater.state !is UpdateCheck.Step.Failed) return
+    if (checksInFlight > 0 || !Updater.idle) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
     checksInFlight++
     UpdateCheck.checkAsync(version, build, commit, beta) { result ->
         android.os.Handler(mainLooper).post {
             checksInFlight--
-            val release = result.getOrNull() ?: return@post
+            val release = result.getOrElse {
+                Updater.announce(
+                    this, getString(R.string.settings_updates),
+                    getString(if (it is UpdateCheck.Busy) R.string.update_status_busy else R.string.update_status_error),
+                )
+                return@post
+            } ?: return@post
             lastFound = release
             lastFoundBeta = beta
             store.updateFound = release
             store.updateFoundBeta = beta
             store.updateLastCheck = System.currentTimeMillis()
-            if (release.apk != null && release.checksums != null &&
-                UpdateCheck.isNewer(release, version, build, commit, beta)
-            ) Updater.install(this, release, whenAway = true)
+            if (!UpdateCheck.isNewer(release, version, build, commit, beta)) return@post
+            if (release.apk != null && release.checksums != null && Updater.canInstall(this)) {
+                Updater.install(this, release, whenAway = true)
+            } else Updater.announce(this, release)
         }
     }
 }

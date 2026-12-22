@@ -152,7 +152,7 @@ object Link {
         return true
     }
 
-    @Volatile private var lastPongAt = 0L
+    @Volatile private var lastHeardAt = 0L
     /** The last copy sent and not yet followed by a pong: the Mac's key, the copy, when. */
     @Volatile private var unconfirmed: Triple<ByteArray, Protocol.Clipboard, Long>? = null
 
@@ -160,8 +160,9 @@ object Link {
      * A copy the user just made, which must reach the Mac. A Mac that went away without closing
      * the socket (sleep, a restart, Wi-Fi roaming) leaves it looking open here: writes are taken
      * and never answered, and the phone noticed only at the 300 s read timeout, so copies made in
-     * between were lost until the panel was opened. A ping follows the copy; without a pong in
-     * [PROBE_MS] the link is closed, the service reconnects, and [attach] sends the copy again.
+     * between were lost until the panel was opened. A ping follows the copy; when nothing at all
+     * comes back in [PROBE_MS] the link is closed, the service reconnects, and [attach] sends the
+     * copy again.
      */
     fun sendConfirmed(msg: Protocol.Clipboard): Boolean {
         val s = session ?: return false
@@ -178,7 +179,7 @@ object Link {
     /**
      * The Mac knocked while this side still holds a session: the Mac knocks only phones it has
      * no session with, so the link is probably dead (a restart whose FIN never arrived). A knock
-     * proves nothing, so it does not drop the link by itself: a ping does, if it goes unanswered.
+     * proves nothing, so it does not drop the link by itself: silence after a ping does.
      */
     fun probeLink() {
         val s = session ?: return
@@ -192,18 +193,21 @@ object Link {
             it.send(Protocol.ping())
         }
         timer.schedule({
-            if (session === s && lastPongAt < sentAt) {
-                Log.i(TAG, "no pong after $after, the link is half-open; reconnecting")
+            if (session === s && lastHeardAt < sentAt) {
+                Log.i(TAG, "silence after $after, the link is half-open; reconnecting")
                 s.close()
             }
         }, PROBE_MS, TimeUnit.MILLISECONDS)
     }
 
+    /**
+     * Any message proves the link is alive, not only the pong: that one can sit behind megabytes of
+     * file chunks, whose acks keep coming.
+     */
+    fun heard() { lastHeardAt = SystemClock.elapsedRealtime() }
+
     /** The Mac answered: everything sent before the ping arrived. */
-    fun pongReceived() {
-        lastPongAt = SystemClock.elapsedRealtime()
-        unconfirmed = null
-    }
+    fun pongReceived() { unconfirmed = null }
 
     private inline fun write(s: Session, send: (Session) -> Unit) {
         try {

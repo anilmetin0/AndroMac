@@ -34,10 +34,14 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Persistent identity, the single paired peer, and the user toggles.
  *
- * The static private key is NEVER stored in the clear on disk: the PKCS#8 blob is wrapped
+ * The static private key is wrapped before it goes to disk: the PKCS#8 blob is encrypted
  * with an AES-256-GCM key held in the AndroidKeyStore and saved as `iv || ciphertext`. The
  * wrapping key is non-exportable; someone who reads the prefs file on a rooted device or
  * out of an adb backup cannot recover the private key.
+ *
+ * EXCEPTION: on a device whose Keystore fails to wrap ([wrap] returns null), the key is stored
+ * in the clear in the app's private preferences, rather than losing the identity. It is wrapped
+ * as soon as the Keystore works again ([identity]).
  *
  * LIMITS: during ECDH the key sits in process memory in the clear (the P-256 key itself is
  * not kept in the Keystore — `PURPOSE_AGREE_KEY` is API 31+, minSdk is 29). User
@@ -133,6 +137,7 @@ class Store(context: Context) {
         get() = prefs.getString(K_PEER_KEY, null)?.let(::unb64)
         set(v) = prefs.edit().apply {
             if (v == null) remove(K_PEER_KEY) else putString(K_PEER_KEY, b64(v))
+            remove(K_PREVIOUS_MAC)
         }.apply()
 
     var pairedName: String
@@ -230,7 +235,10 @@ class Store(context: Context) {
         }
     }
 
-    /** The Mac with [key] answered from [host], or its session just ended: remember both, and when. */
+    /**
+     * The Mac with [key] answered from [host], or its session just ended: remember both, and when.
+     * [network] null (reached over a VPN) keeps the LAN it was last reached on.
+     */
     fun seenMac(
         key: ByteArray, host: String, endpoint: String? = null, network: String? = null,
     ): Unit = synchronized(LOCK) {
@@ -244,7 +252,8 @@ class Store(context: Context) {
             it.copy(name = name, host = host, lastSeen = System.currentTimeMillis(), endpoint = endpoint ?: it.endpoint)
         }
         if (active && endpoint != null) {
-            prefs.edit().putString(K_ENDPOINT, endpoint).putString(K_MAC_NETWORK, network).apply()
+            prefs.edit().putString(K_ENDPOINT, endpoint).apply()
+            if (network != null) macNetwork = network
         }
         if (i < 0) list += mac else list[i] = mac
         writeMacs(list)
@@ -265,10 +274,27 @@ class Store(context: Context) {
         if (mac.key == prefs.getString(K_PEER_KEY, null)) unpair()
     }
 
-    /** Clears the active slot for a new pairing, keeping the current Mac saved. */
+    /** Clears the active slot for a new pairing, keeping the current Mac saved and in mind. */
     fun unpairKeepingSaved() = synchronized(LOCK) {
         writeMacs(savedMacs)
+        activeMacKey?.let { prefs.edit().putString(K_PREVIOUS_MAC, it).apply() }
         unpair()
+    }
+
+    /** The user confirmed the code: this Mac is the active one from here on. */
+    fun pair(key: ByteArray, name: String) = synchronized(LOCK) {
+        unpairKeepingSaved()     // the link may be back on the Mac in use before while the code was compared
+        pairedKey = key
+        pairedName = name
+    }
+
+    /** The new pairing came to nothing: back to the Mac it was to replace. False when there is none. */
+    fun restorePreviousMac(): Boolean = synchronized(LOCK) {
+        val key = prefs.getString(K_PREVIOUS_MAC, null)
+        val mac = savedMacs.firstOrNull { it.key == key }
+        if (isPaired || mac == null) return false
+        activate(mac)
+        true
     }
 
     // --- user toggles ---
@@ -631,6 +657,7 @@ class Store(context: Context) {
         const val K_ENDPOINT = "last_endpoint"
         const val K_MAC_NETWORK = "mac_network"
         const val K_SAVED_MACS = "saved_macs"
+        const val K_PREVIOUS_MAC = "previous_mac"
         const val K_SYNC_BATTERY = "sync_battery"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
         const val K_SYNC_CLIPBOARD = "sync_clipboard"

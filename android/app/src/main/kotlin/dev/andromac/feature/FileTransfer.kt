@@ -38,7 +38,7 @@ import java.security.SecureRandom
  * File transfer in both directions (PROTOCOL §5 `file_*`), one transfer at a time per direction.
  *
  * Everything runs on whichever thread calls in — the LinkService read thread for messages,
- * an activity for the share sheet, a BroadcastReceiver for the notification buttons — and
+ * a worker for the share sheet and for the notification buttons, never the main thread — and
  * serializes on this object. There is no thread of its own and no timer (PROTOCOL §6.12):
  * the next chunk goes out when the ack arrives, progress is repainted at most once a second
  * by comparing timestamps at that moment, and a stalled transfer simply ends with the session.
@@ -65,24 +65,29 @@ object FileTransfer {
     }
 
     private val queue = ArrayDeque<Outgoing>()
-    private var out: Outgoing? = null
+    @Volatile private var out: Outgoing? = null
+    /** How the files of this run ended, until the queue is empty: the name and the title of its result. */
+    private val results = mutableListOf<Pair<String, Int>>()
+
+    /** A file is moving or waits for the Mac: ending the process now would lose it. */
+    val busy: Boolean get() = out != null || inc != null || queue.isNotEmpty()
 
     /**
-     * From the share sheet. The streams are opened HERE, while the share grant is valid — the
-     * grant dies with the activity, an open descriptor does not, so a file shared while the Mac
-     * is away waits in the queue and goes out once it connects. Returns how many were dropped
-     * because the queue was full or the Uri could not be opened.
+     * From the share sheet, on a worker. The streams are opened HERE, while the share grant is
+     * valid — the grant dies with the activity, an open descriptor does not, so a file shared while
+     * the Mac is away waits in the queue and goes out once it connects. Opening can mean a download
+     * from a cloud provider, so it happens outside the lock. Returns how many were dropped because
+     * the queue was full or the Uri could not be opened.
      */
-    @Synchronized
     fun enqueue(ctx: Context, uris: List<Uri>): Int {
         val app = ctx.applicationContext
         var dropped = 0
         for (uri in uris) {
-            if (queue.size >= MAX_QUEUE) { dropped++; continue }
-            val item = open(app, uri)
-            if (item == null) dropped++ else queue.addLast(item)
+            val full = synchronized(this) { queue.size >= MAX_QUEUE }
+            val item = if (full) null else open(app, uri)
+            if (item == null) dropped++ else synchronized(this) { queue.addLast(item) }
         }
-        if (out == null) startNext(app)
+        synchronized(this) { if (out == null) startNext(app) }
         return dropped
     }
 
@@ -127,7 +132,7 @@ object FileTransfer {
             return
         }
         out = next
-        Log.d(Link.TAG, "file offer sent: ${next.name} (${next.size} B)")
+        Log.d(Link.TAG, "file offer sent (${next.size} B)")
         showOutProgress(ctx, next)
     }
 
@@ -158,7 +163,7 @@ object FileTransfer {
             o.digest.update(o.buf, 0, n)
             o.sent += n
             if (!Link.sendFileChunk(Protocol.fileChunk(o.id, o.seq, o.buf, n))) {
-                failOut(ctx, R.string.file_failed_send)
+                endOut(ctx, R.string.file_failed_send)
                 return
             }
             o.seq++
@@ -173,29 +178,48 @@ object FileTransfer {
     }
 
     private fun onResult(ctx: Context, id: String, ok: Boolean) {
-        val o = out?.takeIf { it.id == id } ?: return
-        closeOut()
-        notify(ctx, NOTIF_OUT, if (ok) R.string.file_sent else R.string.file_failed_send, o.name, ongoing = false)
-        startNext(ctx)
+        if (out?.id == id) endOut(ctx, if (ok) R.string.file_sent else R.string.file_failed_send)
     }
 
     private fun cancelOut(ctx: Context, reason: String) {
         val o = out ?: return
         Link.send(Protocol.fileCancel(o.id, reason))
-        failOut(ctx, R.string.file_failed_send)
+        endOut(ctx, R.string.file_failed_send)
     }
 
-    /** The current file is over without a result: drop it and go on with the queue. */
-    private fun failOut(ctx: Context, textRes: Int) {
-        val o = out ?: return
-        closeOut()
-        notify(ctx, NOTIF_OUT, textRes, o.name, ongoing = false)
+    /** The current file is over, with [titleRes] for its result or none (cancelled here): on to the next. */
+    private fun endOut(ctx: Context, titleRes: Int?) {
+        closeOut(titleRes)
         startNext(ctx)
+        if (out == null && queue.isEmpty()) showResults(ctx)
     }
 
-    private fun closeOut() {
-        out?.let { val _ = runCatching { it.input.close() } }
+    private fun closeOut(titleRes: Int?) {
+        val o = out ?: return
+        val _ = runCatching { o.input.close() }
+        if (titleRes != null) results += o.name to titleRes
         out = null
+    }
+
+    /** The queue is empty: one notification for all of it, so thirty photos do not alert thirty times. */
+    private fun showResults(ctx: Context) {
+        Updater.transferEnded()
+        val all = results.toList()
+        results.clear()
+        if (all.size < 2) {
+            all.firstOrNull()?.let { (name, titleRes) -> notify(ctx, NOTIF_OUT, titleRes, name, ongoing = false) }
+            return
+        }
+        val failed = all.filter { it.second != R.string.file_sent }
+        val title = if (failed.isEmpty()) ctx.resources.getQuantityString(R.plurals.files_sent, all.size, all.size)
+            else ctx.getString(R.string.files_sent_some, all.size - failed.size, all.size)
+        val names = failed.ifEmpty { all }.joinToString(", ") { it.first }
+        val text = if (failed.isEmpty()) names else ctx.getString(R.string.files_not_sent, names)
+        ctx.getSystemService(NotificationManager::class.java).notify(
+            NOTIF_OUT,
+            builder(ctx).setContentTitle(title).setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build()
+        )
     }
 
     // ---------------------------------------------------------------- receiver
@@ -211,7 +235,7 @@ object FileTransfer {
 
     /** Offered and waiting for the user's Accept / Decline. Nothing on disk yet. */
     private var pending: Incoming? = null
-    private var inc: Incoming? = null
+    @Volatile private var inc: Incoming? = null
 
     private fun onOffer(ctx: Context, msg: JSONObject) {
         val id = msg.optString("id")
@@ -305,22 +329,23 @@ object FileTransfer {
         val ok = closed && i.received == i.size && hash == msg.optString("sha256").lowercase()
         if (!ok) {
             Log.i(Link.TAG, "file rejected: size ${i.received}/${i.size}, hash ${if (closed) "mismatch" else "n/a"}")
-            discardIn(ctx)
-            Link.send(Protocol.fileResult(i.id, false, if (closed) "hash_mismatch" else "write_error"))
+            failIn(ctx, i, if (closed) "hash_mismatch" else "write_error")
             return
         }
         val published = runCatching {
             r.update(i.item!!, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) > 0
         }.getOrDefault(false)
         if (!published) {
-            discardIn(ctx)
-            Link.send(Protocol.fileResult(i.id, false, "write_error"))
+            failIn(ctx, i, "write_error")
             return
         }
         val item = i.item!!
+        val nm = ctx.getSystemService(NotificationManager::class.java)
         inc = null
+        nm.cancel(NOTIF_IN)
         Link.send(Protocol.fileResult(i.id, true))
-        Log.d(Link.TAG, "file received: ${i.name}")
+        Updater.transferEnded()
+        Log.d(Link.TAG, "file received")
         // Opened by what the visible name says, not by the sender's MIME type: a file shown as
         // IMG_2031.jpg must not open the package installer. An APK, or a name whose type is not
         // known, only opens Downloads: "*/*" would match the installer as well, and this app
@@ -339,7 +364,6 @@ object FileTransfer {
         )
         // Files that arrive within a minute of each other share one notification naming them all;
         // a lone file keeps its own, so an earlier one is not overwritten before it was seen.
-        val nm = ctx.getSystemService(NotificationManager::class.java)
         val now = SystemClock.elapsedRealtime()
         if (now - batchAt > BATCH_MS) batch.clear()
         batchAt = now
@@ -383,6 +407,13 @@ object FileTransfer {
         notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name, ongoing = false)
     }
 
+    /** All of it came, but it is not the file that was sent or could not be kept: both sides are told. */
+    private fun failIn(ctx: Context, i: Incoming, reason: String) {
+        discardIn(ctx)
+        Link.send(Protocol.fileResult(i.id, false, reason))
+        notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name, ongoing = false)
+    }
+
     /** Closes and deletes the pending Downloads entry; nothing of it was ever visible. */
     private fun discardIn(ctx: Context) {
         val i = inc ?: return
@@ -390,6 +421,7 @@ object FileTransfer {
         val _ = runCatching { i.output?.close() }
         i.item?.let { val _ = runCatching { ctx.contentResolver.delete(it, null, null) } }
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_IN)
+        Updater.transferEnded()
     }
 
     // ---------------------------------------------------------------- entry points
@@ -408,10 +440,10 @@ object FileTransfer {
             Protocol.T_FILE_RESULT -> onResult(app, id, msg.optBoolean("ok", false))
             Protocol.T_FILE_REJECT -> if (out?.id == id) {
                 Log.i(Link.TAG, "file rejected by the Mac: ${msg.optString("reason")}")
-                failOut(app, if (msg.optString("reason") == "declined") R.string.file_declined else R.string.file_failed_send)
+                endOut(app, if (msg.optString("reason") == "declined") R.string.file_declined else R.string.file_failed_send)
             }
             Protocol.T_FILE_CANCEL -> when (id) {
-                out?.id -> failOut(app, R.string.file_failed_send)
+                out?.id -> endOut(app, R.string.file_failed_send)
                 inc?.id -> {
                     val name = inc?.name.orEmpty()
                     discardIn(app)
@@ -440,13 +472,15 @@ object FileTransfer {
             ACTION_CANCEL_QUEUE -> {
                 queue.forEach { val _ = runCatching { it.input.close() } }
                 queue.clear()
-                if (out == null) app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
+                if (out == null) {
+                    app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
+                    showResults(app)
+                }
             }
             ACTION_CANCEL_OUT -> if (out?.id == id) {
                 Link.send(Protocol.fileCancel(id, "user"))
-                closeOut()
                 app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
-                startNext(app)
+                endOut(app, null)
             }
         }
     }
@@ -461,15 +495,15 @@ object FileTransfer {
         val app = ctx.applicationContext
         val nm = app.getSystemService(NotificationManager::class.java)
         if (inc != null || pending != null) { pending = null; discardIn(app); nm.cancel(NOTIF_IN) }
-        val o = out ?: return showWaiting(app)
-        out = null
-        if (o.sent == 0L) {
+        val o = out
+        if (o?.sent == 0L) {
+            out = null
             queue.addFirst(o)
         } else {
-            val _ = runCatching { o.input.close() }
-            notify(app, NOTIF_OUT, R.string.file_failed_send, o.name, ongoing = false)
+            closeOut(R.string.file_failed_send)
         }
-        showWaiting(app)
+        // Not endOut: the ended session is still published here, and an offer to it would go nowhere.
+        if (queue.isEmpty()) showResults(app) else showWaiting(app)
     }
 
     /** From LinkService once the hello is queued: whatever waited for the Mac goes out now. */
@@ -494,12 +528,16 @@ object FileTransfer {
 
     // ---------------------------------------------------------------- notifications
 
-    private fun builder(ctx: Context): Notification.Builder {
-        ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+    /** [quiet] for what only keeps the user posted (progress, waiting); offers and results may alert. */
+    private fun builder(ctx: Context, quiet: Boolean = false): Notification.Builder {
+        val channel = if (quiet) {
+            NotificationChannel(CHANNEL_PROGRESS, ctx.getString(R.string.file_channel_progress), NotificationManager.IMPORTANCE_LOW)
+        } else {
             NotificationChannel(CHANNEL, ctx.getString(R.string.file_channel), NotificationManager.IMPORTANCE_DEFAULT)
                 .apply { description = ctx.getString(R.string.file_channel_desc) }
-        )
-        return Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notification)
+        }
+        ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        return Notification.Builder(ctx, channel.id).setSmallIcon(R.drawable.ic_notification)
     }
 
     private fun action(ctx: Context, action: String, id: String): PendingIntent = PendingIntent.getBroadcast(
@@ -517,7 +555,7 @@ object FileTransfer {
         val mac = Store(ctx).pairedName.ifEmpty { "Mac" }
         ctx.getSystemService(NotificationManager::class.java).notify(
             NOTIF_OUT,
-            builder(ctx)
+            builder(ctx, quiet = true)
                 .setContentTitle(ctx.resources.getQuantityString(R.plurals.file_waiting, queue.size, queue.size, mac))
                 .setContentText(ctx.getString(R.string.file_waiting_note))
                 .setOngoing(true)
@@ -537,7 +575,7 @@ object FileTransfer {
         val pct = if (total == 0L) 100 else (done * 100 / total).toInt()
         ctx.getSystemService(NotificationManager::class.java).notify(
             notifId,
-            builder(ctx)
+            builder(ctx, quiet = true)
                 .setContentTitle(title)
                 .setContentText("${Formatter.formatShortFileSize(ctx, done)} / ${Formatter.formatShortFileSize(ctx, total)}")
                 .setProgress(100, pct, false)
@@ -557,6 +595,7 @@ object FileTransfer {
     }
 
     const val CHANNEL = "files"
+    private const val CHANNEL_PROGRESS = "files_progress"
     private val MIME_TOKEN = Regex("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+")
     const val ACTION_ACCEPT = "dev.andromac.FILE_ACCEPT"
     const val ACTION_DECLINE = "dev.andromac.FILE_DECLINE"
@@ -578,6 +617,11 @@ object FileTransfer {
 class FileActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
-        FileTransfer.userAction(context, action, intent.getStringExtra(FileTransfer.EXTRA_ID).orEmpty())
+        // Accept creates the Downloads entry, and a chunk on its way to the disk holds the lock.
+        val result = goAsync()
+        Thread {
+            FileTransfer.userAction(context, action, intent.getStringExtra(FileTransfer.EXTRA_ID).orEmpty())
+            result.finish()
+        }.start()
     }
 }

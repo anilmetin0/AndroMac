@@ -35,7 +35,7 @@ class IconProvider(private val context: Context) {
             out.toByteArray()
         }
     } catch (e: Exception) {
-        Log.i(Link.TAG, "could not render the icon: $pkg (${e.message})")
+        Log.i(Link.TAG, "could not render an icon (${e.javaClass.simpleName})")
         null
     }
 

@@ -226,7 +226,8 @@
     <string name="file_auto_accept_note">Save without asking</string>
     <string name="share_target">Send to Mac</string>
     <string name="file_channel">File transfers</string>
-    <string name="file_channel_desc">Incoming file offers, progress, and received files</string>
+    <string name="file_channel_desc">Incoming file offers and finished transfers</string>
+    <string name="file_channel_progress">File transfer progress</string>
     <string name="file_offer_title">%1$s wants to send a file</string>
     <string name="file_accept">Accept</string>
     <string name="file_decline">Decline</string>
@@ -240,6 +241,13 @@
         <item quantity="other">%d files received</item>
     </plurals>
     <string name="file_sent">Sent to your Mac</string>
+    <plurals name="files_sent">
+        <item quantity="one">%d file sent to your Mac</item>
+        <item quantity="other">%d files sent to your Mac</item>
+    </plurals>
+    <!-- Shown only for two files or more, some of which did not go. -->
+    <string name="files_sent_some" tools:ignore="PluralsCandidate">%1$d of %2$d files sent to your Mac</string>
+    <string name="files_not_sent">Not sent: %1$s</string>
     <string name="file_declined">Declined on the Mac</string>
     <string name="file_failed_send">Could not send</string>
     <string name="file_failed_receive">Could not receive</string>
@@ -418,7 +426,7 @@
     <string name="share_text_title">Copy this to your Mac\'s clipboard?</string>
 
     <!-- redesign -->
-    <string name="pairing_secure">End-to-end encrypted, on this Wi-Fi only</string>
+    <string name="pairing_secure">End-to-end encrypted</string>
     <string name="state_connecting">Connecting…</string>
     <string name="settings_general">General</string>
     <string name="settings_bug_report">Share bug report</string>
