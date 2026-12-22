@@ -472,7 +472,8 @@ struct PairSteps: View {
                 detail: state.status.isLive
                     ? String(localized: "This Mac is visible on the network")
                     : String(localized: "Preparing to broadcast…"),
-                done: state.status.isLive
+                // Once it is done the phone itself takes the place of these steps.
+                done: false
             )
         }
     }
@@ -503,7 +504,8 @@ struct OnboardingStep: View {
             .frame(width: 16, height: 16)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(title)
+                // With a hyphen that does not break, or a line can end in "Wi-".
+                Text(title.replacingOccurrences(of: "Wi-Fi", with: "Wi\u{2011}Fi"))
                     .font(Theme.Font.body)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {

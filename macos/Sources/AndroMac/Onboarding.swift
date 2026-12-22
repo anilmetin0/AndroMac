@@ -162,7 +162,7 @@ struct OnboardingView: View {
             Image(systemName: symbol)
                 .font(.title2)
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(step == .done ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
+                .foregroundStyle(step == .done && hasPhone ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 .frame(height: Theme.Size.headerIcon)
                 .accessibilityHidden(true)
         }
@@ -174,7 +174,7 @@ struct OnboardingView: View {
         case .permissions: return "checkmark.shield"
         case .pair: return "iphone.gen3.radiowaves.left.and.right"
         case .calls: return "phone"
-        case .done: return "checkmark.circle.fill"
+        case .done: return hasPhone ? "checkmark.circle.fill" : "menubar.arrow.up.rectangle"
         }
     }
 
@@ -184,7 +184,7 @@ struct OnboardingView: View {
         case .permissions: return "Allow access"
         case .pair: return "Connect your phone"
         case .calls: return "Calls on your Mac"
-        case .done: return "You're all set"
+        case .done: return hasPhone ? "You're all set" : "Almost done"
         }
     }
 
@@ -194,7 +194,7 @@ struct OnboardingView: View {
         case .permissions: return "Turn on what you plan to use"
         case .pair: return "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN."
         case .calls: return "Answer calls with the Mac's microphone and speakers"
-        case .done: return "AndroMac is in the menu bar"
+        case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you're ready"
         }
     }
 
@@ -250,6 +250,9 @@ struct OnboardingView: View {
                 localized: "\(allowedCount) of \(SystemPermissions.Kind.allCases.count) allowed"))
         }
     }
+
+    /// Every page can be passed over, pairing too.
+    private var hasPhone: Bool { !state.devices.isEmpty || Store.shared.isPaired }
 
     private var phoneSummary: String {
         if let phone = state.devices.first { return AppState.displayName(phone.name) ?? phone.name }

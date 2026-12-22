@@ -44,7 +44,8 @@
     <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, over Wi-Fi or your own VPN</string>
     <string name="onboarding_required_title">Required permissions</string>
     <string name="onboarding_required_body">AndroMac can\'t connect or mirror notifications without these</string>
-    <string name="onboarding_recommended_title">Recommended</string>
+    <string name="onboarding_recommended_title">Stay connected</string>
+    <string name="onboarding_recommended_body">Android can close AndroMac in the background to save power</string>
     <string name="onboarding_optional_title">Optional</string>
     <string name="onboarding_optional_body">Turn on only what you\'ll use</string>
     <string name="onboarding_connect_title">Connect to your Mac</string>
