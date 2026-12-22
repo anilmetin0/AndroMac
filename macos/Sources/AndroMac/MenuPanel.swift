@@ -222,7 +222,7 @@ struct MenuPanel: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: Theme.Space.tight)
-                    Text(p.waiting ? String(localized: "Waiting for phone") : "\(p.percent)%")
+                    Text(p.waiting ? String(localized: "Waiting for phone") : String(localized: "\(p.percent)%"))
                         .font(Theme.Font.label.monospacedDigit())
                         .foregroundStyle(.secondary)
                     QuietButton(String(localized: "Cancel")) { transfer.cancel() }

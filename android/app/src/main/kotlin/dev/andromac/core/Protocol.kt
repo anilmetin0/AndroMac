@@ -26,6 +26,8 @@ object Protocol {
     const val T_NOTIFICATION = "notification"
     const val T_NOTIFICATION_REMOVE = "notification_remove"
     const val T_NOTIFICATION_DISMISS = "notification_dismiss"
+    const val T_LIVE = "live"
+    const val T_LIVE_REMOVE = "live_remove"
     const val T_NOTIFICATION_ACTION = "notification_action"
     const val T_APP_MODES = "app_modes"
     const val T_APP_MODE = "app_mode"
@@ -98,7 +100,7 @@ object Protocol {
             JSONArray(
                 listOf(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms", "apps",
+                    "debugging", "bt_pair", "sms", "apps", "live",
                 )
             ),
         )
@@ -252,6 +254,9 @@ object Protocol {
     fun notificationRemove(id: String) = JSONObject()
         .put("t", T_NOTIFICATION_REMOVE)
         .put("id", id)
+
+    /** `live` itself is [LiveActivity.json]. */
+    fun liveRemove(id: String) = JSONObject().put("t", T_LIVE_REMOVE).put("id", id.take(MAX_NOTIFICATION_ID))
 
     /** The Mac asks when it sees a package it has no icon for; we send it once and the Mac caches it. */
     fun appIcon(pkg: String, png: ByteArray): ByteArray {

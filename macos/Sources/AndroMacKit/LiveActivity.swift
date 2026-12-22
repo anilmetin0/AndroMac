@@ -1,0 +1,93 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+import Foundation
+
+/// Something under way on the phone: a timer, a route, a delivery, a download (PROTOCOL §5 `live`).
+public struct LiveActivity: Equatable, Sendable {
+    public enum Timer: Equatable, Sendable {
+        /// `zero` is the moment the count passes 0 on this Mac's clock.
+        case running(zero: Date, down: Bool)
+        case paused(seconds: TimeInterval, down: Bool)
+    }
+
+    public let id: String
+    public let app: String
+    public let pkg: String
+    public let title: String
+    public let text: String
+    /// The few characters Android puts in its own status bar chip.
+    public let short: String
+    /// 0...1; nil when there is none or its end is not known.
+    public let progress: Double?
+    public let indeterminate: Bool
+    public let timer: Timer?
+    public let actions: [NotificationAction]
+
+    /// Untrusted: nil without an id and an app, every text clipped, numbers out of range dropped.
+    public init?(_ msg: [String: Any], now: Date = Date()) {
+        guard let id = msg["id"] as? String, !id.isEmpty, id.count <= 256,
+              let app = msg["app"] as? String, !app.isEmpty else { return nil }
+        func field(_ key: String, _ limit: Int) -> String { (msg[key] as? String ?? "").limited(to: limit) }
+        self.id = id
+        self.app = app.limited(to: 200)
+        pkg = field("pkg", 256)
+        title = field("title", 200)
+        text = field("text", 200)
+        short = field("short", 24)
+        let percent = msg["progress"] as? Int
+        progress = percent.flatMap { (0...100).contains($0) ? Double($0) / 100 : nil }
+        indeterminate = percent == -1
+        actions = NotificationAction.parse(msg["actions"])
+
+        let raw = msg["timer"] as? [String: Any]
+        let down = raw?["down"] as? Bool ?? false
+        // A hundred days either way: more is not a timer, and dates far out overflow the labels.
+        if let ms = raw?["ms"] as? Double, abs(ms) <= 100 * 86_400_000 {
+            let seconds = ms / 1000
+            timer = raw?["paused"] as? Bool == true
+                ? .paused(seconds: seconds, down: down)
+                : .running(zero: now.addingTimeInterval(down ? seconds : -seconds), down: down)
+        } else {
+            timer = nil
+        }
+    }
+
+    public var ticks: Bool { if case .running = timer { true } else { false } }
+
+    /// How long the running timer keeps showing what it shows at `now`; nil when nothing runs.
+    public func nextTick(after now: Date) -> TimeInterval? {
+        guard case .running(let zero, _) = timer else { return nil }
+        let left = zero.timeIntervalSince(now)
+        let part = left - left.rounded(.down)
+        return part > 0.01 ? part : 1
+    }
+
+    /// What the timer reads: "4:09", "1:02:03", or "-0:05" once a countdown is over.
+    public func clock(at now: Date) -> String? {
+        switch timer {
+        case .none: nil
+        case .paused(let seconds, let down): Self.clock(seconds, down: down)
+        case .running(let zero, let down):
+            Self.clock(down ? zero.timeIntervalSince(now) : now.timeIntervalSince(zero), down: down)
+        }
+    }
+
+    private static func clock(_ seconds: TimeInterval, down: Bool) -> String {
+        // A countdown shows the second it is in until that second is over, as the phone does.
+        // The small margin keeps a redraw that lands a hair early from repeating the last second.
+        let whole = Int(down ? (seconds - 0.05).rounded(.up) : (seconds + 0.05).rounded(.down))
+        let n = abs(whole), sign = whole < 0 ? "-" : ""
+        return n >= 3600
+            ? String(format: "%@%d:%02d:%02d", sign, n / 3600, n / 60 % 60, n % 60)
+            : String(format: "%@%d:%02d", sign, n / 60, n % 60)
+    }
+
+    /// The menu bar's text: the phone's own chip text, else the timer, else the percentage, which
+    /// the app writes in its own language ("%42" in Turkish).
+    public func compact(at now: Date, percent: (Int) -> String = { "\($0)%" }) -> String {
+        if !short.isEmpty { return short }
+        return clock(at: now) ?? progress.map { percent(Int(($0 * 100).rounded())) } ?? ""
+    }
+}

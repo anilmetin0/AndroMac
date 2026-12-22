@@ -1,0 +1,613 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+import AndroMacKit
+import AppKit
+import SwiftUI
+
+/// What is under way on the phones: a timer, a route, a delivery (PROTOCOL §5 `live`). Each one
+/// comes up in the menu bar by itself and leaves when it is over.
+///
+/// Not ActivityKit: it starts an activity only for an app in the foreground, and only from macOS 27.3.
+@MainActor @Observable
+final class LiveActivities {
+
+    static let shared = LiveActivities()
+
+    struct Item: Identifiable, Equatable {
+        let peer: String
+        var activity: LiveActivity
+        var id: String { peer + "\n" + activity.id }
+    }
+
+    /// The switch in Settings. What the phones sent is kept while it is off: a running timer is a
+    /// single message, so nothing would bring it back when the switch is turned on again.
+    var enabled = Store.shared.syncLive { didSet { draw() } }
+    /// The newest first; an update keeps its place.
+    private var all: [Item] = []
+    var items: [Item] { enabled ? all : [] }
+    /// Hidden from the menu bar until they are over. The panel still lists them.
+    private var hidden = Set<String>()
+    var shown: [Item] { items.filter { !hidden.contains($0.id) } }
+
+    @ObservationIgnored private lazy var menuItem = LiveMenuItem()
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+    /// What a phone may hold here; the oldest goes first.
+    private static let perPhone = 8
+
+    private init() {
+        // The count stands still while the display sleeps; see [draw].
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main
+        ) { _ in MainActor.assumeIsolated { LiveActivities.shared.draw() } }
+    }
+
+    func arrived(_ activity: LiveActivity, from peer: String) {
+        let item = Item(peer: peer, activity: activity)
+        if let index = all.firstIndex(where: { $0.id == item.id }) {
+            all[index] = item
+        } else {
+            all.insert(item, at: 0)
+            if all.count(where: { $0.peer == peer }) > Self.perPhone,
+               let last = all.lastIndex(where: { $0.peer == peer }) { hidden.remove(all.remove(at: last).id) }
+            if !DemoMode.isOn { _ = IconCache.shared.cachedURLOrRequest(activity.pkg, from: peer) }
+        }
+        draw()
+    }
+
+    func removed(_ id: String, from peer: String) { drop { $0.peer == peer && $0.activity.id == id } }
+    func sessionEnded(_ peer: String) { drop { $0.peer == peer } }
+
+    private func drop(_ over: (Item) -> Bool) {
+        guard all.contains(where: over) else { return }
+        all.removeAll(where: over)
+        hidden.formIntersection(all.map(\.id))
+        draw()
+    }
+
+    func hide() {
+        hidden.formUnion(items.map(\.id))
+        draw()
+    }
+
+    /// Redraw the menu bar item, and once a second only while it shows a running timer that
+    /// someone can see: not under the phone's own chip text, and not with the display asleep.
+    func draw() {
+        guard !DemoMode.isOn else { return }
+        ticker?.cancel()
+        ticker = nil
+        let shown = shown
+        menuItem.show(shown)
+        guard let first = shown.first?.activity, first.short.isEmpty, let wait = first.nextTick(after: Date()),
+              CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
+        ticker = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait), tolerance: .milliseconds(50))
+            if !Task.isCancelled { self?.draw() }
+        }
+    }
+}
+
+private extension LiveActivity {
+    func label(at now: Date) -> String { compact(at: now) { String(localized: "\($0)%") } }
+}
+
+/// The Mac's own live activity in the menu bar: a dark capsule with the app's icon and the few
+/// characters that matter, a small one for what else is under way, and an arrow in a light capsule
+/// while the island is open.
+///
+/// A picture, not a SwiftUI view in the button: the menu bar copies the item to the other displays
+/// on every redraw, the copy laid the view out, and that asked for the next redraw (55% CPU).
+private struct LiveCapsule {
+    var text = ""
+    var timed = false
+    var progress: Double?
+    var icon: NSImage?
+    /// The only other activity's icon, when it is another app's; else how many there are.
+    var second: NSImage?
+    var more = ""
+    /// 0...1, on the way between closed and open, and between gone and there.
+    var open: CGFloat = 0
+    var visible: CGFloat = 0
+
+    private static let side: CGFloat = 16, gap: CGFloat = 6
+    private static let orange = NSColor(srgbRed: 1, green: 0.624, blue: 0.039, alpha: 1)
+    static var height: CGFloat { min(22, NSStatusBar.system.thickness - 2) }
+
+    /// Nothing but its place on the way changed: no new layout, no new label.
+    func same(as other: LiveCapsule) -> Bool {
+        text == other.text && timed == other.timed && progress == other.progress && icon === other.icon
+            && second === other.second && more == other.more
+    }
+
+    private static func string(_ text: String, _ size: CGFloat, _ color: NSColor) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium), .foregroundColor: color])
+    }
+
+    /// How wide the main capsule is; the island grows out of it.
+    var mainWidth: CGFloat {
+        var width = 2 * 6 + Self.side
+        if progress != nil { width += Self.gap + 13 }
+        else if !text.isEmpty { width += Self.gap + ceil(Self.string(text, 13, .white).size().width) + 1 }
+        return max(width, 38)
+    }
+
+    var image: NSImage {
+        let height = Self.height, main = mainWidth
+        let extra = more.isEmpty && second == nil ? 0
+            : second != nil ? height : max(height, ceil(Self.string(more, 11, .white).size().width) + 10)
+        let size = NSSize(width: main + (extra > 0 ? 4 + extra : 0), height: height)
+        return NSImage(size: size, flipped: false) { [self] rect in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            func layer(_ alpha: CGFloat, scale: CGFloat, about middle: CGPoint, _ draw: () -> Void) {
+                guard alpha > 0.01 else { return }
+                context.saveGState()
+                context.translateBy(x: middle.x, y: middle.y)
+                context.scaleBy(x: scale, y: scale)
+                context.translateBy(x: -middle.x, y: -middle.y)
+                context.setAlpha(alpha)
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
+                draw()
+                context.endTransparencyLayer()
+                context.restoreGState()
+            }
+            layer(visible, scale: 0.4 + 0.6 * visible, about: CGPoint(x: rect.midX, y: rect.midY)) {
+                let box = NSRect(x: 0, y: 0, width: main, height: height)
+                NSColor.black.withAlphaComponent(0.75 * (1 - open)).setFill()
+                NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
+                NSColor.labelColor.withAlphaComponent(0.14 * open).setFill()
+                NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
+                let middle = CGPoint(x: box.midX, y: box.midY)
+                layer(1 - open, scale: 1 - 0.3 * open, about: middle) { content(in: box) }
+                layer(open, scale: 0.7 + 0.3 * open, about: middle) {
+                    Self.symbol("chevron.up", .labelColor, centeredIn: box)
+                }
+                guard extra > 0 else { return }
+                let bubble = NSRect(x: main + 4, y: 0, width: extra, height: height)
+                NSColor.black.withAlphaComponent(0.75).setFill()
+                NSBezierPath(roundedRect: bubble, xRadius: height / 2, yRadius: height / 2).fill()
+                if let second {
+                    Self.icon(second, in: bubble.insetBy(dx: (extra - Self.side) / 2, dy: (height - Self.side) / 2))
+                } else {
+                    let count = Self.string(more, 11, .white.withAlphaComponent(0.85)), size = count.size()
+                    count.draw(at: NSPoint(x: bubble.midX - size.width / 2, y: bubble.midY - size.height / 2))
+                }
+            }
+            return true
+        }
+    }
+
+    private func content(in box: NSRect) {
+        let used = 2 * 6 + Self.side + (progress != nil ? Self.gap + 13 : text.isEmpty ? 0 : box.width)
+        var x = used < box.width ? (box.width - used) / 2 + 6 : 6
+        let place = NSRect(x: x, y: (box.height - Self.side) / 2, width: Self.side, height: Self.side)
+        if let icon { Self.icon(icon, in: place) } else { Self.symbol(timed ? "timer" : "app.badge", .white, centeredIn: place) }
+        x += Self.side + Self.gap
+        if let progress {
+            let center = NSPoint(x: x + 6, y: box.midY)
+            for (color, end) in [(NSColor.white.withAlphaComponent(0.25), 1), (.white, max(progress, 0.02))] {
+                let ring = NSBezierPath()
+                ring.appendArc(withCenter: center, radius: 5, startAngle: 90, endAngle: 90 - 360 * end, clockwise: true)
+                ring.lineWidth = 2.5
+                ring.lineCapStyle = end == 1 ? .butt : .round
+                color.setStroke()
+                ring.stroke()
+            }
+        } else if !text.isEmpty {
+            let label = Self.string(text, 13, timed ? Self.orange : .white)
+            label.draw(at: NSPoint(x: x, y: (box.height - label.size().height) / 2))
+        }
+    }
+
+    private static func icon(_ image: NSImage, in box: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        NSBezierPath(roundedRect: box, xRadius: 4, yRadius: 4).addClip()
+        image.draw(in: box)
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    private static func symbol(_ name: String, _ color: NSColor, centeredIn box: NSRect) {
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 12, weight: .semibold).applying(.init(paletteColors: [color]))) else { return }
+        image.draw(in: NSRect(x: box.midX - image.size.width / 2, y: box.midY - image.size.height / 2,
+                              width: image.size.width, height: image.size.height))
+    }
+}
+
+/// The menu bar item. A click opens the island under it.
+@MainActor
+private final class LiveMenuItem: NSObject, NSWindowDelegate {
+
+    private var item: NSStatusItem?
+    private var face = LiveCapsule()
+    private var motion: Task<Void, Never>?
+    private let island = IslandState()
+    private var panel: NSPanel?
+    private var outside: Any?
+    private var leaving = false
+
+    private static var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    /// The capsule's own motion, a picture per frame and only for these few hundred milliseconds.
+    private func move(_ part: WritableKeyPath<LiveCapsule, CGFloat>, to end: CGFloat, then: @escaping () -> Void = {}) {
+        motion?.cancel()
+        // One that was under way goes to its end: a new motion takes its place.
+        let start = face[keyPath: part], begun = ContinuousClock.now
+        guard start != end, !Self.still else { face[keyPath: part] = end; draw(); return then() }
+        motion = Task {
+            while true {
+                let t = min((ContinuousClock.now - begun) / .milliseconds(280), 1)
+                face[keyPath: part] = start + (end - start) * t * t * (3 - 2 * t)      // ease in and out
+                draw()
+                if t == 1 { break }
+                try? await Task.sleep(for: .milliseconds(16))
+                if Task.isCancelled { return }
+            }
+            then()
+        }
+    }
+
+    private func draw() { item?.button?.image = face.image }
+
+    func show(_ shown: [LiveActivities.Item]) {
+        guard let activity = shown.first?.activity else { return leave() }
+        let new = item == nil
+        let item = item ?? make()
+        self.item = item
+        var next = face
+        next.text = activity.label(at: Date())
+        next.timed = activity.timer != nil
+        next.progress = activity.timer == nil && activity.short.isEmpty ? activity.progress : nil
+        next.icon = IconCache.shared.image(for: activity.pkg)
+        let others = shown.count - 1
+        // A timer of the same app has the same icon: a number says more there.
+        next.second = others == 1 && shown[1].activity.pkg != activity.pkg ? IconCache.shared.image(for: shown[1].activity.pkg) : nil
+        next.more = others > 0 ? "+\(others)" : ""
+        if new || !next.same(as: face) {
+            face = next
+            draw()
+        }
+        if new || leaving {
+            leaving = false
+            move(\.visible, to: 1)
+        }
+        guard let button = item.button else { return }
+        let name = activity.title.isEmpty ? activity.app : "\(activity.app): \(activity.title)"
+        if button.toolTip != name { button.toolTip = name }
+        button.setAccessibilityLabel([name, next.text, next.more].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+
+    /// The last one is over: the capsule shrinks away, then its place in the menu bar goes.
+    private func leave() {
+        close()
+        guard item != nil, !leaving else { return }
+        leaving = true
+        face.open = 0
+        move(\.visible, to: 0) { [self] in
+            leaving = false
+            if let item { NSStatusBar.system.removeStatusItem(item) }
+            item = nil
+        }
+    }
+
+    private func make() -> NSStatusItem {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "live"
+        guard let button = item.button else { return item }
+        button.imagePosition = .imageOnly
+        button.target = self
+        button.action = #selector(clicked)
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        (button.cell as? NSButtonCell)?.highlightsBy = []       // the capsule is its own highlight
+        return item
+    }
+
+    @objc private func clicked() {
+        guard let button = item?.button else { return }
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            close()
+            let menu = NSMenu()
+            menu.addItem(withTitle: String(localized: "Hide"), action: #selector(hide), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: "").target = self
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+        } else if panel != nil {
+            close()
+        } else {
+            open()
+        }
+    }
+
+    // MARK: The island
+
+    /// A borderless panel can only take the keyboard when it says so; Escape closes it.
+    private final class Island: NSPanel {
+        var onCancel: () -> Void = {}
+        override var canBecomeKey: Bool { true }
+        override func cancelOperation(_ sender: Any?) { onCancel() }
+    }
+
+    private func open() {
+        guard let capsule, let screen = item?.button?.window?.screen?.visibleFrame else { return }
+        // The panel is clear and as tall as the screen: the island grows and shrinks inside it.
+        let width = Theme.panelWidth + 2 * LiveCards.margin
+        let x = min(max(capsule.midX - width / 2, screen.minX + Theme.Space.small - LiveCards.margin),
+                    screen.maxX - width - Theme.Space.small + LiveCards.margin)
+        let top = min(capsule.minY, screen.maxY)
+        let panel = Island(contentRect: NSRect(x: x, y: screen.minY, width: width, height: top - screen.minY),
+                           styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.onCancel = { [weak self] in self?.close() }
+        panel.level = .popUpMenu
+        panel.isOpaque = false
+        panel.hasShadow = false
+        panel.animationBehavior = .none     // the island has its own way in and out
+        panel.backgroundColor = .clear
+        panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        panel.appearance = NSAppearance(named: .darkAqua)
+        island.open = false
+        island.start = CGSize(width: face.mainWidth, height: LiveCapsule.height)
+        island.offset = capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2 - (x + width / 2)
+        let host = NSHostingView(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
+        host.sizingOptions = []
+        panel.contentView = host
+        panel.delegate = self
+        self.panel = panel
+        host.layoutSubtreeIfNeeded()       // measures the height it grows to
+        panel.makeKeyAndOrderFront(nil)
+        // Another menu bar item or the desktop takes the click without taking the keyboard.
+        outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.clickedOutside() }
+        }
+        move(\.open, to: 1)
+        Task { [island] in
+            // A frame later: opened in the same update as the measuring, it took that one's animation.
+            try? await Task.sleep(for: .milliseconds(16))
+            guard self.panel === panel else { return }
+            withAnimation(Self.still ? nil : .spring(duration: 0.42, bounce: 0.2)) { island.open = true }
+            try? await Task.sleep(for: .milliseconds(500))
+            if self.panel === panel { island.settled = true }
+        }
+    }
+
+    private func close() {
+        guard let panel else { return }
+        self.panel = nil
+        if let outside { NSEvent.removeMonitor(outside) }
+        outside = nil
+        panel.delegate = nil
+        panel.ignoresMouseEvents = true
+        move(\.open, to: 0)
+        island.settled = false
+        withAnimation(Self.still ? nil : .smooth(duration: 0.28)) { island.open = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { panel.orderOut(nil) }
+    }
+
+    /// Where the capsule is on the screen.
+    private var capsule: NSRect? {
+        guard let button = item?.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
+    func windowDidResignKey(_ notification: Notification) { clickedOutside() }
+
+    /// A press on the capsule is [clicked]'s when it is let go: closing here made it open again.
+    /// The menu bar belongs to another process, so that press reaches the global monitor too.
+    private func clickedOutside() {
+        if capsule?.contains(NSEvent.mouseLocation) == true { return }
+        close()
+    }
+
+    @objc private func hide() { LiveActivities.shared.hide() }
+    @objc private func settings() { AppState.shared.showSettings() }
+}
+
+private extension Color {
+    /// The orange of the Mac's own timer in the menu bar.
+    static let liveTimer = Color(.sRGB, red: 1, green: 0.624, blue: 0.039)
+}
+
+/// Where the island grows from: the capsule's size, and how far it is from the card's middle.
+@MainActor @Observable
+final class IslandState {
+    var open = false
+    /// Grown: digits roll from here on. Rolling ones are drawn outside a shape that is still growing.
+    var settled = false
+    var start = CGSize(width: 60, height: 22)
+    var offset: CGFloat = 0
+}
+
+/// The open island: everything under way on dark glass, in light mode too. The capsule's shape
+/// grows into the card's, and the content comes into focus in it.
+struct LiveCards: View {
+    let island: IslandState
+    @State private var height: CGFloat = 0
+
+    /// Room for the shadow and for the spring to swing.
+    static let margin: CGFloat = 32
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: island.open ? 28 : island.start.height / 2, style: .continuous) }
+
+    var body: some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            .blur(radius: island.open ? 0 : 10)
+            .opacity(island.open ? 1 : 0)
+            .scaleEffect(island.open ? 1 : 0.6, anchor: .top)
+            .frame(width: island.open ? Theme.panelWidth : island.start.width,
+                   height: island.open ? height : island.start.height, alignment: .top)
+            .clipShape(shape)
+            .modifier(DarkGlass(shape: shape))
+            // The glass is there before it grows and until it has shrunk; the content fades in it.
+            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.18)) {
+                $0.opacity(island.open ? 1 : 0)
+            }
+            .offset(x: island.open ? 0 : island.offset)
+            .animation(island.open ? .smooth(duration: 0.3) : nil, value: height)
+            .padding(.top, Theme.Space.hair)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .environment(\.colorScheme, .dark)
+    }
+
+    private var content: some View {
+        VStack(spacing: Theme.Space.medium) {
+            ForEach(LiveActivities.shared.shown) { item in
+                LiveCard(item: item, island: true, rolls: island.settled)
+                if item.id != LiveActivities.shared.shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+            }
+        }
+        .foregroundStyle(.white)        // glass over a white window would turn it black
+        .padding(Theme.Space.large)
+        .frame(width: Theme.panelWidth)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Liquid Glass, darkened until white text reads on it over a white window.
+    private struct DarkGlass: ViewModifier {
+        let shape: RoundedRectangle
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+        func body(content: Content) -> some View {
+            if reduceTransparency {
+                content.background(shape.fill(Color(white: 0.11)))
+            } else if #available(macOS 26.0, *) {
+                // The fill is dark from the first frame; the glass takes a moment to form.
+                content.background(shape.fill(.black.opacity(0.4))).glassEffect(.regular.tint(.black.opacity(0.5)), in: shape)
+            } else {
+                content.background(shape.fill(.black.opacity(0.55))).background(.ultraThickMaterial, in: shape)
+            }
+        }
+    }
+}
+
+/// The thick bar of the Mac's own live activities.
+private struct IslandProgress: View {
+    let value: Double
+    var body: some View {
+        Capsule().fill(.white.opacity(0.18))
+            .overlay(alignment: .leading) {
+                GeometryReader { geo in
+                    Rectangle().fill(.white.opacity(0.75)).frame(width: geo.size.width * value)
+                }
+            }
+            .clipShape(Capsule())
+            .frame(height: 8)
+            .animation(.smooth, value: value)
+            .accessibilityElement()
+            .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
+    }
+}
+
+/// The phone's buttons in the island: larger than in the panel, and light enough for dark glass.
+private struct IslandActionStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .frame(height: 30)
+            .foregroundStyle(.white)
+            .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.32 : 0.16)))
+            .contentShape(Capsule())
+            .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// One activity: what it is on the left, the number to watch on the right, its progress and the
+/// phone's own buttons under them.
+struct LiveCard: View {
+    let item: LiveActivities.Item
+    /// In the open island the number is larger, and a timer has the Mac's own colour for one.
+    var island = false
+    /// Rolling digits only in the open island: the panel keeps drawing while it is hidden.
+    var rolls = false
+    @EnvironmentObject private var state: AppState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var activity: LiveActivity { item.activity }
+    private var title: String { activity.title.isEmpty ? activity.app : activity.title }
+    private var detail: String {
+        !activity.text.isEmpty ? activity.text : activity.title.isEmpty ? "" : activity.app
+    }
+
+    /// The phone and the app, when a click can open it in a window of its own.
+    private var window: (phone: AppState.DeviceState, app: PhoneApp)? {
+        guard let phone = state.devices.first(where: { $0.id == item.peer }), phone.caps.contains("apps"),
+              let app = PhoneApp(pkg: activity.pkg, label: activity.app) else { return nil }
+        return (phone, app)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
+            if let window {
+                Button { PhoneApps.open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
+                    .buttonStyle(PressDown())
+                    .help("Open \(activity.app) in a window")
+            } else {
+                header
+            }
+            if let progress = activity.progress {
+                if island { IslandProgress(value: progress) } else { ProgressView(value: progress) }
+            } else if activity.indeterminate {
+                ProgressView().progressViewStyle(.linear)
+            }
+            let buttons = activity.actions.filter { !$0.reply }
+            if !buttons.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Theme.Space.tight) { actions(buttons) }
+                    VStack(alignment: .trailing, spacing: Theme.Space.tight) { actions(buttons) }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: Theme.Space.small) {
+            AppIcon(pkg: activity.pkg, fallback: activity.app, size: island ? 40 : 34)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title).font(Theme.Font.heading).lineLimit(1)
+                if !detail.isEmpty {
+                    Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(2)
+                }
+            }
+            Spacer(minLength: Theme.Space.tight)
+            // Redrawn on the second it changes, and only while the card is on screen.
+            TimelineView(.periodic(from: lastTick, by: activity.ticks ? 1 : 86_400)) { context in
+                Text(verbatim: activity.clock(at: context.date) ?? activity.label(at: context.date))
+                    .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
+                    .foregroundStyle(island && activity.timer != nil ? Color.liveTimer : .primary)
+                    .lineLimit(1)
+                    .contentTransition(rolls ? .numericText(countsDown: true) : .identity)
+                    .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)
+            }
+            .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var lastTick: Date {
+        let now = Date()
+        return now.addingTimeInterval((activity.nextTick(after: now) ?? 1) - 1)
+    }
+
+    private func actions(_ buttons: [NotificationAction]) -> some View {
+        ForEach(buttons, id: \.index) { action in
+            Button { [item] in
+                Task {
+                    await Server.shared.send(
+                        ["t": "notification_action", "id": item.activity.id, "action": action.index], to: item.peer)
+                }
+            } label: { Text(verbatim: action.title) }
+            .modifier(ActionLook(island: island))
+        }
+    }
+
+    private struct ActionLook: ViewModifier {
+        let island: Bool
+        func body(content: Content) -> some View {
+            if island { content.buttonStyle(IslandActionStyle()) } else { content.buttonStyle(CardActionStyle()) }
+        }
+    }
+}

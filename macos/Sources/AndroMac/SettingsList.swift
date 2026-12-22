@@ -32,6 +32,7 @@ struct SettingsList: View {
     @State private var syncClipboard = Store.shared.syncClipboard
     @State private var syncNotifications = Store.shared.syncNotifications
     @State private var syncMedia = Store.shared.syncMedia
+    @State private var syncLive = Store.shared.syncLive
     @State private var clipboardAutoSend = Store.shared.clipboardAutoSend
     @State private var clipboardSkipSensitive = Store.shared.clipboardSkipSensitive
     @State private var clipboardPull = Store.shared.clipboardPull
@@ -406,6 +407,14 @@ struct SettingsList: View {
                 // The device card reads the switch from `Store`, which publishes nothing:
                 // without this the last track stays on screen until something else redraws.
                 if !v { state.objectWillChange.send() }
+            }
+            Toggle(isOn: $syncLive) {
+                SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
+                             detail: String(localized: "Timers, directions, deliveries and downloads, in the menu bar while they last"))
+            }
+            .onChange(of: syncLive) { _, v in
+                Store.shared.syncLive = v
+                LiveActivities.shared.enabled = v
             }
         }
 

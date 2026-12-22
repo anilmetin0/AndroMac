@@ -32,6 +32,7 @@ import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.MediaBridge
+import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
@@ -50,7 +51,7 @@ class SettingsActivity : ComponentActivity() {
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
     private class Ui(
         val connection: String, val notifications: String, val clipboard: String,
-        val media: Boolean, val battery: Boolean, val showMacBattery: Boolean,
+        val media: Boolean, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
         val permissions: String, val updates: String, val language: String?, val version: String,
     )
@@ -106,6 +107,13 @@ class SettingsActivity : ComponentActivity() {
                                 }
                                 refresh()
                             }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
+                        }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.settings_live), state.live,
+                                { store.syncLive = it; NotificationRelay.liveChanged(); refresh() },
+                                subtitle = stringResource(R.string.settings_live_note), icon = R.drawable.ic_timer,
+                            )
                         }
                         item {
                             SwitchRow(
@@ -261,6 +269,7 @@ class SettingsActivity : ComponentActivity() {
                 if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))
             }.joinToString(" · "),
             media = store.syncMedia,
+            live = store.syncLive,
             battery = store.syncBattery,
             showMacBattery = store.showMacBattery,
             files = getString(when {

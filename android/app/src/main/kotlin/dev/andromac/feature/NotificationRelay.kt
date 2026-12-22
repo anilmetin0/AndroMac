@@ -4,6 +4,7 @@
 
 package dev.andromac.feature
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.KeyguardManager
@@ -22,10 +23,12 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Parcelable
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import dev.andromac.core.Link
+import dev.andromac.core.LiveActivity
 import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
@@ -72,13 +75,14 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!store.syncNotifications) return
-        handler.post { schedule(sbn) }
+        if (!store.syncNotifications && !store.syncLive) return
+        handler.post { if (isLive(sbn)) scheduleLive(sbn) else schedule(sbn) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (!store.syncNotifications) return
+        if (!store.syncNotifications && !store.syncLive) return
         handler.post {
+            endLive(sbn.key)
             cancelPending(sbn.key)
             sentImages.forget(sbn.key)
             // Do not send a removal for a notification we never sent (app turned off, silent,
@@ -95,6 +99,8 @@ class NotificationRelay : NotificationListenerService() {
      * noise and radio time.
      */
     private fun schedule(sbn: StatusBarNotification) {
+        endLive(sbn.key)             // a finished download turns into an ordinary notification
+        if (!store.syncNotifications) return
         cancelPending(sbn.key)
         val task = Runnable {
             pending.remove(sbn.key)
@@ -177,6 +183,53 @@ class NotificationRelay : NotificationListenerService() {
                 call = n.category == Notification.CATEGORY_CALL,
             )
         )
+    }
+
+    // --- live activities (PROTOCOL §5 `live`) ---
+
+    /**
+     * Unlike [schedule], an update never pushes the send back: a download that redraws ten times a
+     * second would then never be sent. The newest post is the one read when the wait is over.
+     */
+    private fun scheduleLive(sbn: StatusBarNotification) {
+        if (!store.syncLive) return
+        liveWaiting[sbn.key]?.let { it.newest = sbn; return }
+        val waiting = Waiting(sbn).also { liveWaiting[sbn.key] = it }
+        val wait = LiveActivity.wait(live[sbn.key]?.second, SystemClock.elapsedRealtime())
+        // Only while it is still the one waiting: [endLive] may have dropped it and a new one begun.
+        handler.postDelayed({ if (liveWaiting.remove(sbn.key, waiting)) sendLive(waiting.newest) }, wait)
+    }
+
+    /** A button was pressed on the Mac: what it changes goes out at once, not after [LiveActivity.MIN_GAP_MS]. */
+    private fun hurryLive(key: String) {
+        live.computeIfPresent(key) { _, (activity, _) -> activity to 0L }
+        liveWaiting.remove(key)?.let { scheduleLive(it.newest) }
+    }
+
+    private fun isLive(sbn: StatusBarNotification) = sbn.packageName != packageName && LiveActivities.isLive(sbn)
+
+    private fun sendLive(sbn: StatusBarNotification) {
+        val mode = store.modeFor(sbn.packageName)
+        if (!store.syncLive || mode == Store.MODE_OFF) return endLive(sbn.key)
+        val label = packageManager.appLabel(sbn.packageName)
+        store.recordApp(sbn.packageName, label)      // so the app can be switched off
+        if (!Link.isConnected) return
+        val activity = LiveActivities.read(this, sbn, label, full = mode == Store.MODE_FULL) ?: return endLive(sbn.key)
+        if (activity.same(live[sbn.key]?.first)) return
+        live[sbn.key] = activity to SystemClock.elapsedRealtime()
+        Link.send(activity.json(System.currentTimeMillis()))
+    }
+
+    private fun endLive(key: String) {
+        liveWaiting.remove(key)
+        if (live.remove(key) != null) Link.send(Protocol.liveRemove(key))
+    }
+
+    /** What is under way now, after a switch or an app's tier changed. */
+    private fun refreshLive() {
+        val now = runCatching { activeNotifications }.getOrNull().orEmpty().filter(::isLive)
+        (live.keys - now.map { it.key }.toSet()).forEach(::endLive)
+        now.forEach(::sendLive)
     }
 
     // --- the notification's picture (PROTOCOL §5 `img`) ---
@@ -309,6 +362,10 @@ class NotificationRelay : NotificationListenerService() {
     private val pending = HashMap<String, Runnable>()
     private val lastSent = HashMap<String, Content>()
     private val sentImages = NotificationImage.Sent()
+    /** What the Mac shows as under way, and when each was last sent (uptime clock). */
+    private val live = HashMap<String, Pair<LiveActivity, Long>>()
+    private class Waiting(var newest: StatusBarNotification)
+    private val liveWaiting = HashMap<String, Waiting>()
 
     companion object {
         private const val COALESCE_MS = 300L
@@ -331,13 +388,18 @@ class NotificationRelay : NotificationListenerService() {
          * They all go out as `silent` — otherwise the Mac would get a burst of pop-ups the
          * instant it connects.
          */
+        // Lint takes the relay thread for the main one: [LiveActivities] builds one detached view there.
+        @SuppressLint("ThreadConstraint")
         fun pushExisting() {
             val self = instance ?: return
-            if (!Link.isConnected || !self.store.syncNotifications) return
+            if (!Link.isConnected) return
             // Called from the link thread. [lastSent], [pending] and [sentImages] must only be
             // touched from the relay thread, otherwise the HashMap corrupts under concurrent modification.
             self.handler.post {
                 if (!Link.isConnected) return@post
+                self.live.clear()            // the Mac dropped its own with the last session
+                self.refreshLive()
+                if (!self.store.syncNotifications) return@post
                 AppModeSync.push(self.store)
                 runCatching { self.activeNotifications }.getOrNull()
                     ?.forEach { self.send(it, forceSilent = true) }
@@ -350,6 +412,13 @@ class NotificationRelay : NotificationListenerService() {
             if (pkg.isEmpty() || mode !in Store.MODE_OFF..Store.MODE_FULL) return
             self.store.setMode(pkg, mode)
             AppModeSync.push(self.store)
+            liveChanged()
+        }
+
+        /** The live activity switch or an app's tier moved: show or take away what is under way. */
+        fun liveChanged() {
+            val self = instance ?: return
+            self.handler.post { self.refreshLive() }
         }
 
         /** An action trigger coming from the Mac. */
@@ -371,6 +440,7 @@ class NotificationRelay : NotificationListenerService() {
                 } else {
                     action.actionIntent.send()
                 }
+                self.handler.post { self.hurryLive(key) }
             } catch (e: Exception) {
                 Log.w(Link.TAG, "notification action failed", e)
             }

@@ -9,7 +9,7 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
-AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor. İki tarafın da tasarımı yeni, altındaki bağlantı daha hızlı ve daha kararlı.
+AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda süren işleri menü çubuğunda gösteriyor. İki tarafın da tasarımı yeni, altındaki bağlantı daha hızlı ve daha kararlı.
 
 ### Güncellemeden önce
 - Mac'i ve telefonu birlikte güncelle. Sürümler farklıysa iki uygulama da hangisinin geride olduğunu söyler.
@@ -18,6 +18,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor. İki tara
 
 ### Yeni
 - **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirime sağ tıkla; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
+- **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor.
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
 - **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
