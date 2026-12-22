@@ -45,6 +45,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 28 | Bluetooth calls hold one hands-free link to the selected phone while the feature is on; it is idle between calls and nothing polls it. With the feature off no link is opened. | `BluetoothCalls.bootstrap` |
 | 29 | The Mac reports its internal battery at connect and when the level or power state changes. One IOKit run-loop source serves all connected phones. | `MacPowerSource.swift` / `Server.swift` |
 | 30 | A live activity goes out when it starts, changes or ends, at most once every 2 s for each one, and only when a whole percent, a text or the timer itself changed. A running timer is a single message: the Mac ticks, and only while its display is awake. | `NotificationRelay.scheduleLive` / `LiveActivity.kt` |
+| 31 | The Mac's volume is watched only while a phone has its control page open. A finger on the trackpad sends at most one message per frame of the phone's display, and nothing while it rests. | `MacControl.watchSound` / `TouchPad.kt` |
 
 ## Costs deliberately pushed onto the Mac
 

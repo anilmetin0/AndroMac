@@ -145,6 +145,17 @@
             android:label="@string/file_title" />
 
         <activity
+            android:name=".ui.MacControlActivity"
+            android:exported="false"
+            android:label="@string/control_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.AwayActivity"
+            android:exported="false"
+            android:label="@string/help_away" />
+
+        <activity
             android:name=".ui.SmsSettingsActivity"
             android:exported="false"
             android:label="@string/sms_title" />

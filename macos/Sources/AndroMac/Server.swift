@@ -311,15 +311,21 @@ actor Server {
     /// A file was queued for a phone that is away: ask it to dial in now (paused phones stay away).
     func knock(_ deviceID: String) { knockPhones(only: deviceID) }
 
-    private func knockPhones(only deviceID: String? = nil) {
-        let payload = Data("andromac-knock".utf8)
+    /// `connect`: someone clicked Connect, which also ends a Disconnect made on the phone.
+    private func knockPhones(only deviceID: String? = nil, connect: Bool = false) {
+        let payloads = (connect ? ["andromac-connect", "andromac-knock"] : ["andromac-knock"]).map { Data($0.utf8) }
         for device in Store.shared.pairedDevices
         where sessions[device.id] == nil && !device.paused && (deviceID == nil || device.id == deviceID) {
             guard let address = device.lastAddress else { continue }
             let conn = NWConnection(host: .init(address), port: 47391, using: .udp)
             conn.stateUpdateHandler = { state in
                 switch state {
-                case .ready: conn.send(content: payload, completion: .contentProcessed { _ in conn.cancel() })
+                case .ready:
+                    for (i, payload) in payloads.enumerated() {
+                        conn.send(content: payload, completion: .contentProcessed { _ in
+                            if i == payloads.count - 1 { conn.cancel() }
+                        })
+                    }
                 case .failed: conn.cancel()
                 default: break
                 }
@@ -419,6 +425,7 @@ actor Server {
             let address = Self.ipv4(host)
             Store.shared.updateDevice(id: deviceID) {
                 $0.lastSeen = Date()
+                $0.paused = false            // it dialled in, so its Disconnect is over
                 $0.lastAddress = address ?? String(describing: host)
             }
             serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, first: first) }
@@ -479,15 +486,16 @@ actor Server {
         guard let device = Store.shared.device(id: deviceID) else { return }
         _ = await send(Self.autoConnectMessage(device), to: deviceID)
         // A phone parked with its own switch off hears of this one by dialling in once (PROTOCOL §1).
-        if on { knockPhones(only: deviceID) }
+        if on { knockPhones(only: deviceID, connect: true) }
     }
 
-    /// Disconnect, like the phone's: auto-connect off on both sides, then hang up. The phone is told
-    /// first, but a link too clogged to take that within a second is closed anyway: the panel must
-    /// not keep showing it connected for as long as a stalled write takes to fail.
+    /// Disconnect: the phone is told to stay away, an hour at most, then the link is hung up. A link
+    /// too clogged to take that within a second is closed anyway: the panel must not keep showing
+    /// it connected for as long as a stalled write takes to fail.
     func hangUp(_ deviceID: String) async {
+        Store.shared.updateDevice(id: deviceID) { $0.paused = true }
         let fallback = Task { try await Task.sleep(for: .seconds(1)); await self.disconnect(deviceID) }
-        await setAutoConnect(false, for: deviceID)
+        _ = await send(["t": "disconnect"], to: deviceID)
         fallback.cancel()
         await disconnect(deviceID)
     }
@@ -573,7 +581,7 @@ actor Server {
         _ = await send([
             "t": "hello", "name": store.deviceName, "platform": "macos",
             "proto": 3, "app": UpdateCheck.current.description,
-            "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file"],
+            "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file", "mac_control"],
         ], to: deviceID)
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
@@ -642,6 +650,7 @@ actor Server {
             FileTransfer.shared.sessionEnded(deviceID)
             IconCache.shared.forgetRequests(from: deviceID)
             NotificationHistory.shared.disconnected(deviceID)
+            MacControl.shared.sessionEnded(deviceID)
             LiveActivities.shared.sessionEnded(deviceID)      // the phone sends them again when it is back
             guard updateUI else { return }
             AppState.shared.removeDevice(id: deviceID)
@@ -727,6 +736,15 @@ actor Server {
                 FileTransfer.shared.peerReady()
             }
             await syncAutoConnect(msg["auto_connect"], from: deviceID)
+
+        // Disconnect tapped on the phone: it stays away until Connect there or here, or for an hour.
+        case "disconnect":
+            Store.shared.updateDevice(id: deviceID) { $0.paused = true }
+            await session.close()
+
+        case "mac_control":
+            guard let command = MacCommand(msg) else { break }
+            await MainActor.run { MacControl.shared.handle(command, from: deviceID) }
 
         case "auto_connect":
             await syncAutoConnect(msg, from: deviceID)
@@ -1017,8 +1035,7 @@ actor Server {
         try? JSONSerialization.data(withJSONObject: msg, options: [.withoutEscapingSlashes])
     }
 
-    /// Hang up on one phone without forgetting it. Pairing survives; whether it comes back is up to
-    /// the auto-connect switch (`hangUp` turns it off first).
+    /// Hang up on one phone without forgetting it. Pairing survives.
     func disconnect(_ deviceID: String) async {
         serveTasks[deviceID]?.cancel()
         await closeSession(deviceID)

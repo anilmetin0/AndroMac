@@ -1,0 +1,294 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+package dev.andromac.ui
+
+import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.andromac.R
+import dev.andromac.core.Link
+import dev.andromac.core.Protocol
+import dev.andromac.core.TouchPad
+import dev.andromac.core.typed
+import dev.andromac.ui.theme.AndroMacSpacing
+import dev.andromac.ui.theme.setAndroMacContent
+import org.json.JSONObject
+import kotlin.math.roundToInt
+
+/**
+ * The Mac from the phone: a trackpad with a keyboard, the volume, the player and the display. The
+ * Mac reports its volume only while this page is open, and decides what of this it takes.
+ */
+class MacControlActivity : ComponentActivity() {
+
+    private var mac by mutableStateOf<Protocol.MacSystem?>(null)
+    private var name by mutableStateOf("")
+    private var watching = false
+    private val listener: (Link.State) -> Unit = { runOnUiThread { linkChanged() } }
+
+    private fun send(cmd: String, fill: JSONObject.() -> Unit = {}) {
+        Link.send(Protocol.macControl(cmd).apply(fill))
+    }
+
+    private val pad = TouchPad(object : TouchPad.Out {
+        override fun move(dx: Float, dy: Float) = send("move") { put("x", tenths(dx)); put("y", tenths(dy)) }
+        override fun scroll(dx: Float, dy: Float) = send("scroll") { put("x", tenths(dx)); put("y", tenths(dy)) }
+        override fun click(right: Boolean) { tick(); send("click") { put("right", right) } }
+        override fun hold(down: Boolean) { tick(); send("hold") { put("down", down) } }
+        private fun tenths(value: Float) = (value * 10).roundToInt() / 10.0
+        private fun tick() { window.decorView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+    })
+
+    /** Asks for the Mac's state once per link: a reconnect starts a new session there. */
+    private fun linkChanged() {
+        val connected = Link.state as? Link.State.Connected
+        if (connected == null) {
+            watching = false
+            mac = null
+            return
+        }
+        name = connected.peerName
+        mac = if (watching) Link.macSystem else null
+        if (!watching && Link.macControllable) {
+            watching = true
+            send("watch") { put("on", true) }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setAndroMacContent { ControlScreen() }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Link.macSystem = null
+        Link.addListener(listener)
+    }
+
+    override fun onStop() {
+        Link.removeListener(listener)
+        pad.release()
+        if (watching) send("watch") { put("on", false) }
+        watching = false
+        super.onStop()
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun ControlScreen() {
+        var typing by remember { mutableStateOf(false) }
+        val state = mac
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
+            topBar = {
+                TopAppBar(
+                    title = { Text(name.ifEmpty { stringResource(R.string.control_title) }, Modifier.semantics { heading() }, maxLines = 1) },
+                    navigationIcon = {
+                        IconButton(onClick = ::finish) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                    },
+                    actions = {
+                        if (state?.allowed == true && state.pointer) IconButton(onClick = { typing = !typing }) {
+                            Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
+                        }
+                    },
+                )
+            },
+        ) { inner ->
+            Column(
+                Modifier.padding(inner).fillMaxSize().padding(horizontal = AndroMacSpacing.screen).padding(bottom = AndroMacSpacing.l),
+                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
+            ) {
+                when {
+                    state == null -> Notice(stringResource(R.string.control_waiting), Modifier.weight(1f))
+                    !state.allowed -> Notice(stringResource(R.string.control_off), Modifier.weight(1f), openOnMac = true)
+                    else -> {
+                        if (state.pointer) Pad(Modifier.weight(1f))
+                        else Notice(
+                            stringResource(R.string.control_trackpad_off), Modifier.weight(1f),
+                            note = stringResource(R.string.control_trackpad_off_note), openOnMac = true,
+                        )
+                        if (typing && state.pointer) Keyboard() else Controls(state)
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Notice(text: String, modifier: Modifier, note: String? = null, openOnMac: Boolean = false) {
+        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(
+                Modifier.padding(AndroMacSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                if (note != null) Text(
+                    note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                )
+                if (openOnMac) Button(onClick = { send("settings") }) { Text(stringResource(R.string.control_open_mac)) }
+            }
+        }
+    }
+
+    @Composable
+    private fun Pad(modifier: Modifier) {
+        val label = stringResource(R.string.control_trackpad)
+        val view = LocalView.current
+        // A page someone points with is in use, however long the finger rests.
+        LaunchedEffect(view) { (view as View).keepScreenOn = true }
+        Surface(
+            modifier.fillMaxWidth().semantics { contentDescription = label }.pointerInput(Unit) {
+                awaitEachGesture {
+                    val first = awaitFirstDown()
+                    first.consume()
+                    pad.down(first.uptimeMillis)
+                    var last = first.uptimeMillis
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val down = event.changes.filter { it.pressed }
+                            last = event.changes.maxOf { it.uptimeMillis }
+                            if (down.isEmpty()) break
+                            val x = down.map { it.positionChange().x }.average().toFloat() / density
+                            val y = down.map { it.positionChange().y }.average().toFloat() / density
+                            pad.moved(down.size, x, y)
+                            event.changes.forEach { it.consume() }
+                        }
+                        pad.up(last)
+                    } finally {
+                        pad.release()
+                    }
+                }
+            },
+            shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Box(contentAlignment = Alignment.BottomCenter) {
+                Text(
+                    stringResource(R.string.control_trackpad_help), Modifier.padding(AndroMacSpacing.l),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun Controls(state: Protocol.MacSystem) {
+        if (state.pointer) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(AndroMacSpacing.s)) {
+            for ((key, icon, label) in listOf(
+                Triple("previous", R.drawable.ic_skip_previous, R.string.control_previous),
+                Triple("play", R.drawable.ic_play_pause, R.string.control_play),
+                Triple("next", R.drawable.ic_skip_next, R.string.control_next),
+            )) FilledTonalIconButton(onClick = { send("media") { put("key", key) } }, Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Icon(painterResource(icon), stringResource(label))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            IconButton(onClick = { send("mute") { put("on", !state.muted) } }) {
+                Icon(
+                    painterResource(if (state.muted) R.drawable.ic_volume_off else R.drawable.ic_volume),
+                    stringResource(if (state.muted) R.string.control_unmute else R.string.control_mute),
+                )
+            }
+            val volume = state.volume
+            if (volume == null) Text(stringResource(R.string.control_no_volume), style = MaterialTheme.typography.bodyMedium)
+            else {
+                // The finger leads while it is down; the Mac's answers would pull the thumb back.
+                var dragged by remember { mutableStateOf<Float?>(null) }
+                val label = stringResource(R.string.control_volume)
+                Slider(
+                    value = dragged ?: volume.toFloat(), valueRange = 0f..100f,
+                    onValueChange = { value ->
+                        if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
+                        dragged = value
+                    },
+                    onValueChangeFinished = { dragged = null },
+                    modifier = Modifier.weight(1f).semantics { contentDescription = label },
+                )
+            }
+        }
+        FilledTonalButton(onClick = { send("display_off") }, Modifier.fillMaxWidth()) {
+            Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.padding(end = AndroMacSpacing.s))
+            Text(stringResource(R.string.control_display_off))
+        }
+    }
+
+    /** What is typed goes over as it changes. Kept in memory only, and gone with Return. */
+    @Composable
+    private fun Keyboard() {
+        var text by remember { mutableStateOf("") }
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focus.requestFocus() }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            for ((key, label) in listOf(
+                "escape" to "esc", "tab" to "tab", "left" to "←", "up" to "↑", "down" to "↓", "right" to "→",
+                "delete" to stringResource(R.string.control_delete),
+            )) FilledTonalButton(onClick = { send("key") { put("key", key) } }) { Text(label) }
+        }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { new ->
+                val (delete, add) = typed(text, new)
+                if (delete > 0 || add.isNotEmpty()) send("type") { put("delete", delete); put("text", add) }
+                text = new
+            },
+            placeholder = { Text(stringResource(R.string.control_type)) },
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { send("key") { put("key", "return") }; text = "" }),
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+    }
+}

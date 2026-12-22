@@ -52,7 +52,7 @@ enum DemoMode {
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
                                           temperature: 29.4, updated: Date()),
-                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "apps"],
+                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "apps", "disconnect"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
             ),

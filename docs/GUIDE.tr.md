@@ -135,9 +135,14 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 ### Evden uzaktayken
 
-Önce aynı Wi-Fi ağında eşleştir. AndroMac bağlıyken iki cihazda da Tailscale veya kendi VPN’ini aç.
-Telefon böylece Mac’in VPN adreslerini öğrenir. Dışarıdayken iki cihazda da VPN açık olsun.
-Mac’in uyanık kalması ve AndroMac’in çalışması gerekir.
+Önce aynı Wi-Fi ağında eşleştir. Sonra telefonda **Ayarlar → Evden uzaktayken**’i ya da Mac’te
+**Ayarlar → Telefonlar → Evden uzaktayken** bölümünü aç ve adımları izle:
+
+1. Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.
+2. İki tarafta da VPN açıkken bir kez bağlan. Telefon Mac’in VPN adresini kendisi öğrenir.
+3. Evden çık. VPN açık ve Mac uyanıkken telefon Mac’i bulur.
+
+İnternete hiçbir şey açılmaz, AndroMac’in kendi şifrelemesi VPN’in içinde de sürer.
 
 Telefon otomatik bağlanamazsa Mac’te AndroMac’i aç ve **Ayarlar → Telefonlar** bölümüne git.
 **Bu Mac’in bağlantı adresleri** altında VPN adresini bağlantı noktasıyla birlikte kopyala.
@@ -152,8 +157,10 @@ Bağlantı kayıtlı Mac'leri listeler; birine dokunarak ona geçersin.
 
 ### Bağlı kalma
 
-Telefon, ikisi aynı ağda ya da VPN'deyken Mac'e kendiliğinden bağlanır. Bunu kapatan bir anahtar
-yok: kopyaların gelmemesinin en sık nedeni telefonun uzak tutulmasıydı. Bir telefonu bu Mac'le
+Telefon, ikisi aynı ağda ya da VPN'deyken Mac'e kendiliğinden bağlanır. **Bağlantıyı kes**
+telefonu bir saat uzak tutar: telefonda ana ekranda, bildirimde ve Hızlı Ayarlar'da, Mac'te telefonun **…**
+menüsünde bulunur. İki taraftan birinde **Bağlan** bunu erken bitirir. Kalıcı değildir, çünkü kopyaların
+gelmemesinin en sık nedeni telefonun uzak tutulmasıydı. Bir telefonu bu Mac'le
 artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 
 ## Özellikler
@@ -282,6 +289,19 @@ Android 16 ve üstünde, Android'in Canlı Güncellemeler özelliğini kullanan 
 Daha eski sürümlerde zamanlayıcıları, navigasyonu ve ilerleme çubuğu olan bildirimleri kapsar.
 Aramaların ve müziğin panelde kendi yeri var.
 
+### Mac'i telefondan kontrol etme
+
+Telefonun ana ekranında **Mac'i kontrol et**'e dokun. Sayfada Mac'in ses düzeyi ve sessiz düğmesi, ekranını
+kapatan bir düğme, medya tuşları, trackpad ve klavye var.
+
+- İmleci hareket ettirmek için sürükle, tıklamak için dokun. İki parmakla sürüklersen kaydırır, iki parmakla
+  dokunursan sağ tıklar. Bir şeyi taşımak için önce dokun, sonra yeniden dokunup sürükle.
+- Klavye düğmesi, Mac'te etkin olan yere yazar.
+
+Ses ve ekran hemen çalışır. Trackpad, klavye ve medya tuşları, Mac'te **Ayarlar → Telefonlar → Trackpad ve
+klavye**'yi açıp Erişilebilirlik'te AndroMac'e izin verene kadar kapalıdır. Bu izni alan telefon, Mac başında
+senin yapabildiklerini yapabilir. Yalnızca kendi kullandığın telefonlar için aç.
+
 ### Telefonun panosu neden isteniyor
 
 Android 10'dan beri bir uygulama panoyu yalnızca ekrandayken okuyabiliyor. Bu yüzden telefon
@@ -307,10 +327,10 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | **Cihazlar**: Bağlantı ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Canlı etkinlikler**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Cihazlar**: Bağlantı, Evden uzaktayken ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Canlı etkinlikler**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
-| Bağlantı | Bağlantı durumu, telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve **Bu Mac'i unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
+| Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve **Bu Mac'i unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
 | Bildirimler | **Uygulama filtresi**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
 | Uygulama filtresi | Telefonun gördüğü her uygulama için Tam, Sadece başlık ya da Kapalı. |
 | Pano | Mac'ten telefona: **Panoya otomatik yaz**, **Bildirim göster**. Telefondan Mac'e: **Kopyaları otomatik gönder**, **Hassas içeriği gönderme**. |
@@ -319,6 +339,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Dosya aktarımı | **Mac'ten dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
 | Mac'te aramalar | Yakındaki cihazlar iznini ister. İzin verilince satır Android'in Bluetooth ayarlarını açar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Evden uzaktayken | AndroMac'i VPN üzerinden kullanmanın üç adımı; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
 | Dil | Android'in uygulama başına dil seçicisi; İngilizce ve Türkçe. |
 
@@ -326,7 +347,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 Menü çubuğu paneli hızlıca göz atmak içindir. Birden fazla telefon eşliyse üstteki sekmeler
 aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
-**Panomu buraya gönder**, **Cihaz ayarları…** ve **Unut…** var. Altında dört yuvarlak düğme:
+**Panomu buraya gönder**, **Cihaz ayarları…**, **Bağlantıyı kes** ve **Unut…** var. Altında dört yuvarlak düğme:
 **Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
 kontrolleri, ses düzeyi ve zil modu. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
 kayıtları ve son bildirimler gelir. Dosya göndermek için panele
@@ -345,7 +366,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
-| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pilini, çalanı ve Canlı Etkinlikleri gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. |
+| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pilini, çalanı ve Canlı Etkinlikleri gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. **Telefondan kontrol** altında **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı) var; bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
 | Eşitleme ve paylaşım | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
 | Aramalar ve ekran, aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |

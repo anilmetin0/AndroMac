@@ -149,6 +149,7 @@ class LinkService : Service() {
         }
         when (intent?.action) {
             ACTION_PAIR -> intent.getStringExtra(EXTRA_MAC)?.let {
+                Link.endRest()
                 pairTarget = it
                 pairingRequested = true
                 store.unpairKeepingSaved()   // only now: the loop never sees unpaired without a request
@@ -158,6 +159,7 @@ class LinkService : Service() {
                 restartLadder()
             }
             ACTION_CONNECT -> {
+                Link.endRest()
                 connectRequested = true
                 // Explicit recovery must break a half-open read, not only wake the backoff wait.
                 current?.close()
@@ -166,20 +168,23 @@ class LinkService : Service() {
             }
             // Another saved Mac became the active one: drop the old link and dial the new pin.
             ACTION_SWITCH -> {
+                Link.endRest()
                 notOurs.clear()
                 connectRequested = true
                 current?.close()
                 val _ = runCatching { connection?.socket?.close() }
                 restartLadder()
             }
-            // The notification action and the QS tile: the auto-connect switch, one tap away.
-            // Auto-connect is always on: Disconnect only drops this link, which comes back by
-            // itself. Kept so a notification from an older version still does something sane.
+            // The home screen, the notification and the QS tile. Tells the Mac, then hangs up.
             ACTION_DISCONNECT -> {
-                current?.close()
+                Link.rest()
+                if (!Link.hangUp(JSONObject().put("t", Protocol.T_DISCONNECT))) {
+                    val _ = runCatching { connection?.socket?.close() }
+                }
                 wake()
             }
             ACTION_RESUME -> {
+                Link.endRest()
                 store.autoConnect = true
                 Link.send(Protocol.autoConnect(true, store.autoConnectChanged))  // a Connect-now link
                 restartLadder()
@@ -293,6 +298,13 @@ class LinkService : Service() {
                 await(0)                     // indefinite: wakes when the user starts pairing
                 continue
             }
+            val rest = Link.restLeft
+            if (rest > 0 && store.isPaired) {
+                Link.setState(Link.State.Stopped)
+                note(getString(R.string.state_disconnected))
+                await(rest)                  // or until Connect, here or on the Mac
+                continue
+            }
             if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
                 Link.setState(Link.State.Searching)
                 note(getString(R.string.onboarding_step2_none))
@@ -331,7 +343,7 @@ class LinkService : Service() {
                         store.seenMac(session.peerStaticPub, host)
                     }
                     // Restart the ladder only once the Mac's hello admitted the link.
-                    if (store.autoConnect || connectRequested) {
+                    if ((store.autoConnect || connectRequested) && Link.restLeft == 0L) {
                         if (macAsleep) backoffIndex = backoff.lastIndex
                         sleepBackoff()
                     }
@@ -529,6 +541,11 @@ class LinkService : Service() {
             Protocol.T_MAC_ADDRESSES -> Protocol.readMacAddresses(msg)?.let {
                 store.rememberMacAddresses(session.peerStaticPub, it)
             }
+            // Disconnect clicked on the Mac: it stays down here just as after a tap here.
+            Protocol.T_DISCONNECT -> {
+                Link.rest()
+                session.close()
+            }
             Protocol.T_SLEEP -> {
                 macAsleep = true
                 session.close()              // the read below ends, and the loop parks at the ceiling
@@ -539,6 +556,7 @@ class LinkService : Service() {
                 Link.setState(state.copy(macBattery = battery))
                 noteConnected()
             }
+            Protocol.T_MAC_SYSTEM -> Link.macSystem = Protocol.readMacSystem(msg)
             Protocol.T_PONG -> Link.pongReceived()
             Protocol.T_PING -> {
                 // The ping already woke the Wi-Fi radio: a held-back battery report rides along.
@@ -585,6 +603,8 @@ class LinkService : Service() {
                 attempt = 0
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
                 Link.macVersion = Version.find(msg.optString("app").take(40))
+                val caps = msg.optJSONArray("caps")
+                Link.macControllable = caps != null && (0 until caps.length()).any { caps.opt(it) == "mac_control" }
                 Link.setState(Link.State.Connected(store.pairedName))
                 noteConnected()
             }
@@ -729,7 +749,12 @@ class LinkService : Service() {
         while (true) {
             packet.length = buf.size
             try { socket.receive(packet) } catch (_: IOException) { return }   // closed in onDestroy
-            val knock = String(buf, 0, packet.length) == Protocol.KNOCK
+            val text = String(buf, 0, packet.length)
+            if (text == Protocol.KNOCK_CONNECT && NetworkInfo.isKnockSource(packet.address) && Link.restLeft > 0) {
+                Link.endRest()
+                restartLadder()
+            }
+            val knock = text == Protocol.KNOCK
             // Connected here, unknown to the Mac: ping it, at most once per guard window.
             if (knock && NetworkInfo.isKnockSource(packet.address) && current != null &&
                 SystemClock.elapsedRealtime() - lastProbeKnock >= FLAP_GUARD_MS) {
@@ -812,6 +837,9 @@ class LinkService : Service() {
                     null as android.graphics.drawable.Icon?, getString(R.string.tile_clip), send,
                 ).build()
             )
+            builder.addAction(serviceAction(REQ_LINK, ACTION_DISCONNECT, R.string.disconnect))
+        } else if (Link.restLeft > 0) {
+            builder.addAction(serviceAction(REQ_LINK, ACTION_CONNECT, R.string.connection_now))
         }
         return builder.build()
     }
@@ -873,8 +901,7 @@ class LinkService : Service() {
         const val CHANNEL_CLIP = "clipboard"
         private const val FGS_ID = 1
         private const val REQ_CLIP = 5
-        private const val REQ_DISCONNECT = 6
-        private const val REQ_RESUME = 7
+        private const val REQ_LINK = 6
         private const val CONNECT_TIMEOUT_MS = 5_000
         /** The Mac pings every 240 s (PROTOCOL §6.1); 300 s leaves slack. */
         private const val READ_TIMEOUT_MS = 300_000

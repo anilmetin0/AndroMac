@@ -27,6 +27,8 @@ against it.
   VPN up, the phone does not retry on a timer; it waits for a network change, a knock, or the app
   being opened.
   The knock is never answered and cannot authenticate a peer.
+  After a click on Connect the Mac also sends `andromac-connect`, which ends a Disconnect (§5) on
+  the phone. Forged, either one costs a single dial, and the phone still checks the saved key.
 
 Sync traffic stays between the devices over the LAN or the user's own VPN. The Mac's inbound
 source filter still applies (§3). Update checks and downloads use GitHub or Homebrew as before.
@@ -195,7 +197,7 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 ```json
 {"t":"hello","name":"Pixel 9","platform":"android","proto":3,
  "caps":["battery","clipboard","notification","find_phone","media","file","system","debugging",
-         "bt_pair","sms","apps"]}
+         "bt_pair","sms","apps","live","disconnect"]}
 ```
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
@@ -571,6 +573,46 @@ drawable, shown as a template; the Mac takes two at most and checks each icon li
 `transportControls`, or ignores it when there is no session. `custom` carries `"action"`, an `id`
 from `media.actions`; the phone sends it only if the session still offers that action.
 
+### `disconnect`, either direction
+```json
+{"t":"disconnect"}
+```
+Someone chose Disconnect. The side that sends it closes the session, and the phone stays away for an
+hour, then connects again as usual. Connect on either side, a restart of the phone app or a new
+pairing ends that early; a network change or a plain knock does not. It is not a switch: a phone
+kept away for good was the usual reason copies stopped arriving. The Mac offers Disconnect only for a
+phone with `disconnect` in its `caps`.
+
+### `mac_control`, Android → macOS
+```json
+{"t":"mac_control","cmd":"volume","value":40}
+```
+Sent from the phone's control page, to a Mac with `mac_control` in its `caps`.
+
+| `cmd` | Fields | Needs |
+|---|---|---|
+| `watch` | `on` | |
+| `volume`, `mute` | `value` 0...100; `on` | Volume and display |
+| `display_off` | | Volume and display |
+| `settings` | opens the switches below on the Mac | |
+| `media` | `key`: `play`, `next`, `previous` | Trackpad and keyboard |
+| `move`, `scroll` | `x`, `y` in points, within ±2000 | Trackpad and keyboard |
+| `click`, `hold` | `right`; `down` | Trackpad and keyboard |
+| `key` | `escape`, `tab`, `return`, `delete` or an arrow | Trackpad and keyboard |
+| `type` | `delete` characters, then `text`, 2000 at most | Trackpad and keyboard |
+
+The Mac's user decides with two switches. **Volume and display** is on by default. **Trackpad and
+keyboard** is off by default and also needs macOS's Accessibility permission, because it lets a paired
+phone do what the person at the Mac can. A command that is unknown, out of range or not allowed is
+dropped. A held button is released when the session ends.
+
+### `mac_system`, macOS → Android
+```json
+{"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false}
+```
+The answer to `watch`, and again on every change until `watch` is off or the session ends. `volume` is
+missing for an output that has none, such as a display over HDMI.
+
 ### Messages (`sms_*`)
 
 The Mac shows the phone's SMS conversations and can send a text through the phone. Only SMS: no
@@ -715,8 +757,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps","live"]`.
-The Mac sends its own list, which has no `system`, `debugging`, `bt_pair`, `sms`, `apps` or `live`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps","live","disconnect"]`.
+The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `apps` or `live`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract

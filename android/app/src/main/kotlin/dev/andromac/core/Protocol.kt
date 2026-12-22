@@ -18,8 +18,13 @@ object Protocol {
     /** PROTOCOL §1: the UDP port the phone listens on for the Mac's "I am up" knock. */
     const val KNOCK_PORT = 47391
     const val KNOCK = "andromac-knock"
+    /** The same, from someone who clicked Connect on the Mac: it also ends a Disconnect. */
+    const val KNOCK_CONNECT = "andromac-connect"
 
     const val T_MAC_ADDRESSES = "mac_addresses"
+    const val T_DISCONNECT = "disconnect"
+    const val T_MAC_SYSTEM = "mac_system"
+    const val T_MAC_CONTROL = "mac_control"
     const val T_MAC_BATTERY = "mac_battery"
     const val T_HELLO = "hello"
     const val T_BATTERY = "battery"
@@ -101,7 +106,7 @@ object Protocol {
             JSONArray(
                 listOf(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms", "apps", "live",
+                    "debugging", "bt_pair", "sms", "apps", "live", "disconnect",
                 )
             ),
         )
@@ -151,6 +156,18 @@ object Protocol {
         val onAC = message.opt("on_ac") as? Boolean ?: return null
         return MacBattery(level.toInt(), charging, onAC)
     }
+
+    /** What the phone may control on the Mac. [volume] is null for an output without one (HDMI). */
+    data class MacSystem(val allowed: Boolean, val pointer: Boolean, val volume: Int?, val muted: Boolean)
+
+    fun readMacSystem(message: JSONObject) = MacSystem(
+        allowed = message.optBoolean("allowed"),
+        pointer = message.optBoolean("pointer"),
+        volume = message.optInt("volume", -1).takeIf { it in 0..100 },
+        muted = message.optBoolean("muted"),
+    )
+
+    fun macControl(cmd: String) = JSONObject().put("t", T_MAC_CONTROL).put("cmd", cmd)
 
     fun autoConnect(on: Boolean, changed: Long) = JSONObject()
         .put("t", T_AUTO_CONNECT)

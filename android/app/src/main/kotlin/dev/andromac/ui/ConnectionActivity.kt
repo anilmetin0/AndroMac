@@ -101,6 +101,11 @@ class ConnectionActivity : ComponentActivity() {
                         if (state.paired && !state.connected) item {
                             NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false, onClick = ::connectNow)
                         }
+                        if (state.connected) item {
+                            NavRow(stringResource(R.string.disconnect), icon = R.drawable.ic_close, chevron = false) {
+                                LinkService.start(this@ConnectionActivity, LinkService.ACTION_DISCONNECT)
+                            }
+                        }
                         item {
                             NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false, onClick = ::openPicker)
                         }
@@ -191,6 +196,7 @@ class ConnectionActivity : ComponentActivity() {
                     state is Link.State.Connected -> R.string.state_connected
                     state is Link.State.Searching -> R.string.state_waiting_mac
                     !paired -> R.string.state_unpaired
+                    Link.restLeft > 0 -> R.string.state_disconnected
                     else -> R.string.state_offline
                 }
             ),

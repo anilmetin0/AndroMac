@@ -33,7 +33,14 @@ enum NetworkInfo {
         interfaceAddresses(ipv4OnLANOnly: true).first { !$0.hasPrefix("169.254.") }
     }
 
-    private static func interfaceAddresses(ipv4OnLANOnly: Bool) -> [String] {
+    /// This Mac's address inside a VPN such as Tailscale, or nil when none is up. By interface, not by
+    /// range: a home router may hand out the same private ranges.
+    static func vpnAddress() -> String? {
+        let addresses = MacAddresses.reachable(interfaceAddresses(ipv4OnLANOnly: false, tunnelsOnly: true))
+        return addresses.first { !$0.contains(":") } ?? addresses.first
+    }
+
+    private static func interfaceAddresses(ipv4OnLANOnly: Bool, tunnelsOnly: Bool = false) -> [String] {
         var addresses: [String] = []
         var head: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&head) == 0, let first = head else { return [] }
@@ -48,6 +55,7 @@ enum NetworkInfo {
             let flags = Int32(interface.ifa_flags)
             guard flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0 else { continue }
 
+            if tunnelsOnly, !["utun", "ipsec", "ppp", "wg"].contains(where: String(cString: interface.ifa_name).hasPrefix) { continue }
             if ipv4OnLANOnly && !String(cString: interface.ifa_name).hasPrefix("en") { continue }
 
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
