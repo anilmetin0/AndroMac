@@ -382,6 +382,7 @@ struct MenuPanel: View {
                     Self.appMenuItems(state)
                 }
             }
+            PhoneAppCode().padding(.bottom, Theme.Space.tight)
             PairSteps()
         }
     }

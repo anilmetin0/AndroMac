@@ -301,8 +301,8 @@
 "Pairs with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşir";
 "Ready" = "Hazır";
 "Refresh" = "Yenile";
-"Scan to download it from GitHub" = "GitHub’dan indirmek için okut";
-"Scan to get the app" = "Uygulamayı almak için okut";
+"Scan with the phone's camera to download it" = "İndirmek için telefonunun kamerasıyla tara";
+"Scan with the phone's camera, then open the downloaded file" = "Telefonunun kamerasıyla tara, sonra inen dosyayı aç";
 "Setup" = "Kurulum";
 "Show the phone's battery" = "Telefonun pilini göster";
 "Show welcome again" = "Karşılama ekranını yeniden göster";

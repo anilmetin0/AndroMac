@@ -349,8 +349,8 @@
 "Ringer" = "Ringer";
 "Ringtone" = "Ringtone";
 "Save files to" = "Save files to";
-"Scan to download it from GitHub" = "Scan to download it from GitHub";
-"Scan to get the app" = "Scan to get the app";
+"Scan with the phone's camera to download it" = "Scan with the phone's camera to download it";
+"Scan with the phone's camera, then open the downloaded file" = "Scan with the phone's camera, then open the downloaded file";
 "scrcpy" = "scrcpy";
 "scrcpy %@ available" = "scrcpy %@ available";
 "Screen mirroring" = "Screen mirroring";

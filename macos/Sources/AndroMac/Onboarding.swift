@@ -6,7 +6,7 @@ import AndroMacKit
 import AppKit
 import SwiftUI
 
-/// The welcome window: what the app is, the macOS grants, pairing, calls. Shown once on the first
+/// The welcome window: what the app is, the phone app, the macOS grants, pairing, calls. Shown once on the first
 /// launch with nothing paired, and again from Settings → General.
 ///
 /// Every page can be passed over. It counts as done the moment it first appears, so finishing,
@@ -89,7 +89,7 @@ enum OnboardingWindow {
 struct OnboardingView: View {
 
     enum Step: String, CaseIterable {
-        case welcome, permissions, pair, calls, done
+        case welcome, install, permissions, pair, calls, done
     }
 
     @State var step: Step
@@ -128,6 +128,7 @@ struct OnboardingView: View {
             header
             switch step {
             case .welcome: EmptyView()
+            case .install: install
             case .permissions: form { Section { PermissionList(showsKeychain: false) } }
             case .pair: pair
             case .calls: form { BluetoothCallSettings() }
@@ -171,6 +172,7 @@ struct OnboardingView: View {
     private var symbol: String {
         switch step {
         case .welcome: return ""
+        case .install: return "arrow.down.app"
         case .permissions: return "checkmark.shield"
         case .pair: return "smartphone"
         case .calls: return "phone"
@@ -181,6 +183,7 @@ struct OnboardingView: View {
     private var title: LocalizedStringKey {
         switch step {
         case .welcome: return "Welcome to AndroMac"
+        case .install: return "Get the app on the phone"
         case .permissions: return "Allow access"
         case .pair: return "Connect your phone"
         case .calls: return "Calls on your Mac"
@@ -191,6 +194,7 @@ struct OnboardingView: View {
     private var subtitle: LocalizedStringKey {
         switch step {
         case .welcome: return "Your Android phone's notifications, clipboard, files and calls on your Mac"
+        case .install: return "Scan with the phone's camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
         case .pair: return "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN."
         case .calls: return "Answer calls with the Mac's microphone and speakers"
@@ -205,6 +209,18 @@ struct OnboardingView: View {
             .scrollContentBackground(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .padding(.horizontal, -Theme.Space.small)
+    }
+
+    /// The app has to reach the phone first, and it downloads while the next page is filled in.
+    private var install: some View {
+        VStack(spacing: Theme.Space.medium) {
+            QRCode(Release.phoneAppURL, maxSize: 190)
+            // For a camera that does not read codes, and for VoiceOver.
+            Text(verbatim: "anilmetin0.github.io/AndroMac/apk")
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
     }
 
     /// The panel's steps until a phone is on the line, then the phone itself.
@@ -222,17 +238,7 @@ struct OnboardingView: View {
             .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .padding(.horizontal, Theme.Space.medium)
         } else {
-            HStack(alignment: .center, spacing: Theme.Space.large) {
-                PairSteps()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                // The app has to reach the phone first; the code opens the download page there.
-                VStack(spacing: Theme.Space.small) {
-                    QRCode(Release.latestURL, maxSize: 104)
-                    Text("Scan to get the app")
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
-                }
-            }
+            PairSteps()
             .padding(Theme.Space.large)
             .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             // The same side margins as the grouped forms on the other pages.

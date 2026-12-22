@@ -84,7 +84,8 @@ the app's update settings instead.
 Each app opens a short setup once, when it has no pairing yet. **Skip** leaves it at any step, and
 the permissions you skipped stay in Settings.
 
-On the Mac, a welcome window opens in the middle of the screen. It goes through **Allow access**
+On the Mac, a welcome window opens in the middle of the screen. It starts with a QR code
+that downloads the app on the phone, then goes through **Allow access**
 (Notifications, Local Network, and Bluetooth and Microphone for calls),
 **Connect your phone**, **Calls on your Mac** and a summary. **Allow** on a row either asks
 for the permission or opens the matching System Settings pane. Open it again with Settings →
@@ -367,7 +368,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Clipboard | Clipboard history. Click to copy, right-click to send back or delete. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
-| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery, what is playing and Live Activities, the low-battery alert and its threshold (10, 15, 20 or 30 percent). **Control from the phone** has **Volume and display** (on) and **Trackpad and keyboard** (off), see [Control the Mac from the phone](#control-the-mac-from-the-phone). A QR code for the releases page installs the APK on the phone. |
+| Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery, what is playing and Live Activities, the low-battery alert and its threshold (10, 15, 20 or 30 percent). **Control from the phone** has **Volume and display** (on) and **Trackpad and keyboard** (off), see [Control the Mac from the phone](#control-the-mac-from-the-phone). A QR code downloads the app on the phone; it is first on the page until one is paired. |
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | **Receive files** and **Accept files automatically** (on by default). |
 | Calls & screen, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |

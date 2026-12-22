@@ -81,7 +81,8 @@ uygulamanın güncelleme ayarlarında **Nightly sürümler**'i aç.
 Her uygulama, henüz eşleşmesi yokken bir kez kısa bir kurulum açar. Mac'te **Atla**, telefonda
 **Geç** kurulumu her adımda bırakır; atladığın izinler Ayarlar'da durur.
 
-Mac'te ekranın ortasında bir karşılama penceresi açılır. Sırasıyla **Erişime izin ver**
+Mac'te ekranın ortasında bir karşılama penceresi açılır. Uygulamayı telefona indiren bir QR koduyla
+başlar, sonra sırasıyla **Erişime izin ver**
 (Bildirimler, Yerel Ağ, aramalar için Bluetooth ve Mikrofon),
 **Telefonunu bağla**, **Aramalar Mac'te** ve bir özet gelir. Bir satırdaki **İzin ver** ya izni
 ister ya da ilgili Sistem Ayarları bölmesini açar. Yeniden açmak için Ayarlar → Genel →
@@ -367,7 +368,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da siler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster** ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
-| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pilini, çalanı ve Canlı Etkinlikleri gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Yayın sayfasının QR kodu APK'yı telefona kurmak için burada. **Telefondan kontrol** altında **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı) var; bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |
+| Telefonlar | Bu Mac’in adı ve kopyalanabilir bağlantı adresleri, ardından eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil ve medya** telefonun pilini, çalanı ve Canlı Etkinlikleri gösteren anahtarları, düşük pil uyarısını ve eşiğini (%10, %15, %20 ya da %30) taşır. Bir QR kod uygulamayı telefona indirir; telefon eşleşene kadar sayfanın en üstündedir. **Telefondan kontrol** altında **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı) var; bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
 | Eşitleme ve paylaşım | **Dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). |
 | Aramalar ve ekran, aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
