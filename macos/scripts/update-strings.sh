@@ -6,10 +6,10 @@
 # for every other .lproj.
 #
 #   (no flag)    appends the missing keys under "/* TODO translate */" with the English value
-#   --check      changes no file, exits 1 if any key is missing (CI)
+#   --check      changes no file, exits 1 if a key is missing in English or Turkish (CI)
 #
-# To add a new language: copy Resources/Localization/<code>.lproj/Localizable.strings from
-# en.lproj, translate the values, open a PR. No code change is needed.
+# The other languages may lag behind: the app shows the English text. To add one, see
+# docs/TRANSLATING.md.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."          # macos/
@@ -110,7 +110,7 @@ for path in sorted(base.glob("*.lproj/Localizable.strings")):
     for k in missing:
         print(f"    missing: {k!r}")
     if check:
-        failed = True
+        failed = failed or name == "tr.lproj"
     else:
         with path.open("a", encoding="utf-8") as f:
             f.write("\n/* TODO translate */\n")

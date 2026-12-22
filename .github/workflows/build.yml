@@ -71,6 +71,8 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
       - name: shellcheck
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
+      - name: translations
+        run: python3 scripts/translations.py --check
 
   version:
     runs-on: ubuntu-26.04
@@ -155,7 +157,7 @@ jobs:
       # The published build starts from an empty cache, so nothing a branch wrote can reach it.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-disabled: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-disabled: ${{ needs.version.outputs.channel != 'none' }}
 
       - name: Crypto vectors (CryptoKit vs JCE)
         run: scripts/verify-crypto.sh
@@ -277,7 +279,7 @@ jobs:
       # The published build starts from an empty cache, so nothing a branch wrote can reach it.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-disabled: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-disabled: ${{ needs.version.outputs.channel != 'none' }}
 
       # Signed with the release keystore from the repository secrets on a push to main, the build
       # that gets published. Every other build (branches, pull requests) uses the runner's debug

@@ -53,7 +53,8 @@ android {
     }
 
     // androidx.core arrives with Compose; the KTX hints would rewrite core/ and feature/, which stay as they are.
-    lint { disable += "UseKtx" }
+    // A language may ship unfinished; scripts/translations.py keeps Turkish complete.
+    lint { disable += setOf("UseKtx", "MissingTranslation") }
 
     buildFeatures {
         resValues = true
