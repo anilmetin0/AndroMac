@@ -27,7 +27,7 @@ struct ClipboardList: View {
                     Section {
                         ForEach(group.entries) { entry in
                             ClipboardRow(entry: entry, preview: history.preview(for: entry),
-                                         justCopied: copied == entry.id) { [feedback = $copied] in
+                                         justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
                                 Task {
                                     await ClipboardWatcher.shared.restore(entry.text)
                                     feedback.wrappedValue = entry.id
@@ -37,7 +37,7 @@ struct ClipboardList: View {
                             }
                             .equatable()
                             // As in the panel and the notification history: swiped left, Clear.
-                            .swipeToRemove { withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { history.remove(entry) } }
+                            .swipeToRemove { remove(entry) }
                             .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                                       bottom: Theme.Space.tight, trailing: Theme.Space.small))
                             .listRowBackground(Color.clear)
@@ -50,7 +50,7 @@ struct ClipboardList: View {
                                     Task { await ClipboardWatcher.shared.sendManually(entry.text) }
                                 }
                                 Divider()
-                                Button("Delete", systemImage: "trash", role: .destructive) { history.remove(entry) }
+                                Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
                             }
                         }
                     } header: {
@@ -76,6 +76,10 @@ struct ClipboardList: View {
         .onDisappear { history.resetListCache() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
+
+    private func remove(_ entry: ClipboardHistory.Entry) {
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { history.remove(entry) }
+    }
 }
 
 /// The device's square, the text and when it was copied; the row lights up under the pointer.
@@ -89,7 +93,9 @@ private struct ClipboardRow: View, Equatable {
     let preview: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let justCopied: Bool
+    let onRemove: () -> Void
     let onTap: () -> Void
+    @State private var hovered = false
 
     var body: some View {
         Button(action: onTap) {
@@ -128,5 +134,15 @@ private struct ClipboardRow: View, Equatable {
         }
         .buttonStyle(.plain)
         .help("Copy to the Mac clipboard")
+        // The notification cards' ×, on the same corner.
+        .overlay(alignment: .topLeading) {
+            if hovered {
+                ClearCorner(all: false, action: onRemove)
+                    .offset(x: -6, y: -4)
+                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
+            }
+        }
+        .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
     }
 }

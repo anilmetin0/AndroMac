@@ -31,6 +31,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **Disconnect when you want.** One tap on the phone, in its notification or in the Mac's phone menu keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
+- One × clears a notification, a stack or a whole list, clipboard included, as in Notification Center. On the phone a swipe clears a single copy.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
 - Choose the folder for received files. Files sent together arrive under one notification.
 - An alert when the phone is fully charged, and the Mac's battery on the phone.

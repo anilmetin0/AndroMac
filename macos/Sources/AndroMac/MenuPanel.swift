@@ -394,7 +394,8 @@ struct MenuPanel: View {
     /// with Copy and Open link under it; the copy button on the row copies at once, and so does ⌘C
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private func clipboard(_ rows: [Clip], count: Int, layout: ClipRow.Layout?, height: CGFloat) -> some View {
-        let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips) {
+        let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips,
+                                   clearAll: count == 0 ? nil : { Self.confirmClearClipboard() }) {
             state.showMainWindow(.clipboard)
         }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -500,7 +501,7 @@ struct MenuPanel: View {
                                grown: Binding<Bool>, clearAll: (() -> Void)? = nil,
                                openWindow: @escaping () -> Void) -> some View {
         let grows = hidden > 0 || grown.wrappedValue
-        return ClearAllOnHover(action: clearAll) { Button {
+        return Button {
             if grows { withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() } }
             else { openWindow() }
         } label: {
@@ -519,6 +520,12 @@ struct MenuPanel: View {
         .contextMenu { Button("Open in window", systemImage: "macwindow", action: openWindow) }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
+        // Just before the chevron, over the row: nothing beside it moves when it opens.
+        .overlay(alignment: .trailing) {
+            if let clearAll {
+                ClearCorner(all: true, action: clearAll)
+                    .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
+            }
         }
     }
 
@@ -650,46 +657,28 @@ struct MenuPanel: View {
     }
 
     private static func confirmClearHistory() {
+        confirmClear(String(localized: "Clear the notification history?")) { NotificationHistory.shared.clear() }
+    }
+
+    private static func confirmClearClipboard() {
+        confirmClear(String(localized: "Clear the clipboard history?")) { AppState.shared.clearClipboard() }
+    }
+
+    private static func confirmClear(_ question: String, _ clear: () -> Void) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Clear the notification history?")
+        alert.messageText = question
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
         NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertSecondButtonReturn { NotificationHistory.shared.clear() }
+        if alert.runModal() == .alertSecondButtonReturn { clear() }
     }
 
-    /// Under a stack: how many more it holds, and the switch that opens or closes it.
     private func stackLine(_ stack: Stack) -> some View {
-        // As Notification Center heads an opened stack: the app's name large, then Show Less and
-        // a round Clear for the whole stack.
-        HStack(spacing: Theme.Space.small) {
-            // The name and the room after it fold the stack too, as on macOS.
-            HStack(spacing: 0) {
-                Text(stack.entries[0].app)
-                    .font(Theme.Font.heading)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+        StackTitle(app: stack.entries[0].app) { setStack(stack.id, open: false) } onClear: {
+            withAnimation(reduceMotion ? nil : Self.unfold) {
+                openStacks.remove(stack.id)
+                history.remove(ids: Set(stack.entries.map(\.id)))
             }
-            .contentShape(Rectangle())
-            .onTapGesture { setStack(stack.id, open: false) }
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(Text("Show less"))
-            // Notification Center's own pair: Show Less and a round ×, both at one height.
-            Button("Show less") { setStack(stack.id, open: false) }
-                .rowAction()
-            Button {
-                withAnimation(reduceMotion ? nil : Self.unfold) {
-                    openStacks.remove(stack.id)
-                    history.remove(ids: Set(stack.entries.map(\.id)))
-                }
-            } label: {
-                Image(systemName: "xmark")
-            }
-            .buttonBorderShape(.circle)
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .help(String(localized: "Clear all from \(stack.entries[0].app)"))
-            .accessibilityLabel(String(localized: "Clear all from \(stack.entries[0].app)"))
         }
         .frame(height: Self.stackLineHeight)
     }
@@ -747,29 +736,51 @@ private struct AnimatedHeight: ViewModifier, Animatable {
     }
 }
 
-/// A section's rows under its title, scrolling when the window cannot grow further.
-/// Notification Center's header ×: under the pointer it shows, and opens into Clear All.
-private struct ClearAllOnHover<Content: View>: View {
-    let action: (() -> Void)?
-    @ViewBuilder let content: Content
-    @State private var hovered = false
+/// An opened stack's title, as Notification Center heads one: the app's name, Show Less and ×. While ×
+/// is open to Clear, Show Less makes room for it and folds to its chevron.
+private struct StackTitle: View {
+    let app: String
+    let onFold: () -> Void
+    let onClear: () -> Void
+    @State private var clearing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        // Over the header, just before its chevron: nothing beside it moves when it shows.
-        content
-            .overlay(alignment: .trailing) {
-                if let action, hovered {
-                    ClearCorner(all: true, action: action)
-                        .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
-                        .transition(.opacity)
-                }
+        HStack(spacing: Theme.Space.small - ClearCorner.reach) {
+            // The name and the room after it fold the stack too, as on macOS.
+            HStack(spacing: 0) {
+                Text(app)
+                    .font(Theme.Font.heading)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
             }
-            .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onFold)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Show less"))
+            Button(action: onFold) {
+                ZStack {
+                    if clearing {
+                        Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold)).transition(.opacity)
+                    } else {
+                        Text("Show less").fixedSize().padding(.horizontal, 9).transition(.opacity)
+                    }
+                }
+                .clearPill()
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Show less"))
+            ClearCorner(all: false, action: onClear) { clearing = $0 }
+                .accessibilityLabel(String(localized: "Clear all from \(app)"))
+                // The pill's own edge on the cards' edge below it.
+                .padding(.trailing, -ClearCorner.reach)
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: clearing)
     }
 }
 
+/// A section's rows under its title, scrolling when the window cannot grow further.
 private struct GrownList<Header: View, Rows: View>: View {
     let height: CGFloat
     let header: Header

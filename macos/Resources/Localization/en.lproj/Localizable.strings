@@ -133,7 +133,6 @@
 "Custom" = "Custom";
 "Dark" = "Dark";
 "Decline" = "Decline";
-"Delete" = "Delete";
 "Delete old entries" = "Delete old entries";
 "Deliver Quietly" = "Deliver Quietly";
 "Device %@" = "Device %@";
@@ -333,7 +332,6 @@
 "Refresh" = "Refresh";
 "Reject" = "Reject";
 "Release notes" = "Release notes";
-"Remove" = "Remove";
 "Reply" = "Reply";
 "Report a Problem" = "Report a Problem";
 "Reset AndroMac" = "Reset AndroMac";

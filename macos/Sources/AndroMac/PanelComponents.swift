@@ -1115,7 +1115,7 @@ struct ClipRow: View {
             Button("Copy", systemImage: "doc.on.doc", action: onCopy)
             Button("Open clipboard history", systemImage: "clock.arrow.circlepath", action: onOpenHistory)
             Divider()
-            Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
+            Button("Clear", systemImage: "trash", role: .destructive, action: onRemove)
         }
         .swipeToRemove(pointer: !open, onRemove)
     }
@@ -1247,8 +1247,9 @@ extension EnvironmentValues {
     @Entry var swiping = false
 }
 
-/// Notification Center's corner ×: under the pointer it opens into "Clear", or "Clear All" on a
-/// closed stack, before it is clicked.
+/// Notification Center's ×, the one way anything is cleared: on a card's corner, in the title of an
+/// opened stack and in a section's title. Under the pointer it opens into "Clear", or "Clear All"
+/// for a closed stack or a section, before it is clicked.
 struct ClearCorner: View {
     let all: Bool
     let action: () -> Void
@@ -1262,23 +1263,14 @@ struct ClearCorner: View {
         Button(action: action) {
             ZStack {
                 if hovered {
-                    Text(title)
-                        .font(.system(size: 11, weight: .medium))
-                        .fixedSize()
-                        .padding(.horizontal, 8)
-                        .transition(.opacity)
+                    Text(title).fixedSize().padding(.horizontal, 9).transition(.opacity)
                 } else {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 8, weight: .bold))
-                        .frame(width: 16)
-                        .transition(.opacity)
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).transition(.opacity)
                 }
             }
-            .foregroundStyle(.secondary)
-            .frame(height: 18)
-            .background(.regularMaterial, in: Capsule())
-            // A bigger target than the glyph: 16 points is hard to hit.
-            .padding(.horizontal, 4)
+            .clearPill()
+            // A bigger target than the glyph.
+            .padding(.horizontal, Self.reach)
             .padding(.vertical, 3)
             .contentShape(Rectangle())
         }
@@ -1287,5 +1279,21 @@ struct ClearCorner: View {
         .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: hovered)
         .help(title)
         .accessibilityLabel(title)
+    }
+
+    /// How far the target reaches past the pill on either side.
+    static let reach: CGFloat = 4
+}
+
+extension View {
+    /// × and the Show Less beside it: one height, one material.
+    func clearPill() -> some View {
+        font(.system(size: 11, weight: .medium))
+            .foregroundStyle(.secondary)
+            .frame(minWidth: 20, minHeight: 20, maxHeight: 20)
+            // A shade lighter than what is under it, as in Notification Center.
+            .background(.primary.opacity(0.08), in: Capsule())
+            .background(.regularMaterial, in: Capsule())
+            .overlay { Capsule().strokeBorder(.primary.opacity(0.1), lineWidth: 0.5) }
     }
 }

@@ -232,6 +232,12 @@ final class AppState: ObservableObject {
         refocus()
     }
 
+    /// The history and the copy each phone's panel shows first; the phones keep their own clipboards.
+    func clearClipboard() {
+        ClipboardHistory.shared.clear()
+        for device in devices { update(deviceID: device.id, name: device.name) { $0.lastClipboard = "" } }
+    }
+
     func removeDevice(id: String) {
         devices.removeAll { $0.id == id }
         if focusedDeviceID == id {
