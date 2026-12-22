@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>com.apple.application-identifier</key><string>4FHPU4QAXA.dev.andromac</string>
+    <key>com.apple.developer.team-identifier</key><string>4FHPU4QAXA</string>
+    <key>keychain-access-groups</key><array><string>4FHPU4QAXA.dev.andromac</string></array>
+    <key>com.apple.developer.usernotifications.communication</key><true/>
+    <key>com.apple.security.device.audio-input</key><true/>
+</dict></plist>

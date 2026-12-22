@@ -52,9 +52,13 @@ public struct Release: Equatable, Sendable {
     }
 
     /// The macOS build of this release: `AndroMac-<version>-macOS-arm64.dmg` for a stable one,
-    /// `AndroMac-nightly-macOS-arm64.dmg` for a nightly.
+    /// `AndroMac-nightly-macOS-arm64.dmg` for a nightly. Copies up to 1.12.0 look for that name
+    /// and accept only the self-signed certificate, so a build signed with the Developer ID goes
+    /// beside it as `AndroMac-<version>-macOS.dmg`, and that one comes first.
     public var macImage: Asset? {
-        assets.first { $0.name.hasPrefix("AndroMac-") && $0.name.hasSuffix("-macOS-arm64.dmg") }
+        ["-macOS.dmg", "-macOS-arm64.dmg"].lazy.compactMap { suffix in
+            assets.first { $0.name.hasPrefix("AndroMac-") && $0.name.hasSuffix(suffix) }
+        }.first
     }
 
     /// The checksum file every release publishes. The updater refuses to install without it.

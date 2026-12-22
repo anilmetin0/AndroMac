@@ -110,6 +110,13 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
   the Keychain can still ask once after an update, and one "Always Allow" answers it. Without the
   secrets the build is signed ad-hoc.
 
+- macOS with the Developer ID: `CODESIGN_IDENTITY="Developer ID Application: …"`, its
+  `CODESIGN_KEYCHAIN` and `CODESIGN_PROFILE` (the "AndroMac Developer ID" provisioning profile)
+  make `build.sh` sign with `Resources/DeveloperID.entitlements`. Only that build puts the phone
+  app's icon on a notification and keeps its key in the keychain that never asks. Copies up to
+  1.12.0 refuse it, so it is published beside the self-signed image, never instead of it, as
+  `AndroMac-<VERSION>-macOS.dmg`; from 2.0.0 the updater takes that one first.
+
 Both scripts keep their key and its password in `~/.andromac/` on the machine that ran them and
 never in the repository. Back that directory up: a lost Android key closes the upgrade path, and
 a new Mac certificate means one more Keychain prompt for every user.

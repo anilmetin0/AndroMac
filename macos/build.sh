@@ -132,7 +132,14 @@ for helper in "$APP/Contents/MacOS/scrcpy" "$APP/Contents/MacOS/adb"; do
     [[ -f "$helper" ]] && "${SIGN[@]}" "$helper"
 done
 "${SIGN[@]}" --entitlements ShareExtension/entitlements.plist "$EXTENSION"
-"${SIGN[@]}" --identifier dev.andromac "$APP"
+# What Apple grants the team: the sender's icon on a notification and the keychain that never asks.
+# macOS refuses to start an app that claims them without the profile, so they go in together.
+APP_SIGN=("${SIGN[@]}" --identifier dev.andromac)
+if [[ "$IDENTITY" == "Developer ID Application:"* ]]; then
+    APP_SIGN+=(--entitlements Resources/DeveloperID.entitlements)
+    cp "${CODESIGN_PROFILE:?the Developer ID provisioning profile}" "$APP/Contents/embedded.provisionprofile"
+fi
+"${APP_SIGN[@]}" "$APP"
 echo "Signed with: $IDENTITY"
 [[ "$IDENTITY" == "-" ]] && echo "Note: ad-hoc signature. Answer Always Allow to the Keychain prompt."
 

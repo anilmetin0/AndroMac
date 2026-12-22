@@ -6,6 +6,7 @@ import AndroMacKit
 import AppKit
 import CryptoKit
 import Foundation
+import Intents
 import UserNotifications
 
 /// Shows the phone's notifications in the macOS Notification Center and sends actions back.
@@ -139,6 +140,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil
         )
 
+        // Where macOS lets this build put the phone app's icon in place of AndroMac's, the picture
+        // has the right side for itself; elsewhere the icon goes there when there is no picture.
+        let sender = Self.showsSender ? iconURL.flatMap { try? Data(contentsOf: $0) } : nil
         // Attach the picture or avatar if there is one, the app icon otherwise. The temporary copy
         // is handed to UserNotifications and deleted after `add` completes (or right away if the
         // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
@@ -149,7 +153,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let picture = pictureData.flatMap { data in
             pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
         }
-        let icon = picture != nil ? nil : iconURL.flatMap(Self.temporaryCopy(of:))
+        let icon = picture != nil || sender != nil ? nil : iconURL.flatMap(Self.temporaryCopy(of:))
         if let copy = picture ?? icon {
             if let attachment = try? UNNotificationAttachment(identifier: "image", url: copy) {
                 content.attachments = [attachment]
@@ -160,10 +164,32 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         }
 
         let iconToRemove = temporaryFile
-        center.add(UNNotificationRequest(identifier: historyID, content: content, trigger: nil)) { error in
+        let shown = sender.flatMap { Self.content(content, sentBy: pkg, icon: $0) } ?? content
+        center.add(UNNotificationRequest(identifier: historyID, content: shown, trigger: nil)) { error in
             if let error { NSLog("AndroMac: could not present the notification — \(error.localizedDescription)") }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
+    }
+
+    /// Communication notifications need an entitlement that only a build with a provisioning
+    /// profile carries (build.sh).
+    private static let showsSender: Bool = {
+        guard let task = SecTaskCreateFromSelf(nil) else { return false }
+        return SecTaskCopyValueForEntitlement(
+            task, "com.apple.developer.usernotifications.communication" as CFString, nil) as? Bool == true
+    }()
+
+    /// The same notification as a message from the phone's app: its icon large, AndroMac's small in
+    /// the corner. The intent is not donated, and it does not carry the text: Siri's suggestions
+    /// have no business with what arrives on the phone.
+    private static func content(_ content: UNNotificationContent, sentBy pkg: String, icon: Data) -> UNNotificationContent? {
+        let sender = INPerson(
+            personHandle: INPersonHandle(value: pkg, type: .unknown), nameComponents: nil,
+            displayName: content.title, image: INImage(imageData: icon), contactIdentifier: nil, customIdentifier: pkg)
+        let intent = INSendMessageIntent(
+            recipients: nil, outgoingMessageType: .outgoingMessageText, content: nil, speakableGroupName: nil,
+            conversationIdentifier: content.threadIdentifier, serviceName: nil, sender: sender, attachments: nil)
+        return try? content.updating(from: intent)
     }
 
     /// A single warning so the phone's battery does not die while it is out of reach.
