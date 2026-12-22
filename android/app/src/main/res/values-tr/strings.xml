@@ -102,6 +102,8 @@
     <string name="permission_turn_on_again">Yeniden aç</string>
     <string name="permission_granted">Verildi</string>
     <string name="permission_allow">İzin ver</string>
+    <string name="disclosure_notifications">AndroMac bildirimlerini, metin ve görselleriyle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, hiçbir sunucuya ulaşmaz.</string>
+    <string name="disclosure_sms">AndroMac SMS’lerini kişilerindeki isimlerle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Yalnızca Mac’te yazdığın mesajı gönderir. Veriler şifreli gider, hiçbir sunucuya ulaşmaz.</string>
     <string name="permission_required">Zorunlu</string>
     <string name="permission_recommended">Önerilir</string>
     <string name="permission_optional">İsteğe bağlı</string>
@@ -163,6 +165,7 @@
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
     <string name="update_check_note">Günde bir kez GitHub’a bakar</string>
+    <string name="update_on_play">Google Play’de güncellemek için dokun</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
@@ -386,6 +389,7 @@
     <string name="section_app">Gizlilik ve güncellemeler</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_source">GitHub’da AndroMac</string>
+    <string name="settings_privacy">Gizlilik politikası</string>
     <string name="reset_title">AndroMac’i sıfırla</string>
     <string name="reset_summary">Eşleşmeyi ve tüm ayarları sil</string>
     <string name="reset_confirm">Mac ile eşleşme, tüm ayarlar, uygulama filtresi kademeleri, pano geçmişi ve bekleyen güncelleme silinir. Mac’in yeniden eşleşmesi gerekir.</string>

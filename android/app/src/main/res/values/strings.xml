@@ -110,6 +110,8 @@
     <string name="permission_turn_on_again">Turn on again</string>
     <string name="permission_granted">Granted</string>
     <string name="permission_allow">Allow</string>
+    <string name="disclosure_notifications">AndroMac reads your notifications, with their text and pictures, and sends them to the Mac you paired, also while the app is closed. They travel encrypted and never reach a server.</string>
+    <string name="disclosure_sms">AndroMac reads your texts, with names from your contacts, and sends them to the Mac you paired, also while the app is closed. It sends a text only when you write one on the Mac. They travel encrypted and never reach a server.</string>
     <string name="permission_required">Required</string>
     <string name="permission_recommended">Recommended</string>
     <string name="permission_optional">Optional</string>
@@ -171,6 +173,7 @@
     <string name="update_section_check">Check</string>
     <string name="update_check">Check for updates</string>
     <string name="update_check_note">Once a day from GitHub</string>
+    <string name="update_on_play">Tap to update on Google Play</string>
     <string name="update_status_never">Never checked</string>
     <string name="update_status_checking">Checking…</string>
     <string name="update_status_uptodate">Up to date · checked %1$s</string>
@@ -398,6 +401,7 @@
     <string name="settings_about">About</string>
     <string name="settings_copyright" translatable="false">© 2026 Anıl Metin · GPLv3</string>
     <string name="settings_source">AndroMac on GitHub</string>
+    <string name="settings_privacy">Privacy policy</string>
     <string name="reset_title">Reset AndroMac</string>
     <string name="reset_summary">Erase the pairing and all settings</string>
     <string name="reset_confirm">This erases the pairing with your Mac, all settings, app filter tiers, clipboard history and any pending update. The Mac will have to pair again.</string>

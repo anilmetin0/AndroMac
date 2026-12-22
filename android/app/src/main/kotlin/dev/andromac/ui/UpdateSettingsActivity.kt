@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -82,6 +83,11 @@ class UpdateSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        if (BuildConfig.FROM_PLAY) {
+            runCatching { startActivity(Updater.playPage(this)) }
+            finish()
+            return
+        }
         // The permission screen can cost the process its life; the intent to install survives.
         awaitingPermission = savedInstanceState?.getBoolean(KEY_AWAITING) == true
 
@@ -331,6 +337,7 @@ private var manualCheckLabel: String? = null
  * the Beta switch is on now.
  */
 fun Activity.newerRelease(store: Store): UpdateCheck.Release? {
+    if (BuildConfig.FROM_PLAY) return null
     val beta = betaUpdates
     if (checkedThisProcess) return lastFound?.takeIf { lastFoundBeta == beta }
     val stored = store.updateFound?.takeIf { store.updateFoundBeta == beta } ?: return null
@@ -446,6 +453,7 @@ private var announcedLabel: String? = null
  * Android blocks opening a screen from the background. Main thread only.
  */
 fun Context.updateNow(store: Store) {
+    if (BuildConfig.FROM_PLAY) return Updater.announce(this, getString(R.string.settings_updates), getString(R.string.update_on_play))
     if (checksInFlight > 0 || !Updater.idle) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()

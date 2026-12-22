@@ -19,6 +19,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.feature.UpdateCheck.Problem
@@ -33,8 +34,8 @@ import javax.net.ssl.HttpsURLConnection
 /**
  * Downloads a release APK and hands it to the system installer.
  *
- * AndroMac is not on any store, so "there is a new version" has to be followed by something the
- * user can press. This is that button: fetch the APK the release publishes, check it against the
+ * An APK from GitHub has no store to update it, so "there is a new version" has to be followed by
+ * something the user can press. This is that button: fetch the APK the release publishes, check it against the
  * release's own `SHA256SUMS.txt`, then hand it to [PackageInstaller]. On Android 12 and later the
  * session asks for no confirmation, which the system grants to an app updating itself
  * (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`); where it
@@ -59,6 +60,10 @@ object Updater {
     @Volatile
     var state: Step = Step.Idle
         private set
+
+    /** Google Play updates its own build (`BuildConfig.FROM_PLAY`) and allows no other way: there nothing here runs. */
+    fun playPage(ctx: Context): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ctx.packageName}"))
 
     /** Nothing under way: a new install may start, also after one that failed. */
     val idle: Boolean get() = state == Step.Idle || state is Step.Failed
@@ -289,7 +294,7 @@ object Updater {
         announce(ctx, ctx.getString(R.string.update_card_title), ctx.getString(R.string.update_card_body, release.label))
 
     fun announce(ctx: Context, title: String, text: String) {
-        val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
+        val open = if (BuildConfig.FROM_PLAY) playPage(ctx) else ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, ctx.getString(R.string.settings_updates), NotificationManager.IMPORTANCE_DEFAULT)

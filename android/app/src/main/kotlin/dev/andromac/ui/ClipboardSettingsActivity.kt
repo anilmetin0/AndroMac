@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
@@ -54,7 +55,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.clip_section_outgoing)) }
                 item {
                     GroupCard {
-                        item {
+                        if (!BuildConfig.FROM_PLAY) item {
                             NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
                                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                             }

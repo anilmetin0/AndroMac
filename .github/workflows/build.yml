@@ -305,6 +305,15 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon --console=plain :vectors:test :app:lintDebug
 
+      # Google Play rejects an app for what src/play takes out of the manifest.
+      - name: Google Play manifest
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon --console=plain :app:processReleaseManifest -Pplay
+          manifest=app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
+          grep -q 'package="dev.andromac"' "$manifest"
+          ! grep -E 'INSTALL_PACKAGES|WITHOUT_USER_ACTION|SYSTEM_ALERT_WINDOW|WRITE_SECURE_SETTINGS|BIND_ACCESSIBILITY' "$manifest"
+
       - name: APK
         working-directory: android
         env:
