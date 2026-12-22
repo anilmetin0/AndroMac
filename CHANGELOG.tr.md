@@ -25,7 +25,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor. İki tara
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
 - **Ev dışında.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
-- Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor.
+- Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
 - Telefon tam dolunca uyarı ve telefonda Mac'in pili.
 - Ekran yansıtma ve uygulama pencereleri için ş, ğ, ı gibi harfleri de yazan bir klavye ayarı.

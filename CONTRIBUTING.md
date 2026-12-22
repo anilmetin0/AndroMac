@@ -68,7 +68,7 @@ do not claim microphone or speaker support without testing both directions on ha
 | | Version |
 |---|---|
 | macOS | 14 Sonoma or later to run, and to build |
-| Xcode | 26 or later, for the Swift 6.2 toolchain |
+| Xcode | 27 or later, for the Swift 6.4 toolchain |
 | JDK | 25 |
 | Android SDK | platform 37 (Android 17), build-tools 36.0.0 |
 | Gradle | 9.9.4, through the wrapper, downloaded automatically |

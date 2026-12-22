@@ -16,11 +16,11 @@ The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt` a
 The versions below describe the app bundle. Optional updates come directly from Genymobile’s
 GitHub releases and keep the release’s LICENSE alongside the tools in Application Support.
 
-### scrcpy 5.1
+### scrcpy 5.2
 
 - Copyright (C) 2018 Genymobile, Copyright (C) 2018-2026 Romain Vimont
 - License: Apache License 2.0, included in the app as `Contents/Resources/Licenses/scrcpy-LICENSE.txt`
-- Source: https://github.com/Genymobile/scrcpy/tree/v5.1
+- Source: https://github.com/Genymobile/scrcpy/tree/v5.2
 - Files in the bundle: `Contents/MacOS/scrcpy`, `Contents/Resources/scrcpy-server`,
   `Contents/Resources/scrcpy.png` (the mirroring window's icon)
 
@@ -33,8 +33,8 @@ The `scrcpy` binary is the static macOS build from the scrcpy release. It contai
 | libusb | 1.0.30 | LGPL 2.1 or later | https://github.com/libusb/libusb/tree/v1.0.30 |
 
 The scripts that build it from those sources, with the exact configure flags, are in
-[`app/deps/`](https://github.com/Genymobile/scrcpy/tree/v5.1/app/deps) and
-[`release/`](https://github.com/Genymobile/scrcpy/tree/v5.1/release) of the scrcpy repository.
+[`app/deps/`](https://github.com/Genymobile/scrcpy/tree/v5.2/app/deps) and
+[`release/`](https://github.com/Genymobile/scrcpy/tree/v5.2/release) of the scrcpy repository.
 To use a different build, delete `scrcpy`, `adb` and `scrcpy-server` from the bundle and install
 scrcpy with Homebrew; AndroMac then uses that copy.
 
@@ -60,7 +60,7 @@ AndroidX, Copyright (C) The Android Open Source Project, https://github.com/andr
 |---|---|
 | `androidx.compose.animation`, `foundation`, `material` (ripple), `runtime`, `ui` | 1.13.1 |
 | `androidx.compose.material3` | 1.5.0 |
-| `androidx.activity` | 1.13.0 |
+| `androidx.activity` | 1.13.1 |
 | `androidx.annotation`, `annotation-experimental` | 1.10.0, 1.4.1 |
 | `androidx.arch.core` | 2.2.0 |
 | `androidx.autofill` | 1.0.0 |
