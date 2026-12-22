@@ -90,10 +90,11 @@ public struct Release: Equatable, Sendable {
         and certificate leaf[subject.OU] = "4FHPU4QAXA"))
         """#
 
+    /// What the Mac's QR codes open on the phone: the project's own page, which starts the download of
+    /// the current APK. The release page left finding the right file to the user.
+    public static let phoneAppURL = URL(string: "https://anilmetin0.github.io/AndroMac/apk/")!
+
     /// The page that always points at the current stable build, whatever the version is.
-    ///
-    /// This is what the QR code in Settings encodes, so the phone can be pointed at the APK
-    /// without typing anything.
     public static let latestURL = URL(string: "https://github.com/\(repo)/releases/latest")!
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
 

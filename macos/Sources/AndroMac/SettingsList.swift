@@ -317,6 +317,7 @@ struct SettingsList: View {
 
     @ViewBuilder
     private var devices: some View {
+        if !Store.shared.isPaired { phoneApp }
         // One section per pairing, so several phones are as visible here as in the panel, each
         // with its own switch. Trust is per device, so removing it is per device too; "Forget all"
         // is the old single-phone Unpair, kept for the case where you are handing the Mac on.
@@ -499,14 +500,19 @@ struct SettingsList: View {
             }
         }
 
+        if Store.shared.isPaired { phoneApp }
+    }
+
+    /// First on the page until a phone is paired, last after that.
+    private var phoneApp: some View {
         // The APK has to get onto the phone somehow, and typing a GitHub URL on a phone keyboard
         // is the worst part of setting this up. The code is drawn locally from a constant; it
         // fetches nothing and works with the update check switched off.
         Section {
             LabeledContent {
-                QRCode(Release.latestURL)
+                QRCode(Release.phoneAppURL)
             } label: {
-                SettingLabel(symbol: "qrcode", title: String(localized: "Get the app on the phone"), detail: String(localized: "Scan to download it from GitHub"))
+                SettingLabel(symbol: "qrcode", title: String(localized: "Get the app on the phone"), detail: String(localized: "Scan with the phone's camera to download it"))
             }
         }
     }

@@ -23,6 +23,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
 - **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor.
 - **Yeni simge**, Mac'in önünde telefon: Dock'ta, menü çubuğunda ve telefonda. Menü çubuğundaki telefon, seninki bağlanınca doluyor, şarj olurken yeniden yeniden doluyor.
+- **QR kodla telefon uygulaması.** Mac'teki ilk açılış ve telefon eşleşene kadar panel, uygulamayı telefona indiren bir kod gösteriyor.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.

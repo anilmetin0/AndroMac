@@ -12,8 +12,13 @@ struct ReleaseTests {
     private let url = URL(string: "https://github.com/anilmetin0/AndroMac/releases/tag/v1.0.0")!
     private let v100 = AppVersion(1, 0, 0)
 
-    /// The QR code in Settings encodes this and nothing else, so it has to point at the repository's
-    /// own releases page — the same rule `parse` enforces for links that arrive over the network.
+    /// The QR codes encode this and nothing else, so it has to stay on the project's own site.
+    @Test func phoneAppURLPointsAtTheProjectsSite() {
+        #expect(Release.phoneAppURL.absoluteString == "https://anilmetin0.github.io/AndroMac/apk/")
+    }
+
+    /// The repository's own releases page: the same rule `parse` enforces for links that arrive over
+    /// the network.
     @Test func latestURLPointsAtThisRepositoryOnly() {
         #expect(Release.latestURL.absoluteString == "https://github.com/anilmetin0/AndroMac/releases/latest")
         #expect(Release.latestURL.absoluteString.hasPrefix("https://github.com/\(Release.repo)/"))

@@ -444,6 +444,23 @@ final class PanelMenu: NSObject {
     }
 }
 
+/// The code that puts AndroMac on the phone, over the steps in the panel while nothing is paired.
+struct PhoneAppCode: View {
+    var body: some View {
+        HStack(spacing: Theme.Space.medium) {
+            QRCode(Release.phoneAppURL, maxSize: 96)
+            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                Text("Get the app on the phone").font(Theme.Font.body.weight(.medium))
+                Text("Scan with the phone's camera to download it")
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
 /// The three things pairing needs, ticked off live. The panel shows them while nothing is paired,
 /// and the welcome window shows them on its pairing page.
 struct PairSteps: View {
