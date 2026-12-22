@@ -22,14 +22,13 @@
 "charging" = "şarj oluyor";
 "Check now" = "Şimdi denetle";
 "Checking…" = "Denetleniyor…";
-"Clear" = "Sil";
+"Clear" = "Temizle";
 "Clipboard" = "Pano";
 "Connected" = "Bağlı";
 "Content hidden" = "İçerik gizli";
 "Copy to clipboard" = "Panoya al";
 "Could not reach GitHub · %@" = "GitHub’a ulaşılamadı · %@";
 "Decline" = "Reddet";
-"Delete" = "Sil";
 "File received" = "Dosya alındı";
 "Files" = "Dosyalar";
 "Full" = "Tam";
@@ -374,7 +373,6 @@
 "Sync & sharing" = "Eşitleme ve paylaşım";
 "Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
 
-"Remove" = "Kaldır";
 "Show more" = "Daha fazla";
 
 "No phone paired" = "Eşleşmiş telefon yok";
@@ -421,7 +419,7 @@
 
 "On" = "Açık";
 
-"Clear All" = "Tümünü Sil";
+"Clear All" = "Tümünü Temizle";
 
 "Screen Mirroring Settings…" = "Ekran Yansıtma Ayarları…";
 "Sharing Settings…" = "Paylaşım Ayarları…";

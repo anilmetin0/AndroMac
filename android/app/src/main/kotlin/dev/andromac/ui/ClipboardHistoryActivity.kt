@@ -11,23 +11,35 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -38,11 +50,13 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
  * The recent clipboard entries in both directions, from the in-memory [ClipHistory].
- * Tap copies an entry back to this phone; the send button (or a long press) sends it to the Mac.
+ * Tap copies an entry back to this phone; the send button (or a long press) sends it to the Mac, and
+ * a swipe clears it.
  * Refreshes only when an entry arrives or leaves: no timer, the relative times are as of opening.
  */
 class ClipboardHistoryActivity : ComponentActivity() {
@@ -85,23 +99,42 @@ class ClipboardHistoryActivity : ComponentActivity() {
                 } else {
                     itemsIndexed(history, key = { _, row -> row.id }, contentType = { _, _ -> "clip" }) { index, entry ->
                         val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
-                        SegmentRow(
-                            segment = Segment(ListItemDefaults.segmentedShapes(index, history.size), MaterialTheme.colorScheme.surfaceContainer),
-                            supportingContent = { Text(meta) },
-                            leadingContent = {
-                                Icon(
-                                    painterResource(if (entry.fromMac) R.drawable.ic_arrow_down else R.drawable.ic_arrow_up), null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                            trailingContent = {
-                                IconButton(onClick = { send(entry.text) }) {
-                                    Icon(painterResource(R.drawable.ic_send), stringResource(R.string.history_send))
-                                }
+                        val shapes = ListItemDefaults.segmentedShapes(index, history.size)
+                        val clear = stringResource(R.string.history_clear)
+                        val swipe = rememberSwipeToDismissBoxState()
+                        // The Mac's swipe: one entry goes, without asking, as a notification does.
+                        SwipeToDismissBox(
+                            swipe,
+                            backgroundContent = {
+                                val fromStart = swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+                                if (swipe.dismissDirection != SwipeToDismissBoxValue.Settled) Box(
+                                    Modifier.fillMaxSize().clip(shapes.shape).background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = AndroMacSpacing.xl),
+                                    contentAlignment = if (fromStart) Alignment.CenterStart else Alignment.CenterEnd,
+                                ) { Icon(painterResource(R.drawable.ic_delete), null, tint = MaterialTheme.colorScheme.onErrorContainer) }
                             },
                             modifier = Modifier.animateItem(),
-                            interaction = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
-                        ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                            onDismiss = { ClipHistory.remove(entry.id) },
+                        ) {
+                            SegmentRow(
+                                segment = Segment(shapes, MaterialTheme.colorScheme.surfaceContainer),
+                                supportingContent = { Text(meta) },
+                                leadingContent = {
+                                    Icon(
+                                        painterResource(if (entry.fromMac) R.drawable.ic_arrow_down else R.drawable.ic_arrow_up), null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                },
+                                trailingContent = {
+                                    IconButton(onClick = { send(entry.text) }) {
+                                        Icon(painterResource(R.drawable.ic_send), stringResource(R.string.history_send))
+                                    }
+                                },
+                                modifier = Modifier.semantics {
+                                    customActions = listOf(CustomAccessibilityAction(clear) { ClipHistory.remove(entry.id); true })
+                                },
+                                interaction = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
+                            ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                        }
                     }
                 }
             }

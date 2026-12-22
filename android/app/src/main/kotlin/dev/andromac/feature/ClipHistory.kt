@@ -28,7 +28,7 @@ object ClipHistory {
         synchronized(entries) {
             entries.removeAll { it.text == text }
             entries.addFirst(Entry(++nextId, text, fromMac, System.currentTimeMillis()))
-            preview = lazy { text.lineSequence().first() }
+            preview = previewOf(text)
             while (entries.size > MAX) entries.removeLast()
         }
         listeners.forEach { val _ = runCatching { it() } }
@@ -38,6 +38,16 @@ object ClipHistory {
     fun latestPreview(): String? = synchronized(entries) { preview }?.value
 
     fun list(): List<Entry> = synchronized(entries) { entries.toList() }
+
+    fun remove(id: Long) {
+        synchronized(entries) {
+            entries.removeAll { it.id == id }
+            preview = entries.firstOrNull()?.let { previewOf(it.text) }
+        }
+        listeners.forEach { val _ = runCatching { it() } }
+    }
+
+    private fun previewOf(text: String) = lazy { text.lineSequence().first() }
 
     fun clear() {
         synchronized(entries) {

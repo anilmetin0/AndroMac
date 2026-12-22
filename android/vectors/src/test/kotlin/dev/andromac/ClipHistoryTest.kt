@@ -32,6 +32,19 @@ class ClipHistoryTest {
     }
 
     @Test
+    fun removingAnEntryLeavesTheRestAndMovesThePreview() {
+        ClipHistory.clear()
+        for (text in listOf("old", "middle", "new")) ClipHistory.add(text, fromMac = true)
+        val (new, middle) = ClipHistory.list()
+        ClipHistory.remove(middle.id)
+        assertEquals(listOf("new", "old"), ClipHistory.list().map { it.text })
+        ClipHistory.remove(new.id)
+        assertEquals("old", ClipHistory.latestPreview())
+        ClipHistory.remove(ClipHistory.list().single().id)
+        assertNull(ClipHistory.latestPreview())
+    }
+
+    @Test
     fun boundedNewestFirstAndDeduplicated() {
         ClipHistory.clear()
         repeat(25) { ClipHistory.add("t$it", fromMac = it % 2 == 0) }

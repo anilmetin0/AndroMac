@@ -175,7 +175,7 @@ struct MainWindow: View {
                 presenting: clearTarget
             ) { target in
                 Button("Clear", role: .destructive) {
-                    if target == .clipboard { clipboard.clear() } else { notifications.clear() }
+                    if target == .clipboard { state.clearClipboard() } else { notifications.clear() }
                 }
             }
             .onChange(of: state.requestedTab) { query = "" }
