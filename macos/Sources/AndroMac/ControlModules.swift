@@ -347,7 +347,7 @@ struct SoundRow: View {
 
     private var ringerSymbol: String {
         switch system.ringer {
-        case "vibrate": return "iphone.radiowaves.left.and.right"
+        case "vibrate": return "bell.and.waves.left.and.right"
         case "silent": return "bell.slash"
         default: return "bell"
         }

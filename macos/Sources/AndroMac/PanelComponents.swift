@@ -1017,7 +1017,7 @@ struct ClipRow: View {
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// Which device the copy was made on, as a glyph: words in a column of their own read as data.
-    private var sourceSymbol: String { direction == .sent ? "laptopcomputer" : "iphone" }
+    private var sourceSymbol: String { direction == .sent ? "laptopcomputer" : "smartphone" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.tight) {

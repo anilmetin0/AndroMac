@@ -330,6 +330,7 @@ class MainActivity : ComponentActivity() {
                 dot = dot,
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,
+                connected = state is Link.State.Connected,
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             connected = state is Link.State.Connected,

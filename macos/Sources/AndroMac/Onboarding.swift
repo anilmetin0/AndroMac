@@ -172,7 +172,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: return ""
         case .permissions: return "checkmark.shield"
-        case .pair: return "iphone.gen3.radiowaves.left.and.right"
+        case .pair: return "smartphone"
         case .calls: return "phone"
         case .done: return hasPhone ? "checkmark.circle.fill" : "menubar.arrow.up.rectangle"
         }

@@ -244,7 +244,7 @@ struct SettingsList: View {
                 }
             }
             Toggle(isOn: $quietWhileInUse) {
-                SettingLabel(symbol: "iphone.radiowaves.left.and.right", title: String(localized: "Silence alerts while using the phone"),
+                SettingLabel(symbol: "smartphone", title: String(localized: "Silence alerts while using the phone"),
                              detail: String(localized: "Calls and verification codes still alert you."))
             }
             .disabled(!syncNotifications)
@@ -791,7 +791,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: return "gearshape"
-        case .devices: return "iphone"
+        case .devices: return "smartphone"
         case .sharing: return "arrow.left.arrow.right"
         case .calls: return "phone"
         case .updates: return "arrow.down.circle"
@@ -1008,7 +1008,7 @@ struct MirrorOptions: View {
                 Text("Phone microphone").tag("mic")
             } label: { label("mic", "Audio source") }
         }
-        Toggle(isOn: field(\.screenOff)) { label("iphone.slash", "Turn off the phone's screen while mirroring") }
+        Toggle(isOn: field(\.screenOff)) { label("rectangle.portrait.slash", "Turn off the phone's screen while mirroring") }
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
         Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {

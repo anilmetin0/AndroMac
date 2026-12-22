@@ -4,6 +4,8 @@
 
 package dev.andromac.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,18 +19,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -42,6 +42,7 @@ data class CardState(
     val dot: Color,
     val detail: String? = null,
     val primaryLabel: String? = null,
+    val connected: Boolean = false,
 )
 
 /** A quiet button on the card, for what can be done while connected. */
@@ -56,18 +57,22 @@ fun ConnectionCard(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val dot by animateColorAsState(state.dot, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "dot")
     val body: @Composable () -> Unit = {
-        Column(Modifier.padding(AndroMacSpacing.inCard), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+        Column(
+            Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(AndroMacSpacing.inCard),
+            verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
                 Box(
                     Modifier.size(AndroMacSize.cardIcon).clip(MaterialTheme.shapes.medium).background(colors.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
-                ) { Icon(painterResource(R.drawable.ic_laptop), null, tint = colors.primary, modifier = Modifier.size(AndroMacSize.icon)) }
+                ) { DeviceMark(state.connected, colors.primary) }
                 Column(Modifier.weight(1f)) {
                     Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
-                        Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(state.dot))
+                        Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(dot))
                         Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer)
                     }
                     state.detail?.let {

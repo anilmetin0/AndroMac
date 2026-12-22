@@ -24,6 +24,7 @@ object AndroMacSize {
     val icon = 24.dp
     val rowIcon = 40.dp
     val cardIcon = 48.dp
+    val cardMark = 30.dp
     val bottomAction = 56.dp
     val actionTile = 56.dp
 }
