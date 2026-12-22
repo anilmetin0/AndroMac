@@ -104,7 +104,7 @@ macos/scripts/fetch-scrcpy.sh && macos/build.sh   # → macos/build/AndroMac.app
 android/gradlew -p android :app:assembleDebug     # → APK
 ```
 
-Xcode 26 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zincirinin tamamı, testler ve
+Xcode 27 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zincirinin tamamı, testler ve
 değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de. Ağ protokolü
 [docs/PROTOCOL.md](docs/PROTOCOL.md)'de, pil kuralları [docs/ENERGY.md](docs/ENERGY.md)'de.
 

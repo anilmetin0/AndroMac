@@ -105,7 +105,7 @@ macos/scripts/fetch-scrcpy.sh && macos/build.sh   # → macos/build/AndroMac.app
 android/gradlew -p android :app:assembleDebug     # → the APK
 ```
 
-You need Xcode 26 or later, JDK 25 and the Android SDK with platform 37. [CONTRIBUTING.md](CONTRIBUTING.md)
+You need Xcode 27 or later, JDK 25 and the Android SDK with platform 37. [CONTRIBUTING.md](CONTRIBUTING.md)
 has the full toolchain, the tests and the rules for changes. The network protocol is described in
 [docs/PROTOCOL.md](docs/PROTOCOL.md) and the battery rules in [docs/ENERGY.md](docs/ENERGY.md).
 
