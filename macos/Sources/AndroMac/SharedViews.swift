@@ -177,6 +177,8 @@ struct NotificationPicture: View {
     let size: CGFloat
     /// The whole picture at its own shape, up to `size` on its long side, instead of a filled square.
     var fit = false
+    /// Filled into this shape instead of a square.
+    var box: CGSize?
 
     @Environment(\.displayScale) private var scale
     @State private var image: CGImage?
@@ -199,12 +201,12 @@ struct NotificationPicture: View {
                 }
             }
         }
-        .frame(width: fit ? nil : size, height: fit ? nil : size)
-        .clipShape(RoundedRectangle(cornerRadius: fit ? 10 : size * 0.18, style: .continuous))
+        .frame(width: fit ? nil : box?.width ?? size, height: fit ? nil : box?.height ?? size)
+        .clipShape(RoundedRectangle(cornerRadius: fit ? 10 : min(size * 0.18, 12), style: .continuous))
         // A filled image reaches past its frame, and clipping does not shrink where it takes clicks.
         .allowsHitTesting(false)
         // A silent update can replace the picture without changing the notification ID.
-        .task(id: entry.image) {
+        .task(id: "\(entry.image ?? "")@\(size)") {
             let loaded = await Self.load(entry, pixels: size * scale)
             if !Task.isCancelled { image = loaded }
         }
@@ -216,6 +218,28 @@ struct NotificationPicture: View {
         cache.totalCostLimit = 8 * 1024 * 1024
         return cache
     }()
+
+    /// How large the picture is drawn when opened, or nil for an avatar: too small to be worth it.
+    /// Read from the file's header once per picture.
+    @MainActor
+    static func largeSize(_ entry: NotificationHistory.Entry, fitting room: CGSize) -> CGSize? {
+        guard let name = entry.image else { return nil }
+        let pixels: CGSize
+        if let known = sizes[name] { pixels = known } else {
+            if DemoMode.isOn {
+                pixels = DemoMode.picture(named: name).map { CGSize(width: $0.width, height: $0.height) } ?? .zero
+            } else {
+                let source = NotificationHistory.shared.imageData(named: name).flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
+                let info = source.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) } as? [CFString: Any]
+                pixels = CGSize(width: info?[kCGImagePropertyPixelWidth] as? Int ?? 0, height: info?[kCGImagePropertyPixelHeight] as? Int ?? 0)
+            }
+            sizes = [name: pixels]              // one card is open at a time
+        }
+        guard max(pixels.width, pixels.height) > 200 else { return nil }
+        let scale = min(room.width / pixels.width, room.height / pixels.height)
+        return CGSize(width: (pixels.width * scale).rounded(), height: (pixels.height * scale).rounded())
+    }
+    @MainActor private static var sizes: [String: CGSize] = [:]
 
     @MainActor
     private static func load(_ entry: NotificationHistory.Entry, pixels: CGFloat) async -> CGImage? {

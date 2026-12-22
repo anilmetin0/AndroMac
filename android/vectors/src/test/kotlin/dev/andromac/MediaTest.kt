@@ -64,4 +64,14 @@ class MediaTest {
         }
         assertFalse(song.updateAfter(null) { null }!!.parsed().has("art"))
     }
+
+    @Test fun thePositionIsSentAgainOnlyAfterAJump() {
+        fun at(position: Long, time: Long) = song.copy(progress = Media.Progress(position, 200_000, 1f, true, time))
+        val first = at(10_000, 0)
+        assertEquals(10_000, first.updateAfter(null) { null }!!.parsed().getLong("position"))
+        assertNull(at(40_300, 30_000).updateAfter(first) { error("as expected") })
+        assertEquals(90_000, at(90_000, 30_000).updateAfter(first) { error("same track") }!!.parsed().getLong("position"))
+        val paused = first.copy(playing = false)
+        assertNull(at(10_000, 60_000).copy(playing = false).updateAfter(paused) { error("still paused") })
+    }
 }

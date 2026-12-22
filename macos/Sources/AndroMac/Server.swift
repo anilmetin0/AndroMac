@@ -422,6 +422,7 @@ actor Server {
                 $0.lastAddress = address ?? String(describing: host)
             }
             serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, first: first) }
+            Task { @MainActor in BluetoothCalls.shared.phoneArrived() }
         } catch let WireError.untrusted(key, name, sas, isFirstDevice) {
             // An untrusted peer does not touch the current session; the user is simply asked.
             NSLog("AndroMac: pairing required")      // the code itself stays out of the log
@@ -791,6 +792,7 @@ actor Server {
                 artist: clip(msg["artist"]),
                 app: clip(msg["app"]),
                 pkg: clip(msg["pkg"]),
+                progress: AppState.Media.Progress(msg),
                 // Untrusted: two at most, each icon checked and re-encoded like a picture.
                 actions: (msg["actions"] as? [[String: Any]] ?? []).prefix(2).enumerated().compactMap { index, a in
                     guard let id = a["id"] as? String, !id.isEmpty, id.count <= 200 else { return nil }

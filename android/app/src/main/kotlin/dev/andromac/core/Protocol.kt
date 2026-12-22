@@ -9,6 +9,7 @@ import org.json.JSONObject
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.io.encoding.Base64
+import kotlin.math.abs
 
 /** The docs/PROTOCOL.md §5 message builders. Unknown types are dropped silently by the caller. */
 object Protocol {
@@ -298,13 +299,32 @@ object Protocol {
         val app: String = "",
         val pkg: String = "",
         val actions: List<MediaAction> = emptyList(),
+        val progress: Progress? = null,
     ) {
+        /** Where the track was at [at], on the monotonic clock. The Mac counts on from there. */
+        data class Progress(val position: Long, val duration: Long, val speed: Float, val seekable: Boolean, val at: Long) {
+            /** Nothing the Mac could not have counted itself. */
+            fun follows(previous: Progress, playing: Boolean): Boolean {
+                val expected = previous.position + if (playing) ((at - previous.at) * previous.speed).toLong() else 0
+                return duration == previous.duration && speed == previous.speed && seekable == previous.seekable &&
+                    abs(position - minOf(expected, duration)) < JUMP_MS
+            }
+        }
+
+        private fun repeats(previous: Media): Boolean {
+            if (copy(progress = null) != previous.copy(progress = null)) return false
+            return if (progress == null || previous.progress == null) progress == previous.progress
+            else progress.follows(previous.progress, playing)
+        }
+
         fun updateAfter(previous: Media?, artwork: () -> ByteArray?): MediaUpdate? {
-            if (this == previous) return null
+            if (previous != null && repeats(previous)) return null
             val msg = JSONObject().put("t", T_MEDIA).put("active", active)
             if (!active) return MediaUpdate(msg, null)
             msg.put("playing", playing).put("title", title).put("artist", artist)
                 .put("album", album).put("app", app).put("pkg", pkg)
+            if (progress != null) msg.put("position", progress.position).put("duration", progress.duration)
+                .put("speed", progress.speed.toDouble()).put("seek", progress.seekable)
             val changedTrack = previous == null || !previous.active || pkg != previous.pkg || title != previous.title ||
                 artist != previous.artist || album != previous.album
             if (actions.isNotEmpty()) msg.put("actions", JSONArray(actions.map { a ->
@@ -313,6 +333,9 @@ object Protocol {
             return MediaUpdate(msg, if (changedTrack) artwork() else null)
         }
     }
+
+    /** A position this far from the expected one is a seek, not a player's rounding. */
+    private const val JUMP_MS = 1_500L
 
     class MediaUpdate internal constructor(private val fields: JSONObject, private val cover: ByteArray?) {
         fun json(): ByteArray {

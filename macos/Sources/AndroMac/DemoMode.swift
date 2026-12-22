@@ -65,8 +65,13 @@ enum DemoMode {
                 host: "192.168.1.57"
             ),
         ]
+        // ANDROMAC_DEMO_CALL=ringing or active
+        if let call = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_CALL"] {
+            BluetoothCalls.shared.showDemo(incoming: call == "ringing")
+        }
         state.devices[0].controls.media = .init(
             playing: true, title: "Sunlight", artist: "Hozier", app: "Spotify", pkg: "com.spotify.music",
+            progress: .init(position: 74, duration: 214),
             art: picture(named: "demo-sunset").flatMap {
                 NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
             },

@@ -212,15 +212,17 @@ that for you:
    the same button.
 3. The phone shows a notification naming your Mac. Tap it: the phone starts the Bluetooth pairing,
    asking for Nearby devices first if needed. Both screens show the same code; confirm it on both.
-   The Mac then connects calls by itself.
+   The Mac then connects calls by itself, and again whenever the phone comes back.
 
 Nothing pairs until you tap that notification, so a Mac cannot pair the phone with something else.
 Pairing gives up after two minutes. To pair by hand instead, pair the phone in macOS Bluetooth settings
 (**Bluetooth settings…** in Settings → Calls opens them), click **Refresh**, choose the phone and
 click **Connect**.
 
-Incoming calls appear in the panel and in Notification Center, with **Answer** and **Decline**.
-During a call, use **End call**, **Use Mac audio** or **Use phone audio**.
+Incoming calls appear in the panel and in Notification Center, with **Answer** and **Decline**. Answer on
+the Mac and you talk through its microphone and speakers, or the headset chosen in the Mac's Sound
+settings. During a call the panel shows how long it has lasted, with **Mute microphone**, **Use phone
+audio** or **Use Mac audio**, and **End call**.
 
 Mac audio needs microphone permission and a working Bluetooth SCO audio channel. Some macOS
 and phone combinations reject this channel even when call control connects. AndroMac reports

@@ -3,6 +3,7 @@
 // Additional terms under GPLv3 section 7: see NOTICE.
 
 import AppKit
+import Accelerate
 import SwiftUI
 
 // The phone's controls, plain as the system's own menu bar menus: rows on the panel's material,
@@ -36,7 +37,8 @@ struct ActionCircle: View {
 }
 
 /// What the phone plays, laid out as the system's Now Playing menu: the app and the track on one
-/// line, the three controls centred under it. No progress bar: PROTOCOL §6.10.
+/// line, where the track is, the three controls centred under it. Behind them the cover's own
+/// colours, as in Music.
 struct NowPlaying: View {
     let media: AppState.Media
     let deviceID: String
@@ -59,9 +61,25 @@ struct NowPlaying: View {
     }
 
     var body: some View {
-        content(cover)
-            .padding(Theme.Space.small)
-            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+        if let cover, let art = media.art, let backdrop = CoverBackdrop.image(of: cover, key: art) {
+            content(cover)
+                .padding(Theme.Space.small)
+                .background {
+                    Image(nsImage: backdrop).resizable().interpolation(.high)
+                        .id(art)
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                }
+                .clipShape(shape)
+                .foregroundStyle(.white)
+                .environment(\.colorScheme, .dark)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: art)
+        } else {
+            content(cover)
+                .padding(Theme.Space.small)
+                .contentSurface(in: shape)
+        }
     }
 
     private static let artSize: CGFloat = 40
@@ -100,6 +118,15 @@ struct NowPlaying: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
+            }
+
+            if let progress = media.progress {
+                TrackProgress(progress: progress, playing: media.playing) { position in
+                    let deviceID = deviceID
+                    let ms = Int64(position * 1000)
+                    Task { await Server.shared.send(["t": "media_control", "cmd": "seek", "position": ms], to: deviceID) }
+                }
+                .id(media.title + media.artist)
             }
 
             HStack(spacing: 0) {
@@ -180,6 +207,126 @@ struct NowPlaying: View {
         .buttonStyle(PressDown())
         .help(label)
         .accessibilityLabel(label)
+    }
+}
+
+/// The line of a track with the time on either side; dragging it seeks where the player allows.
+private struct TrackProgress: View {
+    let progress: AppState.Media.Progress
+    let playing: Bool
+    let seek: (TimeInterval) -> Void
+
+    @State private var dragged: TimeInterval?
+
+    var body: some View {
+        // Counts here, once a second, and only while it is on screen and playing.
+        TimelineView(.animation(minimumInterval: 1, paused: !playing || dragged != nil)) { context in
+            let position = dragged ?? progress.position(playing: playing, now: context.date)
+            VStack(spacing: 3) {
+                GeometryReader { box in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.primary.opacity(0.22))
+                        Rectangle().fill(.primary.opacity(0.85))
+                            .frame(width: box.size.width * position / progress.duration)
+                    }
+                    .clipShape(Capsule())
+                    .frame(height: dragged == nil ? 4 : 7)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(drag(width: box.size.width), including: progress.seekable ? .all : .none)
+                }
+                .frame(height: 12)
+                HStack {
+                    Text(Self.clock(position))
+                    Spacer()
+                    Text("-" + Self.clock(progress.duration.rounded(.down) - position.rounded(.down)))
+                }
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(Theme.detail)
+            }
+            .animation(.easeInOut(duration: 0.15), value: dragged == nil)
+            .accessibilityElement()
+            .accessibilityLabel("Track position")
+            .accessibilityValue(Text(verbatim: "\(Self.clock(position)) / \(Self.clock(progress.duration))"))
+            .accessibilityAdjustableAction { direction in
+                guard progress.seekable else { return }
+                seek(min(max(position + (direction == .increment ? 10 : -10), 0), progress.duration))
+            }
+        }
+        .onChange(of: progress) { dragged = nil }
+    }
+
+    private func drag(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { dragged = min(max($0.location.x / width, 0), 1) * progress.duration }
+            .onEnded { _ in
+                guard let target = dragged else { return }
+                seek(target)
+                // Stays where it was let go until the phone answers; a player that ignored it wins.
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    if dragged == target { dragged = nil }
+                }
+            }
+    }
+
+    private static func clock(_ seconds: TimeInterval) -> String {
+        let s = Int(seconds)
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
+    }
+}
+
+/// The cover melted into a few soft patches of its colours. Drawn once per track, so it costs
+/// nothing while it is shown, and dark enough that white text on it always reads.
+@MainActor
+private enum CoverBackdrop {
+    private static var last: (key: Data, image: NSImage)?
+    private static let patches = 5
+    /// Relative luminance under which the card's grey text keeps 4.5:1.
+    private static let brightest = 0.11
+
+    static func image(of cover: NSImage, key: Data) -> NSImage? {
+        if let last, last.key == key { return last.image }
+        guard let source = cover.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let small = context(patches), let large = context(96) else { return nil }
+        small.interpolationQuality = .high
+        small.draw(source, in: CGRect(x: 0, y: 0, width: patches, height: patches))
+        guard let pixels = small.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        for y in 0..<patches {
+            for x in 0..<patches { darken(pixels + y * small.bytesPerRow + x * 4) }
+        }
+        guard let mosaic = small.makeImage() else { return nil }
+        large.interpolationQuality = .high
+        // Past the edges, so they do not fade towards black.
+        large.draw(mosaic, in: CGRect(x: -8, y: -8, width: 112, height: 112))
+        guard let result = blurred(large) else { return nil }
+        let image = NSImage(cgImage: result, size: NSSize(width: 96, height: 96))
+        last = (key, image)
+        return image
+    }
+
+    private static func context(_ side: Int) -> CGContext? {
+        CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+    }
+
+    /// Scaling alone leaves the patches' edges in; this melts them.
+    private static func blurred(_ context: CGContext) -> CGImage? {
+        guard let out = Self.context(context.width) else { return nil }
+        var from = vImage_Buffer(data: context.data, height: 96, width: 96, rowBytes: context.bytesPerRow)
+        var to = vImage_Buffer(data: out.data, height: 96, width: 96, rowBytes: out.bytesPerRow)
+        guard vImageTentConvolve_ARGB8888(&from, &to, nil, 0, 0, 41, 41, nil, vImage_Flags(kvImageEdgeExtend)) == kvImageNoError
+        else { return nil }
+        return out.makeImage()
+    }
+
+    private static func darken(_ pixel: UnsafeMutablePointer<UInt8>) {
+        let rgb = (0..<3).map { Double(pixel[$0]) / 255 }
+        let linear = rgb.map { pow($0, 2.2) }
+        let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        guard luminance > brightest else { return }
+        let factor = pow(brightest / luminance, 1 / 2.2)
+        for i in 0..<3 { pixel[i] = UInt8(rgb[i] * factor * 255) }
     }
 }
 
