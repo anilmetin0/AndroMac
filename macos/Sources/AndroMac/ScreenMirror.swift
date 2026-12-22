@@ -195,10 +195,11 @@ final class ScreenMirror: ObservableObject {
                 service = await Self.services(adb: tools.adb)
                     .first { $0.type == "_adb-tls-pairing._tcp" && $0.host == host }?.address
             }
-            guard let service else { phases[deviceID] = .needsPairing; return }
+            guard let service else { phases[deviceID] = .needsPairing; releaseServer(); return }
             let (_, out) = await Self.run(tools.adb, ["pair", service, code])
             guard out.contains("Successfully paired") else {
                 phases[deviceID] = .failed(String(localized: "The code did not match. Open a new code on the phone and try again."))
+                releaseServer()
                 return
             }
             // adb connects to a freshly paired phone on its own; give it a moment to do so.

@@ -286,12 +286,14 @@ enum AppTheme {
         }
     }
 
-    static let accents: [(name: String, color: Color)] = [
-        ("blue", .blue), ("purple", .purple), ("pink", .pink), ("red", .red),
-        ("orange", .orange), ("yellow", .yellow), ("green", .green), ("graphite", .gray),
+    static let accents: [(name: String, title: LocalizedStringResource, color: Color)] = [
+        ("blue", "Blue", .blue), ("purple", "Purple", .purple), ("pink", "Pink", .pink), ("red", "Red", .red),
+        ("orange", "Orange", .orange), ("yellow", "Yellow", .yellow), ("green", "Green", .green), ("graphite", "Graphite", .gray),
     ]
 
     static func accent(_ name: String) -> Color? { accents.first { $0.name == name }?.color }
+    /// Text and symbols on a filled accent: white cannot be read on the three light ones.
+    static func onAccent(_ name: String) -> Color { ["orange", "yellow", "green"].contains(name) ? .black : .white }
 }
 
 private struct Themed: ViewModifier {
@@ -366,7 +368,7 @@ private struct WindowSketch: View {
                         HStack(spacing: 2) {
                             ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0).frame(width: 4, height: 4) }
                         }
-                        Capsule().fill(Color.accentColor).frame(width: 28, height: 4)
+                        Capsule().fill(.tint).frame(width: 28, height: 4)
                         Capsule().fill(dark ? Color(white: 0.35) : Color(white: 0.85)).frame(width: 20, height: 4)
                     }
                     .padding(5)
@@ -387,7 +389,7 @@ struct AccentPicker: View {
                 dot("", fill: AnyShapeStyle(AngularGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple, .pink, .red], center: .center)),
                     title: String(localized: "Multicolor"))
                 ForEach(AppTheme.accents, id: \.name) { item in
-                    dot(item.name, fill: AnyShapeStyle(item.color), title: item.name.capitalized)
+                    dot(item.name, fill: AnyShapeStyle(item.color), title: String(localized: item.title))
                 }
             }
         } label: {
@@ -414,6 +416,7 @@ struct AccentPicker: View {
 }
 
 struct CardActionStyle: ButtonStyle {
+    static let padding: CGFloat = 12
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -422,7 +425,7 @@ struct CardActionStyle: ButtonStyle {
             configuration.label
                 .font(Theme.Font.label.weight(.medium))
                 .lineLimit(1)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Self.padding)
                 .frame(height: Theme.Size.cardAction)
                 .foregroundStyle(enabled ? .primary : .tertiary)
                 .background(Capsule().fill(configuration.isPressed ? Color(nsColor: .tertiarySystemFill)

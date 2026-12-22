@@ -64,10 +64,11 @@ extension View {
     /// row uncovers a Clear button and stays there; Clear removes it, a swipe back or a click on
     /// the row covers it again. Only a swipe across most of the row removes it at once.
     @ViewBuilder
-    func swipeToRemove(_ onRemove: @escaping () -> Void) -> some View {
+    /// `pointer: false` where text can be selected: dragging across it to select removed the row.
+    func swipeToRemove(pointer: Bool = true, _ onRemove: @escaping () -> Void) -> some View {
         // Our own even on 27: the system's swipe outside a List draws a small red pill, where
         // Notification Center uncovers a full-height Clear.
-        modifier(SwipeToRemove(onRemove: onRemove))
+        modifier(SwipeToRemove(pointer: pointer, onRemove: onRemove))
     }
 }
 
@@ -76,6 +77,7 @@ extension Notification.Name {
 }
 
 private struct SwipeToRemove: ViewModifier {
+    let pointer: Bool
     let onRemove: () -> Void
     /// Where the row rests: 0, or `-reveal` with Clear showing.
     @State private var rest: CGFloat = 0
@@ -154,7 +156,8 @@ private struct SwipeToRemove: ViewModifier {
                         guard abs(value.translation.width) > abs(value.translation.height) else { return }
                         delta = value.translation.width
                     }
-                    .onEnded { _ in settle() }
+                    .onEnded { _ in settle() },
+                including: pointer ? .all : .subviews
             )
             // Two fingers on the trackpad send scroll events, not a drag: only while the pointer is
             // over this row, and only mostly sideways ones, so the list still scrolls.
@@ -262,7 +265,7 @@ struct IconButton: View {
     private var glyph: some View {
         Image(systemName: symbol)
             .font(Theme.Font.label)
-            .foregroundStyle(active ? Color.accentColor : Color.primary)
+            .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
     }
 }
@@ -548,8 +551,8 @@ struct NotificationRow: View {
         let link: URL?
         let cardHeight: CGFloat
         let bodyHeight: CGFloat
-        let oneRow: Bool
-        let buttonWidth: CGFloat
+        /// The phone's actions on the opened card, one array per line.
+        let actions: [[NotificationAction]]
 
         init(_ entry: NotificationHistory.Entry, open: Bool, stacked: Int) {
             self.entry = entry
@@ -557,17 +560,12 @@ struct NotificationRow: View {
             self.stacked = stacked
             code = NotificationRow.code(entry)
             link = open || code == nil ? NotificationHistory.link(entry) : nil
-            let extras = 1 + (code == nil ? 0 : 1) + (link == nil ? 0 : 1)
-            // Three buttons are as many as read whole at 330 pt.
-            oneRow = !entry.buttons.isEmpty && entry.buttons.count + extras <= 3
-            let count = CGFloat(extras + (oneRow ? entry.buttons.count : 0))
-            buttonWidth = floor((textWidth + textIndent - (count - 1) * Theme.Space.tight) / count) - 16
+            actions = open ? NotificationActions.lines(entry, width: textIndent + textWidth) : []
             if open {
-                // The phone's actions in one trailing row; copying and links wait in the ⋯ menu.
-                let actions = entry.buttons.isEmpty ? 0 : 1
+                // The phone's actions at the trailing edge; copying and links wait in the ⋯ menu.
                 bodyHeight = textHeight(entry)
-                let top = max(headerHeight + 2 + bodyHeight, entry.image == nil ? 0 : pictureSize)
-                cardHeight = top + (actions == 0 ? 0 : Theme.Space.small + CGFloat(actions) * NotificationActions.rowHeight) + 2 * cardPadV
+                let top = max(headerHeight + 2 + bodyHeight, iconSize)
+                cardHeight = top + (actions.isEmpty ? 0 : Theme.Space.small + NotificationActions.height(actions)) + 2 * openPadV
             } else {
                 bodyHeight = 0
                 cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
@@ -613,17 +611,14 @@ struct NotificationRow: View {
     /// its content keeps the same inset from the card's edge as theirs.
     private static let cardPadH: CGFloat = 12
     private static let cardPadV: CGFloat = 6
+    /// Where a folded one-line card centres its icon, so opening a card does not move it.
+    private static let openPadV = cardPadV + (Theme.Size.notificationRow - iconSize) / 2
     static let cardGap: CGFloat = 8
     /// Measured on a real Notification Center banner on macOS 27 (2x capture): about 18 pt.
     static let cardRadius: CGFloat = 18
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static let peek: CGFloat = 6
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
-
-    /// Side by side when they fit beside the indent, as Reply and Mark as read do.
-    private static func actionsInline(_ entry: NotificationHistory.Entry) -> Bool {
-        NotificationActions.fitsInline(entry, width: textWidth)
-    }
 
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
@@ -704,7 +699,7 @@ struct NotificationRow: View {
             if open { openBody.transition(.opacity.combined(with: .offset(y: -6))) } else { foldedBody.transition(.opacity) }
         }
         .padding(.horizontal, Self.sideInset + Self.cardPadH)
-        .padding(.vertical, Self.cardPadV)
+        .padding(.vertical, open ? Self.openPadV : Self.cardPadV)
         .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
@@ -754,7 +749,7 @@ struct NotificationRow: View {
             }
         }
         // After the stack's edges, so a swipe takes them along with the card on top.
-        .swipeToRemove(onRemove)
+        .swipeToRemove(pointer: !open, onRemove)
         .padding(.bottom, Self.peekHeight(open ? 0 : stacked) + Self.cardGap)
         .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
     }
@@ -802,7 +797,7 @@ struct NotificationRow: View {
         // Notification Center's quick action: the first action at the corner under the pointer.
         .overlay(alignment: .bottomTrailing) {
             if hovered, stacked == 0, !entry.buttons.isEmpty, code == nil, layout.link == nil {
-                NotificationActions(entry: entry, rows: true, limit: 1)
+                NotificationActions(entry: entry, lines: [[entry.buttons[0]]])
                     // Beside the picture, never over it.
                     .padding(.trailing, entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small)
                     .transition(.opacity)
@@ -844,7 +839,7 @@ struct NotificationRow: View {
             // As Notification Center's opened card: the phone's actions as capsules at the trailing
             // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu.
             if !entry.buttons.isEmpty {
-                NotificationActions(entry: entry, rows: true)
+                NotificationActions(entry: entry, lines: layout.actions)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
@@ -886,19 +881,10 @@ struct NotificationRow: View {
                 .font(Theme.Font.heading)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            // Under the pointer the time gives way to Notification Center's ›: the card opens.
             RelativeTime(date: entry.date)
                 .font(Theme.Font.caption)
                 .foregroundStyle(Theme.detail)
                 .fixedSize()
-                .opacity(hovered ? 0 : 1)
-                .overlay(alignment: .trailing) {
-                    if hovered {
-                        Image(systemName: "chevron.right")
-                            .font(Theme.Font.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
         }
     }
 
@@ -909,40 +895,10 @@ struct NotificationRow: View {
         return text.isEmpty ? (entry.title.isEmpty ? String(localized: "Content hidden") : "") : text
     }
 
-    private var header: some View {
-        HStack(spacing: Theme.Space.tight) {
-            Text(entry.app)
-                .font(Theme.Font.label.weight(.medium))
-                .lineLimit(1)
-            Text(verbatim: "·").foregroundStyle(.secondary)
-            // Never cut: the app name gives way first.
-            RelativeTime(date: entry.date)
-                .foregroundStyle(Theme.detail)
-                .fixedSize()
-        }
-        .font(Theme.Font.label)
-    }
-
     /// The code itself on a small button: readable without opening anything, one click
     /// saves retyping it. Fixed at its own size, so the text column is what gives way.
     private func copyCode(_ code: String) -> some View {
         CodeCopyPill(code: code, copied: copied == code) { put(code) }
-    }
-
-    private func copyButton(_ title: String, value: String, symbol: String, monospaced: Bool = false) -> some View {
-        Button {
-            put(value)
-        } label: {
-            HStack(spacing: Theme.Space.tight) {
-                Image(systemName: copied == value ? "checkmark" : symbol)
-                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                if monospaced { Text(verbatim: title).monospacedDigit() } else { Text(verbatim: title) }
-            }
-            .font(Theme.Font.label)
-            .foregroundStyle(.primary)
-            .frame(width: layout.buttonWidth, height: Theme.Size.actionLabel)
-        }
-        .rowAction()
     }
 
     /// Put it on the Mac clipboard WITHOUT sending it back to the phone.
@@ -1065,7 +1021,7 @@ struct ClipRow: View {
                     Button(action: onCopy) {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(copied ? Color.accentColor : Color.primary)
+                            .foregroundStyle(copied ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                             .frame(width: 14, height: 14)
                     }
@@ -1099,7 +1055,7 @@ struct ClipRow: View {
             Divider()
             Button("Remove", systemImage: "trash", role: .destructive, action: onRemove)
         }
-        .swipeToRemove(onRemove)
+        .swipeToRemove(pointer: !open, onRemove)
     }
 
     @ViewBuilder
@@ -1286,14 +1242,15 @@ struct NotificationAppMenu: View {
 /// marks a device in use. The same badge in the panel, the phone page and the window's sidebar.
 struct PhoneBadge: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppTheme.accentKey) private var accent = ""
     let connected: Bool
 
     var body: some View {
         Image(systemName: "smartphone")
             .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(connected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+            .foregroundStyle(connected ? AnyShapeStyle(AppTheme.onAccent(accent)) : AnyShapeStyle(.secondary))
             .frame(width: 30, height: 30)
-            .background(Circle().fill(connected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.1))))
+            .background(Circle().fill(connected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.1))))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: connected)
             .accessibilityHidden(true)
     }

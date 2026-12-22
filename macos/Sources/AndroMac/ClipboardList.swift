@@ -72,6 +72,7 @@ struct ClipboardList: View {
                     : String(localized: "No entries match your search.")
             )
         }
+        .onAppear { history.prune() }
         .onDisappear { history.resetListCache() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }

@@ -90,7 +90,7 @@ final class ClipboardHistory: ObservableObject {
     /// Nothing is written before the file was read: a save before that would replace the stored
     /// history with only what arrived since launch.
     private var loaded = false
-    private func prune() {
+    func prune() {
         guard let cutoff = NotificationDelivery.cutoff(days: UserDefaults.standard.integer(forKey: "clipboardDays")) else { return }
         guard entries.contains(where: { $0.date <= cutoff }) else { return }
         entries.removeAll { $0.date <= cutoff }

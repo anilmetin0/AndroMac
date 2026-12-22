@@ -70,6 +70,7 @@
 "Battery and media" = "Battery and media";
 "Battery saver" = "Battery saver";
 "Bit rate (Mb/s)" = "Bit rate (Mb/s)";
+"Blue" = "Blue";
 "Bluetooth" = "Bluetooth";
 "Bluetooth calls disconnected. Connect again when your phone is nearby." = "Bluetooth calls disconnected. Connect again when your phone is nearby.";
 "Bluetooth settings…" = "Bluetooth settings…";
@@ -156,11 +157,13 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
+"Graphite" = "Graphite";
+"Green" = "Green";
 "High" = "High";
 "History" = "History";
 "History only" = "History only";
@@ -180,14 +183,14 @@
 "Installing. AndroMac will restart itself." = "Installing. AndroMac will restart itself.";
 "Installing…" = "Installing…";
 "Invalid number" = "Invalid number";
+"Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
 "Keep private copies on this Mac" = "Keep private copies on this Mac";
 "Keep the phone awake while charging" = "Keep the phone awake while charging";
 "Keychain" = "Keychain";
-"Keychain access denied — restart the app and allow it" = "Keychain access denied — restart the app and allow it";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Licenses" = "Licenses";
@@ -267,6 +270,7 @@
 "Open window" = "Open window";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Options" = "Options";
+"Orange" = "Orange";
 "Pair" = "Pair";
 "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";
@@ -287,12 +291,14 @@
 "Phone volume" = "Phone volume";
 "Phones" = "Phones";
 "Phone’s native resolution" = "Phone’s native resolution";
+"Pink" = "Pink";
 "Play" = "Play";
 "Play notification sounds" = "Play notification sounds";
 "Play the phone's sound on the Mac" = "Play the phone's sound on the Mac";
 "Preparing to broadcast…" = "Preparing to broadcast…";
 "Previous" = "Previous";
 "Privacy & security" = "Privacy & security";
+"Purple" = "Purple";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Quality" = "Quality";
 "Quietly" = "Quietly";
@@ -303,6 +309,7 @@
 "Receive files" = "Receive files";
 "Received from phone" = "Received from phone";
 "Reconnects" = "Reconnects";
+"Red" = "Red";
 "Refresh" = "Refresh";
 "Reject" = "Reject";
 "Release notes" = "Release notes";
@@ -392,6 +399,7 @@
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
+"The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
@@ -412,7 +420,6 @@
 "To" = "To";
 "To skip confirmation, allow AndroMac to display over other apps on the phone." = "To skip confirmation, allow AndroMac to display over other apps on the phone.";
 "To use it again, click Connect." = "To use it again, click Connect.";
-"To use it with this Mac again, pair it again." = "To use it with this Mac again, pair it again.";
 "To:" = "To:";
 "Today" = "Today";
 "Traffic" = "Traffic";
@@ -451,6 +458,7 @@
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
 "When I copy" = "When I copy";
+"Yellow" = "Yellow";
 "Yesterday" = "Yesterday";
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";

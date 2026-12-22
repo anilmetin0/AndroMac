@@ -153,6 +153,7 @@ struct ShelfView: View {
         .scaleEffect(shown || reduceMotion ? 1 : 0.92, anchor: .top)
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: shown)
         .onAppear { shown = true }
+        .themed()
     }
 
     private func row(_ phone: DropShelf.Model.Phone) -> some View {
@@ -160,7 +161,7 @@ struct ShelfView: View {
         return HStack(spacing: Theme.Space.small) {
             Image(systemName: targeted ? "iphone.gen3.radiowaves.left.and.right" : "iphone.gen3")
                 .font(Theme.Font.body)
-                .foregroundStyle(targeted ? Color.accentColor : .secondary)
+                .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .frame(width: Theme.Size.panelIcon)
                 .contentTransition(.symbolEffect(.replace))
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
@@ -173,7 +174,7 @@ struct ShelfView: View {
         }
         .padding(.horizontal, Theme.Space.small)
         .frame(height: DropShelf.rowHeight)
-        .background(targeted ? Color.accentColor.opacity(0.18) : .clear,
+        .background(targeted ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.clear),
                     in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
         .scaleEffect(targeted && !reduceMotion ? 1.03 : 1)
         .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: targeted)

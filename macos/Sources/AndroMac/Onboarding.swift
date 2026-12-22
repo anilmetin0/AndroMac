@@ -44,7 +44,7 @@ enum OnboardingWindow {
         window.isReleasedWhenClosed = false
         window.delegate = delegate
         window.contentViewController = NSHostingController(
-            rootView: OnboardingView(step: step) { close() }.environmentObject(AppState.shared)
+            rootView: OnboardingView(step: step) { close() }.environmentObject(AppState.shared).themed()
         )
         self.window = window
         // A menu bar app has no Dock icon; without one a window behind others is hard to find again.
@@ -162,7 +162,7 @@ struct OnboardingView: View {
             Image(systemName: symbol)
                 .font(.title2)
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(step == .done ? Color.green : Color.accentColor)
+                .foregroundStyle(step == .done ? AnyShapeStyle(.green) : AnyShapeStyle(.tint))
                 .frame(height: Theme.Size.headerIcon)
                 .accessibilityHidden(true)
         }

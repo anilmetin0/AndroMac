@@ -349,8 +349,7 @@ final class Store: @unchecked Sendable {
         }
     }
 
-    /// Show the battery percentage as text in the menu bar. Off by default: the menu bar is
-    /// cramped, so the user turns it on if they want it.
+    /// Show the phone's battery percentage as text in the menu bar.
     var showBatteryInMenuBar: Bool {
         get { flag("showBatteryInMenuBar", default: true) }
         set { write(newValue, "showBatteryInMenuBar") }

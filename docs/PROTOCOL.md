@@ -123,8 +123,7 @@ codes and pins the attacker. KDE Connect's 2025 advisory on its truncated verifi
 (CWE-222, the same class of flaw) is the concrete precedent. The v2+ construction is the Bluetooth
 Numeric Comparison pattern: B must commit to `n_B` before it sees `n_A`, and A must reveal `n_A`
 before it sees `n_B`, so neither side, and no one in the middle, can choose its input after all the
-others are known. An attacker gets exactly one 1-in-a-million guess per attempt the user actually
-sees.
+others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
 
 - On first contact both sides show the code and the user confirms on both. After confirmation
   each side pins the other side's static public key and name permanently.
@@ -166,7 +165,7 @@ sees.
   - Approving a phone never drops another. Unpairing removes one device and leaves the rest.
   - Auto-connect is always on (1.13). The phone still sends `"auto_connect":{"on":true,"ts":…}` in
     `hello`; a phone from before 1.13 may send `on:false`. The Mac lets it in anyway and answers
-    with `auto_connect` on, which that phone adopts as the newer switch. `"connect":true` in
+    with `auto_connect` on, dated now, which that phone adopts as the newer switch. `"connect":true` in
     `hello` still marks a dial the user asked for. The Mac checks its list again right before the
     session goes live, so a phone forgotten while its `hello` was awaited is refused.
 - The Bonjour record carries no key; the phone makes its pin decision only from the key proven
@@ -288,10 +287,12 @@ the Mac.
 
 The two directions work differently because of a platform rule. For macOS → Android the user
 chooses between automatic and manual. In automatic mode the Mac watches its own pasteboard (§6)
-and sends on change. Android → macOS is never automatic, because since Android 10 an app that is
-not focused and is not the active keyboard cannot read the clipboard at all. The phone therefore
-sends when asked: from its Quick Settings tile, the share sheet, the in-app button, or in answer
-to `clipboard_request` below.
+and sends on change. For Android → macOS, since Android 10 an app that is not focused and is not
+the active keyboard cannot read the clipboard at all. The phone therefore sends when it is asked:
+from its Quick Settings tile, the share sheet, the in-app button, when the app is opened, or in
+answer to `clipboard_request` below. The optional copy watcher, an accessibility service that is
+off until the user turns it on, notices that a copy happened and takes focus for a moment to read
+it. That is the only way a copy on the phone goes out by itself.
 
 ### `clipboard_request`, macOS → Android
 ```json
@@ -460,11 +461,12 @@ cached endpoint, reconnection takes up to one ladder step (300 s) after the Mac 
 {"t":"ping"}
 {"t":"pong"}
 ```
-Only macOS sends `ping`, because it is the side on wall power. Android only answers and runs no
-timer of its own. The interval is 240 s, and it is per session: with several phones connected the
+Only macOS sends `ping` on a timer, because it is the side on wall power. Android answers, and
+sends one of its own only to check a link it has reason to doubt, such as after a network change.
+The interval is 240 s, and it is per session: with several phones connected the
 Mac runs one timer each, so N phones cost N pings from the Mac and still nothing on any phone.
-The Mac requires a pong within 20 s of sending a probe, including a probe after wake. A missing
-pong closes only that session; a replaced session is protected from the old probe's timeout.
+The Mac requires an answer within 20 s of sending a probe, including a probe after wake; any
+message from the phone counts, since a pong can queue behind file chunks. Silence closes only that session; a replaced session is protected from the old probe's timeout.
 
 ### `find_phone`, macOS → Android
 ```json
@@ -659,7 +661,8 @@ Receiver rules (both platforms, enforced regardless of what the sender claims):
   (`photo (2).jpg`, never `photo.jpg 2` as AirDrop does).
 - `size` is checked against the received byte count; a chunk that would overshoot `size`
   cancels the transfer. Chunks out of order cancel the transfer.
-- The received file is never opened, executed or previewed automatically. macOS sets the
+- The received file is never opened or executed automatically. The Mac asks Quick Look for a
+  thumbnail for its notification, which runs in the system's own sandboxed process. macOS sets the
   `com.apple.quarantine` attribute on it, like a browser download does, so Gatekeeper
   applies to anything executable. Android saves into `Downloads` through `MediaStore`, so
   the app needs no storage permission and cannot write anywhere else.

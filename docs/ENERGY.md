@@ -52,7 +52,7 @@ Every design decision was made against the question "who wakes up, and how often
   exist, and its side of the contract is the same whether the Mac has one paired device or
   several.
 - The Mac polls the clipboard. macOS posts no notification for a pasteboard change, so polling
-  `NSPasteboard.changeCount` is the only way (every 700 ms, with 300 ms of timer tolerance so
+  `NSPasteboard.changeCount` is the only way (every 500 ms, with 150 ms of timer tolerance so
   macOS can coalesce it). The poll is a Mach call that touches no disk, network or radio. It runs
   only while at least one phone is connected, automatic sending is on, and the display is awake
   and unlocked, so a MacBook on battery is not woken for a clipboard nobody can change. One
@@ -66,7 +66,7 @@ Every design decision was made against the question "who wakes up, and how often
 The Android emulator bridges the clipboard with macOS in both directions. Text copied on the Mac
 is written into the emulator and from there back into the Mac pasteboard, so `changeCount`
 increases on every poll. A real phone has no such bridge. The echo breaker still keeps the last 5
-strings, because protection based on a single value resets on the first match and starts a
+strings for a few seconds, because protection based on a single value resets on the first match and starts a
 ping-pong in an environment like this one.
 
 ## Measurement

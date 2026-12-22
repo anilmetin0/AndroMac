@@ -137,7 +137,10 @@ final class AppState: ObservableObject {
     @Published var focusedDeviceID: String?
 
     var focusedDevice: DeviceState? {
-        devices.first { $0.id == focusedDeviceID } ?? devices.last
+        // A paired phone picked while it is away stays the focused one: falling back to another
+        // would send a file dropped on this phone's card to the wrong device.
+        if let id = focusedDeviceID, Store.shared.device(id: id) != nil { return devices.first { $0.id == id } }
+        return devices.first { $0.id == focusedDeviceID } ?? devices.last
     }
 
     @Published var status: Status = .stopped
@@ -162,10 +165,28 @@ final class AppState: ObservableObject {
     func refocus() {
         let device = focusedDevice
         let clipboard = device?.lastClipboard ?? ""
-        let nextStatus = device.map { Status.connected($0.name) } ?? (status.isLive ? .listening : status)
+        let nextStatus = (device ?? devices.last).map { Status.connected($0.name) } ?? (status.isLive ? .listening : status)
         if battery != device?.battery { battery = device?.battery }
         if lastClipboard != clipboard { lastClipboard = clipboard }
         if status != nextStatus { status = nextStatus }
+    }
+
+    /// The listener's own state. Phones already connected do not need it, so with one here the
+    /// menu bar keeps saying so.
+    func listener(_ next: Status) {
+        if devices.isEmpty { status = next } else { refocus() }
+    }
+
+    /// The phone that lost the focus by dropping off, and the one shown since.
+    private var standIn: (dropped: String, shown: String)?
+
+    /// A phone connected. It takes the focus only when no connected phone has it: another one
+    /// joining the Wi-Fi took the panel, the Messages page and the next dropped file away from the
+    /// one in use. One back from a short drop gets it back, unless another was picked meanwhile.
+    func connected(_ id: String, name: String, host: String?) {
+        let back = standIn.map { $0.dropped == id && $0.shown == focusedDeviceID } ?? false
+        if back || !devices.contains(where: { $0.id == focusedDeviceID }) { focusedDeviceID = id; standIn = nil }
+        update(deviceID: id, name: name) { $0.host = host }
     }
 
     /// Update one device's state, creating its entry if this is its first message.
@@ -187,7 +208,10 @@ final class AppState: ObservableObject {
 
     func removeDevice(id: String) {
         devices.removeAll { $0.id == id }
-        if focusedDeviceID == id { focusedDeviceID = devices.last?.id }
+        if focusedDeviceID == id {
+            focusedDeviceID = devices.last?.id
+            standIn = focusedDeviceID.map { (id, $0) }
+        }
         refocus()
     }
 
@@ -256,13 +280,40 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// ⌘Q: every titled window closes, which hands the Dock icon back (see `AppDelegate`). The
-    /// menu bar panel is not titled and stays.
+    /// ⌘Q: every window with a close button closes, which hands the Dock icon back (see
+    /// `AppDelegate`). The menu bar panel stays, and so do the pairing and file prompts: they wait
+    /// for an answer, and closed without one no phone could pair until a restart.
     static func closeAppWindows() {
-        for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) {
+        for window in NSApp.windows where window.isVisible && window.styleMask.isSuperset(of: [.titled, .closable]) {
             window.close()
         }
-        NSApp.setActivationPolicy(.accessory)
+        if !appWindowVisible() { NSApp.setActivationPolicy(.accessory) }
+    }
+
+    /// Everything this Mac keeps about its phones goes with the last of them.
+    static func forgetAllPhones() {
+        for device in Store.shared.pairedDevices { forgetTraces(of: device.id) }
+        Store.shared.unpairAll()
+        NotificationHistory.shared.clear()
+        ClipboardHistory.shared.clear()
+        AppModes.shared.clear()
+        IconCache.shared.clear()
+        Task { await Server.shared.stop(); await Server.shared.start() }
+    }
+
+    /// One of several phones: its own notifications, queued files and mirror window go; the
+    /// clipboard history is shared by all phones and stays.
+    static func forget(_ id: String) {
+        guard Store.shared.pairedDevices.count > 1 else { return forgetAllPhones() }
+        forgetTraces(of: id)
+        NotificationHistory.shared.forget(peer: id)
+        Store.shared.unpair(id: id)
+        Task { await Server.shared.disconnect(id) }
+    }
+
+    private static func forgetTraces(of id: String) {
+        FileTransfer.shared.forget(id)
+        ScreenMirror.shared.stop(id)
     }
 
     /// Whether one of the app's own windows is still on screen, so closing another does not take

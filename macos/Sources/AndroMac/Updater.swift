@@ -193,7 +193,7 @@ final class Updater: ObservableObject {
         self.prepared = nil
     }
 
-    /// Nothing a restart would cut short: no file transfer, no screen mirroring, no pairing prompt,
+    /// Nothing a restart would cut short: no call, no file transfer, no screen mirroring, no pairing prompt,
     /// and no AndroMac window in front of the user, the menu bar panel included. Only the status
     /// item's own window, which is on screen for as long as the icon is in the menu bar, does not
     /// count.
@@ -202,6 +202,7 @@ final class Updater: ObservableObject {
             && FileTransfer.shared.progress == nil
             && !ScreenMirror.shared.phases.values.contains { $0 == .running || $0 == .starting }
             && AppState.shared.pairing == nil
+            && !BluetoothCalls.shared.active && !BluetoothCalls.shared.incoming
     }
 
     private func watchBusyState() {
@@ -212,6 +213,8 @@ final class Updater: ObservableObject {
             FileTransfer.shared.$progress.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             ScreenMirror.shared.$phases.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             AppState.shared.$pairing.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
+            BluetoothCalls.shared.$active.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
+            BluetoothCalls.shared.$incoming.dropFirst().receive(on: RunLoop.main).sink(receiveValue: retry),
             NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)
                 .receive(on: RunLoop.main).sink(receiveValue: retry),
             // The menu bar panel is ordered out rather than closed; the app losing focus is what
@@ -451,8 +454,10 @@ final class Updater: ObservableObject {
     private nonisolated static func checkSignature(of app: URL) throws {
         guard let own = ownRequirement else { return }
         var code: SecStaticCode?
+        // Nested too: without it an altered adb, scrcpy or share extension inside passed.
+        let flags = SecCSFlags(rawValue: kSecCSCheckNestedCode | kSecCSStrictValidate | kSecCSCheckAllArchitectures)
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
-              [own, releaseRequirement].contains(where: { $0.map { SecStaticCodeCheckValidity(code, [], $0) == errSecSuccess } ?? false })
+              [own, releaseRequirement].contains(where: { $0.map { SecStaticCodeCheckValidity(code, flags, $0) == errSecSuccess } ?? false })
         else {
             throw UpdateError.message(String(localized: "The download is not signed like this copy of AndroMac."))
         }
