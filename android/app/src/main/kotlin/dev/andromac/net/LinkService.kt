@@ -103,6 +103,9 @@ class LinkService : Service() {
     private data class BoundSocket(val socket: Socket, val network: Network?)
     @Volatile private var connection: BoundSocket? = null
 
+    /** Android did not let this start go to the foreground; see [onCreate]. */
+    private var refused = false
+
     override fun onBind(intent: Intent?) = null
 
     override fun onCreate() {
@@ -116,7 +119,16 @@ class LinkService : Service() {
         sms = SmsBridge(this, store)
         createChannels()
         stopObservingShowMacBattery = store.observeShowMacBattery(::noteConnected)
-        startForeground(FGS_ID, buildNotification(getString(R.string.fgs_starting), false))
+        // Android restarts the service after killing the process (memory, a permission taken back), and
+        // from the background refuses it the foreground unless battery use is unrestricted. That was
+        // a crash with a dialog; now it stops, and the next start brings the link back.
+        try {
+            startForeground(FGS_ID, buildNotification(getString(R.string.fgs_starting), false))
+        } catch (e: IllegalStateException) {
+            Log.i(Link.TAG, "link could not start: ${e.javaClass.simpleName}")
+            refused = true
+            return
+        }
         android.os.Handler(mainLooper).postDelayed({ CopyWatcher.warnIfStuck(this) }, 20_000)
         // A process death during the 30 s alarm leaves the alarm stream pinned at maximum.
         FindPhone.restoreAlarmVolume(this)
@@ -131,6 +143,10 @@ class LinkService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (refused) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_PAIR -> intent.getStringExtra(EXTRA_MAC)?.let {
                 pairTarget = it
