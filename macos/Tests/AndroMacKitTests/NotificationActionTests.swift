@@ -40,4 +40,12 @@ struct NotificationActionTests {
         #expect(NotificationAction.parse(nil).isEmpty)
         #expect(NotificationAction.parse("junk").isEmpty)
     }
+
+    /// Turkish titles did not fit side by side: they wrap, and one wider than the card gets its own line.
+    @Test func buttonsWrapLikeWords() {
+        #expect(ButtonLines.split([], room: 100, gap: 4).isEmpty)
+        #expect(ButtonLines.split([48, 48], room: 100, gap: 4) == [0..<2])
+        #expect(ButtonLines.split([48, 49], room: 100, gap: 4) == [0..<1, 1..<2])
+        #expect(ButtonLines.split([30, 140, 30, 30], room: 100, gap: 4) == [0..<1, 1..<2, 2..<4])
+    }
 }

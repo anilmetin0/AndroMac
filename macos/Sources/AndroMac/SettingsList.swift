@@ -153,6 +153,7 @@ struct SettingsList: View {
             } label: {
                 SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
             }
+            .onChange(of: clipboardDays) { ClipboardHistory.shared.prune() }
             Toggle(isOn: $syncClipboard) {
                 SettingLabel(symbol: "doc.on.clipboard", title: String(localized: "Sync clipboard"))
             }
@@ -209,6 +210,7 @@ struct SettingsList: View {
             } label: {
                 SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
             }
+            .onChange(of: notificationDays) { NotificationHistory.shared.prune() }
             LabeledContent {
                 Menu {
                     ForEach(Snooze.options, id: \.self) { option in
@@ -354,7 +356,7 @@ struct SettingsList: View {
                     // It also wipes both histories and the app list, so it asks first.
                     Button("Forget all devices", role: .destructive) { confirmForgetAll = true }
                         .confirmationDialog("Forget all devices?", isPresented: $confirmForgetAll) {
-                            Button("Forget all devices", role: .destructive) { unpairAll() }
+                            Button("Forget all devices", role: .destructive) { AppState.forgetAllPhones() }
                         } message: {
                             Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
                         }
@@ -373,7 +375,11 @@ struct SettingsList: View {
             Toggle(isOn: $syncBattery) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
             }
-            .onChange(of: syncBattery) { _, v in Store.shared.syncBattery = v }
+            .onChange(of: syncBattery) { _, v in
+                Store.shared.syncBattery = v
+                // No reading arrives to replace the last one, which would stay in the menu bar.
+                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.battery = nil } } }
+            }
             Toggle(isOn: $fullAlert) {
                 SettingLabel(symbol: "battery.100percent.bolt", title: String(localized: "Alert me when fully charged"))
             }
@@ -524,15 +530,6 @@ struct SettingsList: View {
                      device.lastSeen.map { String(localized: "last seen \(RelativeTime.string($0, now: now))") }]
         }
         return parts.compactMap { $0 }.joined(separator: " · ")
-    }
-
-    private func unpairAll() {
-        Store.shared.unpairAll()
-        NotificationHistory.shared.clear()
-        ClipboardHistory.shared.clear()
-        AppModes.shared.clear()
-        IconCache.shared.clear()
-        Task { await Server.shared.stop(); await Server.shared.start() }
     }
 
     /// System language or an explicit choice: reading the global domain returns the system's own
@@ -911,9 +908,9 @@ struct MirrorOptions: View {
             }
         } label: { label("aspectratio", "Maximum resolution") }
         if !compact {
-            MirrorNumber(label: "Long edge (px)", value: field(\.size), range: 128...16384)
+            MirrorNumber(symbol: "arrow.left.and.right", label: "Long edge (px)", value: field(\.size), range: 128...16384)
             if q.size == -1 { Text("Up to \(ScreenMirror.displayPixels) px on the long edge").formNote() }
-            MirrorNumber(label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
+            MirrorNumber(symbol: "speedometer", label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
         } else {
             Picker(selection: field(\.mbps)) {
                 ForEach(Array(Set([2, 4, 8, 12, 16, 24, 32, q.mbps])).sorted(), id: \.self) { rate in
@@ -951,15 +948,16 @@ struct MirrorOptions: View {
 }
 
 private struct MirrorNumber: View {
-    let label: LocalizedStringKey
+    let symbol: String
+    let label: LocalizedStringResource
     @Binding var value: Int
     let range: ClosedRange<Int>
     @State private var draft = ""
     @FocusState private var editing: Bool
 
     var body: some View {
-        LabeledContent(label) {
-            TextField(label, text: $draft, prompt: Text("Custom"))
+        LabeledContent {
+            TextField(String(localized: label), text: $draft, prompt: Text("Custom"))
                 .labelsHidden().textFieldStyle(.roundedBorder)
                 .frame(width: 90).multilineTextAlignment(.trailing).focused($editing)
                 .onChange(of: value, initial: true) { _, number in
@@ -971,6 +969,8 @@ private struct MirrorNumber: View {
                 .onChange(of: editing) { _, active in
                     if !active { draft = value > 0 ? String(value) : "" }
                 }
+        } label: {
+            SettingLabel(symbol: symbol, title: String(localized: label))
         }
     }
 }

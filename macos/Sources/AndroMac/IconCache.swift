@@ -98,6 +98,11 @@ final class IconCache: ObservableObject {
             NSLog("AndroMac: the icon received for %@ is not a PNG, skipped", pkg)
             return
         }
+        // A few hundred bytes of PNG can claim a size that takes gigabytes to decode.
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let size = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = size[kCGImagePropertyPixelWidth] as? Int, width <= 1024,
+              let height = size[kCGImagePropertyPixelHeight] as? Int, height <= 1024 else { return }
         // Decode for display while the file is written. The next frame waits for both.
         await withCheckedContinuation { done in
             if DemoMode.isOn {

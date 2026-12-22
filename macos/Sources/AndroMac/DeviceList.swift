@@ -425,13 +425,14 @@ struct DeviceCard: View {
     static func confirmForget(_ device: PairedDevice, title: String) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Forget \(title)?")
-        alert.informativeText = String(localized: "To use it with this Mac again, pair it again.")
+        alert.informativeText = Store.shared.pairedDevices.count > 1
+            ? String(localized: "Its notifications are removed from this Mac. To use it again, pair it again.")
+            : String(localized: "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.")
         alert.addButton(withTitle: String(localized: "Forget")).hasDestructiveAction = true
         alert.addButton(withTitle: String(localized: "Cancel"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        Store.shared.unpair(id: device.id)
-        Task { await Server.shared.disconnect(device.id) }
+        AppState.forget(device.id)
     }
 
     /// The Mac only listens (PROTOCOL §1): this turns auto-connect back on here and knocks. The

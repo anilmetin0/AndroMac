@@ -45,7 +45,7 @@ struct AppsList: View {
             .emptyState(
                 matches.isEmpty,
                 symbol: "square.grid.2x2",
-                message: apps.isEmpty
+                message: state.focusedDevice == nil ? String(localized: "Phone not connected") : apps.isEmpty
                     ? String(localized: "Apps appear here after their first notification.")
                     : String(localized: "No apps match your search.")
             )

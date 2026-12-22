@@ -53,7 +53,7 @@ struct HistoryList: View {
                                     .listRowBackground(Color.clear)
                                     .listRowSeparator(.hidden)
                                     // The panel's swipe, so Clear looks and moves the same in both places.
-                                    .swipeToRemove { Self.remove(entry) }
+                                    .swipeToRemove(pointer: false) { Self.remove(entry) }
                                     .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                             }
                         } header: {
@@ -98,6 +98,7 @@ struct HistoryList: View {
         }
         .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.
+        .onAppear { history.prune() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
@@ -132,8 +133,8 @@ struct HistoryList: View {
                 .lineLimit(1)
                 .frame(maxWidth: Self.chipLabelWidth, minHeight: Theme.Size.sectionTitle)
                 .padding(.horizontal, Theme.Space.medium)
-                .background(selected ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.06), in: Capsule())
-                .overlay { if selected { Capsule().strokeBorder(Color.accentColor) } }
+                .background(selected ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: Capsule())
+                .overlay { if selected { Capsule().strokeBorder(.tint) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -210,7 +211,7 @@ struct HistoryRow: View {
                 }
                 // Only while the phone still has the notification: a dead button is just grey.
                 if showActions {
-                    NotificationActions(entry: entry, inline: true)
+                    NotificationActions(entry: entry)
                         .padding(.top, Theme.Space.tight)
                 }
                 }
@@ -239,7 +240,7 @@ struct HistoryRow: View {
         .overlay {
             if selected {
                 RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
-                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .strokeBorder(.tint, lineWidth: 2)
                     .allowsHitTesting(false)
             }
         }

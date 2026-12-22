@@ -43,8 +43,11 @@ final class LinkStats: ObservableObject {
         byType[type, default: 0] += 1
     }
 
-    func sessionStarted() {
-        if connectedSince != nil { reconnects += 1 }
+    /// The phones seen since launch: one of them starting a session again is a reconnect.
+    private var seen: Set<String> = []
+
+    func sessionStarted(_ deviceID: String) {
+        if !seen.insert(deviceID).inserted { reconnects += 1 }
         connectedSince = Date()
     }
 

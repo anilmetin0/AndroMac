@@ -31,8 +31,10 @@ actor ClipboardWatcher {
     /// directions (the Android emulator's clipboard sharing works that way) and the same text comes
     /// back several times in a row; a single-value guard resets on the first match and the
     /// ping-pong begins. So we keep a small window instead.
-    private var recentlyWritten: [String] = []
+    /// For a few seconds only: copying the same text again later is a new copy and goes out.
+    private var recentlyWritten: [(text: String, at: Date)] = []
     private let echoWindow = 5
+    private let echoSeconds: TimeInterval = 10
 
     /// A phone wants the clipboard. Whatever was copied before this is not sent.
     func startWatching() {
@@ -153,8 +155,8 @@ actor ClipboardWatcher {
     }
 
     private func rememberWritten(_ text: String) {
-        recentlyWritten.removeAll { $0 == text }
-        recentlyWritten.append(text)
+        recentlyWritten.removeAll { $0.text == text }
+        recentlyWritten.append((text, Date()))
         if recentlyWritten.count > echoWindow { recentlyWritten.removeFirst() }
     }
 
@@ -190,7 +192,7 @@ actor ClipboardWatcher {
 
         guard !Self.isConcealed(types) else { return }
         guard let text = pb.string(forType: .string), !text.isEmpty else { return }
-        guard !recentlyWritten.contains(text) else { return }
+        guard !recentlyWritten.contains(where: { $0.text == text && -$0.at.timeIntervalSinceNow < echoSeconds }) else { return }
 
         let message = ClipboardMessage(text)
         await Server.shared.sendToClipboardTargets(message)

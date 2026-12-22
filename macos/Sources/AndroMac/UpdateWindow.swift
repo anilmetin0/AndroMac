@@ -23,7 +23,7 @@ enum UpdateWindow {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
-        let host = NSHostingController(rootView: UpdateView(release: release) { close() })
+        let host = NSHostingController(rootView: UpdateView(release: release) { close() }.themed())
         window.contentViewController = host
         // Sized from the view now: left to the hosting controller, the window sometimes came up
         // zero points wide.

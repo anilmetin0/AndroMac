@@ -39,7 +39,9 @@ final class NotificationHistory: ObservableObject {
     /// another from the same app in one stack.
     struct Stack: Identifiable {
         var entries: [Entry]
-        var id: String { entries[0].id }
+        /// The oldest one's, so a stack stays open while newer ones arrive on top or are cleared.
+        var id: String { entries[entries.count - 1].id }
+        var top: Entry { entries[0] }
     }
 
     private var cachedStacks: [Stack]?
@@ -168,6 +170,7 @@ final class NotificationHistory: ObservableObject {
 
     func markInactive(_ id: String) {
         if activeIDs.contains(id) { activeIDs.remove(id) }
+        cleared[id] = nil
     }
 
     func disconnected(_ peer: String) {
@@ -204,17 +207,35 @@ final class NotificationHistory: ObservableObject {
         scheduleSave()
     }
 
+    /// What was cleared here while the phone still has it, by entry id. Every reconnect replays the
+    /// phone's notifications, and a cleared one came back as "now".
+    /// shortcut: kept in memory, so a restart of the app forgets it; store it with the history if that shows.
+    private var cleared: [String: Int] = [:]
+
+    /// A replay of something cleared here. Changed content is news again.
+    func wasCleared(id: String, title: String, text: String) -> Bool { cleared[id] == Self.mark(title, text) }
+
+    /// A hash, so nothing of what was cleared stays readable in memory.
+    private static func mark(_ title: String, _ text: String) -> Int { [title, text].hashValue }
+
     /// Remove a card or its entire stack in one update. The phone keeps its own copies.
     func remove(ids: Set<String>) {
         var images = Set<String>()
         entries.removeAll { entry in
             guard ids.contains(entry.id) else { return false }
+            cleared[entry.id] = Self.mark(entry.title, entry.text)
             if let image = entry.image { images.insert(image) }
             return true
         }
         if !activeIDs.isDisjoint(with: ids) { activeIDs.subtract(ids) }
         deleteImages(images)
         scheduleSave()
+    }
+
+    /// A forgotten phone's entries. Those from before entries named their phone stay.
+    func forget(peer: String) {
+        remove(ids: Set(entries.lazy.filter { $0.peer == peer }.map(\.id)))
+        cleared = cleared.filter { !$0.key.hasPrefix(peer + "/") }
     }
 
     private func deleteImages(_ names: Set<String>) {
@@ -231,6 +252,8 @@ final class NotificationHistory: ObservableObject {
 
     /// Clear, Forget all and Reset: the file is deleted rather than rewritten, which works even before the key is loaded.
     func clear() {
+        cleared = Store.shared.isPaired
+            ? Dictionary(entries.map { ($0.id, Self.mark($0.title, $0.text)) }) { first, _ in first } : [:]
         entries.removeAll()
         activeIDs.removeAll()
         saveTask?.cancel(); saveTask = nil

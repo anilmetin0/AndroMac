@@ -38,7 +38,6 @@
 "in use" = "kullanımda";
 "Incoming file" = "Gelen dosya";
 "Install AndroMac on the phone and open it" = "Telefona AndroMac'i kur ve aç";
-"Keychain access denied — restart the app and allow it" = "Keychain erişimi reddedildi — uygulamayı yeniden başlat ve izin ver";
 "Language" = "Dil";
 "Messages" = "Mesajlar";
 "Messages / hour" = "Mesaj / saat";
@@ -165,22 +164,22 @@
 
 "The download could not be opened." = "İndirilen dosya açılamadı.";
 
-"Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin verin.";
+"Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin ver.";
 "Dismiss" = "Kapat";
 "Mirror this phone's screen" = "Bu telefonun ekranını yansıt";
 "Not installed" = "Yüklü değil";
-"On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle'yi açın ve kodu buraya girin.";
+"On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle'yi aç ve kodu buraya gir.";
 "Open on phone" = "Telefonda aç";
 "Play the phone's sound on the Mac" = "Telefonun sesini Mac'te çal";
 "Screen mirroring" = "Ekran yansıtma";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Ekran yansıtma için scrcpy gerekli: brew install scrcpy";
 "Screen mirroring stopped unexpectedly." = "Ekran yansıtma beklenmedik şekilde durdu.";
 "Stop mirroring" = "Yansıtmayı durdur";
-"The code did not match. Open a new code on the phone and try again." = "Kod eşleşmedi. Telefonda yeni bir kod açıp tekrar deneyin.";
+"The code did not match. Open a new code on the phone and try again." = "Kod eşleşmedi. Telefonda yeni bir kod açıp tekrar dene.";
 "Try again" = "Tekrar dene";
 "Turn off the phone's screen while mirroring" = "Yansıtırken telefonun ekranını kapat";
-"Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Telefonda Kablosuz hata ayıklamayı açın ya da telefonu USB kabloyla bağlayın.";
-"Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Kablosuz hata ayıklama ya da USB kablo kullanır. İşiniz bitince telefonda Kablosuz hata ayıklamayı kapatın.";
+"Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Telefonda Kablosuz hata ayıklamayı aç ya da telefonu USB kabloyla bağla.";
+"Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Kablosuz hata ayıklama ya da USB kablo kullanır. İşin bitince telefonda Kablosuz hata ayıklamayı kapat.";
 "Waiting for the Keychain to unlock" = "Anahtar Zinciri'nin açılması bekleniyor";
 
 "Apps appear here after their first notification." = "Uygulamalar ilk bildirimlerinden sonra burada görünür.";
@@ -189,14 +188,14 @@
 "Connecting to %@…" = "%@ cihazına bağlanılıyor…";
 "Copy" = "Kopyala";
 "Copy to the Mac clipboard" = "Mac panosuna kopyala";
-"Keychain access denied. Restart the app and allow it." = "Anahtar Zinciri erişimi reddedildi. Uygulamayı yeniden başlatıp izin verin.";
+"Keychain access denied. Restart the app and allow it." = "Anahtar Zinciri erişimi reddedildi. Uygulamayı yeniden başlatıp izin ver.";
 "More" = "Diğer";
-"Notifications from your phone appear here." = "Telefonunuzdan gelen bildirimler burada görünür.";
-"Open AndroMac on the phone to pair it." = "Eşleştirmek için telefonda AndroMac'i açın.";
+"Notifications from your phone appear here." = "Telefonundan gelen bildirimler burada görünür.";
+"Open AndroMac on the phone to pair it." = "Eşleştirmek için telefonda AndroMac'i aç.";
 "Open Settings" = "Ayarları aç";
-"Pair only if this code matches the one on the phone." = "Yalnızca bu kod telefondakiyle aynıysa eşleştirin.";
-"Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Yalnızca bir telefon ekliyorsanız ve kod aynıysa eşleştirin. Yeniden yüklenen uygulama yeni bir telefon olarak gelir.";
-"Text you copy on either device appears here." = "İki cihazdan birinde kopyaladığınız metin burada görünür.";
+"Pair only if this code matches the one on the phone." = "Yalnızca bu kod telefondakiyle aynıysa eşleştir.";
+"Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Yalnızca bir telefon ekliyorsan ve kod aynıysa eşleştir. Yeniden yüklenen uygulama yeni bir telefon olarak gelir.";
+"Text you copy on either device appears here." = "İki cihazdan birinde kopyaladığın metin burada görünür.";
 "Send a test notification from this phone" = "Bu telefondan test bildirimi gönder";
 
 "AndroMac was updated to %@" = "AndroMac %@ sürümüne güncellendi";
@@ -236,13 +235,14 @@
 "Reply" = "Yanıt";
 "OK" = "Tamam";
 "This notification is no longer available on the connected phone." = "Bu bildirim bağlı telefonda artık kullanılamıyor.";
-"Could not send the action. Reconnect your phone and try again." = "Eylem gönderilemedi. Telefonu yeniden bağlayıp tekrar deneyin.";
+"Could not send the action. Reconnect your phone and try again." = "Eylem gönderilemedi. Telefonu yeniden bağlayıp tekrar dene.";
 
 "Forget %@?" = "%@ unutulsun mu?";
 "Forget…" = "Unut…";
 "If it does not connect, tap Connect on the phone." = "Bağlanmazsa telefonda Bağlan'a dokun.";
 "To use it again, click Connect." = "Yeniden kullanmak için Bağlan'a tıkla.";
-"To use it with this Mac again, pair it again." = "Bu Mac'le yeniden kullanmak için tekrar eşleştirmen gerekir.";
+"Its notifications are removed from this Mac. To use it again, pair it again." = "Bildirimleri bu Mac'ten silinir. Yeniden kullanmak için tekrar eşleştir.";
+"The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "Bu Mac'teki bildirim ve pano geçmişi silinir. Yeniden kullanmak için tekrar eşleştir.";
 
 
 
@@ -480,7 +480,7 @@
 "Battery saver" = "Pil tasarrufu";
 "High" = "Yüksek";
 "Phone’s native resolution" = "Telefonun kendi çözünürlüğü";
-"Calls and verification codes still alert you." = "Aramalar ve doğrulama kodları için uyarı almaya devam edersiniz.";
+"Calls and verification codes still alert you." = "Aramalar ve doğrulama kodları için uyarı almaya devam edersin.";
 "Delete old entries" = "Eski kayıtları sil";
 "Never" = "Hiçbir zaman";
 "1 day" = "1 gün";
@@ -513,7 +513,7 @@
 "Phone output" = "Telefonun ses çıkışı";
 "App playback" = "Uygulama sesi";
 "Phone microphone" = "Telefon mikrofonu";
-"Start mirroring to see the phone’s frame rates and codecs." = "Telefonun kare hızlarını ve kodeklerini görmek için yansıtmayı başlatın.";
+"Start mirroring to see the phone’s frame rates and codecs." = "Telefonun kare hızlarını ve kodeklerini görmek için yansıtmayı başlat.";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Sol ⌘ veya ⌥ tuşuyla birlikte gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R, tam ekran için F tuşuna basın.";
 "Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
 
@@ -531,3 +531,11 @@
 "%@ · Currently %@" = "%@ · Şu an %@";
 "A new version of AndroMac is available" = "AndroMac için yeni sürüm var";
 "Version %@" = "Sürüm %@";
+"Blue" = "Mavi";
+"Purple" = "Mor";
+"Pink" = "Pembe";
+"Red" = "Kırmızı";
+"Orange" = "Turuncu";
+"Yellow" = "Sarı";
+"Green" = "Yeşil";
+"Graphite" = "Grafit";

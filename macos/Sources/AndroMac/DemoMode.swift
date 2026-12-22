@@ -122,7 +122,7 @@ enum DemoMode {
                     date: now.addingTimeInterval(Double(round * notifications.count + index) * -420),
                     image: entry.image, peer: phone.id,
                     actions: index == 1 ? [NotificationAction(index: 0, title: "Reply", reply: true),
-                                          NotificationAction(index: 1, title: "Mark as read", reply: false)] : []
+                                          NotificationAction(index: 1, title: long ? "Mark as read and archive" : "Mark as read", reply: false)] : []
                 )
             )
         }
@@ -353,6 +353,8 @@ enum DemoMode {
             fflush(stdout)
             NSApp.run()
         }
+        // What fades in on appearing (onboarding, the prompts) is still invisible in the first pass.
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
         guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             throw CocoaError(.fileWriteUnknown)
         }
@@ -374,11 +376,11 @@ enum DemoMode {
     }
 
     /// Borderless, yet key: controls on screen then draw active, as in the open panel.
-private final class KeyableWindow: NSWindow {
-    override var canBecomeKey: Bool { true }
-}
+    private final class KeyableWindow: NSWindow {
+        override var canBecomeKey: Bool { true }
+    }
 
-/// A key that only has to be a stable 33 bytes: the demo never runs a handshake.
+    /// A key that only has to be a stable 33 bytes: the demo never runs a handshake.
     private static func key(_ byte: UInt8) -> Data {
         Data([0x02] + [UInt8](repeating: byte, count: 32))
     }

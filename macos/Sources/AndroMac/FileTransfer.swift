@@ -91,8 +91,8 @@ final class FileTransfer: ObservableObject {
         return folder
     }
 
+    /// For this file only: the chosen folder may be on a drive that is unplugged right now.
     private func revertFolder(_ standard: Destination) -> Destination {
-        try? setFolder(nil)
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Folder unavailable. Incoming files will go to Downloads.")
         UNUserNotificationCenter.current().add(.init(identifier: "receiveFolder", content: content, trigger: nil)) { _ in }
@@ -125,11 +125,29 @@ final class FileTransfer: ObservableObject {
     /// phone to come back, and one that was only offered goes back to the front of the queue.
     func sessionEnded(_ peer: String) {
         if let out = outgoing, out.peer == peer {
-            if out.phase == .offered { queue.insert((out.url, peer), at: 0) }
+            // A forgotten phone's file is neither sent later nor worth a message.
+            if Store.shared.device(id: peer) != nil {
+                if out.phase == .offered { queue.insert((out.url, peer), at: 0) } else { reportFailure([out.url]) }
+            }
             finishOutgoing()
             Task { await offerNext() }       // another phone's file may be waiting behind it
         }
         if incoming?.peer == peer { discardIncoming() }
+    }
+
+    /// The phone was forgotten: nothing waits for it any more.
+    func forget(_ peer: String) {
+        queue.removeAll { $0.peer == peer }
+        refreshProgress()
+    }
+
+    /// Says what did not arrive. The row in the panel goes away either way, as it does on success.
+    private func reportFailure(_ urls: [URL]) {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Could not send files")
+        content.body = urls.map(\.lastPathComponent).joined(separator: "\n")
+        content.sound = .default
+        UNUserNotificationCenter.current().add(.init(identifier: "andromac.sendfailed", content: content, trigger: nil)) { _ in }
     }
 
     /// The phone's hello arrived: whatever waited for it goes out now.
@@ -203,7 +221,7 @@ final class FileTransfer: ObservableObject {
         let (url, peer) = queue.remove(at: index)
         guard let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
               let handle = try? FileHandle(forReadingFrom: url)
-        else { await offerNext(); return }
+        else { reportFailure([url]); await offerNext(); return }
 
         let out = Outgoing(id: Self.newID(), peer: peer, url: url, size: Int64(size), handle: handle)
         outgoing = out
@@ -230,6 +248,7 @@ final class FileTransfer: ObservableObject {
     private func acked(_ id: String, _ msg: [String: Any]) async {
         guard let out = outgoing, out.id == id, out.phase != .offered else { return }
         guard msg["seq"] as? Int == out.acked else {
+            reportFailure([out.url])
             await cancelOutgoing(reason: "protocol"); return
         }
         out.acked += 1
@@ -250,6 +269,7 @@ final class FileTransfer: ObservableObject {
             out.phase = .streaming
             guard let chunk else {
                 // The file shrank or vanished while we were sending it.
+                reportFailure([out.url])
                 await cancelOutgoing(reason: "read_error"); return
             }
             out.hasher = chunk.hash
@@ -274,7 +294,10 @@ final class FileTransfer: ObservableObject {
         guard let out = outgoing, out.id == id else { return }
         if type == "file_reject" || msg["ok"] as? Bool != true {
             NSLog("AndroMac: file not delivered — %@", msg["reason"] as? String ?? type)
+            let rest = queue.filter { $0.peer == out.peer }.map(\.url)
             queue.removeAll { $0.peer == out.peer }       // that phone said no, not the others
+            // Declined on the phone is the user's own answer; anything else needs saying.
+            if msg["reason"] as? String != "declined" { reportFailure([out.url] + rest) }
         }
         finishOutgoing()
         Task { await offerNext() }
@@ -463,8 +486,10 @@ final class FileTransfer: ObservableObject {
     }
 
     private func freeSpace(_ downloads: URL) -> Int64 {
-        (try? downloads.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage ?? 0
+        let values = try? downloads.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        // External drives that are not APFS answer 0 to the first key.
+        if let space = values?.volumeAvailableCapacityForImportantUsage, space > 0 { return space }
+        return Int64(values?.volumeAvailableCapacity ?? 0)
     }
 
     /// One notification per file; clicking it reveals the file in Finder (NotificationMirror).
@@ -591,6 +616,7 @@ enum FileConsentWindow {
                 close()
                 decide(approved)
             }
+            .themed()
         )
         window.center()
         self.window = window

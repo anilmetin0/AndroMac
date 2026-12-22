@@ -13,6 +13,7 @@ enum FileSending {
         let state = AppState.shared
         // A focused phone without file support must not silently redirect a drop to another phone.
         if let focused = state.focusedDevice { return focused.caps.contains("file") ? focused.id : nil }
+        if let id = state.focusedDeviceID, Store.shared.device(id: id) != nil { return id }
         return Store.shared.pairedDevices.max { ($0.lastSeen ?? .distantPast) < ($1.lastSeen ?? .distantPast) }?.id
     }
 
@@ -118,7 +119,7 @@ final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
         window.contentView = NSHostingView(rootView: ShareFilesView(urls: urls) { [weak self] in self?.close() }
-            .environmentObject(AppState.shared))
+            .environmentObject(AppState.shared).themed())
         window.center()
     }
 

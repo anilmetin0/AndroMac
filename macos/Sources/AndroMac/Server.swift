@@ -100,7 +100,7 @@ actor Server {
         if store.keychainDenied {
             await MainActor.run {
                 AppState.shared.status =
-                    .failed(String(localized: "Keychain access denied — restart the app and allow it"))
+                    .failed(String(localized: "Keychain access denied. Restart the app and allow it."))
             }
             return
         }
@@ -224,7 +224,7 @@ actor Server {
         case .ready:
             restartDelay = .seconds(3)
             if let port = source.port { preferredPort = port }
-            await MainActor.run { AppState.shared.status = .listening }
+            await MainActor.run { AppState.shared.listener(.listening) }
             await refreshAddresses()
             knockPhones()
         case .failed(let e):
@@ -234,7 +234,7 @@ actor Server {
         case .waiting(let e):
             // With no network NWListener parks itself and returns to .ready ON ITS OWN once the
             // path comes back; rebuilding would be pointless churn. We only surface the state.
-            await MainActor.run { AppState.shared.status = .failed(e.localizedDescription) }
+            await MainActor.run { AppState.shared.listener(.failed(e.localizedDescription)) }
         case .cancelled:
             // Sleep, a network change or an OS cancellation also land here; we stay quiet only if
             // the user stopped us, otherwise the listener never returns and the app goes deaf.
@@ -264,7 +264,7 @@ actor Server {
     private func restartListener(reason: String) async {
         // The reason is for the log; the user sees only that the connection is coming back.
         NSLog("AndroMac: restarting the listener (%@)", reason)
-        await MainActor.run { AppState.shared.status = .failed(String(localized: "Restarting the connection…")) }
+        await MainActor.run { AppState.shared.listener(.failed(String(localized: "Restarting the connection…"))) }
         listener?.stateUpdateHandler = nil
         listener?.cancel()
         listener = nil
@@ -456,9 +456,9 @@ actor Server {
         return (on, min(Date(timeIntervalSince1970: ms / 1000), Date().addingTimeInterval(86_400)))
     }
 
+    /// Dated now: a phone from before 1.13 adopts it only when it is newer than its own switch.
     private static func autoConnectMessage(_ device: PairedDevice) -> [String: Any] {
-        let ms = (device.autoConnectChanged?.timeIntervalSince1970 ?? 0) * 1000
-        return ["t": "auto_connect", "on": !device.paused, "ts": Int64(ms.rounded())]
+        ["t": "auto_connect", "on": !device.paused, "ts": Int64((Date().timeIntervalSince1970 * 1000).rounded())]
     }
 
     /// The phone's switch against ours: the newer change wins on both sides (PROTOCOL §3).
@@ -565,9 +565,8 @@ actor Server {
         let store = Store.shared
         let name = store.device(id: deviceID)?.name ?? ""
         await MainActor.run {
-            AppState.shared.focusedDeviceID = deviceID
-            AppState.shared.update(deviceID: deviceID, name: name) { $0.host = address }
-            LinkStats.shared.sessionStarted()
+            AppState.shared.connected(deviceID, name: name, host: address)
+            LinkStats.shared.sessionStarted(deviceID)
         }
 
         _ = await send([
@@ -578,9 +577,12 @@ actor Server {
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
+        // A send that failed closed the session; going on would bring back a phone that has left.
+        guard sessions[deviceID] === session else { return }
         var images = SessionImages()
         // The hello a paused phone was let in on was read before this loop existed.
         if let first { await handle(first, bytes: 0, from: deviceID, session: session, images: &images) }
+        guard sessions[deviceID] === session else { return }
 
         // One timer per phone. PROTOCOL §6.1 still holds: the phone never sets a timer of its own,
         // it only answers, so N phones cost N pings from the Mac and nothing on the battery side.
@@ -629,7 +631,6 @@ actor Server {
         if session != nil { Store.shared.updateDevice(id: deviceID) { $0.lastSeen = Date() } }
         await session?.close()
         cycles[deviceID] = nil
-        lowBatteryAlerted.remove(deviceID)
 
         // The transfer and the counters always hear of it: a reconnect replaces the socket, and a
         // transfer left bound to the old one would hold the queue forever. Only the rows and the
@@ -692,6 +693,10 @@ actor Server {
     private func handle(_ msg: sending [String: Any], bytes: Int, from deviceID: String,
                         session: Session, images: inout SessionImages) async {
         let type = msg["t"] as? String ?? ""
+        // Any message proves the link: on a slow one, file chunks queued ahead of the pong took
+        // longer than the probe waits, and a healthy transfer was cut.
+        probeTasks[deviceID]?.cancel(); probeTasks[deviceID] = nil
+        probes[deviceID] = nil
         if type != "notification" { images.notification.clear() }
         // Privacy: only the message type and size are counted, the content is never logged or stored.
         await MainActor.run { LinkStats.shared.recordReceived(type, bytes: bytes) }
@@ -699,9 +704,7 @@ actor Server {
         case "ping":
             await send(["t": "pong"], to: deviceID)
 
-        case "pong":
-            probeTasks[deviceID]?.cancel(); probeTasks[deviceID] = nil
-            probes[deviceID] = nil
+        case "pong": break
 
         case "hello":
             let name = clip(msg["name"], 64).isEmpty ? "Android" : clip(msg["name"], 64)
@@ -761,7 +764,10 @@ actor Server {
             // Capped like the phone caps what it sends (PROTOCOL §5): the history keeps 50 of these.
             guard Store.shared.syncClipboard, let raw = msg["text"] as? String, !raw.isEmpty else { break }
             let text = ClipboardMessage.clipped(raw)
-            await ClipboardWatcher.shared.applyFromPhone(text, sensitive: msg["sensitive"] as? Bool == true)
+            let sensitive = msg["sensitive"] as? Bool == true
+            await ClipboardWatcher.shared.applyFromPhone(text, sensitive: sensitive)
+            // On the clipboard only: the panel would show a password in clear.
+            guard !sensitive else { break }
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.lastClipboard = text }
@@ -907,7 +913,7 @@ actor Server {
               !b.charging, b.level <= threshold else { return }
         lowBatteryAlerted.insert(deviceID)
         let name = Store.shared.device(id: deviceID)?.name ?? ""
-        await NotificationMirror.shared.showLowBattery(level: b.level, phone: name)
+        await NotificationMirror.shared.showLowBattery(level: b.level, phone: name, peer: deviceID)
     }
 
     // MARK: outgoing messages (from other components)

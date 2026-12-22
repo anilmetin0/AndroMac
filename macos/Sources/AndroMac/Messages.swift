@@ -109,8 +109,17 @@ final class Messages: ObservableObject {
         guard target?.id != deviceID else {
             // Every battery reading republishes the list; only a rename is worth a redraw here.
             if let target, let name = AppState.displayName(target.name), name != phoneName { phoneName = name }
+            // Back after a short drop: the page picks up where it was.
+            if target != nil, phase == .disconnected {
+                phase = .loading
+                request()
+                if let selection { request(thread: selection) }
+            }
             return
         }
+        // The phone dropped off and no other can take its place: what was typed and what is still
+        // being sent wait for it.
+        if target == nil, let deviceID, Store.shared.device(id: deviceID) != nil { phase = .disconnected; return }
         deviceID = target?.id
         reset()
         guard let target else { phase = .disconnected; return }
@@ -383,7 +392,7 @@ struct MessagesView: View {
             ForEach(model.threads) { thread in
                 // The list's own selection, as Messages marks the open conversation; a glass card
                 // under it put a second highlight inside the first.
-                ThreadRow(thread: thread, selected: model.selection == thread.id)
+                ThreadRow(thread: thread)
                     .tag(thread.id)
                     .listRowSeparator(.hidden)
             }
@@ -423,8 +432,10 @@ struct MessagesView: View {
 
 private struct ThreadRow: View {
     let thread: SMS.Thread
-    /// The open conversation: the list paints it, the text turns light on it.
-    var selected = false
+    /// Increased only while the list paints its selection in the accent colour. With the reply
+    /// field focused the selection is grey, and white text on it could not be read in light mode.
+    @Environment(\.backgroundProminence) private var prominence
+    private var detail: Color { prominence == .increased ? .white : Theme.detail }
 
     var body: some View {
         HStack(alignment: .center, spacing: Theme.Space.medium) {
@@ -449,16 +460,16 @@ private struct ThreadRow: View {
                         .lineLimit(1)
                     Spacer(minLength: Theme.Space.tight)
                     if thread.unread > 0 {
-                        Circle().fill(Color.accentColor).frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
+                        Circle().fill(.tint).frame(width: Theme.Size.statusDot, height: Theme.Size.statusDot)
                     }
                     RelativeTime(date: thread.date)
                         .font(Theme.Font.label)
-                        .foregroundStyle(selected ? Color.white : Theme.detail)
+                        .foregroundStyle(detail)
                         .fixedSize()
                 }
                 Text(thread.snippet)
                     .font(Theme.Font.body)
-                    .foregroundStyle(selected ? Color.white : Theme.detail)
+                    .foregroundStyle(detail)
                     .lineLimit(2)
             }
         }
@@ -593,7 +604,7 @@ private struct Composer: View {
                 Button(action: model.send) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(canSend ? Color.accentColor : Color.secondary.opacity(0.5))
+                        .foregroundStyle(canSend ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.5)))
                 }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
@@ -627,16 +638,17 @@ private struct BubbleView: View {
     let note: String?
     let failed: Bool
     let retry: (() -> Void)?
+    @AppStorage(AppTheme.accentKey) private var accent = ""
 
     var body: some View {
         VStack(alignment: outgoing ? .trailing : .leading, spacing: Theme.Space.hair) {
             Text(text)
                 .font(Theme.Font.body)
                 .textSelection(.enabled)
-                .foregroundStyle(outgoing ? Color.white : Color.primary)
+                .foregroundStyle(outgoing ? AppTheme.onAccent(accent) : Color.primary)
                 .padding(.horizontal, Theme.Space.medium)
                 .padding(.vertical, Theme.Space.small)
-                .background(outgoing ? Color.accentColor : Color.secondary.opacity(0.18),
+                .background(outgoing ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.18)),
                             in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .opacity(note != nil && !failed ? 0.7 : 1)
                 .frame(maxWidth: 440, alignment: outgoing ? .trailing : .leading)

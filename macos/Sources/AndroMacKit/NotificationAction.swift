@@ -37,3 +37,22 @@ public struct NotificationAction: Hashable, Codable, Sendable {
         return actions
     }
 }
+
+/// Buttons laid out like words: as many on a line as fit, the rest on the next. One wider than the
+/// line gets its own.
+public enum ButtonLines {
+    public static func split(_ widths: [Double], room: Double, gap: Double) -> [Range<Int>] {
+        var lines: [Range<Int>] = []
+        var used = 0.0
+        for (index, width) in widths.enumerated() {
+            if let line = lines.last, used + gap + width <= room {
+                lines[lines.count - 1] = line.lowerBound..<(index + 1)
+                used += gap + width
+            } else {
+                lines.append(index..<(index + 1))
+                used = width
+            }
+        }
+        return lines
+    }
+}

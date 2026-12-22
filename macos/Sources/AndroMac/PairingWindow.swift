@@ -46,6 +46,7 @@ enum PairingWindow {
                 close()
                 decide(approved)
             }
+            .themed()
         )
         window.center()
         self.window = window
@@ -62,6 +63,9 @@ struct PairingView: View {
 
     let request: AppState.PairingRequest
     let decide: @MainActor (Bool) -> Void
+    /// A queued request opens under the pointer that just answered the one before it, and the
+    /// second half of a double click must not approve it.
+    @State private var ready = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
@@ -116,11 +120,16 @@ struct PairingView: View {
                     .keyboardShortcut(.defaultAction)
                 Button("Pair") { decide(true) }
                     .prominentAction()
+                    .disabled(!ready)
             }
             .controlSize(.regular)
         }
         .padding(Theme.Space.large)
         .frame(width: Theme.promptWidth)
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            ready = true
+        }
     }
 
     /// The six digits are read as three plus three: this grouping speeds up comparing them by eye

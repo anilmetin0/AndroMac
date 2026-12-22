@@ -20,7 +20,7 @@ struct ActionCircle: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(active ? Color.accentColor : Color.primary)
+                .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .frame(width: Theme.Module.circle, height: Theme.Module.circle)
                 .background(Circle().fill(active ? Color.white : Color.primary.opacity(0.09)))
                 .contentShape(Circle())
@@ -223,10 +223,12 @@ struct SoundModule: View {
                 HStack {
                     Text("Sound").font(Theme.Font.heading)
                     Spacer()
+                    // The same chevron in the same column as the Clipboard and Notifications titles.
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(Theme.Font.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
+                        .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
                 }
                 .contentShape(Rectangle())
             }
@@ -300,7 +302,7 @@ private struct RingerToggle: View {
             VStack(spacing: 4) {
                 Image(systemName: symbol)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary))
+                    .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                     .frame(width: Theme.Module.circle, height: Theme.Module.circle)
                     .background(Circle().fill(on ? AnyShapeStyle(.white)
                                               : AnyShapeStyle(colorScheme == .dark ? .white.opacity(0.28) : .black.opacity(0.08))))

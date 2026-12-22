@@ -81,6 +81,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         history.prune()
         history.markActive(historyID)
         if silent, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
+        if silent, history.wasCleared(id: historyID, title: title, text: text) { return }
 
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.
@@ -180,7 +181,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// The identifier carries the device, so successive warnings from ONE phone replace each other
     /// while two phones can each have their own — a shared identifier would let the second phone's
     /// warning quietly overwrite the first one's.
-    func showLowBattery(level: Int, phone: String) {
+    func showLowBattery(level: Int, phone: String, peer: String) {
         let content = UNMutableNotificationContent()
         content.title = AppState.displayName(phone).map { String(localized: "\($0)'s battery is low") }
             ?? String(localized: "Your phone's battery is low")
@@ -188,7 +189,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.sound = .default
         center.add(
             UNNotificationRequest(
-                identifier: "andromac.lowbattery.\(phone)", content: content, trigger: nil
+                identifier: "andromac.lowbattery.\(peer)", content: content, trigger: nil
             )
         ) { error in
             if let error { NSLog("AndroMac: could not present the battery warning — \(error.localizedDescription)") }

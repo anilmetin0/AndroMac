@@ -67,7 +67,12 @@ struct MenuPanel: View {
     @State private var visibleHeight = NSScreen.main?.visibleFrame.height ?? .infinity
     /// Three quarters of the screen while both lists are folded; a grown list takes the panel
     /// further down, still short of the screen's bottom. At 0.75 a grown list had no room left.
-    private var screenHeight: CGFloat { visibleHeight * (allClips || allNotifications ? 0.9 : 0.75) }
+    /// The same when a tall phone section (Sound opened, a player, a switcher) leaves the two lists
+    /// too little: the last one was cut off at the panel's foot.
+    private var screenHeight: CGFloat {
+        let tall = allClips || allNotifications || openClip != nil || visibleHeight * 0.75 - deviceHeight < 320
+        return visibleHeight * (tall ? 0.9 : 0.75)
+    }
     @State private var deviceHeight: CGFloat = 0
     private static let chromeBleed: CGFloat = 28
     private static let clipPoolSize = 20
@@ -185,11 +190,16 @@ struct MenuPanel: View {
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             // The focused phone, and only if it advertises the capability (PROTOCOL §5).
             guard let peer = FileSending.destination else { return false }
-            for provider in providers {
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                    guard let url, url.isFileURL else { return }
-                    Task { @MainActor in FileTransfer.shared.send(urls: [url], to: peer) }
+            Task {
+                var urls: [URL] = []
+                for provider in providers {
+                    let url: URL? = await withCheckedContinuation { done in
+                        _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
+                    }
+                    if let url { urls.append(url) }
                 }
+                // Together, so one refused file is said once and nothing is dropped in silence.
+                if !urls.isEmpty { FileSending.send(urls, to: peer) }
             }
             return true
         }
@@ -264,7 +274,7 @@ struct MenuPanel: View {
 
     private func update(_ release: Release) -> some View {
         Button {
-            if release.macImage == nil {
+            if !Updater.canInstall(release) {
                 NSWorkspace.shared.open(release.url)
             } else {
                 // The changelog first; the window's own button installs.
@@ -290,7 +300,7 @@ struct MenuPanel: View {
         }
         .buttonStyle(.plain)
         .disabled(updater.phase.busy)
-        .help(release.macImage == nil ? "Open the release page" : "Install this update and restart")
+        .help(!Updater.canInstall(release) ? "Open the release page" : "Install this update and restart")
     }
 
     private func updateLine(_ release: Release) -> String {
@@ -349,7 +359,7 @@ struct MenuPanel: View {
                     Text(sub)
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
@@ -519,14 +529,14 @@ struct MenuPanel: View {
 
     /// The rows a stack shows: all of them once opened, else its newest.
     private func rows(of stack: Stack) -> [NotificationHistory.Entry] {
-        openStacks.contains(stack.id) ? stack.entries : [stack.entries[0]]
+        openStacks.contains(stack.id) ? stack.entries : [stack.top]
     }
 
     private static let stackLineHeight: CGFloat = 28
 
     /// How many cards a closed stack holds under the one it shows.
     private func stacked(_ stack: Stack, _ entry: NotificationHistory.Entry) -> Int {
-        openStacks.contains(stack.id) || entry.id != stack.id ? 0 : stack.entries.count - 1
+        openStacks.contains(stack.id) || entry.id != stack.top.id ? 0 : stack.entries.count - 1
     }
 
     private func setStack(_ id: String, open: Bool) {
@@ -561,14 +571,15 @@ struct MenuPanel: View {
         // Notification cards are three times a clipboard row's height and carry more, so the
         // clipboard keeps a quarter of the room (four rows or so) and the notifications the rest;
         // either takes what the other leaves.
-        let clipShare = min(clips, max(budget / 4, budget - notifications))
+        // An opened clip keeps its whole height, or its buttons were cut off.
+        let clipShare = min(clips, max(budget / 4, open?.height ?? 0, budget - notifications))
         return (clipShare, budget - clipShare)
     }
 
     private func notifications(_ all: [Stack], shown: [ShownStack], height: CGFloat) -> some View {
         // Clear All takes what the panel shows; older notifications stay in the window.
         let header = sectionHeader("Notifications", count: history.entries.isEmpty ? nil : history.entries.count, hidden: all.count - shown.count, grown: $allNotifications,
-                                   clearAll: all.isEmpty ? nil : { history.remove(ids: Set(all.flatMap { $0.entries.map(\.id) })) }) {
+                                   clearAll: all.isEmpty ? nil : { clearAll(all) }) {
             state.showMainWindow(.notifications)
         }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -599,6 +610,11 @@ struct MenuPanel: View {
                                                 if stacked(stack, entry) > 0 {
                                                     history.remove(ids: Set(stack.entries.map(\.id)))
                                                 } else {
+                                                    // The stack goes by its oldest entry; without
+                                                    // that one it stays open under the next.
+                                                    if entry.id == stack.id, stack.entries.count > 1, openStacks.remove(stack.id) != nil {
+                                                        openStacks.insert(stack.entries[stack.entries.count - 2].id)
+                                                    }
                                                     history.remove(ids: [entry.id])
                                                 }
                                             },
@@ -617,10 +633,25 @@ struct MenuPanel: View {
                         }
                     }
                 }
-                .animation(reduceMotion ? nil : Self.unfold, value: shown.map(\.stack.id))
+                .animation(reduceMotion ? nil : Self.unfold, value: shown.map(\.stack.top.id))
                 .animation(reduceMotion ? nil : Self.unfold, value: openStacks)
             }
         }
+    }
+
+    /// Everything the panel lists. When that is the whole history it asks first, as the menu does.
+    private func clearAll(_ all: [Stack]) {
+        let ids = Set(all.flatMap { $0.entries.map(\.id) })
+        if ids.count == history.entries.count { Self.confirmClearHistory() } else { history.remove(ids: ids) }
+    }
+
+    private static func confirmClearHistory() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Clear the notification history?")
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertSecondButtonReturn { NotificationHistory.shared.clear() }
     }
 
     /// Under a stack: how many more it holds, and the switch that opens or closes it.
@@ -679,12 +710,7 @@ struct MenuPanel: View {
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {
             items.append(.action(String(localized: "Clear notification history"), symbol: "trash", destructive: true) {
-                let alert = NSAlert()
-                alert.messageText = String(localized: "Clear the notification history?")
-                alert.addButton(withTitle: String(localized: "Cancel"))
-                alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
-                NSApp.activate(ignoringOtherApps: true)
-                if alert.runModal() == .alertSecondButtonReturn { history.clear() }
+                confirmClearHistory()
             })
         }
         return items + [
