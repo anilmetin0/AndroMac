@@ -13,19 +13,21 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 
 ### Güncellemeden önce
 - Mac'i ve telefonu birlikte güncelle. Sürümler farklıysa iki uygulama da hangisinin geride olduğunu söyler.
-- Otomatik bağlanma artık hep açık. Bağlantısını kestiğin telefon yeniden bağlanır; istemediğin telefon için Unut'u kullan.
+- Otomatik bağlanma anahtarı kalktı. Bağlantısını kestiğin telefon yeniden bağlanır, Bağlantıyı kes artık bir saat sürer; istemediğin telefon için Unut'u kullan.
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
 ### Yeni
 - **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirime sağ tıkla; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor.
+- **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat ya da telefonu trackpad ve klavye olarak kullan. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
 - **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
-- **Ev dışında.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor.
+- **Evden uzaktayken.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor. İki taraftaki yeni sayfa adımları gösteriyor ve bitenleri işaretliyor.
 - **Aramalar panelde.** Aramanın arayanı, süreyi, mikrofon düğmesini ve Mac ya da telefon sesini gösteren kendi kartı var. Aramalar için Bluetooth bağlantısı telefonla birlikte kendiliğinden geri geliyor.
+- **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'teki telefon menüsünde tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
 - Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.

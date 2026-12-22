@@ -143,6 +143,8 @@ class MainActivity : ComponentActivity() {
                 }
             },
             onPrimary = ::onPairTapped,
+            onControl = { open(MacControlActivity::class.java) },
+            onDisconnect = { LinkService.start(this, LinkService.ACTION_DISCONNECT) },
             onGrant = ::grant,
             onDismissPermissions = {
                 // Dismissal is remembered against what is missing right now, so the card stays gone
@@ -271,7 +273,11 @@ class MainActivity : ComponentActivity() {
             }
             is Link.State.NeedsPairing -> R.string.state_waiting_approval
             is Link.State.KeyChanged -> R.string.state_key_changed
-            Link.State.Stopped -> if (paired) R.string.state_offline else R.string.state_unpaired
+            Link.State.Stopped -> when {
+                !paired -> R.string.state_unpaired
+                Link.restLeft > 0 -> R.string.state_disconnected
+                else -> R.string.state_offline
+            }
         })
 
         // The Mac's address is a diagnostic detail: Settings → Connection shows it, the home screen does not.
@@ -289,6 +295,7 @@ class MainActivity : ComponentActivity() {
             }
             // Unpaired: the Macs the last browse saw, never a prompt for one of them.
             Link.State.Stopped -> when {
+                Link.restLeft > 0 -> getString(R.string.disconnected_note)
                 paired -> lastSeen()
                 Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
@@ -325,6 +332,8 @@ class MainActivity : ComponentActivity() {
                 primaryLabel = if (showPrimary) primary else null,
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
+            connected = state is Link.State.Connected,
+            canControl = state is Link.State.Connected && Link.macControllable,
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
             versionMismatch = versionMismatch(state),

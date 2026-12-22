@@ -31,6 +31,7 @@ import dev.andromac.ui.GuideState
 import dev.andromac.ui.Permission
 import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.CardButton
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
 import dev.andromac.ui.components.GroupCard
@@ -46,6 +47,9 @@ data class MainUiState(
     val card: CardState,
     /** Tapping the card opens the Macs (connected) or connects (not), once any Mac is saved. */
     val cardClickable: Boolean,
+    val connected: Boolean,
+    /** The connected Mac takes volume and trackpad commands. */
+    val canControl: Boolean,
     val missingPermissions: List<Permission>,
     val updateBody: String?,
     /** The connected Mac runs another AndroMac release: which side is behind, said in one line. */
@@ -67,6 +71,8 @@ class MainActions(
     val onSettings: () -> Unit,
     val onCardClick: () -> Unit,
     val onPrimary: () -> Unit,
+    val onControl: () -> Unit,
+    val onDisconnect: () -> Unit,
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
     val onUpdate: () -> Unit,
@@ -93,6 +99,10 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         item(key = "connection", contentType = "connection") {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary,
+                buttons = listOfNotNull(
+                    CardButton(stringResource(R.string.control_title), actions.onControl).takeIf { ui.canControl },
+                    CardButton(stringResource(R.string.disconnect), actions.onDisconnect).takeIf { ui.connected },
+                ),
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
         }
@@ -222,11 +232,11 @@ private fun MainScreenPreview() {
         MainScreen(
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok),
-                cardClickable = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
+                cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true, media = false, battery = true,
                 clipPreview = "https://example.com/a/fairly/long/link", canSendClip = true, canSendFiles = false,
             ),
-            MainActions(noop, noop, noop, noop, {}, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
+            MainActions(noop, noop, noop, noop, noop, noop, {}, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
         )
     }
 }

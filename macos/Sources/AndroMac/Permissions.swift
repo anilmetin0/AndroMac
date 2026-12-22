@@ -108,17 +108,21 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     }
 
     static func openSettings(_ kind: Kind) {
-        let privacy = "x-apple.systempreferences:com.apple.preference.security?Privacy_"
+        let privacy = "com.apple.preference.security?Privacy_"
         let url: String
         switch kind {
         case .notifications:
-            url = "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id="
+            url = "com.apple.Notifications-Settings.extension?id="
                 + (Bundle.main.bundleIdentifier ?? "")
         case .localNetwork: url = privacy + "LocalNetwork"
         case .bluetooth: url = privacy + "Bluetooth"
         case .microphone: url = privacy + "Microphone"
         }
-        if let url = URL(string: url) { NSWorkspace.shared.open(url) }
+        openPane(url)
+    }
+
+    static func openPane(_ pane: String) {
+        if let url = URL(string: "x-apple.systempreferences:" + pane) { NSWorkspace.shared.open(url) }
     }
 
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {

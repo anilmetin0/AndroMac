@@ -12,8 +12,8 @@ import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 
 /**
- * Quick Settings tile: the connection on and off. It flips the same auto-connect switch as the
- * Connection screen, so "off" stays off until the tile, the notification or the app turns it back.
+ * Quick Settings tile: the connection on and off. Off is the same Disconnect as on the home screen:
+ * it holds until the tile, the notification or the app connects again, an hour at most.
  */
 class ConnectionTile : TileService() {
 
@@ -22,11 +22,13 @@ class ConnectionTile : TileService() {
         qsTile?.apply {
             state = when {
                 !store.isPaired -> Tile.STATE_UNAVAILABLE
+                Link.restLeft > 0 -> Tile.STATE_INACTIVE
                 else -> Tile.STATE_ACTIVE
             }
             subtitle = getString(
                 when {
                     !store.isPaired -> R.string.state_unpaired
+                    Link.restLeft > 0 -> R.string.state_disconnected
                     Link.isConnected -> R.string.state_connected
                     else -> R.string.state_waiting_mac
                 }
@@ -38,8 +40,7 @@ class ConnectionTile : TileService() {
     override fun onClick() {
         val store = Store(this)
         if (!store.isPaired) return
-        // Auto-connect is always on, so the tile is "Connect now".
-        LinkService.start(this, LinkService.ACTION_CONNECT)
+        LinkService.start(this, if (Link.isConnected) LinkService.ACTION_DISCONNECT else LinkService.ACTION_CONNECT)
         onStartListening()
     }
 }

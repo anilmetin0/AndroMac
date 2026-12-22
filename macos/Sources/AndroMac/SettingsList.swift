@@ -33,6 +33,9 @@ struct SettingsList: View {
     @State private var syncNotifications = Store.shared.syncNotifications
     @State private var syncMedia = Store.shared.syncMedia
     @State private var syncLive = Store.shared.syncLive
+    @State private var macControl = Store.shared.macControl
+    @State private var macPointer = Store.shared.macPointer
+    @ObservedObject private var control = MacControl.shared
     @State private var clipboardAutoSend = Store.shared.clipboardAutoSend
     @State private var clipboardSkipSensitive = Store.shared.clipboardSkipSensitive
     @State private var clipboardPull = Store.shared.clipboardPull
@@ -416,6 +419,60 @@ struct SettingsList: View {
                 Store.shared.syncLive = v
                 LiveActivities.shared.enabled = v
             }
+        }
+
+        Section {
+            Toggle(isOn: $macControl) {
+                SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Volume and display"),
+                             detail: String(localized: "Paired phones can change this Mac’s volume and turn its display off."))
+            }
+            .onChange(of: macControl) { _, v in Store.shared.macControl = v; control.refresh() }
+            Toggle(isOn: $macPointer) {
+                SettingLabel(symbol: "hand.point.up.left", title: String(localized: "Trackpad and keyboard"),
+                             detail: String(localized: "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use."))
+            }
+            .disabled(!macControl)
+            .onChange(of: macPointer) { _, v in
+                Store.shared.macPointer = v
+                if v { control.askForAccess() }
+                control.refresh()
+            }
+            if macControl, macPointer, !control.trusted {
+                LabeledContent {
+                    Button("Open Settings") { SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility") }
+                        .controlSize(.small)
+                } label: {
+                    SettingLabel(symbol: "exclamationmark.triangle", title: String(localized: "Accessibility access is off"),
+                                 detail: String(localized: "Turn AndroMac on in System Settings → Privacy & Security → Accessibility."))
+                }
+            }
+        } header: {
+            Text("Control from the phone")
+        }
+
+        Section {
+            LabeledContent {
+                if let vpn = NetworkInfo.vpnAddress() {
+                    Text(vpn).monospaced().textSelection(.enabled)
+                } else {
+                    Button("Get Tailscale…") { NSWorkspace.shared.open(URL(string: "https://tailscale.com/download/mac")!) }
+                        .controlSize(.small)
+                }
+            } label: {
+                SettingLabel(symbol: "globe", title: String(localized: "This Mac’s VPN address"),
+                             detail: NetworkInfo.vpnAddress() == nil ? String(localized: "No VPN is on") : nil)
+            }
+            LabeledContent {
+                Button("Open Battery settings") { SystemPermissions.openPane("com.apple.Battery-Settings.extension") }
+                    .controlSize(.small)
+            } label: {
+                SettingLabel(symbol: "powersleep", title: String(localized: "Keep the Mac awake"),
+                             detail: String(localized: "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options."))
+            }
+        } header: {
+            Text("Away from home")
+        } footer: {
+            Text("Turn on Tailscale or another VPN of your own on this Mac and the phone, and connect once. After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
         }
 
         if !state.macEndpoints.isEmpty {

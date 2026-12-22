@@ -35,6 +35,7 @@ Official builds come only from this repository and [anilmetin0.github.io/AndroMa
 - **Phone apps on your Mac** — Open an app from your phone in its own window and resize it like any other. The phone’s own screen stays free.
 - **Live Activities** — A timer, route, delivery or download on your phone appears in the Mac’s menu bar by itself and leaves when it is over.
 - **Calls and audio** — Answer or decline calls over Bluetooth. Call audio on the Mac depends on system support. You can also control playback and volume.
+- **Remote for the Mac** — Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
 - **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
 
 Paired devices reconnect over Wi-Fi. Away from home, you can use your own VPN such as Tailscale. No account or cloud storage is required.

@@ -241,7 +241,7 @@ struct DeviceCard: View {
                 }
                 Group {
                     if device.paused {
-                        Text("To use it again, click Connect.")
+                        Text("Disconnected. It connects again by itself within an hour.")
                     } else if device.awaitsConnectOnPhone {
                         Text("If it does not connect, tap Connect on the phone.")
                     } else {
@@ -421,6 +421,14 @@ struct DeviceCard: View {
                     Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
                 })
             }
+            // Only a phone that understands it would stay away; an older one dials straight back.
+            if live?.caps.contains("disconnect") == true {
+                items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle") {
+                    Task { await Server.shared.hangUp(device.id) }
+                })
+            }
+        } else {
+            items.append(.action(String(localized: "Connect"), symbol: "arrow.clockwise", run: connect))
         }
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         if let system = live?.controls.system {
@@ -443,8 +451,7 @@ struct DeviceCard: View {
         AppState.forget(device.id)
     }
 
-    /// The Mac only listens (PROTOCOL §1): this turns auto-connect back on here and knocks. The
-    /// phone, parked with its own switch off, dials in once and takes the newer switch.
+    /// The Mac only listens (PROTOCOL §1), so this knocks: the phone ends its Disconnect and dials in.
     private func connect() {
         Task { await Server.shared.setAutoConnect(true, for: device.id) }
     }

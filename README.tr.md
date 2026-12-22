@@ -35,6 +35,7 @@ Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https:/
 - **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, diğer pencereler gibi boyutlandır. Telefonun ekranı bu sırada boşta kalır.
 - **Canlı Etkinlikler** — Telefondaki zamanlayıcı, yol tarifi, teslimat ya da indirme Mac’in menü çubuğunda kendiliğinden belirir, bitince kaybolur.
 - **Aramalar ve ses** — Bluetooth ile aramaları yanıtla veya reddet. Görüşme sesinin Mac’e aktarılması sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
+- **Mac’in kumandası** — Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
 - **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
 
 Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. Dışarıdayken Tailscale gibi kendi VPN’ini kullanabilirsin. Hesap veya bulut depolama gerekmez.

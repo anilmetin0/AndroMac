@@ -276,6 +276,18 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "syncLive") }
     }
 
+    /// Paired phones may change this Mac's volume and turn its display off (PROTOCOL §5 `mac_control`).
+    var macControl: Bool {
+        get { flag("macControl", default: true) }
+        set { write(newValue, "macControl") }
+    }
+
+    /// Paired phones may also move the pointer and type. Off until someone turns it on at the Mac.
+    var macPointer: Bool {
+        get { flag("macPointer", default: false) }
+        set { write(newValue, "macPointer") }
+    }
+
     /// Receive files from the phone (PROTOCOL §5 `file_offer`). Off → every offer is rejected
     /// with `disabled` before the user is asked.
     var fileTransfer: Bool {

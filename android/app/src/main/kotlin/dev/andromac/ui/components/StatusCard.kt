@@ -8,12 +8,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -40,11 +44,15 @@ data class CardState(
     val primaryLabel: String? = null,
 )
 
+/** A quiet button on the card, for what can be done while connected. */
+class CardButton(val label: String, val onClick: () -> Unit)
+
 @Composable
 fun ConnectionCard(
     state: CardState,
     onPrimary: () -> Unit,
     modifier: Modifier = Modifier,
+    buttons: List<CardButton> = emptyList(),
     onClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -70,6 +78,17 @@ fun ConnectionCard(
             // A full-width action under the status, only while there is something to do.
             state.primaryLabel?.let {
                 Button(onClick = onPrimary, modifier = Modifier.fillMaxWidth()) { Text(it) }
+            }
+            if (buttons.isNotEmpty()) FlowRow(
+                maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
+                horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+            ) {
+                for (button in buttons) Button(
+                    onClick = button.onClick,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(colors.surfaceContainerLowest, colors.primary),
+                    contentPadding = PaddingValues(horizontal = AndroMacSpacing.s),
+                ) { Text(button.label, textAlign = TextAlign.Center) }
             }
         }
     }

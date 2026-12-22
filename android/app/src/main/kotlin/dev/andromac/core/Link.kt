@@ -52,6 +52,24 @@ object Link {
     @Volatile
     var macVersion: Version? = null
 
+    /** The connected Mac takes volume and trackpad commands; an older one does not. */
+    @Volatile
+    var macControllable = false
+        internal set(value) {
+            if (value == field) return
+            field = value
+            // The hello that says so comes after the link is already shown as connected.
+            listeners.forEach { val _ = runCatching { it(state) } }
+        }
+
+    /** The Mac's sound and what it allows, while the control page is open; null before it answered. */
+    @Volatile
+    var macSystem: Protocol.MacSystem? = null
+        internal set(value) {
+            field = value
+            listeners.forEach { val _ = runCatching { it(state) } }
+        }
+
     @Volatile
     var discoveredMacs: Map<String, String> = emptyMap()
         private set
@@ -64,6 +82,19 @@ object Link {
         }
         if (changed) listeners.forEach { val _ = runCatching { it(state) } }
     }
+
+    /** Until when the user's Disconnect holds, on the monotonic clock; 0 when there is none. */
+    @Volatile private var restUntil = 0L
+
+    /** How long the link still stays down because the user disconnected it; 0 when it need not. */
+    val restLeft: Long get() = (restUntil - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+
+    /**
+     * Disconnect, here or on the Mac. For an hour, not for good: a link left off and forgotten was
+     * the usual reason copies stopped arriving. In memory only, so a restart ends it too.
+     */
+    internal fun rest() { restUntil = SystemClock.elapsedRealtime() + REST_MS }
+    internal fun endRest() { restUntil = 0 }
 
     private val listeners = CopyOnWriteArrayList<(State) -> Unit>()
 
@@ -219,6 +250,7 @@ object Link {
     }
 
     private const val HANG_UP_GRACE_MS = 1_000L
+    private val REST_MS = TimeUnit.HOURS.toMillis(1)
     /** A Mac on the same Wi-Fi answers in milliseconds; a phone waking its radio, well under this. */
     private const val PROBE_MS = 4_000L
     /** A copy older than this is not sent again after a reconnect (CopyWatcher uses the same window). */

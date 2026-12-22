@@ -50,7 +50,7 @@ class SettingsActivity : ComponentActivity() {
 
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
     private class Ui(
-        val connection: String, val notifications: String, val clipboard: String,
+        val connection: String, val away: String, val notifications: String, val clipboard: String,
         val media: Boolean, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
         val permissions: String, val updates: String, val language: String?, val version: String,
@@ -73,6 +73,11 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             NavRow(stringResource(R.string.settings_connection), subtitle = state.connection, icon = R.drawable.ic_laptop) {
                                 open(ConnectionActivity::class.java)
+                            }
+                        }
+                        item {
+                            NavRow(stringResource(R.string.help_away), subtitle = state.away, icon = R.drawable.ic_language) {
+                                open(AwayActivity::class.java)
                             }
                         }
                         item {
@@ -262,6 +267,7 @@ class SettingsActivity : ComponentActivity() {
         activeMac = store.activeMac
         ui = Ui(
             connection = if (store.isPaired) store.pairedName else getString(R.string.state_unpaired),
+            away = getString(if (awayState(store).ready) R.string.away_ready else R.string.away_set_up),
             // The main switch off says so first: the details below it do nothing then.
             notifications = if (!store.syncNotifications) getString(R.string.summary_off) else store.appFilterSummary(this),
             clipboard = if (!store.syncClipboard) getString(R.string.summary_off) else buildList {

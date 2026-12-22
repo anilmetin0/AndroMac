@@ -25,8 +25,10 @@
 "30 days" = "30 days";
 "7 days" = "7 days";
 "A new version of AndroMac is available" = "A new version of AndroMac is available";
+"A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options." = "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options.";
 "Accept" = "Accept";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
+"Accessibility access is off" = "Accessibility access is off";
 "Advanced" = "Advanced";
 "Alarms" = "Alarms";
 "Alert at" = "Alert at";
@@ -65,6 +67,7 @@
 "Auto" = "Auto";
 "Automatic" = "Automatic";
 "Automatic updates" = "Automatic updates";
+"Away from home" = "Away from home";
 "Back" = "Back";
 "Balanced" = "Balanced";
 "Banner" = "Banner";
@@ -110,6 +113,7 @@
 "Connects your phone for calls" = "Connects your phone for calls";
 "Content hidden" = "Content hidden";
 "Continue" = "Continue";
+"Control from the phone" = "Control from the phone";
 "Copied" = "Copied";
 "Copy" = "Copy";
 "Copy address" = "Copy address";
@@ -135,6 +139,7 @@
 "Device %@" = "Device %@";
 "Device %@ · %@" = "Device %@ · %@";
 "Disconnect" = "Disconnect";
+"Disconnected. It connects again by itself within an hour." = "Disconnected. It connects again by itself within an hour.";
 "Dismiss" = "Dismiss";
 "Done" = "Done";
 "Downloading AndroMac %@… %lld%%" = "Downloading AndroMac %@… %lld%%";
@@ -162,6 +167,7 @@
 "full" = "full";
 "Full" = "Full";
 "General" = "General";
+"Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
 "Graphite" = "Graphite";
@@ -188,6 +194,7 @@
 "Invalid number" = "Invalid number";
 "Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
 "Keep private copies on this Mac" = "Keep private copies on this Mac";
+"Keep the Mac awake" = "Keep the Mac awake";
 "Keep the phone awake while charging" = "Keep the phone awake while charging";
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
@@ -236,6 +243,7 @@
 "No phone paired" = "No phone paired";
 "No service" = "No service";
 "No SMS access on the phone" = "No SMS access on the phone";
+"No VPN is on" = "No VPN is on";
 "None paired over Bluetooth" = "None paired over Bluetooth";
 "not charging" = "not charging";
 "Not connected" = "Not connected";
@@ -264,6 +272,7 @@
 "Open AndroMac on the phone to pair it." = "Open AndroMac on the phone to pair it.";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Open AndroMac on the phone, on the same Wi‑Fi.";
 "Open at login" = "Open at login";
+"Open Battery settings" = "Open Battery settings";
 "Open clipboard history" = "Open clipboard history";
 "Open in a Window" = "Open in a Window";
 "Open in window" = "Open in window";
@@ -285,6 +294,8 @@
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
 "Pair your phone from the menu bar when you're ready" = "Pair your phone from the menu bar when you're ready";
 "Paired" = "Paired";
+"Paired phones can change this Mac’s volume and turn its display off." = "Paired phones can change this Mac’s volume and turn its display off.";
+"Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use.";
 "Pairing code" = "Pairing code";
 "Pairing did not finish. Try again, or pair in Bluetooth settings." = "Pairing did not finish. Try again, or pair in Bluetooth settings.";
 "Pairs with this Mac over Bluetooth" = "Pairs with this Mac over Bluetooth";
@@ -422,6 +433,7 @@
 "This Mac's address" = "This Mac's address";
 "This Mac: %@" = "This Mac: %@";
 "This Mac’s addresses" = "This Mac’s addresses";
+"This Mac’s VPN address" = "This Mac’s VPN address";
 "This notification is no longer available on the connected phone." = "This notification is no longer available on the connected phone.";
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
 "This release has no macOS build to install." = "This release has no macOS build to install.";
@@ -430,19 +442,20 @@
 "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds.";
 "To" = "To";
 "To skip confirmation, allow AndroMac to display over other apps on the phone." = "To skip confirmation, allow AndroMac to display over other apps on the phone.";
-"To use it again, click Connect." = "To use it again, click Connect.";
 "To:" = "To:";
 "Today" = "Today";
 "Track position" = "Track position";
 "Trackpad and keyboard" = "Trackpad and keyboard";
 "Traffic" = "Traffic";
 "Try again" = "Try again";
+"Turn AndroMac on in System Settings → Privacy & Security → Accessibility." = "Turn AndroMac on in System Settings → Privacy & Security → Accessibility.";
 "Turn Off" = "Turn Off";
 "Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
 "Turn On" = "Turn On";
 "Turn on Bluetooth on your Mac, then try again." = "Turn on Bluetooth on your Mac, then try again.";
 "Turn on Bluetooth on your phone, then try again." = "Turn on Bluetooth on your phone, then try again.";
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
+"Turn on Tailscale or another VPN of your own on this Mac and the phone, and connect once. After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "Turn on Tailscale or another VPN of your own on this Mac and the phone, and connect once. After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.";
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.";
@@ -471,6 +484,7 @@
 "Version %@" = "Version %@";
 "Vibrate" = "Vibrate";
 "Video codec" = "Video codec";
+"Volume and display" = "Volume and display";
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
