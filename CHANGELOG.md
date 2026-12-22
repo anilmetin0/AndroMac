@@ -49,6 +49,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - Turning down the code of a new Mac keeps the phone paired with the one it had.
 - The phone says so when a received file is damaged, shows one result for files sent together, and waits for a transfer to end before it installs an update.
 - Long button titles on notifications move to the next line instead of being cut.
+- Tapping the phone's AndroMac notification returns to the open screen instead of stacking another one with every tap.
 
 ### Performance
 - Both apps use less memory for clipboard previews, notification pictures and icons, and the Mac stops checking the clipboard as soon as syncing stops.
