@@ -12,6 +12,17 @@ struct NotificationTextTests {
         #expect(NotificationText.tidy("X\n \u{200d}") == "X\n")
         #expect(NotificationText.tidy("Regards\n\n____________\n\nPrivacy") == "Regards\n\nPrivacy")
         #expect(NotificationText.tidy("a\n--\nb") == "a\n--\nb")
+        #expect(NotificationText.oneLine("Your app\n\nWe have\nit") == "Your app We have it")
+    }
+
+    @Test func dropsTheInvisiblePaddingOfAMail() {
+        let padding = String(repeating: "\u{34F} \u{200C} \u{AD}", count: 60)
+        #expect(NotificationText.tidy("Offer\n\(padding)\n\(padding)\nlog in") == "Offer\n\nlog in")
+        #expect(NotificationText.tidy("Offer \(padding)log in") == "Offer log in")
+        // What only looks invisible: joiners in emoji and Persian, a soft hyphen, wide spaces.
+        for text in ["❤️ 👩‍💻 ok", "می‌خواهم", "Donau\u{AD}dampf", "a    b"] {
+            #expect(NotificationText.tidy(text) == text)
+        }
     }
 
     @Test func foldsAfter280CharactersOrFourBreaks() {

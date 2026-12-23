@@ -16,14 +16,14 @@ struct MainWindow: View {
     enum Tab: Hashable {
         /// The phone on top of the sidebar: the panel's card at window size.
         case phone
-        case messages, notifications, clipboard, apps
+        case messages, notifications, clipboard, files, apps
         /// Each app's notification rules, among the settings.
         case appNotifications
         case setting(SettingsSection)
 
         /// "Open Settings" from the panel, the status menu and ⌘,.
         static let settings = Tab.setting(.general)
-        static let pages: [Tab] = [.messages, .notifications, .clipboard, .apps]
+        static let pages: [Tab] = [.messages, .notifications, .clipboard, .files, .apps]
 
         /// The settings shown beside the page, in an inspector, instead of a page of their own.
         var settings: SettingsSection? {
@@ -49,6 +49,7 @@ struct MainWindow: View {
             case .messages: return "Messages"
             case .notifications: return "Notifications"
             case .clipboard: return "Clipboard"
+            case .files: return "Files"
             case .apps: return "Apps"
             case .appNotifications: return "App notifications"
             case .setting(let section): return section.title
@@ -60,6 +61,7 @@ struct MainWindow: View {
             switch self {
             case .notifications: return "Search app, title or text"
             case .clipboard: return "Search clipboard history"
+            case .files: return "Search files"
             case .apps, .appNotifications: return "Search apps"
             default: return nil
             }
@@ -71,6 +73,7 @@ struct MainWindow: View {
             case .messages: return "message"
             case .notifications: return "bell"
             case .clipboard: return "doc.on.clipboard"
+            case .files: return "folder"
             case .apps: return "square.grid.2x2"
             case .appNotifications: return "app.badge"
             case .setting(let section): return section.symbol
@@ -84,6 +87,7 @@ struct MainWindow: View {
             case .messages: return "message.fill"
             case .notifications, .setting(.notifications): return "bell.fill"
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
+            case .files: return "folder.fill"
             case .apps: return "square.grid.2x2.fill"
             case .appNotifications: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
@@ -103,6 +107,7 @@ struct MainWindow: View {
             case .phone: return .teal
             case .notifications, .setting(.notifications), .appNotifications: return .red
             case .clipboard, .setting(.clipboard): return .blue
+            case .files: return .cyan
             case .apps: return .indigo
             case .setting(.devices): return .teal
             case .setting(.sharing): return .cyan
@@ -119,6 +124,7 @@ struct MainWindow: View {
     @AppStorage("colorIcons") private var colorIcons = true
     @ObservedObject private var notifications = NotificationHistory.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
+    @ObservedObject private var files = FileHistory.shared
     @ObservedObject private var updates = UpdateCheck.shared
     @State private var query = ""
     /// The list whose Clear was pressed; the dialog acts on it even if the page changes meanwhile.
@@ -172,7 +178,7 @@ struct MainWindow: View {
                         .keyboardShortcut("]", modifiers: .command)
                         .disabled(state.visitedAfter.isEmpty)
                 }
-                if state.requestedTab == .notifications || state.requestedTab == .clipboard {
+                if [.notifications, .clipboard, .files].contains(state.requestedTab) {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Clear") { clearTarget = state.requestedTab }
                             .disabled(nothingToClear)
@@ -182,16 +188,24 @@ struct MainWindow: View {
             .confirmationDialog(
                 clearTarget == .clipboard
                     ? LocalizedStringKey("Clear the clipboard history?")
+                    : clearTarget == .files ? "Clear the list of files? The files stay where they are."
                     : LocalizedStringKey("Clear the notification history?"),
                 isPresented: Binding(get: { clearTarget != nil }, set: { if !$0 { clearTarget = nil } }),
                 presenting: clearTarget
             ) { target in
                 Button("Clear", role: .destructive) {
-                    if target == .clipboard { state.clearClipboard() } else { notifications.clear() }
+                    withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) {
+                        switch target {
+                        case .clipboard: state.clearClipboard()
+                        case .files: files.clear()
+                        default: notifications.clear()
+                        }
+                    }
                 }
             }
             .onChange(of: state.requestedTab) { query = "" }
         }
+        .modifier(DropToSend())
         // With a page's settings open the window may not get narrower than its three columns:
         // at the old 760 the split view clipped the sidebar and the inspector, and pushed the
         // sidebar off the leading edge and back while it laid out.
@@ -266,7 +280,11 @@ struct MainWindow: View {
     @MainActor static var minHeight: CGFloat { min(640, NSScreen.main?.visibleFrame.height ?? 640) }
 
     private var nothingToClear: Bool {
-        state.requestedTab == .clipboard ? clipboard.entries.isEmpty : notifications.entries.isEmpty
+        switch state.requestedTab {
+        case .clipboard: clipboard.entries.isEmpty
+        case .files: files.entries.isEmpty
+        default: notifications.entries.isEmpty
+        }
     }
 
     /// The phone the panel has open, on top of the sidebar: its name, whether it is here and the
@@ -352,6 +370,7 @@ struct MainWindow: View {
         case .messages: MessagesView()
         case .notifications: HistoryList(query: $query)
         case .clipboard: ClipboardList(query: query)
+        case .files: FileList(query: query)
         case .apps: AppLauncher(query: query)
         case .appNotifications: AppsList(query: query)
         case .setting(let section): SettingsList(section: section)

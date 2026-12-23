@@ -410,16 +410,19 @@ struct SoundModule: View {
     private var others: [String] { ["ring", "notification", "alarm"].filter { system.streams[$0] != nil } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button(action: toggle) {
-                HStack(spacing: Theme.Space.small) {
-                    SectionTitle("Sound")
-                    SectionChevron(open: expanded)
+        VStack(alignment: .leading, spacing: 0) {
+            HoverReveal { hovered in
+                Button(action: toggle) {
+                    HStack(spacing: Theme.Space.small) {
+                        SectionTitle("Sound")
+                        SectionChevron(open: expanded, lit: hovered)
+                    }
+                    .frame(height: 20)
+                    // Only the arrow lights up: a Control Center module's own title has no highlight.
+                    .contentShape(Rectangle())
                 }
-                // No highlight: a Control Center module's own title has none.
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             HStack(spacing: Theme.Space.small) {
@@ -434,7 +437,13 @@ struct SoundModule: View {
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(Theme.cardInset)
+        .padding(.horizontal, Theme.cardInset)
+        // The system's own Sound menu: the title's middle 20 points under the edge, the slider's 25
+        // under that. The round button is taller than the slider, so its row needs no more below it.
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        // Uncovered by the card as it grows, never drawn over the list that is still moving away.
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
     }
 

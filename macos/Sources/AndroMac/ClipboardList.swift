@@ -14,6 +14,9 @@ struct ClipboardList: View {
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
     @State private var copied: UUID?
+    /// The days folded with Show Less.
+    @State private var folded: Set<Date> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var filtered: [ClipboardHistory.Entry] {
         history.matching(query)
@@ -24,8 +27,13 @@ struct ClipboardList: View {
         VStack(spacing: 0) {
             CardColumn {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                    DayHeading(day: group.day)
-                    ForEach(group.entries) { entry in
+                    let open = !folded.contains(group.day) || !query.isEmpty
+                    DayHeading(day: group.day, open: open) {
+                        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
+                    } onClear: {
+                        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { group.entries.forEach(history.remove) }
+                    }
+                    ForEach(open ? group.entries : []) { entry in
                         ClipboardRow(entry: entry, preview: history.preview(for: entry),
                                      justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
                             Task {
@@ -50,6 +58,7 @@ struct ClipboardList: View {
                             Divider()
                             Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
                         }
+                        .transition(.row())
                     }
                 }
             }
@@ -129,7 +138,7 @@ private struct ClipboardRow: View, Equatable {
         .overlay(alignment: .topLeading) {
             if hovered {
                 ClearCorner(all: false, action: onRemove)
-                    .offset(x: -6, y: -4)
+                    .offset(ClearCorner.corner)
                     .transition(.opacity)
             }
         }

@@ -141,6 +141,7 @@ struct SettingsList: View {
         // No header: the first row already says Appearance.
         Section {
             AppearancePicker()
+            PanelLayoutPicker()
             AccentPicker()
             DockIconPicker()
             Toggle(isOn: $colorIcons) {

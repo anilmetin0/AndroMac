@@ -685,7 +685,7 @@
 "Report a Problem…" = "Sorun Bildir…";
 "Save" = "Kaydet";
 "Save the report" = "Raporu kaydet";
-"Show in Finder" = "Finder’da göster";
+"Show in Finder" = "Finder’da Göster";
 "Suggest an idea" = "Fikir öner";
 "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "Telefonun kilit ekranını açan. Bu Mac’in anahtar zincirinde Touch ID arkasında durur, yalnızca bu telefona gönderilir. Bu Mac’in parolasını bilen biri de telefonu buradan açabilir.";
 "The report could not be saved." = "Rapor kaydedilemedi.";
@@ -720,3 +720,26 @@
 "Most useful action" = "En yararlı işlem";
 "Options menu" = "Seçenekler menüsü";
 "Turn Off Notifications" = "Bildirimleri Kapat";
+
+"Menu bar panel" = "Menü çubuğu paneli";
+"One column" = "Tek sütun";
+"Two columns" = "İki sütun";
+"Two columns put the notifications beside the phone." = "İki sütunda bildirimler telefonun yanında durur.";
+
+"Choose Files…" = "Dosya Seç…";
+"Clear the list of files? The files stay where they are." = "Dosya listesi temizlensin mi? Dosyalar yerinde kalır.";
+"Copy Picture" = "Görseli Kopyala";
+"Drag the picture to a folder or an app" = "Görseli bir klasöre ya da uygulamaya sürükle";
+"Drop files here to send them to %@" = "%@ cihazına göndermek için dosyaları buraya bırak";
+"Drop to send to the phone" = "Telefona göndermek için bırak";
+"From %@" = "%@ cihazından geldi";
+"Move to Trash" = "Çöp Sepeti’ne Taşı";
+"Moved or deleted" = "Taşınmış ya da silinmiş";
+"No files match your search." = "Aramanla eşleşen dosya yok.";
+"Opens the folder files from the phone are saved to" = "Telefondan gelen dosyaların kaydedildiği klasörü açar";
+"Received Files" = "Gelen Dosyalar";
+"Remove from List" = "Listeden Kaldır";
+"Search files" = "Dosyalarda ara";
+"Sent to %@" = "%@ cihazına gönderildi";
+"They go out when the phone connects." = "Telefon bağlanınca gönderilir.";
+"Up to 50 files, 4 GB each." = "En fazla 50 dosya, her biri 4 GB.";

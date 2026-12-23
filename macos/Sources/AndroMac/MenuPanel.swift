@@ -38,6 +38,10 @@ struct MenuPanel: View {
     @State private var lastOpened: String?
     /// Notification stacks the user opened, by their newest entry.
     @State private var openStacks: Set<String> = []
+    /// The notifications being cleared (see `leave`).
+    @State private var leaving: Set<String> = []
+    /// Settings › General › Menu bar panel: the notifications beside the phone instead of under it.
+    @AppStorage(PanelLayoutPicker.key) private var wide = false
 
     // Offscreen captures render once, so seed the requested state before layout.
     init() {
@@ -65,6 +69,10 @@ struct MenuPanel: View {
     }
 
     private let recentCount = 3
+    /// Beside the phone there is room for a list; the rest comes with its chevron, as below it.
+    private static let wideCount = 12
+    /// The least the notifications get beside a phone with little to show.
+    private static let wideList: CGFloat = 380
     /// How tall the panel may grow: well short of the screen's bottom, as Control Center's menus
     /// stop, and the lists scroll inside it from there.
     @State private var visibleHeight = NSScreen.main?.visibleFrame.height ?? .infinity
@@ -74,8 +82,9 @@ struct MenuPanel: View {
     /// too little: the last one was cut off at the panel's foot.
     private var screenHeight: CGFloat {
         // Something opened to be read gets almost all of it; the panel grows down, so nothing moves.
-        if openClip != nil || !openRows.isEmpty { return visibleHeight * 0.97 }
-        let tall = allClips || allNotifications || visibleHeight * 0.75 - deviceHeight < 320
+        // Side by side a list that has already grown does not jump again for it.
+        if openClip != nil || !openRows.isEmpty { return visibleHeight * (wide ? 0.9 : 0.97) }
+        let tall = allClips || allNotifications || !wide && visibleHeight * 0.75 - deviceHeight < 320
         return visibleHeight * (tall ? 0.9 : 0.75)
     }
     @State private var deviceHeight: CGFloat = 0
@@ -88,6 +97,16 @@ struct MenuPanel: View {
     fileprivate static let unfold = Theme.Motion.unfold
 
     private var isPaired: Bool { Store.shared.isPaired }
+
+    private var deviceNeedsDivider: Bool {
+        state.focusedDevice?.controls.system == nil && state.focusedDevice?.controls.media == nil
+    }
+
+    private static let column = Theme.panelWidth - 2 * Theme.panelInset
+    /// Two columns only with a phone to put beside the notifications.
+    static func width(wide: Bool) -> CGFloat {
+        wide && Store.shared.isPaired ? 2 * column + 4 * Theme.panelInset + 1 : Theme.panelWidth
+    }
 
     var body: some View {
         // One surface: sections are set apart by space and a hairline, never by plates, and every
@@ -115,17 +134,29 @@ struct MenuPanel: View {
             }
 
             if isPaired {
-                DeviceList()
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
-                Divider()
                 let pool = clipPool
                 let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text, room: clipRoom) }
                 let stacks = history.menuStacks
                 let shown = shownStacks(stacks)
                 let heights = listHeights(clipCount: pool.rows.count, open: layout, shown: shown)
-                clipboard(pool.rows, count: pool.count, layout: layout, height: heights.clips).layoutPriority(-1)
-                Divider()
-                notifications(stacks, shown: shown, height: heights.notifications).layoutPriority(-1)
+                let arrangement = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: Theme.panelInset))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.small))
+                arrangement {
+                    VStack(alignment: .leading, spacing: Theme.Space.small) {
+                        DeviceList()
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
+                        // A card above sets the section apart by itself.
+                        if deviceNeedsDivider { Divider() }
+                        clipboard(pool.rows, count: pool.count, layout: layout, height: heights.clips)
+                    }
+                    // Its own height, which leaves the list what `listHeights` gave it: a stack in a stack
+                    // handed the clipboard its least and left the rest empty.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: Self.column)
+                    Divider()
+                    notifications(stacks, shown: shown, height: heights.notifications).layoutPriority(-1)
+                        .frame(width: Self.column)
+                }
             } else {
                 onboarding
             }
@@ -145,13 +176,13 @@ struct MenuPanel: View {
         .padding(Theme.panelInset)
         // Pinned to the top: the window takes its new height at once when a section opens, and
         // centred content jumped down before it animated. Pinned, it unfolds downwards.
-        .frame(width: Theme.panelWidth)
+        .frame(width: Self.width(wide: wide))
         }
         .frame(maxHeight: .infinity, alignment: .top)
         // A click that opens a window closes the panel, as a click outside it does; left up, it
         // covered the window it had just opened.
         .background(alignment: .topLeading) {
-            MenuAnchor(box: panelAnchor).frame(width: 0, height: 0)
+            PanelAnchor(box: panelAnchor).frame(width: 0, height: 0)
         }
         .onReceive(NotificationCenter.default.publisher(for: AppState.closePanel)) { _ in
             // A MenuBarExtra window is owned by AppKit, outside SwiftUI's dismiss presentation.
@@ -197,27 +228,14 @@ struct MenuPanel: View {
         }
         // Dropping files onto the panel is the second way to send (PROTOCOL §5, sender rules).
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-            // The focused phone, and only if it advertises the capability (PROTOCOL §5).
-            guard let peer = FileSending.destination else { return false }
-            Task {
-                var urls: [URL] = []
-                for provider in providers {
-                    let url: URL? = await withCheckedContinuation { done in
-                        _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
-                    }
-                    if let url { urls.append(url) }
-                }
-                // Together, so one refused file is said once and nothing is dropped in silence.
-                if !urls.isEmpty { FileSending.send(urls, to: peer) }
-            }
-            return true
+            !DragOut.underway && FileSending.receive(providers)
         }
     }
 
     // MARK: files
 
     /// A transfer in flight, under the clipboard row it was started from.
-    private struct TransferRow: View {
+    struct TransferRow: View {
         @ObservedObject private var transfer = FileTransfer.shared
 
         var body: some View {
@@ -400,26 +418,20 @@ struct MenuPanel: View {
             state.showMainWindow(.clipboard)
         }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            if rows.isEmpty {
-                header
-                Text("Nothing copied yet")
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .frame(height: ClipRow.foldedHeight)
-            } else {
+            // One list, empty or not: a second one in its place had a title of its own, and both showed
+            // while the last row left.
+            Group {
                 grownList(height, header: header, focus: openClip.map { Self.above + $0 }, anchor: .top) {
+                    if rows.isEmpty { nothing("Nothing copied yet") }
                     ForEach(rows, id: \.id) { clip in
                         ClipRow(text: clip.text, direction: clip.direction, date: clip.date,
                                 layout: openClip == clip.id ? layout : nil,
                                 copied: copiedClip == clip.id,
-                                onToggle: {
-                                    toggle($openClip, clip.id)
-                                    if openClip != nil { withAnimation(reduceMotion ? nil : Self.unfold) { allClips = true } }
-                                },
+                                onToggle: { toggle($openClip, clip.id) },
                                 onCopy: { copy(clip) },
                                 onOpenHistory: { state.showMainWindow(.clipboard) },
                                 onRemove: { withAnimation(reduceMotion ? nil : Self.unfold) { remove(clip) } })
-                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                            .transition(.row())
                             // Half a row above it, for the list's faded edge: what an opened one scrolls to.
                             .background(alignment: .top) {
                                 Color.clear.frame(height: ClipRow.foldedHeight / 2)
@@ -449,7 +461,9 @@ struct MenuPanel: View {
         let last = state.lastClipboard
         let lastDate = last.isEmpty ? nil : clips.entries.first { $0.text == last }?.date
         var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received, lastDate)]
-        let visible = allClips ? Self.clipPoolSize : recentCount
+        // Beside a grown list the clipboard shows what its column has room for.
+        let beside = allNotifications ? max(5, Int(min(clipColumnRoom / ClipRow.foldedHeight, CGFloat(Self.clipPoolSize)))) : 5
+        let visible = allClips ? Self.clipPoolSize : wide ? beside : recentCount
         // The header counts collapsed rows, but only visible rows need UUID strings.
         var count = rows.count
         for entry in clips.entries where entry.text != last {
@@ -514,7 +528,7 @@ struct MenuPanel: View {
         } label: {
             HStack(spacing: Theme.Space.small) {
                 SectionTitle(title, count: count)
-                SectionChevron(open: grown.wrappedValue)
+                SectionChevron(open: grown.wrappedValue, lit: hovered)
             }
             .contentShape(Rectangle())
             .hoverHighlight()
@@ -535,7 +549,8 @@ struct MenuPanel: View {
         .overlay(alignment: .trailing) {
             if let clearAll, hovered || DemoMode.swiped {
                 ClearCorner(all: true, pinned: .trailing, action: clearAll)
-                    .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
+                    // As far from the chevron's plate as Show Less is from the × on a stack.
+                    .padding(.trailing, SectionChevron.glyph + Theme.Space.medium - ClearCorner.reach)
                     .transition(.opacity)
             }
         }
@@ -556,7 +571,13 @@ struct MenuPanel: View {
         openStacks.contains(stack.id) ? stack.entries : [stack.top]
     }
 
-    private static let stackLineHeight: CGFloat = 28
+    /// An opened stack's title, as far over its first card as the cards are from each other.
+    private static let stackLineHeight = Theme.Size.capsule + NotificationRow.cardGap
+
+    /// More room around an opened stack than between its cards, so it reads as one group with its title.
+    private func stackGap(before place: Int, _ shown: [ShownStack]) -> CGFloat {
+        shown[max(place - 1, 0)...place].contains { openStacks.contains($0.stack.id) } ? Theme.Space.medium : 0
+    }
 
     /// How many cards a closed stack holds under the one it shows.
     private func stacked(_ stack: Stack, _ entry: NotificationHistory.Entry) -> Int {
@@ -574,7 +595,7 @@ struct MenuPanel: View {
     private typealias ShownStack = (stack: Stack, layouts: [NotificationRow.Layout])
 
     private func shownStacks(_ all: [Stack]) -> [ShownStack] {
-        return all.prefix(allNotifications ? all.count : recentCount).map { stack in
+        return all.prefix(allNotifications ? all.count : wide ? Self.wideCount : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
                 NotificationRow.Layout($0, open: openRows.contains($0.id), stacked: stacked(stack, $0), room: cardRoom)
             })
@@ -587,28 +608,77 @@ struct MenuPanel: View {
             - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
     }
 
+    /// Side by side each list has a column's height: all of it, or what the phone leaves.
+    private var columnRoom: CGFloat { screenHeight - 2 * Theme.panelInset - Theme.Size.sectionTitle - Theme.Space.tight }
+    private var clipColumnRoom: CGFloat { columnRoom - deviceHeight - 2 * Theme.Space.small - 1 }
+
     /// An opened clip's text takes what the screen has left beside one notification.
-    private var clipRoom: CGFloat { min(max(listRoom - 2 * ClipRow.foldedHeight - 80, 120), 320) }
+    private var clipRoom: CGFloat { min(max((wide ? clipColumnRoom : listRoom) - 2 * ClipRow.foldedHeight - (wide ? 0 : 80), 120), 320) }
 
     /// An opened notification fits its list whole, title to buttons, beside the clipboard's three
     /// rows and clear of the list's faded edges. Longer text scrolls inside the card.
-    private var cardRoom: CGFloat { min(listRoom - 3 * ClipRow.foldedHeight - ClipRow.foldedHeight, 420) }
+    private var cardRoom: CGFloat { min(wide ? columnRoom - ClipRow.foldedHeight : listRoom - 4 * ClipRow.foldedHeight, 420) }
 
     /// What each list needs, then shared out within the panel's height.
     private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
-        let clips = clipCount == 0 ? 0 : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
-        let notifications = shown.reduce(CGFloat(0)) { sum, group in
-            sum + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
+        let clips = clipCount == 0 ? ClipRow.foldedHeight : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
+        let notifications = shown.isEmpty ? ClipRow.foldedHeight : shown.enumerated().reduce(CGFloat(0)) { sum, item in
+            let group = item.element
+            return sum + stackGap(before: item.offset, shown) + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
                 + (openStacks.contains(group.stack.id) ? Self.stackLineHeight : 0)
+        }
+        if wide {
+            let clipList = min(clips, clipColumnRoom)
+            // Folded, both columns end together, so nothing is left empty under the clipboard.
+            // A card opened in the list has room for itself and the one after it.
+            let gap = Theme.Space.small + (deviceNeedsDivider ? Theme.Space.small + 1 : 0)
+            let beside = max(deviceHeight + gap + clipList, Self.wideList)
+            let opened = shown.flatMap(\.layouts).first { $0.entry.id == lastOpened }?.height ?? 0
+            let room = allNotifications ? columnRoom : max(beside, opened + 2 * Theme.Size.notificationRow)
+            return (clipList, min(notifications, room, columnRoom))
         }
         let budget = listRoom
         guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
         // Notification cards are three times a clipboard row's height and carry more, so the
         // clipboard keeps a quarter of the room (four rows or so) and the notifications the rest;
-        // either takes what the other leaves. Not grown, its three rows are shown whole.
+        // either takes what the other leaves. Its first three rows are shown whole.
         // An opened clip keeps its whole height and a row more, for the list's faded edges.
-        let clipShare = min(clips, max(allClips ? budget / 4 : min(clips, budget / 2), open.map { $0.height + ClipRow.foldedHeight } ?? 0, budget - notifications))
+        let clipShare = min(clips, max(allClips ? budget / 4 : 0, min(clips, 3 * ClipRow.foldedHeight, budget / 2), open.map { $0.height + ClipRow.foldedHeight } ?? 0, budget - notifications))
         return (clipShare, budget - clipShare)
+    }
+
+    /// An empty section's one line, which comes in once the last row has left.
+    private func nothing(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(Theme.Font.label)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: ClipRow.foldedHeight, maxHeight: ClipRow.foldedHeight, alignment: .leading)
+            .transition(.asymmetric(insertion: .opacity.animation(Theme.Motion.hover.delay(0.25)), removal: .identity))
+    }
+
+    /// Rows cleared by hand slide away, one after another, and then the list closes the gap. Not a
+    /// transition: SwiftUI keeps the one a row came with, and most rows that go were only covered by
+    /// a newer one or folded away.
+    private func leave(_ ids: Set<String>, rows: Int = 1, _ change: @escaping () -> Void) {
+        guard !reduceMotion else { return change() }
+        leaving.formUnion(ids)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + Self.leaveStep * Double(min(rows - 1, 8))) {
+            withAnimation(Self.unfold) { change() } completion: { leaving.subtract(ids) }
+        }
+    }
+
+    private static let leaveStep = 0.04
+
+    private struct Leaving: ViewModifier {
+        let on: Bool
+        let delay: Double
+
+        func body(content: Content) -> some View {
+            content
+                .offset(x: on ? 110 : 0)
+                .opacity(on ? 0 : 1)
+                .animation(on ? .easeIn(duration: 0.22).delay(delay) : nil, value: on)
+        }
     }
 
     private func notifications(_ all: [Stack], shown: [ShownStack], height: CGFloat) -> some View {
@@ -618,18 +688,13 @@ struct MenuPanel: View {
             state.showMainWindow(.notifications)
         }
         return VStack(alignment: .leading, spacing: Theme.Space.tight) {
-            if shown.isEmpty {
-                header
-                Text(history.entries.isEmpty ? LocalizedStringKey("No notifications yet") : "No new notifications")
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .frame(height: ClipRow.foldedHeight)
-            } else {
+            Group {
                 grownList(height, header: header, focus: lastOpened) {
-                    ForEach(shown, id: \.stack.id) { group in
+                    if shown.isEmpty { nothing(history.entries.isEmpty ? "No notifications yet" : "No new notifications") }
+                    ForEach(Array(shown.enumerated()), id: \.element.stack.id) { place, group in
                         let stack = group.stack
                         if openStacks.contains(stack.id) {
-                            stackLine(stack).transition(.opacity)
+                            stackLine(stack).padding(.top, stackGap(before: place, shown)).transition(.opacity)
                         }
                         ForEach(Array(group.layouts.enumerated()), id: \.element.entry.id) { index, layout in
                             let entry = layout.entry
@@ -639,7 +704,6 @@ struct MenuPanel: View {
                                                     if openRows.remove(entry.id) == nil {
                                                         openRows.insert(entry.id)
                                                         lastOpened = entry.id
-                                                        allNotifications = true
                                                         // Its room goes to the card just opened.
                                                         openClip = nil
                                                     } else {
@@ -648,7 +712,7 @@ struct MenuPanel: View {
                                                 }
                                             },
                                             // Animated here too, or the panel's height jumped while the rows slid.
-                                            onRemove: { withAnimation(reduceMotion ? nil : Self.unfold) {
+                                            onRemove: { leave([entry.id]) {
                                                 openRows.remove(entry.id)
                                                 // A folded stack goes whole, as Clear on one does in
                                                 // Notification Center.
@@ -664,17 +728,17 @@ struct MenuPanel: View {
                                                 }
                                             } },
                                             onOpenStack: { setStack(stack.id, open: true) })
+                            .padding(.top, index == 0 && !openStacks.contains(stack.id) ? stackGap(before: place, shown) : 0)
                             // Each card slides out from under the one above it, and back in, as a
                             // Notification Center stack opens: one card's travel, not the whole
-                            // stack's, so they never pass behind the stacks below.
+                            // stack's, so they never pass behind the stacks below. A cleared card
+                            // leaves sideways instead, and Clear All takes them one after another.
                             .zIndex(-Double(index))
-                            .transition(index == 0 ? .opacity.combined(with: .scale(scale: 0.96)) : .asymmetric(
-                                insertion: .offset(y: -layout.transitionHeight)
-                                    .combined(with: .scale(scale: 0.94, anchor: .top))
-                                    .combined(with: .opacity),
-                                removal: .offset(y: -layout.transitionHeight)
-                                    .combined(with: .scale(scale: 0.94, anchor: .top))
-                                    .combined(with: .opacity)))
+                            .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Self.leaveStep : 0))
+                            .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3)
+                                : .asymmetric(insertion: .opacity.animation(Self.unfold.delay(0.1)), removal: .opacity.animation(.easeOut(duration: 0.15)))
+                                    .combined(with: .offset(y: -layout.transitionHeight))
+                                    .combined(with: .scale(scale: 0.94, anchor: .top)))
                         }
                     }
                 }
@@ -688,7 +752,7 @@ struct MenuPanel: View {
     private func clearAll(_ all: [Stack]) {
         let ids = Set(all.flatMap { $0.entries.map(\.id) })
         if ids.count == history.entries.count { Self.confirmClearHistory() } else {
-            withAnimation(reduceMotion ? nil : Self.unfold) { history.remove(ids: ids) }
+            leave(ids, rows: all.count) { history.remove(ids: ids) }
         }
     }
 
@@ -712,12 +776,12 @@ struct MenuPanel: View {
 
     private func stackLine(_ stack: Stack) -> some View {
         StackTitle(app: stack.entries[0].app) { setStack(stack.id, open: false) } onClear: {
-            withAnimation(reduceMotion ? nil : Self.unfold) {
+            leave(Set(stack.entries.map(\.id)), rows: openStacks.contains(stack.id) ? stack.entries.count : 1) {
                 openStacks.remove(stack.id)
                 history.remove(ids: Set(stack.entries.map(\.id)))
             }
         }
-        .frame(height: Self.stackLineHeight)
+        .frame(height: Self.stackLineHeight, alignment: .top)
     }
 
     /// `settings: false` inside the main window.
@@ -815,11 +879,9 @@ private struct StackTitle: View {
     let app: String
     let onFold: () -> Void
     let onClear: () -> Void
-    @State private var clearing = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: Theme.Space.small - ClearCorner.reach) {
+        HStack(spacing: Theme.Space.small) {
             // The name and the room after it fold the stack too, as on macOS.
             HStack(spacing: 0) {
                 Text(app)
@@ -831,24 +893,8 @@ private struct StackTitle: View {
             .onTapGesture(perform: onFold)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Show less"))
-            Button(action: onFold) {
-                ZStack(alignment: .trailing) {
-                    Text("Show less").fixedSize().padding(.horizontal, 9).opacity(clearing ? 0 : 1)
-                    Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold))
-                        .frame(width: 20, height: 20).opacity(clearing ? 1 : 0)
-                }
-                .frame(width: clearing ? 20 : nil, alignment: .trailing)
-                .clearPill()
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Show less"))
-            ClearCorner(all: false, pinned: .trailing, action: onClear) { clearing = $0 }
-                .accessibilityLabel(String(localized: "Clear all from \(app)"))
-                // The pill's own edge on the cards' edge below it.
-                .padding(.trailing, -ClearCorner.reach)
+            FoldAndClear(open: true, clearLabel: String(localized: "Clear all from \(app)"), onFold: onFold, onClear: onClear)
         }
-        .animation(reduceMotion ? nil : Theme.Motion.move, value: clearing)
     }
 }
 
@@ -869,12 +915,14 @@ private struct GrownList<Header: View, Rows: View>: View {
     var body: some View {
         // Room at the sides inside the scroll view for the rows' highlight, which reaches past the
         // text column: the scroll view clips, and it squared the highlight's corners off.
-        VStack(alignment: .leading, spacing: Theme.Space.tight) {
+        VStack(alignment: .leading, spacing: 0) {
             header
             ScrollViewReader { list in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) { rows }
                         .padding(.horizontal, Self.bleed)
+                        // The gap under the title, inside, so the first card's × is not cut off.
+                        .padding(.top, Theme.Space.tight)
                 }
                 .onChange(of: focus) { _, row in
                     guard let row else { return }
@@ -904,7 +952,9 @@ private struct GrownList<Header: View, Rows: View>: View {
                 .padding(.horizontal, -Self.bleed)
             }
             .modifier(ScrollEdges(value: $edges))
-            .scrollIndicators(.automatic)
+            // The faded edges say there is more; a bar flashed at every growing card. A Mac with a
+            // mouse still gets one.
+            .scrollIndicators(.hidden)
             // Only the scroll-edge fixture starts away from the top.
             .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && DemoMode.panelOpen ? .center : nil)
         }
@@ -955,6 +1005,45 @@ private struct ScrollEdges: ViewModifier {
             }
         } else {
             content
+        }
+    }
+}
+
+/// Finds the panel's window, and opens it to the right of its icon as a menu does. Where the panel
+/// does not fit there, macOS lines up its right edge with the icon's and leaves the screen beside it
+/// empty; here it moves left only as far as the screen's edge makes it.
+private struct PanelAnchor: NSViewRepresentable {
+    let box: MenuAnchor.Box
+
+    func makeNSView(context: Context) -> NSView {
+        let view = Place()
+        box.view = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) { box.view = view }
+
+    private final class Place: NSView {
+        private static let margin: CGFloat = 8
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            center.removeObserver(self)
+            guard let window, !window.styleMask.contains(.titled) else { return }
+            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+                center.addObserver(self, selector: #selector(place), name: name, object: window)
+            }
+            place()
+        }
+
+        @objc private func place() {
+            guard let window, let screen = window.screen,
+                  let icon = AppDelegate.statusButton?.window, let home = icon.screen else { return }
+            // The same place on every display's menu bar, counted from the right.
+            let left = screen.frame.maxX - (home.frame.maxX - icon.frame.minX)
+            let x = min(left, screen.visibleFrame.maxX - Self.margin - window.frame.width)
+            if abs(window.frame.minX - x) > 0.5 { window.setFrameOrigin(NSPoint(x: x, y: window.frame.minY)) }
         }
     }
 }

@@ -58,6 +58,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
 - Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
 - Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
+- **Dosyalar sayfası** gönderdiklerini ve aldıklarını listeliyor. Bir dosyayı oradan başka bir uygulamaya sürükleyebilir, tıklayıp hızlıca bakabilir, göndermek için dosyaları sayfaya bırakabilirsin. Bildirimdeki görsel de dışarı sürüklenebiliyor.
+- Panel iki sütun olabiliyor, bildirimler telefonun yanında duruyor. Ayarlar → Genel'den seçebilirsin.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
 - Telefon tam dolunca uyarı ve telefonda Mac'in pili.
 - Ekran yansıtma ve uygulama pencereleri için ş, ğ, ı gibi harfleri de yazan bir klavye ayarı.

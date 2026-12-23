@@ -264,6 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = NSApp.windows
             .first(where: { String(describing: type(of: $0)).contains("StatusBarWindow") })?
             .contentView.flatMap(Self.statusBarButton) else { return }
+        Self.statusButton = button
         let click = NSClickGestureRecognizer(target: self, action: #selector(showStatusMenu(_:)))
         click.buttonMask = 0x2
         button.addGestureRecognizer(click)
@@ -271,6 +272,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         drop.autoresizingMask = [.width, .height]
         button.addSubview(drop)
     }
+
+    /// The icon the panel belongs to; the live activity's capsule is a status item of its own.
+    @MainActor static weak var statusButton: NSStatusBarButton?
 
     @MainActor
     private static func statusBarButton(in view: NSView) -> NSStatusBarButton? {
@@ -310,6 +314,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         BluetoothCalls.shared.disconnect()
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
+        FileHistory.shared.flush()
+        PictureHandle.discard()
         PhoneWidget.quit()
         let ringers = MeetingQuiet.shared.handBack()
         // Closing the sessions politely, but never at the cost of a slow quit. Detached: this

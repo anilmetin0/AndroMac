@@ -573,6 +573,7 @@ final class Store: @unchecked Sendable {
         unpairAll()
         NotificationHistory.shared.clear()
         ClipboardHistory.shared.clear()
+        FileHistory.shared.clear()
         IconCache.shared.clear()
         AppModes.shared.clear()
         guard !DemoMode.isOn else { return }

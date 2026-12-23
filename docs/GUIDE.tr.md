@@ -238,6 +238,11 @@ panel bağlantı beklendiğini gösterir. Mevcut panele bırakma ve dosya seçme
 çalışır. Klasörler ve 4 GiB'dan büyük dosyalar gönderilemez. Telefon yalnızca **Dosyaları otomatik
 kabul et** kapalıysa almadan önce sorar.
 
+Penceredeki **Dosyalar** sayfası gönderilen ve alınan son 100 dosyayı listeler. Hızlı bakmak
+için bir dosyaya tıkla, onu başka bir uygulamaya ya da klasöre sürükle, **Finder’da Göster** ve
+diğerleri için sağ tıkla. Göndermek için dosyaları sayfaya ya da kenar çubuğundaki
+**Dosyalar**'a bırak. Listeyi temizlemek dosyaları yerinden oynatmaz.
+
 ### Bluetooth aramaları
 
 Mac aramaları Bluetooth üzerinden yönetir, bu yüzden telefonun onunla bir kez eşleşmesi gerekir.
@@ -417,7 +422,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 ### Mac'te
 
-Menü çubuğu paneli hızlıca göz atmak içindir. Birden fazla telefon eşliyse üstteki sekmeler
+Menü çubuğu paneli hızlıca göz atmak içindir. **Ayarlar → Genel → Menü çubuğu paneli** onu tek ya da iki sütun yapar. Birden fazla telefon eşliyse üstteki sekmeler
 aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
 **Panomu buraya gönder**, **Cihaz ayarları…**, **Bağlantıyı kes** ve **Unut…** var. Altında dört yuvarlak düğme:
 **Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
@@ -428,7 +433,7 @@ bırak. ⌘, Ayarlar'ı açar. Menü çubuğu simgesine sağ tıklayınca telefo
 pencere, Ayarlar, susturma ve Çık çıkar. ⌘Q pencereleri ⌘W gibi kapatır, AndroMac menü çubuğunda çalışmaya devam
 eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
 
-Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano** ve **Uygulamalar** (⌘1-⌘4),
+Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano**, **Dosyalar** ve **Uygulamalar** (⌘1-⌘5),
 altında üç grup hâlinde ayar sayfaları var. Bildirimler'in yanındaki sayı, listeye burada ya da panelde son
 bakışından beri kaç bildirim geldiğini gösterir. **Telefon** menüsünde bağlı telefon için paneldeki eylemler bulunur. Bildirimler ve Pano'da araç çubuğundaki ayarlar düğmesi (⌥⌘I) o
 sayfanın ayarlarını listenin yanında açar. Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan geri

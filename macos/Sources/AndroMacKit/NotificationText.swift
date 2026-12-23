@@ -8,11 +8,44 @@ package enum NotificationText {
     /// Without the blank lines apps pad their text with: a mail's big text ending in empty lines
     /// was drawn as a tall row with nothing in its lower half.
     package static func tidy(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = withoutPadding(text).trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.utf8.contains(10) {
             return trimmed.allSatisfy(\.isWhitespace) ? "" : trimmed
         }
         return foldBlankLines(trimmed)
+    }
+
+    /// Tidied and on one line: a paragraph break is one space, not one for every line feed.
+    package static func oneLine(_ text: String) -> String {
+        tidy(text).split(whereSeparator: \.isNewline).joined(separator: " ")
+    }
+
+    /// A mail hides what follows its preview behind hundreds of characters that draw nothing
+    /// (U+034F, U+200C, U+00AD between spaces), which left a hole in the middle of an opened card.
+    /// A run of them is one space; a single one, as inside an emoji or a Persian word, stays.
+    private static func withoutPadding(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: isInvisible) else { return text }
+        var kept = "", run = "", length = 0, hidden = false
+        func endRun() {
+            kept += length > 2 && hidden ? " " : run
+            (run, length, hidden) = ("", 0, false)
+        }
+        for character in text {
+            if !character.isNewline, character.unicodeScalars.allSatisfy({ $0.properties.isWhitespace || isInvisible($0) }) {
+                run.append(character)
+                length += 1
+                hidden = hidden || character.unicodeScalars.contains(where: isInvisible)
+            } else {
+                endRun()
+                kept.append(character)
+            }
+        }
+        endRun()
+        return kept
+    }
+
+    private static func isInvisible(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.value > 0xA0 && scalar.properties.isDefaultIgnorableCodePoint
     }
 
     private static func foldBlankLines(_ trimmed: String) -> String {

@@ -45,6 +45,23 @@ enum FileSending {
         return true
     }
 
+    /// Files dropped on the panel or the window, together, so one refused file is said once and
+    /// nothing is dropped in silence. The recipient is the one at the drop.
+    static func receive(_ providers: [NSItemProvider]) -> Bool {
+        guard let peer = destination else { return false }
+        Task {
+            var urls: [URL] = []
+            for provider in providers {
+                let url: URL? = await withCheckedContinuation { done in
+                    _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
+                }
+                if let url { urls.append(url) }
+            }
+            if !urls.isEmpty { send(urls, to: peer) }
+        }
+        return true
+    }
+
     /// The same send as a drop on the panel, from a file picker.
     static func choose(for peer: String) {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
