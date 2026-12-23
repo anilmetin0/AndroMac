@@ -21,29 +21,55 @@ struct ActionCircle: View {
 
     @Environment(\.isEnabled) private var enabled
 
-    /// Every round button on the panel: white while it is on.
-    static func fill(_ on: Bool) -> Color { on ? .white : .primary.opacity(0.09) }
-
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: Theme.Space.tight) {
-                Image(systemName: symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                    .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                    .background(Circle().fill(Self.fill(active)))
-                    .contentShape(Circle())
-                    .hoverCircle()
-                Text(name).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1).fixedSize()
-                    .frame(width: Self.nameWidth)
-            }
-            .contentShape(Rectangle())
+        VStack(spacing: Theme.Space.tight) {
+            RoundButton(symbol: symbol, on: active, action: action)
+                .accessibilityLabel(help)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            Text(name).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1).fixedSize()
+                .frame(width: Self.nameWidth)
+                .contentShape(Rectangle())
+                .onTapGesture { if enabled { action() } }
+                .accessibilityHidden(true)
         }
-        .buttonStyle(PressDown())
         .opacity(enabled ? 1 : 0.45)
         .help(help)
-        .accessibilityLabel(help)
-        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// The panel's and the phone page's round button: the system's own Liquid Glass one on 26+, which
+/// lights up under the press as Control Center's do. While it is on it is a plain plate, white in
+/// the dark and the accent colour on white: prominent glass turns grey in a window behind others.
+struct RoundButton: View {
+    let symbol: String
+    var on = false
+    let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if #available(macOS 26.0, *), !on {
+            // The style adds 4 points around its label.
+            Button(action: action) { glyph(Theme.Module.circle - 8) }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+        } else {
+            Button(action: action) {
+                glyph(Theme.Module.circle)
+                    .background(Circle().fill(!on ? Color.primary.opacity(0.09) : dark ? Color.white : Color.accentColor))
+                    .contentShape(Circle())
+                    .hoverCircle()
+            }
+            .buttonStyle(PressDown())
+        }
+    }
+
+    private var dark: Bool { colorScheme == .dark }
+
+    private func glyph(_ size: CGFloat) -> some View {
+        Image(systemName: symbol)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(!on ? AnyShapeStyle(.primary) : AnyShapeStyle(dark ? Color.accentColor : .white))
+            .frame(width: size, height: size)
     }
 }
 
@@ -368,34 +394,14 @@ private enum CoverBackdrop {
     }
 }
 
-/// The phone's volume and, at the trailing end, its ringer: one row, as the Sound menu's slider.
-struct SoundRow: View {
-    let deviceID: String
-    let system: AppState.PhoneSystem
-
-    var body: some View {
-        HStack(spacing: Theme.Space.small) {
-            PhoneControls(deviceID: deviceID, system: system)
-            GlassMenuButton(symbol: ringerSymbol, label: String(localized: "Ringer")) {
-                PhoneControls.ringerItems(deviceID: deviceID, system: system)
-            }
-        }
-    }
-
-    private var ringerSymbol: String {
-        switch system.ringer {
-        case "vibrate": return "bell.and.waves.left.and.right"
-        case "silent": return "bell.slash"
-        default: return "bell"
-        }
-    }
-}
-
-/// Control Center's Sound module: on the panel material. The chevron opens the
-/// phone's other volumes under the media slider, as Android's own Sound settings list them.
+/// Control Center's Sound module, in the panel and on the phone's page: the media volume with the
+/// ringer as its round button. The chevron opens the phone's other volumes under it, as Android's
+/// own Sound settings list them.
 struct SoundModule: View {
     let deviceID: String
     let system: AppState.PhoneSystem
+    /// The phone's page is where "Sound Settings…" leads, so it has none.
+    var inWindow = false
     @EnvironmentObject private var state: AppState
     /// ANDROMAC_DEMO_PANEL=sound starts it open, for the screenshots.
     @State private var expanded = DemoMode.isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "sound"
@@ -410,19 +416,30 @@ struct SoundModule: View {
                     SectionTitle("Sound")
                     SectionChevron(open: expanded)
                 }
+                // No highlight: a Control Center module's own title has none.
                 .contentShape(Rectangle())
-                .hoverHighlight()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
-            PhoneControls(deviceID: deviceID, system: system)
+            HStack(spacing: Theme.Space.small) {
+                PhoneControls(deviceID: deviceID, system: system)
+                GlassMenuButton(symbol: ringerSymbol, label: String(localized: "Ringer")) {
+                    PhoneControls.ringerItems(deviceID: deviceID, system: system)
+                }
+                .glassSurface(in: Circle())
+            }
             if expanded { page.transition(.opacity) }
         }
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, Theme.titleLift)
+        .padding(Theme.cardInset)
+        .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+    }
+
+    private var ringerSymbol: String {
+        PhoneControls.modes.first { $0.mode == system.ringer }?.symbol ?? "bell.fill"
     }
 
     /// Laid out as Control Center's own opened Sound and Display modules: sections parted by
@@ -452,15 +469,17 @@ struct SoundModule: View {
                     .disabled(option.mode == "silent" && !system.canSilence && system.ringer != "silent")
                 }
             }
-            Divider()
-            Button { state.showMainWindow(.phone) } label: {
-                Text("Sound Settings…")
-                    .font(Theme.Font.body)
-                    .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .hoverHighlight()
+            if !inWindow {
+                Divider()
+                Button { state.showMainWindow(.phone) } label: {
+                    Text("Sound Settings…")
+                        .font(Theme.Font.body)
+                        .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .hoverHighlight()
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(.top, 6)
     }
@@ -480,24 +499,21 @@ private struct RingerToggle: View {
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        Button(action: action) {
+        VStack(spacing: 4) {
+            RoundButton(symbol: symbol, on: on, action: action)
+                .accessibilityLabel(title)
+                .accessibilityValue(on ? String(localized: "On") : String(localized: "Off"))
             VStack(spacing: 4) {
-                Image(systemName: symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                    .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                    .background(Circle().fill(ActionCircle.fill(on)))
                 Text(title).font(Theme.Font.label.weight(.semibold))
                 Text(on ? String(localized: "On") : String(localized: "Off"))
                     .font(Theme.Font.caption)
                     .foregroundStyle(Theme.detail)
             }
             .contentShape(Rectangle())
+            .onTapGesture { if enabled { action() } }
+            .accessibilityHidden(true)
         }
-        .buttonStyle(PressDown())
         .opacity(enabled ? 1 : 0.45)
-        .accessibilityLabel(title)
-        .accessibilityValue(on ? String(localized: "On") : String(localized: "Off"))
     }
 }
 
