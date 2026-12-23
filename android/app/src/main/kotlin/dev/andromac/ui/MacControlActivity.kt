@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -246,10 +247,23 @@ class MacControlActivity : ComponentActivity() {
 
     @Composable
     private fun Controls(state: Protocol.MacSystem) {
+        state.track?.let { track ->
+            Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (track.artist.isNotEmpty()) Text(
+                    track.artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         if (state.pointer) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(AndroMacSpacing.s)) {
             for ((key, icon, label) in listOf(
                 Triple("previous", R.drawable.ic_skip_previous, R.string.control_previous),
-                Triple("play", R.drawable.ic_play_pause, R.string.control_play),
+                Triple("play", when (state.track?.playing) {
+                    true -> R.drawable.ic_pause
+                    false -> R.drawable.ic_play
+                    null -> R.drawable.ic_play_pause
+                }, R.string.control_play),
                 Triple("next", R.drawable.ic_skip_next, R.string.control_next),
             )) FilledTonalIconButton(onClick = { tick(); send("media") { put("key", key) } }, Modifier.weight(1f).heightIn(min = 52.dp)) {
                 Icon(painterResource(icon), stringResource(label))

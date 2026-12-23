@@ -48,4 +48,11 @@ class MacBatteryTest {
             battery.copy(charging = false, onAC = false).label("MacBook Pro", Locale.ENGLISH, "charging", "plugged in"),
         )
     }
+
+    @Test fun readsWhatTheMacPlays() {
+        val track = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight","artist":"Hozier","playing":true}}""")).track
+        assertEquals(Protocol.MacTrack("Sunlight", "Hozier", playing = true), track)
+        assertNull(Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).track)
+        assertNull(Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"artist":"Hozier"}}""")).track)
+    }
 }
