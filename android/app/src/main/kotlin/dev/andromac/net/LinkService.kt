@@ -43,6 +43,7 @@ import dev.andromac.feature.BluetoothPair
 import dev.andromac.feature.FindPhone
 import dev.andromac.feature.IconProvider
 import dev.andromac.feature.LauncherApps
+import dev.andromac.feature.MacWidget
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
@@ -142,6 +143,7 @@ class LinkService : Service() {
     /** The connection tile reads [Link] state; it is told to re-read whenever that changes. */
     private val tileRefresh: (Link.State) -> Unit = {
         TileService.requestListeningState(this, ComponentName(this, ConnectionTile::class.java))
+        MacWidget.update(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -984,7 +986,11 @@ class LinkService : Service() {
     /** The picture itself would need access to every file on the phone; its colours need nothing. */
     private fun wallpaperColors(): List<Int> = runCatching {
         getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-    }.getOrNull()?.run { listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() } }.orEmpty()
+    }.getOrNull()?.run { listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() } }
+        // One UI answers null: the system palette is made from the same picture.
+        ?: if (Build.VERSION.SDK_INT >= 31) {
+            listOf(android.R.color.system_accent1_700, android.R.color.system_accent1_400, android.R.color.system_accent3_300).map(::getColor)
+        } else emptyList()
 
     /** "Galaxy S24+" where One UI keeps it; "SM-S926B" tells its owner nothing. */
     private fun marketName(): String? =

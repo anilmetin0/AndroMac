@@ -14,4 +14,7 @@
     <color name="am_state_pending">#FFFBBF4A</color>
     <color name="am_state_alert">#FFFFB4AB</color>
     <color name="am_state_idle">#FF8E9099</color>
+
+    <!-- The widget's buttons -->
+    <color name="am_widget_action">#FF2B3240</color>
 </resources>
