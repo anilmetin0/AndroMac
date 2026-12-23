@@ -169,7 +169,7 @@ struct ScrcpySettings: View {
                 }
             }
             TitleDisclosure("Licenses") {
-                Text(verbatim: "scrcpy · Apache-2.0\nadb (Android SDK Platform-Tools) · Apache-2.0")
+                Text(verbatim: "scrcpy · Apache-2.0\nadb (Android SDK Platform-Tools) · Apache-2.0\nFFmpeg, libusb · LGPL-2.1\ndav1d · BSD-2-Clause\nSDL · zlib")
                     .textSelection(.enabled)
                 Button("Show license files") {
                     if let resources = Bundle.main.resourceURL {

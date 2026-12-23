@@ -28,7 +28,7 @@ if [[ -d vendor/scrcpy ]]; then
     cp vendor/scrcpy/scrcpy-server vendor/scrcpy/scrcpy.png "$APP/Contents/Resources/"
     cp vendor/scrcpy/.version "$APP/Contents/Resources/scrcpy-version.txt"
     cp vendor/scrcpy/LICENSE "$APP/Contents/Resources/Licenses/scrcpy-LICENSE.txt"
-    cp ../THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/Licenses/"
+    cp ../THIRD-PARTY-NOTICES.md licenses/*.txt "$APP/Contents/Resources/Licenses/"
 fi
 
 # Version: CI supplies it (ANDROMAC_VERSION=1.0.0, ANDROMAC_BUILD=42, ANDROMAC_COMMIT=abc1234);

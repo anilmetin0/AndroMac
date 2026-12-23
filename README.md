@@ -133,7 +133,7 @@ sources in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Screen mirroring us
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), licensed under the [Apache License 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
 - [adb](https://android.googlesource.com/platform/packages/modules/adb/) from the Android Open Source Project, licensed under the Apache License 2.0
-- [FFmpeg](https://ffmpeg.org/legal.html) and [libusb](https://github.com/libusb/libusb) inside scrcpy, licensed under the LGPL 2.1, and [SDL](https://github.com/libsdl-org/SDL), licensed under the zlib License
+- [FFmpeg](https://ffmpeg.org/legal.html) and [libusb](https://github.com/libusb/libusb) inside scrcpy, licensed under the LGPL 2.1, [dav1d](https://code.videolan.org/videolan/dav1d), under the BSD 2-Clause License, and [SDL](https://github.com/libsdl-org/SDL), under the zlib License
 
 ## Contributing
 
@@ -169,4 +169,5 @@ Thanks to these projects, in no particular order:
 
 Android is a trademark of Google LLC. Mac and macOS are trademarks of Apple Inc., registered in the
 U.S. and other countries and regions. AndroMac is an independent project and is not affiliated with
-or endorsed by either company.
+or endorsed by either company. What the AndroMac name and icon may be used for is in
+[TRADEMARKS.md](TRADEMARKS.md).

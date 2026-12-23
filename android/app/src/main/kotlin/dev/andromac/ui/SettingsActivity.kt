@@ -164,6 +164,12 @@ class SettingsActivity : ComponentActivity() {
                         }
                         item {
                             NavRow(
+                                stringResource(R.string.settings_feedback), subtitle = stringResource(R.string.settings_feedback_note),
+                                icon = R.drawable.ic_sms, chevron = false,
+                            ) { openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new/choose") }
+                        }
+                        item {
+                            NavRow(
                                 stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
                                 icon = R.drawable.ic_send, chevron = false,
                             ) { BugReport.share(this@SettingsActivity) }
@@ -173,6 +179,9 @@ class SettingsActivity : ComponentActivity() {
                                 val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
                                 val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
                             }
+                        }
+                        item {
+                            NavRow(stringResource(R.string.licenses_title), icon = R.drawable.ic_folder) { open(LicensesActivity::class.java) }
                         }
                         item {
                             SegmentRow(

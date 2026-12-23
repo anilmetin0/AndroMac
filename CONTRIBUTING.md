@@ -196,6 +196,9 @@ may lag behind: their users see the English text until someone translates it. Ru
   release, so it gets its own commit.
 - Contributions are licensed under the project's license, GPL-3.0-or-later, with the
   additional terms in `NOTICE`. New Swift and Kotlin files start with the same license header.
+- By opening a pull request you confirm the [Developer Certificate of Origin](https://developercertificate.org):
+  you wrote the change, or have the right to submit it under this license. Name the source and the
+  license of anything you copied.
 
 ## Releases and the Homebrew cask
 
@@ -211,6 +214,7 @@ CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELO
 VERSION                            the released version; raising it publishes the next stable release
 CODE_OF_CONDUCT.md                 how we treat each other, and where to report
 NOTICE                             copyright and the additional terms under GPLv3 section 7
+TRADEMARKS.md                      what the name and icon may be used for
 SECURITY.md                        how to report a vulnerability
 PRODUCT.md                         who AndroMac is for and how it should look and read
 THIRD-PARTY-NOTICES.md             what the Mac package and the APK bundle, and the licenses

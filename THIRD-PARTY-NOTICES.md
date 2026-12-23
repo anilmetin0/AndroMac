@@ -10,8 +10,9 @@ for screen mirroring as published by their authors, unmodified apart from being 
 the app (and adb being thinned to arm64). AndroMac starts them as child processes and does not
 link to them. `macos/scripts/fetch-scrcpy.sh` pins the exact release and its SHA-256.
 
-The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt` and this file,
-`THIRD-PARTY-NOTICES.md`, next to AndroMac's own `AndroMac-LICENSE.txt` and `AndroMac-NOTICE.txt`.
+The license copies sit in `Contents/Resources/Licenses/`: `scrcpy-LICENSE.txt`, the texts in
+[`macos/licenses/`](macos/licenses) and this file, next to AndroMac's own `AndroMac-LICENSE.txt` and
+`AndroMac-NOTICE.txt`. Settings opens that folder.
 
 The versions below describe the app bundle. Optional updates come directly from Genymobile’s
 GitHub releases and keep the release’s LICENSE alongside the tools in Application Support.
@@ -26,15 +27,18 @@ GitHub releases and keep the release’s LICENSE alongside the tools in Applicat
 
 The `scrcpy` binary is the static macOS build from the scrcpy release. It contains:
 
-| Component | Version | License | Source |
-|---|---|---|---|
-| FFmpeg | 9.1 | LGPL 2.1 or later | https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz |
-| SDL | 3.4.22 | zlib | https://github.com/libsdl-org/SDL/tree/release-3.4.22 |
-| libusb | 1.0.30 | LGPL 2.1 or later | https://github.com/libusb/libusb/tree/v1.0.30 |
+| Component | Version | License | Text | Source |
+|---|---|---|---|---|
+| FFmpeg | 9.1 | LGPL 2.1 or later | `LGPL-2.1.txt` | https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz |
+| libusb | 1.0.30 | LGPL 2.1 or later | `LGPL-2.1.txt` | https://github.com/libusb/libusb/tree/v1.0.30 |
+| dav1d | 1.5.5 | BSD 2-Clause | `dav1d-LICENSE.txt` | https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz |
+| SDL | 3.4.22 | zlib | `SDL-LICENSE.txt` | https://github.com/libsdl-org/SDL/tree/release-3.4.22 |
 
 The scripts that build it from those sources, with the exact configure flags, are in
 [`app/deps/`](https://github.com/Genymobile/scrcpy/tree/v5.2/app/deps) and
 [`release/`](https://github.com/Genymobile/scrcpy/tree/v5.2/release) of the scrcpy repository.
+If one of these links stops working, open an issue in the AndroMac repository: for at least three
+years after a release that contains them, the source of its FFmpeg and libusb is provided on request.
 To use a different build, delete `scrcpy`, `adb` and `scrcpy-server` from the bundle and install
 scrcpy with Homebrew; AndroMac then uses that copy.
 
@@ -42,7 +46,9 @@ scrcpy with Homebrew; AndroMac then uses that copy.
 
 - Copyright (c) 2006-2009, The Android Open Source Project
 - License: Apache License 2.0 (the same text in `scrcpy-LICENSE.txt`)
-- [Android SDK Platform-Tools adb notice](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/NOTICE)
+- The libraries inside adb, such as BoringSSL and Protocol Buffers, have their notices in
+  `platform-tools-NOTICE.txt`, Google's own file. It covers all of platform-tools, so it also
+  names programs that AndroMac does not ship.
 - Source: https://android.googlesource.com/platform/packages/modules/adb/
 - File in the bundle: `Contents/MacOS/adb`, thinned to arm64, otherwise as shipped in the scrcpy
   release, which takes it from `platform-tools_r37.0.4-darwin.zip`.

@@ -132,7 +132,7 @@ Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygu
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), [Apache Lisansı 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE) ile
 - Android Açık Kaynak Projesi'nin [adb](https://android.googlesource.com/platform/packages/modules/adb/)'si, Apache Lisansı 2.0 ile
-- scrcpy'nin içindeki [FFmpeg](https://ffmpeg.org/legal.html) ve [libusb](https://github.com/libusb/libusb), LGPL 2.1 ile; [SDL](https://github.com/libsdl-org/SDL), zlib Lisansı ile
+- scrcpy'nin içindeki [FFmpeg](https://ffmpeg.org/legal.html) ve [libusb](https://github.com/libusb/libusb), LGPL 2.1 ile; [dav1d](https://code.videolan.org/videolan/dav1d), BSD 2-Clause Lisansı ile; [SDL](https://github.com/libsdl-org/SDL), zlib Lisansı ile
 
 ## Katkıda bulunma
 
@@ -169,4 +169,5 @@ Bu projelere, belirli bir sıra olmadan teşekkürler:
 
 Android, Google LLC'nin ticari markasıdır. Mac ve macOS, Apple Inc.'in ABD'de ve diğer ülke ve
 bölgelerde tescilli ticari markalarıdır. AndroMac bağımsız bir projedir; bu şirketlerle bağlantısı
-yoktur ve onlar tarafından desteklenmez.
+yoktur ve onlar tarafından desteklenmez. AndroMac adının ve simgesinin ne için kullanılabileceği
+[TRADEMARKS.md](TRADEMARKS.md) dosyasında yazar.
