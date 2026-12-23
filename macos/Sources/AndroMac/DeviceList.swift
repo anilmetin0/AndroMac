@@ -699,6 +699,24 @@ struct PhoneControls: View {
 
 /// The phone's own page in the window: the panel's card with room around it, then the way to its
 /// settings. The window's sidebar card opens it, and so does the phone's name in the panel.
+/// What the phone tells about its battery, a line for each thing it knows.
+private struct BatterySection: View {
+    let battery: AppState.Battery
+
+    var body: some View {
+        Section("Battery") {
+            LabeledContent("Level") { BatteryBadge(percent: battery.level, charging: battery.charging) }
+            LabeledContent("State", value: BatteryLine.label(battery.status))
+            if let left = battery.timeLeft { LabeledContent("Time remaining", value: left) }
+            if let celsius = battery.temperature {
+                LabeledContent("Temperature", value: Measurement(value: celsius, unit: UnitTemperature.celsius)
+                    .formatted(.measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))))
+            }
+            if let cycles = battery.cycles { LabeledContent("Charge cycles", value: cycles.formatted()) }
+        }
+    }
+}
+
 struct PhonePage: View {
     @EnvironmentObject private var state: AppState
 
@@ -755,6 +773,9 @@ struct PhonePage: View {
                             .task(id: "\(device.id) \(device.about?.colors ?? []) \(state.devices.first { $0.id == device.id }?.controls.system?.wirelessDebugging == true)") {
                                 await PhoneWallpaper.shared.refresh(device.id)
                             }
+                    }
+                    if let battery = state.devices.first(where: { $0.id == device.id })?.battery, Store.shared.syncBattery {
+                        BatterySection(battery: battery)
                     }
                     about(device, state.devices.first { $0.id == device.id })
                     BluetoothCallSettings()

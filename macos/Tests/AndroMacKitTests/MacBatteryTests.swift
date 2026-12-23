@@ -26,4 +26,15 @@ struct MacBatteryTests {
             }
         }
     }
+
+    @Test func timeLeft() throws {
+        let known = try #require(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: 47))
+        #expect(try JSONDecoder().decode(MacBattery.self, from: JSONEncoder().encode(known)) == known)
+        #expect(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: -1)?.minutesLeft == nil)
+        #expect(MacBattery(level: 64, charging: false, onAC: false, minutesLeft: 300)?.minutesLeft == 300)
+        // The estimate alone is not worth a message; learning it, or a new percent, is.
+        #expect(try !#require(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: 46)).isNews(after: known))
+        #expect(try known.isNews(after: #require(MacBattery(level: 64, charging: true, onAC: true))))
+        #expect(try #require(MacBattery(level: 65, charging: true, onAC: true, minutesLeft: 46)).isNews(after: known))
+    }
 }

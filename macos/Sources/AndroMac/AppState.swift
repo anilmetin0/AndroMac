@@ -34,6 +34,10 @@ final class AppState: ObservableObject {
         var charging: Bool
         var status: String
         var temperature: Double?
+        /// Minutes until full while it charges, until empty otherwise; nil without an estimate.
+        var minutesLeft: Int?
+        /// Charge cycles so far, where the phone tells (Android 14).
+        var cycles: Int?
         var updated: Date
     }
 

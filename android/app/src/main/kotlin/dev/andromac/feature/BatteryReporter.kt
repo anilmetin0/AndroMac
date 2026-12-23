@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import android.os.PowerManager
 import org.json.JSONObject
 import dev.andromac.core.Link
@@ -37,6 +38,7 @@ class BatteryReporter(context: Context, private val store: Store) {
     private var lastSentAt = 0L
     private var held: JSONObject? = null
     private val power = appContext.getSystemService(PowerManager::class.java)
+    private val batteryManager = appContext.getSystemService(BatteryManager::class.java)
 
     /** When the link comes up. */
     @Synchronized
@@ -103,7 +105,17 @@ class BatteryReporter(context: Context, private val store: Store) {
         val tempTenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         val temp = if (tempTenths == Int.MIN_VALUE) null else tempTenths / 10.0
 
-        val msg = Protocol.battery(level, charging, statusName(statusCode), temp)
+        // Android's own estimates: until full while it charges, until empty otherwise. Negative or
+        // null until it has watched the battery for a while.
+        val leftMs = when {
+            full -> null
+            charging -> batteryManager.computeChargeTimeRemaining()
+            Build.VERSION.SDK_INT >= 31 -> power.batteryDischargePrediction?.toMillis()
+            else -> null
+        }
+        val minutesLeft = leftMs?.let { it / 60_000 }?.takeIf { it in 1..Protocol.MAX_MINUTES_LEFT }?.toInt()
+        val cycles = if (Build.VERSION.SDK_INT >= 34) intent.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, 0).takeIf { it > 0 } else null
+        val msg = Protocol.battery(level, charging, statusName(statusCode), temp, minutesLeft, cycles)
         if (!chargeChanged && !power.isInteractive && Link.isConnected) {
             held = msg                       // newest wins; see the class comment
             lastLevel = level
