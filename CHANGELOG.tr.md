@@ -32,6 +32,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Telefonda iki ana ekran widget'ı.** Birinde Mac'in pili, çalan parça; pano, dosya ve kumanda düğmeleri var. Küçük olanı pili halka olarak gösteriyor.
 - **Mac'ler bulundukça listeleniyor.** Telefondaki liste sen bakarken doluyor, tanıdığı Mac işaretli görünüyor.
 - **Bu telefon hakkında.** Telefonun sayfası, Kablosuz hata ayıklama açıkken kendi ana ekran resmini, değilken duvar kâğıdının renklerini gösteriyor; modeli, Android sürümü, güvenlik güncellemesi ve adresi de orada.
+- **Kuantum bilgisayarlara hazır şifreleme.** macOS 26 ve sonrasında her bağlantının anahtarları ML-KEM-1024'ten de geliyor. Bugün kaydedilen trafiği ileride bir kuantum bilgisayar da açamaz.
 - **Bütün lisanslar elinin altında.** İki uygulama da içerdiği yazılımların lisans metinlerini ayarlarından açıyor.
 - **Takip edebildiğin güncellemeler.** Bekleyen güncelleme panelin en üstünde duruyor, penceresi neyin değiştiğini ve indirmenin ne kadar ilerlediğini gösteriyor, yeniden başlayınca aynı notlar Türkçe ya da İngilizce yine açılıyor.
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.

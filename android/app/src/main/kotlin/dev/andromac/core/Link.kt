@@ -21,7 +21,7 @@ object Link {
         data object Stopped : State
         data object Searching : State
         data class Connected(val peerName: String, val macBattery: Protocol.MacBattery? = null) : State
-        data class NeedsPairing(val peerKey: ByteArray, val peerName: String, val sas: String) : State
+        data class NeedsPairing(val peerKey: ByteArray, val peerName: String, val sas: String, val hybrid: Boolean) : State
         data class KeyChanged(val peerName: String, val sas: String) : State
     }
 
@@ -119,10 +119,10 @@ object Link {
     /**
      * Publishes [s] with [hello] already first in the send queue: nothing another thread sends can
      * go out ahead of it, and a Mac that has this phone's auto-connect off reads the hello first to
-     * decide whether to let it in (PROTOCOL §3).
+     * decide whether to let it in (PROTOCOL §3). Null when it has been sent already.
      */
-    internal fun attach(s: Session, hello: JSONObject) {
-        io.execute { write(s) { it.send(hello) } }
+    internal fun attach(s: Session, hello: JSONObject?) {
+        if (hello != null) io.execute { write(s) { it.send(hello) } }
         session = s
         // A copy the dead link swallowed goes again, first thing on the new one: only to the Mac it
         // was meant for, and only while it is still the latest thing the user copied.

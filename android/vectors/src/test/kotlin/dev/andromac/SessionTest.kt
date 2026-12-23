@@ -5,14 +5,20 @@
 package dev.andromac
 
 import dev.andromac.core.Crypto
+import dev.andromac.core.OlderPeerException
 import dev.andromac.core.Protocol
 import dev.andromac.core.Session
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.net.Socket
+import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertIsNot
 
 class SessionTest {
     @Test fun asciiScanChecksEveryLaneAndTailByte() {
@@ -45,5 +51,17 @@ class SessionTest {
             Crypto.randomBytes(32), key, byteArrayOf(), "").use { session ->
             messages.forEach { assertEquals(it, session.receive().getString("text")) }
         }
+    }
+
+    @Test fun aMacThatHangsUpOnTheHybridHandshakeIsAnOlderOne() {
+        val mac = Crypto.generateKeyPair()
+        fun dial(suite: Crypto.Suite) = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            val old = thread { server.accept().use { DataInputStream(it.getInputStream()).readFully(ByteArray(66)) } }
+            val phone = Socket(server.inetAddress, server.localPort)
+            runCatching { Session.connect(phone, mac.private, Crypto.encodePublic(mac.public), "", suite) { null } }
+                .exceptionOrNull().also { old.join() }
+        }
+        assertIs<OlderPeerException>(dial(Crypto.Suite.HYBRID))
+        assertIsNot<OlderPeerException>(dial(Crypto.Suite.CLASSIC))
     }
 }

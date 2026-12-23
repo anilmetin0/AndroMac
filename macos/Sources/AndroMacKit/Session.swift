@@ -73,10 +73,6 @@ public actor Session {
 
     // MARK: handshake (role B)
 
-    /// Handshake version byte (docs/PROTOCOL.md §2).
-    static let proto: UInt8 = 3
-    static let label = Data("AndroMac/v3".utf8)
-
     /// docs/PROTOCOL.md §2. If the peer's static key is not among `pinnedKeys`, throws
     /// `WireError.untrusted` and the connection is closed — the caller can then show the SAS to the
     /// user and pin it.
@@ -103,11 +99,17 @@ public actor Session {
             // 1. A -> B — the phone's ephemeral key only; its static key arrives in message 3,
             //    encrypted so that only the holder of our static private key can read it.
             let head = try await wire.receive(exactly: 1 + Crypto.pubLen)
-            guard head[head.startIndex] == Self.proto else {
+            guard let suite = Crypto.Suite(rawValue: head[head.startIndex]), suite.rawValue <= Crypto.Suite.best.rawValue else {
                 throw WireError.protocolError("unsupported protocol version: \(head[head.startIndex])")
             }
             let ePubA = Data(head.suffix(Crypto.pubLen))
             let peerEph = try Crypto.decodePublic(ePubA)
+            var offerA = ePubA, kemSecret = Data(), ctK = Data()
+            if suite == .hybrid, #available(macOS 26, *) {
+                let kemKey = try await wire.receive(exactly: Crypto.kemLen)
+                offerA += kemKey
+                (kemSecret, ctK) = try Crypto.encapsulate(to: kemKey)
+            }
 
             // 2. B -> A — e_B in the clear; s_B and the commitment c_B under the ephemeral-
             //    ephemeral secret. Commit to n_B before A reveals n_A, so neither side can
@@ -117,35 +119,37 @@ public actor Session {
             let ePubBData = Crypto.encodePublic(eph.publicKey)
             let nB = Crypto.randomBytes(Crypto.nonceLen)
             let cB = Crypto.commit(nB)
-            let h1 = Crypto.sha256(Self.label, ePubA, ePubBData)
+            let offerB = ePubBData + ctK
+            let h1 = suite.digest(offerA, offerB)
             // CAUTION: the DH names are written from the initiator's (A) point of view; on B the
             // peer roles are reversed.
             //   dh1 = ECDH(e_A, e_B)  ->  here ECDH(e_B, e_A)
             //   dh2 = ECDH(s_A, e_B)  ->  here ECDH(e_B, s_A)
             //   dh3 = ECDH(e_A, s_B)  ->  here ECDH(s_B, e_A)
-            let dh1 = try Crypto.ecdh(eph, peerEph)              // forward secrecy
+            // Forward secrecy: P-256, and ML-KEM's secret behind it. Both have to fall to read the rest.
+            let dh1 = try Crypto.ecdh(eph, peerEph) + kemSecret
             let dh3 = try Crypto.ecdh(staticKey, peerEph)        // B's identity
-            let ctB = try Crypto.seal(Crypto.hkdf(salt: h1, ikm: dh1, info: "AndroMac/v3 ee", count: 32), 0, sPubBData + cB)
-            try await wire.send(Data([Self.proto]) + ePubBData + ctB)
+            let ctB = try Crypto.seal(suite.hkdf(salt: h1, ikm: dh1, info: "\(suite.label) ee"), 0, sPubBData + cB)
+            try await wire.send(Data([suite.rawValue]) + offerB + ctB)
 
             // 3. A -> B — s_A, readable only with dh3. A phone that pinned a different key
             //    hangs up instead of sending this.
             let ctA = try await wire.receive(exactly: Crypto.pubLen + Crypto.tagLen)
             let sPubA: Data
             do {
-                sPubA = try Crypto.open(Crypto.hkdf(salt: h1, ikm: dh1 + dh3, info: "AndroMac/v3 es", count: 32), 0, ctA)
+                sPubA = try Crypto.open(suite.hkdf(salt: h1, ikm: dh1 + dh3, info: "\(suite.label) es"), 0, ctA)
             } catch {
                 throw WireError.protocolError("message 3 failed to open — no key agreement, or a MITM")
             }
             let peerStatic = try Crypto.decodePublic(sPubA)
 
-            let transcript = Crypto.sha256(Self.label, ePubA, ePubBData, ctB, ctA)
+            let transcript = suite.digest(offerA, offerB, ctB, ctA)
             let ikm = dh1
                 + (try Crypto.ecdh(eph, peerStatic))             // dh2: A's identity
                 + dh3
 
-            let kA2B = Crypto.hkdf(salt: transcript, ikm: ikm, info: "AndroMac a2b", count: 32)
-            let kB2A = Crypto.hkdf(salt: transcript, ikm: ikm, info: "AndroMac b2a", count: 32)
+            let kA2B = suite.hkdf(salt: transcript, ikm: ikm, info: "AndroMac a2b")
+            let kB2A = suite.hkdf(salt: transcript, ikm: ikm, info: "AndroMac b2a")
 
             // 3b. A -> B verification (transcript || n_A), 4. B -> A verification (transcript || n_B)
             let theirs: Data

@@ -22,7 +22,7 @@ import java.net.Socket
  *  3. The learned key pinned -> the session must come up, hello must arrive, and a message
  *     must go out.
  */
-fun runHandshakeClient(host: String, port: Int) {
+fun runHandshakeClient(host: String, port: Int, suite: Crypto.Suite) {
     val priv = privateFromScalar(ByteArray(32) { 0x11 })
     val pub = unhex(PUB1_HEX)
 
@@ -30,7 +30,7 @@ fun runHandshakeClient(host: String, port: Int) {
     var learned: ByteArray? = null
     connect(host, port) { socket ->
         try {
-            Session.connect(socket, priv, pub, "SelfTestMac", pinnedKeyFor = { null })
+            Session.connect(socket, priv, pub, "SelfTestMac", suite, pinnedKeyFor = { null })
             println("round1=UNEXPECTED_SUCCESS")
         } catch (e: UntrustedPeerException) {
             println("round1=untrusted sas=${e.sas} mismatch=${e.pinMismatch}")
@@ -50,7 +50,7 @@ fun runHandshakeClient(host: String, port: Int) {
     val wrong = pinned.copyOf().also { it[it.lastIndex] = (it[it.lastIndex].toInt() xor 1).toByte() }
     connect(host, port) { socket ->
         try {
-            Session.connect(socket, priv, pub, "SelfTestMac", pinnedKeyFor = { wrong })
+            Session.connect(socket, priv, pub, "SelfTestMac", suite, pinnedKeyFor = { wrong })
             println("round2=UNEXPECTED_SUCCESS")
         } catch (e: UntrustedPeerException) {
             println("round2=untrusted sas=${e.sas} mismatch=${e.pinMismatch}")
@@ -59,7 +59,7 @@ fun runHandshakeClient(host: String, port: Int) {
 
     // Round 3 — pinned
     connect(host, port) { socket ->
-        Session.connect(socket, priv, pub, "SelfTestMac", pinnedKeyFor = { pinned }).use { session ->
+        Session.connect(socket, priv, pub, "SelfTestMac", suite, pinnedKeyFor = { pinned }).use { session ->
             println("round3=connected sas=${session.sas}")
             val hello = session.receive()
             println("round3_hello=${hello.optString("t")} name=${hello.optString("name")}")

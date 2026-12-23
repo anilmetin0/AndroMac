@@ -624,7 +624,7 @@ actor Server {
 
         _ = await send([
             "t": "hello", "name": store.deviceName, "platform": "macos",
-            "proto": 3, "app": UpdateCheck.current.description,
+            "proto": 3, "handshake": Int(Crypto.Suite.best.rawValue), "app": UpdateCheck.current.description,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file", "mac_control"],
         ], to: deviceID)
         guard sessions[deviceID] === session else { return }

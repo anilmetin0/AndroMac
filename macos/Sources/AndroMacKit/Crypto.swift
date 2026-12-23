@@ -5,11 +5,45 @@
 import CryptoKit
 import Foundation
 
-/// P-256 ECDH + HKDF-SHA256 + AES-256-GCM. docs/PROTOCOL.md §2 and §4.
+/// P-256 ECDH, ML-KEM-1024, HKDF and AES-256-GCM. docs/PROTOCOL.md §2 and §4.
 /// Must stay byte-for-byte compatible with `Crypto.kt` on the Android side.
 public enum Crypto {
 
     public static let pubLen = 65      // X9.62 uncompressed
+    public static let kemLen = 1568    // ML-KEM-1024: the public key and the ciphertext are the same size
+
+    /// The two handshakes of docs/PROTOCOL.md §2. `hybrid` stays closed to a quantum computer that
+    /// gets a recording later.
+    public enum Suite: UInt8, Sendable {
+        case classic = 3, hybrid = 4
+
+        /// The best this Mac can do: CryptoKit has ML-KEM since macOS 26.
+        public static var best: Suite { if #available(macOS 26, *) { .hybrid } else { .classic } }
+
+        var label: String { "AndroMac/v\(rawValue)" }
+
+        func digest(_ parts: Data...) -> Data {
+            func run<H: HashFunction>(_ hash: H) -> Data {
+                var h = hash
+                h.update(data: Data(label.utf8))
+                for part in parts { h.update(data: part) }
+                return Data(h.finalize())
+            }
+            return self == .hybrid ? run(SHA384()) : run(SHA256())
+        }
+
+        public func hkdf(salt: Data, ikm: Data, info: String) -> SymmetricKey {
+            guard self == .hybrid else { return Crypto.hkdf(salt: salt, ikm: ikm, info: info, count: 32) }
+            return HKDF<SHA384>.deriveKey(inputKeyMaterial: SymmetricKey(data: ikm), salt: salt, info: Data(info.utf8), outputByteCount: 32)
+        }
+    }
+
+    /// A fresh secret, and the ciphertext that only the holder of `publicKey`'s private half opens.
+    @available(macOS 26, *)
+    static func encapsulate(to publicKey: Data) throws -> (secret: Data, ciphertext: Data) {
+        let result = try MLKEM1024.PublicKey(rawRepresentation: publicKey).encapsulate()
+        return (result.sharedSecret.withUnsafeBytes { Data($0) }, result.encapsulated)
+    }
 
     // MARK: keys
 

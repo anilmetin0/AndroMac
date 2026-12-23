@@ -45,7 +45,7 @@ private fun line(name: String, b: ByteArray) = println("$name=${hex(b)}")
 
 fun main(args: Array<String>) {
     if (args.getOrNull(0) == "handshake") {
-        runHandshakeClient(args.getOrElse(1) { "127.0.0.1" }, args[2].toInt())
+        runHandshakeClient(args.getOrElse(1) { "127.0.0.1" }, args[2].toInt(), Crypto.Suite.valueOf(args[3]))
         return
     }
 
@@ -67,6 +67,8 @@ fun main(args: Array<String>) {
     val ikm = ByteArray(96) { it.toByte() }
     line("hkdf_a2b", Crypto.hkdf(salt, ikm, "AndroMac a2b", 32))
     line("hkdf_b2a", Crypto.hkdf(salt, ikm, "AndroMac b2a", 32))
+
+    line("hkdf_384", Crypto.hkdf(salt, ikm, "AndroMac a2b", 32, Crypto.Suite.HYBRID.mac))
 
     line("nonce0", Crypto.nonce(0))
     line("nonce_big", Crypto.nonce(1_234_567_890))

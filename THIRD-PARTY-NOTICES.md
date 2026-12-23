@@ -1,7 +1,7 @@
 # Third-party notices
 
 The Android app contains the AndroidX and Kotlin libraries listed under
-[Android app](#android-app). Both apps contain iroh.
+[Android app](#android-app), and Bouncy Castle. Both apps contain iroh.
 
 ## iroh 2.0.0, in both apps
 
@@ -67,8 +67,8 @@ scrcpy with Homebrew; AndroMac then uses that copy.
 
 ## Android app
 
-The APK contains these libraries, unmodified apart from the build removing unused code. All of
-them are under the Apache License 2.0, whose text is in
+The APK contains these libraries, unmodified apart from the build removing unused code. All but
+[Bouncy Castle](#bouncy-castle-187) are under the Apache License 2.0, whose text is in
 [`android/app/licenses/Apache-2.0.txt`](android/app/licenses/Apache-2.0.txt) and in the APK as
 `assets/licenses/Apache-2.0.txt`, next to this file, AndroMac's own `LICENSE.txt` and `NOTICE.txt`.
 
@@ -112,3 +112,26 @@ Libraries by others, which AndroidX brings along:
 
 To list them again after an update, run this in `android/`:
 `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`.
+
+### Bouncy Castle 1.87
+
+- Source: https://github.com/bcgit/bc-java
+- Used for ML-KEM in the handshake with the Mac.
+
+```
+MIT License (https://opensource.org/licenses/MIT)
+
+Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sub license, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions: The above copyright notice and this
+permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```

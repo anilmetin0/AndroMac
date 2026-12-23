@@ -466,6 +466,9 @@ Eşleştirirken telefonla Mac anahtar değiş tokuş eder ve iki ekranda bu değ
 anahtarını hatırlar. Sonraki bağlantılar bu anahtarlarla şifrelenir, anahtarı uymayan cihaz
 reddedilir. Kayıtlı bir anahtar değişirse AndroMac onu kabul etmez, seni uyarır.
 
+Her bağlantının anahtarları kendine özeldir. macOS 26 ve sonrasında bu anahtarlar, kuantum bilgisayarlara
+dayanacak şekilde tasarlanmış ML-KEM-1024'ten de gelir; trafiğini kaydeden biri onu ileride de açamaz.
+
 Ne nereye gider:
 
 - Eşitlenen veriler Wi-Fi veya kendi VPN’in üzerinden doğrudan telefonla Mac arasında gider. Yalnız

@@ -60,7 +60,7 @@ class HomeActivity : ComponentActivity() {
     private var search by mutableStateOf<MacSearch?>(null)
 
     private sealed interface MainDialog {
-        class Pairing(val peer: String, val sas: String, val key: ByteArray) : MainDialog
+        class Pairing(val peer: String, val sas: String, val key: ByteArray, val hybrid: Boolean) : MainDialog
         class KeyChanged(val peer: String, val sas: String) : MainDialog
         class Update(val release: UpdateCheck.Release) : MainDialog
     }
@@ -77,7 +77,7 @@ class HomeActivity : ComponentActivity() {
                     pairingUi(R.string.pairing_title, false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
                     onConfirm = {
                         dialog = null
-                        store.pair(d.key, d.peer)
+                        store.pair(d.key, d.peer, d.hybrid)
                         LinkService.start(this, LinkService.ACTION_SWITCH)
                     },
                     onDismiss = {
@@ -353,7 +353,7 @@ class HomeActivity : ComponentActivity() {
             canSendFiles = paired && store.fileTransfer,
         )
 
-        if (state is Link.State.NeedsPairing) confirmPairing(state.peerName, state.sas, state.peerKey)
+        if (state is Link.State.NeedsPairing) confirmPairing(state)
     }
 
     /** By release number alone: two builds of one release speak the same protocol. */
@@ -420,7 +420,7 @@ class HomeActivity : ComponentActivity() {
 
     private fun onPairTapped() {
         when (val s = Link.state) {
-            is Link.State.NeedsPairing -> confirmPairing(s.peerName, s.sas, s.peerKey)
+            is Link.State.NeedsPairing -> confirmPairing(s)
             is Link.State.KeyChanged -> warnKeyChange(s.peerName, s.sas)
             else -> when {
                 needsLocalNetwork() -> pickAfterGrant = !store.isPaired
@@ -430,9 +430,9 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
-    private fun confirmPairing(peerName: String, sas: String, key: ByteArray) {
+    private fun confirmPairing(state: Link.State.NeedsPairing) {
         if (dialog is MainDialog.Pairing) return
-        dialog = MainDialog.Pairing(peerName, sas, key)
+        dialog = MainDialog.Pairing(state.peerName, state.sas, state.peerKey, state.hybrid)
     }
 
     private fun warnKeyChange(peerName: String, sas: String) {
