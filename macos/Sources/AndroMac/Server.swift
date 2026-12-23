@@ -701,7 +701,7 @@ actor Server {
     private func reportBattery(to deviceID: String) async {
         // Read after each suspension so a newer event cannot be followed by an older sample.
         guard let last = batteryPeers[deviceID], let battery = MacPowerSource.battery(),
-              last != battery, let json = try? JSONEncoder().encode(battery) else { return }
+              battery.isNews(after: last), let json = try? JSONEncoder().encode(battery) else { return }
         batteryPeers[deviceID] = battery
         _ = await send(json: json, to: deviceID)
     }
@@ -782,6 +782,8 @@ actor Server {
                 charging: msg["charging"] as? Bool ?? false,
                 status: msg["status"] as? String ?? "unknown",
                 temperature: msg["temp"] as? Double,
+                minutesLeft: (msg["minutes_left"] as? Int).flatMap(MacBattery.estimate),
+                cycles: (msg["cycles"] as? Int).flatMap { (1...100_000).contains($0) ? $0 : nil },
                 updated: Date()
             )
             let name = Store.shared.device(id: deviceID)?.name ?? ""

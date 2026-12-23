@@ -20,7 +20,8 @@ enum MacPowerSource {
                   let charging = values[kIOPSIsChargingKey] as? Bool,
                   let power = values[kIOPSPowerSourceStateKey] as? String else { continue }
             let percent = Int((100 * Double(current) / Double(maximum)).rounded())
-            return MacBattery(level: percent, charging: charging, onAC: power == kIOPSACPowerValue)
+            return MacBattery(level: percent, charging: charging, onAC: power == kIOPSACPowerValue,
+                              minutesLeft: values[charging ? kIOPSTimeToFullChargeKey : kIOPSTimeToEmptyKey] as? Int)
         }
         return nil
     }

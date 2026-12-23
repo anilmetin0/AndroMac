@@ -140,12 +140,14 @@ object Protocol {
         return MacAddresses(port.toInt(), hosts.distinctBy { it.second }.map { it.first })
     }
 
-    data class MacBattery(val level: Int, val charging: Boolean, val onAC: Boolean) {
+    /** [minutesLeft] runs until full while it charges, until empty otherwise; null without an estimate. */
+    data class MacBattery(val level: Int, val charging: Boolean, val onAC: Boolean, val minutesLeft: Int? = null) {
         fun json() = JSONObject()
             .put("t", T_MAC_BATTERY)
             .put("level", level)
             .put("charging", charging)
             .put("on_ac", onAC)
+            .apply { if (minutesLeft != null) put("minutes_left", minutesLeft) }
 
         fun label(name: String?, locale: Locale, chargingLabel: String, pluggedInLabel: String): String {
             val percent = NumberFormat.getPercentInstance(locale).format(level / 100.0)
@@ -158,13 +160,16 @@ object Protocol {
         }
     }
 
+    /** Two weeks: no phone or laptop lasts longer, so more than that is a broken estimate. */
+    const val MAX_MINUTES_LEFT = 20_160
+
     fun readMacBattery(message: JSONObject): MacBattery? {
         if (message.opt("t") != T_MAC_BATTERY) return null
         val level = (message.opt("level") as? Number)?.toDouble() ?: return null
         if (level !in 0.0..100.0 || level != level.toInt().toDouble()) return null
         val charging = message.opt("charging") as? Boolean ?: return null
         val onAC = message.opt("on_ac") as? Boolean ?: return null
-        return MacBattery(level.toInt(), charging, onAC)
+        return MacBattery(level.toInt(), charging, onAC, message.optInt("minutes_left", -1).takeIf { it in 1..MAX_MINUTES_LEFT })
     }
 
     /** What the phone may control on the Mac. [volume] is null for an output without one (HDMI). */
@@ -196,12 +201,14 @@ object Protocol {
         .put("t", T_UPDATE_CHANNEL)
         .put("nightly", nightly)
 
-    fun battery(level: Int, charging: Boolean, status: String, tempC: Double?) = JSONObject()
+    fun battery(level: Int, charging: Boolean, status: String, tempC: Double?, minutesLeft: Int?, cycles: Int?) = JSONObject()
         .put("t", T_BATTERY)
         .put("level", level)
         .put("charging", charging)
         .put("status", status)
         .apply { if (tempC != null) put("temp", tempC) }
+        .apply { if (minutesLeft != null) put("minutes_left", minutesLeft) }
+        .apply { if (cycles != null) put("cycles", cycles) }
         .put("ts", System.currentTimeMillis())
 
     /** Ringer and media volume, plus whether Do Not Disturb access lets the Mac silence the phone. */

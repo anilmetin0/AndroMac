@@ -55,7 +55,7 @@ enum DemoMode {
                 id: phone.id,
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
-                                          temperature: 29.4, updated: Date()),
+                                          temperature: 29.4, minutesLeft: 31, cycles: 214, updated: Date()),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "apps", "disconnect"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
@@ -64,7 +64,7 @@ enum DemoMode {
                 id: tablet.id,
                 name: tablet.name,
                 battery: AppState.Battery(level: 41, charging: false, status: "discharging",
-                                          temperature: 27.1, updated: Date()),
+                                          temperature: 27.1, minutesLeft: 560, updated: Date()),
                 caps: ["clipboard", "file"],
                 host: "192.168.1.57"
             ),

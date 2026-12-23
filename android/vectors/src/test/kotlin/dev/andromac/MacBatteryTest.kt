@@ -29,6 +29,15 @@ class MacBatteryTest {
         }
     }
 
+    @Test fun timeLeft() {
+        val known = Protocol.MacBattery(64, charging = true, onAC = true, minutesLeft = 47)
+        assertEquals(known, Protocol.readMacBattery(JSONObject(known.json().toString())))
+        for (bad in listOf("-1", "0", "99999", "\"x\"")) {
+            val json = """{"t":"mac_battery","level":64,"charging":true,"on_ac":true,"minutes_left":$bad}"""
+            assertEquals(known.copy(minutesLeft = null), Protocol.readMacBattery(JSONObject(json)), bad)
+        }
+    }
+
     @Test fun formatsChargeAndPowerState() {
         val battery = Protocol.MacBattery(64, charging = true, onAC = true)
         assertEquals(

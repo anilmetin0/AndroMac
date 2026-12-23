@@ -269,13 +269,16 @@ the link was down stays as it is on the other side.
 {"t":"battery","level":72,"charging":true,"status":"charging","temp":29.4,"ts":1750000000000}
 ```
 `status` is one of `charging|discharging|full|not_charging|unknown`. `temp` is in °C and optional.
+Optional: `minutes_left`, Android's estimate until full while charging and until empty otherwise,
+and `cycles`, the charge cycles so far.
 
 ### `mac_battery`, macOS → Android
 ```json
 {"t":"mac_battery","level":64,"charging":true,"on_ac":true}
 ```
 `level` is an integer percentage from 0 to 100. `charging` reports active charging, and `on_ac`
-reports external power, including while charging is paused or the battery is full.
+reports external power, including while charging is paused or the battery is full. `minutes_left`,
+optional, runs until full while charging and until empty otherwise; a change of it alone sends nothing.
 The Mac sends the report after its hello on an admitted session, then when the level changes by
 at least one percentage point or either power flag changes. IOKit delivers the events without
 polling. Macs without an internal battery send no report.

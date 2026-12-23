@@ -1213,6 +1213,17 @@ struct ClipRow: View {
     }
 }
 
+extension AppState.Battery {
+    /// "Full in 47 min" while it charges, "9 hr left" otherwise; nil while the phone has no estimate.
+    var timeLeft: String? {
+        guard let minutesLeft else { return nil }
+        // Minutes stop meaning anything once there are many hours.
+        let units: Set<Duration.UnitsFormatStyle.Unit> = minutesLeft < 600 ? [.hours, .minutes] : [.days, .hours]
+        let time = Duration.seconds(minutesLeft * 60).formatted(.units(allowed: units, width: .abbreviated))
+        return charging ? String(localized: "Full in \(time)") : String(localized: "\(time) left")
+    }
+}
+
 /// One phone's battery, compact enough for the phone's header line: the level glyph, the
 /// percentage and a bolt while charging. The state and temperature are in the tooltip. The only
 /// place the panel prints this phone's percentage.
@@ -1221,19 +1232,33 @@ struct BatteryLine: View {
     let battery: AppState.Battery
 
     var body: some View {
-        BatteryBadge(percent: battery.level, charging: battery.charging)
+        // The time goes first when a long line has no room for it; the tooltip still has it.
+        ViewThatFits(in: .horizontal) {
+            if let timeLeft = battery.timeLeft {
+                HStack(spacing: Theme.Space.tight) {
+                    badge
+                    Text(verbatim: "·")
+                    Text(timeLeft)
+                }
+                .fixedSize()
+            }
+            badge
+        }
             .help(detail)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "Battery \(battery.level)%, \(detail)"))
     }
 
+    private var badge: some View { BatteryBadge(percent: battery.level, charging: battery.charging) }
+
     private var detail: String {
         var parts = [Self.label(battery.status)]
+        if let timeLeft = battery.timeLeft { parts.append(timeLeft) }
         if let t = battery.temperature { parts.append(String(format: "%.0f°C", t)) }
         return parts.joined(separator: " · ")
     }
 
-    private static func label(_ status: String) -> String {
+    static func label(_ status: String) -> String {
         switch status {
         case "charging": return String(localized: "charging")
         case "full": return String(localized: "full")

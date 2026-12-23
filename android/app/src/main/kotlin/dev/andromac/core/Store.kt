@@ -9,6 +9,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -325,13 +328,17 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
         set(v) = prefs.edit().putBoolean(K_SHOW_MAC_BATTERY, v).apply()
 
-    fun macBatteryLabel(state: Link.State.Connected, includeName: Boolean = true): String? =
-        state.macBattery?.takeIf { showMacBattery }?.label(
-            state.peerName.takeIf { includeName },
-            app.resources.configuration.locales[0],
-            app.getString(R.string.mac_battery_charging),
-            app.getString(R.string.mac_battery_plugged_in),
-        )
+    fun macBatteryLabel(state: Link.State.Connected, includeName: Boolean = true): String? {
+        val battery = state.macBattery?.takeIf { showMacBattery } ?: return null
+        val locale = app.resources.configuration.locales[0]
+        val time = battery.minutesLeft?.let { minutes ->
+            val parts = listOf(Measure(minutes / 60, MeasureUnit.HOUR), Measure(minutes % 60, MeasureUnit.MINUTE)).filter { it.number != 0 }
+            MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT).formatMeasures(*parts.toTypedArray())
+        }
+        val charging = time?.let { app.getString(R.string.mac_battery_full_in, it) } ?: app.getString(R.string.mac_battery_charging)
+        val label = battery.label(state.peerName.takeIf { includeName }, locale, charging, app.getString(R.string.mac_battery_plugged_in))
+        return if (time != null && !battery.onAC) "$label · ${app.getString(R.string.mac_battery_left, time)}" else label
+    }
 
     fun observeShowMacBattery(onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
