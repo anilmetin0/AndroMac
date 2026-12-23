@@ -18,12 +18,16 @@ trap cleanup EXIT
 
 ( cd macos && swift build -c release --product andromac-selftest >/dev/null )
 
+fail() { echo "✗ $1" >&2; exit 1; }
+
+# Both handshakes of PROTOCOL §2. HYBRID needs macOS 26 or later on this side.
+for suite in CLASSIC HYBRID; do
 macos/.build/release/andromac-selftest handshake "$PORT" > "$TMP/mac.txt" 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do grep -q "^listening=" "$TMP/mac.txt" 2>/dev/null && break; sleep 0.1; done
 grep -q "^listening=" "$TMP/mac.txt" || { echo "✗ responder did not start"; cat "$TMP/mac.txt"; exit 1; }
 
-( cd android && ./gradlew -q --console=plain :vectors:run --args="handshake 127.0.0.1 $PORT" ) > "$TMP/android.txt" 2>&1 || true
+( cd android && ./gradlew -q --console=plain :vectors:run --args="handshake 127.0.0.1 $PORT $suite" ) > "$TMP/android.txt" 2>&1 || true
 wait "$PID" 2>/dev/null || true
 PID=""
 
@@ -31,7 +35,6 @@ echo "--- macOS (responder) ---"; cat "$TMP/mac.txt"
 echo "--- Android (initiator) ---";  cat "$TMP/android.txt"
 echo
 
-fail() { echo "✗ $1" >&2; exit 1; }
 mac_sas1=$(sed -n 's/^round1=untrusted sas=\([0-9]*\).*/\1/p' "$TMP/mac.txt")
 and_sas1=$(sed -n 's/^round1=untrusted sas=\([0-9]*\).*/\1/p' "$TMP/android.txt")
 mac_sas2=$(sed -n 's/^round3=connected sas=\([0-9]*\).*/\1/p' "$TMP/mac.txt")
@@ -52,4 +55,5 @@ and_seq=$(sed -n "s/^round3_seq=//p" "$TMP/android.txt")
 [[ "$and_seq" == "$expected" ]] || fail "Android counter sequence broken: '$and_seq'"
 [[ "$mac_seq" == "$expected" ]] || fail "macOS counter sequence broken: '$mac_seq'"
 
-echo "✓ Handshake matches — SAS $mac_sas1 then $mac_sas2, 12 frames in order each way"
+echo "✓ $suite handshake matches — SAS $mac_sas1 then $mac_sas2, 12 frames in order each way"
+done

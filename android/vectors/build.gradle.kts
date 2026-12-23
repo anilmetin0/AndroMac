@@ -46,6 +46,7 @@ kotlin {
 dependencies {
     // Session.kt uses org.json; it ships with the Android platform but not with a plain JVM.
     implementation("org.json:json:20261213")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     testImplementation(kotlin("test"))
 }
 

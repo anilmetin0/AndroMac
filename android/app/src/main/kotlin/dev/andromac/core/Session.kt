@@ -25,6 +25,9 @@ class UntrustedPeerException(
     val pinMismatch: Boolean,
 ) : IOException(if (pinMismatch) "pinned key changed" else "device not paired")
 
+/** The peer hung up on the hybrid handshake before answering it, as an AndroMac or a macOS too old for it does. */
+class OlderPeerException(cause: IOException) : IOException("no answer to the hybrid handshake", cause)
+
 /**
  * A docs/PROTOCOL.md §2/§4 session running over an already established TCP socket.
  * Android is always the initiator (role A).
@@ -84,8 +87,6 @@ class Session internal constructor(
 
     companion object {
         const val MAX_FRAME = 1 shl 20      // 1 MiB, PROTOCOL §4
-        private const val PROTO: Byte = 3   // handshake version byte, PROTOCOL §2
-        private val LABEL = "AndroMac/v3".toByteArray(Charsets.UTF_8)
 
         // One sign check per eight bytes on large authenticated frames. A set high bit survives OR.
         internal fun isAscii(bytes: ByteArray): Boolean {
@@ -121,6 +122,9 @@ class Session internal constructor(
          * ([UntrustedPeerException] with `pinMismatch = true` and no SAS). With no pin, the
          * handshake completes, the peer proves its key, and the exception carries the SAS to
          * show; the socket is closed either way.
+         *
+         * [OlderPeerException] can only come with [Crypto.Suite.HYBRID]. Whether to go on without
+         * ML-KEM is the caller's call: never with a Mac that has done it before.
          */
         @Throws(IOException::class)
         fun connect(
@@ -128,6 +132,7 @@ class Session internal constructor(
             staticPriv: PrivateKey,
             staticPubBytes: ByteArray,
             peerName: String,
+            suite: Crypto.Suite,
             pinnedKeyFor: (claimed: ByteArray) -> ByteArray?,
         ): Session {
             val input = DataInputStream(socket.getInputStream().buffered())
@@ -138,23 +143,33 @@ class Session internal constructor(
             //    that merely answers on the port never learns this phone's identity key.
             val eph = Crypto.generateKeyPair()
             val ePubA = Crypto.encodePublic(eph.public)
-            output.write(byteArrayOf(PROTO))
-            output.write(ePubA)
-            output.flush()
+            val kem = if (suite == Crypto.Suite.HYBRID) Crypto.Kem() else null
+            val offerA = ePubA + (kem?.public ?: ByteArray(0))
+            output.write(byteArrayOf(suite.version))
+            output.write(offerA)
 
             // 2. B -> A — e_B in the clear, then s_B and the nonce commitment c_B encrypted under
             //    the ephemeral-ephemeral secret. B commits to n_B before it sees n_A.
-            val proto = input.read()
-            if (proto == -1) throw EOFException("connection dropped during the handshake")
-            if (proto != PROTO.toInt()) throw IOException("unsupported protocol version: $proto")
+            val proto = try {
+                output.flush()
+                input.read().also { if (it == -1) throw EOFException("connection dropped during the handshake") }
+            } catch (e: java.net.SocketTimeoutException) {
+                throw e
+            } catch (e: IOException) {
+                throw if (kem != null) OlderPeerException(e) else e
+            }
+            if (proto != suite.version.toInt()) throw IOException("unsupported protocol version: $proto")
             val ePubB = ByteArray(Crypto.PUB_LEN).also(input::readFully)
+            val ctK = ByteArray(if (kem != null) Crypto.KEM_LEN else 0).also(input::readFully)
             val ctB = ByteArray(Crypto.PUB_LEN + Crypto.NONCE_LEN + Crypto.TAG_LEN).also(input::readFully)
 
             val peerEph: PublicKey = Crypto.decodePublic(ePubB)   // on-curve validation happens here
-            val h1 = Crypto.sha256(LABEL, ePubA, ePubB)
-            val dh1 = Crypto.ecdh(eph.private, peerEph)           // forward secrecy
+            val offerB = ePubB + ctK
+            val h1 = suite.digest(offerA, offerB)
+            // Forward secrecy: P-256, and ML-KEM's secret behind it. Both have to fall to read the rest.
+            val dh1 = Crypto.ecdh(eph.private, peerEph) + (kem?.open(ctK) ?: ByteArray(0))
             val ptB = try {
-                Crypto.open(Crypto.hkdf(h1, dh1, "AndroMac/v3 ee", 32), 0, ctB)
+                Crypto.open(Crypto.hkdf(h1, dh1, "${suite.label} ee", 32, suite.mac), 0, ctB)
             } catch (e: Exception) {
                 socket.close()
                 throw IOException("message 2 failed to open — key agreement mismatch", e)
@@ -174,15 +189,15 @@ class Session internal constructor(
 
             // 3. A -> B — s_A encrypted so that only the holder of s_B's private key can read it.
             val dh3 = Crypto.ecdh(eph.private, peerStatic)        // identity of B
-            val ctA = Crypto.seal(Crypto.hkdf(h1, dh1 + dh3, "AndroMac/v3 es", 32), 0, staticPubBytes)
+            val ctA = Crypto.seal(Crypto.hkdf(h1, dh1 + dh3, "${suite.label} es", 32, suite.mac), 0, staticPubBytes)
             output.write(ctA)
 
-            val transcript = Crypto.sha256(LABEL, ePubA, ePubB, ctB, ctA)
+            val transcript = suite.digest(offerA, offerB, ctB, ctA)
             val ikm = dh1 +
                 Crypto.ecdh(staticPriv, peerEph) +             // dh2: identity of A
                 dh3
-            val sendKey = Crypto.hkdf(transcript, ikm, "AndroMac a2b", 32)
-            val recvKey = Crypto.hkdf(transcript, ikm, "AndroMac b2a", 32)
+            val sendKey = Crypto.hkdf(transcript, ikm, "AndroMac a2b", 32, suite.mac)
+            val recvKey = Crypto.hkdf(transcript, ikm, "AndroMac b2a", 32, suite.mac)
 
             // 3./4. Confirmation round — nonce 0, plaintext = transcript || own nonce. Sent in
             //    the same flush as ct_A.

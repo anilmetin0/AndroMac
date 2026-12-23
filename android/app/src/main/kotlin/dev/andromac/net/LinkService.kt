@@ -26,6 +26,7 @@ import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.util.Log
 import dev.andromac.R
+import dev.andromac.core.Crypto
 import dev.andromac.core.Link
 import dev.andromac.core.MacPick
 import dev.andromac.core.NetworkInfo
@@ -33,6 +34,7 @@ import dev.andromac.core.Protocol
 import dev.andromac.core.ReconnectPolicy
 import dev.andromac.core.Session
 import dev.andromac.core.Store
+import dev.andromac.core.OlderPeerException
 import dev.andromac.core.UntrustedPeerException
 import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.ClipboardBridge
@@ -247,6 +249,9 @@ class LinkService : Service() {
      */
     private val notOurs: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private var notOursNet: String? = null
+
+    /** Where the hybrid handshake went unanswered since this service started: an AndroMac before 2.0, or macOS before 26. */
+    private val classicOnly = mutableSetOf<String>()
     /**
      * The user chose this Mac from the list: no other saved one is dialled in its place until it
      * has answered or the network changes.
@@ -332,13 +337,19 @@ class LinkService : Service() {
             val expectedKey = store.pairedKey
             for (dialed in dial(discovery)) {
                 val (socket, peerName, peer, otherPeers) = dialed
+                val suite = if (addressOf(socket) in classicOnly) Crypto.Suite.CLASSIC else Crypto.Suite.HYBRID
                 try {
                     socket.use { s ->
                         s.soTimeout = HANDSHAKE_TIMEOUT_MS
                         // Numeric addresses and DNS are only hints. Every paired dial checks the pin.
-                        val session = Session.connect(
-                            s, priv, pub, peerName, pinnedKeyFor = { if (mayTake(it)) it else expectedKey },
-                        )
+                        val session = Session.connect(s, priv, pub, peerName, suite) { claimed ->
+                            // Someone in between could have cut the hybrid attempt short.
+                            if (suite == Crypto.Suite.CLASSIC && store.isHybrid(claimed)) {
+                                classicOnly -= addressOf(s)
+                                throw IOException("a Mac that knows ML-KEM answered without it")
+                            }
+                            if (mayTake(claimed)) claimed else expectedKey
+                        }
                         if (!expectedKey.contentEquals(store.pairedKey)) return@use
                         // Another saved Mac, which has proven its key by now.
                         store.otherMac(session.peerStaticPub)?.let(store::activate)
@@ -354,7 +365,8 @@ class LinkService : Service() {
                         // Reached over a VPN, the LAN this phone is on says nothing about the Mac's.
                         val onLan = connection?.network?.let { it in lanNetworks } == true
                         store.seenMac(session.peerStaticPub, host, endpoint, if (onLan) networkKey() else null)
-                        serve(session, peerName)
+                        if (suite == Crypto.Suite.HYBRID) store.rememberHybrid(session.peerStaticPub)
+                        serve(session, peerName, s, suite)
                         store.seenMac(session.peerStaticPub, host)
                     }
                     // Restart the ladder only once the Mac's hello admitted the link.
@@ -379,7 +391,7 @@ class LinkService : Service() {
                     wakeups.drainPermits()       // a wake left from before the question is no answer to it
                     Link.setState(
                         if (e.pinMismatch) Link.State.KeyChanged(e.peerName, e.sas)
-                        else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas)
+                        else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas, suite == Crypto.Suite.HYBRID)
                     )
                     note(
                         if (e.pinMismatch) getString(R.string.fgs_key_changed)
@@ -387,6 +399,11 @@ class LinkService : Service() {
                     )
                     await(0)
                     continue@reconnect
+                } catch (e: OlderPeerException) {
+                    classicOnly += addressOf(socket)
+                    connectRequested = connectRequested || dialRequested
+                    attempt = 0
+                    continue@reconnect           // once per address: the next dial goes without ML-KEM
                 } catch (e: IOException) {
                     Log.i(Link.TAG, "connection failed: ${e.message}")
                 } catch (e: Exception) {
@@ -404,6 +421,9 @@ class LinkService : Service() {
             if (store.isPaired || pairingRequested) sleepBackoff()
         }
     }
+
+    /** Every way in through [Remote] ends on this phone, so those share one entry. */
+    private fun addressOf(socket: Socket) = socket.inetAddress?.hostAddress.orEmpty()
 
     private data class Dial(
         val socket: Socket, val name: String, val peer: MacPick.Peer? = null,
@@ -520,7 +540,32 @@ class LinkService : Service() {
     }
 
     /** The session is up: process messages. Blocks and does not return until the link drops. */
-    private fun serve(session: Session, peerName: String) {
+    /**
+     * The Mac's first message in a session without ML-KEM, for which this phone has said no more than its
+     * hello. Null when that was all: the Mac knows ML-KEM after all, so somebody dropped the first
+     * attempt, by chance or not, or it did not let this phone in. The next dial tries ML-KEM again.
+     */
+    private fun firstWithoutKem(session: Session, socket: Socket, hello: JSONObject): JSONObject? {
+        socket.soTimeout = HANDSHAKE_TIMEOUT_MS
+        val first = try {
+            session.send(hello)
+            session.receive()
+        } catch (e: Exception) {
+            Log.i(Link.TAG, "no hello from the Mac: ${e.message}")
+            null
+        }
+        socket.soTimeout = READ_TIMEOUT_MS
+        val isHello = first?.optString("t") == Protocol.T_HELLO
+        if (isHello && first.optInt("handshake") < Crypto.Suite.HYBRID.version) return first
+        classicOnly -= addressOf(socket)
+        if (isHello) {
+            store.rememberHybrid(session.peerStaticPub)
+            backoffIndex = 0
+        } else if (first != null) handle(first, session)
+        return null
+    }
+
+    private fun serve(session: Session, peerName: String, socket: Socket, suite: Crypto.Suite) {
         current = session
         // A Connect now tapped while this dial was under way counts for it, and is used up by it.
         val connect = dialRequested || connectRequested
@@ -530,7 +575,11 @@ class LinkService : Service() {
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
         // at the same moment would never be read (both sides stuck on a full socket buffer).
-        Link.attach(session, Protocol.hello(store.deviceName, currentVersion().toString(), phone, store.autoConnect, store.autoConnectChanged, connect))
+        val hello = Protocol.hello(store.deviceName, currentVersion().toString(), phone, store.autoConnect, store.autoConnectChanged, connect)
+        val classic = suite == Crypto.Suite.CLASSIC
+        val first = if (classic) firstWithoutKem(session, socket, hello) else null
+        if (classic && first == null) { current = null; return }
+        Link.attach(session, if (classic) null else hello)
         Link.setState(Link.State.Connected(peerName))
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
@@ -542,6 +591,7 @@ class LinkService : Service() {
         FileTransfer.onSessionStarted(this)
 
         try {
+            first?.let { handle(it, session) }
             while (running) {
                 val msg = try {
                     session.receive()

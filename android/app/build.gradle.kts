@@ -71,8 +71,13 @@ android {
     packaging {
         // iroh's and JNA's libraries for desktop systems, which come along in their jars.
         resources.excludes += listOf("darwin-*/**", "linux-*/**", "win32-*/**", "com/sun/jna/**/*.{so,dll,jnilib,a}")
-        // Compressed in the APK: a download from GitHub is a third of the size.
-        jniLibs.useLegacyPackaging = true
+        // Texts of a certificate checker AndroMac does not use.
+        resources.excludes += "org/bouncycastle/x509/**"
+        // iroh is 5 MB for each processor. Phones with a 64-bit one get it, on the rest AndroMac works
+        // without remote access (net/Remote.kt). The small libraries stay, or it would not install there.
+        jniLibs.excludes += listOf("lib/armeabi-v7a/libiroh_ffi.so", "lib/x86_64/libiroh_ffi.so")
+        // Compressed in the APK: a download from GitHub is a third of the size. Play compresses its own.
+        jniLibs.useLegacyPackaging = !play
     }
 
     buildFeatures {
@@ -100,7 +105,7 @@ val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }
 
 // Only the screens use Compose (activity-compose, Material 3); org.json, javax.crypto and
-// NsdManager ship with the platform, so the link, features and receivers need only iroh.
+// NsdManager ship with the platform, so the link, features and receivers need only the last two.
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
@@ -110,4 +115,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     // Reaching the Mac from another network without a VPN (net/Remote.kt).
     implementation("computer.iroh:iroh-android:2.0.0")
+    // ML-KEM for the handshake (core/Crypto.kt). R8 leaves about a dozen of its classes in.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }

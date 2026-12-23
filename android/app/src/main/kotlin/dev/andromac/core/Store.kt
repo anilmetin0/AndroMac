@@ -183,6 +183,8 @@ class Store(context: Context) {
         val network: String? = null,
         /** Its way in from another network, null while the Mac has that off. */
         val remote: Protocol.Remote? = null,
+        /** It has done the handshake with ML-KEM, so one without it is no longer good enough. */
+        val hybrid: Boolean = false,
     )
 
     /**
@@ -202,6 +204,7 @@ class Store(context: Context) {
                             optString("manual_address").ifEmpty { null },
                             optString("network").ifEmpty { null },
                             optJSONObject("remote")?.let(Protocol::readRemote),
+                            optBoolean("hybrid"),
                         )
                     }
                 }
@@ -229,7 +232,7 @@ class Store(context: Context) {
             a.put(JSONObject().put("k", it.key).put("n", it.name).put("h", it.host).put("s", it.lastSeen)
                 .put("endpoint", it.endpoint).put("mac_addresses", it.addresses?.json())
                 .put("manual_address", it.manualAddress).put("network", it.network)
-                .put("remote", it.remote?.json()))
+                .put("remote", it.remote?.json()).put("hybrid", it.hybrid))
         }
         prefs.edit().putString(K_SAVED_MACS, a.toString()).apply()
     }
@@ -255,6 +258,14 @@ class Store(context: Context) {
             writeMacs(list.map { if (it.key == id) it.copy(remote = value) else it })
         }
     }
+
+    fun rememberHybrid(key: ByteArray) = synchronized(LOCK) {
+        val id = b64(key)
+        val list = savedMacs
+        if (list.any { it.key == id && !it.hybrid }) writeMacs(list.map { if (it.key == id) it.copy(hybrid = true) else it })
+    }
+
+    fun isHybrid(key: ByteArray): Boolean = b64(key).let { id -> savedMacs.any { it.key == id && it.hybrid } }
 
     /**
      * The Mac with [key] answered from [host], or its session just ended: remember both, and when.
@@ -316,11 +327,12 @@ class Store(context: Context) {
         unpair()
     }
 
-    /** The user confirmed the code: this Mac is the active one from here on. */
-    fun pair(key: ByteArray, name: String) = synchronized(LOCK) {
+    /** The user confirmed the code: this Mac is the active one from here on. [hybrid]: it was shown with ML-KEM. */
+    fun pair(key: ByteArray, name: String, hybrid: Boolean) = synchronized(LOCK) {
         unpairKeepingSaved()     // the link may be back on the Mac in use before while the code was compared
         pairedKey = key
         pairedName = name
+        if (hybrid) rememberHybrid(key)
     }
 
     /** The new pairing came to nothing: back to the Mac it was to replace. False when there is none. */

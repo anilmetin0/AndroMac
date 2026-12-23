@@ -1,7 +1,7 @@
 # Security policy
 
-AndroMac pairs two devices with a Noise-KK-style handshake over P-256 and carries every
-application message inside AES-256-GCM. A flaw in that path is the one class of bug that can
+AndroMac pairs two devices with a Noise-KK-style handshake over P-256 and ML-KEM-1024 and carries
+every application message inside AES-256-GCM. A flaw in that path is the one class of bug that can
 expose a user's notifications, clipboard or identity key, so it is handled privately.
 
 ## Supported versions
@@ -76,7 +76,8 @@ Out of scope:
 
 ## Design notes a report should account for
 
-- Both sides implement the same crypto independently, CryptoKit on macOS and JCE on Android.
+- Both sides implement the same crypto independently, CryptoKit on macOS and JCE on Android, where
+  ML-KEM comes from Bouncy Castle.
   `scripts/verify-crypto.sh` compares them vector by vector and `scripts/verify-handshake.sh`
   runs the real session code over loopback. Run both before concluding that one side is wrong.
 - The Android identity key is stored wrapped, with an AES-256-GCM key that cannot leave the
@@ -84,6 +85,8 @@ Out of scope:
   known ceiling of doing P-256 in software outside the keystore, and it is documented
   here so it does not count as a finding on its own. A way to reach that memory from another app
   is a finding.
+- ML-KEM needs macOS 26 on the Mac. With macOS 14 and 15 the key exchange is P-256 alone. A Mac that
+  has used ML-KEM once is refused without it, and getting around that is a finding.
 - If the Android Keystore refuses to wrap the key, which some devices do, the key is stored
   unwrapped in the app's private storage, so the phone can still pair.
 - The Bonjour TXT record carries no key material, only a device name and the protocol version.

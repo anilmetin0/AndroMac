@@ -4,6 +4,12 @@
 
 package dev.andromac.core
 
+import org.bouncycastle.crypto.generators.MLKEMKeyPairGenerator
+import org.bouncycastle.crypto.kems.MLKEMExtractor
+import org.bouncycastle.crypto.params.MLKEMKeyGenerationParameters
+import org.bouncycastle.crypto.params.MLKEMParameters
+import org.bouncycastle.crypto.params.MLKEMPrivateKeyParameters
+import org.bouncycastle.crypto.params.MLKEMPublicKeyParameters
 import java.security.AlgorithmParameters
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -25,10 +31,30 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * P-256 ECDH + HKDF-SHA256 + AES-256-GCM. The counterpart of docs/PROTOCOL.md §2 and §4.
- * No third-party dependencies; everything here comes from the platform JCE.
+ * P-256 ECDH, ML-KEM-1024, HKDF and AES-256-GCM. The counterpart of docs/PROTOCOL.md §2 and §4.
+ * All from the platform JCE but ML-KEM, which it has only on the newest Android: that is Bouncy Castle's.
  */
 object Crypto {
+
+    /** The two handshakes of docs/PROTOCOL.md §2. [HYBRID] stays closed to a quantum computer that gets a recording later. */
+    enum class Suite(val version: Byte, val hash: String, val mac: String) {
+        CLASSIC(3, "SHA-256", "HmacSHA256"),
+        HYBRID(4, "SHA-384", "HmacSHA384");
+
+        val label = "AndroMac/v$version"
+        fun digest(vararg parts: ByteArray): ByteArray =
+            MessageDigest.getInstance(hash).apply { update(label.toByteArray()); parts.forEach(::update) }.digest()
+    }
+
+    const val KEM_LEN = 1568        // ML-KEM-1024: the public key and the ciphertext are the same size
+
+    /** One connection's ML-KEM-1024 key pair. The Mac answers [public] with a secret only [open] gets at. */
+    class Kem {
+        private val pair = MLKEMKeyPairGenerator()
+            .apply { init(MLKEMKeyGenerationParameters(SecureRandom(), MLKEMParameters.ml_kem_1024)) }.generateKeyPair()
+        val public: ByteArray = (pair.public as MLKEMPublicKeyParameters).encoded
+        fun open(ciphertext: ByteArray): ByteArray = MLKEMExtractor(pair.private as MLKEMPrivateKeyParameters).extractSecret(ciphertext)
+    }
 
     const val PUB_LEN = 65          // X9.62 uncompressed: 0x04 || X(32) || Y(32)
     private const val CURVE = "secp256r1"
@@ -73,12 +99,12 @@ object Crypto {
     fun sha256(vararg parts: ByteArray): ByteArray =
         MessageDigest.getInstance("SHA-256").apply { parts.forEach(::update) }.digest()
 
-    fun hkdf(salt: ByteArray, ikm: ByteArray, info: String, len: Int): ByteArray {
-        val mac = Mac.getInstance("HmacSHA256")
-        mac.init(SecretKeySpec(salt, "HmacSHA256"))
+    fun hkdf(salt: ByteArray, ikm: ByteArray, info: String, len: Int, hmac: String = "HmacSHA256"): ByteArray {
+        val mac = Mac.getInstance(hmac)
+        mac.init(SecretKeySpec(salt, hmac))
         val prk = mac.doFinal(ikm)                                          // Extract
 
-        mac.init(SecretKeySpec(prk, "HmacSHA256"))                          // Expand
+        mac.init(SecretKeySpec(prk, hmac))                                  // Expand
         val infoBytes = info.toByteArray(Charsets.UTF_8)
         val out = ByteArray(len)
         var t = ByteArray(0)

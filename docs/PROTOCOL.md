@@ -70,8 +70,8 @@ is pinned and `s_pub_B` differs from it, A closes the connection before message 
 static key is never shown to a peer it does not trust. Only the holder of `s_B`'s private key can
 open `ct_A`, so the guarantee also holds against an active peer.
 
-A peer that presents any other `proto` byte is rejected ("unsupported protocol version"). There
-is no fallback because both apps ship together. The `hello` message (§5) carries `proto: 3` as well.
+A peer that presents any other `proto` byte is rejected ("unsupported protocol version"). The
+`hello` message (§5) carries `proto: 3` with either handshake.
 
 Both sides then compute:
 
@@ -99,6 +99,40 @@ A checks that the first 32 bytes of message 4 equal `transcript` and that
 If anything fails to decrypt, has the wrong length, or does not match, the connection is closed
 immediately. This step catches a failed key agreement, an active MITM, and a responder that
 tried to pick `n_B` after seeing `n_A`.
+
+### With ML-KEM (handshake 4)
+
+Somebody who records a session today could read it once a quantum computer breaks P-256. Since 2.0
+the handshake therefore adds an ML-KEM-1024 exchange (FIPS 203) to `dh1`, and both have to fall. The Mac
+needs macOS 26 for it, where CryptoKit has ML-KEM; the phone needs nothing. The steps are those above
+with these differences:
+
+```
+1. A -> B : [1 byte proto=4][65 byte e_pub_A][1568 byte kem_pub_A]               (1634 bytes)
+2. B -> A : [1 byte proto=4][65 byte e_pub_B][1568 byte ct_K][113 byte ct_B]     (1747 bytes)
+
+(ct_K, kem) = ML-KEM-1024.Encapsulate( kem_pub_A )
+dh1         = ECDH(e_A, e_B) || kem
+```
+
+- Wherever `e_pub_A` and `e_pub_B` enter a hash, `e_pub_A || kem_pub_A` and `e_pub_B || ct_K` do.
+- `h1`, `transcript` and every HKDF use SHA-384, so `transcript` is 48 bytes, and the labels say
+  `AndroMac/v4`. `c_B`, the SAS, the frames and their AES-256-GCM stay the same.
+- `kem_pub_A` belongs to one connection, as `e_pub_A` does.
+
+Who the two are is still proven with P-256 keys. That is enough against a recording: forging an
+identity takes a quantum computer at the time of the connection.
+
+The phone always dials with 4. A Mac that only knows 3 (macOS 14 and 15, AndroMac 1.x) closes the
+connection instead of sending message 2, and the phone then dials that address again with 3. A timeout
+does not count as such an answer. Someone in between could close the connection too, so:
+
+- a Mac that has once completed 4 is never accepted with 3 again;
+- a Mac capable of 4 says `"handshake":4` in its `hello`. In a session made with 3 the phone sends its own
+  `hello` and nothing else until it has read the Mac's. If that says 4, the phone remembers it, closes the
+  session and dials again with 4.
+
+A Mac moved back to an older macOS has to be forgotten on the phone and paired again.
 
 ## 3. Trust (pairing, TOFU)
 
@@ -213,6 +247,8 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
 says which side is behind and offers to update it; a side that lacks `app` is not compared.
+
+The Mac adds `"handshake":4`, the newest handshake it can do (§2).
 
 The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05",
 "colors":["#2F6F8F"]}`: its maker and model, Android version, security update and up to three colours
@@ -495,9 +531,10 @@ answer, it may be asked again in the next session.
 {"t":"apps_request"}
 {"t":"launcher_apps","apps":[{"pkg":"com.whatsapp","label":"WhatsApp"}]}
 ```
-macOS asks when the user opens the Apps page, only from a phone with `apps` in `hello.caps`. The
-phone answers with every app its launcher shows. macOS keeps the list in memory while the phone is
-paired and asks for missing icons with `icon_request` as they come into view. Opening one of the
+macOS asks once when a phone with `apps` in `hello.caps` first connects, and again when the user
+opens the Apps page. The phone answers with every app its launcher shows. macOS keeps the list in
+memory while the phone is paired. It asks for missing icons with `icon_request`: at once for the
+apps used last, and for the others a few at a time while the Apps page is open. Opening one of the
 apps goes through scrcpy on a virtual display, not through this protocol.
 
 #### Limits on incoming data

@@ -463,6 +463,9 @@ from that exchange. If the codes match, nobody got in between. Each side then re
 other's key. Later connections are encrypted with these keys, and a device whose key does not
 match is refused. If a saved key changes, AndroMac warns you instead of accepting it.
 
+Every connection gets keys of its own. With macOS 26 or later they also come from ML-KEM-1024, an exchange
+made to withstand quantum computers, so a recording of your traffic stays closed to them too.
+
 What goes where:
 
 - Sync data goes directly between your phone and Mac over Wi-Fi or your own VPN. Only with **Reach this Mac from
