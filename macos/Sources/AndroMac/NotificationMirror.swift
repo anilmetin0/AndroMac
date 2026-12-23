@@ -22,6 +22,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     fileprivate static let muteHourIdentifier = "andromac.mute.hour"
     fileprivate static let linkIdentifier = "andromac.link"
     fileprivate static let codeIdentifier = "andromac.code"
+    fileprivate static let windowIdentifier = "andromac.window"
 
     private let center = UNUserNotificationCenter.current()
     private var categories: [String: UNNotificationCategory] = [:]
@@ -135,9 +136,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // A one-time code gets Copy code, the same code the panel row offers.
         if let code, !privateBanner { content.userInfo["code"] = code }
 
+        // As a click on an iPhone's notification opens its app in iPhone Mirroring.
+        let window = !pkg.isEmpty && AppState.shared.devices.contains { $0.id == peer && $0.caps.contains("apps") }
+        content.userInfo["app"] = app
+
         // A category is ALWAYS registered: even with no actions we still offer "Mute".
         content.categoryIdentifier = registerCategory(
-            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil
+            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil, window: window
         )
 
         // Where macOS lets this build put the phone app's icon in place of AndroMac's, the picture
@@ -253,9 +258,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// A UNNotificationCategory has to be registered in advance. Since the action list differs per
     /// app, we use an identifier derived from its signature and register it on demand.
-    private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool) -> String {
+    private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool) -> String {
         let signature = (actions.map { ($0.reply ? "r\($0.index):" : "n\($0.index):") + $0.title }
-            + (code ? ["code"] : []) + (link ? ["link"] : []) + ["mute", "mute.hour"])
+            + (code ? ["code"] : []) + (link ? ["link"] : []) + (window ? ["window"] : []) + ["mute", "mute.hour"])
             .joined(separator: "|")
         let id = "am." + SHA256.hash(data: Data(signature.utf8))
             .prefix(8).lowercaseHex
@@ -277,6 +282,10 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         if link {
             unActions.append(UNNotificationAction(identifier: Self.linkIdentifier,
                                                   title: String(localized: "Open link"), options: []))
+        }
+        if window {
+            unActions.append(UNNotificationAction(identifier: Self.windowIdentifier,
+                                                  title: String(localized: "Open in a Window"), options: []))
         }
         // Muting straight from the notification, as Notification Center offers it.
         unActions.append(
@@ -364,6 +373,14 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             // Checked again here: userInfo comes back from the system, and only the web is opened.
             guard let string = userInfo["link"] as? String, let url = URL(string: string), WebLink.isWeb(url) else { return }
             await MainActor.run { _ = NSWorkspace.shared.open(url) }
+
+        case Self.windowIdentifier:
+            let label = userInfo["app"] as? String ?? pkg
+            await MainActor.run {
+                guard let app = PhoneApp(pkg: pkg, label: label),
+                      let phone = AppState.shared.devices.first(where: { $0.id == peer }) else { return }
+                PhoneApps.open(app, on: phone)
+            }
 
         case Self.muteIdentifier:
             // Banners off on this Mac; the notifications still reach the history.
