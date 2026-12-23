@@ -7,7 +7,7 @@ body:
       value: |
         Do not report a security vulnerability here. Report it privately through [Security Advisories](https://github.com/anilmetin0/AndroMac/security/advisories/new), as described in [SECURITY.md](https://github.com/anilmetin0/AndroMac/blob/main/SECURITY.md).
 
-        [CONTRIBUTING.md](https://github.com/anilmetin0/AndroMac/blob/main/CONTRIBUTING.md#reporting-a-bug) lists what a useful report contains.
+        The quickest way here is **Report a problem** in either app: it saves the report and fills in the versions. [CONTRIBUTING.md](https://github.com/anilmetin0/AndroMac/blob/main/CONTRIBUTING.md#reporting-a-bug) has the steps. Türkçe yazabilirsin.
 
   - type: input
     id: android-version
@@ -73,32 +73,20 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: logs
+  - type: upload
+    id: report
     attributes:
-      label: Logs
+      label: Report
       description: |
-        `adb logcat -s AndroMac` on the phone, `log stream --predicate 'senderImagePath CONTAINS "AndroMac"'` on the Mac. The logs carry no message content.
-      render: text
+        Mac: **Help → Report a Problem…**. Phone: **Settings → Report a problem**. Each saves a text file in Downloads. Drop one or both here. Names, addresses and file names are already taken out, and you can read the file first.
     validations:
       required: false
-
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Connection diagnostics
-      description: |
-        For a connection problem, paste the phone's **I can't connect** screen or the Mac's Settings → Network page. Redact anything you do not want public.
-      render: text
-    validations:
-      required: false
+      accept: ".txt,.log,.png,.jpg"
 
   - type: checkboxes
     id: checks
     attributes:
       label: Before submitting
       options:
-        - label: Both devices are on the same Wi-Fi network, with AP isolation off.
-          required: true
         - label: I searched the existing issues.
           required: true

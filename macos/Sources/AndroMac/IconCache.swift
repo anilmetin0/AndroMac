@@ -119,7 +119,7 @@ final class IconCache: ObservableObject {
         guard let data = Data(base64Encoded: base64PNG), data.count < 512 * 1024 else { return }
         // PNG signature: do not let fabricated data be written to disk.
         guard data.starts(with: [0x89, 0x50, 0x4E, 0x47]) else {
-            NSLog("AndroMac: the icon received for %@ is not a PNG, skipped", pkg)
+            NSLog("AndroMac: a received icon is not a PNG, skipped")   // which apps are installed stays out of the log
             return
         }
         // A few hundred bytes of PNG can claim a size that takes gigabytes to decode.
