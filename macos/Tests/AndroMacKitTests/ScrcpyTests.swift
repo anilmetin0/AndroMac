@@ -181,4 +181,27 @@ struct ScrcpyTests {
         try fm.removeItem(at: dir.appendingPathComponent("scrcpy"))
         #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
     }
+
+    @Test func unlockScriptTypesOnceAndQuotes() throws {
+        let script = try #require(Scrcpy.unlockScript("2580"))
+        #expect(script.components(separatedBy: "input text '2580'").count == 2)
+        // The PIN must never be typed after the lock screen has gone.
+        let before = try #require(script.components(separatedBy: "input text").first)
+        #expect(before.hasSuffix("locked || { echo open; exit; }\n"))
+        #expect(try #require(Scrcpy.unlockScript("a'; rm b")).contains("input text 'a'\\'';%srm%sb'"))
+        for bad in ["", "123", "şifre1234", "12\n34", "a%sbc", String(repeating: "1", count: 65)] { #expect(Scrcpy.unlockScript(bad) == nil) }
+    }
+
+    @Test func pinGoesOnlyOverPrivateChannels() {
+        let tls = AdbOutput.services("List\nadb-X-1\t_adb-tls-connect._tcp.\t10.0.0.5:41000\nadb-X\t_adb._tcp.\t10.0.0.5:5555")
+        for serial in ["R5CY12", "adb-X-1._adb-tls-connect._tcp", "10.0.0.5:41000"] { #expect(AdbOutput.isPrivate(serial, services: tls)) }
+        for serial in ["10.0.0.5:5555", "adb-X._adb._tcp", "10.0.0.6:41000"] { #expect(!AdbOutput.isPrivate(serial, services: tls)) }
+        let wifi = "adb-X-1._adb-tls-connect._tcp"
+        #expect(AdbOutput.refusesPlain("adb-plain=[]", serial: wifi))
+        #expect(!AdbOutput.refusesPlain("adb-plain=[5555]", serial: wifi))
+        #expect(!AdbOutput.refusesPlain("adb-plain=[05555]", serial: "10.0.0.5:41000"))
+        #expect(!AdbOutput.refusesPlain("", serial: wifi))
+        #expect(AdbOutput.refusesPlain("", serial: "R5CY12"))
+        #expect(AdbOutput.isWireless(wifi) && AdbOutput.isWireless("10.0.0.5:41000") && !AdbOutput.isWireless("R5CY12"))
+    }
 }

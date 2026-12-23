@@ -52,4 +52,23 @@ public enum AdbOutput {
             )
         }?.serial
     }
+
+    /// Whether nobody on the network can read what goes to this device: a cable, or Wireless
+    /// debugging, which is TLS. The older `adb tcpip` sends everything in the open.
+    public static func isPrivate(_ serial: String, services: [Service]) -> Bool {
+        if serial.contains(":") { return services.contains { $0.type == "_adb-tls-connect._tcp" && $0.address == serial } }
+        return !serial.contains("._adb._tcp")
+    }
+
+    public static func isWireless(_ serial: String) -> Bool { serial.contains(":") || serial.contains("._adb") }
+
+    /// What the phone's shell prints about its own adb, for `refusesPlain`.
+    public static let askPlain = "echo adb-plain=[$(getprop service.adb.tcp.port)$(getprop persist.adb.tcp.port)]"
+
+    /// `isPrivate` over Wi-Fi rests on what the network announces, and anybody there can announce a
+    /// phone's `adb tcpip` port as an encrypted one. So the phone itself has to say that it has none.
+    public static func refusesPlain(_ said: String, serial: String) -> Bool {
+        guard isWireless(serial) else { return true }
+        return ["", "0", "-1", "00", "-1-1", "0-1", "-10"].contains { said.contains("adb-plain=[\($0)]") }
+    }
 }

@@ -111,7 +111,26 @@ class LinkService : Service() {
     /** Android did not let this start go to the foreground; see [onCreate]. */
     private var refused = false
 
+    @Volatile private var adbProof: String? = null
+
     override fun onBind(intent: Intent?) = null
+
+    /**
+     * What `dumpsys activity service` prints, which Android runs only for adb and the system. The Mac
+     * sent [adbProof] over the encrypted session: reading it back here, it knows that adb has reached
+     * this phone and not something else at its address. It sends the lock screen PIN only then.
+     */
+    override fun dump(fd: java.io.FileDescriptor?, writer: java.io.PrintWriter, args: Array<out String>?) {
+        adbProof?.let(writer::println)
+    }
+
+    /**
+     * Whether this phone also takes `adb tcpip`, which is not encrypted: somebody between it and the
+     * Mac could read the PIN there, and change what the shell answers, but not what is asked here.
+     */
+    private fun takesPlainAdb(): Boolean = runCatching {
+        Socket().use { it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), 5555), 500) }
+    }.isSuccess
 
     override fun onCreate() {
         super.onCreate()
@@ -667,6 +686,9 @@ class LinkService : Service() {
             Protocol.T_NOTIFICATION_DISMISS -> NotificationRelay.dismiss(msg.optString("id"))
             Protocol.T_ICON_REQUEST -> icons.sendIcon(msg.optString("pkg"))
             Protocol.T_APPS_REQUEST -> LauncherApps.send(this)
+            Protocol.T_ADB_PROOF -> adbProof = msg.optString("proof").takeIf {
+                it.matches(Regex("[0-9a-f]{64}")) && !(msg.optBoolean("wifi") && takesPlainAdb())
+            }
             Protocol.T_APP_MODE -> NotificationRelay.applyMode(
                 msg.optString("pkg"), msg.optInt("mode", -1),
             )

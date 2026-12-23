@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppKit
+import CryptoKit
 import Foundation
 import LocalAuthentication
 
@@ -124,6 +125,8 @@ final class ScreenMirror: ObservableObject {
     /// The window each phone is starting, by `key`. The next start waits for it: two scrcpy starts at
     /// once on one phone replace each other's server file, and both end with an error.
     private var launching: [String: String] = [:]
+    /// What to say once the window that is starting is open.
+    private var notes: [String: String] = [:]
     /// The adb server this app started, if it started one. adb daemonizes and outlives both scrcpy
     /// and AndroMac, keeping its USB and mDNS watchers and its link to the phone; one this app
     /// started is stopped when the last mirror ends. A server someone else started is left alone.
@@ -137,6 +140,34 @@ final class ScreenMirror: ObservableObject {
         let adb: URL
         /// The phone's own screen was open too, so it may have been unlocked from here.
         var mirrored: Bool
+        /// It was: whoever picks it up gets the lock screen.
+        var unlocked = false
+        /// The phone turns itself off, and so locks, should the connection break.
+        let locksItself: Bool
+        /// The PIN on its way.
+        var typing: Shell?
+    }
+
+    /// A running shell that can be ended before, or while, it gets its input.
+    final class Shell: @unchecked Sendable {
+        private let lock = NSLock()
+        private var process: Process?
+        private var ended = false
+
+        func write(_ input: String, to pipe: FileHandle, of process: Process) {
+            lock.withLock {
+                guard !ended else { return }
+                self.process = process
+                try? pipe.write(contentsOf: Data(input.utf8))
+            }
+        }
+
+        func end() {
+            lock.withLock {
+                ended = true
+                if let process, process.isRunning { process.terminate() }
+            }
+        }
     }
     private var dark = [String: Dark]()
 
@@ -191,7 +222,7 @@ final class ScreenMirror: ObservableObject {
     /// open already comes to the front instead.
     func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false) {
         if app != nil, let process = processes[Self.key(deviceID, app)] {
-            NSRunningApplication(processIdentifier: process.processIdentifier)?.activate()
+            Task { await Self.bringForward(process.processIdentifier) }
             return
         }
         guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
@@ -205,19 +236,23 @@ final class ScreenMirror: ObservableObject {
         let source = quality.source
         Task {
             // The sound a phone plays shows nothing and controls nothing. Its microphone listens.
-            if !sound || source != "output", await !confirmed(for: deviceID) {
+            let proof = LAContext()
+            if !sound || source != "output", await !confirmed(for: deviceID, with: proof) {
                 phases[deviceID] = nil
-                return
+                return settle(deviceID)
             }
             await ScrcpyUpdate.shared.installation?.value
             guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
                 phases[deviceID] = .notInstalled
-                return
+                return settle(deviceID)
             }
             await ensureServer(tools.adb)
             switch await Self.resolve(host: host, adb: tools.adb) {
             case .success(let serial):
+                // Asked for before anything on the phone changes.
+                let secret = app == nil && !sound ? await pin(of: deviceID, serial: serial, tools: tools, proof: proof) : nil
                 if !sound { await wake(deviceID, serial: serial, tools: tools, mirror: app == nil) }
+                if let secret { await unlock(deviceID, with: secret) }
                 // A phone's encoders do not change; an app window need not wait for them again.
                 if !sound, app == nil || capabilities[deviceID] == nil {
                     async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
@@ -248,7 +283,9 @@ final class ScreenMirror: ObservableObject {
         guard out.contains("Dozing") || out.contains("Asleep") else { return }
         let process = Process(), output = Pipe(), log = LastLine()
         process.executableURL = tools.scrcpy
+        let locksItself = PhonePIN.isSaved(for: deviceID) == true
         process.arguments = ["--serial=\(serial)"] + Scrcpy.darkArguments
+            + (locksItself ? ["--power-off-on-close"] : [])
         process.environment = tools.environment()
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output
@@ -263,6 +300,8 @@ final class ScreenMirror: ObservableObject {
             signal.finish()
             Task { @MainActor in
                 guard let phone = ScreenMirror.shared.dark[deviceID], phone.process === process else { return }
+                // Nothing keeps the screen dark or watches for a hand any more.
+                if phone.unlocked { return ScreenMirror.shared.light(deviceID, wake: false) }
                 if phone.hands.isRunning { phone.hands.terminate() }
                 ScreenMirror.shared.dark[deviceID] = nil
             }
@@ -278,11 +317,16 @@ final class ScreenMirror: ObservableObject {
             let data = handle.availableData
             let touched = Scrcpy.isTouch(String(decoding: data, as: UTF8.self))
             if data.isEmpty || touched { handle.readabilityHandler = nil }
-            if touched { Task { @MainActor in ScreenMirror.shared.light(deviceID) } }
+            guard touched || data.isEmpty else { return }
+            Task { @MainActor in
+                guard let phone = ScreenMirror.shared.dark[deviceID], phone.hands === hands else { return }
+                // An unlocked phone nobody watches is locked too.
+                if touched || phone.unlocked { ScreenMirror.shared.light(deviceID, wake: touched) }
+            }
         }
         guard (try? process.run()) != nil else { return }
         try? hands.run()
-        dark[deviceID] = Dark(process: process, hands: hands, serial: serial, adb: tools.adb, mirrored: mirror)
+        dark[deviceID] = Dark(process: process, hands: hands, serial: serial, adb: tools.adb, mirrored: mirror, locksItself: locksItself)
         let limit = Task { try? await Task.sleep(for: .seconds(8)); signal.finish() }
         for await _ in started {}
         limit.cancel()
@@ -290,14 +334,70 @@ final class ScreenMirror: ObservableObject {
         try? await Task.sleep(for: .milliseconds(700))
     }
 
+    /// The saved PIN of a phone that is locked now. A locked phone whose screen is on goes to sleep
+    /// first: it is unlocked only in the dark, with `Dark.hands` watching for somebody picking it up.
+    private func pin(of deviceID: String, serial: String, tools: Tools, proof: LAContext) async -> String? {
+        guard PhonePIN.isSaved(for: deviceID) == true, dark[deviceID]?.locksItself != false,
+              AdbOutput.isPrivate(serial, services: await Self.services(adb: tools.adb)),
+              await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys window | grep -m1 -o isKeyguardShowing=true"],
+                             timeout: .seconds(3)).out.contains("isKeyguardShowing=true") else { return nil }
+        proof.localizedReason = String(localized: "unlock your phone", comment: "Touch ID prompt: “AndroMac” is trying to …")
+        guard let secret = await PhonePIN.read(for: deviceID, context: proof) else { return nil }
+        lastConfirmed = Date()
+        if dark[deviceID] == nil {
+            _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"], timeout: .seconds(3))
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        return secret
+    }
+
+    private func unlock(_ deviceID: String, with secret: String) async {
+        guard let phone = dark[deviceID], phone.hands.isRunning, let script = Scrcpy.unlockScript(secret) else { return }
+        // Before the first key: a finger on the phone meanwhile must already lock it again.
+        dark[deviceID]?.unlocked = true
+        let typing = Shell()
+        dark[deviceID]?.typing = typing
+        // adb takes any device at the phone's address for the phone. Only the real one can print what
+        // goes to it over AndroMac's own session (PROTOCOL.md, `adb_proof`).
+        let proof = Data(SymmetricKey(size: .bits256).withUnsafeBytes(Array.init)).lowercaseHex
+        _ = await Server.shared.send(["t": "adb_proof", "proof": proof, "wifi": AdbOutput.isWireless(phone.serial)], to: deviceID)
+        let (_, out) = await Self.run(phone.adb, ["-s", phone.serial, "shell"], timeout: .seconds(15),
+                                      input: script, through: typing, asking: AdbOutput.askPlain,
+                                      onceItSays: { $0.contains(proof) && AdbOutput.refusesPlain($0, serial: phone.serial) })
+        // Somebody picked the phone up meanwhile, and `light` has locked it.
+        guard dark[deviceID]?.process === phone.process else { return }
+        dark[deviceID]?.typing = nil
+        let said = out.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard AdbOutput.refusesPlain(out, serial: phone.serial) else {
+            dark[deviceID]?.unlocked = false
+            notes[deviceID] = String(localized: "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.")
+            return
+        }
+        guard said.contains(proof) else {
+            dark[deviceID]?.unlocked = false
+            notes[deviceID] = String(localized: "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window.")
+            return
+        }
+        guard said.last == "locked" else { return }
+        dark[deviceID]?.unlocked = false
+        PhonePIN.forget(deviceID)
+        notes[deviceID] = String(localized: "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings.")
+    }
+
     /// Somebody touched a phone whose screen is kept off, or pressed its power button: it is theirs
     /// again. The windows stay open.
-    private func light(_ deviceID: String) {
+    private func light(_ deviceID: String, wake: Bool = true) {
         guard let phone = dark.removeValue(forKey: deviceID) else { return }
+        phone.typing?.end()
         if phone.hands.isRunning { phone.hands.terminate() }
         Task {
+            // Whoever holds it now need not be the one who unlocked it from here.
+            if phone.unlocked {
+                _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"], timeout: .seconds(3))
+            }
             phone.process.terminate()
             await Task.detached { phone.process.waitUntilExit() }.value
+            guard wake else { return }
             // The power button has put a phone that was awake to sleep.
             try? await Task.sleep(for: .milliseconds(500))
             _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
@@ -312,10 +412,11 @@ final class ScreenMirror: ObservableObject {
         guard let phone = dark[deviceID], !phase(deviceID).busy,
               !sessions.values.contains(where: { $0.deviceID == deviceID && !$0.sound }) else { return releaseServer() }
         dark[deviceID] = nil
+        phone.typing?.end()
         if phone.hands.isRunning { phone.hands.terminate() }
         Task {
             let sleep = "input keyevent KEYCODE_SLEEP"
-            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", phone.mirrored ? sleep
+            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", phone.mirrored || phone.unlocked ? sleep
                 : "dumpsys window | grep -q isKeyguardShowing=true && \(sleep)"], timeout: .seconds(3))
             phone.process.terminate()
             await Task.detached { phone.process.waitUntilExit() }.value
@@ -342,12 +443,12 @@ final class ScreenMirror: ObservableObject {
 
     /// Touch ID or the Mac's password, when `Scrcpy.Check` wants it. A courtesy between people who
     /// share a Mac: adb on this Mac reaches the phone without it.
-    private func confirmed(for deviceID: String) async -> Bool {
+    private func confirmed(for deviceID: String, with proof: LAContext) async -> Bool {
         let phone = AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.unlocked
         guard Store.shared.mirrorCheck.due(confirmed: lastConfirmed, macUnlocked: macUnlocked,
                                            phoneUnlocked: phone, now: Date()) else { return true }
         let reason = String(localized: "open your phone’s screen", comment: "Touch ID prompt: “AndroMac” is trying to …")
-        guard await authenticated(reason) else { return false }
+        guard await authenticated(reason, with: proof) else { return false }
         lastConfirmed = Date()
         return true
     }
@@ -358,8 +459,7 @@ final class ScreenMirror: ObservableObject {
         return await authenticated(String(localized: "ask for Touch ID less often", comment: "Touch ID prompt: “AndroMac” is trying to …"))
     }
 
-    private func authenticated(_ reason: String) async -> Bool {
-        let context = LAContext()
+    private func authenticated(_ reason: String, with context: LAContext = LAContext()) async -> Bool {
         var problem: NSError?
         // A Mac without a password has nothing to ask for.
         if !context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem),
@@ -397,8 +497,18 @@ final class ScreenMirror: ObservableObject {
         restarts.removeAll()
         processes.values.forEach { $0.terminate() }
         // On quit there is no time to put the phone to sleep first: its lock screen shows until the
-        // phone's own timeout.
+        // phone's own timeout. One unlocked from here is locked all the same.
         for phone in dark.values {
+            phone.typing?.end()
+            if phone.unlocked {
+                let lock = Process()
+                lock.executableURL = phone.adb
+                lock.arguments = ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"]
+                if (try? lock.run()) != nil {
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 2) { lock.terminate() }
+                    lock.waitUntilExit()
+                }
+            }
             phone.process.terminate()
             if phone.hands.isRunning { phone.hands.terminate() }
         }
@@ -516,6 +626,8 @@ final class ScreenMirror: ObservableObject {
         output.fileHandleForReading.readabilityHandler = { handle in
             guard lastError.feed(handle.availableData) else { return }
             Task { @MainActor in
+                // Started again for a new quality, it keeps its place behind or in front.
+                if geometry.isEmpty, !session.sound { await Self.bringForward(process.processIdentifier) }
                 try? await Task.sleep(for: .seconds(1))
                 ScreenMirror.shared.launched(key)
             }
@@ -544,10 +656,22 @@ final class ScreenMirror: ObservableObject {
         }
     }
 
+    /// The window in front and with the keyboard. macOS lets only the app in use hand that on, and
+    /// AndroMac, with its panel closed, is not: scrcpy's own request was refused and its window
+    /// opened behind the others.
+    private static func bringForward(_ pid: pid_t) async {
+        for _ in 0..<30 where Self.geometry(pid: pid).isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+        guard let app = NSRunningApplication(processIdentifier: pid) else { return }
+        NSApp.activate()
+        for _ in 0..<10 where !NSApp.isActive { try? await Task.sleep(for: .milliseconds(30)) }
+        NSApp.yieldActivation(to: app)
+        app.activate(from: .current, options: .activateAllWindows)
+    }
+
     private func launched(_ key: String) {
         guard let deviceID = launching.first(where: { $0.value == key })?.key else { return }
         launching[deviceID] = nil
-        if phase(deviceID) == .starting { phases[deviceID] = nil }
+        if phase(deviceID) == .starting { phases[deviceID] = notes.removeValue(forKey: deviceID).map(Phase.failed) }
     }
 
     /// 0 is the window being closed, 2 the phone going away mid-session; neither is worth a message.
@@ -634,11 +758,15 @@ final class ScreenMirror: ObservableObject {
     /// Runs an adb command and returns its combined output. A command that hangs, which `connect`
     /// to a silent address can, is killed after `timeout`.
     ///
+    /// `input` goes to the shell only once what the device has printed satisfies `onceItSays`.
+    ///
     /// The output goes to a temporary file rather than a pipe: any adb command may fork the adb
     /// server, which inherits the descriptor and lives on, and a pipe read would then wait for
     /// the daemon forever. A file is simply read once the command itself has exited.
     nonisolated static func run(_ tool: URL, _ args: [String], timeout: Duration = .seconds(15),
-                                environment: [String: String] = Tools.baseEnvironment) async -> (status: Int32, out: String) {
+                                environment: [String: String] = Tools.baseEnvironment,
+                                input: String? = nil, through shell: Shell? = nil, asking question: String = "",
+                                onceItSays proven: @escaping @Sendable (String) -> Bool = { _ in true }) async -> (status: Int32, out: String) {
         await Task.detached {
             let file = FileManager.default.temporaryDirectory
                 .appendingPathComponent("andromac-adb-\(UUID().uuidString).txt")
@@ -652,10 +780,25 @@ final class ScreenMirror: ObservableObject {
             process.executableURL = tool
             process.arguments = args
             process.environment = environment
-            process.standardInput = FileHandle.nullDevice
+            let typed = input.map { _ in Pipe() }
+            process.standardInput = typed ?? FileHandle.nullDevice
             process.standardOutput = output
             process.standardError = output
             do { try process.run() } catch { return (-1, error.localizedDescription) }
+            if let typed, let input {
+                let pipe = typed.fileHandleForWriting
+                _ = fcntl(pipe.fileDescriptor, F_SETNOSIGPIPE, 1)
+                var said = ""
+                // Again for a moment: the proof is on its way to the phone at the same time.
+                for turn in 0..<40 where process.isRunning && !proven(said) {
+                    if turn % 8 == 0 { try? pipe.write(contentsOf: Data("\(question); dumpsys activity service dev.andromac/.net.LinkService\n".utf8)) }
+                    usleep(50_000)
+                    said = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+                }
+                // In the same shell: another connection could end somewhere else.
+                if proven(said) { shell?.write(input, to: pipe, of: process) }
+                try? pipe.close()
+            }
             let kill = DispatchWorkItem { process.terminate() }
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout.seconds, execute: kill)
             process.waitUntilExit()
