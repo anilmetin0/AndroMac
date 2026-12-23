@@ -476,7 +476,7 @@
 "This notification is no longer available on the connected phone." = "This notification is no longer available on the connected phone.";
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
 "This release has no macOS build to install." = "This release has no macOS build to install.";
-"Timers, directions, deliveries and downloads, for as long as they last" = "Timers, directions, deliveries and downloads, for as long as they last";
+"Timers, directions and deliveries, for as long as they last" = "Timers, directions and deliveries, for as long as they last";
 "Title only" = "Title only";
 "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds.";
 "To" = "To";

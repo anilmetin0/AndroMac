@@ -419,16 +419,16 @@ actions without removing the history entry.
  "actions":[{"title":"Pause","reply":false}]}
 {"t":"live_remove","id":"0|com.google.android.deskclock|1|null|10166"}
 ```
-Something under way on the phone: a timer, a route, a delivery, a download. The Mac shows it in the
+Something under way on the phone: a timer, a route, a delivery. The Mac shows it in the
 menu bar until `live_remove` or the end of the session. After a reconnect the phone sends
 everything still under way again. Empty fields are left out.
 
 - **What qualifies.** An ongoing notification that Android promoted to a Live Update
-  (`FLAG_PROMOTED_ONGOING`, Android 16 and later), or one with a chronometer, a progress bar with an
-  end, the category `navigation`, `stopwatch` or `workout`, or One UI's own live extras
+  (`FLAG_PROMOTED_ONGOING`, Android 16 and later), or one with a chronometer, the category `navigation`, `stopwatch` or `workout`, or One UI's own live extras
   (`android.ongoingActivityNoti.style`, which Samsung's clock uses instead of a chronometer). Group summaries, calls, media players,
-  AndroMac's own notifications and `service` notifications that were not promoted never qualify.
-  `FLAG_LOCAL_ONLY` is not looked at here: clocks and browsers set it on timers and downloads with a watch in mind.
+  AndroMac's own notifications, app stores, the system's download manager and `service` notifications
+  that were not promoted never qualify. A progress bar alone does not either.
+  `FLAG_LOCAL_ONLY` is not looked at here: clocks set it on timers with a watch in mind.
 - `progress` is a whole percentage, or -1 while the end is not known.
 - `timer.ms` is what the timer reads at the moment of sending, so the two clocks need not agree.
   `down` marks a countdown, which goes below zero once it is over. The Mac counts on by itself;

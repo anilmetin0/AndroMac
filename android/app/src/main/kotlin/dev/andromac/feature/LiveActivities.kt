@@ -21,8 +21,8 @@ import dev.andromac.core.LiveActivity
 import dev.andromac.core.Protocol
 
 /**
- * Tells an activity under way (Android 16's Live Updates, and the timers, routes and downloads of
- * older versions) from the other ongoing notifications, and reads what it shows (PROTOCOL §5 `live`).
+ * Tells an activity under way (Android 16's Live Updates, One UI's Now Bar, and the timers and
+ * routes of older versions) from the other ongoing notifications, and reads what it shows (PROTOCOL §5 `live`).
  */
 object LiveActivities {
 
@@ -33,14 +33,15 @@ object LiveActivities {
         if (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_TRANSPORT ||
             n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)
         ) return false
-        val counts = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
-        // FLAG_LOCAL_ONLY is not looked at: clocks and browsers set it on timers and downloads because
-        // a watch has its own or no use for them.
+        // Installing apps is the phone's own housekeeping, even where the store makes it a Live Update.
+        if (sbn.packageName in STORES) return false
+        // FLAG_LOCAL_ONLY is not looked at: clocks set it on timers because a watch has its own.
         if (Build.VERSION.SDK_INT >= 36 && n.flags and Notification.FLAG_PROMOTED_ONGOING != 0) return true
         if (n.extras.getInt(SAMSUNG + "style") > 0) return true
         // A VPN or a sync service that counts its uptime is not something to follow.
         if (n.category == Notification.CATEGORY_SERVICE) return false
-        return counts || n.extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0 || n.category in FOLLOWED
+        // A bare progress bar is not enough: downloads, backups and syncs all have one.
+        return n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || n.category in FOLLOWED
     }
 
     /** Null when there is nothing to show. Without [full] (Title only) no text leaves the phone. */
@@ -109,6 +110,8 @@ object LiveActivities {
     /** The extras of One UI's live notifications (Now Bar), which its own apps use instead of Android's. */
     private const val SAMSUNG = "android.ongoingActivityNoti."
     private val ONE_UI = setOf("com.sec.android.app.clockpackage", "com.sec.android.app.voicenote")
+
+    private val STORES = setOf("com.android.vending", "com.sec.android.app.samsungapps", "com.android.providers.downloads")
 
     private class Metric(val label: String, val value: String?, val timer: LiveActivity.Timer?)
 

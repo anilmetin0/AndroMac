@@ -588,7 +588,7 @@
 "Stay signed in" = "Oturum açık kalsın";
 "Stop the phone’s sound" = "Telefonun sesini durdur";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale bir süre sonra cihazların oturumunu kapatır. Machines sayfasında bu Mac için “Disable Key Expiry” seç, yoksa sen dışarıdayken bağlantı kopar.";
-"Timers, directions, deliveries and downloads, for as long as they last" = "Zamanlayıcı, yol tarifi, teslimat ve indirmeler, sürdükleri sürece";
+"Timers, directions and deliveries, for as long as they last" = "Zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece";
 "Turn on a VPN on this Mac and the phone" = "Bu Mac’te ve telefonda VPN’i aç";
 "When off, they are only in the panel." = "Kapalıyken yalnızca panelde görünürler.";
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";

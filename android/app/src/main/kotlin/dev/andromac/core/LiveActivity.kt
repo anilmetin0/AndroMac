@@ -9,7 +9,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 /**
- * Something under way on the phone: a timer, a route, a delivery, a download (PROTOCOL §5 `live`).
+ * Something under way on the phone: a timer, a route, a delivery (PROTOCOL §5 `live`).
  * Android-free, so the rules about what is worth sending are unit-tested.
  */
 data class LiveActivity(

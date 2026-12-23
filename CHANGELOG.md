@@ -18,7 +18,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 
 ### New
 - **Phone apps in their own windows.** Click an app on the new Apps page, or choose Open in a Window on a notification, and the app opens in a window you can resize. The phone's own screen stays as it was.
-- **Live Activities.** Start a timer, a route, a delivery or a download on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over. Its own settings page switches single apps off or keeps them in the panel.
+- **Live Activities.** Start a timer, a route or a delivery on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over. Its own settings page switches single apps off or keeps them in the panel.
 - **Your phone as the Mac's remote.** Set the volume, mute it, turn the display off, lock it, or use the phone as a trackpad and keyboard. The trackpad and keyboard stay off until you allow them on the Mac.
 - **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. Clipboard items and notifications open in place, with the whole text and their actions, and both lists grow inside the panel.
 - **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. A verification code takes one click to copy, or **Fill code** types it into the field you are in.

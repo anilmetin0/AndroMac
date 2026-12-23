@@ -112,8 +112,6 @@ enum ShareExtension {
 final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
     private static var open: [UUID: ShareFilesWindow] = [:]
     private let id = UUID()
-    private static let singleFileHeight: CGFloat = 176
-    private static let multipleFilesHeight: CGFloat = 256
 
     static func show(_ urls: [URL]) {
         let controller = ShareFilesWindow(urls: urls)
@@ -123,14 +121,13 @@ final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
     }
 
     private init(urls: [URL]) {
-        let height = urls.count > 1 ? Self.multipleFilesHeight : Self.singleFileHeight
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Theme.promptWidth, height: height),
-                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.title = String(localized: "Send to Android")
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView: ShareFilesView(urls: urls) { [weak self] in self?.close() }
+        // The window follows the content's height: a phone may connect while it is open.
+        window.contentViewController = NSHostingController(rootView: ShareFilesView(urls: urls) { [weak self] in self?.close() }
             .environmentObject(AppState.shared).themed())
         window.center()
     }
@@ -171,12 +168,14 @@ struct ShareFilesView: View {
                 }
                 Text("Open AndroMac on the phone, on the same Wi‑Fi.")
                     .font(Theme.Font.label).foregroundStyle(.secondary)
+            } else if phones.count == 1 {
+                Label(phones[0].name, systemImage: "smartphone")
+                    .font(Theme.Font.body).foregroundStyle(.secondary)
             } else {
                 Picker("Phone", selection: $selected) {
                     ForEach(phones) { phone in Text(phone.name).tag(phone.id) }
                 }
             }
-            Spacer(minLength: 0)
             HStack {
                 Spacer()
                 Button("Cancel", action: close).keyboardShortcut(.cancelAction)
@@ -189,6 +188,7 @@ struct ShareFilesView: View {
         }
         .padding(Theme.Space.large)
         .frame(width: Theme.promptWidth)
+        .fixedSize(horizontal: false, vertical: true)
         .onAppear(perform: selectPhone)
         .onChange(of: phones.map(\.id)) { _, _ in selectPhone() }
     }
