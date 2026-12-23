@@ -1,12 +1,15 @@
-# Publishes the website: the landing branch plus the latest stable DMG and APK under
-# download/, so the site's download buttons serve the files from the site itself. Runs after
-# each stable release (called from build.yml) and by hand after a push to landing:
+# Publishes the website: the landing branch, the latest stable DMG and APK under download/, and the
+# numbers and changelogs it shows. With all of it on the site itself, a visitor's browser contacts
+# nobody else (the privacy page says so). Runs after each stable release (called from build.yml),
+# once a day for the numbers, and by hand after a push to landing:
 #   gh workflow run pages.yml
 name: Pages
 
 on:
   workflow_dispatch:
   workflow_call:
+  schedule:
+    - cron: "17 4 * * *"
 
 permissions:
   contents: read
@@ -34,13 +37,41 @@ jobs:
         with:
           ref: landing
           persist-credentials: false
+      # The daily run takes the two files from the cache: fetched again they would count as
+      # downloads. A re-published release has a new time and so a new key.
+      - id: stable
+        name: Latest stable release
+        run: gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt --jq '"key=\(.tagName)-\(.publishedAt)"' >> "$GITHUB_OUTPUT"
+      - id: files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: download
+          key: ${{ steps.stable.outputs.key }}
       - name: Latest stable downloads
+        if: steps.files.outputs.cache-hit != 'true'
         run: |
           mkdir -p download
           gh release download --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dl" \
             --pattern '*-macOS.dmg' --pattern '*-android.apk'
           mv "$RUNNER_TEMP"/dl/*-macOS.dmg download/AndroMac-macOS-arm64.dmg
           mv "$RUNNER_TEMP"/dl/*-android.apk download/AndroMac-android.apk
+      # SHA256SUMS.txt is left out of the download count: the apps fetch it on every update to
+      # check the download, so it is not a download of AndroMac.
+      - name: Numbers and changelogs
+        run: |
+          stars="$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count)"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -c --argjson stars "$stars" '
+            add | (map(select((.prerelease or .draft) | not)) | first) as $stable | {
+              stars: $stars,
+              downloads: ([.[].assets[] | select(.name | test("\\.(apk|dmg)$")) | .download_count] | add),
+              version: ($stable.tag_name | ltrimstr("v")),
+              size: ([$stable.assets[] | if (.name | endswith("-macOS.dmg")) then {dmg: .size}
+                elif (.name | endswith(".apk")) then {apk: .size} else empty end] | add),
+              nightly: (map(select(.tag_name == "nightly")) | first | .name // "" | sub("^AndroMac nightly\\s*"; ""))
+            }' > stats.json
+          for file in CHANGELOG.md CHANGELOG.tr.md; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=main" -H "Accept: application/vnd.github.raw" > "$file"
+          done
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: .
