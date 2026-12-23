@@ -47,13 +47,13 @@ struct HistoryList: View {
                                 HistoryRow(entry: entry, showActions: showActions, selected: highlighted == entry.id)
                                     // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                     .listRowInsets(EdgeInsets(
-                                        top: 0, leading: 0,
+                                        top: 0, leading: -Theme.listInset,
                                         bottom: 0, trailing: Theme.Space.small
                                     ))
                                     .listRowBackground(Color.clear)
                                     .listRowSeparator(.hidden)
                                     // The panel's swipe, so Clear looks and moves the same in both places.
-                                    .swipeToRemove(pointer: false) { Self.remove(entry) }
+                                    .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
                                     .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                             }
                         } header: {
@@ -165,6 +165,8 @@ struct HistoryRow: View {
     @State private var expanded = false
     /// Half the × button: how far it reaches past the card's corner.
     static let closeRoom = Theme.Space.small
+    /// The row starts at the pane's edge, so that a swiped card can leave under it.
+    static let room = EdgeInsets(top: closeRoom, leading: Theme.listInset + closeRoom, bottom: 0, trailing: 0)
 
     private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
 
@@ -257,7 +259,7 @@ struct HistoryRow: View {
         // Room for the × to reach past the card's corner: the list clips each row at its own
         // bounds, and a button reaching past them lost its top half.
         .padding(.top, Self.closeRoom)
-        .padding(.leading, Self.closeRoom)
+        .padding(.leading, Self.room.leading)
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
         .accessibilityElement(children: .contain)
