@@ -11,6 +11,10 @@ val andromacCommit = (project.findProperty("andromacCommit") as String?) ?: "loc
 // -Pplay builds for Google Play, without what its rules forbid (src/play/AndroidManifest.xml).
 val play = project.hasProperty("play")
 
+// Android puts the higher number over the lower one whichever store it came from. Play's stay below
+// every build on GitHub, so Play never replaces a copy that has more in it (docs/RELEASING.md).
+if (play) require(andromacBuild <= 360) { "Google Play builds count from 1 and stay below 361" }
+
 android {
     namespace = "dev.andromac"
     // Compose 1.13 needs the 37.1 APIs or newer; the app still targets 37.

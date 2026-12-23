@@ -1,5 +1,5 @@
 #!/bin/bash
-# Creates a permanent Android release signing key and uploads it to GitHub Actions secrets.
+# Creates the permanent Android release signing keys and uploads them to GitHub Actions secrets.
 #
 # Why: an APK signed with a debug key installs, but the runner's debug key differs on every
 # build, so users could never update in place ("signature mismatch"). Run this ONCE; the key
@@ -34,11 +34,25 @@ else
     echo "New key: $KS  (password: $PASSFILE — back it up; losing it closes the update path)"
 fi
 
+# The key shared with Google Play, which takes only RSA; scripts/sign-apk.sh explains the pair.
+PLAY_KS="$DIR/play.keystore"
+PLAY_PASSFILE="$DIR/play.password"
+if [[ ! -f "$PLAY_KS" ]]; then
+    umask 077
+    openssl rand -base64 96 | tr -d '/+=\n' > "$PLAY_PASSFILE"
+    PLAY_PASS="$(cat "$PLAY_PASSFILE")" "$KEYTOOL" -genkeypair -v -storetype PKCS12 \
+        -keystore "$PLAY_KS" -storepass:env PLAY_PASS -keypass:env PLAY_PASS \
+        -alias "$ALIAS" -keyalg RSA -keysize 4096 -sigalg SHA512withRSA \
+        -validity 10000 -dname "CN=AndroMac, O=AndroMac"
+fi
+
 base64 < "$KS" | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$REPO"
 printf '%s' "$PASS"  | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$REPO"
 printf '%s' "$ALIAS" | gh secret set ANDROID_KEY_ALIAS --repo "$REPO"
 printf '%s' "$PASS"  | gh secret set ANDROID_KEY_PASSWORD --repo "$REPO"
+base64 < "$PLAY_KS" | tr -d '\n' | gh secret set ANDROID_PLAY_KEYSTORE_BASE64 --repo "$REPO"
+gh secret set ANDROID_PLAY_KEYSTORE_PASSWORD --repo "$REPO" < "$PLAY_PASSFILE"
 
-echo "✓ 4 secrets set for $REPO. The next push to main is signed with the release key."
+echo "✓ 6 secrets set for $REPO. The next push to main is signed with the release key."
 echo "  To build locally with the same key:"
 echo "  ANDROID_KEYSTORE_PATH=$KS ANDROID_KEYSTORE_PASSWORD=\$(cat $PASSFILE) ANDROID_KEY_ALIAS=$ALIAS ANDROID_KEY_PASSWORD=\$(cat $PASSFILE) ./gradlew :app:assembleRelease"
