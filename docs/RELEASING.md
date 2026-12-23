@@ -100,8 +100,9 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
 
 ## Signing
 
-- Android: the APK is signed with the keystore in the `ANDROID_*` repository secrets, created
-  by `scripts/setup-android-signing.sh`. Without the secrets the APK is signed with a debug key
+- Android: the APK is signed with the two keystores in the `ANDROID_*` repository secrets, created
+  by `scripts/setup-android-signing.sh`. `scripts/sign-apk.sh` puts both signatures on it. Without
+  the secrets the APK is signed with a debug key
   that changes every run, and Android refuses to upgrade an installation signed with a
   different key.
 - macOS: the bundle is signed with the self-signed certificate in the `MACOS_SIGNING_*`
@@ -137,9 +138,22 @@ for those messages, and the `connectedDevice` foreground service. Under Data saf
 collected or shared: everything goes end-to-end encrypted to the user's own Mac. A reviewer has no
 Mac, so add a video of the two apps working together.
 
-Play accepts an app signing key of one's own only as RSA with 2048 bits or more, and the release
-key is EC. Android refuses to put one over the other unless the APKs on GitHub are signed with
-both keys and their lineage: `apksigner sign --next-signer … --lineage … --rotation-min-sdk-version 28`.
+GitHub and Play share one identity. Play takes an app signing key of one's own only as RSA, and
+the key of 1.x is EC, so since 2.0 the APK on GitHub carries both keys and the proof that the first
+handed over to the second (`scripts/sign-apk.sh`). Play gets the second one,
+`~/.andromac/play.keystore`, as the app signing key: choose "use my own key" when the app is
+created, before the first upload. Both keys are needed for as long as AndroMac is released, and the
+handover cannot be taken back.
+
+| From | To | What Android does |
+|---|---|---|
+| GitHub 1.x | GitHub 2.0 | updates it, the pairing stays |
+| Google Play | GitHub | updates it, the pairing stays |
+| GitHub | Google Play | nothing; to switch, uninstall and pair again |
+
+The last row is on purpose. Android installs the higher build number over the lower one, whichever
+store it comes from, and Play's build does less. So Play's builds have numbers of their own, from 1
+up (`-PandromacBuild=1`), and Gradle refuses one that reaches GitHub's.
 
 ## If something goes wrong
 
