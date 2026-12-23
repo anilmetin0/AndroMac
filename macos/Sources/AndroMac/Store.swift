@@ -392,6 +392,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "alertSound") }
     }
 
+    /// When opening the phone's screen asks for Touch ID or the password.
+    var mirrorCheck: Scrcpy.Check {
+        get { defaults.string(forKey: "mirrorCheck").flatMap(Scrcpy.Check.init) ?? .afterBreak }
+        set { write(newValue.rawValue, "mirrorCheck") }
+    }
+
     /// Launch at login. The system is the single source of truth: had we mirrored it into
     /// UserDefaults, the UI would lie once the user turned it off in System Settings.
     var launchAtLogin: Bool { SMAppService.mainApp.status == .enabled }

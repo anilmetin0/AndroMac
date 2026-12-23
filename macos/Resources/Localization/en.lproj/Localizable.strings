@@ -29,6 +29,7 @@
 "Accept" = "Accept";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
 "Advanced" = "Advanced";
+"After a long break" = "After a long break";
 "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.";
 "Alarms" = "Alarms";
 "Alert at" = "Alert at";
@@ -66,6 +67,8 @@
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
+"ask for Touch ID less often" = "ask for Touch ID less often";
+"Ask for Touch ID or password" = "Ask for Touch ID or password";
 "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself." = "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself.";
 "Audio source" = "Audio source";
 "Auto" = "Auto";
@@ -78,6 +81,7 @@
 "Battery" = "Battery";
 "Battery %lld%%, %@" = "Battery %lld%%, %@";
 "Battery saver" = "Battery saver";
+"Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone." = "Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone.";
 "Bit rate (Mb/s)" = "Bit rate (Mb/s)";
 "Blue" = "Blue";
 "Bluetooth" = "Bluetooth";
@@ -161,6 +165,7 @@
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
+"Every time" = "Every time";
 "Expanded" = "Expanded";
 "File received" = "File received";
 "Files" = "Files";
@@ -224,8 +229,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
@@ -323,6 +328,7 @@
 "Open the release page" = "Open the release page";
 "Open this phone" = "Open this phone";
 "Open window" = "Open window";
+"open your phone’s screen" = "open your phone’s screen";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Options" = "Options";
 "Orange" = "Orange";

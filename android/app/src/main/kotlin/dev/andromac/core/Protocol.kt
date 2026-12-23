@@ -204,9 +204,12 @@ object Protocol {
         val canSilence: Boolean,
         val wirelessDebugging: Boolean,
         val streams: Map<String, Pair<Int, Int>> = emptyMap(),
+        /** When the phone was last unlocked, in seconds since 1970; at most an hour old, null while unknown. */
+        val unlocked: Long? = null,
     ) {
         fun json() = JSONObject()
             .put("t", T_SYSTEM)
+            .put("unlocked", unlocked)
             .put("ringer", ringer)
             .put("volume", volume)
             .put("volume_max", volumeMax)

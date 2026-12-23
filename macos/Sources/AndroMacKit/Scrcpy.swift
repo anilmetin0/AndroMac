@@ -79,11 +79,11 @@ public enum Scrcpy {
             ["--no-window", "--audio-buffer=200", "--require-audio"] + (source == "output" ? [] : ["--audio-source=\(source)"])
         }
 
-        /// `resizable` is an app's own window: its size is the window's, so the limit on the long edge is left out.
-        public func arguments(displayPixels: Int, capabilities: Capabilities, resizable: Bool = false) -> [String] {
+        /// `app` is an app's own window, never drawn sharper than this display can show.
+        public func arguments(displayPixels: Int, capabilities: Capabilities, app: Bool = false) -> [String] {
             var args = [String]()
-            let pixels = size == -1 ? displayPixels : size
-            if pixels > 0, !resizable { args.append("--max-size=\(pixels)") }
+            let pixels = size == -1 || (app && (size == 0 || size > displayPixels)) ? displayPixels : size
+            if pixels > 0 { args.append("--max-size=\(pixels)") }
             if mbps != 8 { args.append("--video-bit-rate=\(mbps)M") }
             if fps > 0, profile != nil || capabilities.rates.contains(fps) { args.append("--max-fps=\(fps)") }
             let selected = capabilities.codecs.contains(codec) ? codec : capabilities.codecs.first
@@ -98,13 +98,34 @@ public enum Scrcpy {
         }
     }
 
-    /// One app on a display of its own that follows the window's size, so the app lays itself out
-    /// again as a Mac window's content does. `points` is the window, `scale` the Mac display's.
+    /// One app on a display of its own with the phone's size and density, in a window `height`
+    /// points tall. Any other density breaks apps that also ask the phone's own screen: Instagram
+    /// drew its stories at twice their size on a display that followed the window.
     /// The phone's keyboard stays hidden: the Mac's is the one in use. The phone is kept awake
     /// while the window is open, because a sleeping phone stops drawing the app.
-    public static func appArguments(_ app: PhoneApp, points: (width: Int, height: Int), scale: Int) -> [String] {
-        ["--new-display=\(points.width * scale)x\(points.height * scale)/\(160 * scale)", "--flex-display",
+    public static func appArguments(_ app: PhoneApp, height: Int) -> [String] {
+        ["--new-display", "--window-height=\(height)",
          "--start-app=\(app.pkg)", "--no-vd-system-decorations", "--display-ime-policy=hide", "--keep-active"]
+    }
+
+    /// When opening the phone's screen asks for Touch ID or the Mac's password first.
+    public enum Check: String, CaseIterable, Sendable {
+        case afterBreak, always, never
+
+        /// The phone's screen opens here without the phone being unlocked, so somebody must have
+        /// unlocked both lately. `phoneUnlocked` is nil from a phone that does not say: not lately.
+        public func due(confirmed: Date?, macUnlocked: Date, phoneUnlocked: Date?, now: Date) -> Bool {
+            func within(_ date: Date, _ seconds: TimeInterval) -> Bool { now.timeIntervalSince(date) < seconds }
+            switch self {
+            case .never: return false
+            // A retry after pairing or a second window in a row is still the same request.
+            case .always: return !(confirmed.map { within($0, 60) } ?? false)
+            case .afterBreak:
+                let long: TimeInterval = 4 * 3600
+                if let confirmed, within(confirmed, long) { return false }
+                return !within(macUnlocked, long) || !(phoneUnlocked.map { within($0, long) } ?? false)
+            }
+        }
     }
 
     public static func checkDue(last: Date, now: Date, interval: TimeInterval) -> Bool {

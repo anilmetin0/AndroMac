@@ -200,7 +200,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets **Fill code** and **Copy code**, and the panel shows a copy button for it. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied instead. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
 | Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones and updates when a phone's battery or connection changes. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
-| Phone apps | Phone to Mac | A phone app in its own resizable window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
+| Phone apps | Phone to Mac | A phone app in its own window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
 | Updates | Both | Each app checks once a day and installs updates itself. See [Updates](#updates). |
 
@@ -276,14 +276,20 @@ or the panel's **⋯** menu. The phone itself is silent meanwhile. This needs An
 #### A phone app in its own window
 
 Open **Apps** in the AndroMac window and click an app. It opens in a window of its own, on a display
-the phone keeps only for it, so the phone's screen stays as it was. Resize the window and the app
-lays itself out again. You can also choose **Open in a Window** in a banner's options or
+the phone keeps only for it, so the phone's screen stays as it was. The app has the phone's own size
+and proportions, and resizing the window makes it larger or smaller. You can also choose **Open in a Window** in a banner's options or
 by right-clicking a notification. An app that is already open comes to the front, and a dot under its
 icon shows that it is open.
 
 This uses the same connection and quality settings as screen mirroring, so Wireless debugging has to
 be on. The first window plays the phone's sound and the next ones are silent. Some apps, such as
 banking or video apps, do not allow it and show a black window or open on the phone instead.
+
+After a long break AndroMac asks for Touch ID or your Mac's password before it opens the phone's
+screen or an app: when you have unlocked neither this Mac nor the phone for four hours, or only one
+of them. **Calls & screen → Ask for Touch ID or password** makes that every time or never; asking less often
+takes Touch ID too. So does playing the phone's microphone here. It keeps
+people who share your Mac out of the phone's screen; it does not close Wireless debugging itself.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
@@ -399,7 +405,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Live Activities | Whether they show, whether they show in the menu bar, and a switch for each app that has sent one. See [Live Activities](#live-activities). |
 | Calls & screen, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
 | Calls & screen, while in a call | **Silence the phone** (off by default) silences the phone while an app on this Mac uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |
-| Calls & screen, mirroring | Quality, resolution, frame rate and codec, then sound, the phone's display and the window, and the keyboard layout. |
+| Calls & screen, mirroring | Quality, resolution, frame rate and codec, then sound, the phone's display and the window, when to ask for Touch ID, and the keyboard layout. |
 | Control from the phone | **Volume and display** (on) and **Trackpad and keyboard** (off). See [Control the Mac from the phone](#control-the-mac-from-the-phone). |
 | Privacy & security | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
 | Software Update | See [Updates](#updates). |
