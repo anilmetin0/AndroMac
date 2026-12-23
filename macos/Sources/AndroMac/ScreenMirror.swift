@@ -50,13 +50,14 @@ final class ScreenMirror: ObservableObject {
     var inUse: Bool { !processes.isEmpty || phases.values.contains(.starting) }
 
     func isMirroring(_ deviceID: String) -> Bool { open.contains(deviceID) }
+    func isPlayingSound(of deviceID: String) -> Bool { open.contains(Self.key(deviceID, nil, sound: true)) }
     func isOpen(_ app: PhoneApp, on deviceID: String) -> Bool { open.contains(Self.key(deviceID, app)) }
     /// The app a start is under way for.
     func starting(on deviceID: String) -> PhoneApp? { phase(deviceID).busy ? requests[deviceID]?.app : nil }
 
     /// One scrcpy process per key. A package name has no space in it.
-    private static func key(_ deviceID: String, _ app: PhoneApp?) -> String {
-        app.map { deviceID + " " + $0.pkg } ?? deviceID
+    private static func key(_ deviceID: String, _ app: PhoneApp?, sound: Bool = false) -> String {
+        sound ? deviceID + " sound" : app.map { deviceID + " " + $0.pkg } ?? deviceID
     }
 
     @Published private(set) var capabilities = [String: Scrcpy.Capabilities]()
@@ -69,7 +70,7 @@ final class ScreenMirror: ObservableObject {
             pending = Task {
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
                 // An app window would lose what is open in it; it takes the new quality the next time.
-                for (id, process) in processes where process.isRunning && restarts[id] == nil && sessions[id]?.app == nil {
+                for (id, process) in processes where process.isRunning && restarts[id] == nil && sessions[id]?.app == nil && sessions[id]?.sound != true {
                     restarts[id] = Self.geometry(pid: process.processIdentifier)
                     process.terminate()
                 }
@@ -80,6 +81,8 @@ final class ScreenMirror: ObservableObject {
     private struct Session {
         let deviceID: String
         let app: PhoneApp?
+        /// The phone's sound alone, with no window.
+        let sound: Bool
         let serial: String
         let title: String
         let tools: Tools
@@ -106,7 +109,7 @@ final class ScreenMirror: ObservableObject {
     }
     /// The last start request per phone, so a retry, a successful pairing, or the phone reporting
     /// that Wireless debugging came on can pick up where the user left off.
-    private var requests: [String: (host: String?, title: String, app: PhoneApp?)] = [:]
+    private var requests: [String: (host: String?, title: String, app: PhoneApp?, sound: Bool)] = [:]
     /// The window each phone is starting, by `key`. The next start waits for it: two scrcpy starts at
     /// once on one phone replace each other's server file, and both end with an error.
     private var launching: [String: String] = [:]
@@ -153,15 +156,21 @@ final class ScreenMirror: ObservableObject {
         if processes[deviceID] != nil { stop(deviceID) } else { start(deviceID: deviceID, host: host, title: title) }
     }
 
+    /// The phone's sound on this Mac's speakers, without its screen.
+    func toggleSound(of deviceID: String, host: String?, title: String) {
+        if let process = processes[Self.key(deviceID, nil, sound: true)] { process.terminate() }
+        else { start(deviceID: deviceID, host: host, title: title, sound: true) }
+    }
+
     /// The phone's whole screen, or with `app` that app in a window of its own. An app that is
     /// open already comes to the front instead.
-    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil) {
+    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false) {
         if app != nil, let process = processes[Self.key(deviceID, app)] {
             NSRunningApplication(processIdentifier: process.processIdentifier)?.activate()
             return
         }
-        guard !phase(deviceID).busy, processes[Self.key(deviceID, app)] == nil else { return }
-        requests[deviceID] = (host, title, app)
+        guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
+        requests[deviceID] = (host, title, app, sound)
         phases[deviceID] = .starting
         Task {
             await ScrcpyUpdate.shared.installation?.value
@@ -175,16 +184,18 @@ final class ScreenMirror: ObservableObject {
                 // A sleeping phone renders no frames until something wakes it, and the window stays
                 // black meanwhile. WAKEUP only turns the screen on (it never locks or unlocks), and
                 // does nothing to a screen that is already on.
-                _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
-                                   timeout: .seconds(3))
+                if !sound {
+                    _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
+                                       timeout: .seconds(3))
+                }
                 // A phone's encoders do not change; an app window need not wait for them again.
-                if app == nil || capabilities[deviceID] == nil {
+                if !sound, app == nil || capabilities[deviceID] == nil {
                     async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
                     let list = await Self.run(tools.scrcpy, ["--serial=\(serial)", "--list-encoders"],
                                               environment: tools.environment())
                     capabilities[deviceID] = await Scrcpy.Capabilities(display: display.out, encoders: list.out)
                 }
-                launch(Session(deviceID: deviceID, app: app, serial: serial, title: app?.label ?? title, tools: tools))
+                launch(Session(deviceID: deviceID, app: app, sound: sound, serial: serial, title: app?.label ?? title, tools: tools))
             case .failure(let problem):
                 phases[deviceID] = problem.phase
                 releaseServer()
@@ -195,7 +206,7 @@ final class ScreenMirror: ObservableObject {
     func retry(_ deviceID: String) {
         guard let request = requests[deviceID] else { return }
         phases[deviceID] = .idle
-        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app)
+        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app, sound: request.sound)
     }
 
     func dismiss(_ deviceID: String) {
@@ -254,7 +265,7 @@ final class ScreenMirror: ObservableObject {
             // adb connects to a freshly paired phone on its own; give it a moment to do so.
             try? await Task.sleep(for: .seconds(1))
             phases[deviceID] = .idle
-            start(deviceID: deviceID, host: host, title: request.title, app: request.app)
+            start(deviceID: deviceID, host: host, title: request.title, app: request.app, sound: request.sound)
         }
     }
 
@@ -279,20 +290,25 @@ final class ScreenMirror: ObservableObject {
 
     private func launch(_ session: Session, geometry: [String] = []) {
         let deviceID = session.deviceID
-        let key = Self.key(deviceID, session.app)
+        let key = Self.key(deviceID, session.app, sound: session.sound)
         var quality = quality
         // Every window would play all of the phone's sound, one over the other.
         if sessions.values.contains(where: { $0.deviceID == deviceID }) { quality.audio = false }
-        var args = ["--serial=\(session.serial)", "--window-title=\(session.title)"]
-        args += geometry
-        args += quality.arguments(displayPixels: Self.displayPixels,
-                                  capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""),
-                                  resizable: session.app != nil)
-        if let app = session.app {
-            args += Scrcpy.appArguments(app, points: Self.appWindow, scale: Int(NSScreen.main?.backingScaleFactor ?? 2))
+        var args = ["--serial=\(session.serial)"]
+        if session.sound {
+            args += quality.soundArguments
+        } else {
+            args.append("--window-title=\(session.title)")
+            args += geometry
+            args += quality.arguments(displayPixels: Self.displayPixels,
+                                      capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""),
+                                      resizable: session.app != nil)
+            if let app = session.app {
+                args += Scrcpy.appArguments(app, points: Self.appWindow, scale: Int(NSScreen.main?.backingScaleFactor ?? 2))
+            }
+            // AndroMac already carries the clipboard; two syncs of the same text would echo.
+            if Store.shared.syncClipboard { args.append("--no-clipboard-autosync") }
         }
-        // AndroMac already carries the clipboard; two syncs of the same text would echo.
-        if Store.shared.syncClipboard { args.append("--no-clipboard-autosync") }
 
         let process = Process()
         process.executableURL = session.tools.scrcpy

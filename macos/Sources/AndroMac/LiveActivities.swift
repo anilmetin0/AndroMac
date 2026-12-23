@@ -23,18 +23,25 @@ final class LiveActivities {
 
     /// The switch in Settings. What the phones sent is kept while it is off: a running timer is a
     /// single message, so nothing would bring it back when the switch is turned on again.
-    var enabled = Store.shared.syncLive { didSet { draw() } }
+    var enabled = Store.shared.syncLive { didSet { Store.shared.syncLive = enabled; draw() } }
+    /// Off keeps them in the panel only.
+    var inMenuBar = Store.shared.liveInMenuBar { didSet { Store.shared.liveInMenuBar = inMenuBar; draw() } }
+    /// Every app that has shown one, by package, and the ones switched off in Settings.
+    private(set) var apps = Store.shared.liveApps { didSet { Store.shared.liveApps = apps } }
+    var off = Store.shared.liveOff { didSet { Store.shared.liveOff = off; draw() } }
     /// The newest first; an update keeps its place.
     private var all: [Item] = []
-    var items: [Item] { enabled ? all : [] }
+    var items: [Item] { enabled ? all.filter { !off.contains($0.activity.pkg) } : [] }
     /// Hidden from the menu bar until they are over. The panel still lists them.
     private var hidden = Set<String>()
-    var shown: [Item] { items.filter { !hidden.contains($0.id) } }
+    var shown: [Item] { inMenuBar ? items.filter { !hidden.contains($0.id) } : [] }
 
     @ObservationIgnored private lazy var menuItem = LiveMenuItem()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     /// What a phone may hold here; the oldest goes first.
     private static let perPhone = 8
+    /// A phone's own word for its apps; no more of it than a list can show.
+    private static let maxApps = 60
 
     private init() {
         // The count stands still while the display sleeps; see [draw].
@@ -45,6 +52,7 @@ final class LiveActivities {
 
     func arrived(_ activity: LiveActivity, from peer: String) {
         let item = Item(peer: peer, activity: activity)
+        if !activity.pkg.isEmpty, apps[activity.pkg] != activity.app, apps.count < Self.maxApps { apps[activity.pkg] = activity.app }
         if let index = all.firstIndex(where: { $0.id == item.id }) {
             all[index] = item
         } else {
@@ -309,7 +317,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             close()
             let menu = NSMenu()
             menu.addItem(withTitle: String(localized: "Hide"), action: #selector(hide), keyEquivalent: "").target = self
+            menu.items[0].showSymbol("eye.slash")
             menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: "").target = self
+            menu.items[1].showSymbol("gearshape")
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
         } else if panel != nil {
             close()
@@ -399,7 +409,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     }
 
     @objc private func hide() { LiveActivities.shared.hide() }
-    @objc private func settings() { AppState.shared.showSettings() }
+    @objc private func settings() { AppState.shared.showMainWindow(.setting(.live)) }
 }
 
 private extension Color {

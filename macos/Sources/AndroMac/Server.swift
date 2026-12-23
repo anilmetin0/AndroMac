@@ -284,15 +284,26 @@ actor Server {
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { _ in
-            Task { await Server.shared.pingAfterWake() }
+            Task {
+                await MeetingQuiet.shared.refresh()
+                await Server.shared.pingAfterWake()
+            }
         }
         // Going to sleep: tell every phone, so it parks instead of spending the night on its
         // redial ladder against a Mac that cannot answer (PROTOCOL §5 `sleep`, ENERGY rule 21).
         sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
         ) { _ in
-            Task { await Server.shared.send(["t": "sleep"]) }
+            Task {
+                await Server.shared.giveBackRingers(MeetingQuiet.shared.handBack())
+                await Server.shared.send(["t": "sleep"])
+            }
         }
+    }
+
+    /// Before the link goes with the Mac: phones [MeetingQuiet] silenced get their ringer back.
+    func giveBackRingers(_ ringers: [String: String]) async {
+        for (id, mode) in ringers { await send(["t": "system_control", "cmd": "ringer", "mode": mode], to: id) }
     }
 
     private func pingAfterWake() async {
@@ -788,6 +799,10 @@ actor Server {
             await ClipboardWatcher.shared.applyFromPhone(text, sensitive: sensitive)
             // On the clipboard only: the panel would show a password in clear.
             guard !sensitive else { break }
+            // Shared from the phone's share sheet, not merely copied: the user wants it here now.
+            if msg["shared"] as? Bool == true, Store.shared.openSharedLinks, let link = WebLink.find(in: text) {
+                await MainActor.run { _ = NSWorkspace.shared.open(link) }
+            }
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.lastClipboard = text }
@@ -847,6 +862,7 @@ actor Server {
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: systemName) { $0.controls.system = system }
                 ScreenMirror.shared.phoneReported(deviceID: deviceID, wirelessDebugging: system.wirelessDebugging)
+                MeetingQuiet.shared.phoneReported(deviceID)
             }
 
         case "notification":

@@ -18,20 +18,23 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 
 ### Yeni
 - **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
-- **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor.
+- **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor. Kendi ayar sayfasından tek tek uygulamaları kapatabilir ya da yalnızca panelde gösterebilirsin.
 - **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat ya da telefonu trackpad ve klavye olarak kullan. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
-- **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor.
+- **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor, **Kodu doldur** ise kodu imlecin bulunduğu alana yazıyor.
 - **Yeni simge**, Mac'in önünde bir Android telefon. Mac'te de telefonda da Ayarlar'dan lacivert, grafit ya da açık rengi seç. Menü çubuğundaki telefon, seninki bağlanınca doluyor, şarj olurken yeniden yeniden doluyor.
 - **QR kodla telefon uygulaması.** Mac'teki ilk açılış ve telefon eşleşene kadar panel, uygulamayı telefona indiren bir kod gösteriyor. Telefondan başladıysan kurulumu, Mac uygulamasını nereden alacağını gösteriyor ve bağlantıyı sana gönderebiliyor.
 - **Apple'ın denetiminden geçti.** Mac uygulaması Apple Developer ID ile imzalı ve Apple onaylı. macOS ek adım istemeden açar, Anahtar Zinciri de güncellemelerden sonra sormaz.
-- **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
+- **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı, menü çubuğuna Telefon menüsü geldi; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
-- **Evden uzaktayken.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor. İki taraftaki yeni sayfa adımları gösteriyor ve bitenleri işaretliyor.
+- **Evden uzaktayken.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor. İki taraftaki yeni sayfa adımları gösteriyor, bitenleri işaretliyor ve Tailscale'de neye bakacağını söylüyor.
 - **Aramalar panelde.** Aramanın arayanı, süreyi, mikrofon düğmesini ve Mac ya da telefon sesini gösteren kendi kartı var. Aramalar için Bluetooth bağlantısı telefonla birlikte kendiliğinden geri geliyor.
 - **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'teki telefon menüsünde tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
+- **Bağlantılar Mac'te açılıyor.** Telefondaki paylaşım menüsünden gönderdiğin sayfa Mac'in tarayıcısında açılıyor.
+- **Görüşmede sessiz telefon.** Telefonu sessize al'ı açarsan Mac'te bir uygulama mikrofonu kullanırken telefon susuyor, sonra yeniden çalıyor.
+- **Telefonun sesi Mac'te**, ekranı olmadan.
 - Tek bir × bir bildirimi, bir yığını ya da pano dahil bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
 - Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
@@ -39,6 +42,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Ekran yansıtma ve uygulama pencereleri için ş, ğ, ı gibi harfleri de yazan bir klavye ayarı.
 - AndroMac başka dillere hazır. README her dilin ne kadarının bittiğini, [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) nasıl yardım edebileceğini gösteriyor.
 - Telefondaki Geliştirici ayarları sorun bildirimi paylaşabiliyor. Dosya adları, adresler ve kopyaladıkların içinde yer almıyor.
+
+Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon ve ekransız ses fikirleri için [nsozturk](https://github.com/nsozturk)'a teşekkürler.
 
 ### Düzeltilenler
 - Telefonda kopyaladıkların, saniyeler arayla kopyalasan ya da bağlantı sessizce kopmuş olsa bile panel açılmadan Mac'e ulaşıyor.

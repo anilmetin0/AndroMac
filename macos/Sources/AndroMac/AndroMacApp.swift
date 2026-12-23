@@ -43,7 +43,7 @@ struct AndroMacApp: App {
         Window("AndroMac", id: AndroMacApp.mainWindowID) {
             MainWindow().environmentObject(state).themed()
         }
-        .defaultSize(width: 900, height: 640)
+        .defaultSize(width: 900, height: 720)
         .windowResizability(.contentMinSize)
         .commands {
             // ⌘, goes to Settings inside the main window; this app has no separate Settings scene.
@@ -58,11 +58,15 @@ struct AndroMacApp: App {
                 Button("Close AndroMac Windows", systemImage: "xmark.rectangle") { AppState.closeAppWindows() }
                     .keyboardShortcut("q", modifiers: .command)
             }
-            // Messages is a page of the main window; ⌘⇧M still goes straight to it.
             CommandGroup(after: .toolbar) {
-                Button("Messages", systemImage: "message") { state.showMessages() }
-                    .keyboardShortcut("m", modifiers: [.command, .shift])
+                Divider()
+                ForEach(Array(MainWindow.Tab.pages.enumerated()), id: \.element) { index, tab in
+                    Button(tab.title, systemImage: tab.symbol) { state.showMainWindow(tab) }
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+                }
+                Divider()
             }
+            CommandMenu("Phone") { PhoneCommands().environmentObject(state) }
             CommandGroup(replacing: .help) {
                 Link(destination: URL(string: "https://github.com/anilmetin0/AndroMac#readme")!) {
                     Label("AndroMac Help", systemImage: "questionmark.circle")
@@ -79,6 +83,50 @@ struct AndroMacApp: App {
     }
 
     static let mainWindowID = "main"
+}
+
+/// The panel's phone actions in the menu bar, for the phone the panel has open.
+private struct PhoneCommands: View {
+    @EnvironmentObject private var state: AppState
+    @ObservedObject private var mirror = ScreenMirror.shared
+
+    var body: some View {
+        let live = state.focusedDevice
+        let id = live?.id ?? state.focusedDeviceID ?? Store.shared.pairedDevices.first?.id
+        let caps = live?.caps ?? []
+        Button("Ring this phone", systemImage: "bell.and.waves.left.and.right") {
+            if let id { Task { await Server.shared.send(["t": "find_phone"], to: id) } }
+        }
+        .disabled(!caps.contains("find_phone"))
+        Button("Open messages", systemImage: "message") { if let id { state.showMessages(for: id) } }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
+            .disabled(!caps.contains("sms"))
+        Button("Send files…", systemImage: "folder") { if let id { FileSending.choose(for: id) } }
+            .keyboardShortcut("o", modifiers: .command)
+            .disabled(!caps.contains("file"))
+        Divider()
+        if let live {
+            let mirroring = mirror.isMirroring(live.id), sound = mirror.isPlayingSound(of: live.id)
+            Button(mirroring ? "Stop mirroring" : "Mirror this phone's screen",
+                   systemImage: mirroring ? "stop.circle" : "rectangle.on.rectangle") {
+                mirror.toggle(deviceID: live.id, host: live.host, title: live.name)
+            }
+            .disabled(mirror.phase(live.id).busy)
+            Button(sound ? "Stop the phone’s sound" : "Play the phone’s sound here",
+                   systemImage: sound ? "speaker.slash" : "hifispeaker") {
+                mirror.toggleSound(of: live.id, host: live.host, title: live.name)
+            }
+            .disabled(mirror.phase(live.id).busy || (mirroring && !sound))
+            Divider()
+            Button("Disconnect", systemImage: "xmark.circle") { Task { await Server.shared.hangUp(live.id) } }
+                .disabled(!caps.contains("disconnect"))
+        } else {
+            Button("Connect", systemImage: "arrow.clockwise") {
+                if let id { Task { await Server.shared.setAutoConnect(true, for: id) } }
+            }
+            .disabled(id == nil)
+        }
+    }
 }
 
 /// The menu bar icon, plus the battery percentage when asked for.
@@ -185,6 +233,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await Server.shared.start() }
         ShareExtension.enable()
         BluetoothCalls.shared.bootstrap()
+        MeetingQuiet.shared.refresh()
         // Every launch offers what it finds — once per release, and never for one that was skipped.
         Task { await UpdateCheck.shared.checkAtLaunch() }
         UpdateCheck.shared.keepChecking()
@@ -260,12 +309,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         BluetoothCalls.shared.disconnect()
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
+        let ringers = MeetingQuiet.shared.handBack()
         // Closing the sessions politely, but never at the cost of a slow quit. Detached: this
         // method runs on the main actor, so a plain `Task` inherited it and could not even start
         // while this thread sat on the semaphore. Every quit waited out the whole timeout.
         // Cancelling a socket is quick; 200 ms is a ceiling, not a wait.
         let done = DispatchSemaphore(value: 0)
-        Task.detached { await Server.shared.stop(updateUI: false); done.signal() }
+        Task.detached {
+            await Server.shared.giveBackRingers(ringers)
+            await Server.shared.stop(updateUI: false)
+            done.signal()
+        }
         _ = done.wait(timeout: .now() + .milliseconds(200))
     }
 

@@ -162,6 +162,7 @@ Thanks to these projects, in no particular order:
 - [The Noise Protocol Framework](https://noiseprotocol.org/) by Trevor Perrin, which AndroMac's pairing is based on
 - [Shizuku](https://github.com/RikkaApps/Shizuku) for showing how to open Android's Wireless debugging switch directly
 - [Obtainium](https://github.com/ImranR98/Obtainium) and [Homebrew](https://brew.sh), which make installing and updating outside the stores easy
+- [nsozturk](https://github.com/nsozturk), whose ideas became Live Activities, code filling and several more features in 2.0
 - Everyone who tests AndroMac, reports problems and uses it
 
 ## Trademarks

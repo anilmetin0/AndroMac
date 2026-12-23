@@ -162,6 +162,7 @@ Bu projelere, belirli bir sıra olmadan teşekkürler:
 - [Noise Protokol Çerçevesi](https://noiseprotocol.org/), Trevor Perrin; AndroMac'in eşleştirmesi buna dayanır
 - [Shizuku](https://github.com/RikkaApps/Shizuku), Android'in Kablosuz hata ayıklama anahtarını doğrudan açmanın yolunu gösterdiği için
 - [Obtainium](https://github.com/ImranR98/Obtainium) ve [Homebrew](https://brew.sh), mağaza dışında kurmayı ve güncellemeyi kolaylaştırdıkları için
+- [nsozturk](https://github.com/nsozturk), fikirleri 2.0'da Canlı Etkinliklere, kod doldurmaya ve birkaç özelliğe daha dönüştüğü için
 - AndroMac'i deneyen, sorun bildiren ve kullanan herkese
 
 ## Ticari markalar

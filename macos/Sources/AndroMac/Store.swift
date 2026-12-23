@@ -276,6 +276,39 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "syncLive") }
     }
 
+    var liveInMenuBar: Bool {
+        get { flag("liveInMenuBar", default: true) }
+        set { write(newValue, "liveInMenuBar") }
+    }
+
+    var liveApps: [String: String] {
+        get { defaults.dictionary(forKey: "liveApps") as? [String: String] ?? [:] }
+        set { write(newValue, "liveApps") }
+    }
+
+    var liveOff: Set<String> {
+        get { Set(defaults.stringArray(forKey: "liveOff") ?? []) }
+        set { write(Array(newValue), "liveOff") }
+    }
+
+    /// A link shared from the phone's share sheet opens in the browser, besides being copied.
+    var openSharedLinks: Bool {
+        get { flag("openSharedLinks", default: true) }
+        set { write(newValue, "openSharedLinks") }
+    }
+
+    /// Silence the phones while an app on this Mac uses a microphone. See `MeetingQuiet`.
+    var quietInMeetings: Bool {
+        get { flag("quietInMeetings", default: false) }
+        set { write(newValue, "quietInMeetings") }
+    }
+
+    /// The ringer each phone had before `MeetingQuiet` silenced it, until it is put back.
+    var ringerBefore: [String: String] {
+        get { defaults.dictionary(forKey: "ringerBefore") as? [String: String] ?? [:] }
+        set { write(newValue, "ringerBefore") }
+    }
+
     /// Paired phones may change this Mac's volume and turn its display off (PROTOCOL §5 `mac_control`).
     var macControl: Bool {
         get { flag("macControl", default: true) }

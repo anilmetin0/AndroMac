@@ -45,6 +45,18 @@ enum FileSending {
         return true
     }
 
+    /// The same send as a drop on the panel, from a file picker.
+    static func choose(for peer: String) {
+        NotificationCenter.default.post(name: AppState.closePanel, object: nil)
+        let picker = NSOpenPanel()
+        picker.allowsMultipleSelection = true
+        picker.canChooseDirectories = false
+        NSApp.activate(ignoringOtherApps: true)
+        picker.begin { response in
+            if response == .OK { send(picker.urls, to: peer) }
+        }
+    }
+
     /// The share sheet always names the recipient before it sends, including with one phone.
     static func share(_ urls: [URL]) {
         guard !urls.isEmpty else { return }

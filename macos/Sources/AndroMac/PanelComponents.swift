@@ -1230,6 +1230,7 @@ struct NotificationAppMenu: View {
                 }
             }
         }
+        Divider()
         Button("Clear", systemImage: "trash", action: onClear)
         Divider()
         Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.appNotifications) }
