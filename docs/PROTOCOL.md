@@ -635,7 +635,7 @@ dropped. A held button is released when the session ends.
 ### `mac_system`, macOS → Android
 ```json
 {"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,
- "track":{"title":"Sunlight","artist":"Hozier","playing":true}}
+ "track":{"title":"Song","artist":"Artist","playing":true}}
 ```
 The answer to `watch`, and again on every change until `watch` is off or the session ends. `volume` is
 missing for an output that has none, such as a display over HDMI. `track` is what Music or Spotify

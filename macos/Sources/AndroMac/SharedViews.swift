@@ -148,7 +148,7 @@ struct AppIcon: View {
     }
 
     var body: some View {
-        if let image = icons.image(for: pkg) ?? DemoMode.icon(for: pkg) {
+        if let image = DemoMode.icon(for: pkg) ?? icons.image(for: pkg) {
             Image(nsImage: image)
                 .resizable()
                 .interpolation(.high)
