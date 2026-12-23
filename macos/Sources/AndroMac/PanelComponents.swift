@@ -782,6 +782,7 @@ struct NotificationRow: View {
         }
         .contextMenu {
             if let code {
+                Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
                 Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
             }
             if !summary.isEmpty {
@@ -921,7 +922,8 @@ struct NotificationRow: View {
     private var optionsMenu: some View {
         Menu {
             if let code {
-                Button(String(localized: "Copy code \(code)"), systemImage: "number") { put(code) }
+                Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
+                Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
             }
             Button(String(localized: "Copy text"), systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
             if let link = layout.link {

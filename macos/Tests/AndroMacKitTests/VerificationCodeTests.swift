@@ -119,4 +119,11 @@ struct VerificationCodeTests {
         #expect(code("483927") == nil)
         #expect(code("") == nil)
     }
+
+    @Test func onlyACodeIsEverTyped() {
+        for code in ["481920", "G-FD-745", "AB12cd", "123456789012"] { #expect(VerificationCode.canType(code)) }
+        for text in ["", "481 920", "4819\n", "1234567890123", "rm -rf", "٤٨١٩", "şifre1", "12;34"] {
+            #expect(!VerificationCode.canType(text))
+        }
+    }
 }

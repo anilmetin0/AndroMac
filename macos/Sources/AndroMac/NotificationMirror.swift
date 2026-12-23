@@ -22,6 +22,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     fileprivate static let muteHourIdentifier = "andromac.mute.hour"
     fileprivate static let linkIdentifier = "andromac.link"
     fileprivate static let codeIdentifier = "andromac.code"
+    fileprivate static let fillIdentifier = "andromac.fill"
     fileprivate static let windowIdentifier = "andromac.window"
 
     private let center = UNUserNotificationCenter.current()
@@ -270,7 +271,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         if categories.count >= 64 { categories.removeAll() }
 
         var unActions: [UNNotificationAction] = code
-            ? [UNNotificationAction(identifier: Self.codeIdentifier, title: String(localized: "Copy code"), options: [])]
+            // Neither brings AndroMac forward: the field being filled keeps the keyboard.
+            ? [UNNotificationAction(identifier: Self.fillIdentifier, title: String(localized: "Fill code"), options: []),
+               UNNotificationAction(identifier: Self.codeIdentifier, title: String(localized: "Copy code"), options: [])]
             : []
         unActions += actions.map { a in
             a.reply
@@ -368,6 +371,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             // the clipboard history.
             guard let code = userInfo["code"] as? String, !code.isEmpty else { return }
             await ClipboardWatcher.shared.restore(code)
+
+        case Self.fillIdentifier:
+            guard let code = userInfo["code"] as? String, !code.isEmpty else { return }
+            // Not awaited: the banner leaves only once this method has returned.
+            Task { @MainActor in await CodeTyper.fill(code) }
 
         case Self.linkIdentifier:
             // Checked again here: userInfo comes back from the system, and only the web is opened.
