@@ -7,6 +7,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A hijacked release is usually found and pulled within days.
+    cooldown:
+      default-days: 7
     # init and analyze must be the same version; on their own each PR fails.
     groups:
       codeql:
@@ -17,5 +20,7 @@ updates:
     directory: /android
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "build(android)"
