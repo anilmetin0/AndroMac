@@ -7,8 +7,7 @@ package dev.andromac.feature
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
+import android.graphics.Color
 import android.util.Log
 import dev.andromac.core.Link
 import java.io.ByteArrayOutputStream
@@ -27,9 +26,17 @@ class IconProvider(private val context: Context) {
         Link.sendAppIcon(pkg, png)
     }
 
+    /** One canvas for every icon: the Mac's Apps page asks for a screenful at once. */
+    private val bitmap by lazy { Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888) }
+
+    @Synchronized
     private fun renderPng(pkg: String): ByteArray? = try {
-        val drawable = context.packageManager.getApplicationIcon(pkg)
-        val bitmap = drawable.toBitmap(SIZE)
+        bitmap.eraseColor(Color.TRANSPARENT)
+        // Adaptive icons are not bitmaps; drawing makes them all alike.
+        context.packageManager.getApplicationIcon(pkg).run {
+            setBounds(0, 0, SIZE, SIZE)
+            draw(Canvas(bitmap))
+        }
         ByteArrayOutputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
             out.toByteArray()
@@ -37,19 +44,6 @@ class IconProvider(private val context: Context) {
     } catch (e: Exception) {
         Log.i(Link.TAG, "could not render an icon (${e.javaClass.simpleName})")
         null
-    }
-
-    /** Adaptive icons are not BitmapDrawables; we normalize them all by drawing onto a canvas. */
-    private fun Drawable.toBitmap(size: Int): Bitmap {
-        (this as? BitmapDrawable)?.bitmap?.let { source ->
-            if (!source.isRecycled) return Bitmap.createScaledBitmap(source, size, size, true)
-        }
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        Canvas(bitmap).also { canvas ->
-            setBounds(0, 0, size, size)
-            draw(canvas)
-        }
-        return bitmap
     }
 
     private companion object {
