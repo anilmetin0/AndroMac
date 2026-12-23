@@ -145,7 +145,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         // A category is ALWAYS registered: even with no actions we still offer "Mute".
         content.categoryIdentifier = registerCategory(
-            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil, window: window
+            for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil, window: window,
+            direct: !Store.shared.bannerMenu
         )
 
         // Where macOS lets this build put the phone app's icon in place of AndroMac's, the picture
@@ -261,8 +262,15 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// A UNNotificationCategory has to be registered in advance. Since the action list differs per
     /// app, we use an identifier derived from its signature and register it on demand.
-    private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool) -> String {
-        let signature = (actions.map { ($0.reply ? "r\($0.index):" : "n\($0.index):") + $0.title }
+    ///
+    /// macOS shows a single action as a button under the pointer and gathers several under Options.
+    /// With `direct` the banner gets the one it is most likely wanted for, as Messages has Reply:
+    /// the code, the answer, or the first that deletes nothing. A click on the banner opens the
+    /// notification with all of them.
+    private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool, direct: Bool) -> String {
+        let single = direct && (code || NotificationAction.oneClick(actions) != nil)
+        let signature = ((single ? ["one"] : [])
+            + actions.map { ($0.reply ? "r" : $0.deletes ? "d" : "n") + "\($0.index):" + $0.title }
             + (code ? ["code"] : []) + (link ? ["link"] : []) + (window ? ["window"] : []) + ["mute", "mute.hour"])
             .joined(separator: "|")
         let id = "am." + SHA256.hash(data: Data(signature.utf8))
@@ -282,7 +290,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
                 ? UNTextInputNotificationAction(
                     identifier: "a\(a.index)", title: a.title, options: [],
                     textInputButtonTitle: String(localized: "Send"), textInputPlaceholder: "")
-                : UNNotificationAction(identifier: "a\(a.index)", title: a.title, options: [])
+                : UNNotificationAction(identifier: "a\(a.index)", title: a.title, options: a.deletes ? [.destructive] : [])
         }
         if link {
             unActions.append(UNNotificationAction(identifier: Self.linkIdentifier,
@@ -299,11 +307,12 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         )
         unActions.append(
             UNNotificationAction(identifier: Self.muteIdentifier,
-                                 title: String(localized: "Turn Off"),
+                                 title: String(localized: "Turn Off Notifications"),
                                  options: [.destructive])
         )
         categories[id] = UNNotificationCategory(
-            identifier: id, actions: unActions, intentIdentifiers: [],
+            // Sorted for this: the code's own button, else the phone's first.
+            identifier: id, actions: single ? Array(unActions.prefix(1)) : unActions, intentIdentifiers: [],
             options: []
         )
         center.setNotificationCategories(Set(categories.values).union([BluetoothCalls.notificationCategory]))

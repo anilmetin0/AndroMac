@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+import Foundation
 import Testing
 @testable import AndroMacKit
 
@@ -13,7 +14,7 @@ struct NotificationActionTests {
         let actions = NotificationAction.parse(raw)
         #expect(actions.count == NotificationAction.maxCount)
         #expect(actions.allSatisfy { $0.title.count == NotificationAction.maxTitle })
-        #expect(actions.map(\.reply) == [false, true, false])
+        #expect(actions.map(\.reply) == [true, false, false])
     }
 
     @Test func limitCountsOnlyUsableTitlesAndRetainsOriginalIndexes() {
@@ -23,9 +24,9 @@ struct NotificationActionTests {
             ["title": "Two"], ["title": emoji + "x", "reply": true], ["title": "Four"]
         ]
         let result = NotificationAction.parse(raw)
-        #expect(result.map(\.index) == [1, 4, 5])
-        #expect(result.last?.title == emoji)
-        #expect(result.last?.reply == true)
+        #expect(result.map(\.index) == [5, 1, 4])
+        #expect(result.first?.title == emoji)
+        #expect(result.first?.reply == true)
         let malformed: [Any] = raw + ["not an action"]
         #expect(NotificationAction.parse(malformed).isEmpty)
     }
@@ -39,6 +40,22 @@ struct NotificationActionTests {
                             NotificationAction(index: 3, title: "Read", reply: false)])
         #expect(NotificationAction.parse(nil).isEmpty)
         #expect(NotificationAction.parse("junk").isEmpty)
+    }
+
+    /// Gmail's own order is Delete, Mark as read, Reply: Mail's is the other way round, and one
+    /// click must never delete.
+    @Test func repliesFirstAndDeletesLast() {
+        let raw: [[String: Any]] = [["title": "Delete", "deletes": true], ["title": "Read"], ["title": "Reply", "reply": true]]
+        let actions = NotificationAction.parse(raw)
+        #expect(actions.map(\.index) == [2, 1, 0])
+        #expect(NotificationAction.oneClick(actions)?.index == 2)
+        #expect(NotificationAction.oneClick(NotificationAction.parse([raw[0], raw[1]]))?.index == 1)
+        #expect(NotificationAction.oneClick(NotificationAction.parse([raw[0]])) == nil)
+    }
+
+    @Test func readsAHistoryWrittenBeforeDeletes() throws {
+        let old = Data(#"[{"index":1,"title":"Read","reply":false}]"#.utf8)
+        #expect(try JSONDecoder().decode([NotificationAction].self, from: old) == [NotificationAction(index: 1, title: "Read", reply: false)])
     }
 
     /// Turkish titles did not fit side by side: they wrap, and one wider than the card gets its own line.

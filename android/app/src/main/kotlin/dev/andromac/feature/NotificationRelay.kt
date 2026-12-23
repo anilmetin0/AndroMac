@@ -11,6 +11,7 @@ import android.app.KeyguardManager
 import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -147,9 +148,12 @@ class NotificationRelay : NotificationListenerService() {
         if (title.isEmpty() && text.isEmpty()) return
 
         val actions = n.actions.orEmpty().map {
+            val name = it.title?.toString().orEmpty()
             Protocol.Action(
-                title = it.title?.toString().orEmpty(),
+                title = name,
                 reply = it.remoteInputs?.isNotEmpty() == true,
+                deletes = it.semanticAction == Notification.Action.SEMANTIC_ACTION_DELETE ||
+                    name.equals(systemDelete(), ignoreCase = true),
             )
         }
 
@@ -183,6 +187,12 @@ class NotificationRelay : NotificationListenerService() {
                 call = n.category == Notification.CATEGORY_CALL,
             )
         )
+    }
+
+    /** Android's own word for "Delete" in the phone's language: not every app says what its button means. */
+    @SuppressLint("DiscouragedApi")   // the text has no public constant
+    private fun systemDelete(): String? = Resources.getSystem().run {
+        getIdentifier("delete", "string", "android").takeIf { it != 0 }?.let(::getString)
     }
 
     // --- live activities (PROTOCOL §5 `live`) ---

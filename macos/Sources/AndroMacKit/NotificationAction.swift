@@ -13,17 +13,31 @@ public struct NotificationAction: Hashable, Codable, Sendable {
     public let index: Int
     public let title: String
     public let reply: Bool
+    /// It deletes what the notification is about, such as a mail.
+    public let deletes: Bool
 
     public static let maxCount = 3
     public static let maxTitle = 64
 
-    public init(index: Int, title: String, reply: Bool) {
+    public init(index: Int, title: String, reply: Bool, deletes: Bool = false) {
         self.index = index
         self.title = title
         self.reply = reply
+        self.deletes = deletes
     }
 
-    /// The first `maxCount` actions with a title, clipped; anything malformed is skipped.
+    /// A history written before `deletes` has none.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(index: try values.decode(Int.self, forKey: .index),
+                  title: try values.decode(String.self, forKey: .title),
+                  reply: try values.decode(Bool.self, forKey: .reply),
+                  deletes: try values.decodeIfPresent(Bool.self, forKey: .deletes) ?? false)
+    }
+
+    /// The first `maxCount` actions with a title, clipped; anything malformed is skipped. In Mail's
+    /// order: replying first, deleting last, the phone's own order between them. The first is what
+    /// a card offers in one click, and Gmail puts Delete there.
     public static func parse(_ raw: Any?) -> [NotificationAction] {
         guard let list = raw as? [[String: Any]] else { return [] }
         var actions: [NotificationAction] = []
@@ -31,10 +45,16 @@ public struct NotificationAction: Hashable, Codable, Sendable {
         for (index, item) in list.enumerated() {
             guard let title = item["title"] as? String, !title.isEmpty else { continue }
             actions.append(NotificationAction(index: index, title: title.limited(to: maxTitle),
-                                              reply: item["reply"] as? Bool ?? false))
+                                              reply: item["reply"] as? Bool ?? false,
+                                              deletes: item["deletes"] as? Bool ?? false))
             if actions.count == maxCount { break }
         }
-        return actions
+        return actions.filter(\.reply) + actions.filter { !$0.reply && !$0.deletes } + actions.filter { !$0.reply && $0.deletes }
+    }
+
+    /// What one click on the notification itself may do: never deleting, which needs a look first.
+    public static func oneClick(_ actions: [NotificationAction]) -> NotificationAction? {
+        actions.first { !$0.deletes }
     }
 }
 

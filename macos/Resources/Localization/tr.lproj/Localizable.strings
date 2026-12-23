@@ -714,3 +714,9 @@
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden AndroMac PIN’i göndermedi. Kapatmak için telefonu yeniden başlat ya da kabloyla bağla.";
 
 "%lld new" = "%lld yeni";
+
+"A click on the banner itself shows every action." = "Bildirimin kendisine tıklayınca bütün işlemler açılır.";
+"Button on a banner" = "Bildirimdeki düğme";
+"Most useful action" = "En yararlı işlem";
+"Options menu" = "Seçenekler menüsü";
+"Turn Off Notifications" = "Bildirimleri Kapat";

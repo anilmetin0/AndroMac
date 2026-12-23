@@ -24,6 +24,7 @@
 "1 day" = "1 day";
 "30 days" = "30 days";
 "7 days" = "7 days";
+"A click on the banner itself shows every action." = "A click on the banner itself shows every action.";
 "A new version of AndroMac is available" = "A new version of AndroMac is available";
 "A page you share to this Mac opens in the browser." = "A page you share to this Mac opens in the browser.";
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep.";
@@ -93,6 +94,7 @@
 "Bluetooth" = "Bluetooth";
 "Bluetooth is not allowed" = "Bluetooth is not allowed";
 "Bluetooth settings…" = "Bluetooth settings…";
+"Button on a banner" = "Button on a banner";
 "Call" = "Call";
 "Call a number" = "Call a number";
 "Calling…" = "Calling…";
@@ -273,6 +275,7 @@
 "Model" = "Model";
 "More" = "More";
 "Most frequent" = "Most frequent";
+"Most useful action" = "Most useful action";
 "Multicolor" = "Multicolor";
 "Mute" = "Mute";
 "Mute all notifications" = "Mute all notifications";
@@ -359,6 +362,7 @@
 "open your phone’s screen" = "open your phone’s screen";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Options" = "Options";
+"Options menu" = "Options menu";
 "Orange" = "Orange";
 "Pair" = "Pair";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Pair once on Wi-Fi. The phone then reconnects by itself.";
@@ -558,6 +562,7 @@
 "Try again" = "Try again";
 "Turn AndroMac on in the list that opens" = "Turn AndroMac on in the list that opens";
 "Turn Off" = "Turn Off";
+"Turn Off Notifications" = "Turn Off Notifications";
 "Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
 "Turn On" = "Turn On";
 "Turn on a VPN on this Mac and the phone" = "Turn on a VPN on this Mac and the phone";

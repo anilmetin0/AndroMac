@@ -425,7 +425,9 @@ runs scrcpy over adb, and adb has its own pairing and encryption.
 ```
 `id` = `StatusBarNotification.key`. macOS stores it to correlate later messages.
 `actions[i].reply` says whether that action carries a `RemoteInput`, that is, whether text can be
-typed. With `silent=true` macOS shows no banner and plays no sound, and the notification only
+typed. `actions[i].deletes` (optional, only when `true`) marks one that deletes what the notification
+is about. macOS shows replying first and deleting last, and never offers deleting in one click;
+`notification_action` still sends the phone's own index. With `silent=true` macOS shows no banner and plays no sound, and the notification only
 lands in the history and in Notification Center. `redacted=true` means the app is on the "title
 only" tier. In that case `title`, `text` and `actions` are sent empty, so the content never leaves
 the phone.

@@ -25,6 +25,7 @@ struct SettingsList: View {
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     @State private var alertSound = Store.shared.alertSound
+    @State private var bannerMenu = Store.shared.bannerMenu
     @State private var alertSounds: [URL] = []
     /// Picked in the main window's sidebar.
     let section: SettingsSection
@@ -255,6 +256,15 @@ struct SettingsList: View {
                              detail: String(localized: "The panel and history still show the whole notification."))
             }
             .disabled(!syncNotifications)
+            Picker(selection: $bannerMenu) {
+                Text("Most useful action").tag(false)
+                Text("Options menu").tag(true)
+            } label: {
+                SettingLabel(symbol: "hand.tap", title: String(localized: "Button on a banner"),
+                             detail: String(localized: "A click on the banner itself shows every action."))
+            }
+            .disabled(!syncNotifications || appNameOnly)
+            .onChange(of: bannerMenu) { _, v in Store.shared.bannerMenu = v }
             Toggle(isOn: $notificationSound) {
                 SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Play notification sounds"))
             }
