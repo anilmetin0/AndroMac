@@ -359,10 +359,14 @@ struct SettingsList: View {
         ForEach(Store.shared.pairedDevices) { device in
             Section {
                 LabeledContent {
-                    Button("Forget…", role: .destructive) {
-                        DeviceCard.confirmForget(device, title: DeviceCard.name(device, nil))
-                    }
+                    HStack(spacing: Theme.Space.small) {
+                        Button("Forget…", role: .destructive) {
+                            DeviceCard.confirmForget(device, title: DeviceCard.name(device, nil))
+                        }
                         .controlSize(.small)
+                        // As the ⓘ beside each device in Bluetooth settings.
+                        IconButton(symbol: "info.circle", label: String(localized: "About this phone")) { state.showPhone(device.id) }
+                    }
                 } label: {
                     TimelineView(.everyMinute) { context in
                         SettingLabel(symbol: "smartphone",
@@ -447,7 +451,7 @@ struct SettingsList: View {
         Section {
             Toggle(isOn: $macControl) {
                 SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Volume and display"),
-                             detail: String(localized: "Paired phones can change this Mac’s volume and turn its display off."))
+                             detail: String(localized: "Paired phones can change this Mac’s volume, turn its display off and lock it."))
             }
             .onChange(of: macControl) { _, v in Store.shared.macControl = v; control.refresh() }
             Toggle(isOn: $macPointer) {
@@ -461,13 +465,7 @@ struct SettingsList: View {
                 control.refresh()
             }
             if macControl, macPointer, !control.trusted {
-                LabeledContent {
-                    Button("Open Settings") { SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility") }
-                        .controlSize(.small)
-                } label: {
-                    SettingLabel(symbol: "exclamationmark.triangle", title: String(localized: "Accessibility access is off"),
-                                 detail: String(localized: "Turn AndroMac on in System Settings → Privacy & Security → Accessibility."))
-                }
+                ControlAccess()
             }
         } footer: {
             Text("On the phone, open AndroMac and tap Control Mac.").formNote()
@@ -1078,35 +1076,54 @@ private struct MirrorNumber: View {
 /// with, and the address to type on the phone when nothing else helps.
 private struct AwaySettings: View {
     @EnvironmentObject private var state: AppState
+    @State private var stayAwake = Store.shared.stayAwake
+
+    /// Tailscale's two Mac builds, its own site's and the App Store's.
+    private var tailscale: URL? {
+        ["io.tailscale.ipn.macsys", "io.tailscale.ipn.macos"].lazy
+            .compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+    }
 
     var body: some View {
-        let vpn = NetworkInfo.vpnAddress()
+        let vpn = NetworkInfo.vpnAddress(), tailscale = tailscale
         Section {
             LabeledContent {
                 if vpn == nil {
-                    Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }.controlSize(.small)
+                    // The first start of Tailscale raises macOS's own questions for its extension and VPN.
+                    if let tailscale {
+                        Button("Open Tailscale") { NSWorkspace.shared.openApplication(at: tailscale, configuration: .init()) }.controlSize(.small)
+                    } else {
+                        Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }.controlSize(.small)
+                    }
                 }
             } label: {
                 step(1, done: vpn != nil, String(localized: "Turn on a VPN on this Mac and the phone"),
                      vpn.map { String(localized: "On at this Mac: \($0)") }
-                         ?? String(localized: "Install Tailscale on both and sign in with the same account. Another VPN of your own works too."))
+                         ?? (tailscale == nil
+                             ? String(localized: "Install Tailscale on both and sign in with the same account. Another VPN of your own works too.")
+                             : String(localized: "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.")))
             }
             step(2, done: vpn != nil && !state.devices.isEmpty, String(localized: "Connect once with the VPN on"),
                  String(localized: "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself."))
-            LabeledContent {
-                Button("Open Battery settings") { SystemPermissions.openPane("com.apple.Battery-Settings.extension") }
-                    .controlSize(.small)
-            } label: {
-                step(3, done: false, String(localized: "Keep the Mac awake"),
-                     String(localized: "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options."))
+            Toggle(isOn: $stayAwake) {
+                step(3, done: stayAwake, String(localized: "Keep this Mac awake on power"),
+                     String(localized: "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep."))
+            }
+            .onChange(of: stayAwake) { _, on in
+                Store.shared.stayAwake = on
+                StayAwake.apply()
             }
         } footer: {
             Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
         }
 
         Section {
-            SettingLabel(symbol: "arrow.down.left.circle", title: String(localized: "Let this Mac take connections"),
-                         detail: String(localized: "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default."))
+            LabeledContent {
+                if tailscale != nil { Button("Open its settings") { open("tailscale://navigate/settings") }.controlSize(.small) }
+            } label: {
+                SettingLabel(symbol: "arrow.down.left.circle", title: String(localized: "Let this Mac take connections"),
+                             detail: String(localized: "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default."))
+            }
             SettingLabel(symbol: "smartphone", title: String(localized: "Keep AndroMac inside the VPN"),
                          detail: String(localized: "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling."))
             LabeledContent {

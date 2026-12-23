@@ -8,7 +8,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,17 +18,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.NavRow
-import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.IconBox
+import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
-import dev.andromac.ui.components.ValueRow
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -82,20 +82,18 @@ class ConnectionActivity : ComponentActivity() {
                                 trailingContent = if (row.active && state.macs.size > 1) {
                                     { Text(stringResource(R.string.mac_in_use), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
                                 } else null,
-                                interaction = Modifier.combinedClickable(
-                                    role = Role.Button,
-                                    onLongClickLabel = stringResource(R.string.unpair),
-                                    onLongClick = { forgetting = row.mac },
-                                    onClick = {
-                                        if (row.active) {
-                                            if (!state.connected) connectNow()
-                                        } else {
-                                            store.activate(row.mac)
-                                            LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
-                                            render()
-                                        }
-                                    },
-                                ),
+                                modifier = Modifier.semantics { role = Role.Button },
+                                onLongClickLabel = stringResource(R.string.unpair),
+                                onLongClick = { forgetting = row.mac },
+                                onClick = {
+                                    if (row.active) {
+                                        if (!state.connected) connectNow()
+                                    } else {
+                                        store.activate(row.mac)
+                                        LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
+                                        render()
+                                    }
+                                },
                             ) { Text(row.name) }
                         }
                         if (state.paired && !state.connected) item {

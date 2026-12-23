@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -63,8 +64,8 @@ import dev.andromac.core.TouchPad
 import dev.andromac.core.typed
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
-import org.json.JSONObject
 import kotlin.math.roundToInt
+import org.json.JSONObject
 
 /**
  * The Mac from the phone: a trackpad with a keyboard, the volume, the player and the display. The
@@ -178,7 +179,7 @@ class MacControlActivity : ComponentActivity() {
                 if (note != null) Text(
                     note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                 )
-                if (openOnMac) Button(onClick = { send("settings") }) { Text(stringResource(R.string.control_open_mac)) }
+                if (openOnMac) Button(shapes = ButtonDefaults.shapes(), onClick = { send("settings") }) { Text(stringResource(R.string.control_open_mac)) }
             }
         }
     }
@@ -259,9 +260,14 @@ class MacControlActivity : ComponentActivity() {
                 )
             }
         }
-        FilledTonalButton(onClick = { send("display_off") }, Modifier.fillMaxWidth()) {
-            Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.padding(end = AndroMacSpacing.s))
-            Text(stringResource(R.string.control_display_off))
+        Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            for ((cmd, icon, label) in listOf(
+                Triple("display_off", R.drawable.ic_bedtime, R.string.control_display_off),
+                Triple("lock", R.drawable.ic_lock, R.string.control_lock),
+            )) FilledTonalButton(onClick = { send(cmd) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Icon(painterResource(icon), null, Modifier.padding(end = AndroMacSpacing.s))
+                Text(stringResource(label), textAlign = TextAlign.Center)
+            }
         }
     }
 
@@ -275,7 +281,7 @@ class MacControlActivity : ComponentActivity() {
             for ((key, label) in listOf(
                 "escape" to "esc", "tab" to "tab", "left" to "←", "up" to "↑", "down" to "↓", "right" to "→",
                 "delete" to stringResource(R.string.control_delete),
-            )) FilledTonalButton(onClick = { send("key") { put("key", key) } }) { Text(label) }
+            )) FilledTonalButton(shapes = ButtonDefaults.shapes(), onClick = { send("key") { put("key", key) } }) { Text(label) }
         }
         OutlinedTextField(
             value = text,

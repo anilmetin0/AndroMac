@@ -7,7 +7,7 @@ import Foundation
 /// One `mac_control` message from a phone (PROTOCOL §5). Untrusted: anything out of range or
 /// unknown is no command at all.
 public enum MacCommand: Equatable, Sendable {
-    case watch(Bool), settings, displayOff
+    case watch(Bool), settings, displayOff, lock
     case volume(Int), mute(Bool)
     case media(MediaKey)
     case move(x: Double, y: Double), scroll(x: Double, y: Double)
@@ -21,7 +21,7 @@ public enum MacCommand: Equatable, Sendable {
     public var needsPointer: Bool {
         switch self {
         case .media, .move, .scroll, .click, .hold, .key, .type: true
-        case .watch, .settings, .displayOff, .volume, .mute: false
+        case .watch, .settings, .displayOff, .lock, .volume, .mute: false
         }
     }
 
@@ -34,6 +34,7 @@ public enum MacCommand: Equatable, Sendable {
         case "watch": self = .watch(message["on"] as? Bool ?? false)
         case "settings": self = .settings
         case "display_off": self = .displayOff
+        case "lock": self = .lock
         case "volume":
             guard let value = message["value"] as? Int, (0...100).contains(value) else { return nil }
             self = .volume(value)

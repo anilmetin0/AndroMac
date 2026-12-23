@@ -146,6 +146,9 @@ Pair on the same Wi-Fi first. Then open **Settings → Away from home** on the p
 2. Connect once with the VPN on at both ends. The phone learns the Mac’s VPN address by itself.
 3. Leave home. With the VPN on and the Mac awake, the phone finds the Mac.
 
+A sleeping Mac cannot be reached. **Keep this Mac awake on power**, on the same page on the Mac, stops it from
+sleeping by itself while it is plugged in. Closing the lid still puts it to sleep.
+
 Nothing is opened to the internet, and AndroMac’s own encryption stays on inside the VPN.
 
 A new Tailscale account needs no other setting. If the phone still does not connect, check these:
@@ -194,7 +197,8 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Messages | Both ways | SMS conversations on the Messages page of the Mac's window (⌘⇧M, or the message button on the phone's card): the 50 most recent conversations, the last 200 texts of each, replies and new texts sent through the phone. SMS only, no MMS, RCS or chat apps. Off until you turn it on in the phone's Settings → Messages. Nothing is stored on the Mac. |
 | Several phones | Mac | More than one phone can be connected at once. The panel shows them as tabs. Each one can be disconnected on its own and has its own clipboard switch. Settings → Phones lists every phone with its IP address and when it was last seen, and is where you forget one. |
 | Several Macs | Phone | A phone can remember more than one Mac and switch between them in Settings → Connection. |
-| Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets **Fill code** and **Copy code**, and the panel shows a copy button for it. Fill code types the code into the field you are in. It needs Accessibility access for AndroMac; until you allow that, the code is copied instead. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
+| Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets **Fill code** and **Copy code**, and the panel shows a copy button for it. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied instead. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
+| Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones and updates when a phone's battery or connection changes. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
 | Phone apps | Phone to Mac | A phone app in its own resizable window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
@@ -303,16 +307,24 @@ in the panel.
 
 ### Control the Mac from the phone
 
-Tap **Control Mac** on the phone's home screen. The page has the Mac's volume and mute, a button that
-turns its display off, media keys, a trackpad and a keyboard.
+Tap **Control Mac** on the phone's home screen. The page has the Mac's volume and mute, buttons that
+turn its display off and lock it, media keys, a trackpad and a keyboard.
 
 - Drag to move the pointer and tap to click. Drag with two fingers to scroll, tap with two for a right
   click. To drag something, tap, then touch again and move.
 - The keyboard button types into whatever is active on the Mac.
 
 Volume and display work right away. The trackpad, the keyboard and the media keys are off until you turn on **Settings →
-Control from the phone → Trackpad and keyboard** on the Mac and allow AndroMac under Accessibility. A phone with that
+Control from the phone → Trackpad and keyboard** on the Mac and give AndroMac macOS's permission. A phone with that
 access can do what you can at the Mac, so turn it on only for phones you alone use.
+
+**Allow…** on that page asks macOS and opens the right list in System Settings. On macOS 27.3 and later:
+
+1. Click **+** under the list and choose AndroMac under **Recently Requested**.
+2. Choose **Override System Protections** and confirm each line.
+3. Click **Allow System & App Protection Override** and enter your password.
+
+On an older macOS, turn AndroMac on in the list that opens. A permission given before macOS 27.3 stays.
 
 ### Why the phone clipboard is fetched
 
@@ -364,8 +376,8 @@ switch between them. The phone's name, state and battery come first, with a **�
 **Ring**, **Screen** (mirroring), **Messages** and **Files**. Then what the phone is playing, with
 its controls, and the volume and ringer. Next come the latest clipboard entries, each marked with
 the device it came from and when, and the latest notifications. Drop files
-onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon for Open AndroMac,
-Settings and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;
+onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon for the phone's
+actions, the window, Settings, muting and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;
 to quit, use Quit there or the power button in the panel.
 
 The window has a sidebar with **Messages**, **Notifications**, **Clipboard** and **Apps** at the

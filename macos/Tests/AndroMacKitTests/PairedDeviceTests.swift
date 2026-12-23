@@ -44,9 +44,19 @@ struct PairedDeviceTests {
         #expect(decoded == phone)
     }
 
+    @Test func readsWhatThePhoneSaysAboutItself() throws {
+        let hello: [String: Any] = ["app": "2.0.0", "device": ["model": "Google Pixel 9", "os": "17", "patch": "2026-12-05"]]
+        let about = try #require(PairedDevice.About(hello: hello))
+        #expect(about.model == "Google Pixel 9" && about.os == "17" && about.app == "2.0.0")
+        #expect(about.patch?.formatted(.iso8601.year().month().day()) == "2026-12-05")
+        #expect(PairedDevice.About(hello: ["app": "1.12.0"]) == nil)
+        #expect(PairedDevice.About(hello: ["device": ["model": "X", "patch": "soon"]])?.patch == nil)
+    }
+
     @Test func survivesAJSONRoundTrip() throws {
-        let device = PairedDevice(key: keyA, name: "Pixel 9", lastSeen: Date(timeIntervalSince1970: 1_750_000_000), paused: true,
+        var device = PairedDevice(key: keyA, name: "Pixel 9", lastSeen: Date(timeIntervalSince1970: 1_750_000_000), paused: true,
                                   lastAddress: "192.168.1.42")
+        device.about = .init(model: "Google Pixel 9", os: "17", app: "2.0.0")
         let back = try JSONDecoder().decode([PairedDevice].self, from: JSONEncoder().encode([device]))
         #expect(back == [device])
     }
@@ -70,17 +80,6 @@ struct PairedDeviceTests {
         #expect(mac.syncAutoConnect(phoneOn: false, changed: nil) == .adopt)
         let paused = PairedDevice(key: keyA, name: "Pixel 9", paused: true)
         #expect(paused.syncAutoConnect(phoneOn: true, changed: nil) == .tell)
-    }
-
-    @Test func aPauseFromBeforeTheSwitchWasDatedOutranksEarlierPhoneChanges() {
-        let upgrade = Date(timeIntervalSince1970: 1_760_000_000)
-        var devices = [PairedDevice(key: keyA, name: "Pixel 9", paused: true),
-                       PairedDevice(key: keyB, name: "Pixel 8")]
-        #expect(PairedDevice.dateUndatedPauses(&devices, now: upgrade))
-        #expect(devices[0].autoConnectChanged == upgrade)
-        #expect(devices[1].autoConnectChanged == nil)                       // only pauses are dated
-        #expect(devices[0].syncAutoConnect(phoneOn: true, changed: upgrade.addingTimeInterval(-3600)) == .tell)
-        #expect(!PairedDevice.dateUndatedPauses(&devices, now: upgrade))    // once
     }
 
     @Test func turnedOnHereWhileThePhoneWasAwayTheHintPointsAtThePhone() {

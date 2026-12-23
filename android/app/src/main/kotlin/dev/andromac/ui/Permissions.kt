@@ -16,10 +16,9 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
@@ -302,7 +303,8 @@ private fun PermissionRow(permission: Permission, tick: Int) {
         trailingContent = if (granted) {
             { Icon(painterResource(R.drawable.ic_step_done), stringResource(R.string.permission_granted), tint = LocalStatusColors.current.ok) }
         } else null,
-        interaction = Modifier.clickable(role = Role.Button, onClickLabel = if (granted) null else action) {
+        modifier = Modifier.semantics { role = Role.Button },
+        onClick = {
             if (!permission.granted(activity)) activity.grant(permission)
             else { val _ = runCatching { activity.startActivity(permission.settingsIntent(activity)) } }
         },

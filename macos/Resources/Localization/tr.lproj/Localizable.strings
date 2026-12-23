@@ -155,7 +155,6 @@
 "Retry" = "Yeniden dene";
 
 
-"Open AndroMac" = "AndroMac’i aç";
 "Settings…" = "Ayarlar…";
 
 "The download could not be opened." = "İndirilen dosya açılamadı.";
@@ -542,19 +541,13 @@
 
 "Hide" = "Gizle";
 "Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
-"A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options." = "Uyuyan Mac’e ulaşılamaz. Seçenekler’den, güce bağlıyken otomatik uyumayı kapat.";
-"Accessibility access is off" = "Erişilebilirlik izni kapalı";
 "Away from home" = "Evden uzaktayken";
 "Control from the phone" = "Telefondan kontrol";
 "Disconnected. It connects again by itself within an hour." = "Bağlantı kesildi. Bir saat içinde kendiliğinden yeniden bağlanır.";
 "Get Tailscale…" = "Tailscale’i indir…";
-"Keep the Mac awake" = "Mac uyanık kalsın";
-"Open Battery settings" = "Pil ayarlarını aç";
-"Paired phones can change this Mac’s volume and turn its display off." = "Eşleşmiş telefonlar bu Mac’in sesini değiştirebilir ve ekranını kapatabilir.";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Eşleşmiş telefonlar burada imleci oynatabilir, tıklayabilir ve yazabilir. Yalnızca senin kullandığın telefonlar için aç.";
 "Track position" = "Parçanın konumu";
 "Trackpad and keyboard" = "Trackpad ve klavye";
-"Turn AndroMac on in System Settings → Privacy & Security → Accessibility." = "Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik’te AndroMac’i aç.";
 "Volume and display" = "Ses ve ekran";
 
 "Mute microphone" = "Mikrofonu kapat";
@@ -600,3 +593,28 @@
 "When off, they are only in the panel." = "Kapalıyken yalnızca panelde görünürler.";
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";
 "While this Mac is in a call" = "Bu Mac görüşmedeyken";
+
+"A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "Uyuyan Mac’e ulaşılamaz. Ekran yine kapanır, kapağı kapatınca Mac yine uyur.";
+"Allow…" = "İzin Ver…";
+"Choose Override System Protections and confirm each line" = "Sistem Korumalarını Geçersiz Kıl’ı seç ve her satırı onayla";
+"Click + under the list and choose AndroMac under Recently Requested" = "Listenin altındaki + düğmesine tıkla, Son İsteyenler’den AndroMac’i seç";
+"Click Allow System & App Protection Override and enter your password" = "Sistem ve Uygulama Korumasını Geçersiz Kılma’ya İzin Ver’e tıkla ve parolanı gir";
+"Control this Mac" = "Bu Mac’i kontrol et";
+"For the phone’s trackpad and keyboard, and for Fill code" = "Telefondaki trackpad ve klavye ile Kodu doldur için";
+"Keep this Mac awake on power" = "Güç bağlıyken Mac’i uyanık tut";
+"Open its settings" = "Ayarlarını aç";
+"Open Tailscale" = "Tailscale’i aç";
+"Paired phones can change this Mac’s volume, turn its display off and lock it." = "Eşleşen telefonlar bu Mac’in sesini değiştirebilir, ekranını kapatabilir ve onu kilitleyebilir.";
+"Turn AndroMac on in the list that opens" = "Açılan listede AndroMac’i aç";
+"Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time." = "Tailscale’i burada ve telefonda aynı hesapla aç. İlk açılışta macOS’un istediği izinleri ver.";
+
+"About this phone" = "Bu telefon hakkında";
+"IP address" = "IP adresi";
+"Key fingerprint" = "Anahtar parmak izi";
+"Model" = "Model";
+"Security update" = "Güvenlik güncellemesi";
+"Version" = "Sürüm";
+
+"Open AndroMac to pair a phone" = "Telefon eşleştirmek için AndroMac’i aç";
+"Phone Battery" = "Telefon Pili";
+"Your phone's battery and connection" = "Telefonunun pili ve bağlantısı";

@@ -203,6 +203,9 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
 says which side is behind and offers to update it; a side that lacks `app` is not compared.
 
+The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05"}`: its maker and
+model, Android version and security update, which the Mac shows on the phone's page.
+
 ### `update_now`, either direction
 
 ```json
@@ -595,7 +598,7 @@ Sent from the phone's control page, to a Mac with `mac_control` in its `caps`.
 |---|---|---|
 | `watch` | `on` | |
 | `volume`, `mute` | `value` 0...100; `on` | Volume and display |
-| `display_off` | | Volume and display |
+| `display_off`, `lock` | | Volume and display |
 | `settings` | opens the switches below on the Mac | |
 | `media` | `key`: `play`, `next`, `previous` | Trackpad and keyboard |
 | `move`, `scroll` | `x`, `y` in points, within ±2000 | Trackpad and keyboard |

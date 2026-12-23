@@ -484,11 +484,12 @@ class LinkService : Service() {
         // A Connect now tapped while this dial was under way counts for it, and is used up by it.
         val connect = dialRequested || connectRequested
         connectRequested = false
+        val phone = Protocol.Device(Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SECURITY_PATCH)
         // The hello is queued before the link is published, so it is the first thing the Mac reads.
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
         // at the same moment would never be read (both sides stuck on a full socket buffer).
-        Link.attach(session, Protocol.hello(store.deviceName, currentVersion().toString(), store.autoConnect, store.autoConnectChanged, connect))
+        Link.attach(session, Protocol.hello(store.deviceName, currentVersion().toString(), phone, store.autoConnect, store.autoConnectChanged, connect))
         Link.setState(Link.State.Connected(peerName))
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }

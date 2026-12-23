@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -102,7 +103,7 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction)) {
+                    Button(shapes = ButtonDefaults.shapes(), onClick = onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction)) {
                         Text(ui.confirm)
                     }
                     TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {

@@ -8,11 +8,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.util.Log
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -133,7 +134,7 @@ class UpdateSettingsActivity : ComponentActivity() {
                                     else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                                 }
                                 ReleaseNotes(state.notes)
-                                Button(onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.fillMaxWidth()) { Text(state.button) }
+                                Button(shapes = ButtonDefaults.shapes(), onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.fillMaxWidth()) { Text(state.button) }
                             }
                         }
                     }

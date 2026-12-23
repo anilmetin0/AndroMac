@@ -441,7 +441,7 @@
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">İmleç için sürükle, tıklamak için dokun. İki parmakla kaydır ya da sağ tıkla. Basılı sürüklemek için önce dokun, sonra sürükle.</string>
     <string name="control_trackpad_off">Trackpad ve klavye kapalı</string>
-    <string name="control_trackpad_off_note">Mac’te AndroMac’in Telefonlar ayarından bir kez aç</string>
+    <string name="control_trackpad_off_note">Mac’te AndroMac’in Telefondan kontrol ayarından bir kez aç</string>
     <string name="control_open_mac">Mac’te göster</string>
     <string name="control_off">Bu Mac telefondan kontrole izin vermiyor</string>
     <string name="control_volume">Mac ses düzeyi</string>
@@ -470,5 +470,12 @@
     <string name="away_ready">Hazır</string>
     <string name="away_set_up">Kur</string>
     <string name="away_help">Bağlanmıyorsa</string>
-    <string name="away_help_steps">Mac’te: Tailscale ayarlarında “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.\n\nTelefonda: Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı.\n\nUzun bir yolculuktan önce: Tailscale’in Machines sayfasında iki cihaz için de “Disable Key Expiry” seç. Yoksa Tailscale bir süre sonra oturumu kapatır.\n\nYeni bir Tailscale hesabında başka ayar gerekmez.</string>
+    <string name="control_lock">Mac’i kilitle</string>
+    <string name="away_help_mac">Mac’te</string>
+    <string name="away_help_mac_note">Tailscale ayarlarında “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.</string>
+    <string name="away_help_split">Telefonda</string>
+    <string name="away_help_split_note">Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı</string>
+    <string name="away_help_expiry">Uzun bir yolculuktan önce</string>
+    <string name="away_help_expiry_note">Tailscale’in Machines sayfasında iki cihaz için de “Disable Key Expiry” seç, yoksa bir süre sonra oturumları kapatır</string>
+    <string name="away_help_new">Yeni bir Tailscale hesabında başka ayar gerekmez.</string>
 </resources>

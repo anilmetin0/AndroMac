@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -39,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
@@ -130,9 +130,10 @@ class ClipboardHistoryActivity : ComponentActivity() {
                                     }
                                 },
                                 modifier = Modifier.semantics {
+                                    role = Role.Button
                                     customActions = listOf(CustomAccessibilityAction(clear) { ClipHistory.remove(entry.id); true })
                                 },
-                                interaction = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) }),
+                                onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) },
                             ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                         }
                     }

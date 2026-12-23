@@ -15,7 +15,8 @@ import CoreAudio
 final class MacControl: ObservableObject {
     static let shared = MacControl()
 
-    /// macOS lets AndroMac move the pointer and type: Accessibility, in Privacy & Security.
+    /// macOS lets AndroMac move the pointer and type: Accessibility in Privacy & Security, which
+    /// macOS 27.3 calls System & App Protection Override.
     @Published private(set) var trusted = CGPreflightPostEventAccess()
 
     private struct Report: Equatable {
@@ -55,6 +56,27 @@ final class MacControl: ObservableObject {
         CGRequestPostEventAccess()
     }
 
+    /// The Allow button: macOS lists AndroMac as asking, and its pane opens on the right page.
+    func allow() {
+        askForAccess()
+        if !DemoMode.isOn, !trusted { SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility") }
+    }
+
+    private func turnDisplayOff() {
+        let task = Process()
+        task.executableURL = URL(filePath: "/usr/bin/pmset")
+        task.arguments = ["displaysleepnow"]
+        try? task.run()
+    }
+
+    /// The Apple menu's Lock Screen. macOS has no public call for it; without this one the display
+    /// goes off, which locks a Mac that asks for its password right away.
+    private func lock() {
+        guard let login = dlopen("/System/Library/PrivateFrameworks/login.framework/Versions/Current/login", RTLD_LAZY),
+              let call = dlsym(login, "SACLockScreenImmediate") else { return turnDisplayOff() }
+        _ = unsafeBitCast(call, to: (@convention(c) () -> Int32).self)()
+    }
+
     private var pointerOn: Bool { Store.shared.macControl && Store.shared.macPointer && trusted }
 
     func handle(_ command: MacCommand, from deviceID: String) {
@@ -68,11 +90,8 @@ final class MacControl: ObservableObject {
         case _ where !Store.shared.macControl || command.needsPointer && !pointerOn: break
         case .volume(let value): setVolume(value)
         case .mute(let on): setMuted(on)
-        case .displayOff:
-            let task = Process()
-            task.executableURL = URL(filePath: "/usr/bin/pmset")
-            task.arguments = ["displaysleepnow"]
-            try? task.run()
+        case .displayOff: turnDisplayOff()
+        case .lock: lock()
         case .media(let key): press(key)
         case .move(let x, let y): move(x, y)
         case .scroll(let x, let y): scroll(x, y)
@@ -137,29 +156,32 @@ final class MacControl: ObservableObject {
 
     private func setMuted(_ on: Bool) { Self.write(device, Self.muteKey, UInt32(on ? 1 : 0)) }
 
-    private static let soundChanged: AudioObjectPropertyListenerBlock = { _, _ in
-        MainActor.assumeIsolated { MacControl.shared.report() }
+    // Functions, not blocks: Swift hands Core Audio a new block every time, so one could never be removed.
+    nonisolated private static let soundChanged: AudioObjectPropertyListenerProc = { _, _, _, _ in
+        Task { @MainActor in MacControl.shared.report() }
+        return noErr
     }
-    private static let outputChanged: AudioObjectPropertyListenerBlock = { _, _ in
-        MainActor.assumeIsolated { MacControl.shared.followOutput(); MacControl.shared.report() }
+    nonisolated private static let outputChanged: AudioObjectPropertyListenerProc = { _, _, _, _ in
+        Task { @MainActor in MacControl.shared.followOutput(); MacControl.shared.report() }
+        return noErr
     }
 
     private func watchSound(_ on: Bool) {
         guard on != listening else { return }
         listening = on
         var key = Self.outputKey
-        if on { AudioObjectAddPropertyListenerBlock(Self.system, &key, .main, Self.outputChanged) }
-        else { AudioObjectRemovePropertyListenerBlock(Self.system, &key, .main, Self.outputChanged) }
+        if on { AudioObjectAddPropertyListener(Self.system, &key, Self.outputChanged, nil) }
+        else { AudioObjectRemovePropertyListener(Self.system, &key, Self.outputChanged, nil) }
         followOutput()
     }
 
     private func followOutput() {
         for var key in [Self.volumeKey, Self.muteKey] where output != kAudioObjectUnknown {
-            AudioObjectRemovePropertyListenerBlock(output, &key, .main, Self.soundChanged)
+            AudioObjectRemovePropertyListener(output, &key, Self.soundChanged, nil)
         }
         output = listening ? device : AudioObjectID(kAudioObjectUnknown)
         for var key in [Self.volumeKey, Self.muteKey] where output != kAudioObjectUnknown {
-            AudioObjectAddPropertyListenerBlock(output, &key, .main, Self.soundChanged)
+            AudioObjectAddPropertyListener(output, &key, Self.soundChanged, nil)
         }
     }
 

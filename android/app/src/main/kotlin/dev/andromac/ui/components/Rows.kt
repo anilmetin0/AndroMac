@@ -4,15 +4,15 @@
 
 package dev.andromac.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -32,14 +33,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
@@ -96,27 +102,32 @@ fun GroupCard(
 
 /**
  * One row of a segmented group: material3's [SegmentedListItem] in the shape its place in the
- * group gives it (a lone segment outside one). [interaction], a click or a toggle, sits inside the
- * clip so its ripple keeps the segment's corners; [modifier] sits outside it.
+ * group gives it (a lone segment outside one). With [onClick] its corners round while it is pressed,
+ * as in Android's own Settings.
  */
 @Composable
 fun SegmentRow(
     modifier: Modifier = Modifier,
-    interaction: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     segment: Segment = LocalSegment.current ?: Segment(ListItemDefaults.segmentedShapes(0, 1), MaterialTheme.colorScheme.surfaceContainer),
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     supportingContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    SegmentedListItem(
-        shapes = segment.shapes,
-        colors = ListItemDefaults.segmentedColors(containerColor = segment.container),
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
-        supportingContent = supportingContent,
-        modifier = modifier.clip(segment.shapes.shape).then(interaction).minimumInteractiveComponentSize(),
-        content = content,
+    val colors = ListItemDefaults.segmentedColors(containerColor = segment.container, disabledContainerColor = segment.container)
+    if (onClick == null) SegmentedListItem(
+        shapes = segment.shapes, colors = colors, modifier = modifier.minimumInteractiveComponentSize(),
+        leadingContent = leadingContent, trailingContent = trailingContent, supportingContent = supportingContent,
+        verticalAlignment = Alignment.CenterVertically, content = content,
+    ) else SegmentedListItem(
+        onClick = onClick, enabled = enabled, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel,
+        shapes = segment.shapes, colors = colors, modifier = modifier,
+        leadingContent = leadingContent, trailingContent = trailingContent, supportingContent = supportingContent,
+        verticalAlignment = Alignment.CenterVertically, content = content,
     )
 }
 
@@ -161,8 +172,8 @@ fun NavRow(
         } else null,
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
-            .semantics { text = AnnotatedString(title) },
-        interaction = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .semantics { text = AnnotatedString(title); role = Role.Button },
+        onClick = onClick, enabled = enabled,
     ) { Text(title, color = titleColor, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
@@ -177,15 +188,27 @@ fun SwitchRow(
     icon: Int? = null,
     enabled: Boolean = true,
 ) {
+    val haptics = LocalHapticFeedback.current
     SegmentRow(
         supportingContent = subtitle?.let { { Text(it) } },
         leadingContent = if (compactTextLayout()) null else icon?.let { { IconBox(it) } },
         // The row carries the semantics; the switch itself stays out of TalkBack's way.
-        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {}) },
+        trailingContent = {
+            Switch(
+                checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {},
+                thumbContent = if (checked) {
+                    { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
+                } else null,
+            )
+        },
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
-            .semantics { text = AnnotatedString(title) },
-        interaction = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+            .semantics { text = AnnotatedString(title); role = Role.Switch; toggleableState = ToggleableState(checked) },
+        onClick = {
+            haptics.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            onCheckedChange(!checked)
+        },
+        enabled = enabled,
     ) { Text(title, modifier = Modifier.clearAndSetSemantics {}) }
 }
 
@@ -198,19 +221,29 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
     ) { Text(label) }
 }
 
-/** One step of a guide or a permission: a done mark or an open circle, the step, its live state. */
+/** One step of a guide: its number, or a mark once it is done, the step, its live state. [onClick] helps with it. */
 @Composable
-fun StepRow(done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier) {
+fun StepRow(number: Int, done: Boolean, title: String, subtitle: String?, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val progress = stringResource(if (done) R.string.step_complete else R.string.step_pending)
     SegmentRow(
         supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         leadingContent = {
-            Icon(
-                painterResource(if (done) R.drawable.ic_step_done else R.drawable.ic_step_pending),
-                contentDescription = null,
-                tint = if (done) LocalStatusColors.current.ok else MaterialTheme.colorScheme.outline,
-            )
+            AnimatedContent(done, label = "step") { finished ->
+                Box(Modifier.size(AndroMacSize.icon), contentAlignment = Alignment.Center) {
+                    if (finished) Icon(painterResource(R.drawable.ic_step_done), null, tint = LocalStatusColors.current.ok)
+                    else Box(
+                        Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("$number", Modifier.clearAndSetSemantics {}, MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
         },
+        trailingContent = if (onClick != null && !compactTextLayout()) {
+            { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else null,
+        onClick = onClick,
         modifier = modifier.semantics(mergeDescendants = true) { stateDescription = progress },
     ) { Text(title) }
 }

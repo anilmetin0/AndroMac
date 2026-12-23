@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.andromac.ui.components
 
 import androidx.compose.animation.animateColorAsState
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -43,6 +49,8 @@ data class CardState(
     val detail: String? = null,
     val primaryLabel: String? = null,
     val connected: Boolean = false,
+    /** Looking for the Mac or signing in: the dot becomes a moving indicator. */
+    val busy: Boolean = false,
 )
 
 /** A quiet button on the card, for what can be done while connected. */
@@ -72,7 +80,8 @@ fun ConnectionCard(
                     Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
-                        Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(dot))
+                        if (state.busy) LoadingIndicator(Modifier.size(20.dp).clearAndSetSemantics {}, color = colors.primary)
+                        else Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(dot))
                         Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer)
                     }
                     state.detail?.let {
@@ -82,7 +91,7 @@ fun ConnectionCard(
             }
             // A full-width action under the status, only while there is something to do.
             state.primaryLabel?.let {
-                Button(onClick = onPrimary, modifier = Modifier.fillMaxWidth()) { Text(it) }
+                Button(onClick = onPrimary, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) { Text(it) }
             }
             if (buttons.isNotEmpty()) FlowRow(
                 maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
@@ -90,6 +99,7 @@ fun ConnectionCard(
             ) {
                 for (button in buttons) Button(
                     onClick = button.onClick,
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(colors.surfaceContainerLowest, colors.primary),
                     contentPadding = PaddingValues(horizontal = AndroMacSpacing.s),

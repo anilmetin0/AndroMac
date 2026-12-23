@@ -99,9 +99,9 @@ fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean =
                     context.shareMacApp()
                 }
             }
-            item { StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText) }
-            item { StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText) }
-            item { StepRow(state.ready, stringResource(R.string.onboarding_step3), state.readyText) }
+            item { StepRow(1, state.macSeen, stringResource(R.string.onboarding_step1), state.macText) }
+            item { StepRow(2, state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText) }
+            item { StepRow(3, state.ready, stringResource(R.string.onboarding_step3), state.readyText) }
             item { NavRow(stringResource(R.string.onboarding_help), icon = R.drawable.ic_help, onClick = onHelp) }
         }
     }

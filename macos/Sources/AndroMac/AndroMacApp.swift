@@ -234,6 +234,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ShareExtension.enable()
         BluetoothCalls.shared.bootstrap()
         MeetingQuiet.shared.refresh()
+        StayAwake.apply()
+        PhoneWidget.start()
         // Every launch offers what it finds — once per release, and never for one that was skipped.
         Task { await UpdateCheck.shared.checkAtLaunch() }
         UpdateCheck.shared.keepChecking()
@@ -269,20 +271,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor @objc private func showStatusMenu(_ gesture: NSClickGestureRecognizer) {
         guard let view = gesture.view else { return }
-        let menu = NSMenu()
-        menu.addItem(withTitle: String(localized: "Open AndroMac"), action: #selector(openMain), keyEquivalent: "")
-            .showSymbol("macwindow")
-        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
-            .showSymbol("gearshape")
-        menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Quit AndroMac"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-            .showSymbol("power")
-        for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.maxY + 4), in: view)
+        PanelMenu.show(MenuPanel.statusMenuItems(.shared), under: view)
     }
 
-    @MainActor @objc private func openMain() { openMainWindow(tab: .notifications) }
-    @MainActor @objc private func openSettings() { AppState.shared.showSettings() }
 
     @MainActor
     private func openMainWindow(tab: MainWindow.Tab) { AppState.shared.showMainWindow(tab) }
