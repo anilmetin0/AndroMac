@@ -218,7 +218,6 @@
 "Copy code" = "Kodu kopyala";
 
 "AndroMac on GitHub" = "GitHub’da AndroMac";
-"Report a Problem" = "Sorun bildir";
 "Copy text" = "Metni kopyala";
 "Shows the whole notification" = "Bildirimin tamamını gösterir";
 "Device %@ · %@" = "Cihaz %@ · %@";
@@ -286,13 +285,10 @@
 "Finds your phone on Wi-Fi" = "Telefonunu Wi-Fi’da bulur";
 "If macOS can't open the call audio, the call stays on the phone" = "macOS arama sesini açamazsa görüşme telefonda sürer";
 "Microphone" = "Mikrofon";
-"None paired over Bluetooth" = "Bluetooth ile eşlenmiş telefon yok";
 "Not set up" = "Kurulmadı";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Wi-Fi ağında bir kez eşle. Telefon sonra kendiliğinden bağlanır.";
 "Paired" = "Eşlendi";
-"Pairs with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşir";
 "Ready" = "Hazır";
-"Refresh" = "Yenile";
 "Scan with the phone's camera to download it" = "İndirmek için telefonunun kamerasıyla tara";
 "Scan with the phone's camera, then open the downloaded file" = "Telefonunun kamerasıyla tara, sonra inen dosyayı aç";
 "Setup" = "Kurulum";
@@ -546,7 +542,6 @@
 "Volume and display" = "Ses ve ekran";
 
 "Mute microphone" = "Mikrofonu kapat";
-"On a call" = "Görüşmede";
 "Unmute microphone" = "Mikrofonu aç";
 "App icon" = "Uygulama simgesi";
 "Navy" = "Lacivert";
@@ -659,8 +654,6 @@
 "Feedback" = "Geri bildirim";
 "Full in %@" = "%@ sonra dolu";
 "Level" = "Seviye";
-"Report a problem or suggest an idea on GitHub" = "GitHub’da sorun bildir ya da fikir öner";
-"Send feedback" = "Geri bildirim gönder";
 "State" = "Durum";
 "Temperature" = "Sıcaklık";
 "Time remaining" = "Kalan süre";
@@ -675,3 +668,47 @@
 "Forward" = "İleri";
 
 "Search" = "Ara";
+
+"Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Touch ID ya da bu Mac’in parolasını ister, sonra telefonun PIN’ini senin yerine girer. Telefonun kendi ekranı karanlık kalır. Pencereyi kapattığında ya da biri telefona dokunduğunda yeniden kilitlenir.";
+"Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone." = "Report kutusuna sürükle, ne yaptığını ve ne olduğunu yaz, sonra Create’e bas. Sorun telefondaysa onun raporunu da ekle: telefonda Ayarlar → Sorun bildir.";
+"Drag this into the form" = "Bunu forma sürükle";
+"Drop the file into the form" = "Dosyayı forma bırak";
+"Found a security problem? Report it privately" = "Güvenlik açığı mı buldun? Özel olarak bildir";
+"It could not be saved. A PIN has at least 4 digits, and this Mac needs a password of its own." = "Kaydedilemedi. PIN en az 4 haneli olmalı ve bu Mac’in bir parolası bulunmalı.";
+"On GitHub, with a report that holds no personal data" = "GitHub’da, kişisel bilgi içermeyen bir raporla";
+"Open the form" = "Formu aç";
+"Open the form on GitHub" = "GitHub’daki formu aç";
+"PIN or password" = "PIN ya da parola";
+"PIN or password of %@" = "%@: PIN ya da parola";
+"Read it" = "Oku";
+"Report a problem" = "Sorun bildir";
+"Report a Problem…" = "Sorun Bildir…";
+"Save" = "Kaydet";
+"Save the report" = "Raporu kaydet";
+"Show in Finder" = "Finder’da göster";
+"Suggest an idea" = "Fikir öner";
+"The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "Telefonun kilit ekranını açan. Bu Mac’in anahtar zincirinde Touch ID arkasında durur, yalnızca bu telefona gönderilir. Bu Mac’in parolasını bilen biri de telefonu buradan açabilir.";
+"The report could not be saved." = "Rapor kaydedilemedi.";
+"The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings." = "Kayıtlı PIN telefonun kilidini açmadı, AndroMac bu yüzden onu sildi. Telefonun kilidini penceresinde aç, sonra yeni PIN’i Ayarlar’a gir.";
+"The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
+"The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Sürümler, izinler ve AndroMac’in açılıştan bu yana tuttuğu kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
+"Unlock the phone when its screen opens here" = "Ekranı burada açılınca telefonun kilidini aç";
+"unlock your phone" = "telefonunun kilidini aç";
+
+"AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window." = "AndroMac bunun senin telefonun olduğundan emin olamadı, bu yüzden PIN’i göndermedi. Telefonun kilidini penceresinde aç.";
+
+"Allow AndroMac in System Settings" = "Sistem Ayarları’nda AndroMac’e izin ver";
+"Bluetooth is not allowed" = "Bluetooth izni yok";
+"Call" = "Ara";
+"Call a number" = "Numara ara";
+"Calling…" = "Aranıyor…";
+"Calls on this Mac" = "Aramalar bu Mac’te";
+"Connecting…" = "Bağlanıyor…";
+"Keypad" = "Tuş takımı";
+"Mute" = "Sessiz";
+"Not connected for calls" = "Aramalar için bağlı değil";
+"Not paired with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşmemiş";
+"Number" = "Numara";
+"See, answer and make your phone’s calls here, over Bluetooth" = "Telefonunun aramalarını Bluetooth üzerinden burada gör, cevapla ve yap";
+
+"The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden AndroMac PIN’i göndermedi. Kapatmak için telefonu yeniden başlat ya da kabloyla bağla.";

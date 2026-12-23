@@ -39,7 +39,9 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
 - **Away from home.** Turn on **Reach this Mac from anywhere** and a paired phone finds the Mac on mobile data or another Wi-Fi, without a VPN or an account. It is off by default. Your own VPN, such as Tailscale, works too, with the steps shown on both sides. The Mac can stay awake while it is plugged in.
-- **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
+- **Calls on the Mac.** One switch finds the phone you paired over Bluetooth, or pairs it. A call shows in the menu bar and the panel with the contact's name, the time, mute, a keypad and a button that moves the sound between the Mac and the phone. You can call a number from the Mac too.
+- **Unlock the phone from the Mac.** With its PIN saved behind Touch ID, a locked phone in another room opens when you open its screen on the Mac, and locks again when you close the window. Off by default.
+- **Report a problem** in both apps saves a report without personal data and opens the form on GitHub with the versions filled in.
 - **Several Macs without a thought.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.
 - **Touch ID after a long break.** The phone's screen and apps open on the Mac only after Touch ID or the password when you have not unlocked both devices for a while. Ask every time or never, if you prefer.
 - **Disconnect when you want.** One tap on the phone, in its notification or on the phone's page on the Mac keeps it away for an hour. Connect brings it back at once.
@@ -49,14 +51,13 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **The phone's sound on the Mac**, without its screen.
 - Right-click the menu bar icon to ring the phone, send files, mirror its screen or mute notifications without opening the panel.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
-- Go Back and Forward in the Mac window by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
+- Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
 - App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
 - Choose the folder for received files. Files sent together arrive under one notification.
 - An alert when the phone is fully charged, and the Mac's battery on the phone.
 - A keyboard setting for screen mirroring and app windows that types letters such as ş, ğ and ı.
 - AndroMac is ready for more languages. The README shows how far each one is, and [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) shows how to help.
-- The phone's Developer settings can share a bug report. It leaves out file names, addresses and what you copied.
 
 Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities, code filling, opening links, the quiet phone and sound without the screen.
 
@@ -82,6 +83,8 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 - No other app can draw over the phone's pairing code or the Send to Mac question on Android 12 and later.
 - A file shared while its Mac is away waits for that Mac, and is never offered to another one.
 - An older copy on the phone no longer replaces what you sent or copied since.
+- Choosing Bluetooth in the phone's call screen keeps the call on the Mac instead of sending it straight back.
+- The phone's screen opens in front of other windows.
 - Pairing calls over Bluetooth is no longer reported as failed on Android 13 and later, and calls that dropped out of range connect again.
 - A phone silenced for a call on the Mac gets its ringer back before the Mac sleeps or quits.
 - Forgetting a phone on the Mac no longer brings up a new pairing request at once.
