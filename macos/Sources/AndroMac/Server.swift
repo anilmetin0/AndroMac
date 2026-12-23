@@ -785,6 +785,7 @@ actor Server {
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.battery = b }
+                BluetoothCalls.shared.phoneArrived()
             }
             if cycles[deviceID, default: ChargeCycle()].reachedFull(level: level, charging: b.charging, status: b.status),
                UserDefaults.standard.bool(forKey: "fullAlert") {
