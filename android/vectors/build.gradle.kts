@@ -21,6 +21,8 @@ kotlin {
         "dev/andromac/core/Protocol.kt",
         // Live activities: what counts as a change, and how often one is sent.
         "dev/andromac/core/LiveActivity.kt",
+        // Which signs of a copy are worth reading the clipboard for.
+        "dev/andromac/core/CopySignals.kt",
         // The trackpad's gesture rules.
         "dev/andromac/core/TouchPad.kt",
         // Notification picture rules: size, format choice, change detection.
