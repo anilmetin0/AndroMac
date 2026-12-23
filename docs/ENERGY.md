@@ -21,10 +21,10 @@ Every design decision was made against the question "who wakes up, and how often
 | 4 | The mDNS browse is off while connected, because continuous multicast browsing costs measurable battery. Browsing runs only when there is no connection, and for at most 8 s. A paired phone stops 1 s after its own Mac answers, so a neighbour with the same name is seen too. | `Discovery.kt` / `LinkService.PAIRED_SETTLE_MS` |
 | 5 | Reconnection is triggered by events: `ConnectivityManager.NetworkCallback` wakes it when the network returns. The backoff is 1, 2, 5, 15, 60, then 300 s. | `LinkService.kt` |
 | 6 | The last successful `ip:port` is stored and tried before mDNS, so most reconnections take a single TCP SYN. | `Store.lastEndpoint` |
-| 7 | Notification sending is delayed by 300 ms and coalesced. Rapidly updated notifications collapse into one packet (an app that posts the text and then the sender's photo arrives once, whole), and deleted ones are never sent. | `NotificationRelay.schedule` |
+| 7 | A new notification waits 100 ms and an updated one 300 ms, and what comes in between is coalesced. Rapidly updated notifications collapse into one packet, and deleted ones are never sent. | `NotificationRelay.schedule` |
 | 8 | Silent notifications (channel importance < DEFAULT) are not sent at all by default, since a notification that makes no sound on the phone is not worth waking the radio for. | `NotificationRelay.send` (structural filter in `isRelayable`) |
 | 9 | If "only while the phone is locked" is selected, nothing is sent while the phone is in use. | `NotificationRelay.send` |
-| 10 | There is no wakelock. The foreground service keeps the connection up and leaves the CPU free to sleep. | `LinkService.kt` |
+| 10 | No wake lock is held for the connection: the foreground service keeps it up and leaves the CPU free to sleep. The one exception is half a second per relayed notification while the screen is off. Without it the phone could fall asleep between an app's post and the send, and the notification reached the Mac with the next thing that woke the phone. | `LinkService.kt`, `NotificationRelay.stayAwake` |
 | 11 | Media state is sent only on change (`MediaController.Callback`), with 300 ms coalescing, and identical content is not sent twice. The position goes with those messages and after a seek; the Mac counts on by itself, once a second and only while the panel shows a playing track. | `MediaBridge.kt` |
 | 12 | "Find my phone" is a single message. The phone stops itself after 30 s, and the Mac sends no second message. | `FindPhone.kt` |
 | 13 | Ringer and volume are reported from a broadcast and a settings observer and never polled: one small `system` message when the link comes up, then one per change the user makes on the phone. | `SystemBridge.kt` |
@@ -40,7 +40,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 23 | Turning the screen on triggers a dial only on the Mac’s known LAN, or anywhere with PROTOCOL §7 on. The cached address also gets tried with a VPN active. | `LinkService` screen receiver, `dial` |
 | 24 | Only a volume or Wireless debugging setting wakes `SystemBridge`, and a media update that only changes the position schedules nothing. | `SystemBridge.settingsWatcher`, `MediaBridge.callback` |
 | 25 | A replayed notification the Mac already shows is dropped on the Mac before the icon copy and the history write, so a reconnect costs the Mac almost nothing. The histories are written at most once a second. | `NotificationMirror.show`, `ClipboardHistory.record` |
-| 26 | A notification's picture goes only on the full tier, only when it changed, and never above 96 KiB. There is one picture per notification (the big picture, else the last chat photo, else the large icon), scaled to 512 px (128 px for an avatar) and JPEG encoded on the relay thread inside the 300 ms window. The phone keeps a digest of the scaled pixels per key, so an identical re-post, a text-only update or a reconnect sends no picture again. The title-only and off tiers never send one. | `NotificationRelay.newPicture`, `NotificationImage.kt` |
+| 26 | A notification's picture goes only on the full tier, only when it changed, and never above 96 KiB. There is one picture per notification (the big picture, else the last chat photo, else the large icon), scaled to 512 px (128 px for an avatar) and JPEG encoded on the relay thread before the send. The phone keeps a digest of the scaled pixels per key, so an identical re-post, a text-only update or a reconnect sends no picture again. The title-only and off tiers never send one. | `NotificationRelay.newPicture`, `NotificationImage.kt` |
 | 27 | SMS is read only when the Mac asks. The phone watches the SMS store only while the link is up and Messages is on, and a burst of changes becomes one `sms_changed` a second later. The Mac asks again only while its Messages page is open. | `SmsBridge.changed`, `Messages.changed` |
 | 28 | Bluetooth calls hold one hands-free link to the selected phone while the feature is on; it is idle between calls and nothing polls it. With the feature off no link is opened. | `BluetoothCalls.bootstrap` |
 | 29 | The Mac reports its internal battery at connect and when the level or power state changes. One IOKit run-loop source serves all connected phones. | `MacPowerSource.swift` / `Server.swift` |
@@ -98,7 +98,7 @@ adb shell dumpsys batterystats --reset
 adb shell dumpsys batterystats | grep -A4 "dev.andromac"
 ```
 
-Look at the `Wake lock` total (should be 0), the `wifi running` time and `Wakeup alarms`
+Look at the `Wake lock` total (about half a second per notification that arrived with the screen off), the `wifi running` time and `Wakeup alarms`
 (should be 0). If you see a measurable wakeup, rule 1 or rule 5 has been broken.
 
 ## Upgrade path (not needed yet)
