@@ -22,6 +22,7 @@ final class PhoneApps: ObservableObject {
 
     func replace(with apps: [PhoneApp], from deviceID: String) {
         if byDevice[deviceID] != apps { byDevice[deviceID] = apps }
+        loadIcons(of: recent(on: deviceID), from: deviceID)
     }
 
     func forget(_ deviceID: String) {
@@ -29,7 +30,13 @@ final class PhoneApps: ObservableObject {
         opened[deviceID] = nil
     }
 
-    /// Asked for once per connection by the panel; the Apps page asks again each time.
+    /// Asks for the icons this Mac does not have yet, so they are there before the apps are looked at.
+    func loadIcons(of apps: [PhoneApp], from deviceID: String) {
+        for app in apps { _ = IconCache.shared.cachedURLOrRequest(app.pkg, from: deviceID) }
+    }
+
+    /// Asked for once when a phone connects, so the panel's row is complete the first time it opens;
+    /// the Apps page asks again each time.
     func refreshIfUnknown(_ deviceID: String) { if byDevice[deviceID] == nil { refresh(deviceID) } }
 
     static let recentCount = 5
@@ -98,7 +105,6 @@ struct RecentApps: View {
                     Color.clear.frame(height: 0)
                 }
             }
-            .task(id: phone.id) { phoneApps.refreshIfUnknown(phone.id) }
         }
     }
 }
@@ -142,6 +148,14 @@ struct AppLauncher: View {
                         : phone == nil ? String(localized: "Update AndroMac on the phone to open its apps here.")
                         : String(localized: "No apps match your search."))
         .onChange(of: phone?.id, initial: true) { _, id in if let id { phoneApps.refresh(id) } }
+        // The tiles in view ask for theirs first; then the rest, a few at a time, before they are scrolled to.
+        .task(id: apps?.count) {
+            guard let id = phone?.id, let apps else { return }
+            for start in stride(from: 0, to: apps.count, by: 8) {
+                guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
+                phoneApps.loadIcons(of: Array(apps[start..<min(start + 8, apps.count)]), from: id)
+            }
+        }
     }
 
     private func matching(_ apps: [PhoneApp]) -> [PhoneApp] {
@@ -216,7 +230,6 @@ private struct AppTile: View {
                 Button("Close Window", systemImage: "xmark") { mirror.stop(phone.id, app: app) }
             }
         }
-        // The icon is asked for once its tile comes into view, not for every app at once.
         .onAppear { _ = IconCache.shared.cachedURLOrRequest(app.pkg, from: phone.id) }
     }
 }
