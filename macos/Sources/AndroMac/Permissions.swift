@@ -150,7 +150,6 @@ struct PermissionList: View {
                         Store.shared.retryKeychain()
                         Task { await Server.shared.stop(); await Server.shared.start() }
                     }
-                    .controlSize(.small)
                 } else {
                     PermissionStatus(text: String(localized: "Allowed"), tone: .green)
                 }
@@ -170,7 +169,7 @@ struct ControlAccess: View {
     var body: some View {
         LabeledContent {
             if control.trusted { PermissionStatus(text: String(localized: "Allowed"), tone: .green) }
-            else { Button("Allow…") { control.allow() }.controlSize(.small) }
+            else { Button("Allow…") { control.allow() } }
         } label: {
             SettingLabel(symbol: "cursorarrow.rays", title: String(localized: "Control this Mac"),
                          detail: String(localized: "For the phone’s trackpad and keyboard, and for Fill code"))
@@ -206,10 +205,8 @@ private struct PermissionRow: View {
                 PermissionStatus(text: String(localized: "Checking…"), tone: .secondary)
             case .notAsked:
                 Button("Allow") { SystemPermissions.shared.request(kind) }
-                    .controlSize(.small)
             case .denied:
                 Button("Open Settings") { SystemPermissions.openSettings(kind) }
-                    .controlSize(.small)
             }
         } label: {
             SettingLabel(symbol: symbol, title: title, detail: detail)
@@ -250,12 +247,13 @@ struct SettingLabel: View {
     let symbol: String
     let title: String
     var detail: String? = nil
+    var tone: Color = .secondary
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
             Image(systemName: symbol)
                 .font(Theme.Font.heading)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(tone)
                 .frame(width: 22)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

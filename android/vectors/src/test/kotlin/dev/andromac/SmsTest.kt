@@ -206,6 +206,7 @@ class SmsTest {
         assertTrue("sms" in Protocol.hello("p", "1.0.0", Protocol.Device("samsung", "SM-S926B", "17", "2026-12-05"), true, 0, false).getJSONArray("caps").toList())
         // A maker that already heads the model is not said twice.
         assertEquals("Samsung SM-S926B", Protocol.Device("samsung", "SM-S926B", "17", "").json().getString("model"))
+        assertEquals("[\"#0A2B3C\"]", Protocol.Device("a", "b", "17", "", listOf(0xFF0A2B3C.toInt())).json().getJSONArray("colors").toString())
         assertEquals("OnePlus 13", Protocol.Device("OnePlus", "OnePlus 13", "17", "").json().getString("model"))
     }
 }

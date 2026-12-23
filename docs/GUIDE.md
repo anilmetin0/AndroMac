@@ -159,8 +159,8 @@ A new Tailscale account needs no other setting. If the phone still does not conn
   Expiry** for both on its [Machines page](https://console.tailscale.com/admin/machines) before a long trip.
 - If you changed Tailscale's access rules, they let the phone reach the Mac.
 
-You can also give the phone the address yourself. On the Mac, open **Settings → Away from home → This
-Mac’s addresses** and copy the VPN address with its port. On your phone, go to **Settings →
+You can also give the phone the address yourself. On the Mac, open **Settings → Away from home → If it
+does not connect** and copy the VPN address with its port. On your phone, go to **Settings →
 Advanced → Mac address**, paste it and tap **Save**. You can also enter a MagicDNS hostname.
 If you specify an IPv6 address with a port, use `[address]:port`. Clear the field to return to
 automatic discovery.

@@ -27,7 +27,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Checked by Apple.** The Mac app is signed with an Apple Developer ID and notarized, so macOS opens it without the extra step, and the Keychain stops asking after updates.
 - **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are in new groups, the menu bar has a Phone menu, and you can pick light or dark and an accent colour.
 - **A battery widget** for the desktop and Notification Center, with every paired phone's level and connection.
-- **About this phone.** The phone's page shows its model, Android version, security update and address.
+- **About this phone.** The phone's page shows it in its wallpaper's colors, with its model, Android version, security update and address.
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.

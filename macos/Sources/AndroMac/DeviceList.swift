@@ -199,11 +199,11 @@ struct DeviceCard: View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             if inWindow { hero } else { header.frame(minHeight: Theme.Module.circle) }
             if connected {
-                actions
+                if !inWindow { actions }
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
-                if media != nil || live?.controls.system != nil || !activities.isEmpty {
+                if !inWindow, media != nil || live?.controls.system != nil || !activities.isEmpty {
                     Divider()
                 }
                 ForEach(activities.prefix(3)) { item in
@@ -217,13 +217,15 @@ struct DeviceCard: View {
                 if let system = live?.controls.system {
                     if inWindow {
                         SoundRow(deviceID: device.id, system: system)
+                            .padding(Theme.cardInset)
+                            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                     } else {
                         SoundModule(deviceID: device.id, system: system)
                     }
                 }
                 MirrorStatus(deviceID: device.id, name: title,
                              canOpenOnPhone: live?.caps.contains("debugging") == true)
-            } else {
+            } else if !inWindow {
                 offline
             }
         }
@@ -299,7 +301,7 @@ struct DeviceCard: View {
             .accessibilityElement(children: .combine)
             Spacer(minLength: Theme.Space.tight)
             // Settings one click away, beside More, as the gear in a System Settings pane.
-            IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
+            IconButton(symbol: "gearshape", label: String(localized: "Settings")) { state.showSettings() }
                 .help("Settings")
             // The dots, not the round target around them, end on the panel's edge.
             more.padding(.trailing, -Theme.highlightBleed)
@@ -309,19 +311,32 @@ struct DeviceCard: View {
     /// The window's page opens as a device does in System Settings: its picture, its name and its
     /// state in the middle.
     private var hero: some View {
-        VStack(spacing: Theme.Space.tight) {
-            PhonePicture(connected: connected).padding(.bottom, Theme.Space.small)
-            Text(title).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
-            HStack(spacing: Theme.Space.tight) {
-                Text(statusLine)
-                if let battery = live?.battery, Store.shared.syncBattery {
-                    Text(verbatim: "·")
-                    BatteryLine(battery: battery)
+        HStack(spacing: Theme.Space.large) {
+            PhonePicture(connected: connected, battery: Store.shared.syncBattery ? live?.battery : nil, colors: device.about?.colors)
+                .padding(.leading, Theme.Space.small)
+            VStack(alignment: .leading, spacing: Theme.Space.large) {
+                VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                    Text(title).font(.title.weight(.semibold)).lineLimit(2)
+                    HStack(spacing: Theme.Space.tight) {
+                        Text(statusLine)
+                        if let battery = live?.battery, Store.shared.syncBattery {
+                            Text(verbatim: "·")
+                            BatteryLine(battery: battery)
+                        }
+                    }
+                    .foregroundStyle(Theme.detail)
+                }
+                // Clear of the ⋯ in the corner.
+                .padding(.trailing, Theme.Size.actionRow)
+                if connected {
+                    // The first circle under the name: each stands in the middle of its wider label.
+                    actions.padding(.leading, (Theme.Module.circle - ActionCircle.nameWidth) / 2)
+                } else {
+                    offline
                 }
             }
-            .foregroundStyle(Theme.detail)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
         .padding(.vertical, Theme.Space.small)
         .overlay(alignment: .topTrailing) { more }
     }
@@ -340,10 +355,10 @@ struct DeviceCard: View {
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
         // In the panel the outer two sit on its edges, under the badge and over the cards.
-        HStack(spacing: 0) {
-            if inWindow { Spacer(minLength: 0) }
+        HStack(spacing: inWindow ? Theme.Space.small : 0) {
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
+                         name: inWindow ? String(localized: "Ring Phone") : nil,
                          active: ringing) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
                 ringing.toggle()
@@ -355,20 +370,20 @@ struct DeviceCard: View {
                 }
             }
             .disabled(live?.caps.contains("find_phone") != true)
-            Spacer(minLength: 0)
+            if !inWindow { Spacer(minLength: 0) }
             mirrorButton
-            Spacer(minLength: 0)
+            if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "message.fill",
-                         help: String(localized: "Open messages")) {
+                         help: String(localized: "Open messages"), name: inWindow ? String(localized: "Messages") : nil) {
                 state.showMessages(for: device.id)
             }
             .disabled(live?.caps.contains("sms") != true)
             .contextMenu {
                 Button(String(localized: "Open messages"), systemImage: "message") { state.showMessages(for: device.id) }
             }
-            Spacer(minLength: 0)
+            if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "folder.fill",
-                         help: String(localized: "Send files to this phone")) {
+                         help: String(localized: "Send files to this phone"), name: inWindow ? String(localized: "Files") : nil) {
                 FileSending.choose(for: device.id)
             }
             .disabled(live?.caps.contains("file") != true)
@@ -377,7 +392,6 @@ struct DeviceCard: View {
                 Divider()
                 Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
             }
-            if inWindow { Spacer(minLength: 0) }
         }
     }
 
@@ -385,7 +399,7 @@ struct DeviceCard: View {
         let running = mirror.isMirroring(device.id)
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                            help: label, active: running) {
+                            help: label, name: inWindow ? String(localized: "Screen") : nil, active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
@@ -407,7 +421,7 @@ struct DeviceCard: View {
     }
 
     private var more: some View {
-        GlassMenuButton(symbol: "ellipsis", label: String(localized: "More"), onGlass: !inWindow) { moreItems }
+        GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) { moreItems }
     }
 
     private var moreItems: [PanelMenu.Item] {
@@ -712,14 +726,20 @@ struct PhonePage: View {
                 Form {
                     Section {
                         DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
-                    } footer: {
-                        HStack {
-                            Spacer()
-                            Button { state.requestedTab = .setting(.devices) } label: {
-                                Text("Phone settings…").frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
+                    }
+                    // The phone stands on the page itself, as This Mac does in About.
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    Section {
+                        Button { state.requestedTab = .setting(.devices) } label: {
+                            LabeledContent {
+                                Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
+                            } label: {
+                                SettingLabel(symbol: "gearshape", title: String(localized: "Phone settings"))
                             }
-                            .buttonStyle(.link)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                     about(device, state.devices.first { $0.id == device.id })
                     BluetoothCallSettings()

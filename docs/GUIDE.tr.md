@@ -157,7 +157,7 @@ Yeni bir Tailscale hesabında başka ayar gerekmez. Telefon yine de bağlanmıyo
   **Disable Key Expiry**’yi seç.
 - Tailscale’in erişim kurallarını değiştirdiysen telefonun Mac’e ulaşmasına izin verdiklerinden emin ol.
 
-Adresi telefona kendin de verebilirsin. Mac’te **Ayarlar → Evden uzaktayken → Bu Mac’in adresleri**
+Adresi telefona kendin de verebilirsin. Mac’te **Ayarlar → Evden uzaktayken → Bağlanamıyorsan**
 altında VPN adresini bağlantı noktasıyla birlikte kopyala.
 Telefonda **Ayarlar → Gelişmiş → Mac adresi** alanına yapıştır ve **Kaydet**’e dokun. MagicDNS
 adını da girebilirsin. IPv6 adresine bağlantı noktası eklemek için `[adres]:port` biçimini kullan.

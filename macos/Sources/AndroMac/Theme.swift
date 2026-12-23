@@ -50,7 +50,7 @@ enum Theme {
         /// The icon square beside a section title or a sidebar label.
         static let sectionIcon: CGFloat = 20
         static let panelIcon: CGFloat = 26
-        static let headerIcon: CGFloat = 28
+        static let headerIcon: CGFloat = 34
         static let statusDot: CGFloat = 8
         /// A capsule control: a chip, "Show more".
         static let capsule: CGFloat = 22
@@ -136,18 +136,6 @@ extension View {
     /// system button's own material turned black under the mask of a swiped row.
     func cardAction() -> some View {
         buttonStyle(CardActionStyle())
-    }
-
-    /// A round icon control in the panel's control layer: Liquid Glass on 26+, a bordered circle
-    /// before it. Works on `Button` and on `Menu`.
-    @ViewBuilder
-    func glassIcon() -> some View {
-        let shaped = self.buttonBorderShape(.circle).controlSize(.small)
-        if #available(macOS 26.0, *) {
-            shaped.buttonStyle(.glass)
-        } else {
-            shaped.buttonStyle(.bordered)
-        }
     }
 
     /// A card in the content layer: the system's fill, not glass. Liquid Glass belongs to the

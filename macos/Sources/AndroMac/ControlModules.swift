@@ -13,6 +13,9 @@ import SwiftUI
 struct ActionCircle: View {
     let symbol: String
     let help: String
+    /// Under the button in the window, as Contacts names its own; the panel has the tooltip only.
+    var name: String? = nil
+    static let nameWidth: CGFloat = 72
     var active = false
     let action: () -> Void
 
@@ -23,13 +26,20 @@ struct ActionCircle: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                .background(Circle().fill(Self.fill(active)))
-                .contentShape(Circle())
-                .hoverCircle()
+            VStack(spacing: Theme.Space.tight) {
+                Image(systemName: symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                    .frame(width: Theme.Module.circle, height: Theme.Module.circle)
+                    .background(Circle().fill(Self.fill(active)))
+                    .contentShape(Circle())
+                    .hoverCircle()
+                if let name {
+                    Text(name).font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                        .frame(width: Self.nameWidth)
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressDown())
         .opacity(enabled ? 1 : 0.45)

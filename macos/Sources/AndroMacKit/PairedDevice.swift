@@ -62,20 +62,25 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         public var patch: Date?
         /// The AndroMac version.
         public var app: String
+        /// Up to three colours of the wallpaper, 0xRRGGBB.
+        public var colors: [Int]?
 
-        public init(model: String, os: String, patch: Date? = nil, app: String) {
+        public init(model: String, os: String, patch: Date? = nil, app: String, colors: [Int]? = nil) {
             self.model = model
             self.os = os
             self.patch = patch
             self.app = app
+            self.colors = colors
         }
 
         /// From a phone's `hello`; the sizes are capped, as the phone picks the words.
         public init?(hello: [String: Any]) {
             guard let device = hello["device"] as? [String: Any], let model = device["model"] as? String, !model.isEmpty else { return nil }
             func text(_ value: Any?) -> String { String((value as? String ?? "").prefix(64)) }
+            let colors = (device["colors"] as? [String] ?? []).prefix(3).compactMap { $0.count == 7 && $0.hasPrefix("#") ? Int($0.dropFirst(), radix: 16) : nil }
             self.init(model: text(model), os: text(device["os"]),
-                      patch: try? Date(text(device["patch"]), strategy: .iso8601.year().month().day()), app: text(hello["app"]))
+                      patch: try? Date(text(device["patch"]), strategy: .iso8601.year().month().day()), app: text(hello["app"]),
+                      colors: colors.isEmpty ? nil : colors)
         }
     }
 

@@ -9,6 +9,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.WallpaperManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -21,6 +22,7 @@ import android.net.NetworkRequest
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.util.Log
 import dev.andromac.R
@@ -484,7 +486,7 @@ class LinkService : Service() {
         // A Connect now tapped while this dial was under way counts for it, and is used up by it.
         val connect = dialRequested || connectRequested
         connectRequested = false
-        val phone = Protocol.Device(Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SECURITY_PATCH)
+        val phone = Protocol.Device(Build.MANUFACTURER, marketName() ?: Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SECURITY_PATCH, wallpaperColors())
         // The hello is queued before the link is published, so it is the first thing the Mac reads.
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
@@ -935,4 +937,13 @@ class LinkService : Service() {
             runCatching { start(ctx) }.onFailure { Log.i(Link.TAG, "link could not start: ${it.message}") }
         }
     }
+
+    /** The picture itself would need access to every file on the phone; its colours need nothing. */
+    private fun wallpaperColors(): List<Int> = runCatching {
+        getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+    }.getOrNull()?.run { listOfNotNull(primaryColor, secondaryColor, tertiaryColor).map { it.toArgb() } }.orEmpty()
+
+    /** "Galaxy S24+" where One UI keeps it; "SM-S926B" tells its owner nothing. */
+    private fun marketName(): String? =
+        runCatching { Settings.Global.getString(contentResolver, "default_device_name") }.getOrNull()?.takeIf { it.isNotBlank() }
 }

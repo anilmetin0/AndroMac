@@ -22,7 +22,6 @@
 "1 day" = "1 day";
 "30 days" = "30 days";
 "7 days" = "7 days";
-"A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac." = "A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac.";
 "A new version of AndroMac is available" = "A new version of AndroMac is available";
 "A page you share to this Mac opens in the browser." = "A page you share to this Mac opens in the browser.";
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep.";
@@ -157,6 +156,7 @@
 "Downloads" = "Downloads";
 "End call" = "End call";
 "End-to-end encrypted" = "End-to-end encrypted";
+"Enter the address by hand" = "Enter the address by hand";
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again.";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
@@ -167,6 +167,7 @@
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folder unavailable. Incoming files will go to Downloads." = "Folder unavailable. Incoming files will go to Downloads.";
 "Folds the notification" = "Folds the notification";
+"For testing, and for when something goes wrong" = "For testing, and for when something goes wrong";
 "For the phone’s trackpad and keyboard, and for Fill code" = "For the phone’s trackpad and keyboard, and for Fill code";
 "For VPN addresses, see Settings → Away from home." = "For VPN addresses, see Settings → Away from home.";
 "Forget" = "Forget";
@@ -176,8 +177,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
@@ -189,10 +190,11 @@
 "High" = "High";
 "History" = "History";
 "History only" = "History only";
+"How AndroMac looks and starts on this Mac" = "How AndroMac looks and starts on this Mac";
+"How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
+"If it does not connect" = "If it does not connect";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
-"If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address." = "If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address.";
-"If you use Tailscale" = "If you use Tailscale";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default.";
 "in use" = "in use";
 "Incoming call" = "Incoming call";
@@ -211,6 +213,7 @@
 "Invalid number" = "Invalid number";
 "IP address" = "IP address";
 "Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
+"Keep AndroMac and screen mirroring up to date" = "Keep AndroMac and screen mirroring up to date";
 "Keep AndroMac inside the VPN" = "Keep AndroMac inside the VPN";
 "Keep private copies on this Mac" = "Keep private copies on this Mac";
 "Keep the phone awake while charging" = "Keep the phone awake while charging";
@@ -220,8 +223,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
@@ -291,6 +294,7 @@
 "On the phone, open AndroMac and tap Control Mac." = "On the phone, open AndroMac and tap Control Mac.";
 "On the phone, open AndroMac → Permissions." = "On the phone, open AndroMac → Permissions.";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
+"On the phone, under Settings → Advanced → Mac address. Use the VPN address." = "On the phone, under Settings → Advanced → Mac address. Use the VPN address.";
 "On this Mac" = "On this Mac";
 "Only when I ask" = "Only when I ask";
 "Open" = "Open";
@@ -340,7 +344,7 @@
 "Phone not connected" = "Phone not connected";
 "Phone number" = "Phone number";
 "Phone output" = "Phone output";
-"Phone settings…" = "Phone settings…";
+"Phone settings" = "Phone settings";
 "Phone volume" = "Phone volume";
 "Phones" = "Phones";
 "Phone’s native resolution" = "Phone’s native resolution";
@@ -378,6 +382,7 @@
 "Resume alerts" = "Resume alerts";
 "Retry" = "Retry";
 "Ring" = "Ring";
+"Ring Phone" = "Ring Phone";
 "Ring this phone" = "Ring this phone";
 "Ringer" = "Ringer";
 "Ringtone" = "Ringtone";
@@ -386,6 +391,7 @@
 "Scan with the phone's camera, then open the downloaded file" = "Scan with the phone's camera, then open the downloaded file";
 "scrcpy" = "scrcpy";
 "scrcpy %@ available" = "scrcpy %@ available";
+"Screen" = "Screen";
 "Screen mirroring" = "Screen mirroring";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
 "Screen Mirroring Settings…" = "Screen Mirroring Settings…";
@@ -436,6 +442,7 @@
 "Sound Settings…" = "Sound Settings…";
 "Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
 "Status" = "Status";
+"Stay connected when the phone is not on this Mac’s Wi‑Fi" = "Stay connected when the phone is not on this Mac’s Wi‑Fi";
 "Stay signed in" = "Stay signed in";
 "Step %lld of %lld" = "Step %lld of %lld";
 "Stop mirroring" = "Stop mirroring";
@@ -448,6 +455,7 @@
 "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.";
 "System" = "System";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
+"Take calls here and see the phone’s screen" = "Take calls here and see the phone’s screen";
 "Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Text message" = "Text message";
@@ -463,6 +471,7 @@
 "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
+"The phones paired with this Mac" = "The phones paired with this Mac";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
@@ -472,7 +481,6 @@
 "This Mac runs an older AndroMac than the phone" = "This Mac runs an older AndroMac than the phone";
 "This Mac's address" = "This Mac's address";
 "This Mac: %@" = "This Mac: %@";
-"This Mac’s addresses" = "This Mac’s addresses";
 "This notification is no longer available on the connected phone." = "This notification is no longer available on the connected phone.";
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
 "This release has no macOS build to install." = "This release has no macOS build to install.";
@@ -518,6 +526,7 @@
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
 "Use shared settings" = "Use shared settings";
+"Use the phone as this Mac’s remote, trackpad and keyboard" = "Use the phone as this Mac’s remote, trackpad and keyboard";
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
@@ -529,8 +538,12 @@
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Welcome to AndroMac" = "Welcome to AndroMac";
+"What is copied between the phone and this Mac" = "What is copied between the phone and this Mac";
+"What is under way on the phone, shown on this Mac" = "What is under way on the phone, shown on this Mac";
+"What the phone and this Mac share with each other" = "What the phone and this Mac share with each other";
 "When I copy" = "When I copy";
 "When off, they are only in the panel." = "When off, they are only in the panel.";
+"Which notifications come here, and how" = "Which notifications come here, and how";
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "While an app on this Mac uses a microphone. The ringer goes back afterwards.";
 "While this Mac is in a call" = "While this Mac is in a call";
 "Yellow" = "Yellow";

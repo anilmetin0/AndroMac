@@ -27,7 +27,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Apple'ın denetiminden geçti.** Mac uygulaması Apple Developer ID ile imzalı ve Apple onaylı. macOS ek adım istemeden açar, Anahtar Zinciri de güncellemelerden sonra sormaz.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı, menü çubuğuna Telefon menüsü geldi; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
 - **Pil widget'ı.** Masaüstünde ve Bildirim Merkezi'nde eşleşmiş her telefonun pilini ve bağlantısını gösteriyor.
-- **Bu telefon hakkında.** Telefonun sayfasında modeli, Android sürümü, güvenlik güncellemesi ve adresi var.
+- **Bu telefon hakkında.** Telefonun sayfası onu duvar kâğıdının renkleriyle gösteriyor; modeli, Android sürümü, güvenlik güncellemesi ve adresi de orada.
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
