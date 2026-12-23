@@ -97,6 +97,9 @@ enum Theme {
     static let highlightBleed: CGFloat = Space.tight + 2
     /// The room inside every card on the panel, so their icons and texts share one column.
     static let cardInset: CGFloat = Space.medium
+    /// A section title on the phone's card, whose parts stand a step further apart than the panel's:
+    /// every title is then as far under its hairline.
+    static let titleLift: CGFloat = Space.small - Space.medium
     /// A row under the pointer: the system fill, which lifts the dark panel by 20 levels as the
     /// Battery menu's highlight does. A vibrant `.primary.opacity(0.1)` was washed out to 4.
     static let hover = Color(nsColor: .systemFill)

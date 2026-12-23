@@ -275,9 +275,7 @@ struct DeviceCard: View {
         HStack(spacing: Theme.Space.small) {
             Button { state.showMainWindow(.phone) } label: {
               HStack(spacing: Theme.Space.small) {
-                // As Control Center's device modules: the device in a circle, filled in the
-                // accent colour while it is connected.
-                PhoneBadge(connected: connected)
+                PhoneBadge(id: device.id, connected: connected)
                 // As the Battery menu heads itself: the name in bold, the state under it in grey,
                 // a dot before it in the state's colour.
                 VStack(alignment: .leading, spacing: 1) {
@@ -296,20 +294,27 @@ struct DeviceCard: View {
                     .font(Theme.Font.label)
                     .foregroundStyle(Theme.detail)
                 }
+                // The row runs up to the buttons, as every row of the panel runs to its edge.
+                Spacer(minLength: 0)
               }
+                // The same room on all four sides of the highlight, without moving what is in it.
+                .padding(.vertical, Theme.highlightBleed)
                 .contentShape(Rectangle())
                 .hoverHighlight()
             }
             .buttonStyle(.plain)
+            .padding(.vertical, -Theme.highlightBleed)
             // The address only on hover: it tells two phones apart without crowding the line.
             .help(address.map { Text("Open this phone") + Text(verbatim: " · \($0)") } ?? Text("Open this phone"))
             .accessibilityElement(children: .combine)
-            Spacer(minLength: Theme.Space.tight)
             // Settings one click away, beside More, as the gear in a System Settings pane.
-            IconButton(symbol: "gearshape", label: String(localized: "Settings")) { state.showSettings() }
-                .help("Settings")
+            HStack(spacing: 0) {
+                IconButton(symbol: "gearshape", label: String(localized: "Settings")) { state.showSettings() }
+                    .help("Settings")
+                more
+            }
             // The dots, not the round target around them, end on the panel's edge.
-            more.padding(.trailing, -Theme.highlightBleed)
+            .padding(.trailing, -Theme.highlightBleed)
         }
     }
 
@@ -318,7 +323,6 @@ struct DeviceCard: View {
     private var hero: some View {
         HStack(spacing: Theme.Space.large) {
             PhonePicture(connected: connected, battery: Store.shared.syncBattery ? live?.battery : nil, picture: wallpaper.image(for: device.id), colors: device.about?.colors)
-                .padding(.leading, Theme.Space.small)
             VStack(alignment: .leading, spacing: Theme.Space.large) {
                 VStack(alignment: .leading, spacing: Theme.Space.tight) {
                     Text(title).font(.title.weight(.semibold)).lineLimit(2)
@@ -729,16 +733,6 @@ struct PhonePage: View {
             if let device {
                 Form {
                     Section {
-                        DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
-                            .id(device.id)      // another phone's card starts closed
-                    }
-                    .task(id: "\(device.id) \(device.about?.colors ?? []) \(state.devices.first { $0.id == device.id }?.controls.system?.wirelessDebugging == true)") {
-                        await PhoneWallpaper.shared.refresh(device.id)
-                    }
-                    // The phone stands on the page itself, as This Mac does in About.
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                    Section {
                         Button { state.requestedTab = .setting(.devices) } label: {
                             LabeledContent {
                                 Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
@@ -749,6 +743,18 @@ struct PhonePage: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                    } header: {
+                        // The phone stands on the page itself, as This Mac does in About. As a row the form
+                        // put a plate behind it, and the track and the volume were cards on a card.
+                        DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
+                            .id(device.id)      // another phone's card starts closed
+                            .font(Theme.Font.body)
+                            .foregroundStyle(.primary)
+                            // Out to the edges of the form's own plates.
+                            .padding(.horizontal, -Theme.listInset)
+                            .task(id: "\(device.id) \(device.about?.colors ?? []) \(state.devices.first { $0.id == device.id }?.controls.system?.wirelessDebugging == true)") {
+                                await PhoneWallpaper.shared.refresh(device.id)
+                            }
                     }
                     about(device, state.devices.first { $0.id == device.id })
                     BluetoothCallSettings()

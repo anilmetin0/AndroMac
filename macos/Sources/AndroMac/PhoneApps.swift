@@ -90,7 +90,10 @@ struct RecentApps: View {
                             // A short row keeps the full one's columns.
                             ForEach(apps.count..<PhoneApps.recentCount, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                         }
+                        // The room for the dot of an open app belongs to the gap under the row.
+                        .padding(.bottom, -Theme.Space.tight)
                     }
+                    .padding(.top, Theme.titleLift)
                 } else {
                     Color.clear.frame(height: 0)
                 }
@@ -175,7 +178,7 @@ private struct RecentGrid: View {
 private struct AppTile: View {
     let app: PhoneApp
     let phone: AppState.DeviceState
-    /// In the panel: a smaller icon and one line.
+    /// In the panel: a smaller icon and a quieter name.
     var small = false
     @ObservedObject private var mirror = ScreenMirror.shared
 
@@ -189,8 +192,10 @@ private struct AppTile: View {
                     .overlay { if starting { ProgressView().controlSize(.small) } }
                 Text(app.label)
                     .font(Theme.Font.label)
-                    .lineLimit(small ? 1 : 2, reservesSpace: true)
-                    .multilineTextAlignment(.center)
+                    // On the panel as the names of the round buttons above.
+                    .foregroundStyle(small ? AnyShapeStyle(Theme.detail) : AnyShapeStyle(.primary))
+                    .lineLimit(1)
+                    .padding(.horizontal, Theme.Space.tight)
                 // As in the Dock: a dot under an app that has a window open.
                 Circle().fill(open ? AnyShapeStyle(.secondary) : AnyShapeStyle(.clear)).frame(width: 4, height: 4)
             }
@@ -198,7 +203,7 @@ private struct AppTile: View {
             .padding(.top, small ? Theme.Space.tight : Theme.Space.small)
             .padding(.bottom, small ? 0 : Theme.Space.small)
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-            .hoverHighlight()
+            .hoverHighlight(bleed: 0)
         }
         .buttonStyle(.plain)
         .disabled(mirror.phase(phone.id).busy)

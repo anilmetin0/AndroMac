@@ -138,18 +138,16 @@ private struct MenuBarLabel: View {
     @Environment(\.openWindow) private var openWindow
     /// How full the phone in the icon is.
     @State private var fill = 0
+    @State private var wasCharging = false
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off : MenuBarIcon.phone[fill])
+        HStack(spacing: 5) {
+            Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off
+                  : charging ? MenuBarIcon.charging[fill] : MenuBarIcon.phone[fill])
             if let battery = state.battery, state.showBatteryInMenuBar {
                 // As the system's own battery reads: a bare number beside an icon said nothing.
                 Text(String(localized: "\(battery.level)%"))
-                    .font(.system(size: 12, weight: .medium).monospacedDigit())
-                // The bolt macOS puts on its own battery while it charges.
-                if battery.charging {
-                    Image(systemName: "bolt.fill").font(.system(size: 9, weight: .semibold))
-                }
+                    .font(.system(size: 13, weight: .medium).monospacedDigit())
             }
         }
         // The icon on its own said nothing under VoiceOver.
@@ -157,27 +155,27 @@ private struct MenuBarLabel: View {
         .onAppear {
             state.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
         }
-        .task(id: [state.menuBarState == .charging ? 1 : 0, level]) { await move(to: level, charging: state.menuBarState == .charging) }
+        .task(id: [charging ? 1 : 0, level]) { await move(to: level) }
     }
+
+    private var charging: Bool { state.menuBarState == .charging }
 
     private var level: Int {
         state.menuBarState == .connected || state.menuBarState == .charging ? MenuBarIcon.fill(for: state.battery?.level) : 0
     }
 
-    /// The phone fills to its battery's level when it connects and empties when it goes. While it charges it fills up
-    /// again every few seconds: every picture costs the menu bar a redraw, so there are few of them,
-    /// and none with the display asleep, in Low Power Mode or with Reduce Motion on.
-    private func move(to level: Int, charging: Bool) async {
-        await run(to: level, step: .milliseconds(70))
-        while charging, (try? await Task.sleep(for: .seconds(6), tolerance: .seconds(1))) != nil {
-            guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled,
-                  CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { continue }
-            // From where it is to full, and back to the truth; a full one starts from empty.
-            if level == MenuBarIcon.full { fill = 0 }
-            await run(to: MenuBarIcon.full, step: .milliseconds(220))
-            guard level != MenuBarIcon.full, (try? await Task.sleep(for: .milliseconds(700))) != nil else { continue }
-            fill = level
+    /// The phone fills to its battery's level when it connects and empties when it goes. Plugged in,
+    /// it fills up once and settles; the bolt then says the rest. Nothing repeats: each picture costs
+    /// the menu bar a redraw, and something moving there all the time draws the eye.
+    private func move(to level: Int) async {
+        let pluggedIn = charging && !wasCharging && fill > 0
+        wasCharging = charging
+        if pluggedIn, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            if fill == MenuBarIcon.full { fill = 0 }
+            await run(to: MenuBarIcon.full, step: .milliseconds(110))
+            try? await Task.sleep(for: .milliseconds(350))
         }
+        await run(to: level, step: .milliseconds(70))
     }
 
     private func run(to end: Int, step: Duration) async {

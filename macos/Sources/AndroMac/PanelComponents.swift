@@ -23,7 +23,8 @@ extension View {
 
     /// The menu-item highlight macOS draws under the pointer, bled past the row's edges so the
     /// text column does not move.
-    func hoverHighlight() -> some View { modifier(HoverHighlight()) }
+    /// Tiles that stand side by side keep it to themselves, with no `bleed`.
+    func hoverHighlight(bleed: CGFloat = Theme.highlightBleed) -> some View { modifier(HoverHighlight(bleed: bleed)) }
 }
 
 extension View {
@@ -56,6 +57,7 @@ struct HoverReveal<Content: View>: View {
 }
 
 private struct HoverHighlight: ViewModifier {
+    let bleed: CGFloat
     @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -65,7 +67,7 @@ private struct HoverHighlight: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                     .fill(hovered && enabled ? Theme.hover : .clear)
-                    .padding(.horizontal, -Theme.highlightBleed)
+                    .padding(.horizontal, -bleed)
             }
             .onHover { hovered = $0 }
             .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
@@ -1295,7 +1297,7 @@ struct PhonePicture: View {
     var colors: [Int]? = nil
 
     private var wallpaper: [Color]? {
-        connected ? colors?.map { Color(red: Double($0 >> 16 & 255) / 255, green: Double($0 >> 8 & 255) / 255, blue: Double($0 & 255) / 255) } : nil
+        connected ? colors?.map(Color.init(rgb:)) : nil
     }
 
     private var level: Double { connected ? Double(battery?.level ?? 100) / 100 : 0 }
@@ -1347,24 +1349,49 @@ struct PhonePicture: View {
     }
 }
 
-/// The phone in a circle, filled in the accent colour while it is connected, as Control Center
-/// marks a device in use. The same badge in the panel, the phone page and the window's sidebar.
+/// The phone itself, small: its home screen's picture or colours while it is connected, grey while it
+/// is not, as `PhonePicture` shows it large. The same badge in the panel and the window's sidebar.
 struct PhoneBadge: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(AppTheme.accentKey) private var accent = ""
-    /// On the sidebar's selected row, which is the accent colour itself.
-    @Environment(\.backgroundProminence) private var prominence
+    @ObservedObject private var wallpaper = PhoneWallpaper.shared
+    let id: String?
     let connected: Bool
 
+    private var colors: [Color]? {
+        Store.shared.pairedDevices.first { $0.id == id }?.about?.colors?.map(Color.init(rgb:))
+    }
+
     var body: some View {
-        let selected = prominence == .increased
-        Image(systemName: "smartphone")
-            .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(!connected ? AnyShapeStyle(.secondary) : selected ? AnyShapeStyle(.tint) : AnyShapeStyle(AppTheme.onAccent(accent)))
-            .frame(width: 30, height: 30)
-            .background(Circle().fill(!connected ? AnyShapeStyle(.primary.opacity(0.1)) : selected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint)))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: connected)
-            .accessibilityHidden(true)
+        let screen = RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+        ZStack {
+            if let picture = id.flatMap(wallpaper.image(for:)) {
+                Image(nsImage: picture).resizable().scaledToFill().saturation(connected ? 1 : 0).opacity(connected ? 1 : 0.6)
+            } else if connected {
+                if let colors, !colors.isEmpty {
+                    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                } else {
+                    Rectangle().fill(.tint)
+                }
+            } else {
+                Color(white: 0.45)
+            }
+        }
+        .frame(width: 15, height: 30)
+        .clipShape(screen)
+        .padding(1.75)
+        .background(RoundedRectangle(cornerRadius: 5.25, style: .continuous).fill(Color(white: 0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 5.25, style: .continuous).strokeBorder(Color(white: 0.5), lineWidth: 0.75))
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: connected)
+        .accessibilityHidden(true)
+        // Kept from last time, and asked of the phone once a run at most.
+        .task(id: connected) { if let id { await wallpaper.refresh(id) } }
+    }
+}
+
+extension Color {
+    /// 0xRRGGBB, as the phone sends its wallpaper's colours.
+    init(rgb: Int) {
+        self.init(red: Double(rgb >> 16 & 255) / 255, green: Double(rgb >> 8 & 255) / 255, blue: Double(rgb & 255) / 255)
     }
 }
 
