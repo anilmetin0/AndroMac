@@ -32,7 +32,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         center.delegate = self
         center.setNotificationCategories([BluetoothCalls.notificationCategory])
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if let error { NSLog("AndroMac: notification permission error — \(error.localizedDescription)") }
+            if let error { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
             else if !granted { NSLog("AndroMac: notification permission was not granted") }
             Task { @MainActor in self.refreshAuthorization() }
         }
@@ -172,7 +172,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let iconToRemove = temporaryFile
         let shown = sender.flatMap { Self.content(content, sentBy: pkg, icon: $0) } ?? content
         center.add(UNNotificationRequest(identifier: historyID, content: shown, trigger: nil)) { error in
-            if let error { NSLog("AndroMac: could not present the notification — \(error.localizedDescription)") }
+            if let error { NSLog("AndroMac: could not present the notification — %@", error.localizedDescription) }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
     }
@@ -206,7 +206,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.body = phone
         content.sound = .default
         center.add(.init(identifier: "andromac.full.\(peer)", content: content, trigger: nil)) { error in
-            if let error { NSLog("AndroMac: \(error.localizedDescription)") }
+            if let error { NSLog("AndroMac: %@", error.localizedDescription) }
         }
     }
 
@@ -224,7 +224,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
                 identifier: "andromac.lowbattery.\(peer)", content: content, trigger: nil
             )
         ) { error in
-            if let error { NSLog("AndroMac: could not present the battery warning — \(error.localizedDescription)") }
+            if let error { NSLog("AndroMac: could not present the battery warning — %@", error.localizedDescription) }
         }
     }
 
@@ -421,12 +421,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 /// The sounds macOS offers for alerts, with the user's own from ~/Library/Sounds.
 @MainActor
 enum AlertSound {
-    static let files: [URL] = {
+    /// Read from the folders each time: one may just have been added.
+    static var files: [URL] {
         let folders = [URL.libraryDirectory.appending(path: "Sounds"), URL(filePath: "/Library/Sounds"), URL(filePath: "/System/Library/Sounds")]
         let found = folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? [] }
             .filter { ["aiff", "aif", "wav", "caf"].contains($0.pathExtension.lowercased()) }
         return found.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
-    }()
+    }
 
     static var chosen: UNNotificationSound {
         let name = Store.shared.alertSound

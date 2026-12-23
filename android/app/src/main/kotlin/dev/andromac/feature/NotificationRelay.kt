@@ -424,26 +424,7 @@ class NotificationRelay : NotificationListenerService() {
         /** An action trigger coming from the Mac. */
         fun runAction(key: String, index: Int, reply: String?) {
             val self = instance ?: return
-            if (index < 0) return
-            val sbn = self.find(key) ?: return
-            // Only a notification the Mac was shown in full carried its actions there. Anything
-            // else (an app on Off or Title only) the Mac never saw, so it cannot act on it either.
-            if (self.store.modeFor(sbn.packageName) != Store.MODE_FULL) return
-            val action = sbn.notification.actions?.getOrNull(index) ?: return
-            try {
-                val inputs = action.remoteInputs
-                if (reply != null && inputs != null && inputs.isNotEmpty()) {
-                    val intent = Intent()
-                    val bundle = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, reply) } }
-                    RemoteInput.addResultsToIntent(inputs, intent, bundle)
-                    action.actionIntent.send(self, 0, intent)
-                } else {
-                    action.actionIntent.send()
-                }
-                self.handler.post { self.hurryLive(key) }
-            } catch (e: Exception) {
-                Log.w(Link.TAG, "notification action failed", e)
-            }
+            if (index >= 0) self.handler.post { self.run(key, index, reply) }
         }
 
         /** Dismissed on the Mac — dismiss it on the phone too. */
@@ -452,6 +433,32 @@ class NotificationRelay : NotificationListenerService() {
             val sbn = self.find(key) ?: return
             if (self.store.modeFor(sbn.packageName) == Store.MODE_OFF) return
             val _ = runCatching { self.cancelNotification(key) }
+        }
+    }
+
+    private fun run(key: String, index: Int, reply: String?) {
+        // Only a notification the Mac was shown in full carried its actions there. Anything
+        // else (silent, or an app on Off or Title only) the Mac never saw, so it cannot act on it either.
+        if (key !in lastSent && key !in live) return
+        val sbn = find(key) ?: return
+        // Our own ask the person at the phone, such as whether to accept a file.
+        if (sbn.packageName == packageName || store.modeFor(sbn.packageName) != Store.MODE_FULL) return
+        val action = sbn.notification.actions?.getOrNull(index) ?: return
+        // The app keeps this one for an unlocked phone, as Android itself would.
+        if (Build.VERSION.SDK_INT >= 31 && action.isAuthenticationRequired && keyguard.isDeviceLocked) return
+        try {
+            val inputs = action.remoteInputs
+            if (reply != null && inputs != null && inputs.isNotEmpty()) {
+                val intent = Intent()
+                val bundle = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, reply) } }
+                RemoteInput.addResultsToIntent(inputs, intent, bundle)
+                action.actionIntent.send(this, 0, intent)
+            } else {
+                action.actionIntent.send()
+            }
+            hurryLive(key)
+        } catch (e: Exception) {
+            Log.w(Link.TAG, "notification action failed", e)
         }
     }
 

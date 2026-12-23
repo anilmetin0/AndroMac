@@ -451,7 +451,7 @@ actor Server {
             await promptPairing(key: key, name: name, sas: sas, isFirstDevice: isFirstDevice,
                                 address: Self.ipv4(host))
         } catch {
-            NSLog("AndroMac: handshake failed — \(error.localizedDescription)")
+            NSLog("AndroMac: handshake failed — %@", error.localizedDescription)
         }
     }
 
@@ -630,7 +630,7 @@ actor Server {
                 guard sessions[deviceID] === session else { break }
                 await handle(msg, bytes: bytes, from: deviceID, session: session, images: &images)
             } catch {
-                NSLog("AndroMac: session ended — \(error.localizedDescription)")
+                NSLog("AndroMac: session ended — %@", error.localizedDescription)
                 break
             }
         }
@@ -653,8 +653,10 @@ actor Server {
         // "Last seen" is when it left, not when it came: a phone connected all day was seen just now.
         // Only for a session that existed, so pausing an offline phone does not stamp it.
         if session != nil { Store.shared.updateDevice(id: deviceID) { $0.lastSeen = Date() } }
-        await session?.close()
         cycles[deviceID] = nil
+        await session?.close()
+        // The phone may be back already; its row is the new session's then.
+        let updateUI = updateUI && sessions[deviceID] == nil
 
         // The transfer and the counters always hear of it: a reconnect replaces the socket, and a
         // transfer left bound to the old one would hold the queue forever. Only the rows and the
@@ -1041,7 +1043,7 @@ actor Server {
         do {
             size = try await session.send(json: json)
         } catch {
-            NSLog("AndroMac: send failed — \(error.localizedDescription)")
+            NSLog("AndroMac: send failed — %@", error.localizedDescription)
             // The first write notices a dead socket, so this phone's session ends right here —
             // and only this phone's.
             if sessions[deviceID] === session {

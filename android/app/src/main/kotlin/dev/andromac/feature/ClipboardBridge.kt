@@ -51,13 +51,14 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (text.isEmpty() || !store.syncClipboard) return
         lastFromMac = text
         lastFromMacAt = android.os.SystemClock.elapsedRealtime()
-        lastSent = null   // the Mac's clipboard changed: copying the earlier text again must send it again
         ClipHistory.add(text, fromMac = true)
 
         val written = store.clipboardAutoPaste &&
             runCatching { cm.setPrimaryClip(ClipData.newPlainText("AndroMac", text)) }
                 .onFailure { Log.i(Link.TAG, "direct clipboard write denied: ${it.message}") }
                 .isSuccess
+        // Copying the earlier text again must send it again; not while it is still this clipboard's.
+        if (written) lastSent = null
         // The notification is opt-in; it still comes when the text did not reach the clipboard,
         // since then it is the only way to paste it.
         if (store.clipboardNotify || !written) {
@@ -115,12 +116,15 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
      */
     fun sendCurrentClip(): Int {
         if (!Link.isConnected) return R.string.clip_offline
-        if (!store.syncClipboard) return R.string.clip_nothing_to_send
+        if (!store.syncClipboard) return R.string.clip_off
         val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return R.string.clip_nothing_to_send
         if (sensitiveBlocked(clip.description)) return R.string.clip_sensitive_blocked
         val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
         if (text.isEmpty() || text == lastFromMac) return R.string.clip_nothing_to_send   // echo breaker
-        return if (sendText(text, clip.description)) R.string.clip_sent_from_clipboard else R.string.clip_offline
+        val result = sendText(text, clip.description)
+        if (result != R.string.clip_sent) return result
+        clipSent(text)
+        return R.string.clip_sent_from_clipboard
     }
 
     /**
@@ -134,22 +138,28 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (sensitiveBlocked(clip.description)) return
         val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
         if (text.isEmpty() || text == lastFromMac || text == lastSent) return
-        sendText(text, clip.description)
+        if (sendText(text, clip.description) == R.string.clip_sent) clipSent(text)
+    }
+
+    /** This phone's own clipboard is what the Mac holds now, so what the Mac sent before is not. */
+    private fun clipSent(text: String) {
+        lastSent = text
+        lastFromMac = null
     }
 
     /**
      * Text arriving from the share sheet — without touching the clipboard at all. The share
      * intent carries the originating [ClipDescription] when there is one, so a password
-     * manager's "share" reaches the same sensitivity check as a copy.
+     * manager's "share" reaches the same sensitivity check as a copy. Returns the message to show.
      */
-    fun sendText(text: String, description: ClipDescription? = null, shared: Boolean = false): Boolean {
-        if (text.isEmpty() || !store.syncClipboard) return false
-        if (sensitiveBlocked(description)) return false
+    fun sendText(text: String, description: ClipDescription? = null, shared: Boolean = false): Int {
+        if (text.isEmpty()) return R.string.clip_nothing_to_send
+        if (!store.syncClipboard) return R.string.clip_off
+        if (sensitiveBlocked(description)) return R.string.clip_sensitive_blocked
         val queued = Link.sendConfirmed(Protocol.Clipboard(text, isSensitive(description), shared))
-        if (queued) lastSent = text
         // Sent anyway with the protection off, but a password never lands in the history.
         if (queued && !isSensitive(description)) ClipHistory.add(text, fromMac = false)
-        return queued
+        return if (queued) R.string.clip_sent else R.string.clip_offline
     }
 
     /**
@@ -218,7 +228,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         @Volatile
         var lastFromMacAt = 0L
 
-        /** The last text this phone sent, so opening the app twice does not send it twice. */
+        /** The last clipboard this phone sent, so opening the app twice does not send it twice. */
         @Volatile
         private var lastSent: String? = null
     }

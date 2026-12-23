@@ -12,12 +12,19 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
@@ -28,6 +35,7 @@ import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.SharePreview
 import dev.andromac.net.LinkService
 import dev.andromac.ui.theme.AndroMacTheme
+import kotlinx.coroutines.delay
 
 /**
  * The share-sheet target ("Send to Mac"). Files queue without opening a screen.
@@ -64,11 +72,10 @@ class ShareActivity : ComponentActivity() {
             // Files wait in the queue for the Mac; text has nowhere to wait.
             !Link.isConnected && (streams.isEmpty() || !store.isPaired) -> getString(R.string.file_not_connected, mac)
             streams.isEmpty() -> {
-                val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()     // may be styled
                 val description = intent.clipData?.description
                 if (text.isNotBlank()) { confirmText(store, text, description); return }
-                val sent = ClipboardBridge(this, store).sendText(text, description)
-                getString(if (sent) R.string.clip_sent else R.string.clip_offline)
+                getString(R.string.clip_nothing_to_send)
             }
             !store.fileTransfer -> getString(R.string.file_disabled)
             else -> { queueFiles(streams, mac); return }
@@ -80,10 +87,26 @@ class ShareActivity : ComponentActivity() {
     private fun queueFiles(streams: List<Uri>, mac: String) {
         // One dial now, also with auto-connect off: the user is waiting on this link.
         if (!Link.isConnected) LinkService.start(this, LinkService.ACTION_CONNECT)
+        setContent {
+            // A file on the phone opens at once; one that comes from a cloud says so and can be stopped.
+            var slow by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { delay(400); slow = true }
+            if (slow) AndroMacTheme {
+                AlertDialog(
+                    onDismissRequest = { done(null) },
+                    title = { Text(stringResource(R.string.file_opening)) },
+                    text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
+                    confirmButton = {
+                        TextButton(onClick = { done(null) }) { Text(stringResource(R.string.file_cancel)) }
+                    },
+                )
+            }
+        }
         Thread {
-            val dropped = FileTransfer.enqueue(this, streams)
+            val dropped = FileTransfer.enqueue(this, streams) { isFinishing || isDestroyed }
             val queued = streams.size - dropped
             runOnUiThread {
+                if (isFinishing) return@runOnUiThread
                 done(
                     if (queued == 0) getString(R.string.file_none_queued)
                     else (if (Link.isConnected) resources.getQuantityString(R.plurals.file_queued, queued, queued)
@@ -109,8 +132,7 @@ class ShareActivity : ComponentActivity() {
                         Button(onClick = {
                             // The Mac opens a link in it, so the whole text must have been on this screen.
                             val seen = preview == text.trim()
-                            val sent = ClipboardBridge(this, store).sendText(text, description, shared = seen)
-                            done(getString(if (sent) R.string.clip_sent else R.string.clip_offline))
+                            done(getString(ClipboardBridge(this, store).sendText(text, description, shared = seen)))
                         }) { Text(stringResource(R.string.share_target)) }
                     },
                     dismissButton = {

@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +48,9 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -140,6 +143,19 @@ fun NoteText(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = AndroMacSpacing.inCard),
     )
+}
+
+/** What a list shows while it has nothing: its icon, that it is empty, and how it fills. */
+@Composable
+fun EmptyState(icon: Int, title: String, hint: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = AndroMacSpacing.xl, vertical = 64.dp).semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+    ) {
+        IconBox(icon)
+        Text(title, Modifier.padding(top = AndroMacSpacing.s), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+    }
 }
 
 /** The tinted circle a row's icon sits in. */
@@ -235,7 +251,12 @@ fun StepRow(number: Int, done: Boolean, title: String, subtitle: String?, modifi
                         Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("$number", Modifier.clearAndSetSemantics {}, MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelLarge)
+                        // Sized in dp: the circle does not grow with the text size, so its number may not either.
+                        val size = with(LocalDensity.current) { 14.dp.toSp() }
+                        Text(
+                            "$number", Modifier.clearAndSetSemantics {}, MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = size, lineHeight = size),
+                        )
                     }
                 }
             }

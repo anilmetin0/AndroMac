@@ -53,7 +53,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.ui.components.AndroMacScaffold
-import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSize
@@ -118,9 +118,7 @@ class AppsActivity : ComponentActivity() {
                 spacing = ListItemDefaults.SegmentedGap,
             ) {
                 if (apps.isEmpty()) {
-                    item {
-                        NoteText(stringResource(R.string.apps_empty))
-                    }
+                    item { EmptyState(R.drawable.ic_bell, stringResource(R.string.apps_empty), stringResource(R.string.apps_empty_hint)) }
                 } else {
                     // While empty the hint would repeat the empty-state text; it is shown only once the list has entries.
                     item {

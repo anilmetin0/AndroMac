@@ -175,8 +175,8 @@ final class FileTransfer: ObservableObject {
     /// The panel's Cancel button: the direction the row shows, outgoing first, then the queue.
     func cancel() {
         Task {
-            if outgoing != nil {
-                queue.removeAll()
+            if let peer = outgoing?.peer {
+                queue.removeAll { $0.peer == peer }        // another phone's files still go
                 await cancelOutgoing(reason: "user")
             } else if incoming != nil {
                 await cancelIncoming(reason: "user")
@@ -307,6 +307,7 @@ final class FileTransfer: ObservableObject {
         guard let out = outgoing else { return }
         finishOutgoing()
         await Server.shared.send(["t": "file_cancel", "id": out.id, "reason": reason], to: out.peer)
+        await offerNext()
     }
 
     private func finishOutgoing() {
@@ -432,7 +433,7 @@ final class FileTransfer: ObservableObject {
             notify(id: id, file: final)
             await Server.shared.send(["t": "file_result", "id": id, "ok": true], to: inc.peer)
         } catch {
-            NSLog("AndroMac: could not place the received file — \(error.localizedDescription)")
+            NSLog("AndroMac: could not place the received file — %@", error.localizedDescription)
             discardIncoming()
             await Server.shared.send(["t": "file_result", "id": id, "ok": false, "reason": "write_error"], to: inc.peer)
         }
@@ -534,7 +535,7 @@ final class FileTransfer: ObservableObject {
             let request = UNNotificationRequest(identifier: "andromac.file." + batchID, content: content, trigger: nil)
             Task {
                 do { try await UNUserNotificationCenter.current().add(request) } catch {
-                    NSLog("AndroMac: could not present the file notification — \(error.localizedDescription)")
+                    NSLog("AndroMac: could not present the file notification — %@", error.localizedDescription)
                 }
             }
         }

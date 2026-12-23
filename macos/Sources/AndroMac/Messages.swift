@@ -96,7 +96,11 @@ final class Messages: ObservableObject {
         phase = .disconnected
     }
 
+    /// Pending texts from before the last reconnect.
+    @ObservationIgnored private var unanswered = Set<String>()
+
     private func reset() {
+        unanswered = []
         phoneName = ""
         threads = []; messages = []; outgoing = []
         selection = nil; composingNew = false; newNumber = ""; draft.text = ""
@@ -112,6 +116,7 @@ final class Messages: ObservableObject {
             // Back after a short drop: the page picks up where it was.
             if target != nil, phase == .disconnected {
                 phase = .loading
+                unanswered = Set(outgoing.filter { $0.state == .pending }.map(\.id))
                 request()
                 if let selection { request(thread: selection) }
             }
@@ -274,6 +279,7 @@ final class Messages: ObservableObject {
             messages = list.messages
         }
         if conversationLoading { conversationLoading = false }
+        settleUnanswered(in: list)
         // Sent texts are in the phone's list now; the pending and failed ones stay.
         guard !outgoing.isEmpty else { return }
         let address = selectedThread?.address ?? ""
@@ -281,6 +287,20 @@ final class Messages: ObservableObject {
             o.state != .sent || (o.thread != list.thread && !SMS.sameNumber(o.to, address))
         }
         if remaining.count != outgoing.count { outgoing = remaining }
+    }
+
+    /// Texts under way when the link dropped get no answer any more. The phone's list says whether
+    /// they went out; one that is not in it is offered again rather than left "sending".
+    private func settleUnanswered(in list: SMS.Messages) {
+        guard !unanswered.isEmpty else { return }
+        let number = selectedThread?.address ?? ""
+        for item in outgoing where unanswered.contains(item.id) && (item.thread == list.thread || SMS.sameNumber(item.to, number)) {
+            unanswered.remove(item.id)
+            let index = outgoing.firstIndex { $0.id == item.id }!
+            // The two clocks can differ by a little.
+            let went = list.messages.contains { $0.outgoing && $0.body == item.body && $0.date > item.date.addingTimeInterval(-120) }
+            outgoing[index].state = went ? .sent : .failed(Self.reason(nil))
+        }
     }
 
     func result(_ sent: SMS.Sent, from device: String) {

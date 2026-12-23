@@ -25,6 +25,7 @@ struct SettingsList: View {
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     @State private var alertSound = Store.shared.alertSound
+    @State private var alertSounds: [URL] = []
     /// Picked in the main window's sidebar.
     let section: SettingsSection
     @State private var fileTransfer = Store.shared.fileTransfer
@@ -263,12 +264,13 @@ struct SettingsList: View {
             Picker(selection: $alertSound) {
                 Text("Default sound").tag("")
                 Divider()
-                ForEach(AlertSound.files, id: \.self) { Text($0.deletingPathExtension().lastPathComponent).tag($0.lastPathComponent) }
+                ForEach(alertSounds, id: \.self) { Text($0.deletingPathExtension().lastPathComponent).tag($0.lastPathComponent) }
             } label: {
                 SettingLabel(symbol: "music.note", title: String(localized: "Notification sound"),
                              detail: String(localized: "Your own go in the Sounds folder of your Library."))
             }
             .disabled(!syncNotifications || !notificationSound)
+            .onAppear { alertSounds = AlertSound.files }
             .onChange(of: alertSound) { _, v in
                 Store.shared.alertSound = v
                 AlertSound.preview(v)
@@ -328,9 +330,8 @@ struct SettingsList: View {
             }
             .onChange(of: syncMedia) { _, v in
                 Store.shared.syncMedia = v
-                // The device card reads the switch from `Store`, which publishes nothing:
-                // without this the last track stays on screen until something else redraws.
-                if !v { state.objectWillChange.send() }
+                // What was playing is not kept: turned on again, the card waits for the phone's word.
+                if !v { for device in state.devices { device.controls.media = nil } }
             }
         }
     }

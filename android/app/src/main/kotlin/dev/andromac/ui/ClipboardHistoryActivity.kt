@@ -47,7 +47,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.ui.components.AndroMacScaffold
-import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -95,7 +95,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                 spacing = ListItemDefaults.SegmentedGap,
             ) {
                 if (history.isEmpty()) {
-                    item { NoteText(stringResource(R.string.history_empty)) }
+                    item { EmptyState(R.drawable.ic_clipboard, stringResource(R.string.history_empty), stringResource(R.string.history_empty_hint)) }
                 } else {
                     itemsIndexed(history, key = { _, row -> row.id }, contentType = { _, _ -> "clip" }) { index, entry ->
                         val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
@@ -167,7 +167,6 @@ class ClipboardHistoryActivity : ComponentActivity() {
     }
 
     private fun send(text: String) {
-        val sent = Link.isConnected && bridge.sendText(text)
-        Toast.makeText(this, if (sent) R.string.clip_sent else R.string.clip_offline, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, bridge.sendText(text), Toast.LENGTH_SHORT).show()
     }
 }

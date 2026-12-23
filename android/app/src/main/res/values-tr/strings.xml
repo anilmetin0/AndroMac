@@ -265,6 +265,7 @@
         <item quantity="one">%2$s bağlantısı bekleniyor · %1$d dosya</item>
         <item quantity="other">%2$s bağlantısı bekleniyor · %1$d dosya</item>
     </plurals>
+    <string name="file_opening">Dosyalar açılıyor…</string>
     <string name="file_waiting_note">Bağlanınca gönderilecek</string>
     <string name="file_dropped">Tek seferde en fazla 50 dosya; %1$d tanesi atlandı</string>
 
@@ -305,7 +306,8 @@
     <string name="apps_title">Uygulama filtresi</string>
     <string name="apps_forget">Listeyi sıfırla</string>
     <string name="apps_forget_confirm">Uygulama listesi ve tüm kademe seçimlerin silinir. Uygulamalar yeni bildirim gönderdikçe listeye geri gelir.</string>
-    <string name="apps_empty">Henüz bildirim yok. Bildirim erişimi verdikten sonra bildirim gönderen uygulamalar burada görünür.</string>
+    <string name="apps_empty">Henüz bildirim yok</string>
+    <string name="apps_empty_hint">Bildirim erişimi açıkken her uygulama ilk bildiriminden sonra burada görünür</string>
     <string name="apps_summary_empty">Henüz uygulama yok</string>
     <string name="mode_off">Kapalı</string>
     <string name="mode_title_only">Sadece başlık</string>
@@ -369,6 +371,7 @@
     <string name="clip_sent">Mac’e gönderildi</string>
     <string name="clip_sent_from_clipboard">Pano Mac’e gönderildi</string>
     <string name="clip_pasted">Panoya kopyalandı</string>
+    <string name="clip_off">Pano eşitleme kapalı. Ayarlar → Pano bölümünden açabilirsin</string>
     <string name="clip_offline">Mac bağlı değil</string>
     <string name="clip_sensitive_blocked">Hassas içerik gönderilmedi, Ayarlar → Pano’dan izin verebilirsin</string>
     <string name="tile_sub_ready">Mac’e gönder</string>
@@ -412,6 +415,7 @@
     <!-- clipboard history -->
     <string name="history_title">Pano geçmişi</string>
     <string name="history_empty">Henüz bir şey kopyalanmadı</string>
+    <string name="history_empty_hint">Mac’te kopyaladığın ya da bu telefondan gönderdiğin metinler burada görünür</string>
     <string name="history_send">Mac’e gönder</string>
     <string name="history_clear_confirm">Pano geçmişi temizlensin mi?</string>
     <string name="history_clear">Temizle</string>

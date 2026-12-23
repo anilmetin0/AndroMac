@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +65,7 @@ import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.TouchPad
+import dev.andromac.core.inParts
 import dev.andromac.core.typed
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
@@ -137,6 +141,7 @@ class MacControlActivity : ComponentActivity() {
         val state = mac
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
+            contentWindowInsets = WindowInsets.safeDrawing,      // the soft keyboard too
             topBar = {
                 TopAppBar(
                     title = { Text(name.ifEmpty { stringResource(R.string.control_title) }, Modifier.semantics { heading() }, maxLines = 1) },
@@ -193,7 +198,10 @@ class MacControlActivity : ComponentActivity() {
         val label = stringResource(R.string.control_trackpad)
         val view = LocalView.current
         // A page someone points with is in use, however long the finger rests.
-        LaunchedEffect(view) { (view as View).keepScreenOn = true }
+        DisposableEffect(view) {
+            view.keepScreenOn = true
+            onDispose { view.keepScreenOn = false }
+        }
         var touched by remember { mutableStateOf(false) }
         val surface by animateColorAsState(
             MaterialTheme.colorScheme.run { if (touched) surfaceContainerHighest else surfaceContainerHigh },
@@ -297,8 +305,7 @@ class MacControlActivity : ComponentActivity() {
         OutlinedTextField(
             value = text,
             onValueChange = { new ->
-                val (delete, add) = typed(text, new)
-                if (delete > 0 || add.isNotEmpty()) send("type") { put("delete", delete); put("text", add) }
+                for ((delete, add) in inParts(typed(text, new))) send("type") { put("delete", delete); put("text", add) }
                 text = new
             },
             placeholder = { Text(stringResource(R.string.control_type)) },
