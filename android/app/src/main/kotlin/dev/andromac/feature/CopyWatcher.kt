@@ -42,7 +42,11 @@ class CopyWatcher : AccessibilityService() {
         if (!Store(this).syncClipboard) return@Runnable
         // The link often drops while the phone dozes and is back a few seconds after it wakes:
         // the copy made in between is read then, not lost.
-        if (!Link.isConnected) { missedAt = SystemClock.elapsedRealtime(); return@Runnable }
+        if (!Link.isConnected) {
+            // Disconnected on purpose: what is copied then stays on the phone.
+            missedAt = if (Link.restLeft > 0) 0L else SystemClock.elapsedRealtime()
+            return@Runnable
+        }
         missedAt = 0L
         runCatching { startActivity(ClipHelperActivity.getIntent(this, quiet = true)) }
             .onFailure { Log.i(Link.TAG, "copy watcher could not take focus: ${it.message}") }
