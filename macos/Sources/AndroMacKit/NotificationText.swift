@@ -19,7 +19,7 @@ package enum NotificationText {
         var lines: [Substring] = []
         var hasBlank = false
         func appendLine(_ line: Substring) {
-            if line.allSatisfy(\.isWhitespace) {
+            if line.allSatisfy(\.isWhitespace) || isRule(line) {
                 hasBlank = true
                 if lines.last?.isEmpty != true { lines.append("") }
             } else {
@@ -36,6 +36,12 @@ package enum NotificationText {
         }
         appendLine(trimmed[start...])
         return hasBlank ? lines.joined(separator: "\n") : trimmed
+    }
+
+    /// A mail's drawn separator ("________"): in a narrow card it wrapped into two crooked lines.
+    private static func isRule(_ line: Substring) -> Bool {
+        let marks = line.filter { !$0.isWhitespace }
+        return marks.count >= 4 && marks.allSatisfy { "_-=*~–—─━".contains($0) }
     }
 
     /// More than the folded lines hold: a rough count, by length and by line breaks.

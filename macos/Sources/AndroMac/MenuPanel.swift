@@ -73,7 +73,9 @@ struct MenuPanel: View {
     /// The same when a tall phone section (Sound opened, a player, a switcher) leaves the two lists
     /// too little: the last one was cut off at the panel's foot.
     private var screenHeight: CGFloat {
-        let tall = allClips || allNotifications || openClip != nil || visibleHeight * 0.75 - deviceHeight < 320
+        // Something opened to be read gets almost all of it; the panel grows down, so nothing moves.
+        if openClip != nil || !openRows.isEmpty { return visibleHeight * 0.97 }
+        let tall = allClips || allNotifications || visibleHeight * 0.75 - deviceHeight < 320
         return visibleHeight * (tall ? 0.9 : 0.75)
     }
     @State private var deviceHeight: CGFloat = 0
@@ -405,7 +407,7 @@ struct MenuPanel: View {
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(height, header: header, focus: openClip, anchor: .center) {
+                grownList(height, header: header, focus: openClip.map { Self.above + $0 }, anchor: .top) {
                     ForEach(rows, id: \.id) { clip in
                         ClipRow(text: clip.text, direction: clip.direction, date: clip.date,
                                 layout: openClip == clip.id ? layout : nil,
@@ -418,6 +420,12 @@ struct MenuPanel: View {
                                 onOpenHistory: { state.showMainWindow(.clipboard) },
                                 onRemove: { withAnimation(reduceMotion ? nil : Self.unfold) { remove(clip) } })
                             .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                            // Half a row above it, for the list's faded edge: what an opened one scrolls to.
+                            .background(alignment: .top) {
+                                Color.clear.frame(height: ClipRow.foldedHeight / 2)
+                                    .id(Self.above + clip.id)
+                                    .alignmentGuide(.top) { $0[.bottom] }
+                            }
                     }
                 }
             }
@@ -433,6 +441,7 @@ struct MenuPanel: View {
         }
     }
 
+    private static let above = "above "
     private typealias Clip = (id: String, text: String, direction: ClipboardHistory.Direction, date: Date?)
 
     /// The phone's last clipboard, then the copies before it from the history.
@@ -567,7 +576,7 @@ struct MenuPanel: View {
     private func shownStacks(_ all: [Stack]) -> [ShownStack] {
         return all.prefix(allNotifications ? all.count : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
-                NotificationRow.Layout($0, open: openRows.contains($0.id), stacked: stacked(stack, $0))
+                NotificationRow.Layout($0, open: openRows.contains($0.id), stacked: stacked(stack, $0), room: cardRoom)
             })
         }
     }
@@ -581,6 +590,10 @@ struct MenuPanel: View {
     /// An opened clip's text takes what the screen has left beside one notification.
     private var clipRoom: CGFloat { min(max(listRoom - 2 * ClipRow.foldedHeight - 80, 120), 320) }
 
+    /// An opened notification fits its list whole, title to buttons, beside the clipboard's three
+    /// rows and clear of the list's faded edges. Longer text scrolls inside the card.
+    private var cardRoom: CGFloat { min(listRoom - 3 * ClipRow.foldedHeight - ClipRow.foldedHeight, 420) }
+
     /// What each list needs, then shared out within the panel's height.
     private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
         let clips = clipCount == 0 ? 0 : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
@@ -592,9 +605,9 @@ struct MenuPanel: View {
         guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
         // Notification cards are three times a clipboard row's height and carry more, so the
         // clipboard keeps a quarter of the room (four rows or so) and the notifications the rest;
-        // either takes what the other leaves.
+        // either takes what the other leaves. Not grown, its three rows are shown whole.
         // An opened clip keeps its whole height and a row more, for the list's faded edges.
-        let clipShare = min(clips, max(budget / 4, open.map { $0.height + ClipRow.foldedHeight } ?? 0, budget - notifications))
+        let clipShare = min(clips, max(allClips ? budget / 4 : min(clips, budget / 2), open.map { $0.height + ClipRow.foldedHeight } ?? 0, budget - notifications))
         return (clipShare, budget - clipShare)
     }
 
@@ -865,9 +878,11 @@ private struct GrownList<Header: View, Rows: View>: View {
                 }
                 .onChange(of: focus) { _, row in
                     guard let row else { return }
-                    // Once more at the end: the list itself may have grown meanwhile.
-                    withAnimation(reduceMotion ? nil : MenuPanel.unfold) { list.scrollTo(row, anchor: anchor) } completion: {
-                        withAnimation(reduceMotion ? nil : Theme.Motion.hover) { list.scrollTo(row, anchor: anchor) }
+                    withAnimation(reduceMotion ? nil : MenuPanel.unfold) { list.scrollTo(row, anchor: anchor) }
+                    // Once more when the list itself has grown: until then it had less room to show it in.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        if focus == row { withAnimation(reduceMotion ? nil : Theme.Motion.hover) { list.scrollTo(row, anchor: anchor) } }
                     }
                 }
             }
@@ -894,6 +909,34 @@ private struct GrownList<Header: View, Rows: View>: View {
             .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && DemoMode.panelOpen ? .center : nil)
         }
         .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + height))
+    }
+}
+
+/// An opened card's or clip's text. Longer than its room, it scrolls and fades at the edge with more
+/// past it, instead of being cut through a line beside a scroll bar.
+struct FadedText: View {
+    let text: String
+    let height: CGFloat
+    @State private var edges = ScrollEdges.Hidden()
+
+    var body: some View {
+        ScrollView {
+            Text(text)
+                .font(Theme.Font.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // Text that fits leaves the scroll to the list around it.
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.never)
+        .modifier(ScrollEdges(value: $edges))
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(edges.top ? 0 : 1), .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                Color.black
+                LinearGradient(colors: [.black, .black.opacity(edges.bottom ? 0 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 24)
+            }
+        }
+        .frame(height: height)
     }
 }
 

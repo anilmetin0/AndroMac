@@ -600,10 +600,12 @@ struct PhoneControls: View {
     let system: AppState.PhoneSystem
     /// "music" is the media volume; "ring", "notification" and "alarm" come from `system.streams`.
     var stream = "music"
+    var inWindow = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @State private var held = false
+    @State private var width: CGFloat = 200
     /// The bar's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
     @State private var dragging: Double?
@@ -625,6 +627,16 @@ struct PhoneControls: View {
             }
             .labelsHidden()
             .controlSize(.small)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
+            .modifier(WheelControl(vertical: !inWindow) { step in
+                held = true
+                dragging = min(max((dragging ?? Double(sent ?? current)) + step / width * Double(max(maximum, 1)), 0), Double(max(maximum, 1)))
+            } ended: {
+                held = false
+                if let dragging { set(Int(dragging.rounded())) }
+            })
+            // The trackpad's tick at either end.
+            .sensoryFeedback(.alignment, trigger: level == 0 || level == maximum) { _, end in end && held }
             .tint(colorScheme == .dark ? .white : nil)
             .animation(reduceMotion || held ? nil : Theme.Motion.move, value: sent ?? current)
             .onChange(of: current) { _, volume in if volume == sent { sent = nil } }

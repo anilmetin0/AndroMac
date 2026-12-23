@@ -10,6 +10,8 @@ struct NotificationTextTests {
         #expect(NotificationText.tidy("  İleti\n \t\n\n👩‍💻  ") == "İleti\n\n👩‍💻")
         #expect(NotificationText.tidy("a\r\n\r\n\r\nb") == "a\r\n\r\n\r\nb")
         #expect(NotificationText.tidy("X\n \u{200d}") == "X\n")
+        #expect(NotificationText.tidy("Regards\n\n____________\n\nPrivacy") == "Regards\n\nPrivacy")
+        #expect(NotificationText.tidy("a\n--\nb") == "a\n--\nb")
     }
 
     @Test func foldsAfter280CharactersOrFourBreaks() {

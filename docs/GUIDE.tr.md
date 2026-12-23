@@ -421,7 +421,8 @@ Menü çubuğu paneli hızlıca göz atmak içindir. Birden fazla telefon eşliy
 aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
 **Panomu buraya gönder**, **Cihaz ayarları…**, **Bağlantıyı kes** ve **Unut…** var. Altında dört yuvarlak düğme:
 **Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
-kontrolleri, ses düzeyi ve zil modu. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
+kontrolleri, ses düzeyi ve zil modu. İki parmak ya da fare tekerleği, üzerinde durduğun sürgüyü
+kaydırır; şarkıda yana kaydır. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
 kayıtları ve son bildirimler gelir. Dosya göndermek için panele
 bırak. ⌘, Ayarlar'ı açar. Menü çubuğu simgesine sağ tıklayınca telefonun işlemleri,
 pencere, Ayarlar, susturma ve Çık çıkar. ⌘Q pencereleri ⌘W gibi kapatır, AndroMac menü çubuğunda çalışmaya devam

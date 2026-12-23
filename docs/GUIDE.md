@@ -419,7 +419,8 @@ The menu bar panel gives you a quick look. With more than one phone paired, tabs
 switch between them. The phone's name, state and battery come first, with a **⋯** menu for
 **Send my clipboard here**, **Device settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
 **Ring**, **Screen** (mirroring), **Messages** and **Files**. Then what the phone is playing, with
-its controls, and the volume and ringer. Next come the latest clipboard entries, each marked with
+its controls, and the volume and ringer. Two fingers or the mouse wheel over a slider move it, sideways
+over the song too. Next come the latest clipboard entries, each marked with
 the device it came from and when, and the latest notifications. Drop files
 onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon for the phone's
 actions, the window, Settings, muting and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;

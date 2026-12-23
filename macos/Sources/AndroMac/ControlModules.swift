@@ -423,7 +423,7 @@ struct SoundModule: View {
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             HStack(spacing: Theme.Space.small) {
-                PhoneControls(deviceID: deviceID, system: system)
+                PhoneControls(deviceID: deviceID, system: system, inWindow: inWindow)
                 GlassMenuButton(symbol: ringerSymbol, label: String(localized: "Ringer")) {
                     PhoneControls.ringerItems(deviceID: deviceID, system: system)
                 }
@@ -453,7 +453,7 @@ struct SoundModule: View {
                         Text(verbatim: PhoneControls.title(stream))
                             .font(Theme.Font.label)
                             .foregroundStyle(Theme.detail)
-                        PhoneControls(deviceID: deviceID, system: system, stream: stream)
+                        PhoneControls(deviceID: deviceID, system: system, stream: stream, inWindow: inWindow)
                     }
                 }
             }
