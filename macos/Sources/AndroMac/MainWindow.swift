@@ -139,6 +139,7 @@ struct MainWindow: View {
                 Section { settingsRows(2) }
             }
             .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
+            .background(SidebarMotion())
         } detail: {
             Group {
                 if state.requestedTab == .messages {
@@ -408,5 +409,21 @@ private extension View {
     @ViewBuilder
     func translucentWindow() -> some View {
         if #available(macOS 15.0, *) { containerBackground(.thinMaterial, for: .window) } else { self }
+    }
+}
+
+/// The page follows the sidebar both ways. By default macOS lays the page out only once the opening
+/// sidebar has come to rest, so its width dropped by the whole sidebar in a single frame.
+private struct SidebarMotion: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Probe() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            var view: NSView? = superview
+            while let up = view, !((up as? NSSplitView)?.delegate is NSSplitViewController) { view = up.superview }
+            ((view as? NSSplitView)?.delegate as? NSSplitViewController)?.splitViewItems.first?.collapseBehavior = .useConstraints
+        }
     }
 }
