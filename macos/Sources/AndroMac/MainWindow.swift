@@ -502,6 +502,7 @@ private struct PageSwipe: ViewModifier {
         return abs(x) > abs(event.scrollingDeltaY) * 1.5 && NSEvent.isSwipeTrackingFromScrollEventsEnabled
             && event.window?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true
             && (back ? state.canGoBack : !state.visitedAfter.isEmpty)
+            && !WheelControl.over
             && (SwipeRow.under == nil || (fingersRight && SwipeRow.open != SwipeRow.under))
             && !scrollsSideways(at: event)
     }

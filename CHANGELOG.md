@@ -37,8 +37,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Feedback in one click.** Settings on the Mac and the phone open the form for a problem or an idea. AndroMac still collects no usage data.
 - **Updates you can follow.** A waiting update sits at the top of the panel, its window shows what changed and how far the download is, and the same notes open again after the restart, in English or Turkish.
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.
-- **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
-- **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
+- **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes. Two fingers or the mouse wheel over a slider move it.
+- **A new phone app** in Material 3 Expressive. The home screen has what the Mac plays, your last copies and sending, settings are shorter, and large text and wide screens are supported.
 - **Away from home.** Turn on **Reach this Mac from anywhere** and a paired phone finds the Mac on mobile data or another Wi-Fi, without a VPN or an account. It is off by default. Your own VPN, such as Tailscale, works too, with the steps shown on both sides. The Mac can stay awake while it is plugged in.
 - **Calls on the Mac.** One switch finds the phone you paired over Bluetooth, or pairs it. A call shows in the menu bar and the panel with the contact's name, the time, mute, a keypad and a button that moves the sound between the Mac and the phone. You can call a number from the Mac too.
 - **Unlock the phone from the Mac.** With its PIN saved behind Touch ID, a locked phone in another room opens when you open its screen on the Mac, and locks again when you close the window. Off by default.
@@ -51,6 +51,9 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **A quiet phone in meetings.** Turn on Silence the phone and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
 - **The phone's sound on the Mac**, without its screen.
 - Right-click the menu bar icon to ring the phone, send files, mirror its screen or mute notifications without opening the panel.
+- What you copy on the Mac leaves for the phone within about 0.15 seconds instead of up to 0.65, and a copy made while the link was down for a moment is sent when it returns. On the phone a copy is read at the first sign of it, not after a second message has had its turn.
+- A new notification leaves the phone 0.2 seconds sooner, also while its screen is off.
+- A long notification opens whole in the panel: title, text and buttons stay in view, and only the text scrolls, fading at its edge. A quick action no longer covers the text.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
 - App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.

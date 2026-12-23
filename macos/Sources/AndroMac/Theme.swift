@@ -290,6 +290,8 @@ struct GlideBar: View {
 
     @State private var hovered = false
     @State private var stretch: CGFloat = 0
+    /// Where two fingers on the trackpad have moved it to.
+    @State private var slid: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(\.colorScheme) private var colorScheme
@@ -314,10 +316,21 @@ struct GlideBar: View {
             .contentShape(Rectangle())
             .onHover { hovered = $0 && enabled }
             .gesture(drag(width: box.size.width), including: enabled ? .all : .none)
+            .modifier(WheelControl(enabled: enabled, vertical: false) { slide(by: $0, width: box.size.width) } ended: {
+                held = false
+                if let slid { drop(slid) }
+                slid = nil
+            })
         }
         .frame(height: Self.height)
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .sensoryFeedback(.alignment, trigger: stretch != 0) { _, past in past }
+    }
+
+    private func slide(by step: CGFloat, width: CGFloat) {
+        held = true
+        slid = min(max((slid ?? fraction) + step / max(width, 1), 0), 1)
+        move(slid ?? fraction)
     }
 
     private func drag(width: CGFloat) -> some Gesture {
@@ -333,6 +346,84 @@ struct GlideBar: View {
                 stretch = 0
                 drop(Scrub(x: $0.location.x, width: width).fraction)
             }
+    }
+}
+
+/// Two fingers on the trackpad, or a mouse wheel, move the control under the pointer, as they move
+/// the volume in the Mac's own menu bar.
+struct WheelControl: ViewModifier {
+    var enabled = true
+    /// Whether up and down move it too: not on a page, which they scroll.
+    let vertical: Bool
+    /// The way the fingers went, in points: right and up are more.
+    let moved: (CGFloat) -> Void
+    let ended: () -> Void
+
+    /// The pointer is over one, so a sideways scroll is not the window's Back.
+    @MainActor static private(set) var over = false
+
+    /// The monitor outlives the view values it was made with, so it calls the latest ones.
+    @MainActor private final class Hand {
+        var moved: (CGFloat) -> Void = { _ in }, ended: () -> Void = {}
+        var monitor: Any?, mine: Bool?, pause: Task<Void, Never>?
+    }
+    @State private var hand = Hand()
+
+    func body(content: Content) -> some View {
+        let _ = (hand.moved = moved, hand.ended = ended)
+        content
+            .onHover { inside in
+                if inside, enabled, hand.monitor == nil {
+                    Self.over = true
+                    hand.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [hand, vertical] in
+                        Self.took($0, hand, vertical) ? nil : $0
+                    }
+                } else if !inside { leave() }
+            }
+            .onDisappear(perform: leave)
+    }
+
+    private func leave() {
+        guard let monitor = hand.monitor else { return }
+        NSEvent.removeMonitor(monitor)
+        hand.monitor = nil
+        Self.over = false
+        // The pointer may slip off while the fingers still move.
+        if hand.mine == true { hand.ended() }
+        hand.mine = nil
+    }
+
+    /// True when the event moved the control and is not passed on.
+    @MainActor private static func took(_ event: NSEvent, _ hand: Hand, _ vertical: Bool) -> Bool {
+        // The coasting of its own scroll moves nothing, not even the list behind.
+        if event.momentumPhase != [] { return hand.mine != nil }
+        let x = event.scrollingDeltaX, y = event.scrollingDeltaY, natural = event.isDirectionInvertedFromDevice
+        let sideways = abs(x) > abs(y)
+        guard event.phase != [] else {
+            // A mouse wheel: no beginning and no end, only clicks of it.
+            guard sideways || vertical, x != 0 || y != 0 else { return false }
+            hand.moved((sideways ? (natural ? x : -x) : (natural ? -y : y)) * (event.hasPreciseScrollingDeltas ? 1 : 6))
+            hand.pause?.cancel()
+            hand.pause = Task {
+                try? await Task.sleep(for: .milliseconds(250))
+                if !Task.isCancelled { hand.ended() }
+            }
+            return true
+        }
+        switch event.phase {
+        case .began, .changed:
+            if event.phase == .began { hand.mine = nil }
+            if hand.mine == nil, x != 0 || y != 0 { hand.mine = sideways || vertical }
+            guard hand.mine == true else { return false }
+            hand.moved(sideways || !vertical ? (natural ? x : -x) : (natural ? -y : y))
+            return true
+        case .ended, .cancelled:
+            guard hand.mine == true else { return false }
+            hand.mine = false
+            hand.ended()
+            return true
+        default: return false
+        }
     }
 }
 

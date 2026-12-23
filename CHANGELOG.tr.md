@@ -37,8 +37,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Bütün lisanslar elinin altında.** İki uygulama da içerdiği yazılımların lisans metinlerini ayarlarından açıyor.
 - **Takip edebildiğin güncellemeler.** Bekleyen güncelleme panelin en üstünde duruyor, penceresi neyin değiştiğini ve indirmenin ne kadar ilerlediğini gösteriyor, yeniden başlayınca aynı notlar Türkçe ya da İngilizce yine açılıyor.
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.
-- **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
-- **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
+- **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü. İki parmak ya da fare tekerleği, üzerinde durduğun sürgüyü kaydırıyor.
+- **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekranda Mac'te çalan, son kopyaladıkların ve gönderme düğmeleri duruyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
 - **Evden uzaktayken.** **Bu Mac'e her yerden ulaş**'ı açınca eşleşmiş telefon Mac'i mobil veride ya da başka bir Wi-Fi'da VPN ve hesap olmadan buluyor. Varsayılan olarak kapalı. Tailscale gibi kendi VPN'in de çalışıyor, adımları iki tarafta da görünüyor. Mac, fişe takılıyken uyanık kalabiliyor.
 - **Aramalar Mac'te.** Tek anahtar, Bluetooth ile eşlediğin telefonu buluyor ya da eşliyor. Arama menü çubuğunda ve panelde kişinin adı, süre, sessize alma, tuş takımı ve sesi Mac ile telefon arasında taşıyan düğmeyle görünüyor. Mac'ten numara da arayabilirsin.
 - **Telefonun kilidini Mac'ten aç.** PIN'i Touch ID arkasında saklarsan başka odadaki kilitli telefon, ekranını Mac'te açtığında açılıyor, pencereyi kapattığında yeniden kilitleniyor. Başta kapalı.
@@ -51,6 +51,9 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Görüşmede sessiz telefon.** Telefonu sessize al'ı açarsan Mac'te bir uygulama mikrofonu kullanırken telefon susuyor, sonra yeniden çalıyor.
 - **Telefonun sesi Mac'te**, ekranı olmadan.
 - Menü çubuğu simgesine sağ tıklayıp paneli açmadan telefonu çaldır, dosya gönder, ekranını yansıt ya da bildirimleri sustur.
+- Mac'te kopyaladığın en geç 0,65 saniye yerine yaklaşık 0,15 saniyede telefona çıkıyor, bağlantı bir an koptuğunda kopyaladığın da dönünce gidiyor. Telefonda kopya, ikinci bir bildirimin sırasını beklemeden ilk işarette okunuyor.
+- Yeni bildirim telefondan 0,2 saniye daha erken çıkıyor, ekranı kapalıyken de.
+- Uzun bildirim panelde bütün açılıyor: başlık, metin ve düğmeler hep görünüyor, yalnız metin kayıyor ve kenarında silikleşiyor. Hızlı eylem düğmesi artık metnin üstüne binmiyor.
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
 - Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
 - Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
