@@ -64,6 +64,7 @@ data class LiveActivity(
         /** An app may redraw its progress many times a second; the radio wakes this often at most. */
         const val MIN_GAP_MS = 2000L
         const val COALESCE_MS = 300L
+        const val PRESSED_MS = 40L
 
         fun percent(value: Int, max: Int, indeterminate: Boolean): Int? = when {
             indeterminate -> INDETERMINATE
@@ -79,8 +80,11 @@ data class LiveActivity(
             return parts.fold(0L) { total, part -> total * 60 + part } * 1000
         }
 
-        /** How long an update waits, given when this activity was last sent. */
-        fun wait(lastSent: Long?, now: Long): Long =
-            if (lastSent == null) COALESCE_MS else (lastSent + MIN_GAP_MS - now).coerceIn(COALESCE_MS, MIN_GAP_MS)
+        /** How long an update waits, given when this activity was last sent; 0 after a press on the Mac. */
+        fun wait(lastSent: Long?, now: Long): Long = when (lastSent) {
+            null -> COALESCE_MS
+            0L -> PRESSED_MS
+            else -> (lastSent + MIN_GAP_MS - now).coerceIn(COALESCE_MS, MIN_GAP_MS)
+        }
     }
 }

@@ -207,7 +207,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
 | Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. Aynalama yalnızca telefon kilitliyken çalışacak biçimde sınırlanabilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
-| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. |
+| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalan bölümünde de görünür; çaldığı sürece Denetim Merkezi ve medya tuşları onu kontrol eder. Ayarlar → Canlı Etkinlikler'den kapatabilirsin. |
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
 | Telefon denetimleri | Mac'ten telefona | Panelden zil modu (zil, titreşim, sessiz) ve medya ses düzeyi, bir de test bildirimi. Sessize almak telefonda Rahatsız Etmeyin erişimi ister. |
 | Dosyalar | İki yön | Telefonda paylaşım menüsünden, Mac'te dosyaları panele bırakarak. Karşı taraf bağlı değilken gönderilen dosyalar bekler, bağlanınca gider. Dosyalar sorulmadan kabul edilir; önce sorulsun istersen otomatik kabulü kapat. Dosyalar Eşitleme ve paylaşım → Dosyalar bölümünde seçtiğin klasöre (varsayılan İndirilenler) iner, gelince denetlenir ve kendiliğinden açılmaz. |

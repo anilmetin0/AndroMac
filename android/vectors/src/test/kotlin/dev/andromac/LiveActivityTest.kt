@@ -68,7 +68,7 @@ class LiveActivityTest {
         assertEquals(300, LiveActivity.wait(lastSent = null, now = 5_000))
         assertEquals(1_500, LiveActivity.wait(lastSent = 4_500, now = 5_000))
         assertEquals(300, LiveActivity.wait(lastSent = 1_000, now = 5_000))
-        assertEquals(300, LiveActivity.wait(lastSent = 0, now = 5_000))           // its button was just pressed
+        assertEquals(40, LiveActivity.wait(lastSent = 0, now = 5_000))           // its button was just pressed
         assertEquals(2_000, LiveActivity.wait(lastSent = 9_000, now = 5_000))      // the clock was set back
     }
 

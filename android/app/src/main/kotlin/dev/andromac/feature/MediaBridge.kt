@@ -77,6 +77,8 @@ class MediaBridge(context: Context, private val store: Store) {
     }
 
     private var pending: Runnable? = null
+    /** Until then the Mac waits for what its button did. */
+    private var hurryUntil = 0L
     private var warned = false
 
     private val sessionsListener =
@@ -126,6 +128,7 @@ class MediaBridge(context: Context, private val store: Store) {
         handler.post {
             if (!store.syncMedia) return@post
             val transport = controller?.transportControls ?: return@post
+            hurryUntil = SystemClock.uptimeMillis() + 2_000
             when (cmd) {
                 "play" -> transport.play()
                 "pause" -> transport.pause()
@@ -187,15 +190,20 @@ class MediaBridge(context: Context, private val store: Store) {
 
     // ---------------------------------------------------------------- sending
 
-    /** 300 ms coalescing: on a track change, metadata and state fire as separate callbacks. */
+    /**
+     * 300 ms coalescing: on a track change, metadata and state fire as separate callbacks. Play and
+     * pause of the same track, asked for on the Mac, go out almost at once.
+     */
     private fun schedule() {
+        val pressed = SystemClock.uptimeMillis() < hurryUntil && lastSent?.title ==
+            controller?.metadata.text(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         pending?.let(handler::removeCallbacks)
         val task = Runnable {
             pending = null
             if (store.syncMedia) report()
         }
         pending = task
-        handler.postDelayed(task, COALESCE_MS)
+        handler.postDelayed(task, if (pressed) PRESSED_MS else COALESCE_MS)
     }
 
     private fun publish(media: Protocol.Media, meta: MediaMetadata? = null) {
@@ -346,6 +354,7 @@ class MediaBridge(context: Context, private val store: Store) {
 
     companion object {
         private const val COALESCE_MS = 300L
+        private const val PRESSED_MS = 40L
         /** Big enough for the panel's 2x thumbnail and its blurred backdrop. */
         private const val ART_EDGE = 256
         private const val ART_MAX_BYTES = 32 * 1024

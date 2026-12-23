@@ -53,6 +53,8 @@ struct ActionCircle: View {
 struct NowPlaying: View {
     let media: AppState.Media
     let deviceID: String
+    /// In the island the cover's colours are the whole lower part of it, not a card inside it.
+    var island = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -72,10 +74,11 @@ struct NowPlaying: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: island ? 0 : Theme.Radius.large, style: .continuous)
+        let inset = island ? Theme.Space.large : Theme.cardInset
         if let cover, let art = media.art, let backdrop = CoverBackdrop.image(of: cover, key: art) {
             content(cover)
-                .padding(Theme.cardInset)
+                .padding(inset)
                 .background {
                     Image(nsImage: backdrop).resizable().interpolation(.high)
                         .id(art)
@@ -86,42 +89,45 @@ struct NowPlaying: View {
                 .foregroundStyle(.white)
                 .environment(\.colorScheme, .dark)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: art)
+        } else if island {
+            content(cover).padding(inset)
         } else {
             content(cover)
-                .padding(Theme.cardInset)
+                .padding(inset)
                 .contentSurface(in: shape)
         }
     }
 
-    private static let artSize: CGFloat = 40
+    /// As tall as what stands beside it.
+    private var artSize: CGFloat { media.progress == nil ? 70 : 100 }
 
     private func content(_ cover: NSImage?) -> some View {
-        // As Control Center's Now Playing: the cover and the track on top, the controls under
-        // them across the card, centred, with the player's own buttons at either end.
-        VStack(spacing: Theme.Space.tight) {
-            HStack(spacing: Theme.Space.small) {
-                Group {
-                    if let cover {
-                        Image(nsImage: cover)
-                            .resizable()
-                            .scaledToFill()
-                            .id(media.art)
-                            .transition(.opacity)
-                    } else {
-                        AppIcon(pkg: media.pkg, fallback: media.app, size: Self.artSize * 0.6)
-                            .frame(width: Self.artSize, height: Self.artSize)
-                            .background(.primary.opacity(0.06))
-                    }
+        // As the Mac's own Now Playing: the cover on the left, beside it the track, the controls and
+        // the line. The player's own buttons stand at either end of the controls.
+        HStack(spacing: Theme.Space.medium) {
+            Group {
+                if let cover {
+                    Image(nsImage: cover)
+                        .resizable()
+                        .scaledToFill()
+                        .id(media.art)
+                        .transition(.opacity)
+                } else {
+                    AppIcon(pkg: media.pkg, fallback: media.app, size: artSize * 0.6)
+                        .frame(width: artSize, height: artSize)
+                        .background(.primary.opacity(0.06))
                 }
-                .frame(width: Self.artSize, height: Self.artSize)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                // The cover steps back while the music is paused, as in Music, its edge on the bar's.
-                .scaleEffect(media.playing ? 1 : 0.86, anchor: .leading)
-                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            }
+            .frame(width: artSize, height: artSize)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+            // The cover steps back while the music is paused, as in Music.
+            .scaleEffect(media.playing ? 1 : 0.9)
+            .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(spacing: Theme.Space.tight) {
+                VStack(alignment: .leading, spacing: Theme.Space.hair) {
                     Text(media.title)
                         .font(Theme.Font.heading)
                         .lineLimit(1)
@@ -130,32 +136,30 @@ struct NowPlaying: View {
                         .foregroundStyle(Theme.detail)
                         .lineLimit(1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentTransition(.opacity)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: media.title)
-                Spacer(minLength: 0)
-            }
 
-            if let progress = media.progress {
-                TrackProgress(progress: progress, playing: media.playing) { position in
-                    let deviceID = deviceID
-                    let ms = Int64(position * 1000)
-                    Task { await Server.shared.send(["t": "media_control", "cmd": "seek", "position": ms], to: deviceID) }
-                }
-                .id(media.title + media.artist)
-            }
-
-            HStack(spacing: 0) {
-                customSlot(media.actions.first)
-                Spacer(minLength: 0)
-                HStack(spacing: Theme.Space.large) {
+                HStack(spacing: 0) {
+                    customSlot(media.actions.first).padding(.leading, -Self.glyphInset)
+                    Spacer(minLength: 0)
                     control("backward.fill", String(localized: "Previous"), "previous", size: 15)
+                    Spacer(minLength: 0)
                     control(media.playing ? "pause.fill" : "play.fill",
                             media.playing ? String(localized: "Pause") : String(localized: "Play"),
                             media.playing ? "pause" : "play", size: 20)
+                    Spacer(minLength: 0)
                     control("forward.fill", String(localized: "Next"), "next", size: 15)
+                    Spacer(minLength: 0)
+                    customSlot(media.actions.dropFirst().first).padding(.trailing, -Self.glyphInset)
                 }
-                Spacer(minLength: 0)
-                customSlot(media.actions.dropFirst().first)
+
+                if let progress = media.progress {
+                    TrackProgress(progress: progress, playing: media.playing) { position in
+                        AppState.shared.media("seek", on: deviceID, position: position)
+                    }
+                    .id(media.title + media.artist)
+                }
             }
         }
     }
@@ -170,7 +174,7 @@ struct NowPlaying: View {
             } label: {
                 Group {
                     if let image = action.icon.flatMap(Self.template) {
-                        Image(nsImage: image).resizable().scaledToFit().frame(width: 18, height: 18)
+                        Image(nsImage: image).resizable().scaledToFit().frame(width: Self.glyph, height: Self.glyph)
                     } else {
                         Image(systemName: "ellipsis").font(.system(size: 15, weight: .medium))
                     }
@@ -191,6 +195,9 @@ struct NowPlaying: View {
     }
 
     private static let controlSize: CGFloat = 32
+    private static let glyph: CGFloat = 18
+    /// The drawing, not the round button around it, lines up with the ends of the bar above.
+    private static let glyphInset = (controlSize - glyph) / 2
 
     /// The player's PNG as a template, so it takes the card's colour as the system glyphs do.
     private static func template(_ data: Data) -> NSImage? {
@@ -209,8 +216,10 @@ struct NowPlaying: View {
 
     private func control(_ symbol: String, _ label: String, _ cmd: String, size: CGFloat) -> some View {
         TrackButton(symbol: symbol, label: label, size: size, side: Self.controlSize, bounces: size < 20) {
-            let deviceID = deviceID
-            Task { await Server.shared.send(["t": "media_control", "cmd": cmd], to: deviceID) }
+            switch cmd {
+            case "play", "pause": AppState.shared.setPlaying(cmd == "play", on: deviceID)
+            default: AppState.shared.media(cmd, on: deviceID)
+            }
         }
     }
 }

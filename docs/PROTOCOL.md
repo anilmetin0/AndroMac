@@ -631,7 +631,8 @@ the one it asked.
 ```
 The active media session on the phone (`MediaSessionManager`, which comes with the notification
 access permission). It is sent only when the track, title, artist or playback state changes,
-with a 300 ms coalescing window, and identical content is not sent twice. If media sync is switched off
+with a 300 ms coalescing window (40 ms for play and pause within 2 s of a `media_control`), and
+identical content is not sent twice. If media sync is switched off
 (`sync_media`), nothing is sent at all.
 
 `position`, `duration` (ms), `speed` and `seek` are optional and come together when the player
@@ -893,7 +894,7 @@ These rules are part of the protocol, and both implementations must follow them:
     never asks for it, and `clipboard_request` is sent only when the user opens the panel or
     presses the button.
 14. A live activity is sent when it starts, changes or ends, 300 ms after the change and at most once
-    every 2 s for each one, except right after one of its buttons was pressed on the Mac. A running
+    every 2 s for each one, except 40 ms after one of its buttons was pressed on the Mac. A running
     timer is one message: the Mac counts on by itself.
 
 ## 7. From another network

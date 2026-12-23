@@ -208,7 +208,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Live Activities | Phone to Mac | Timers, directions and deliveries under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
 | Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
-| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. |
+| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays. Turn that off under Settings → Live Activities. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
 | Phone controls | Mac to phone | Ringer (ring, vibrate, silent) and media volume from the panel, plus a test notification. Silencing needs Do Not Disturb access on the phone. |
 | Files | Both ways | Share from the phone's share sheet, or drop files onto the Mac panel. Files sent while the other side is away wait and go out once it connects. Files are accepted without asking; turn auto-accept off to be asked first. Files go to Downloads by default (change this under Sync & sharing → Files), are checked when they arrive, and are never opened for you. |
