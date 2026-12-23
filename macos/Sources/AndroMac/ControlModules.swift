@@ -34,7 +34,7 @@ struct ActionCircle: View {
                     .background(Circle().fill(Self.fill(active)))
                     .contentShape(Circle())
                     .hoverCircle()
-                Text(name).font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                Text(name).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1).fixedSize()
                     .frame(width: Self.nameWidth)
             }
             .contentShape(Rectangle())
@@ -115,8 +115,8 @@ struct NowPlaying: View {
                 }
                 .frame(width: Self.artSize, height: Self.artSize)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                // The cover steps back while the music is paused, as in Music.
-                .scaleEffect(media.playing ? 1 : 0.86)
+                // The cover steps back while the music is paused, as in Music, its edge on the bar's.
+                .scaleEffect(media.playing ? 1 : 0.86, anchor: .leading)
                 .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -413,6 +413,7 @@ struct SoundModule: View {
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, Theme.titleLift)
     }
 
     /// Laid out as Control Center's own opened Sound and Display modules: sections parted by

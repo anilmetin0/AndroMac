@@ -30,8 +30,8 @@ On first launch:
 2. Answer **Allow** to the Local Network prompt. Without it the phone cannot find the Mac.
    The [welcome window](#first-launch) asks for it too.
 3. AndroMac lives in the menu bar, not the Dock. Click its icon, a phone in front of a Mac, to open the panel.
-   The phone in the icon is full while yours is connected, empty while it is away, and keeps
-   filling up while it charges.
+   The phone in the icon is as full as yours, empty while it is away, and has a bolt on it while
+   yours charges.
 4. Optional: Settings → General → **Open at login**.
 
 ### Android 10 or later

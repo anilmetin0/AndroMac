@@ -266,7 +266,7 @@ struct MainWindow: View {
             ?? Store.shared.pairedDevices.first
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
                 HStack(spacing: Theme.Space.medium) {
-                    PhoneBadge(connected: live != nil)
+                    PhoneBadge(id: live?.id ?? paired?.id, connected: live != nil)
                     VStack(alignment: .leading, spacing: Theme.Space.hair) {
                         // Two lines before it is cut: Android's own names are long ("Anıl adlı kişiye ait S24+").
                         Text(name).font(Theme.Font.heading).lineLimit(2)

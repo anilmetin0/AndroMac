@@ -30,7 +30,7 @@ Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroM
 2. Yerel Ağ sorusuna **İzin ver** de. Verilmezse telefon Mac'i bulamaz. [Karşılama
    penceresi](#karşılama-ve-kurulum) de bunu ister.
 3. AndroMac Dock'ta değil, menü çubuğunda durur. Paneli açmak için simgesine tıkla: bir Mac ve önünde telefon.
-   Simgedeki telefon, seninki bağlıyken dolu, uzaktayken boştur, şarj olurken de dolup durur.
+   Simgedeki telefon, seninki bağlıyken dolu, uzaktayken boştur, şarj olurken üzerinde şimşek görünür.
 4. İsteğe bağlı: Ayarlar → Genel → **Girişte başlat**.
 
 ### Android 10 ve üstü

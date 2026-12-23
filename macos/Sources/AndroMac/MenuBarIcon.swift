@@ -4,7 +4,7 @@
 
 import AppKit
 
-/// The app icon's drawing at menu bar size: a phone in front of a Mac, on an 18 x 16 point grid.
+/// The app icon's drawing at menu bar size: a phone in front of a Mac, on a 22 x 16 point grid.
 ///
 /// The two devices are kept in EVERY state; only the phone changes. Turning into a battery icon
 /// while connected made the app lose its identity: the user could no longer tell which menu bar
@@ -16,7 +16,9 @@ enum MenuBarIcon {
 
     static let off = image(fill: 0, slashed: true)
     /// From an empty phone, waiting for one, to a full one.
-    static let phone = [0, 1.25, 2.5, 3.5, 4.75, 5.75].map { image(fill: $0) }
+    static let phone = [0, 2, 4, 6, 8, 10].map { image(fill: $0) }
+    /// The same with a bolt on the phone, as macOS marks its own battery while it charges.
+    static let charging = [0, 2, 4, 6, 8, 10].map { image(fill: $0, bolt: true) }
     static var full: Int { phone.count - 1 }
 
     /// How full the phone is drawn for a battery level; one that is there is never drawn empty.
@@ -25,8 +27,8 @@ enum MenuBarIcon {
         return min(max(Int((Double(level) / 100 * Double(full)).rounded()), 1), full)
     }
 
-    private static func image(fill: CGFloat, slashed: Bool = false) -> NSImage {
-        let image = NSImage(size: NSSize(width: 21, height: 16), flipped: true) { rect in
+    private static func image(fill: CGFloat, slashed: Bool = false, bolt: Bool = false) -> NSImage {
+        let image = NSImage(size: NSSize(width: 22, height: 16), flipped: true) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             NSColor.black.set()
             if slashed {
@@ -44,23 +46,40 @@ enum MenuBarIcon {
                 context.clip(using: .evenOdd)
             }
 
-            let phone = NSRect(x: 14, y: 5.25, width: 6.5, height: 9.25)
-            let body = NSBezierPath(roundedRect: phone.insetBy(dx: 0.625, dy: 0.625), xRadius: 1.5, yRadius: 1.5)
-            body.lineWidth = 1.25
-            body.stroke()
-            NSBezierPath(roundedRect: NSRect(x: phone.minX + 1.75, y: phone.maxY - 1.75 - fill, width: phone.width - 3.5, height: fill),
-                         xRadius: 0.5, yRadius: 0.5).fill()
+            // Solid, as macOS draws its own battery: full strength up to the level, faint above it.
+            // An outline with a bar inside left both too thin to read at this size.
+            let phone = NSRect(x: 14.5, y: 5, width: 6.5, height: 10)
+            let body = NSBezierPath(roundedRect: phone, xRadius: 1.75, yRadius: 1.75)
+            NSColor.black.withAlphaComponent(0.4).setFill()
+            body.fill()
+            NSGraphicsContext.saveGraphicsState()
+            body.addClip()
+            NSColor.black.setFill()
+            NSRect(x: phone.minX, y: phone.maxY - fill, width: phone.width, height: fill).fill()
+            NSGraphicsContext.restoreGraphicsState()
+            if bolt {
+                // Cut out of the level and solid above it, so it stands out however full the phone is.
+                let shape = Self.bolt(in: NSRect(x: phone.midX - 2.4, y: phone.midY - 3.75, width: 4.8, height: 7.5))
+                context.setBlendMode(.clear)
+                shape.fill()
+                context.setBlendMode(.normal)
+                NSGraphicsContext.saveGraphicsState()
+                NSRect(x: 0, y: 0, width: rect.width, height: phone.maxY - fill).clip()
+                NSColor.black.setFill()
+                shape.fill()
+                NSGraphicsContext.restoreGraphicsState()
+            }
 
             // The Mac behind it: its lines end round, one gap away from the phone, rather than cut off.
-            let end = phone.minX - 2
+            let end = phone.minX - 2.25
             let screen = NSBezierPath()
             // Beside the slash only whole strokes are left, no crumbs of them.
-            screen.move(to: NSPoint(x: slashed ? 4.25 : end, y: 10.75))
-            screen.appendArc(from: NSPoint(x: 2.25, y: 10.75), to: NSPoint(x: 2.25, y: 1.25), radius: 2)
-            screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 16.25, y: 1.25), radius: 2)
-            screen.appendArc(from: NSPoint(x: 16.25, y: 1.25), to: NSPoint(x: 16.25, y: 3.25), radius: 2)
-            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 13.75))
-            screen.line(to: NSPoint(x: end, y: 13.75))
+            screen.move(to: slashed ? NSPoint(x: 2.25, y: 10) : NSPoint(x: end, y: 11.25))
+            if !slashed { screen.appendArc(from: NSPoint(x: 2.25, y: 11.25), to: NSPoint(x: 2.25, y: 1.25), radius: 2) }
+            screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 17, y: 1.25), radius: 2)
+            if !slashed { screen.appendArc(from: NSPoint(x: 17, y: 1.25), to: NSPoint(x: 17, y: 3), radius: 1.75) }
+            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 14.25))
+            screen.line(to: NSPoint(x: end, y: 14.25))
             screen.lineWidth = 1.5
             screen.lineCapStyle = .round
             screen.stroke()
@@ -68,5 +87,15 @@ enum MenuBarIcon {
         }
         image.isTemplate = true
         return image
+    }
+
+    private static func bolt(in rect: NSRect) -> NSBezierPath {
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: rect.minX + 0.62 * rect.width, y: rect.minY))
+        for (x, y) in [(0, 0.57), (0.44, 0.57), (0.36, 1), (1, 0.41), (0.56, 0.41)] as [(CGFloat, CGFloat)] {
+            path.line(to: NSPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height))
+        }
+        path.close()
+        return path
     }
 }
