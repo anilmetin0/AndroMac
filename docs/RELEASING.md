@@ -154,12 +154,17 @@ handover cannot be taken back.
 | From | To | What Android does |
 |---|---|---|
 | GitHub 1.x | GitHub 2.0 | updates it, the pairing stays |
-| Google Play | GitHub | updates it, the pairing stays |
-| GitHub | Google Play | nothing; to switch, uninstall and pair again |
+| Google Play | a newer GitHub build | updates it, the pairing stays |
+| GitHub | a newer Google Play build | updates it, the pairing stays |
+| either | an older build | refuses it |
 
-The last row is on purpose. Android installs the higher build number over the lower one, whichever
-store it comes from, and Play's build does less. So Play's builds have numbers of their own, from 1
-up (`-PandromacBuild=1`), and Gradle refuses one that reaches GitHub's.
+Both take their build number from the same count, so it is one app with one key and one set of data, and
+the newer build wins whichever store it comes from. Going from GitHub to Google Play gives up what Play's
+rules forbid (the list above). From Android 14 on, a copy that has updated itself from GitHub makes
+Android ask before another store replaces it.
+
+Remote access needs iroh's 5 MB library, which only the arm64 build carries. On the few phones with a
+32-bit processor, and on Chromebooks, the rest of AndroMac works.
 
 ## If something goes wrong
 

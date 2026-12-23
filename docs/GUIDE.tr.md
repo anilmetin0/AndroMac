@@ -138,7 +138,8 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 Önce aynı Wi-Fi ağında eşleştir. Sonra Mac’te **Ayarlar → Telefonlar → Evden uzaktayken → Bu Mac’e her yerden
 ulaş**’ı aç ve telefon evde bir kez bağlansın. Bundan sonra telefon mobil veride ya da başka bir Wi-Fi’da Mac’i
-VPN ve hesap olmadan bulur. Bunun için macOS 14.5 ya da üstü gerekir.
+VPN ve hesap olmadan bulur. Bunun için macOS 14.5 ya da üstü ve 64 bit işlemcili bir telefon gerekir;
+telefonların neredeyse hepsi öyledir.
 
 Uyuyan Mac’e ulaşılamaz. Aynı sayfadaki **Güç bağlıyken Mac’i uyanık tut**, Mac fişe takılıyken kendi
 kendine uyumasını önler. Kapağı kapatınca yine uyur.

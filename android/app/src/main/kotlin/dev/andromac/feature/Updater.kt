@@ -376,6 +376,9 @@ object Updater {
         if (Build.VERSION.SDK_INT >= 31) {
             params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
+        // Google Play has AndroMac too, under the same key and numbers. A copy that updates itself is
+        // not swapped for Play's behind its owner's back: Android asks first.
+        if (Build.VERSION.SDK_INT >= 34) params.setRequestUpdateOwnership(true)
         val id = installer.createSession(params)
         sessionId = id
         try {
