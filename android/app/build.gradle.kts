@@ -19,6 +19,7 @@ android {
     namespace = "dev.andromac"
     // Compose 1.13 needs the 37.1 APIs or newer; the app still targets 37.
     compileSdk { version = release(37) { minorApiLevel = 2 } }
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "dev.andromac"

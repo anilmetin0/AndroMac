@@ -70,7 +70,7 @@ do not claim microphone or speaker support without testing both directions on ha
 | macOS | 14 Sonoma or later to run, and to build |
 | Xcode | 27 or later, for the Swift 6.4 toolchain |
 | JDK | 25 |
-| Android SDK | platform 37 (Android 17), build-tools 36.0.0 |
+| Android SDK | platform 37.2 (Android 17), build-tools 37.0.0 |
 | Gradle | 9.9.4, through the wrapper, downloaded automatically |
 | Android Gradle Plugin | 9.5.3, with its built-in Kotlin |
 | Kotlin | 2.5.0, for the plain-JVM `vectors` module only |
