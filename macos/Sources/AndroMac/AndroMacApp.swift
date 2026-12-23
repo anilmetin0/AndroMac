@@ -245,6 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PhoneWidget.start()
         MacControl.shared.followPlayers()
         LiveActivities.shared.followMusic()
+        SystemPlayer.shared.start()
         // Every launch offers what it finds — once per release, and never for one that was skipped.
         Task { await UpdateCheck.shared.checkAtLaunch() }
         UpdateCheck.shared.keepChecking()

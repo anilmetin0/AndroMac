@@ -1313,7 +1313,7 @@ private struct LiveSettings: View {
             .disabled(!live.enabled)
             Toggle(isOn: $live.musicOn) {
                 SettingLabel(symbol: "music.note", title: String(localized: "Show what the phone plays"),
-                             detail: String(localized: "The cover in the menu bar; a click opens the player."))
+                             detail: String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too."))
             }
             .disabled(!live.enabled || !live.inMenuBar)
         } footer: {

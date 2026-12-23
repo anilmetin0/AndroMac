@@ -53,6 +53,8 @@ final class AppState: ObservableObject {
         var art: Data? = nil
         /// The player's own buttons (shuffle, like), as the phone lists them.
         var actions: [Action] = []
+        /// Set while a Play or Pause pressed here waits for the phone's word.
+        var asked: Date? = nil
 
         struct Action: Equatable, Identifiable {
             let id: String
@@ -225,6 +227,32 @@ final class AppState: ObservableObject {
     }
 
     /// Update one device's state, creating its entry if this is its first message.
+    func media(_ command: String, on deviceID: String, position: TimeInterval? = nil) {
+        var message: [String: Any] = ["t": "media_control", "cmd": command]
+        if let position { message["position"] = Int64(position * 1000) }
+        nonisolated(unsafe) let out = message
+        Task { await Server.shared.send(out, to: deviceID) }
+    }
+
+    /// Shown at once, as if the player were here; the phone's own word replaces it. A phone that says
+    /// nothing did not do it.
+    func setPlaying(_ playing: Bool, on deviceID: String) {
+        media(playing ? "play" : "pause", on: deviceID)
+        guard let device = devices.first(where: { $0.id == deviceID }), let before = device.controls.media,
+              before.playing != playing else { return }
+        let now = Date()
+        var media = before
+        media.playing = playing
+        media.asked = now
+        media.progress?.position = before.progress?.position(playing: before.playing, now: now) ?? 0
+        media.progress?.at = now
+        update(deviceID: deviceID, name: device.name) { $0.controls.media = media }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            update(deviceID: deviceID, name: device.name) { if $0.controls.media?.asked == now { $0.controls.media = before } }
+        }
+    }
+
     func update(deviceID: String, name: String, _ change: (inout DeviceState) -> Void) {
         if let index = devices.firstIndex(where: { $0.id == deviceID }) {
             // Changed in a copy: writing an element of a `@Published` array notifies even when it

@@ -96,6 +96,18 @@ class MacControlActivity : ComponentActivity() {
         private fun tenths(value: Float) = (value * 10).roundToInt() / 10.0
     })
 
+    /**
+     * What a press leads to shows at once, as if the Mac were this phone. Its own report replaces it;
+     * a Mac that says nothing did not do it.
+     */
+    private fun expect(change: Protocol.MacSystem.() -> Protocol.MacSystem) {
+        mac = mac?.change()
+        window.decorView.removeCallbacks(settle)
+        window.decorView.postDelayed(settle, 2_500)
+    }
+
+    private val settle = Runnable { mac = if (watching) Link.macSystem else null }
+
     private fun tick(kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
         window.decorView.performHapticFeedback(kind)
     }
@@ -265,12 +277,20 @@ class MacControlActivity : ComponentActivity() {
                     null -> R.drawable.ic_play_pause
                 }, R.string.control_play),
                 Triple("next", R.drawable.ic_skip_next, R.string.control_next),
-            )) FilledTonalIconButton(onClick = { tick(); send("media") { put("key", key) } }, Modifier.weight(1f).heightIn(min = 52.dp)) {
+            )) FilledTonalIconButton(onClick = {
+                tick()
+                send("media") { put("key", key) }
+                if (key == "play") expect { copy(track = track?.copy(playing = !track.playing)) }
+            }, Modifier.weight(1f).heightIn(min = 52.dp)) {
                 Icon(painterResource(icon), stringResource(label))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-            IconButton(onClick = { tick(); send("mute") { put("on", !state.muted) } }) {
+            IconButton(onClick = {
+                tick()
+                send("mute") { put("on", !state.muted) }
+                expect { copy(muted = !state.muted) }
+            }) {
                 Icon(
                     painterResource(if (state.muted) R.drawable.ic_volume_off else R.drawable.ic_volume),
                     stringResource(if (state.muted) R.string.control_unmute else R.string.control_mute),
@@ -288,7 +308,10 @@ class MacControlActivity : ComponentActivity() {
                         if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
                         dragged = value
                     },
-                    onValueChangeFinished = { dragged = null },
+                    onValueChangeFinished = {
+                        dragged?.let { expect { copy(volume = it.roundToInt()) } }
+                        dragged = null
+                    },
                     modifier = Modifier.weight(1f).semantics { contentDescription = label },
                 )
             }

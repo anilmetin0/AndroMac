@@ -513,7 +513,7 @@
 "Text message" = "Text message";
 "Text you copy on either device appears here." = "Text you copy on either device appears here.";
 "The code did not match. Open a new code on the phone and try again." = "The code did not match. Open a new code on the phone and try again.";
-"The cover in the menu bar; a click opens the player." = "The cover in the menu bar; a click opens the player.";
+"The cover in the menu bar; a click opens the player. The media keys control it too." = "The cover in the menu bar; a click opens the player. The media keys control it too.";
 "The download could not be opened." = "The download could not be opened.";
 "The download could not be started." = "The download could not be started.";
 "The download does not contain AndroMac." = "The download does not contain AndroMac.";

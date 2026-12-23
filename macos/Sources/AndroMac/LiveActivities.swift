@@ -24,9 +24,9 @@ final class LiveActivities {
 
     /// The switch in Settings. What the phones sent is kept while it is off: a running timer is a
     /// single message, so nothing would bring it back when the switch is turned on again.
-    var enabled = Store.shared.syncLive { didSet { Store.shared.syncLive = enabled; draw() } }
+    var enabled = Store.shared.syncLive { didSet { Store.shared.syncLive = enabled; draw(); SystemPlayer.shared.refresh() } }
     /// Off keeps them in the panel only.
-    var inMenuBar = Store.shared.liveInMenuBar { didSet { Store.shared.liveInMenuBar = inMenuBar; draw() } }
+    var inMenuBar = Store.shared.liveInMenuBar { didSet { Store.shared.liveInMenuBar = inMenuBar; draw(); SystemPlayer.shared.refresh() } }
     /// Every app that has shown one, by package, and the ones switched off in Settings.
     private(set) var apps = Store.shared.liveApps { didSet { Store.shared.liveApps = apps } }
     var off = Store.shared.liveOff { didSet { Store.shared.liveOff = off; draw() } }
@@ -45,10 +45,12 @@ final class LiveActivities {
         let title: String
         let art: Data?
     }
-    var musicOn = Store.shared.liveMusic { didSet { Store.shared.liveMusic = musicOn; draw() } }
+    var musicOn = Store.shared.liveMusic { didSet { Store.shared.liveMusic = musicOn; draw(); SystemPlayer.shared.refresh() } }
     private var playing: Music?
     private var musicHidden = false
-    var music: Music? { enabled && musicOn && inMenuBar && !musicHidden ? playing : nil }
+    /// From macOS 27.3 the menu bar has a capsule of its own for what plays (`SystemPlayer`).
+    private static let systemHasIt = if #available(macOS 27.3, *) { !DemoMode.isOn } else { false }
+    var music: Music? { !Self.systemHasIt && enabled && musicOn && inMenuBar && !musicHidden ? playing : nil }
     @ObservationIgnored private var watching: AnyCancellable?
     @ObservationIgnored private var pausing: Task<Void, Never>?
 
@@ -274,7 +276,8 @@ private struct LiveCapsule {
                 NSColor.black.withAlphaComponent(0.75).setFill()
                 NSBezierPath(roundedRect: bubble, xRadius: height / 2, yRadius: height / 2).fill()
                 if let second {
-                    Self.icon(second, in: bubble.insetBy(dx: (extra - Self.side) / 2, dy: (height - Self.side) / 2))
+                    // Round in its round bubble: a square icon's corners reached the edge.
+                    Self.icon(second, in: bubble.insetBy(dx: (extra - Self.side) / 2, dy: (height - Self.side) / 2), radius: Self.side / 2)
                 } else {
                     let count = Self.string(more, 11, .white.withAlphaComponent(0.85)), size = count.size()
                     count.draw(at: NSPoint(x: bubble.midX - size.width / 2, y: bubble.midY - size.height / 2))
@@ -308,9 +311,9 @@ private struct LiveCapsule {
         }
     }
 
-    private static func icon(_ image: NSImage, in box: NSRect) {
+    private static func icon(_ image: NSImage, in box: NSRect, radius: CGFloat = 4) {
         NSGraphicsContext.saveGraphicsState()
-        NSBezierPath(roundedRect: box, xRadius: 4, yRadius: 4).addClip()
+        NSBezierPath(roundedRect: box, xRadius: radius, yRadius: radius).addClip()
         // A cover need not be square: filled, not squeezed.
         let side = min(image.size.width, image.size.height)
         image.draw(in: box, from: NSRect(x: (image.size.width - side) / 2, y: (image.size.height - side) / 2, width: side, height: side),
@@ -624,9 +627,10 @@ struct LiveCards: View {
                 if item.id != shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
             }
             if let music, let media = state.devices.first(where: { $0.id == music.peer })?.controls.media {
-                // Its own colours reach the island's edge, as the Mac's own player does.
-                NowPlaying(media: media, deviceID: music.peer)
-                    .padding(-Theme.Space.small)
+                // Its own colours reach the island's edges, as the Mac's own player does.
+                NowPlaying(media: media, deviceID: music.peer, island: true)
+                    .padding([.horizontal, .bottom], -Theme.Space.large)
+                    .padding(.top, shown.isEmpty && LiveActivities.shared.call == nil ? -Theme.Space.large : 0)
             }
         }
         .foregroundStyle(.white)        // glass over a white window would turn it black
@@ -729,10 +733,9 @@ struct LiveCard: View {
             let buttons = activity.actions.filter { !$0.reply }
             if !buttons.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Theme.Space.tight) { actions(buttons) }
-                    VStack(alignment: .trailing, spacing: Theme.Space.tight) { actions(buttons) }
+                    HStack(spacing: Theme.Space.small) { actions(buttons) }
+                    VStack(spacing: Theme.Space.small) { actions(buttons) }
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
     }
@@ -774,7 +777,7 @@ struct LiveCard: View {
                     await Server.shared.send(
                         ["t": "notification_action", "id": item.activity.id, "action": action.index], to: item.peer)
                 }
-            } label: { Text(verbatim: action.title) }
+            } label: { Text(verbatim: action.title).frame(maxWidth: .infinity) }
             .modifier(ActionLook(island: island))
         }
     }
