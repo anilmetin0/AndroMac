@@ -45,15 +45,16 @@ struct HistoryList: View {
                                 // As in the panel: shown greyed, with the reason on hover, once the phone no longer has it.
                                 let showActions = !entry.buttons.isEmpty
                                 HistoryRow(entry: entry, showActions: showActions, selected: highlighted == entry.id)
+                                    // The panel's swipe, so Clear looks and moves the same in both places.
+                                    .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
                                     // The row's own top and leading room holds the × (HistoryRow.closeRoom).
                                     .listRowInsets(EdgeInsets(
                                         top: 0, leading: -Theme.listInset,
                                         bottom: 0, trailing: Theme.Space.small
                                     ))
                                     .listRowBackground(Color.clear)
+                                    // After the swipe: under it the lines between the cards came back.
                                     .listRowSeparator(.hidden)
-                                    // The panel's swipe, so Clear looks and moves the same in both places.
-                                    .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
                                     .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                             }
                         } header: {

@@ -82,7 +82,7 @@ struct ClipboardList: View {
     }
 }
 
-/// The device's square, the text and when it was copied; the row lights up under the pointer.
+/// The device's square, the text and when it was copied, on the notification history's card.
 private struct ClipboardRow: View, Equatable {
     // Each immutable entry has its own UUID. The tap always restores that entry.
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
@@ -128,9 +128,10 @@ private struct ClipboardRow: View, Equatable {
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: justCopied)
             }
             .padding(.horizontal, Theme.Space.large)
-            .padding(.vertical, Theme.Space.tight)
+            .padding(.vertical, Theme.Space.medium)
+            // The notification history's card.
+            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .contentShape(Rectangle())
-            .hoverHighlight()
         }
         .buttonStyle(.plain)
         .help("Copy to the Mac clipboard")
