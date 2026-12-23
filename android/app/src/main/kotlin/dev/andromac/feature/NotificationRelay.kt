@@ -94,21 +94,36 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     /**
-     * Delays the send by [COALESCE_MS]. Apps can update one notification several times per
-     * second (download percentage, typing indicator); repeats that land inside this window
-     * collapse into a single send, and ones removed inside it are never sent. Saves both
-     * noise and radio time.
+     * Delays the send by [COALESCE_MS], a new one by [FIRST_MS]. Apps can update one notification
+     * several times per second (download percentage, typing indicator); repeats that land inside
+     * this window collapse into a single send, and ones removed inside it are never sent. Saves
+     * both noise and radio time.
      */
     private fun schedule(sbn: StatusBarNotification) {
         endLive(sbn.key)             // a finished download turns into an ordinary notification
         if (!store.syncNotifications) return
+        val wait = if (sbn.key in pending || sbn.key in lastSent) COALESCE_MS else FIRST_MS
         cancelPending(sbn.key)
+        stayAwake(sbn, wait)
         val task = Runnable {
             pending.remove(sbn.key)
             send(sbn, forceSilent = false)
         }
         pending[sbn.key] = task
-        handler.postDelayed(task, COALESCE_MS)
+        handler.postDelayed(task, wait)
+    }
+
+    /**
+     * With the screen off the phone may go back to sleep as soon as an app has posted, and the
+     * waiting notification then left with whatever woke it next. Let go by itself, right after the send.
+     */
+    private fun stayAwake(sbn: StatusBarNotification, wait: Long) {
+        if (power.isInteractive || !Link.isConnected || !isRelayable(sbn) || store.modeFor(sbn.packageName) == Store.MODE_OFF) return
+        awake.acquire(wait + SEND_MS)
+    }
+
+    private val awake by lazy {
+        power.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "AndroMac:notification").apply { setReferenceCounted(false) }
     }
 
     private fun cancelPending(key: String) {
@@ -379,6 +394,10 @@ class NotificationRelay : NotificationListenerService() {
 
     companion object {
         private const val COALESCE_MS = 300L
+        /** Long enough for an app that posts twice at once, too short to notice. */
+        private const val FIRST_MS = 100L
+        /** Time to read, seal and write one notification with its picture. */
+        private const val SEND_MS = 400L
         private const val PICTURE_EDGE = NotificationImage.PICTURE_EDGE
         private const val AVATAR_EDGE = NotificationImage.AVATAR_EDGE
 
