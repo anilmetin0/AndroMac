@@ -70,6 +70,13 @@ final class FileTransfer: ObservableObject {
         deinit { if scoped { url.stopAccessingSecurityScopedResource() } }
     }
 
+    /// Where received files go, for "Received Files".
+    var folder: URL { destination().url }
+
+    private static func phoneName(_ id: String) -> String {
+        Store.shared.device(id: id).flatMap { AppState.displayName($0.name) } ?? String(localized: "Phone")
+    }
+
     private func destination() -> Destination {
         let standard = Destination(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0])
         guard !folderPath.isEmpty else { return standard }
@@ -298,6 +305,8 @@ final class FileTransfer: ObservableObject {
             queue.removeAll { $0.peer == out.peer }       // that phone said no, not the others
             // Declined on the phone is the user's own answer; anything else needs saying.
             if msg["reason"] as? String != "declined" { reportFailure([out.url] + rest) }
+        } else {
+            FileHistory.shared.record(out.url, sent: true, phone: Self.phoneName(out.peer))
         }
         finishOutgoing()
         Task { await offerNext() }
@@ -431,6 +440,7 @@ final class FileTransfer: ObservableObject {
             incoming = nil
             refreshProgress()
             notify(id: id, file: final)
+            FileHistory.shared.record(final, sent: false, phone: Self.phoneName(inc.peer))
             await Server.shared.send(["t": "file_result", "id": id, "ok": true], to: inc.peer)
         } catch {
             NSLog("AndroMac: could not place the received file — %@", error.localizedDescription)

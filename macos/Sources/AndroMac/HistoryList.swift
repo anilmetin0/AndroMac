@@ -12,14 +12,22 @@ import SwiftUI
 /// background and a hard line of its own.
 struct DayHeading: View {
     let day: Date
+    let open: Bool
+    let onFold: () -> Void
+    let onClear: () -> Void
 
     var body: some View {
-        Text(HistoryList.heading(day))
-            .font(Theme.Font.body.weight(.semibold))
-            .foregroundStyle(Theme.detail)
+        let title = HistoryList.heading(day)
+        HStack(spacing: Theme.Space.small) {
+            Text(title)
+                .font(Theme.Font.body.weight(.semibold))
+                .foregroundStyle(Theme.detail)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            FoldAndClear(open: open, clearLabel: String(localized: "Clear all from \(title)"), onFold: onFold, onClear: onClear)
+        }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset + Theme.Space.tight,
                                 bottom: Theme.Space.tight, trailing: Theme.pageInset))
-            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -46,6 +54,8 @@ struct HistoryList: View {
     @Environment(\.controlActiveState) private var activeState
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
+    /// The days folded with Show Less.
+    @State private var folded: Set<Date> = []
 
     /// The apps in the history, in the order they last sent something.
     private var apps: [String] {
@@ -65,12 +75,18 @@ struct HistoryList: View {
             ScrollViewReader { proxy in
                 CardColumn {
                     ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                        DayHeading(day: group.day)
-                        ForEach(group.entries, id: \.self) { entry in
+                        let open = !folded.contains(group.day) || !query.isEmpty || history.reveal != nil
+                        DayHeading(day: group.day, open: open) {
+                            withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
+                        } onClear: {
+                            withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { history.remove(ids: Set(group.entries.map(\.id))) }
+                        }
+                        ForEach(open ? group.entries : [], id: \.self) { entry in
                             HistoryRow(entry: entry, showActions: !entry.buttons.isEmpty, selected: highlighted == entry.id)
                                 // The panel's swipe, so Clear looks and moves the same in both places.
                                 .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
                                 .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+                                .transition(.row())
                         }
                     }
                 }
@@ -85,6 +101,7 @@ struct HistoryList: View {
                 )
                 .onChange(of: history.reveal?.token, initial: true) {
                     guard history.reveal != nil else { return }
+                    folded = []
                     query = ""
                     app = nil
                     highlighted = nil
@@ -238,6 +255,7 @@ struct HistoryRow: View {
                 // Opened, the picture is shown whole under the text, as large as the card allows.
                 if expanded, let large {
                     NotificationPicture(entry: entry, size: max(large.width, large.height), box: large)
+                        .modifier(PictureHandle(entry: entry))
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
@@ -282,7 +300,7 @@ struct HistoryRow: View {
         .overlay(alignment: .topLeading) {
             if hovered {
                 ClearCorner(all: false) { HistoryList.remove(entry) }
-                    .offset(x: -6, y: -6)
+                    .offset(ClearCorner.corner)
                     .transition(.opacity)
             }
         }

@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+import AndroMacKit
+import AppKit
+import SwiftUI
+
+/// The files that came from a phone or went to one: their names and where they are, never a copy of
+/// them. Sealed with `Store.historyKey` like the other histories, on this Mac only.
+@MainActor
+final class FileHistory: ObservableObject {
+    static let shared = FileHistory()
+
+    struct Entry: Identifiable, Codable, Equatable {
+        var id = UUID()
+        let path: String
+        /// Finds the file after it was moved or renamed.
+        let bookmark: Data?
+        let size: Int64
+        var date = Date()
+        let sent: Bool
+        let phone: String
+
+        var name: String { (path as NSString).lastPathComponent }
+    }
+
+    private static let limit = 100
+    @Published private(set) var entries: [Entry] = []
+    /// Where each file is now; one that is missing was deleted or is on a drive that is not here.
+    @Published private(set) var found: [UUID: URL] = [:]
+
+    private let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("AndroMac/files.json")
+    private lazy var writer = HistoryWriter(url: url)
+    /// Nothing is written before the file was read, or what came first would replace the stored list.
+    private var loaded = false
+    private var loading = false
+
+    func record(_ file: URL, sent: Bool, phone: String) {
+        let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        let entry = Entry(path: file.path, bookmark: try? file.bookmarkData(), size: Int64(size), sent: sent, phone: phone)
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) {
+            entries.removeAll { $0.path == entry.path && $0.sent == sent }
+            entries.insert(entry, at: 0)
+            entries = Array(entries.prefix(Self.limit))
+            found[entry.id] = file
+        }
+        save()
+    }
+
+    /// Off the list; the file stays where it is.
+    func remove(_ ids: Set<UUID>) {
+        entries.removeAll { ids.contains($0.id) }
+        save()
+    }
+
+    /// Only what a phone sent: a file sent from here is the user's own original.
+    func trash(_ entry: Entry) {
+        guard !entry.sent, let file = found[entry.id] else { return }
+        NSWorkspace.shared.recycle([file]) { [weak self] _, error in
+            Task { @MainActor in
+                if let error { NSAlert(error: error).runModal(); return }
+                withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { self?.remove([entry.id]) }
+            }
+        }
+    }
+
+    func clear() {
+        entries.removeAll()
+        found.removeAll()
+        loaded = true
+        guard !DemoMode.isOn else { return }
+        writer.clear()
+    }
+
+    func load() {
+        guard !DemoMode.isOn, !loaded, !loading, let key = Store.shared.historyKey else { return }
+        loading = true
+        let url = url
+        Task {
+            let stored: [Entry] = await Task.detached {
+                guard let raw = await SealedFile.read(url), let data = SealedFile.open(raw, key: key) else { return [] }
+                return (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
+            }.value
+            loading = false
+            // Cleared while it was being read.
+            guard !loaded else { return }
+            loaded = true
+            let fresh = entries
+            entries = Array((fresh + stored).prefix(Self.limit))
+            if !fresh.isEmpty { save() }
+        }
+    }
+
+    func flush() { writer.drain() }
+
+    /// Where the files are now, when the page opens: they are the user's to move and delete.
+    func locate() async {
+        let wanted = entries
+        found = await Task.detached {
+            var found: [UUID: URL] = [:]
+            for entry in wanted {
+                var stale = false
+                if FileManager.default.fileExists(atPath: entry.path) {
+                    found[entry.id] = URL(fileURLWithPath: entry.path)
+                } else if let mark = entry.bookmark,
+                          let url = try? URL(resolvingBookmarkData: mark, options: [.withoutUI, .withoutMounting], bookmarkDataIsStale: &stale),
+                          !url.pathComponents.contains(".Trash") {
+                    found[entry.id] = url
+                }
+            }
+            return found
+        }.value
+    }
+
+    private func save() {
+        guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey else { return }
+        writer.save(entries, key: key)
+    }
+}

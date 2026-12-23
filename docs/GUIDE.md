@@ -239,6 +239,11 @@ it is waiting.
 The existing panel drop and file picker also work. Folders and files larger than 4 GiB cannot be sent.
 The phone asks before receiving only when its **Accept files automatically** setting is off.
 
+The **Files** page of the window lists the last 100 files sent and received. Click a file
+for a quick look, drag it to another app or a folder, or right-click it for **Show in Finder** and
+the rest. Drop files on the page, or on **Files** in the sidebar, to send them. Clearing the list
+leaves the files where they are.
+
 ### Bluetooth calls
 
 The Mac handles calls over Bluetooth, so the phone has to be paired with it once. AndroMac can do
@@ -415,7 +420,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 
 ### On the Mac
 
-The menu bar panel gives you a quick look. With more than one phone paired, tabs at the top
+The menu bar panel gives you a quick look. **Settings → General → Menu bar panel** makes it one column or two. With more than one phone paired, tabs at the top
 switch between them. The phone's name, state and battery come first, with a **⋯** menu for
 **Send my clipboard here**, **Device settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
 **Ring**, **Screen** (mirroring), **Messages** and **Files**. Then what the phone is playing, with
@@ -426,8 +431,8 @@ onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon 
 actions, the window, Settings, muting and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;
 to quit, use Quit there or the power button in the panel.
 
-The window has a sidebar with **Messages**, **Notifications**, **Clipboard** and **Apps** at the
-top (⌘1 to ⌘4), followed by the settings pages in three groups. The number beside Notifications is how
+The window has a sidebar with **Messages**, **Notifications**, **Clipboard**, **Files** and
+**Apps** at the top (⌘1 to ⌘5), followed by the settings pages in three groups. The number beside Notifications is how
 many came since you last looked at them, here or in the panel. The **Phone** menu has the panel's
 actions for the connected phone. On Notifications and Clipboard, the settings button in the
 toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways with two fingers, or press

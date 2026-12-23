@@ -68,6 +68,8 @@ enum Theme {
         /// One action under an opened notification card, as Notification Center lists them:
         /// a full-width line of text under a hairline.
         static let cardAction: CGFloat = 26
+        /// The one on a folded card: a line of its text, so it covers no other.
+        static let quickAction: CGFloat = 20
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40
@@ -240,6 +242,8 @@ struct SectionTitle: View {
                     .monospacedDigit()
                     .foregroundStyle(Theme.detail)
                     .contentTransition(reduceMotion ? .identity : .numericText())
+                    // Gone at once: fading, it stayed where the title had been.
+                    .transition(.identity)
             }
         }
         .font(Theme.Font.heading)
@@ -264,7 +268,10 @@ struct SectionTitle: View {
 
 /// The chevron of every section title, its tip on the panel's own trailing edge.
 struct SectionChevron: View {
+    static let glyph: CGFloat = 10
     var open = false
+    /// Under the pointer the arrow has the round plate of the panel's other glyph buttons.
+    var lit = false
 
     var body: some View {
         Image(systemName: "chevron.right")
@@ -272,7 +279,8 @@ struct SectionChevron: View {
             .foregroundStyle(.secondary)
             .rotationEffect(.degrees(open ? 90 : 0))
             // Square around the glyph, so turning keeps it on the edge.
-            .frame(width: 10, height: 10)
+            .frame(width: Self.glyph, height: Self.glyph)
+            .background { Circle().fill(lit ? Theme.hover : .clear).frame(width: 20, height: 20) }
             .frame(width: Theme.Size.capsule, height: Theme.Size.capsule, alignment: .trailing)
     }
 }
@@ -465,6 +473,33 @@ extension View {
     func themed() -> some View { modifier(Themed()) }
 }
 
+extension AnyTransition {
+    /// A card between other sections: they make room first and close up last, so nothing is drawn
+    /// over anything while it moves.
+    static var section: AnyTransition {
+        .asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.18).delay(0.14)),
+                    removal: .opacity.animation(.easeOut(duration: 0.1)))
+    }
+
+    /// The card on top of a stack: a new one comes down onto it and the last one goes under; when it
+    /// is cleared the next one rises.
+    static func top(new: Bool) -> AnyTransition {
+        .asymmetric(
+            insertion: new ? .offset(y: -28).combined(with: .scale(scale: 0.94, anchor: .top)).combined(with: .opacity)
+                : .scale(scale: 0.94).combined(with: .opacity),
+            removal: .opacity.animation(.easeOut(duration: 0.12)).combined(with: .offset(y: 8)).combined(with: .scale(scale: 0.92, anchor: .bottom)))
+    }
+
+    /// A card or a clip: a new one comes down from the top, a cleared one leaves sideways, as in
+    /// Notification Center, while the rows below close the gap.
+    static func row(delay: Double = 0) -> AnyTransition {
+        .asymmetric(
+            insertion: .offset(y: -28).combined(with: .scale(scale: 0.94, anchor: .top)).combined(with: .opacity),
+            removal: .offset(x: 90).combined(with: .scale(scale: 0.96)).combined(with: .opacity)
+                .animation(Theme.Motion.unfold.delay(delay)))
+    }
+}
+
 /// Light, dark or automatic, each as a little window, as System Settings draws them.
 struct AppearancePicker: View {
     @AppStorage(AppTheme.appearanceKey) private var mode = ""
@@ -489,9 +524,70 @@ struct AppearancePicker: View {
         .onChange(of: mode) { _, new in AppTheme.apply(new) }
     }
 
-    private func tile(_ value: String, title: String, @ViewBuilder sketch: () -> some View) -> some View {
-        let on = mode == value
-        return Button { mode = value } label: {
+    private func tile(_ value: String, title: String, @ViewBuilder sketch: @escaping () -> some View) -> some View {
+        PickerTile(title: title, on: mode == value) { mode = value } sketch: { sketch() }
+    }
+}
+
+/// The menu bar panel in one column or two, each drawn small.
+struct PanelLayoutPicker: View {
+    static let key = "panelWide"
+    @AppStorage(key) private var wide = false
+
+    var body: some View {
+        LabeledContent {
+            HStack(spacing: 14) {
+                PickerTile(title: String(localized: "One column"), on: !wide) { wide = false } sketch: { PanelSketch(wide: false) }
+                PickerTile(title: String(localized: "Two columns"), on: wide) { wide = true } sketch: { PanelSketch(wide: true) }
+            }
+        } label: {
+            SettingLabel(symbol: "rectangle.split.2x1", title: String(localized: "Menu bar panel"),
+                         detail: String(localized: "Two columns put the notifications beside the phone."))
+        }
+    }
+}
+
+private struct PanelSketch: View {
+    let wide: Bool
+    var body: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 0.98), Color(red: 0.35, green: 0.55, blue: 0.9)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Rectangle().fill(.white.opacity(0.55)).frame(height: 4)
+            HStack(alignment: .top, spacing: 3) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Capsule().fill(.tint).frame(width: 14, height: 3)
+                    bars(wide ? 3 : 2, width: 18)
+                    if !wide { cards(2) }
+                }
+                if wide { VStack(spacing: 3) { cards(3) } }
+            }
+            .padding(4)
+            .frame(width: wide ? 48 : 26, height: 38, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(.white))
+            .offset(y: 6)
+        }
+    }
+
+    private func bars(_ count: Int, width: CGFloat) -> some View {
+        ForEach(0..<count, id: \.self) { _ in Capsule().fill(Color(white: 0.82)).frame(width: width, height: 3) }
+    }
+    private func cards(_ count: Int) -> some View {
+        ForEach(0..<count, id: \.self) { _ in
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color(white: 0.86)).frame(width: 18, height: 7)
+        }
+    }
+}
+
+/// A choice drawn as a small picture, ringed when it is the one in use.
+private struct PickerTile<Sketch: View>: View {
+    let title: String
+    let on: Bool
+    let action: () -> Void
+    @ViewBuilder let sketch: () -> Sketch
+
+    var body: some View {
+        Button(action: action) {
             VStack(spacing: 5) {
                 sketch()
                     .frame(width: 68, height: 46)
@@ -628,6 +724,7 @@ struct AccentPicker: View {
 struct CardActionStyle: ButtonStyle {
     static let padding: CGFloat = 12
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var size
 
     func makeBody(configuration: Configuration) -> some View {
         // macOS 26 Notification Center: a capsule per action, trailing on the opened card.
@@ -635,8 +732,8 @@ struct CardActionStyle: ButtonStyle {
             configuration.label
                 .font(Theme.Font.label.weight(.medium))
                 .lineLimit(1)
-                .padding(.horizontal, Self.padding)
-                .frame(height: Theme.Size.cardAction)
+                .padding(.horizontal, size == .small ? 10 : Self.padding)
+                .frame(height: size == .small ? Theme.Size.quickAction : Theme.Size.cardAction)
                 .foregroundStyle(enabled ? .primary : .tertiary)
                 .background(Capsule().fill(configuration.isPressed ? Color(nsColor: .tertiarySystemFill)
                     : hovered && enabled ? Color(nsColor: .secondarySystemFill) : Color(nsColor: .quaternarySystemFill)))

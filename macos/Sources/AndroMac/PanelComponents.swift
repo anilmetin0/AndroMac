@@ -701,7 +701,7 @@ struct NotificationRow: View {
             link = open || code == nil ? NotificationHistory.link(entry) : nil
             // Only while the phone still has it: a button that can do nothing is just grey.
             actions = open && NotificationActions.available(entry)
-                ? NotificationActions.lines(entry, width: textIndent + textWidth) : []
+                ? NotificationActions.lines(entry, width: textIndent + textWidth - Theme.Size.capsule - Theme.Space.tight) : []
             if open {
                 // The phone's actions at the trailing edge; copying and links wait in the ⋯ menu.
                 let large = entry.image == nil ? nil : NotificationPicture.largeSize(entry, fitting: largePicture)
@@ -814,7 +814,7 @@ struct NotificationRow: View {
         let font = NSFont.preferredFont(forTextStyle: .headline)
         let line = ceil(NSLayoutManager().defaultLineHeight(for: font))
         let time = (RelativeTime.string(entry.date) as NSString).size(withAttributes: [.font: NSFont.preferredFont(forTextStyle: .caption1)])
-        let room = textWidth - (beside ? pictureSize + Theme.Space.small : 0) - ceil(time.width) - Theme.Space.small - Theme.Space.tight - Theme.Size.capsule
+        let room = textWidth - (beside ? pictureSize + Theme.Space.small : 0) - ceil(time.width) - Theme.Space.small
         let title = (entry.title as NSString).size(withAttributes: [.font: font])
         return title.width > room ? headerHeight + line : headerHeight
     }
@@ -864,12 +864,12 @@ struct NotificationRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if open { openBody.transition(.opacity.combined(with: .offset(y: -6))) } else { foldedBody.transition(.opacity) }
-        }
+        content
         .padding(.horizontal, Self.sideInset + Self.cardPadH)
         .padding(.vertical, open ? Self.openPadV : Self.cardPadV)
         .frame(height: layout.cardHeight, alignment: .top)
+        // The opened text is there from the first frame and the growing card uncovers it.
+        .clipShape(RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous))
         // Notification Center's card, a shade lighter under the pointer.
         .background {
             card(Color(nsColor: hovered ? .tertiarySystemFill : .quaternarySystemFill))
@@ -885,16 +885,16 @@ struct NotificationRow: View {
         .overlay(alignment: .topLeading) {
             if let frame = layout.picture {
                 NotificationPicture(entry: entry, size: max(frame.width, frame.height), box: frame.size)
+                    // Opened large it can be dragged out; a click on it still folds the card.
+                    .overlay { if open, frame.width > Self.pictureSize { Color.clear.modifier(PictureHandle(entry: entry)).onTapGesture(perform: tapped) } }
                     .offset(x: frame.minX, y: frame.minY)
-                    .allowsHitTesting(false)
             }
         }
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
             if hovered || cornerHovered {
                 ClearCorner(all: stacked > 0 && !open, action: onRemove) { cornerHovered = $0 }
-                // Over the icon's corner; the capsule's top meets the card's, so the list never clips it.
-                .offset(x: -6, y: -3)
+                .offset(ClearCorner.corner)
                 .transition(.opacity)
             }
         }
@@ -951,52 +951,87 @@ struct NotificationRow: View {
         if isDoubleClick, let code { onToggle(); put(code) }
     }
 
-    /// App and time on the first line, the text on the second, and a trailing slot of its own for
-    /// the code to copy or the picture. The time used to sit at the text column's trailing edge,
-    /// where a code button beside it squeezed both and left "now" floating mid-row.
-    private var foldedBody: some View {
-        HStack(alignment: .center, spacing: Theme.Space.small) {
-            HStack(spacing: Theme.Space.small) {
-                AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
-                VStack(alignment: .leading, spacing: 1) {
-                    header(lines: 1)
-                    // In the label's own colour, as a Notification Center banner's text.
-                    Text(Self.foldedText(entry))
-                        .font(Theme.Font.body)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
+    /// App and time on the first line, the text under it, and a trailing slot of its own for the code
+    /// to copy or the picture. Opened, the same icon and title stay where they are, as in Notification
+    /// Center: the text goes on under its first lines and the buttons come in below.
+    private var content: some View {
+        let large = (layout.picture?.width ?? 0) > Self.pictureSize
+        return VStack(alignment: .leading, spacing: Theme.Space.small) {
+            HStack(alignment: open ? .top : .center, spacing: Theme.Space.small) {
+                HStack(alignment: open ? .top : .center, spacing: Theme.Space.small) {
+                    AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
+                    VStack(alignment: .leading, spacing: open ? 2 : 1) {
+                        header(lines: open ? 2 : 1).frame(height: open ? layout.titleHeight : nil, alignment: .top)
+                        ZStack(alignment: .topLeading) {
+                            if !open {
+                                // In the label's own colour, as a Notification Center banner's text.
+                                Text(Self.foldedText(entry))
+                                    .font(Theme.Font.body)
+                                    .lineLimit(2)
+                                    .truncationMode(.tail)
+                                    // The two texts are never read through each other.
+                                    .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.05)), removal: .identity))
+                            } else if !Self.bodyText(entry).isEmpty {
+                                FadedText(text: Self.bodyText(entry), height: layout.bodyHeight)
+                                    .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.08))))
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
+                .accessibilityHint(open ? Text("Folds the notification") : Text("Shows the whole notification"))
+                if !open, let code { copyCode(code).transition(.opacity) }
+                if entry.image != nil, !(open && large) { Color.clear.frame(width: Self.pictureSize, height: Self.pictureSize) }
             }
-            .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
-            .accessibilityHint(Text("Shows the whole notification"))
-            if let code { copyCode(code) }
-            if entry.image != nil { Color.clear.frame(width: Self.pictureSize, height: Self.pictureSize) }
+            if open {
+                if large, let picture = layout.picture { Color.clear.frame(height: picture.height) }
+                // The phone's actions as capsules at the trailing edge, what is done with the text itself
+                // in the ⋯ before them. With no actions left on the phone, Copy text and Open link take
+                // their place, so opening a short one shows something.
+                HStack(alignment: .top, spacing: Theme.Space.tight) {
+                    optionsMenu
+                    if layout.ownActions { ownActions } else { NotificationActions(entry: entry, lines: layout.actions) }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .transition(.opacity)
+            }
         }
-        .frame(maxHeight: .infinity)
-        // The text fades out before the quick action instead of showing through it.
+        .frame(maxHeight: .infinity, alignment: open ? .top : .center)
+        // The last line fades out before the quick action instead of showing through it.
         .mask {
-            HStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: quickShown ? 24 : 0)
-                Color.clear.frame(width: quickShown ? quickWidth + quickInset + Theme.Space.tight : 0)
-            }
+            Color.black.padding(-Self.cardPadH)
+                .overlay(alignment: .bottomTrailing) {
+                    HStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+                        Color.black.frame(width: quickWidth + quickInset + Theme.Space.tight)
+                    }
+                    .frame(height: Theme.Size.quickAction)
+                    .opacity(quickShown ? 1 : 0)
+                    .blendMode(.destinationOut)
+                }
+                .compositingGroup()
         }
-        // Notification Center's quick action under the pointer: the first action, or the link, where
-        // a code has its button. Always there, the link took its room from the title and moved the time.
-        .overlay(alignment: .trailing) {
+        // Notification Center's quick action under the pointer: the first action, or the link, at the
+        // card's bottom right. It takes the end of the last line; the title, the time and the lines
+        // above it stay readable.
+        .overlay(alignment: .bottomTrailing) {
             if quickShown {
                 Group {
                     if let quickAction {
                         NotificationActions(entry: entry, lines: [[quickAction]])
                     } else if let link = layout.link {
                         Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
+                    } else {
+                        // The phone no longer has it, so nothing can be done there any more.
+                        copyText
                     }
                 }
+                .controlSize(.small)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { quickWidth = $0 }
-                // A long name ("Okundu olarak işaretle") is cut before it takes the whole text's place.
-                .frame(maxWidth: 124, alignment: .trailing)
+                // Room for "Okundu olarak işaretle"; a longer name is cut.
+                .frame(maxWidth: 150, alignment: .trailing)
+                .frame(height: Theme.Size.quickAction)
                 .padding(.trailing, quickInset)
                 .transition(.opacity)
             }
@@ -1006,53 +1041,23 @@ struct NotificationRow: View {
     private var quickAction: NotificationAction? {
         NotificationActions.available(entry) ? NotificationAction.oneClick(entry.buttons) : nil
     }
-    private var quickShown: Bool { hovered && stacked == 0 && code == nil && (quickAction != nil || layout.link != nil) }
+    private var quickShown: Bool { hovered && !open && stacked == 0 && code == nil && !Self.fullText(entry).isEmpty }
     /// Beside the picture, never over it.
     private var quickInset: CGFloat { entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small }
 
-    /// Opened as Notification Center opens one: the same icon and title line, the whole text
-    /// under it, and the buttons in one row across the card, sharing its width.
-    private var openBody: some View {
-        let large = (layout.picture?.width ?? 0) > Self.pictureSize
-        return VStack(alignment: .leading, spacing: Theme.Space.small) {
-            HStack(alignment: .top, spacing: Theme.Space.small) {
-                AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .top, spacing: Theme.Space.tight) {
-                        header(lines: 2)
-                        optionsMenu.padding(.top, -3)
-                    }
-                        .frame(height: layout.titleHeight, alignment: .top)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .rowActivation(onToggle)
-                        .accessibilityHint(Text("Folds the notification"))
-                    if !Self.bodyText(entry).isEmpty {
-                        FadedText(text: Self.bodyText(entry), height: layout.bodyHeight)
-                    }
-                }
-                if let picture = layout.picture, !large { Color.clear.frame(width: picture.width, height: picture.height) }
+    private var copyText: some View {
+        Button { put(Self.fullText(entry)) } label: {
+            HStack(spacing: Theme.Space.tight) {
+                if copied == Self.fullText(entry) { Image(systemName: "checkmark") }
+                Text(copied == Self.fullText(entry) ? "Copied" : "Copy text")
             }
-            if let picture = layout.picture, large { Color.clear.frame(height: picture.height) }
-
-            // As Notification Center's opened card: the phone's actions as capsules at the trailing
-            // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu. With no actions
-            // left on the phone those two take the place, so opening a short one shows something.
-            Group {
-                if layout.ownActions { ownActions } else { NotificationActions(entry: entry, lines: layout.actions) }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .cardAction()
     }
 
     private var ownActions: some View {
         HStack(spacing: Theme.Space.tight) {
-            Button { put(Self.fullText(entry)) } label: {
-                HStack(spacing: Theme.Space.tight) {
-                    if copied == Self.fullText(entry) { Image(systemName: "checkmark") }
-                    Text(copied == Self.fullText(entry) ? "Copied" : "Copy text")
-                }
-            }
-            .cardAction()
+            copyText
             if let link = layout.link {
                 Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
             }
@@ -1107,7 +1112,7 @@ struct NotificationRow: View {
     /// The text under the header: the whole body on one line, or the title's place taken by what
     /// the notification does say.
     private static func foldedText(_ entry: NotificationHistory.Entry) -> String {
-        let text = NotificationText.tidy(entry.text).replacingOccurrences(of: "\n", with: " ")
+        let text = NotificationText.oneLine(entry.text)
         return text.isEmpty ? (entry.title.isEmpty ? String(localized: "Content hidden") : "") : text
     }
 
@@ -1526,6 +1531,8 @@ extension EnvironmentValues {
 /// opened stack and in a section's title. Under the pointer it opens into "Clear", or "Clear All"
 /// for a closed stack or a section, before it is clicked.
 struct ClearCorner: View {
+    /// Its place on a card: half off the rounded corner, clear of the app's icon, as in Notification Center.
+    static let corner = CGSize(width: -10, height: -7)
     let all: Bool
     /// The side that stays put while the word opens towards the other.
     var pinned: HorizontalAlignment = .leading
@@ -1541,13 +1548,15 @@ struct ClearCorner: View {
             // Both are always there, one of them faded out: swapped in and out they had places of
             // their own to come from, and the × slid across the row.
             ZStack(alignment: Alignment(horizontal: pinned, vertical: .center)) {
-                Text(title).fixedSize().padding(.horizontal, 9).opacity(hovered ? 1 : 0)
+                Text(title).fixedSize().padding(.horizontal, 9).takingTurns(hovered)
                 Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
-                    .frame(width: 20, height: 20).opacity(hovered ? 0 : 1)
+                    .frame(width: 20, height: 20).takingTurns(!hovered)
             }
             .frame(width: hovered ? nil : 20, alignment: Alignment(horizontal: pinned, vertical: .center))
             .foregroundStyle(hovered ? .primary : .secondary)
             .clearPill()
+            // The word shows as the pill opens, not beside it.
+            .clipShape(Capsule())
             // A bigger target than the glyph.
             .padding(.horizontal, Self.reach)
             .padding(.vertical, 3)
@@ -1562,6 +1571,57 @@ struct ClearCorner: View {
 
     /// How far the target reaches past the pill on either side.
     static let reach: CGFloat = 4
+}
+
+/// The two buttons at the end of a stack's or a day's title, as in Notification Center: Show Less and
+/// ×. While × is open to Clear, Show Less makes room for it and folds to its chevron.
+struct FoldAndClear: View {
+    let open: Bool
+    let clearLabel: String
+    let onFold: () -> Void
+    let onClear: () -> Void
+    @State private var clearing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let title = open ? String(localized: "Show less") : String(localized: "Show more")
+        HStack(spacing: Theme.Space.small - ClearCorner.reach) {
+            Button(action: onFold) {
+                ZStack(alignment: .trailing) {
+                    Text(title).fixedSize().padding(.horizontal, 9).takingTurns(!clearing)
+                    Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold))
+                        .rotationEffect(.degrees(open ? 0 : 180))
+                        .frame(width: 20, height: 20).takingTurns(clearing)
+                }
+                .frame(width: clearing ? 20 : nil, alignment: .trailing)
+                .clearPill()
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            ClearCorner(all: false, pinned: .trailing, action: onClear) { clearing = $0 }
+                .accessibilityLabel(clearLabel)
+                // The pill's own edge on the cards' edge below it.
+                .padding(.trailing, -ClearCorner.reach)
+        }
+        .animation(reduceMotion ? nil : Theme.Motion.move, value: clearing)
+    }
+}
+
+/// A pill's glyph and its word in one place: one is gone before the other comes, never both at once.
+private struct TakingTurns: ViewModifier {
+    let shown: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.opacity(shown ? 1 : 0)
+            .animation(reduceMotion ? nil : shown ? .easeIn(duration: 0.14).delay(0.08) : .easeOut(duration: 0.08), value: shown)
+    }
+}
+
+private extension View {
+    func takingTurns(_ shown: Bool) -> some View { modifier(TakingTurns(shown: shown)) }
 }
 
 extension View {

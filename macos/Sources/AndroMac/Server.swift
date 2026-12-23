@@ -120,6 +120,7 @@ actor Server {
         await MainActor.run {
             NotificationHistory.shared.load()
             ClipboardHistory.shared.load()
+            FileHistory.shared.load()
         }
 
         var txt = NWTXTRecord()

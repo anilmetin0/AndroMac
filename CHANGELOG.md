@@ -58,6 +58,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
 - App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
+- **A Files page** lists what you sent and received. Drag a file from it to another app, click it for a quick look, or drop files on it to send them. A notification's picture can be dragged out too.
+- The panel can stand in two columns, with the notifications beside the phone. Choose it in Settings → General.
 - Choose the folder for received files. Files sent together arrive under one notification.
 - An alert when the phone is fully charged, and the Mac's battery on the phone.
 - A keyboard setting for screen mirroring and app windows that types letters such as ş, ğ and ı.

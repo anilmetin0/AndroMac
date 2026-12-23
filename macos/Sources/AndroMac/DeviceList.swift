@@ -207,16 +207,14 @@ struct DeviceCard: View {
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
-                if !inWindow, media != nil || live?.controls.system != nil || !activities.isEmpty {
-                    Divider()
-                }
                 ForEach(activities.prefix(3)) { item in
                     LiveCard(item: item)
                         .padding(Theme.cardInset)
                         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                        .transition(.section)
                 }
                 if let media {
-                    NowPlaying(media: media, deviceID: device.id)
+                    NowPlaying(media: media, deviceID: device.id).transition(.section)
                 }
                 if let system = live?.controls.system {
                     SoundModule(deviceID: device.id, system: system, inWindow: inWindow)
@@ -603,7 +601,6 @@ struct PhoneControls: View {
     var inWindow = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @State private var held = false
     @State private var width: CGFloat = 200
     /// The bar's live value while dragging. Committed on release: sending on every frame would
@@ -612,13 +609,26 @@ struct PhoneControls: View {
     /// The level sent on release, shown until the phone reports it back: without it the knob went
     /// back to the old level for the round trip, then jumped to the new one.
     @State private var sent: Int?
+    /// The level the speaker silenced, which it brings back.
+    @State private var beforeMute: Int?
 
     /// The volume, while something plays.
     var body: some View {
         HStack(spacing: Theme.Space.small) {
-            Image(systemName: "speaker.fill")
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
+            // The speaker silences this volume and brings it back.
+            Button(action: mute) {
+                speaker(level == 0 ? "speaker.slash.fill" : "speaker.fill")
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                    .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                    .contentShape(Circle())
+                    .hoverCircle()
+            }
+            .buttonStyle(PressDown())
+            // Its glyph stays under the card's title; the plate reaches past it.
+            .padding(.leading, -5)
+            .padding(.trailing, -Theme.Space.tight)
+            .help(level == 0 ? "Unmute" : "Mute")
+            .accessibilityLabel(level == 0 ? Text("Unmute") : Text("Mute"))
             // The system's own slider: its knob turns to glass while it is held.
             Slider(value: Binding(get: { dragging ?? Double(sent ?? current) }, set: { move($0) }),
                    in: 0...Double(max(maximum, 1))) { editing in
@@ -637,15 +647,20 @@ struct PhoneControls: View {
             })
             // The trackpad's tick at either end.
             .sensoryFeedback(.alignment, trigger: level == 0 || level == maximum) { _, end in end && held }
-            .tint(colorScheme == .dark ? .white : nil)
             .animation(reduceMotion || held ? nil : Theme.Motion.move, value: sent ?? current)
             .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
             .accessibilityLabel(Self.title(stream))
             .accessibilityValue("\(percent)%")
-            Image(systemName: "speaker.wave.3.fill")
-                .font(Theme.Font.caption)
-                .foregroundStyle(.secondary)
+            speaker("speaker.wave.3.fill")
         }
+    }
+
+    private func speaker(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(Theme.Font.label).foregroundStyle(.secondary)
+    }
+
+    private func mute() {
+        if level > 0 { beforeMute = level; set(0) } else { set(beforeMute ?? max(1, maximum / 3)) }
     }
 
     private var current: Int { stream == "music" ? system.volume : system.streams[stream]?.value ?? 0 }
@@ -685,8 +700,8 @@ struct PhoneControls: View {
 
     static let modes: [(mode: String, symbol: String, label: String.LocalizationValue)] = [
         ("normal", "bell.fill", "Ring"),
-        ("vibrate", "waveform", "Vibrate"),
-        ("silent", "bell.slash", "Silent"),
+        ("vibrate", "bell.and.waveform.fill", "Vibrate"),
+        ("silent", "bell.slash.fill", "Silent"),
     ]
 
     /// The ringer modes as menu items, the current one checked.

@@ -423,6 +423,7 @@ final class AppState: ObservableObject {
         Store.shared.unpairAll()
         NotificationHistory.shared.clear()
         ClipboardHistory.shared.clear()
+        FileHistory.shared.clear()
         AppModes.shared.clear()
         IconCache.shared.clear()
         Task {

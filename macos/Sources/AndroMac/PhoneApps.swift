@@ -82,15 +82,17 @@ struct RecentApps: View {
                 if !apps.isEmpty {
                     Divider()
                     VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                        Button { state.showMainWindow(.apps) } label: {
-                            HStack(spacing: Theme.Space.small) {
-                                SectionTitle("Apps")
-                                SectionChevron(open: false)
+                        HoverReveal { hovered in
+                            Button { state.showMainWindow(.apps) } label: {
+                                HStack(spacing: Theme.Space.small) {
+                                    SectionTitle("Apps")
+                                    SectionChevron(lit: hovered)
+                                }
+                                .contentShape(Rectangle())
+                                .hoverHighlight()
                             }
-                            .contentShape(Rectangle())
-                            .hoverHighlight()
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                         .help("All the phone’s apps")
                         HStack(spacing: 0) {
                             ForEach(apps) { AppTile(app: $0, phone: phone, small: true) }

@@ -170,6 +170,18 @@ enum DemoMode {
         ClipboardHistory.shared.record(sample("Meeting room B, 14:30", "B toplantı odası, 14.30"), direction: .received)
         ClipboardHistory.shared.record("brew install --cask andromac", direction: .sent)
 
+        // Real files, so the page draws their own pictures.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("AndroMac demo \(ProcessInfo.processInfo.processIdentifier)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (name, picture, sent) in [(sample("Packing list.pdf", "Yanına al.pdf"), nil, true), (sample("Boarding pass.pdf", "Uçuş kartı.pdf"), nil, false),
+                                      (sample("Coast.png", "Sahil.png"), "demo-beach", false), (sample("Sunset.png", "Gün batımı.png"), "demo-sunset", false)] as [(String, String?, Bool)] {
+            let file = folder.appendingPathComponent(name)
+            let png = picture.flatMap(DemoMode.picture(named:)).flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }
+            try? (png ?? page(sent ? sample("Packing list\n\nPassport\nCharger\nCoat\nBook", "Yanına al\n\nPasaport\nŞarj aleti\nMont\nKitap")
+                              : "IST  →  ESB\n\nTK 1985\n\(sample("Gate", "Kapı")) 214\n12A\n14:30")).write(to: file)
+            FileHistory.shared.record(file, sent: sent, phone: phone.name)
+        }
+
         // ANDROMAC_DEMO_TAB picks which tab the window opens on, so each screenshot is one launch
         // rather than a click nobody can script reliably.
         // ANDROMAC_DEMO_SETTINGS=permissions picks the settings section the same way.
@@ -187,6 +199,7 @@ enum DemoMode {
             state.requestedTab = tab.page
             state.pageSettingsShown = tab.page != tab
         case "clipboard": state.requestedTab = .clipboard
+        case "files": state.requestedTab = .files
         case "apps": state.requestedTab = .apps
         case "appNotifications": state.requestedTab = .appNotifications
         case "messages": state.requestedTab = .messages
@@ -268,6 +281,19 @@ enum DemoMode {
     }
 
     // MARK: drawn assets
+
+    /// A one-page PDF, for a file whose thumbnail shows something.
+    @MainActor
+    private static func page(_ text: String) -> Data {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .systemFont(ofSize: 40, weight: .semibold)
+        label.textColor = .black
+        label.appearance = NSAppearance(named: .aqua)
+        label.drawsBackground = true
+        label.backgroundColor = .white
+        label.frame = NSRect(x: 0, y: 0, width: 360, height: 360)
+        return label.dataWithPDF(inside: label.bounds)
+    }
 
     /// Stand-ins for the phone's app icons: a symbol on a colour, nobody's logo.
     @MainActor
@@ -383,7 +409,7 @@ enum DemoMode {
         } else if env["ANDROMAC_DEMO_SETTINGS"] != nil || env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {
             MainWindow().frame(width: 900, height: 640)
         } else {
-            MenuPanel().frame(width: Theme.panelWidth)
+            MenuPanel().frame(width: MenuPanel.width(wide: UserDefaults.standard.bool(forKey: PanelLayoutPicker.key)))
         }
     }
 
