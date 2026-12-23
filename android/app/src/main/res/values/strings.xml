@@ -158,11 +158,11 @@
     <string name="settings_mac_address_invalid">Enter an address and a valid port. You can omit the port if it is already known.</string>
     <string name="settings_mac_address_save">Save</string>
     <string name="help_away">Away from home</string>
-    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Away from home and enter it in Settings → Advanced → Mac address.</string>
+    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
     <string name="settings_live">Live activities</string>
-    <string name="settings_live_note">Timers, routes and deliveries</string>
+    <string name="settings_live_note">Timers, recordings, routes, workouts and deliveries</string>
     <string name="settings_battery_note">Phone battery on the Mac</string>
     <string name="settings_setup_note">Review setup and permissions</string>
     <string name="summary_off">Off</string>
@@ -460,7 +460,7 @@
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">Drag to move, tap to click. Two fingers scroll or right-click. Tap, then drag to hold.</string>
     <string name="control_trackpad_off">Trackpad and keyboard are off</string>
-    <string name="control_trackpad_off_note">Turn them on once on the Mac, in AndroMac’s Control from the phone settings</string>
+    <string name="control_trackpad_off_note">Turn them on once on the Mac, in AndroMac’s settings under Calls, screen &amp; control</string>
     <string name="control_open_mac">Show on Mac</string>
     <string name="control_off">This Mac does not allow control from the phone</string>
     <string name="control_volume">Mac volume</string>
@@ -497,4 +497,9 @@
     <string name="away_help_expiry">Before a long trip</string>
     <string name="away_help_expiry_note">Choose Disable Key Expiry for both devices on Tailscale’s Machines page, or it signs them out after a while</string>
     <string name="away_help_new">A new Tailscale account needs no other setting.</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_title">Mac</string>
+    <string name="widget_note">Your Mac’s battery, clipboard, files and volume</string>
+    <string name="widget_control">Control</string>
 </resources>

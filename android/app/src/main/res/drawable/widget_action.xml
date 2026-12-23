@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item>
+        <shape>
+            <solid android:color="@color/am_widget_action" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

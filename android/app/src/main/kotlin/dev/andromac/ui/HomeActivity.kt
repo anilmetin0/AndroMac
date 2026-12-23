@@ -171,7 +171,7 @@ class HomeActivity : ComponentActivity() {
             onBattery = { store.syncBattery = it; BatteryReporter.settingChanged(); render(Link.state) },
             onHistory = { open(ClipboardHistoryActivity::class.java) },
             onSendClip = ::sendClipboard,
-            onSendFiles = { Updater.holdForResult(); pickFiles.launch("*/*") },
+            onSendFiles = ::pick,
         )
     }
 
@@ -207,6 +207,10 @@ class HomeActivity : ComponentActivity() {
         super.onResume()
         FindPhone.stop(this)        // opening the app means they found the phone
         render(Link.state)          // permissions and the same switches in Settings may have changed
+        if (intent.action == ACTION_PICK_FILES) {
+            intent.action = null        // coming back from the picker must not open it again
+            if (store.isPaired && store.fileTransfer) pick()
+        }
         if (pairRequested) {
             pairRequested = false
             intent.removeExtra(EXTRA_PAIR)      // a rotation must not open the picker again
@@ -377,6 +381,11 @@ class HomeActivity : ComponentActivity() {
 
     private fun open(screen: Class<out Activity>) = startActivity(Intent(this, screen))
 
+    private fun pick() {
+        Updater.holdForResult()
+        pickFiles.launch("*/*")
+    }
+
     /** Picked files go through the share target, so they queue exactly as a share from another app does. */
     private val pickFiles = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris.isEmpty()) return@registerForActivityResult
@@ -457,6 +466,8 @@ class HomeActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PAIR = "pair"
+        /** From the widget: straight to the file picker. */
+        const val ACTION_PICK_FILES = "dev.andromac.PICK_FILES"
         /** The launch offer was made (or an automatic install started) in this process. */
         private var updateOffered = false
     }

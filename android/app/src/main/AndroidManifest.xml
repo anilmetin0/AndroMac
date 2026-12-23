@@ -293,6 +293,18 @@
                 android:resource="@xml/copy_watcher" />
         </service>
 
+        <receiver
+            android:name=".feature.MacWidget"
+            android:exported="false"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mac" />
+        </receiver>
+
         <service
             android:name=".feature.ClipTile"
             android:exported="true"

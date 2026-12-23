@@ -150,11 +150,11 @@
     <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
     <string name="settings_mac_address_save">Kaydet</string>
     <string name="help_away">Evden uzaktayken</string>
-    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
+    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_live">Canlı etkinlikler</string>
-    <string name="settings_live_note">Zamanlayıcı, yol tarifi ve teslimatlar</string>
+    <string name="settings_live_note">Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimat</string>
     <string name="settings_battery_note">Telefon pili Mac’te</string>
     <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
     <string name="summary_off">Kapalı</string>
@@ -447,7 +447,7 @@
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">İmleç için sürükle, tıklamak için dokun. İki parmakla kaydır ya da sağ tıkla. Basılı sürüklemek için önce dokun, sonra sürükle.</string>
     <string name="control_trackpad_off">Trackpad ve klavye kapalı</string>
-    <string name="control_trackpad_off_note">Mac’te AndroMac’in Telefondan kontrol ayarından bir kez aç</string>
+    <string name="control_trackpad_off_note">Mac’te AndroMac’in Arama, ekran ve kontrol ayarlarından bir kez aç</string>
     <string name="control_open_mac">Mac’te göster</string>
     <string name="control_off">Bu Mac telefondan kontrole izin vermiyor</string>
     <string name="control_volume">Mac ses düzeyi</string>
@@ -484,4 +484,9 @@
     <string name="away_help_expiry">Uzun bir yolculuktan önce</string>
     <string name="away_help_expiry_note">Tailscale’in Machines sayfasında iki cihaz için de “Disable Key Expiry” seç, yoksa bir süre sonra oturumları kapatır</string>
     <string name="away_help_new">Yeni bir Tailscale hesabında başka ayar gerekmez.</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_title">Mac</string>
+    <string name="widget_note">Mac’inin pili, pano, dosyalar ve ses</string>
+    <string name="widget_control">Kontrol</string>
 </resources>
