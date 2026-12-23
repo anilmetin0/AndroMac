@@ -138,9 +138,8 @@ sources in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Screen mirroring us
 
 <a href="https://github.com/anilmetin0/AndroMac/graphs/contributors"><img src="https://contrib.rocks/image?repo=anilmetin0/AndroMac" alt="Contributors"></a>
 
-- Found a bug? Open an [issue](https://github.com/anilmetin0/AndroMac/issues/new/choose) with the
-  bug report form. Include both version lines exactly as the apps show them, for example
-  `1.1.0 (42 · e105e58)`.
+- Found a bug? Choose **Report a problem** in either app. It saves a report without personal data and
+  opens the form on GitHub. [CONTRIBUTING.md](CONTRIBUTING.md#reporting-a-bug) has the steps.
 - Speak another language? See [TRANSLATING.md](docs/TRANSLATING.md).
 - Have an idea? Use the feature request form. [CONTRIBUTING.md](CONTRIBUTING.md) explains what
   fits the project.

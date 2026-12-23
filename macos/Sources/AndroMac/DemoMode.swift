@@ -414,6 +414,7 @@ enum DemoMode {
             NSApp.setActivationPolicy(.regular)
             NSApp.finishLaunching()
             NSApp.activate(ignoringOtherApps: true)
+            if env["ANDROMAC_DEMO_REPORT"] == "1" { print(ReportWindow.show().windowNumber) }
             if env["ANDROMAC_DEMO_UPDATE"] == "1" {
                 print(UpdateWindow.show(UpdateWindow.demoRelease).windowNumber)
             } else {

@@ -40,6 +40,8 @@ kotlin {
         "dev/andromac/core/ReconnectPolicy.kt",
         // Messages: what the Mac may send, and the limits on what goes back.
         "dev/andromac/core/Sms.kt",
+        // What is taken out of a problem report.
+        "dev/andromac/core/ProblemReport.kt",
     )
 }
 

@@ -96,7 +96,7 @@ public struct Release: Equatable, Sendable {
 
     /// The page that always points at the current stable build, whatever the version is.
     public static let latestURL = URL(string: "https://github.com/\(repo)/releases/latest")!
-    public static let feedbackURL = URL(string: "https://github.com/\(repo)/issues/new/choose")!
+    public static let ideaURL = URL(string: "https://github.com/\(repo)/issues/new?template=feature_request.yml")!
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
     /// A stable version's own page, with its notes.
     public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }

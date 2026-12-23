@@ -138,9 +138,9 @@ Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygu
 
 <a href="https://github.com/anilmetin0/AndroMac/graphs/contributors"><img src="https://contrib.rocks/image?repo=anilmetin0/AndroMac" alt="Katkıda bulunanlar"></a>
 
-- Bir hata mı buldun? Hata bildirimi formuyla bir
-  [issue](https://github.com/anilmetin0/AndroMac/issues/new/choose) aç. İki uygulamanın sürüm
-  satırını da uygulamada göründüğü gibi yaz, örneğin `1.1.0 (42 · e105e58)`.
+- Bir hata mı buldun? İki uygulamadan birinde **Sorun bildir**'i seç. Kişisel bilgi
+  içermeyen bir rapor kaydeder ve GitHub'daki formu açar. Adımlar
+  [CONTRIBUTING.md](CONTRIBUTING.md#reporting-a-bug)'de.
 - Başka bir dil mi biliyorsun? [TRANSLATING.md](docs/TRANSLATING.md)'ye bak.
 - Bir fikrin mi var? Özellik isteği formunu kullan. Projeye neyin uyduğu
   [CONTRIBUTING.md](CONTRIBUTING.md)'de anlatılıyor.

@@ -11,18 +11,17 @@ in Turkish are fine.
 
 ## Reporting a bug
 
-Open a [GitHub issue](https://github.com/anilmetin0/AndroMac/issues/new/choose) with the Bug
-report template. Include:
+1. On the Mac choose **Help → Report a Problem…**, on the phone **Settings → Report a problem**. If the
+   two do not talk to each other, do it on both.
+2. **Save the report.** It is a text file in Downloads with the versions, the missing permissions and
+   AndroMac's own log. Names, addresses, links and file names are taken out, and it never holds
+   message content or key material. Read it before you send it.
+3. **Open the form on GitHub.** The versions are already filled in. The page is public and needs a free
+   GitHub account.
+4. Drop the file into **Report**, then write the steps that lead to the problem, what you expected and
+   what happened instead.
 
-- Both app versions, copied exactly as the apps show them, for example `1.1.0 (42 · e105e58)`.
-  The phone shows it in Settings → About, the Mac in Settings → General.
-- The phone model and Android version, and the macOS version.
-- The steps that lead to the problem, what you expected, and what happened instead.
-- Logs, if you can get them. On the phone run `adb logcat -s AndroMac`, on the Mac
-  `log stream --predicate 'senderImagePath CONTAINS "AndroMac"'`. Neither log carries message
-  content or key material.
-- For a connection problem, the phone's **I can't connect** screen or the Mac's Settings →
-  Advanced page.
+From a build of your own you can also watch the logs, see [below](#making-a-change).
 
 Do not report a security vulnerability in an issue. Follow [SECURITY.md](SECURITY.md) instead.
 

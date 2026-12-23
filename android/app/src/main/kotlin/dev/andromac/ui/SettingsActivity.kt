@@ -163,16 +163,15 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         item {
-                            NavRow(
-                                stringResource(R.string.settings_feedback), subtitle = stringResource(R.string.settings_feedback_note),
-                                icon = R.drawable.ic_sms, chevron = false,
-                            ) { openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new/choose") }
+                            NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_send) {
+                                open(ReportActivity::class.java)
+                            }
                         }
                         item {
                             NavRow(
-                                stringResource(R.string.settings_bug_report), subtitle = stringResource(R.string.settings_bug_report_note),
-                                icon = R.drawable.ic_send, chevron = false,
-                            ) { BugReport.share(this@SettingsActivity) }
+                                stringResource(R.string.settings_idea), subtitle = stringResource(R.string.settings_idea_note),
+                                icon = R.drawable.ic_sms, chevron = false,
+                            ) { openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new?template=feature_request.yml") }
                         }
                         item {
                             NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_lock, chevron = false) {

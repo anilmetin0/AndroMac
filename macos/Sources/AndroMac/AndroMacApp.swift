@@ -74,9 +74,7 @@ struct AndroMacApp: App {
                 Link(destination: Release.repositoryURL) {
                     Label("AndroMac on GitHub", systemImage: "link")
                 }
-                Link(destination: Release.feedbackURL) {
-                    Label("Report a Problem", systemImage: "exclamationmark.bubble")
-                }
+                Button("Report a Problem…", systemImage: "exclamationmark.bubble") { ReportWindow.show() }
             }
         }
 

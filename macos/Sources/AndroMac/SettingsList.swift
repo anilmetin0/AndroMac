@@ -648,10 +648,14 @@ private struct UpdateSettings: View {
                     .textSelection(.enabled)
             }
             LabeledContent {
-                QuietButton(String(localized: "Send feedback")) { NSWorkspace.shared.open(Release.feedbackURL) }
+                HStack(spacing: Theme.Space.medium) {
+                    QuietButton(String(localized: "Suggest an idea")) { NSWorkspace.shared.open(Release.ideaURL) }
+                    QuietButton(String(localized: "Report a problem")) { ReportWindow.show() }
+                }
+                .fixedSize()
             } label: {
                 SettingLabel(symbol: "bubble.left", title: String(localized: "Feedback"),
-                             detail: String(localized: "Report a problem or suggest an idea on GitHub"))
+                             detail: String(localized: "On GitHub, with a report that holds no personal data"))
             }
             LabeledContent {
                 HStack(spacing: Theme.Space.medium) {

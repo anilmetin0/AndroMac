@@ -161,6 +161,11 @@
             android:label="@string/help_title" />
 
         <activity
+            android:name=".ui.ReportActivity"
+            android:exported="false"
+            android:label="@string/report_title" />
+
+        <activity
             android:name=".ui.LicensesActivity"
             android:exported="false"
             android:label="@string/licenses_title" />
