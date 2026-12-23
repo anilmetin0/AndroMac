@@ -73,6 +73,12 @@ public enum Scrcpy {
             return q
         }
 
+        /// Sound alone: no window, no picture and no control. Nobody watches lips, so a longer buffer
+        /// takes the crackle out of a busy Wi-Fi network.
+        public var soundArguments: [String] {
+            ["--no-window", "--audio-buffer=200", "--require-audio"] + (source == "output" ? [] : ["--audio-source=\(source)"])
+        }
+
         /// `resizable` is an app's own window: its size is the window's, so the limit on the long edge is left out.
         public func arguments(displayPixels: Int, capabilities: Capabilities, resizable: Bool = false) -> [String] {
             var args = [String]()

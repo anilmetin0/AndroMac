@@ -88,7 +88,10 @@ struct MainWindow: View {
             case .appNotifications: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
+            case .setting(.away): return "globe"
             case .setting(.sharing): return "arrow.left.arrow.right"
+            case .setting(.live): return "timer"
+            case .setting(.control): return "computermouse.fill"
             case .setting(.calls): return "phone.fill"
             case .setting(.updates): return "arrow.down.circle.fill"
             case .setting(.privacy): return "hand.raised.fill"
@@ -104,10 +107,13 @@ struct MainWindow: View {
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
             case .setting(.devices): return .teal
+            case .setting(.away): return .indigo
             case .setting(.sharing): return .cyan
+            case .setting(.live): return .orange
+            case .setting(.control): return .pink
             case .setting(.calls): return .green
             case .setting(.updates): return .purple
-            case .setting(.privacy): return .orange
+            case .setting(.privacy): return .blue
             case .setting: return .gray
             }
         }
@@ -133,12 +139,9 @@ struct MainWindow: View {
                 Section {
                     ForEach(Tab.pages, id: \.self) { row($0) }
                 }
-                Section("Settings") {
-                    ForEach(SettingsSection.sidebar) { section in
-                        row(.setting(section))
-                        if section == .devices { row(.appNotifications) }
-                    }
-                }
+                Section("Settings") { settingsRows(0) }
+                Section { settingsRows(1) }
+                Section { settingsRows(2) }
             }
             .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
         } detail: {
@@ -253,7 +256,7 @@ struct MainWindow: View {
     /// sidebar that scrolls moves its rows under the title bar when a click scrolls one into view.
     /// The minimum also overrides a shorter frame the window may have saved before.
     // Known limit: sized for the medium sidebar icon size; on "Large" the sidebar can still scroll.
-    static let minHeight: CGFloat = 536
+    @MainActor static var minHeight: CGFloat { min(640, NSScreen.main?.visibleFrame.height ?? 640) }
 
     private var nothingToClear: Bool {
         state.requestedTab == .clipboard ? clipboard.entries.isEmpty : notifications.entries.isEmpty
@@ -271,7 +274,8 @@ struct MainWindow: View {
                 HStack(spacing: Theme.Space.medium) {
                     PhoneBadge(connected: live != nil)
                     VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                        Text(name).font(Theme.Font.heading).lineLimit(1).truncationMode(.middle)
+                        // Two lines before it is cut: Android's own names are long ("Anıl adlı kişiye ait S24+").
+                        Text(name).font(Theme.Font.heading).lineLimit(2)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
                             Text(cardStatus(live, lastSeen: paired?.lastSeen)).fixedSize()
@@ -300,6 +304,13 @@ struct MainWindow: View {
         let connected = String(localized: "Connected")
         guard let battery = live.battery, Store.shared.syncBattery else { return connected }
         return "\(connected) · \(String(localized: "\(battery.level)%"))"
+    }
+
+    private func settingsRows(_ group: Int) -> some View {
+        ForEach(SettingsSection.sidebar[group]) { section in
+            row(.setting(section))
+            if section == .sharing { row(.appNotifications) }
+        }
     }
 
     private func row(_ tab: Tab) -> some View {

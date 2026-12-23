@@ -32,7 +32,8 @@ struct SettingsList: View {
     @State private var syncClipboard = Store.shared.syncClipboard
     @State private var syncNotifications = Store.shared.syncNotifications
     @State private var syncMedia = Store.shared.syncMedia
-    @State private var syncLive = Store.shared.syncLive
+    @State private var openSharedLinks = Store.shared.openSharedLinks
+    @State private var quietInMeetings = Store.shared.quietInMeetings
     @State private var macControl = Store.shared.macControl
     @State private var macPointer = Store.shared.macPointer
     @ObservedObject private var control = MacControl.shared
@@ -55,14 +56,19 @@ struct SettingsList: View {
             switch section {
             case .general: general
             case .devices: devices
+            case .away: AwaySettings()
+            case .live: LiveSettings()
+            case .control: remote
             case .notifications: notifications
             case .clipboard: clipboard
             case .sharing:
                 notifications
                 clipboard
                 files
+                media
             case .calls:
                 BluetoothCallSettings()
+                meeting
                 mirroring
             case .updates: UpdateSettings()
             case .privacy:
@@ -150,15 +156,6 @@ struct SettingsList: View {
     // These controls are also available beside their history lists.
     private var clipboard: some View {
         Section {
-            Picker(selection: $clipboardDays) {
-                Text("Never").tag(0)
-                Text("1 day").tag(1)
-                Text("7 days").tag(7)
-                Text("30 days").tag(30)
-            } label: {
-                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
-            }
-            .onChange(of: clipboardDays) { ClipboardHistory.shared.prune() }
             Toggle(isOn: $syncClipboard) {
                 SettingLabel(symbol: "doc.on.clipboard", title: String(localized: "Sync clipboard"))
             }
@@ -196,6 +193,23 @@ struct SettingsList: View {
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
+
+            Toggle(isOn: $openSharedLinks) {
+                SettingLabel(symbol: "safari", title: String(localized: "Open links shared from the phone"),
+                             detail: String(localized: "A page you share to this Mac opens in the browser."))
+            }
+            .disabled(!syncClipboard)
+            .onChange(of: openSharedLinks) { _, v in Store.shared.openSharedLinks = v }
+
+            Picker(selection: $clipboardDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
+            } label: {
+                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
+            }
+            .onChange(of: clipboardDays) { ClipboardHistory.shared.prune() }
         } header: {
             if section == .sharing { Text("Clipboard") }
         } footer: {
@@ -207,15 +221,10 @@ struct SettingsList: View {
 
     private var notifications: some View {
         Section {
-            Picker(selection: $notificationDays) {
-                Text("Never").tag(0)
-                Text("1 day").tag(1)
-                Text("7 days").tag(7)
-                Text("30 days").tag(30)
-            } label: {
-                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
+            Toggle(isOn: $syncNotifications) {
+                SettingLabel(symbol: "bell", title: String(localized: "Show phone notifications"))
             }
-            .onChange(of: notificationDays) { NotificationHistory.shared.prune() }
+            .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             LabeledContent {
                 Menu {
                     ForEach(Snooze.options, id: \.self) { option in
@@ -235,10 +244,6 @@ struct SettingsList: View {
                 try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow), tolerance: .seconds(1))
                 if !Task.isCancelled && !DemoMode.isOn && !Snooze.active { muteEnd = 0 }
             }
-            Toggle(isOn: $syncNotifications) {
-                SettingLabel(symbol: "bell", title: String(localized: "Show phone notifications"))
-            }
-            .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
             if Store.shared.pairedDevices.count > 1 {
                 ForEach(Store.shared.pairedDevices) { phone in
                     PhoneAlerts(phone: phone).disabled(!syncNotifications)
@@ -260,11 +265,15 @@ struct SettingsList: View {
             }
             .disabled(!syncNotifications)
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
-            LabeledContent {
-                Text("\(NotificationHistory.shared.entries.count) entries")
+            Picker(selection: $notificationDays) {
+                Text("Never").tag(0)
+                Text("1 day").tag(1)
+                Text("7 days").tag(7)
+                Text("30 days").tag(30)
             } label: {
-                SettingLabel(symbol: "clock.arrow.circlepath", title: String(localized: "History"))
+                SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
             }
+            .onChange(of: notificationDays) { NotificationHistory.shared.prune() }
         } header: {
             if section == .sharing { Text("Notifications") }
         }
@@ -304,13 +313,38 @@ struct SettingsList: View {
         }
     }
 
+    private var media: some View {
+        Section("Media") {
+            Toggle(isOn: $syncMedia) {
+                SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
+            }
+            .onChange(of: syncMedia) { _, v in
+                Store.shared.syncMedia = v
+                // The device card reads the switch from `Store`, which publishes nothing:
+                // without this the last track stays on screen until something else redraws.
+                if !v { state.objectWillChange.send() }
+            }
+        }
+    }
+
+    private var meeting: some View {
+        Section("While this Mac is in a call") {
+            Toggle(isOn: $quietInMeetings) {
+                SettingLabel(symbol: "bell.slash", title: String(localized: "Silence the phone"),
+                             detail: String(localized: "While an app on this Mac uses a microphone. The ringer goes back afterwards."))
+            }
+            .onChange(of: quietInMeetings) { _, v in
+                Store.shared.quietInMeetings = v
+                MeetingQuiet.shared.refresh()
+            }
+        }
+    }
+
+    @ViewBuilder
     private var mirroring: some View {
+        MirrorOptions(device: state.focusedDevice?.id)
         Section {
-            MirrorOptions(device: state.focusedDevice?.id)
-            Text("Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.").formNote()
             ScrcpySettings()
-        } header: {
-            Text("Screen mirroring")
         } footer: {
             Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
         }
@@ -377,7 +411,7 @@ struct SettingsList: View {
                 SettingLabel(symbol: "laptopcomputer", title: String(localized: "This Mac"))
             }
         }
-        Section("Battery and media") {
+        Section("Battery") {
             Toggle(isOn: $syncBattery) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
             }
@@ -404,25 +438,12 @@ struct SettingsList: View {
             .controlSize(.small)
             .disabled(!syncBattery || !lowBatteryAlert)
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
-            Toggle(isOn: $syncMedia) {
-                SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
-            }
-            .onChange(of: syncMedia) { _, v in
-                Store.shared.syncMedia = v
-                // The device card reads the switch from `Store`, which publishes nothing:
-                // without this the last track stays on screen until something else redraws.
-                if !v { state.objectWillChange.send() }
-            }
-            Toggle(isOn: $syncLive) {
-                SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
-                             detail: String(localized: "Timers, directions, deliveries and downloads, in the menu bar while they last"))
-            }
-            .onChange(of: syncLive) { _, v in
-                Store.shared.syncLive = v
-                LiveActivities.shared.enabled = v
-            }
         }
 
+        if Store.shared.isPaired { phoneApp }
+    }
+
+    private var remote: some View {
         Section {
             Toggle(isOn: $macControl) {
                 SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Volume and display"),
@@ -448,60 +469,9 @@ struct SettingsList: View {
                                  detail: String(localized: "Turn AndroMac on in System Settings → Privacy & Security → Accessibility."))
                 }
             }
-        } header: {
-            Text("Control from the phone")
-        }
-
-        Section {
-            LabeledContent {
-                if let vpn = NetworkInfo.vpnAddress() {
-                    Text(vpn).monospaced().textSelection(.enabled)
-                } else {
-                    Button("Get Tailscale…") { NSWorkspace.shared.open(URL(string: "https://tailscale.com/download/mac")!) }
-                        .controlSize(.small)
-                }
-            } label: {
-                SettingLabel(symbol: "globe", title: String(localized: "This Mac’s VPN address"),
-                             detail: NetworkInfo.vpnAddress() == nil ? String(localized: "No VPN is on") : nil)
-            }
-            LabeledContent {
-                Button("Open Battery settings") { SystemPermissions.openPane("com.apple.Battery-Settings.extension") }
-                    .controlSize(.small)
-            } label: {
-                SettingLabel(symbol: "powersleep", title: String(localized: "Keep the Mac awake"),
-                             detail: String(localized: "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options."))
-            }
-        } header: {
-            Text("Away from home")
         } footer: {
-            Text("Turn on Tailscale or another VPN of your own on this Mac and the phone, and connect once. After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
+            Text("On the phone, open AndroMac and tap Control Mac.").formNote()
         }
-
-        if !state.macEndpoints.isEmpty {
-            Section {
-                TitleDisclosure("This Mac’s addresses") {
-                    ForEach(state.macEndpoints, id: \.self) { endpoint in
-                        LabeledContent {
-                            Button {
-                                NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString(endpoint, forType: .string)
-                            } label: {
-                                Label("Copy address", systemImage: "doc.on.doc")
-                                    .labelStyle(.iconOnly)
-                            }
-                            .controlSize(.small)
-                            .help("Copy address")
-                        } label: {
-                            Text(endpoint)
-                                .monospaced()
-                                .textSelection(.enabled)
-                        }
-                    }
-                }
-            }
-        }
-
-        if Store.shared.isPaired { phoneApp }
     }
 
     /// First on the page until a phone is paired, last after that.
@@ -560,7 +530,7 @@ struct SettingsList: View {
         } header: {
             Text("Network")
         } footer: {
-            Text("For VPN addresses, see Settings → Phones.").formNote()
+            Text("For VPN addresses, see Settings → Away from home.").formNote()
         }
 
         MetricsSection()
@@ -775,18 +745,23 @@ extension View {
 
 /// Sidebar pages and the two settings inspectors attached to history pages.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, devices, sharing, calls, updates, privacy, advanced, notifications, clipboard
+    case general, devices, away, sharing, live, calls, control, updates, privacy, advanced, notifications, clipboard
 
     var id: String { rawValue }
 
-    static let sidebar: [Self] = [.general, .devices, .sharing, .calls, .updates, .privacy, .advanced]
+    /// The sidebar's groups: this Mac and its phones, what the two do together, then the app itself.
+    static let sidebar: [[Self]] = [[.general, .devices, .away], [.sharing, .live, .calls, .control],
+                                    [.updates, .privacy, .advanced]]
 
     var title: LocalizedStringKey {
         switch self {
         case .general: return "General"
         case .devices: return "Phones"
+        case .away: return "Away from home"
         case .sharing: return "Sync & sharing"
+        case .live: return "Live Activities"
         case .calls: return "Calls & screen"
+        case .control: return "Control from the phone"
         case .updates: return "Software Update"
         case .privacy: return "Privacy & security"
         case .advanced: return "Advanced"
@@ -799,8 +774,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .devices: return "smartphone"
+        case .away: return "globe"
         case .sharing: return "arrow.left.arrow.right"
+        case .live: return "timer"
         case .calls: return "phone"
+        case .control: return "computermouse"
         case .updates: return "arrow.down.circle"
         case .privacy: return "checkmark.shield"
         case .advanced: return "slider.horizontal.3"
@@ -963,6 +941,40 @@ struct MirrorOptions: View {
     }
 
     var body: some View {
+        if compact {
+            picture
+            Divider()
+            sound
+            Divider()
+            window
+            keyboard
+        } else {
+            Section {
+                picture
+            } header: {
+                Text("Screen mirroring")
+            } footer: {
+                if device.flatMap({ mirror.capabilities[$0] }) == nil {
+                    Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
+                }
+            }
+            Section("Sound") { sound }
+            Section("Phone and window") { window }
+            Section {
+                keyboard
+            } header: {
+                Text("Keyboard")
+            } footer: {
+                VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                    Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
+                    Text("Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.").formNote()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
         let caps = device.flatMap { mirror.capabilities[$0] }
         let rates = caps?.rates ?? []
         let codecs = caps?.codecs ?? []
@@ -981,17 +993,6 @@ struct MirrorOptions: View {
                 Text(verbatim: "\(size) px").tag(size)
             }
         } label: { label("aspectratio", "Maximum resolution") }
-        if !compact {
-            MirrorNumber(symbol: "arrow.left.and.right", label: "Long edge (px)", value: field(\.size), range: 128...16384)
-            if q.size == -1 { Text("Up to \(ScreenMirror.displayPixels) px on the long edge").formNote() }
-            MirrorNumber(symbol: "speedometer", label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
-        } else {
-            Picker(selection: field(\.mbps)) {
-                ForEach(Array(Set([2, 4, 8, 12, 16, 24, 32, q.mbps])).sorted(), id: \.self) { rate in
-                    Text(verbatim: String(rate)).tag(rate)
-                }
-            } label: { label("speedometer", "Bit rate (Mb/s)") }
-        }
         if caps != nil {
             Picker(selection: Binding(get: { rates.contains(q.fps) ? q.fps : 0 },
                                                     set: { field(\.fps).wrappedValue = $0 })) {
@@ -1004,25 +1005,43 @@ struct MirrorOptions: View {
                     ForEach(codecs, id: \.self) { codec in Text(verbatim: codec.uppercased()).tag(codec) }
                 } label: { label("cpu", "Video codec") }
             }
-        } else if !compact {
-            Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
         }
+        if compact {
+            Picker(selection: field(\.mbps)) {
+                ForEach(Array(Set([2, 4, 8, 12, 16, 24, 32, q.mbps])).sorted(), id: \.self) { rate in
+                    Text(verbatim: String(rate)).tag(rate)
+                }
+            } label: { label("speedometer", "Bit rate (Mb/s)") }
+        } else {
+            TitleDisclosure("Custom values") {
+                MirrorNumber(symbol: "arrow.left.and.right", label: "Long edge (px)", value: field(\.size), range: 128...16384)
+                MirrorNumber(symbol: "speedometer", label: "Bit rate (Mb/s)", value: field(\.mbps), range: 1...500)
+                if q.size == -1 { Text("Up to \(ScreenMirror.displayPixels) px on the long edge").formNote() }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sound: some View {
         Toggle(isOn: field(\.audio)) { label("speaker.wave.2", "Play the phone's sound on the Mac") }
-        if q.audio {
-            Picker(selection: field(\.source)) {
-                Text("Phone output").tag("output")
-                Text("App playback").tag("playback")
-                Text("Phone microphone").tag("mic")
-            } label: { label("mic", "Audio source") }
-        }
+        Picker(selection: field(\.source)) {
+            Text("Phone output").tag("output")
+            Text("App playback").tag("playback")
+            Text("Phone microphone").tag("mic")
+        } label: { label("mic", "Audio source") }
+        .disabled(!q.audio)
+    }
+
+    @ViewBuilder
+    private var window: some View {
         Toggle(isOn: field(\.screenOff)) { label("rectangle.portrait.slash", "Turn off the phone's screen while mirroring") }
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
+    }
+
+    private var keyboard: some View {
         Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {
             label("keyboard", "Type with the phone's keyboard layout")
-        }
-        if !compact {
-            Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
         }
     }
 }
@@ -1051,6 +1070,123 @@ private struct MirrorNumber: View {
                 }
         } label: {
             SettingLabel(symbol: symbol, title: String(localized: label))
+        }
+    }
+}
+
+/// Using AndroMac outside the home network: the steps, what Tailscale itself can get in the way
+/// with, and the address to type on the phone when nothing else helps.
+private struct AwaySettings: View {
+    @EnvironmentObject private var state: AppState
+
+    var body: some View {
+        let vpn = NetworkInfo.vpnAddress()
+        Section {
+            LabeledContent {
+                if vpn == nil {
+                    Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }.controlSize(.small)
+                }
+            } label: {
+                step(1, done: vpn != nil, String(localized: "Turn on a VPN on this Mac and the phone"),
+                     vpn.map { String(localized: "On at this Mac: \($0)") }
+                         ?? String(localized: "Install Tailscale on both and sign in with the same account. Another VPN of your own works too."))
+            }
+            step(2, done: vpn != nil && !state.devices.isEmpty, String(localized: "Connect once with the VPN on"),
+                 String(localized: "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself."))
+            LabeledContent {
+                Button("Open Battery settings") { SystemPermissions.openPane("com.apple.Battery-Settings.extension") }
+                    .controlSize(.small)
+            } label: {
+                step(3, done: false, String(localized: "Keep the Mac awake"),
+                     String(localized: "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options."))
+            }
+        } footer: {
+            Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
+        }
+
+        Section {
+            SettingLabel(symbol: "arrow.down.left.circle", title: String(localized: "Let this Mac take connections"),
+                         detail: String(localized: "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default."))
+            SettingLabel(symbol: "smartphone", title: String(localized: "Keep AndroMac inside the VPN"),
+                         detail: String(localized: "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling."))
+            LabeledContent {
+                Button("Open Machines") { open("https://console.tailscale.com/admin/machines") }.controlSize(.small)
+            } label: {
+                SettingLabel(symbol: "key", title: String(localized: "Stay signed in"),
+                             detail: String(localized: "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away."))
+            }
+        } header: {
+            Text("If you use Tailscale")
+        } footer: {
+            Text("A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac.").formNote()
+        }
+
+        if !state.macEndpoints.isEmpty {
+            Section {
+                TitleDisclosure("This Mac’s addresses") {
+                    ForEach(state.macEndpoints, id: \.self) { endpoint in
+                        LabeledContent {
+                            Button {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(endpoint, forType: .string)
+                            } label: {
+                                Label("Copy address", systemImage: "doc.on.doc").labelStyle(.iconOnly)
+                            }
+                            .controlSize(.small)
+                            .help("Copy address")
+                        } label: {
+                            Text(endpoint).monospaced().textSelection(.enabled)
+                        }
+                    }
+                }
+            } footer: {
+                Text("If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address.").formNote()
+            }
+        }
+    }
+
+    private func step(_ number: Int, done: Bool, _ title: String, _ detail: String) -> some View {
+        SettingLabel(symbol: done ? "checkmark.circle.fill" : "\(number).circle", title: title, detail: detail)
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(done ? Text("Done") : Text(verbatim: ""))
+    }
+
+    private func open(_ page: String) { NSWorkspace.shared.open(URL(string: page)!) }
+}
+
+/// The phone's timers, routes and deliveries: whether they show, where, and from which apps.
+private struct LiveSettings: View {
+    private let live = LiveActivities.shared
+
+    var body: some View {
+        @Bindable var live = live
+        Section {
+            Toggle(isOn: $live.enabled) {
+                SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
+                             detail: String(localized: "Timers, directions, deliveries and downloads, for as long as they last"))
+            }
+            Toggle(isOn: $live.inMenuBar) {
+                SettingLabel(symbol: "menubar.rectangle", title: String(localized: "Show them in the menu bar"),
+                             detail: String(localized: "When off, they are only in the panel."))
+            }
+            .disabled(!live.enabled)
+        } footer: {
+            Text("Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities.").formNote()
+        }
+        Section("Apps") {
+            if live.apps.isEmpty {
+                Text("An app appears here once it has shown a Live Activity.").foregroundStyle(.secondary)
+            }
+            ForEach(live.apps.sorted { $0.value.localizedStandardCompare($1.value) == .orderedAscending }, id: \.key) { pkg, name in
+                Toggle(isOn: Binding(get: { !live.off.contains(pkg) },
+                                     set: { if $0 { live.off.remove(pkg) } else { live.off.insert(pkg) } })) {
+                    HStack(spacing: Theme.Space.small) {
+                        AppIcon(pkg: pkg, fallback: name, size: 22)
+                        Text(verbatim: name)
+                    }
+                }
+            }
+            .disabled(!live.enabled)
         }
     }
 }

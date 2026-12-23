@@ -4,7 +4,6 @@
 "%@ wants to send you a file" = "%@ size bir dosya göndermek istiyor";
 "%lld" = "%lld";
 "%lld / %lld" = "%lld / %lld";
-"%lld entries" = "%lld kayıt";
 "%lld h %lld min" = "%lld sa %lld dk";
 "%lld min" = "%lld dk";
 "%lld sent · %lld received" = "%lld gönderildi · %lld alındı";
@@ -104,7 +103,6 @@
 "Device %@" = "Cihaz %@";
 
 "%@'s battery is low" = "%@ cihazının pili azaldı";
-"%@, %@" = "%@, %@";
 "Copy code %@" = "%@ kodunu kopyala";
 "Copy notification text" = "Bildirim metnini kopyala";
 "Copy this code to the Mac clipboard" = "Bu kodu Mac panosuna kopyala";
@@ -116,7 +114,6 @@
 "Forget" = "Unut";
 "Forget all devices" = "Bütün cihazları unut";
 
-"For VPN addresses, see Settings → Phones." = "VPN adresleri için Ayarlar → Telefonlar’a bak.";
 
 
 "Allow Do Not Disturb access on the phone to silence it" = "Sessize almak için telefonda Rahatsız Etmeyin erişimi ver";
@@ -283,7 +280,6 @@
 "AndroMac is in the menu bar" = "AndroMac menü çubuğunda";
 "Answer calls with the Mac's microphone and speakers" = "Aramaları Mac’in mikrofonu ve hoparlörüyle yanıtla";
 "Back" = "Geri";
-"Battery and media" = "Pil ve medya";
 "Bluetooth" = "Bluetooth";
 "Calls" = "Aramalar";
 "Calls on your Mac" = "Aramalar Mac’te";
@@ -546,7 +542,6 @@
 
 "Hide" = "Gizle";
 "Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
-"Timers, directions, deliveries and downloads, in the menu bar while they last" = "Zamanlayıcılar, yol tarifi, teslimatlar ve indirmeler, sürdükleri sürece menü çubuğunda";
 "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options." = "Uyuyan Mac’e ulaşılamaz. Seçenekler’den, güce bağlıyken otomatik uyumayı kapat.";
 "Accessibility access is off" = "Erişilebilirlik izni kapalı";
 "Away from home" = "Evden uzaktayken";
@@ -554,15 +549,12 @@
 "Disconnected. It connects again by itself within an hour." = "Bağlantı kesildi. Bir saat içinde kendiliğinden yeniden bağlanır.";
 "Get Tailscale…" = "Tailscale’i indir…";
 "Keep the Mac awake" = "Mac uyanık kalsın";
-"No VPN is on" = "Açık VPN yok";
 "Open Battery settings" = "Pil ayarlarını aç";
 "Paired phones can change this Mac’s volume and turn its display off." = "Eşleşmiş telefonlar bu Mac’in sesini değiştirebilir ve ekranını kapatabilir.";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Eşleşmiş telefonlar burada imleci oynatabilir, tıklayabilir ve yazabilir. Yalnızca senin kullandığın telefonlar için aç.";
-"This Mac’s VPN address" = "Bu Mac’in VPN adresi";
 "Track position" = "Parçanın konumu";
 "Trackpad and keyboard" = "Trackpad ve klavye";
 "Turn AndroMac on in System Settings → Privacy & Security → Accessibility." = "Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik’te AndroMac’i aç.";
-"Turn on Tailscale or another VPN of your own on this Mac and the phone, and connect once. After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "Bu Mac’te ve telefonda Tailscale’i ya da kendi VPN’ini aç ve bir kez bağlan. Sonra telefon bu Mac’i her yerden bulur. Bağlantı uçtan uca şifreli kalır, internete hiçbir şey açılmaz.";
 "Volume and display" = "Ses ve ekran";
 
 "Mute microphone" = "Mikrofonu kapat";
@@ -570,3 +562,41 @@
 "Unmute microphone" = "Mikrofonu aç";
 "App icon" = "Uygulama simgesi";
 "Navy" = "Lacivert";
+"A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac." = "Yeni bir Tailscale hesabında başka ayar gerekmez. Erişim kurallarını değiştirdiysen telefonun bu Mac’e ulaşmasına izin ver.";
+"A page you share to this Mac opens in the browser." = "Bu Mac’e paylaştığın sayfa tarayıcıda açılır.";
+"After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "Bundan sonra telefon bu Mac’i her yerden bulur. Bağlantı uçtan uca şifreli kalır, internete hiçbir şey açılmaz.";
+"An app appears here once it has shown a Live Activity." = "Bir uygulama ilk Canlı Etkinliğini gösterince burada görünür.";
+"At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself." = "Evde, aynı Wi-Fi ağında. Telefon bu Mac’in VPN adresini kendisi öğrenir.";
+"Battery" = "Pil";
+"Connect once with the VPN on" = "VPN açıkken bir kez bağlan";
+"Custom values" = "Özel değerler";
+"Fill code" = "Kodu doldur";
+"For VPN addresses, see Settings → Away from home." = "VPN adresleri için Ayarlar → Evden uzaktayken bölümüne bak.";
+"Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities." = "Menü çubuğundakini sağ tıklayarak gizleyebilirsin. Telefonda da Ayarlar → Canlı etkinlikler altında ayrı bir anahtar var.";
+"If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address." = "Telefon bu Mac’i yine de bulamazsa VPN adresini telefonda Ayarlar → Gelişmiş → Mac adresi bölümüne gir.";
+"If you use Tailscale" = "Tailscale kullanıyorsan";
+"In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "Bu Mac’te Tailscale ayarlarındaki “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.";
+"Install Tailscale on both and sign in with the same account. Another VPN of your own works too." = "Tailscale’i ikisine de kur ve aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.";
+"Keep AndroMac inside the VPN" = "AndroMac VPN içinde kalsın";
+"Keyboard" = "Klavye";
+"Let this Mac take connections" = "Bu Mac bağlantı kabul etsin";
+"Live Activities" = "Canlı Etkinlikler";
+"Media" = "Medya";
+"On at this Mac: %@" = "Bu Mac’te açık: %@";
+"On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "Telefonda Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı.";
+"On the phone, open AndroMac and tap Control Mac." = "Telefonda AndroMac’i açıp Mac’i kontrol et’e dokun.";
+"Open links shared from the phone" = "Telefondan paylaşılan bağlantıları aç";
+"Open Machines" = "Machines sayfasını aç";
+"Phone and window" = "Telefon ve pencere";
+"Play the phone’s sound here" = "Telefonun sesini burada çal";
+"Send files…" = "Dosya gönder…";
+"Show them in the menu bar" = "Menü çubuğunda göster";
+"Silence the phone" = "Telefonu sessize al";
+"Stay signed in" = "Oturum açık kalsın";
+"Stop the phone’s sound" = "Telefonun sesini durdur";
+"Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale bir süre sonra cihazların oturumunu kapatır. Machines sayfasında bu Mac için “Disable Key Expiry” seç, yoksa sen dışarıdayken bağlantı kopar.";
+"Timers, directions, deliveries and downloads, for as long as they last" = "Zamanlayıcı, yol tarifi, teslimat ve indirmeler, sürdükleri sürece";
+"Turn on a VPN on this Mac and the phone" = "Bu Mac’te ve telefonda VPN’i aç";
+"When off, they are only in the panel." = "Kapalıyken yalnızca panelde görünürler.";
+"While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";
+"While this Mac is in a call" = "Bu Mac görüşmedeyken";

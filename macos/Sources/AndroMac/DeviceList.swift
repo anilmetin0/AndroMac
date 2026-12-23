@@ -359,29 +359,15 @@ struct DeviceCard: View {
             Spacer(minLength: 0)
             ActionCircle(symbol: "folder.fill",
                          help: String(localized: "Send files to this phone")) {
-                chooseFiles()
+                FileSending.choose(for: device.id)
             }
             .disabled(live?.caps.contains("file") != true)
             .contextMenu {
-                Button(String(localized: "Send files to this phone"), systemImage: "folder") { chooseFiles() }
+                Button(String(localized: "Send files to this phone"), systemImage: "folder") { FileSending.choose(for: device.id) }
                 Divider()
                 Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
             }
             if inWindow { Spacer(minLength: 0) }
-        }
-    }
-
-    /// The same send as a drop on the panel or the share sheet (`FileSending`), from a file picker.
-    private func chooseFiles() {
-        NotificationCenter.default.post(name: AppState.closePanel, object: nil)
-        let picker = NSOpenPanel()
-        picker.allowsMultipleSelection = true
-        picker.canChooseDirectories = false
-        NSApp.activate(ignoringOtherApps: true)
-        let id = device.id
-        picker.begin { response in
-            guard response == .OK else { return }
-            FileSending.send(picker.urls, to: id)
         }
     }
 
@@ -428,6 +414,12 @@ struct DeviceCard: View {
                     Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
                 })
             }
+            let sound = mirror.isPlayingSound(of: device.id)
+            items.append(.action(sound ? String(localized: "Stop the phone’s sound") : String(localized: "Play the phone’s sound here"),
+                                 symbol: sound ? "speaker.slash" : "hifispeaker",
+                                 enabled: !mirror.phase(device.id).busy && (sound || !mirror.isMirroring(device.id))) {
+                mirror.toggleSound(of: device.id, host: live?.host, title: title)
+            })
             // Only a phone that understands it would stay away; an older one dials straight back.
             if live?.caps.contains("disconnect") == true {
                 items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle") {

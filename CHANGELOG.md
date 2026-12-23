@@ -18,20 +18,23 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 
 ### New
 - **Phone apps in their own windows.** Click an app on the new Apps page, or choose Open in a Window on a notification, and the app opens in a window you can resize. The phone's own screen stays as it was.
-- **Live Activities.** Start a timer, a route, a delivery or a download on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over.
+- **Live Activities.** Start a timer, a route, a delivery or a download on the phone and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over. Its own settings page switches single apps off or keeps them in the panel.
 - **Your phone as the Mac's remote.** Set the volume, mute it, turn the display off, or use the phone as a trackpad and keyboard. The trackpad and keyboard stay off until you allow them on the Mac.
 - **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. Clipboard items and notifications open in place, with the whole text and their actions, and both lists grow inside the panel.
-- **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. Copying a verification code takes one click.
+- **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. A verification code takes one click to copy, or **Fill code** types it into the field you are in.
 - **A new icon**, an Android phone in front of a Mac. Choose navy, graphite or light in Settings, on the Mac and on the phone. In the menu bar the phone fills up when yours connects, and again and again while it charges.
 - **The phone app from a QR code.** The Mac's first launch, and the panel until a phone is paired, show a code that downloads the app on the phone. If you start on the phone, its setup shows where to get the Mac app and can send you the link.
 - **Checked by Apple.** The Mac app is signed with an Apple Developer ID and notarized, so macOS opens it without the extra step, and the Keychain stops asking after updates.
-- **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are regrouped, and you can pick light or dark and an accent colour.
+- **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are in new groups, the menu bar has a Phone menu, and you can pick light or dark and an accent colour.
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
-- **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale. A new page on both sides shows the steps and marks the ones that are done.
+- **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale. A new page on both sides shows the steps, marks the ones that are done and says what to check in Tailscale.
 - **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **Disconnect when you want.** One tap on the phone, in its notification or in the Mac's phone menu keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
+- **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
+- **A quiet phone in meetings.** Turn on Silence the phone and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
+- **The phone's sound on the Mac**, without its screen.
 - One × clears a notification, a stack or a whole list, clipboard included, as in Notification Center. On the phone a swipe clears a single copy.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
 - Choose the folder for received files. Files sent together arrive under one notification.
@@ -39,6 +42,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - A keyboard setting for screen mirroring and app windows that types letters such as ş, ğ and ı.
 - AndroMac is ready for more languages. The README shows how far each one is, and [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) shows how to help.
 - The phone's Developer settings can share a bug report. It leaves out file names, addresses and what you copied.
+
+Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities, code filling, opening links, the quiet phone and sound without the screen.
 
 ### Fixed
 - Copies made on the phone reach the Mac without opening the panel, also when they are seconds apart or the link had silently dropped.
