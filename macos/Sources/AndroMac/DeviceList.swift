@@ -726,6 +726,7 @@ struct PhonePage: View {
                 Form {
                     Section {
                         DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
+                            .id(device.id)      // another phone's card starts closed
                     }
                     // The phone stands on the page itself, as This Mac does in About.
                     .listRowBackground(Color.clear)

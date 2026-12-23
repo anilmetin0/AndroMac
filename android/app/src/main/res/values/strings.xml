@@ -275,6 +275,7 @@
         <item quantity="one">Waiting for %2$s · %1$d file</item>
         <item quantity="other">Waiting for %2$s · %1$d files</item>
     </plurals>
+    <string name="file_opening">Opening the files…</string>
     <string name="file_waiting_note">Sends when it connects</string>
     <!-- "skipped" does not change with the count in English or Turkish. -->
     <string name="file_dropped" tools:ignore="PluralsCandidate">Up to 50 files at a time; %1$d skipped</string>
@@ -316,7 +317,8 @@
     <string name="apps_title">App filter</string>
     <string name="apps_forget">Reset the list</string>
     <string name="apps_forget_confirm">The app list and all of your tier choices are deleted. Apps come back to the list as they send new notifications.</string>
-    <string name="apps_empty">No notifications yet. After you allow notification access, apps that send notifications appear here.</string>
+    <string name="apps_empty">No notifications yet</string>
+    <string name="apps_empty_hint">With notification access on, each app appears here after its first notification</string>
     <string name="apps_summary_empty">No apps yet</string>
     <string name="mode_off">Off</string>
     <string name="mode_title_only">Title only</string>
@@ -380,6 +382,7 @@
     <string name="clip_sent">Sent to your Mac</string>
     <string name="clip_sent_from_clipboard">Clipboard sent to your Mac</string>
     <string name="clip_pasted">Copied to the clipboard</string>
+    <string name="clip_off">Clipboard sync is off. You can turn it on in Settings → Clipboard</string>
     <string name="clip_offline">Mac not connected</string>
     <string name="clip_sensitive_blocked">Sensitive content not sent. You can allow it in Settings → Clipboard</string>
     <string name="tile_sub_ready">Send to Mac</string>
@@ -424,6 +427,7 @@
     <!-- clipboard history -->
     <string name="history_title">Clipboard history</string>
     <string name="history_empty">Nothing copied yet</string>
+    <string name="history_empty_hint">Text copied on the Mac or sent from this phone appears here</string>
     <string name="history_send">Send to Mac</string>
     <string name="history_clear_confirm">Clear clipboard history?</string>
     <string name="history_clear">Clear</string>

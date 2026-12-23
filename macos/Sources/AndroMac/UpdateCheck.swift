@@ -105,7 +105,7 @@ final class UpdateCheck: ObservableObject {
         let request = UNNotificationRequest(identifier: "andromac.update-available", content: content, trigger: nil)
         Task {
             do { try await UNUserNotificationCenter.current().add(request) } catch {
-                NSLog("AndroMac: could not post the update notification: \(error.localizedDescription)")
+                NSLog("AndroMac: could not post the update notification: %@", error.localizedDescription)
             }
         }
     }
@@ -227,7 +227,7 @@ final class UpdateCheck: ObservableObject {
         let request = UNNotificationRequest(identifier: "andromac.updated", content: content, trigger: nil)
         Task {
             do { try await UNUserNotificationCenter.current().add(request) } catch {
-                NSLog("AndroMac: could not post the update notification: \(error.localizedDescription)")
+                NSLog("AndroMac: could not post the update notification: %@", error.localizedDescription)
             }
         }
     }

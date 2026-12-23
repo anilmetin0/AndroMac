@@ -306,6 +306,8 @@ final class Updater: ObservableObject {
         guard let prepared, prepared.label == release.label, !refusesLocation(release) else { return }
         phase = .installing
         do {
+            // It may have waited here since it was checked.
+            try Self.checkSignature(of: prepared.app)
             try Self.swap(into: Bundle.main.bundleURL, from: prepared.app, staging: prepared.staging)
             self.prepared = nil                 // the installer script owns these files now
             Store.shared.updateAttempt = Self.attempt(release.label)

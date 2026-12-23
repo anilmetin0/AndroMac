@@ -197,7 +197,6 @@ actor ClipboardWatcher {
         let message = ClipboardMessage(text)
         await Server.shared.sendToClipboardTargets(message)
         await MainActor.run {
-            AppState.shared.lastClipboard = message.text
             ClipboardHistory.shared.record(message.text, direction: .sent)
         }
     }

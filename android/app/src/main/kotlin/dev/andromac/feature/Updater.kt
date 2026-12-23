@@ -245,7 +245,8 @@ object Updater {
                 started = (started - 1).coerceAtLeast(0)
                 // A rotation stops the screen only to start it again at once.
                 if (activity.isChangingConfigurations) return
-                if (started == 0) LauncherIcon.applyPick(app)
+                // Not behind a file picker of ours: changing the icon closes it.
+                if (started == 0 && !comingBack) LauncherIcon.applyPick(app)
                 commitIfAway()
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: android.os.Bundle?) {}

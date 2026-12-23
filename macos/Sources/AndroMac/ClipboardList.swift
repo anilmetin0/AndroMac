@@ -36,8 +36,9 @@ struct ClipboardList: View {
                                 }
                             }
                             .equatable()
-                            // As in the panel and the notification history: swiped left, Clear.
-                            .swipeToRemove { remove(entry) }
+                            // As in the panel and the notification history: swiped left, Clear. Two fingers
+                            // only: a mouse's drag would end in a click, and a click copies.
+                            .swipeToRemove(pointer: false) { remove(entry) }
                             .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
                                                       bottom: Theme.Space.tight, trailing: Theme.Space.small))
                             .listRowBackground(Color.clear)

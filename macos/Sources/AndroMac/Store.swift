@@ -413,7 +413,7 @@ final class Store: @unchecked Sendable {
             else { try SMAppService.mainApp.unregister() }
             return nil
         } catch {
-            NSLog("AndroMac: could not set launch at login — \(error.localizedDescription)")
+            NSLog("AndroMac: could not set launch at login — %@", error.localizedDescription)
             return error
         }
     }
@@ -557,7 +557,7 @@ final class Store: @unchecked Sendable {
         for query in [baseQuery(), protectedQuery()] {
             let status = SecItemDelete(query as CFDictionary)   // every matching item
             if ![errSecSuccess, errSecItemNotFound, errSecMissingEntitlement].contains(status) {
-                NSLog("AndroMac: Keychain delete failed (\(status))")
+                NSLog("AndroMac: Keychain delete failed (%d)", status)
             }
         }
         flags { cachedKey = nil; deniedFlag = false; lockedFlag = false }
@@ -633,7 +633,7 @@ final class Store: @unchecked Sendable {
         var status = keychainAdd(data, to: protectedQuery())
         if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery()) }
         if status != errSecSuccess {
-            NSLog("AndroMac: Keychain write failed (\(status))")
+            NSLog("AndroMac: Keychain write failed (%d)", status)
         }
     }
 }
