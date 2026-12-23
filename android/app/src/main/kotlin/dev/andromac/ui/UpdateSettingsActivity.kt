@@ -270,7 +270,7 @@ class UpdateSettingsActivity : ComponentActivity() {
     }
 }
 
-// ---------------------------------------------------------------- shared with MainActivity
+// ---------------------------------------------------------------- shared with HomeActivity
 
 /**
  * Debug builds only, for checking the update screens without a newer signed APK: a release

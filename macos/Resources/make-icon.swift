@@ -4,17 +4,31 @@
 
 // Generates the app icon from source: the repository keeps no binary image files.
 // build.sh compiles and invokes it:  make-icon <output.iconset directory>
+// and, for the icons to choose from in Settings:  make-icon <output.png> navy|graphite|light
 //
-// Design: the phone in front of the Mac, on a navy square, standing on the same line. The screen is
-// 56 x 38 like a MacBook's and in the middle of its base; the phone is 16.5 x 33 and ends where the
-// base would. The mark is 0.72 of the square wide, in its exact middle.
+// Design: an Android phone in front of a Mac, standing on the same line. The proportions are the
+// devices' own: the screen is 54 x 38 (a MacBook's lid, 1.41), the phone 15.2 x 31.6 (2.09). Lines
+// are 5 thick and everything that does not touch is 3 apart. The mark is 0.72 of the square wide,
+// in its exact middle.
 //
 // docs/images/icon.svg and the Android launcher icon (android/app/src/main/res/drawable/
 // ic_launcher_foreground.xml) draw the same outlines from the same coordinates.
 import AppKit
 
 let out = CommandLine.arguments.dropFirst().first ?? "AppIcon.iconset"
-try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+
+func colour(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
+    NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: alpha)
+}
+
+/// The square from top to bottom, the Mac, and the phone from top to bottom.
+struct Style { let top, bottom, mac, phoneTop, phoneBottom: Int }
+let styles = [
+    "navy": Style(top: 0x2A5385, bottom: 0x11233A, mac: 0xFFFFFF, phoneTop: 0x5FE8A0, phoneBottom: 0x34D07F),
+    "graphite": Style(top: 0x3A4048, bottom: 0x171A1F, mac: 0xFFFFFF, phoneTop: 0x5FE8A0, phoneBottom: 0x34D07F),
+    "light": Style(top: 0xFFFFFF, bottom: 0xE3E9F1, mac: 0x1D3B62, phoneTop: 0x38CE82, phoneBottom: 0x1FAE66),
+]
+let style = styles[CommandLine.arguments.dropFirst(2).first ?? "navy"]!
 
 /// In a headless process (no NSApplication) the only reliable way is drawing into an explicit
 /// bitmap context.
@@ -33,36 +47,29 @@ func bitmap(_ px: Int, draw: (NSRect) -> Void) -> NSBitmapImageRep {
 }
 
 /// The space the mark is drawn in, y down.
-let markSize = NSSize(width: 66, height: 46)
+let markSize = NSSize(width: 67.7, height: 46)
+let phone = NSBezierPath(roundedRect: NSRect(x: 52.5, y: 14.4, width: 15.2, height: 31.6), xRadius: 4.2, yRadius: 4.2)
 
-/// The Mac: screen and base, cut off 4 before the phone that stands in front of them.
-func mac() -> NSBezierPath {
-    let path = NSBezierPath()
-    // The screen's outline, 6 thick: along the outside, then back along the inside.
-    path.move(to: NSPoint(x: 61, y: 9))
-    path.appendArc(from: NSPoint(x: 61, y: 0), to: NSPoint(x: 5, y: 0), radius: 9)
-    path.appendArc(from: NSPoint(x: 5, y: 0), to: NSPoint(x: 5, y: 38), radius: 9)
-    path.appendArc(from: NSPoint(x: 5, y: 38), to: NSPoint(x: 45.5, y: 38), radius: 9)
-    path.line(to: NSPoint(x: 45.5, y: 38))
-    path.line(to: NSPoint(x: 45.5, y: 32))
-    path.appendArc(from: NSPoint(x: 11, y: 32), to: NSPoint(x: 11, y: 6), radius: 3)
-    path.appendArc(from: NSPoint(x: 11, y: 6), to: NSPoint(x: 55, y: 6), radius: 3)
-    path.appendArc(from: NSPoint(x: 55, y: 6), to: NSPoint(x: 55, y: 9), radius: 3)
-    path.close()
-    // The base.
-    path.move(to: NSPoint(x: 45.5, y: 40))
-    path.appendArc(from: NSPoint(x: 0, y: 40), to: NSPoint(x: 0, y: 46), radius: 3)
-    path.appendArc(from: NSPoint(x: 0, y: 46), to: NSPoint(x: 45.5, y: 46), radius: 3)
-    path.line(to: NSPoint(x: 45.5, y: 46))
-    path.close()
-    return path
+/// The Mac: its faintly lit screen, its frame and its base. The phone in front
+/// keeps 3 clear around itself.
+func drawMac() {
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    let clear = NSBezierPath(rect: NSRect(x: -5, y: -5, width: 90, height: 70))
+    clear.append(NSBezierPath(roundedRect: NSRect(x: 49.5, y: 11.4, width: 40, height: 50), xRadius: 7.2, yRadius: 7.2))
+    clear.windingRule = .evenOdd
+    clear.addClip()
+
+    let inside = NSBezierPath(roundedRect: NSRect(x: 10, y: 5, width: 44, height: 28), xRadius: 3, yRadius: 3)
+    colour(style.mac, 0.12).setFill()
+    inside.fill()
+    let frame = NSBezierPath(roundedRect: NSRect(x: 5, y: 0, width: 54, height: 38), xRadius: 8, yRadius: 8)
+    frame.append(inside)
+    frame.windingRule = .evenOdd
+    colour(style.mac).setFill()
+    frame.fill()
+    NSBezierPath(roundedRect: NSRect(x: 0, y: 41, width: 64, height: 5), xRadius: 2.5, yRadius: 2.5).fill()
 }
-
-func phone() -> NSBezierPath {
-    NSBezierPath(roundedRect: NSRect(x: 49.5, y: 13, width: 16.5, height: 33), xRadius: 5, yRadius: 5)
-}
-
-let mint = NSColor(srgbRed: 0.455, green: 0.894, blue: 0.808, alpha: 1)   // #74E4CE
 
 func render(_ px: Int) -> Data {
     let size = CGFloat(px)
@@ -72,32 +79,30 @@ func render(_ px: Int) -> Data {
         let rect = bounds.insetBy(dx: inset, dy: inset)
         let square = NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225)
 
-        // The Android background's gradient: #2A5385 at the top, #11233A at the bottom.
-        NSGradient(colors: [
-            NSColor(srgbRed: 0.165, green: 0.325, blue: 0.522, alpha: 1),
-            NSColor(srgbRed: 0.067, green: 0.137, blue: 0.227, alpha: 1),
-        ])!.draw(in: square, angle: -90)
+        NSGradient(colors: [colour(style.top), colour(style.bottom)])!.draw(in: square, angle: -90)
 
         // Thin inner border: keeps the edge visible on dark desktops.
-        NSColor.white.withAlphaComponent(0.14).setStroke()
+        (style.mac == 0xFFFFFF ? NSColor.white.withAlphaComponent(0.14) : NSColor.black.withAlphaComponent(0.08)).setStroke()
         square.lineWidth = max(1, size * 0.008)
         square.stroke()
 
         // The mark's own space onto the middle of the square (flip y).
         let scale = rect.width * 0.72 / markSize.width
-        var transform = AffineTransform(translationByX: rect.midX - markSize.width * scale / 2,
-                                        byY: rect.midY + markSize.height * scale / 2)
-        transform.scale(x: scale, y: -scale)
-
-        for (path, colour) in [(mac(), NSColor.white), (phone(), mint)] {
-            path.transform(using: transform)
-            colour.setFill()
-            path.fill()
-        }
+        let context = NSGraphicsContext.current!.cgContext
+        context.translateBy(x: rect.midX - markSize.width * scale / 2, y: rect.midY + markSize.height * scale / 2)
+        context.scaleBy(x: scale, y: -scale)
+        drawMac()
+        NSGradient(colors: [colour(style.phoneTop), colour(style.phoneBottom)])!.draw(in: phone, angle: 90)
     }
     guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("could not produce PNG") }
     return png
 }
+
+if out.hasSuffix(".png") {
+    try render(512).write(to: URL(fileURLWithPath: out))
+    exit(0)
+}
+try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
 
 // The names iconutil expects.
 let sizes: [(String, Int)] = [

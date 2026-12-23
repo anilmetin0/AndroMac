@@ -91,13 +91,46 @@
         android:theme="@style/AppTheme">
 
         <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true" />
+
+        <!--
+            One entry per launcher icon, exactly one of them enabled (ui/LauncherIcon.kt). The first
+            keeps the name the main screen had until 2.0, so home screen shortcuts outlive the update.
+        -->
+        <activity-alias
             android:name=".ui.MainActivity"
+            android:targetActivity=".ui.HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".ui.GraphiteIcon"
+            android:targetActivity=".ui.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_graphite"
+            android:roundIcon="@mipmap/ic_launcher_graphite">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ui.LightIcon"
+            android:targetActivity=".ui.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light"
+            android:roundIcon="@mipmap/ic_launcher_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- The setup flow: once on first launch, then from Settings. -->
         <activity

@@ -333,7 +333,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Devices**: Connection, Away from home and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Live activities**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
+| Settings | **Devices**: Connection, Away from home and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Live activities**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, App icon, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget this Mac**. The phone always reconnects by itself. Addresses are in Connection help. |
@@ -347,6 +347,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 | Calls on your Mac | Asks for Nearby devices. Once it is allowed, the row opens Android's Bluetooth settings. See [Bluetooth calls](#bluetooth-calls). |
 | Away from home | The three steps for using AndroMac over a VPN, each marked when it is done. See [Away from home](#away-from-home). |
 | Setup guide | The first-launch setup again. See [First launch](#first-launch). |
+| App icon | Navy, graphite or light. It changes when you leave AndroMac. Some launchers drop the home screen shortcut when it changes; add it again. |
 | Language | Android's per-app language picker, with English and Turkish. |
 
 ### On the Mac
@@ -371,7 +372,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. |
 | Clipboard | Clipboard history. Click to copy, right-click to send back or clear. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
-| General | **Open at login**, **Show battery percentage in the menu bar**, and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
+| General | **Open at login**, **Show battery percentage in the menu bar**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
 | Phones | This Mac’s name and copyable connection addresses, then every paired phone with its status and when it was last seen, and **Forget**. **Battery and media** has the switches for the phone's battery, what is playing and Live Activities, the low-battery alert and its threshold (10, 15, 20 or 30 percent). **Control from the phone** has **Volume and display** (on) and **Trackpad and keyboard** (off), see [Control the Mac from the phone](#control-the-mac-from-the-phone). A QR code downloads the app on the phone; it is first on the page until one is paired. |
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | **Receive files** and **Accept files automatically** (on by default). |

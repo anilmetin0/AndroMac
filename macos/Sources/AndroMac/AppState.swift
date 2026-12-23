@@ -291,6 +291,7 @@ final class AppState: ObservableObject {
         // 14 activation is cooperative, and a request made 100 ms later, after the panel closed,
         // was refused, so the window opened behind the app in front.
         NSApp.setActivationPolicy(.regular)
+        DockIcon.apply()
         NSApp.activate()
         NotificationCenter.default.post(name: Self.closePanel, object: nil)
         if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
@@ -364,6 +365,7 @@ final class AppState: ObservableObject {
     /// window hands them back (AppDelegate).
     static func bringForward(_ window: NSWindow) {
         NSApp.setActivationPolicy(.regular)
+        DockIcon.apply()
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
         // Activation is cooperative since macOS 14 and is refused once the click that asked for

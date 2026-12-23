@@ -270,9 +270,9 @@ class OnboardingActivity : ComponentActivity() {
     /** Back to the main screen, under which this flow usually runs; [pair] opens the Mac picker there. */
     private fun openMain(pair: Boolean) {
         startActivity(
-            Intent(this, MainActivity::class.java)
+            Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(MainActivity.EXTRA_PAIR, pair)
+                .putExtra(HomeActivity.EXTRA_PAIR, pair)
         )
         finish()
     }

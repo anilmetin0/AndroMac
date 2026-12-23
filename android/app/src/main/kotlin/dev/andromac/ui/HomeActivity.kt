@@ -46,7 +46,7 @@ import org.json.JSONObject
  * four sync switches and the clipboard. Everything else is behind the Settings icon; the guide
  * and diagnostics stay behind the info icon once paired.
  */
-class MainActivity : ComponentActivity() {
+class HomeActivity : ComponentActivity() {
 
     private lateinit var store: Store
 

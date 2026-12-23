@@ -31,16 +31,17 @@ import dev.andromac.ui.theme.AndroMacSize
 fun DeviceMark(connected: Boolean, color: Color, modifier: Modifier = Modifier) {
     val fill = animateFloatAsState(if (connected) 1f else 0f, MaterialTheme.motionScheme.slowEffectsSpec(), label = "phone")
     val mac = remember { PathParser().parsePathString(MAC).toPath() }
-    Canvas(modifier.width(AndroMacSize.cardMark).aspectRatio(66f / 46f)) {
-        scale(size.width / 66f, Offset.Zero) {
+    Canvas(modifier.width(AndroMacSize.cardMark).aspectRatio(67.7f / 46f)) {
+        scale(size.width / 67.7f, Offset.Zero) {
             drawPath(mac, color)
-            drawRoundRect(color, Offset(51.25f, 14.75f), Size(13f, 29.5f), CornerRadius(3.25f), Stroke(3.5f))
-            clipRect(top = 46f - 33f * fill.value, right = 66f, bottom = 46f) {
-                drawRoundRect(color, Offset(49.5f, 13f), Size(16.5f, 33f), CornerRadius(5f))
+            drawRoundRect(color, Offset(54f, 15.9f), Size(12.2f, 28.6f), CornerRadius(2.7f), Stroke(3f))
+            clipRect(top = 46f - 31.6f * fill.value, right = 67.7f, bottom = 46f) {
+                drawRoundRect(color, Offset(52.5f, 14.4f), Size(15.2f, 31.6f), CornerRadius(4.2f))
             }
         }
     }
 }
 
-private const val MAC = "M61,9 A9,9 0 0 0 52,0 H14 A9,9 0 0 0 5,9 V29 A9,9 0 0 0 14,38 H45.5 V32 H14 A3,3 0 0 1 11,29 V9 " +
-    "A3,3 0 0 1 14,6 H52 A3,3 0 0 1 55,9 Z M45.5,40 H3 A3,3 0 0 0 3,46 H45.5 Z"
+private const val MAC = "M59,11.4 V8 A8,8 0 0 0 51,0 H13 A8,8 0 0 0 5,8 V30 A8,8 0 0 0 13,38 H49.5 V33 H13 A3,3 0 0 1 10,30 V8 A3,3 0 0 1 13,5 " +
+    "H51 A3,3 0 0 1 54,8 V11.93 A7.2,7.2 0 0 1 56.7,11.4 Z " +
+    "M49.5,41 H2.5 A2.5,2.5 0 0 0 2.5,46 H49.5 Z"

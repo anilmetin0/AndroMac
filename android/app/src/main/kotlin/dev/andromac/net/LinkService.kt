@@ -50,7 +50,7 @@ import dev.andromac.core.Version
 import dev.andromac.ui.currentVersion
 import dev.andromac.ui.updateInBackgroundIfDue
 import dev.andromac.ui.updateNow
-import dev.andromac.ui.MainActivity
+import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.followUpdateChannel
 import org.json.JSONObject
 import java.io.IOException
@@ -815,7 +815,7 @@ class LinkService : Service() {
         val open = PendingIntent.getActivity(
             this, 0,
             // The screen that is open, not another one on top of it with every tap.
-            Intent(this, MainActivity::class.java)
+            Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

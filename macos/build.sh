@@ -47,9 +47,11 @@ if [[ ! -f "$ICNS" || Resources/make-icon.swift -nt "$ICNS" ]]; then
     # `swift script.swift` (the interpreter) crashes on beta toolchains; compiling and running is reliable.
     swiftc -O Resources/make-icon.swift -o build/make-icon
     build/make-icon build/AppIcon.iconset >/dev/null
+    for style in navy graphite light; do build/make-icon "build/Icon-$style.png" "$style"; done
     iconutil -c icns build/AppIcon.iconset -o "$ICNS"
 fi
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
+cp build/Icon-{navy,graphite,light}.png "$APP/Contents/Resources/"     # Settings > App icon
 
 # The same icon as an asset catalog (CFBundleIconName). Notification Center looks the icon up by
 # bundle identifier, and on macOS 26 that lookup finds only Assets.car: with the .icns alone every

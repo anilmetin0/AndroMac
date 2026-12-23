@@ -24,6 +24,7 @@ import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.feature.UpdateCheck.Problem
 import dev.andromac.feature.UpdateCheck.Step
+import dev.andromac.ui.LauncherIcon
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -243,7 +244,9 @@ object Updater {
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
                 // A rotation stops the screen only to start it again at once.
-                if (!activity.isChangingConfigurations) commitIfAway()
+                if (activity.isChangingConfigurations) return
+                if (started == 0) LauncherIcon.applyPick(app)
+                commitIfAway()
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: android.os.Bundle?) {}
             override fun onActivityResumed(activity: Activity) { comingBack = false }
