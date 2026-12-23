@@ -37,7 +37,8 @@ Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroM
 
 Telefonda [yayın sayfasını](https://github.com/anilmetin0/AndroMac/releases/latest) aç,
 `AndroMac-<sürüm>-android.apk` dosyasına dokun ve Android sorduğunda tarayıcından kuruluma izin
-ver.
+ver. Google Play Protect dosya için uyarabilir, çünkü Google Play dışından gelip bildirimleri ve
+mesajları okuyabilen uygulama azdır. Yalnızca dosyayı bu depodan ya da sitesinden aldıysan devam et.
 
 Mac'ten, telefon adb ile bağlıyken ve [GitHub CLI](https://cli.github.com) kuruluyken:
 
