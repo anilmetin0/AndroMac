@@ -50,29 +50,21 @@ if [[ ! -f "$ICNS" || Resources/make-icon.swift -nt "$ICNS" ]]; then
     for style in navy graphite light; do build/make-icon "build/Icon-$style.png" "$style"; done
     iconutil -c icns build/AppIcon.iconset -o "$ICNS"
 fi
-cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 cp build/Icon-{navy,graphite,light}.png "$APP/Contents/Resources/"     # Settings > App icon
 
-# The same icon as an asset catalog (CFBundleIconName). Notification Center looks the icon up by
-# bundle identifier, and on macOS 26 that lookup finds only Assets.car: with the .icns alone every
-# banner showed the blank app template. The .icns stays for older systems and for Finder.
-CATALOG="build/Assets.xcassets/AppIcon.appiconset"
-rm -rf build/Assets.xcassets && mkdir -p "$CATALOG"
-cp build/AppIcon.iconset/*.png "$CATALOG/"
-images=()
-for size in 16 32 128 256 512; do
-    images+=("{\"idiom\":\"mac\",\"size\":\"${size}x${size}\",\"scale\":\"1x\",\"filename\":\"icon_${size}x${size}.png\"}")
-    images+=("{\"idiom\":\"mac\",\"size\":\"${size}x${size}\",\"scale\":\"2x\",\"filename\":\"icon_${size}x${size}@2x.png\"}")
-done
-(IFS=,; echo "{\"images\":[${images[*]}],\"info\":{\"version\":1,\"author\":\"xcode\"}}") > "$CATALOG/Contents.json"
+# The same icon in Icon Composer's layers (CFBundleIconName): macOS 26 and later draw it light, dark,
+# clear or tinted, as System Settings says. Notification Center needs it too: it looks the icon up by
+# bundle identifier and finds only Assets.car there. The .icns stays for older systems.
+rm -rf build/Assets.xcassets && mkdir -p build/Assets.xcassets
 # The GitHub mark beside the version, a template image: it takes the text colour it sits in.
 MARK="build/Assets.xcassets/GitHubMark.imageset"
 mkdir -p "$MARK" && cp Resources/GitHubMark.svg "$MARK/"
 echo '{"images":[{"idiom":"universal","filename":"GitHubMark.svg"}],"info":{"version":1,"author":"xcode"},"properties":{"preserves-vector-representation":true,"template-rendering-intent":"template"}}' \
     > "$MARK/Contents.json"
-xcrun actool build/Assets.xcassets --compile "$APP/Contents/Resources" --platform macosx \
+xcrun actool build/Assets.xcassets Resources/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
     --minimum-deployment-target 14.0 --app-icon AppIcon \
     --output-partial-info-plist build/assets-info.plist >/dev/null
+cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"     # over the one actool writes
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$PLIST" 2>/dev/null \
     || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$PLIST"
 

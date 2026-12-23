@@ -11,7 +11,7 @@
 // are 5 thick and everything that does not touch is 3 apart. The mark is 0.72 of the square wide,
 // in its exact middle.
 //
-// docs/images/icon.svg and the Android launcher icon (android/app/src/main/res/drawable/
+// Resources/AppIcon.icon (macOS 26 and later), docs/images/icon.svg and the Android launcher icon (android/app/src/main/res/drawable/
 // ic_launcher_foreground.xml) draw the same outlines from the same coordinates.
 import AppKit
 
