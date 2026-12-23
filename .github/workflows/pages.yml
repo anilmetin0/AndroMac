@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir -p download
           gh release download --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dl" \
-            --pattern '*-macOS-arm64.dmg' --pattern '*-android.apk'
-          mv "$RUNNER_TEMP"/dl/*-macOS-arm64.dmg download/AndroMac-macOS-arm64.dmg
+            --pattern '*-macOS.dmg' --pattern '*-android.apk'
+          mv "$RUNNER_TEMP"/dl/*-macOS.dmg download/AndroMac-macOS-arm64.dmg
           mv "$RUNNER_TEMP"/dl/*-android.apk download/AndroMac-android.apk
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

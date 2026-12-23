@@ -11,7 +11,7 @@ cask "andromac" do
   version "1.12.0"
   sha256 "9aae5da6776d15264392d7ef9cfd08c3f832301040e40da76747d07f7477b0c3"
 
-  url "https://github.com/anilmetin0/AndroMac/releases/download/v#{version}/AndroMac-#{version}-macOS-arm64.dmg"
+  url "https://github.com/anilmetin0/AndroMac/releases/download/v#{version}/AndroMac-#{version}-macOS.dmg"
   name "AndroMac"
   desc "Sync battery, clipboard, notifications, media and files with Android phones"
   homepage "https://github.com/anilmetin0/AndroMac"
@@ -34,12 +34,4 @@ cask "andromac" do
     "~/Library/Application Support/AndroMac",
     "~/Library/Preferences/dev.andromac.plist",
   ]
-
-  caveats <<~EOS
-    AndroMac is signed with its own self-signed certificate and not notarized,
-    so macOS refuses the first launch.
-    Clear the quarantine flag once:
-      xattr -dr com.apple.quarantine /Applications/AndroMac.app
-    or press "Open Anyway" in System Settings > Privacy & Security after the first try.
-  EOS
 end

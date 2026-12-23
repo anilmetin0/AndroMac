@@ -70,9 +70,6 @@ Out of scope:
 - An attacker who already has code execution, root or physical unlocked access to either device.
 - Denial of service on the local network. Anyone on your Wi-Fi can already flood it, and the
   design accepts a dropped connection as normal, since it reconnects on a backoff ladder.
-- The absence of macOS notarization. Release builds are signed with AndroMac's own self-signed
-  certificate and are not notarized, which is documented in the README and is a distribution
-  choice.
 - Traffic analysis that reveals that two devices are talking, or roughly how often. The frame
   length is visible on the wire by design.
 - Findings from an automated scanner with no demonstrated impact.

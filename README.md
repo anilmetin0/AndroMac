@@ -55,10 +55,7 @@ Apple Silicon, macOS 14 or later. Paste this into Terminal:
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
 ```
-
-The app is not notarized, so the `xattr` line is needed once to let macOS open it.
 
 The app updates itself. To update manually with Homebrew: `brew upgrade --cask andromac`.
 
@@ -67,12 +64,8 @@ builds. Installing one cask removes the other.
 
 ### Mac, without Homebrew
 
-Download `AndroMac-<version>-macOS-arm64.dmg` from [releases](https://github.com/anilmetin0/AndroMac/releases/latest), drag AndroMac to
-Applications, then run:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
-```
+Download `AndroMac-<version>-macOS.dmg` from [releases](https://github.com/anilmetin0/AndroMac/releases/latest)
+and drag AndroMac to Applications.
 
 ### Android
 

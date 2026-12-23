@@ -31,7 +31,7 @@ release job, on one of two channels.
 | Tag | `v<VERSION>` | `nightly`, moved to every new build |
 | Title | `AndroMac <VERSION>` | `AndroMac nightly <YYYY-MM-DD> (<sha>)` |
 | Marked | Latest | Pre-release, never latest |
-| Assets | `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | `AndroMac-nightly-macOS-arm64.dmg`, `AndroMac-nightly-android.apk`, `SHA256SUMS.txt` |
+| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `nightly` for the version |
 | Notes | The `## <VERSION>` section of `CHANGELOG.md`, then the features and fixes since the previous version's tag | The features and fixes since `v<VERSION>` |
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
@@ -87,7 +87,7 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
 ## Homebrew and Obtainium
 
 - `Casks/andromac.rb` carries the version and downloads
-  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS-arm64.dmg`. It changes with `VERSION`,
+  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS.dmg`. It changes with `VERSION`,
   and CI fails when the two disagree. Its `sha256` is `:no_check` until `v<VERSION>` is
   published, and CI fails when a new version carries a pinned one. `scripts/pin-cask.sh` then
   pins the checksum from the release's `SHA256SUMS.txt`, after checking it against the DMG the
@@ -105,20 +105,23 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
   the secrets the APK is signed with a debug key
   that changes every run, and Android refuses to upgrade an installation signed with a
   different key.
-- macOS: the bundle is signed with the self-signed certificate in the `MACOS_SIGNING_*`
-  secrets, created by `scripts/setup-macos-signing.sh`. It is not a Developer ID certificate, so
-  the app is not notarized and the first-launch step in the README stays. Without a Developer ID
-  the Keychain can still ask once after an update, and one "Always Allow" answers it. Without the
-  secrets the build is signed ad-hoc.
+- macOS: every release has two images of the same app.
+  - `AndroMac-<VERSION>-macOS.dmg` is signed with the Developer ID and notarized by Apple. The
+    website, the casks and the updater since 2.0 take this one. Only this build puts the phone
+    app's icon on a notification and keeps its key in the keychain that never asks. It needs the
+    `DEVELOPER_ID_*` and `NOTARY_*` secrets, set by `scripts/setup-notarization.sh` (`--check`
+    only tests the files). A refused notarization stops the release, with Apple's log in the run.
+  - `AndroMac-<VERSION>-macOS-arm64.dmg` is signed with the self-signed certificate of the
+    `MACOS_SIGNING_*` secrets (`scripts/setup-macos-signing.sh`). The updater up to 1.12.0 takes
+    only this name and this signature; the copy it installs moves to the other image with the next
+    update.
 
-- macOS with the Developer ID: `CODESIGN_IDENTITY="Developer ID Application: …"`, its
-  `CODESIGN_KEYCHAIN` and `CODESIGN_PROFILE` (the "AndroMac Developer ID" provisioning profile)
-  make `build.sh` sign with `Resources/DeveloperID.entitlements`. Only that build puts the phone
-  app's icon on a notification and keeps its key in the keychain that never asks. Copies up to
-  1.12.0 refuse it, so it is published beside the self-signed image, never instead of it, as
-  `AndroMac-<VERSION>-macOS.dmg`; from 2.0.0 the updater takes that one first.
+  With neither certificate, as in a fork, the build is signed ad-hoc. To make the notarized image
+  by hand, run `macos/build.sh` and `macos/scripts/make-dmg.sh` with the variables they name. The
+  Developer ID certificate, the profile and the App Store Connect key are renewed in the Apple
+  Developer account; run the setup script again afterwards.
 
-Both scripts keep their key and its password in `~/.andromac/` on the machine that ran them and
+The setup scripts keep their keys and passwords in `~/.andromac/` on the machine that ran them and
 never in the repository. Back that directory up: a lost Android key closes the upgrade path, and
 a new Mac certificate means one more Keychain prompt for every user.
 

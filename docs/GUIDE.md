@@ -18,20 +18,15 @@ Homebrew asks you to trust it:
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac    # or andromac@nightly for the newest build
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
 ```
 
-Without Homebrew, download `AndroMac-<version>-macOS-arm64.dmg`, open it, drag `AndroMac.app` to
-**Applications**, and run the `xattr` line above.
-
-The app is not notarized by Apple, so macOS blocks the first launch. The `xattr` line fixes that
-once. You can also open the app, let macOS refuse it, and press **Open Anyway** in **System
-Settings → Privacy & Security**.
+Without Homebrew, download `AndroMac-<version>-macOS.dmg`, open it and drag `AndroMac.app` to
+**Applications**.
 
 On first launch:
 
-1. Answer **Always Allow** to the Keychain prompt. If you decline, the app still runs and the panel
-   tells you it is using a temporary key.
+1. If you used AndroMac 1.x on this Mac, answer **Always Allow** to the Keychain prompt. If you
+   decline, the app still runs and the panel tells you it is using a temporary key.
 2. Answer **Allow** to the Local Network prompt. Without it the phone cannot find the Mac.
    The [welcome window](#first-launch) asks for it too.
 3. AndroMac lives in the menu bar, not the Dock. Click its icon, a phone in front of a Mac, to open the panel.
@@ -397,7 +392,7 @@ Enable full charge alerts in **Phones → Battery and media**. Connecting an alr
 | It connects, then drops | Battery optimization exemption on the phone, and AP isolation on the router. |
 | Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Off. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
 | The phone warns that the Mac's key changed | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Devices. |
-| The Keychain asks again after an update | Release builds are not signed with an Apple Developer ID, so the Keychain may ask once per update. Answer **Always Allow**. |
+| The Keychain asks after the update from 1.x | AndroMac moves its key to a place that belongs to the app and needs the old one once. Answer **Always Allow**; later updates do not ask. |
 | The phone's clipboard does not reach the Mac by itself | That is the Android limit [described above](#why-the-phone-clipboard-is-fetched). Open the Mac panel, or open AndroMac on the phone. Granting **Display over other apps** makes it work without a tap. |
 | Silencing the phone from the Mac does nothing | Grant **Do Not Disturb access** on the phone. |
 | Screen mirroring asks for Wireless debugging | Turn on **Wireless debugging** in Developer options with the phone on the same Wi-Fi, or connect a USB cable with USB debugging on. The first time, type the code from **Pair device with pairing code** into the panel. |
