@@ -15,6 +15,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
@@ -33,6 +35,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.text.NumberFormat
 
 /**
  * File transfer in both directions (PROTOCOL §5 `file_*`), one transfer at a time per direction.
@@ -581,9 +584,18 @@ object FileTransfer {
                 .setProgress(100, pct, false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .asLiveUpdate(NumberFormat.getPercentInstance().format(pct / 100.0))
                 .addAction(actionButton(ctx, R.string.file_cancel, cancel, id))
                 .build()
         )
+    }
+
+    /** Android 16 and later: a chip in the status bar with [chip], and a place on the lock screen. */
+    private fun Notification.Builder.asLiveUpdate(chip: String) = apply {
+        if (Build.VERSION.SDK_INT < 36) return@apply
+        setShortCriticalText(chip)
+        // By key: the setter came with 36.1, the system reads the extra on 36.0 too.
+        addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
     }
 
     private fun notify(ctx: Context, notifId: Int, titleRes: Int, name: String, ongoing: Boolean) {
