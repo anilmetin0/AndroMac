@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+import AndroMacKit
+import Combine
+import Foundation
+import WidgetKit
+
+/// Keeps the desktop widget's data current. Nothing here runs on a timer: it follows the phones'
+/// own changes, and only one the widget shows reaches the disk.
+@MainActor
+enum PhoneWidget {
+    private static var watching: AnyCancellable?
+    private static var last: PhoneSnapshot?
+
+    static func start() {
+        // Only the notarized app carries the widget; a self-signed copy has no app group to share.
+        let widget = Bundle.main.builtInPlugInsURL?.appending(path: "AndroMacWidget.appex")
+        guard !DemoMode.isOn, let widget, FileManager.default.fileExists(atPath: widget.path) else { return }
+        let state = AppState.shared
+        watching = state.$devices.map { _ in }.merge(with: state.$pairedDevicesChanged.map { _ in })
+            // Published before the change lands, and a connecting phone sends several at once.
+            .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+            .sink { MainActor.assumeIsolated { update() } }
+    }
+
+    /// The widget outlives the app; no phone is connected to one that is not running.
+    static func quit() {
+        guard watching != nil, var now = last else { return }
+        for index in now.phones.indices {
+            now.phones[index].connected = false
+            now.phones[index].level = nil
+            now.phones[index].charging = false
+        }
+        try? now.write()
+        WidgetCenter.shared.reloadTimelines(ofKind: PhoneSnapshot.widgetKind)
+    }
+
+    private static func update() {
+        let live = AppState.shared.devices
+        let now = PhoneSnapshot(phones: Store.shared.pairedDevices.map { device in
+            let phone = live.first { $0.id == device.id }
+            return .init(id: device.id, name: DeviceCard.name(device, phone), level: phone?.battery?.level,
+                         charging: phone?.battery?.charging ?? false, connected: phone != nil)
+        })
+        guard now != last else { return }
+        do { try now.write() } catch { return NSLog("AndroMac: the widget's data could not be written: %@", error.localizedDescription) }
+        last = now
+        WidgetCenter.shared.reloadTimelines(ofKind: PhoneSnapshot.widgetKind)
+    }
+}

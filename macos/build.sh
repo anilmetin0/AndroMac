@@ -99,10 +99,27 @@ iconutil -c icns build/ShareIcon.iconset -o "$EXTENSION/Contents/Resources/AppIc
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$EXTENSION/Contents/Info.plist"
 cp -R Resources/Localization/*.lproj "$EXTENSION/Contents/Resources/"
 
+# The battery widget shares a folder with the app through an app group, which only a copy signed by
+# the team can open, so only that one carries it.
+WIDGET="$APP/Contents/PlugIns/AndroMacWidget.appex"
+if [[ "${CODESIGN_IDENTITY:-}" == "Developer ID Application:"* ]]; then
+    mkdir -p "$WIDGET/Contents/MacOS" "$WIDGET/Contents/Resources"
+    swiftc "${OPT[@]+"${OPT[@]}"}" -parse-as-library -application-extension -swift-version 6 \
+        -target "$(uname -m)-apple-macos14.0" -module-name AndroMacWidget \
+        -Xlinker -e -Xlinker _NSExtensionMain WidgetExtension/PhonesWidget.swift Sources/AndroMacKit/PhoneSnapshot.swift \
+        -o "$WIDGET/Contents/MacOS/AndroMacWidget"
+    cp WidgetExtension/Info.plist "$WIDGET/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $ANDROMAC_VERSION" "$WIDGET/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROMAC_BUILD:-1}" "$WIDGET/Contents/Info.plist"
+    cp "$EXTENSION/Contents/Resources/AppIcon.icns" "$WIDGET/Contents/Resources/"
+    /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$WIDGET/Contents/Info.plist"
+    cp -R Resources/Localization/*.lproj "$WIDGET/Contents/Resources/"
+fi
+
 # Release bundles drop local symbols (about 1 MB from scrcpy alone); crash reports still name
 # exported functions. Debug builds keep them for the debugger.
 if [[ "$CONFIG" == release ]]; then
-    for binary in "$APP/Contents/MacOS/"* "$EXTENSION/Contents/MacOS/AndroMacShare"; do
+    for binary in "$APP/Contents/MacOS/"* "$EXTENSION/Contents/MacOS/AndroMacShare" "$WIDGET/Contents/MacOS/"*; do
         strip -x "$binary" 2>/dev/null || true
     done
 fi
@@ -134,6 +151,7 @@ for helper in "$APP/Contents/MacOS/scrcpy" "$APP/Contents/MacOS/adb"; do
     [[ -f "$helper" ]] && "${SIGN[@]}" "$helper"
 done
 "${SIGN[@]}" --entitlements ShareExtension/entitlements.plist "$EXTENSION"
+[[ -d "$WIDGET" ]] && "${SIGN[@]}" --entitlements WidgetExtension/entitlements.plist "$WIDGET"
 # What Apple grants the team: the sender's icon on a notification and the keychain that never asks.
 # macOS refuses to start an app that claims them without the profile, so they go in together.
 APP_SIGN=("${SIGN[@]}" --identifier dev.andromac)
