@@ -42,7 +42,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **Several Macs without a thought.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.
 - **Touch ID after a long break.** The phone's screen and apps open on the Mac only after Touch ID or the password when you have not unlocked both devices for a while. Ask every time or never, if you prefer.
-- **Disconnect when you want.** One tap on the phone, in its notification or in the Mac's phone menu keeps it away for an hour. Connect brings it back at once.
+- **Disconnect when you want.** One tap on the phone, in its notification or on the phone's page on the Mac keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a sound of your choice, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
 - **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
 - **A quiet phone in meetings.** Turn on Silence the phone and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.

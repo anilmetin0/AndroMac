@@ -324,19 +324,25 @@ struct DeviceCard: View {
         HStack(spacing: Theme.Space.large) {
             PhonePicture(connected: connected, battery: Store.shared.syncBattery ? live?.battery : nil, picture: wallpaper.image(for: device.id), colors: device.about?.colors)
             VStack(alignment: .leading, spacing: Theme.Space.large) {
-                VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                    Text(title).font(.title.weight(.semibold)).lineLimit(2)
-                    HStack(spacing: Theme.Space.tight) {
-                        Text(statusLine)
-                        if let battery = live?.battery, Store.shared.syncBattery {
-                            Text(verbatim: "·")
-                            BatteryLine(battery: battery)
+                HStack(alignment: .top, spacing: Theme.Space.small) {
+                    VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                        Text(title).font(.title.weight(.semibold)).lineLimit(2)
+                        HStack(spacing: Theme.Space.tight) {
+                            Text(statusLine)
+                            if let battery = live?.battery, Store.shared.syncBattery {
+                                Text(verbatim: "·")
+                                BatteryLine(battery: battery)
+                            }
                         }
+                        .foregroundStyle(Theme.detail)
                     }
-                    .foregroundStyle(Theme.detail)
+                    Spacer(minLength: 0)
+                    // The link's own switch stands in the open, across from the state it changes.
+                    if canDisconnect {
+                        Button("Disconnect", action: disconnect).fixedSize().help("It connects again by itself within an hour")
+                    }
+                    more
                 }
-                // Clear of the ⋯ in the corner.
-                .padding(.trailing, Theme.Size.actionRow)
                 if connected {
                     // The first circle under the name: each stands in the middle of its wider label.
                     actions.padding(.leading, (Theme.Module.circle - ActionCircle.nameWidth) / 2)
@@ -347,7 +353,6 @@ struct DeviceCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, Theme.Space.small)
-        .overlay(alignment: .topTrailing) { more }
     }
 
     private var address: String? { live?.host ?? device.lastAddress }
@@ -452,19 +457,18 @@ struct DeviceCard: View {
                                  enabled: !mirror.phase(device.id).busy && (sound || !mirror.isMirroring(device.id))) {
                 mirror.toggleSound(of: device.id, host: live?.host, title: title)
             })
-            // Only a phone that understands it would stay away; an older one dials straight back.
-            if live?.caps.contains("disconnect") == true {
-                items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle") {
-                    Task { await Server.shared.hangUp(device.id) }
-                })
-            }
-        } else {
-            items.append(.action(String(localized: "Connect"), symbol: "arrow.clockwise", run: connect))
         }
-        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         if let system = live?.controls.system {
             items.append(.submenu(String(localized: "Ringer"), symbol: "speaker.wave.2", PhoneControls.ringerItems(deviceID: device.id, system: system)))
         }
+        // What ends the link stands apart from what uses it.
+        items.append(.separator)
+        if canDisconnect, !inWindow {
+            items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle", run: disconnect))
+        } else if !connected {
+            items.append(.action(String(localized: "Connect"), symbol: "arrow.clockwise", run: connect))
+        }
+        items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
     }
 
@@ -479,6 +483,13 @@ struct DeviceCard: View {
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         AppState.forget(device.id)
+    }
+
+    /// Only a phone that understands it would stay away; an older one dials straight back.
+    private var canDisconnect: Bool { live?.caps.contains("disconnect") == true }
+
+    private func disconnect() {
+        Task { await Server.shared.hangUp(device.id) }
     }
 
     /// The Mac only listens (PROTOCOL §1), so this knocks: the phone ends its Disconnect and dials in.

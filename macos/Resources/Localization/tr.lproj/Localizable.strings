@@ -537,6 +537,7 @@
 "Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
 "Away from home" = "Evden uzaktayken";
 "Control from the phone" = "Telefondan kontrol";
+"It connects again by itself within an hour" = "Bir saat içinde kendiliğinden yeniden bağlanır";
 "Disconnected. It connects again by itself within an hour." = "Bağlantı kesildi. Bir saat içinde kendiliğinden yeniden bağlanır.";
 "Get Tailscale…" = "Tailscale’i indir…";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Eşleşmiş telefonlar burada imleci oynatabilir, tıklayabilir ve yazabilir. Yalnızca senin kullandığın telefonlar için aç.";

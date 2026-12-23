@@ -100,8 +100,8 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary,
                 buttons = listOfNotNull(
-                    CardButton(stringResource(R.string.control_title), actions.onControl).takeIf { ui.canControl },
-                    CardButton(stringResource(R.string.disconnect), actions.onDisconnect).takeIf { ui.connected },
+                    CardButton(stringResource(R.string.control_title), R.drawable.ic_laptop, main = true, actions.onControl).takeIf { ui.canControl },
+                    CardButton(stringResource(R.string.disconnect), R.drawable.ic_close, onClick = actions.onDisconnect).takeIf { ui.connected },
                 ),
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
