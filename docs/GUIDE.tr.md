@@ -245,22 +245,28 @@ AndroMac bunu senin yerine yapabilir:
 
 1. Telefonda Ayarlar → Özellikler ya da Ayarlar → İzinler'den **Mac'te aramalar**'a (Yakındaki
    cihazlar) izin ver.
-2. Mac'te **Ayarlar → Arama, ekran ve kontrol**'ü aç ve telefonun yanındaki **Eşleştir**'e tıkla. Düğme, telefon
-   AndroMac'e bağlıyken ve uygulama sürümü destekliyorsa görünür. Karşılama penceresinde de aynı
-   düğme var.
-3. Telefonda Mac'inin adını taşıyan bir bildirim çıkar. Dokun: telefon, gerekirse önce Yakındaki
-   cihazlar iznini isteyip Bluetooth eşleştirmesini başlatır. İki ekranda aynı kod çıkar; ikisinde
-   de onayla. Mac sonra aramaları kendisi bağlar, telefon her geri geldiğinde yeniden bağlanır.
+2. Mac'te **Ayarlar → Arama, ekran ve kontrol**'ü aç ve **Aramalar bu Mac’te**'yi aç. Karşılama
+   penceresinde de aynı anahtar var. Telefon macOS Bluetooth ayarlarında zaten eşliyse hemen bağlanır ve
+   başka bir şey gerekmez.
+3. Eşli değilse telefonda Mac'inin adını taşıyan bir bildirim çıkar. Dokun: telefon, gerekirse önce
+   Yakındaki cihazlar iznini isteyip Bluetooth eşleştirmesini başlatır. İki ekranda aynı kod çıkar;
+   ikisinde de onayla. Mac sonra aramaları kendisi bağlar, telefon her geri geldiğinde yeniden bağlanır.
 
 Bu bildirime dokunmadan hiçbir şey eşleşmez; böylece bir Mac telefonu başka bir cihazla
-eşleştiremez. Eşleştirme iki dakika sonra vazgeçer. Elle eşleştirmek istersen telefonu macOS Bluetooth ayarlarında eşleştir
-(Ayarlar → Arama, ekran ve kontrol'deki **Bluetooth ayarları…** onları açar), **Yenile**'ye bas, telefonu seç ve
-**Bağlan**'a bas.
+eşleştiremez. Eşleştirme iki dakika sonra vazgeçer, **Bağlan** yeniden başlatır. Telefonu macOS Bluetooth
+ayarlarında elle de eşleştirebilirsin; AndroMac onu orada bulur.
 
-Gelen aramalar panelde ve Bildirim Merkezi'nde **Yanıtla** ve **Reddet** seçenekleriyle görünür.
-Mac'te yanıtlarsan Mac'in mikrofonu ve hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla
-konuşursun. Görüşme sırasında panel süreyi ve **Mikrofonu kapat**, **Telefon sesini kullan** ya da **Mac
-sesini kullan** ile **Aramayı bitir** düğmelerini gösterir.
+Gelen arama Bildirim Merkezi'nde **Yanıtla** ve **Reddet** ile, menü çubuğunda
+[canlı etkinlik](#canlı-etkinlikler) olarak ve panelde görünür. Mac'te yanıtlarsan Mac'in mikrofonu ve
+hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla konuşursun. Kartta arayan ve süre, yanında da
+**Sessiz**, sesi Mac ile telefon arasında taşıyan **Bu Mac’te**, **Tuş takımı** ve **Aramayı bitir** var.
+Kişinin adı telefonun kendi arama bildiriminden gelir; bildirim erişimi yoksa numarayı görürsün.
+
+Birini aramak için aynı ayarlarda ya da telefonun sayfasında **Numara ara**'ya numarayı yaz. * ya da #
+içeren kodlar aranmaz, çünkü bazıları arama yönlendirme gibi hat ayarlarını değiştirir.
+
+Telefonda yanıtladığın arama telefonda kalır. Mac'e taşımak için telefonun arama ekranında **Bluetooth**'u
+ya da burada **Bu Mac’te**'yi seç.
 
 Mac'te görüşme sesi için mikrofon izni ve çalışan bir Bluetooth SCO ses kanalı gerekir. Bazı macOS
 ve telefon birleşimleri, arama denetimi bağlansa bile bu kanalı reddeder. AndroMac hatayı gösterip
@@ -313,6 +319,14 @@ Mac'inin parolasını ister: bu Mac'in, telefonun ya da ikisinin kilidini dört 
 sorulmayacak şekilde değiştirebilirsin; daha seyrek sorulması için de Touch ID gerekir. Telefonun
 mikrofonunu burada dinlemek de aynı onayı ister. Mac'ini paylaştığın kişileri telefonunun ekranından uzak tutar,
 Kablosuz hata ayıklamayı kapatmaz.
+
+**Ekranı burada açılınca telefonun kilidini aç** (başta kapalı), kilitli ve başka odada şarj olan telefonun
+yanına gitmekten kurtarır. Telefonun PIN'ini ya da parolasını bir kez gir. Bu Mac'in anahtar zincirinde
+Touch ID arkasında durur. Telefonun ekranını her açtığında AndroMac Touch ID ister ve PIN'i senin yerine
+girer. Telefonun kendi ekranı karanlık kalır; pencereyi kapattığında ya da biri telefona dokunduğunda
+telefon yeniden kilitlenir. AndroMac önce karşısındakinin senin telefonun olduğundan emin olur, PIN'i
+yalnızca şifreli bağlantıdan ya da kablodan gönderir ve bir kez dener: yanlışsa siler. Desen desteklenmez.
+Android'in kendi Extend Unlock özelliği farklıdır: yalnızca senin zaten açtığın telefonu açık tutar.
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`
@@ -384,7 +398,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | **Cihazlar**: Bağlantı, Evden uzaktayken ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Canlı etkinlikler**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Uygulama simgesi, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Hata raporunu paylaş ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Cihazlar**: Bağlantı, Evden uzaktayken ve Mac'te aramalar. **Eşitleme ve paylaşım**: Bildirimler, Pano, Mesajlar, Dosya aktarımı ve **Medya**, **Canlı etkinlikler**, **Pil durumu** ve **Mac'in pil durumunu göster** anahtarları. **Uygulama**: İzinler, Uygulama simgesi, Dil (Android 13 ve üstü) ve Güncellemeler. **Destek**: Bağlantı yardımı, Sorun bildir, Fikir öner ve Hakkında. **Gelişmiş**: Mac adresi, Kurulum rehberi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve **Bu Mac'i unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
@@ -415,8 +429,8 @@ eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
 
 Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano** ve **Uygulamalar** (⌘1-⌘4),
 altında üç grup hâlinde ayar sayfaları var. **Telefon** menüsünde bağlı telefon için paneldeki eylemler bulunur. Bildirimler ve Pano'da araç çubuğundaki ayarlar düğmesi (⌥⌘I) o
-sayfanın ayarlarını listenin yanında açar. Geri ve ileri gitmek için iki parmakla yana kaydır ya da
-⌘[ ve ⌘] tuşlarına bas. ⌘F listede arar.
+sayfanın ayarlarını listenin yanında açar. Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan geri
+dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ ve ⌘] tuşlarına bas. ⌘F listede arar.
 
 | Sayfa | İçinde ne var |
 |---|---|
@@ -430,7 +444,7 @@ sayfanın ayarlarını listenin yanında açar. Geri ve ileri gitmek için iki p
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
 | Eşitleme ve paylaşım | Bildirim ve pano ayarları bir arada, **Dosya al**, **Dosyaları otomatik kabul et** (varsayılan açık) ve klasör, **Telefonda ne çaldığını göster**. |
 | Canlı Etkinlikler | Görünüp görünmeyecekleri, menü çubuğunda gösterilip gösterilmeyecekleri ve canlı etkinlik göndermiş her uygulama için bir anahtar. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
-| Arama, ekran ve kontrol, aramalar | Bağlı telefon için **Eşleştir**, sonra Bluetooth telefonu, **Bluetooth ayarları…**, **Yenile** ve **Bağlan**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Arama, ekran ve kontrol, aramalar | **Aramalar bu Mac’te**, telefon ve bağlantısı, bağlanınca **Numara ara**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Arama, ekran ve kontrol, görüşmedeyken | **Telefonu sessize al** (varsayılan kapalı), bu Mac'te bir uygulama mikrofonu kullanırken telefonu sessize alır, sonra zili eski hâline getirir. Telefonda Rahatsız Etmeyin erişimi yoksa titreşime alır. |
 | Arama, ekran ve kontrol, yansıtma | Kalite, çözünürlük, kare hızı ve kodek; ardından ses, telefon ekranı ve pencere, klavye düzeni. |
 | Arama, ekran ve kontrol, telefondan kontrol | **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı). Bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |

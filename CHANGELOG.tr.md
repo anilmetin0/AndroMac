@@ -39,7 +39,9 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
 - **Evden uzaktayken.** **Bu Mac'e her yerden ulaş**'ı açınca eşleşmiş telefon Mac'i mobil veride ya da başka bir Wi-Fi'da VPN ve hesap olmadan buluyor. Varsayılan olarak kapalı. Tailscale gibi kendi VPN'in de çalışıyor, adımları iki tarafta da görünüyor. Mac, fişe takılıyken uyanık kalabiliyor.
-- **Aramalar panelde.** Aramanın arayanı, süreyi, mikrofon düğmesini ve Mac ya da telefon sesini gösteren kendi kartı var. Aramalar için Bluetooth bağlantısı telefonla birlikte kendiliğinden geri geliyor.
+- **Aramalar Mac'te.** Tek anahtar, Bluetooth ile eşlediğin telefonu buluyor ya da eşliyor. Arama menü çubuğunda ve panelde kişinin adı, süre, sessize alma, tuş takımı ve sesi Mac ile telefon arasında taşıyan düğmeyle görünüyor. Mac'ten numara da arayabilirsin.
+- **Telefonun kilidini Mac'ten aç.** PIN'i Touch ID arkasında saklarsan başka odadaki kilitli telefon, ekranını Mac'te açtığında açılıyor, pencereyi kapattığında yeniden kilitleniyor. Başta kapalı.
+- İki uygulamadaki **Sorun bildir**, kişisel bilgi içermeyen bir rapor kaydedip GitHub'daki formu sürümler dolu olarak açıyor.
 - **Birden fazla Mac, düşünmeden.** Telefon evde de işte de bulunduğu ağdaki kayıtlı Mac'e bağlanıyor. Tanıdığı bir Mac için yeniden kod istemiyor, ikinci bir telefon da ilkinin hemen ardından eşleştirilebiliyor.
 - **Uzun aradan sonra Touch ID.** İki cihazın da kilidini bir süredir açmadıysan telefonun ekranı ve uygulamaları Mac'te ancak Touch ID ya da parolayla açılıyor. İstersen her seferinde sorsun ya da hiç sormasın.
 - **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'te telefonun sayfasında tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
@@ -49,14 +51,13 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Telefonun sesi Mac'te**, ekranı olmadan.
 - Menü çubuğu simgesine sağ tıklayıp paneli açmadan telefonu çaldır, dosya gönder, ekranını yansıt ya da bildirimleri sustur.
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
-- Mac penceresinde iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri ve ileri git. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
+- Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
 - Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
 - Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
 - Telefon tam dolunca uyarı ve telefonda Mac'in pili.
 - Ekran yansıtma ve uygulama pencereleri için ş, ğ, ı gibi harfleri de yazan bir klavye ayarı.
 - AndroMac başka dillere hazır. README her dilin ne kadarının bittiğini, [TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md) nasıl yardım edebileceğini gösteriyor.
-- Telefondaki Geliştirici ayarları sorun bildirimi paylaşabiliyor. Dosya adları, adresler ve kopyaladıkların içinde yer almıyor.
 
 Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon ve ekransız ses fikirleri için [nsozturk](https://github.com/nsozturk)'a teşekkürler.
 
@@ -81,6 +82,8 @@ Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon 
 - Mac, ekran kilitliyken de bildirim ve pano geçmişini kaydediyor. O sırada gelen görseller kayboluyordu.
 - Mac'i yokken paylaşılan dosya o Mac'i bekliyor, başka bir Mac'e hiç gönderilmiyor.
 - Telefondaki eski bir kopya, sonradan gönderdiğin ya da kopyaladığın metnin yerine geçmiyor.
+- Telefonun arama ekranında Bluetooth'u seçince görüşme telefona geri dönmüyor, Mac'te kalıyor.
+- Telefonun ekranı öbür pencerelerin önünde açılıyor.
 - Bluetooth ile arama eşleştirmesi Android 13 ve üstünde artık başarısız görünmüyor; kapsama alanından çıkıp kopan aramalar yeniden bağlanıyor.
 - Mac'teki görüşme için sessize alınan telefon, Mac uyumadan ya da uygulama kapanmadan önce eski zil düzenine dönüyor.
 - Mac'te unutulan telefon hemen yeni bir eşleştirme isteği göstermiyor.

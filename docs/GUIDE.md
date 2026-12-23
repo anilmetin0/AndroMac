@@ -246,22 +246,29 @@ that for you:
 
 1. On the phone, allow **Calls on your Mac** (Nearby devices) in Settings → Features or Settings →
    Permissions.
-2. On the Mac, open **Settings → Calls, screen & control** and click **Pair** next to the phone. The button shows
-   while the phone is connected to AndroMac and its app version supports it. The welcome window has
-   the same button.
-3. The phone shows a notification naming your Mac. Tap it: the phone starts the Bluetooth pairing,
-   asking for Nearby devices first if needed. Both screens show the same code; confirm it on both.
-   The Mac then connects calls by itself, and again whenever the phone comes back.
+2. On the Mac, open **Settings → Calls, screen & control** and turn on **Calls on this Mac**. The welcome
+   window has the same switch. If the phone is already paired in macOS Bluetooth settings, it connects
+   now and you are done.
+3. Otherwise the phone shows a notification naming your Mac. Tap it: the phone starts the Bluetooth
+   pairing, asking for Nearby devices first if needed. Both screens show the same code; confirm it on
+   both. The Mac then connects calls by itself, and again whenever the phone comes back.
 
 Nothing pairs until you tap that notification, so a Mac cannot pair the phone with something else.
-Pairing gives up after two minutes. To pair by hand instead, pair the phone in macOS Bluetooth settings
-(**Bluetooth settings…** in Settings → Calls, screen & control opens them), click **Refresh**, choose the phone and
-click **Connect**.
+Pairing gives up after two minutes; **Connect** starts it again. You can also pair the phone by hand in
+macOS Bluetooth settings, and AndroMac finds it there.
 
-Incoming calls appear in the panel and in Notification Center, with **Answer** and **Decline**. Answer on
-the Mac and you talk through its microphone and speakers, or the headset chosen in the Mac's Sound
-settings. During a call the panel shows how long it has lasted, with **Mute microphone**, **Use phone
-audio** or **Use Mac audio**, and **End call**.
+An incoming call appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
+[live activity](#live-activities), and in the panel. Answer on the Mac and you talk through its microphone
+and speakers, or the headset chosen in the Mac's Sound settings. The card shows who it is and how long the
+call has lasted, with **Mute**, **On this Mac** to move the sound between the Mac and the phone, a
+**Keypad** and **End call**. The contact's name comes from the phone's own call notification, so without
+notification access you see the number.
+
+To call someone, type the number under **Call a number** in the same settings or on the phone's page.
+Codes with * or # are not dialed, because some of them change your line, such as call forwarding.
+
+A call you answer on the phone stays on the phone. Choose **Bluetooth** in the phone's call screen, or
+**On this Mac** here, to move it to the Mac.
 
 Mac audio needs microphone permission and a working Bluetooth SCO audio channel. Some macOS
 and phone combinations reject this channel even when call control connects. AndroMac reports
@@ -313,6 +320,15 @@ screen or an app: when you have unlocked neither this Mac nor the phone for four
 of them. **Calls, screen & control → Ask for Touch ID or password** makes that every time or never; asking less often
 takes Touch ID too. So does playing the phone's microphone here. It keeps
 people who share your Mac out of the phone's screen; it does not close Wireless debugging itself.
+
+**Unlock the phone when its screen opens here** (off by default) saves you the walk to a phone that is
+locked and charging in another room. Enter the phone's PIN or password once. It is kept in this Mac's
+keychain behind Touch ID, and each time you open the phone's screen AndroMac asks for Touch ID and enters
+it for you. The phone's own display stays dark, and the phone locks again when you close the window or
+somebody touches it. AndroMac first makes sure that it is talking to your phone, sends the PIN only over
+an encrypted connection or a cable, and tries it once: if it is wrong, it is deleted. Patterns are not
+supported. Android's own Extend Unlock is different: it only keeps a phone open that you have already
+unlocked.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
@@ -380,7 +396,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Devices**: Connection, Away from home and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Live activities**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, App icon, Language (Android 13 and later) and Updates. **Support**: Connection help, Share bug report and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
+| Settings | **Devices**: Connection, Away from home and Calls on your Mac. **Sync and sharing**: Notifications, Clipboard, Messages, File transfer and the **Media**, **Live activities**, **Battery** and **Show the Mac's battery** switches. **App**: Permissions, App icon, Language (Android 13 and later) and Updates. **Support**: Connection help, Report a problem, Suggest an idea and About. **Advanced**: Mac address, Setup guide and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget this Mac**. The phone always reconnects by itself. Addresses are in Connection help. |
@@ -413,7 +429,7 @@ The window has a sidebar with **Messages**, **Notifications**, **Clipboard** and
 top (⌘1 to ⌘4), followed by the settings pages in three groups. The **Phone** menu has the panel's
 actions for the connected phone. On Notifications and Clipboard, the settings button in the
 toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways with two fingers, or press
-⌘[ and ⌘], to go back and forward. ⌘F searches the list.
+⌘[ and ⌘], to leave a page's settings or a page you reached through a link, and to go forward again. ⌘F searches the list.
 
 | Page | What is on it |
 |---|---|
@@ -427,7 +443,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | The notification and clipboard settings in one place, **Receive files**, **Accept files automatically** (on by default) and the folder, and **Show what’s playing on the phone**. |
 | Live Activities | Whether they show, whether they show in the menu bar, and a switch for each app that has sent one. See [Live Activities](#live-activities). |
-| Calls, screen & control, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
+| Calls, screen & control, calls | **Calls on this Mac**, the phone and its connection, and **Call a number** once it is connected. See [Bluetooth calls](#bluetooth-calls). |
 | Calls, screen & control, while in a call | **Silence the phone** (off by default) silences the phone while an app on this Mac uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |
 | Calls, screen & control, mirroring | Quality, resolution, frame rate and codec, then sound, the phone's display and the window, when to ask for Touch ID, and the keyboard layout. |
 | Calls, screen & control, control from the phone | **Volume and display** (on) and **Trackpad and keyboard** (off). See [Control the Mac from the phone](#control-the-mac-from-the-phone). |
