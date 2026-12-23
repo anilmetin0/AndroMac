@@ -171,6 +171,7 @@ class LinkService : Service() {
             // Another saved Mac became the active one: drop the old link and dial the new pin.
             ACTION_SWITCH -> {
                 Link.endRest()
+                picked = true
                 notOurs.clear()
                 connectRequested = true
                 current?.close()
@@ -244,6 +245,11 @@ class LinkService : Service() {
      */
     private val notOurs: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private var notOursNet: String? = null
+    /**
+     * The user chose this Mac from the list: no other saved one is dialled in its place until it
+     * has answered or the network changes.
+     */
+    @Volatile private var picked = false
     /** "Connect now" with auto-connect off: one full attempt, then park again. */
     @Volatile private var connectRequested = false
     /** The dial in hand was a "Connect now"; its hello says so (PROTOCOL §3). */
@@ -313,6 +319,7 @@ class LinkService : Service() {
                 await(0)                     // indefinite: the network callback wakes it
                 continue
             }
+            followNetwork()
             dialRequested = connectRequested
             connectRequested = false         // one attempt per request
             knocked = false
@@ -328,9 +335,11 @@ class LinkService : Service() {
                         s.soTimeout = HANDSHAKE_TIMEOUT_MS
                         // Numeric addresses and DNS are only hints. Every paired dial checks the pin.
                         val session = Session.connect(
-                            s, priv, pub, peerName, pinnedKeyFor = { expectedKey },
+                            s, priv, pub, peerName, pinnedKeyFor = { if (mayTake(it)) it else expectedKey },
                         )
                         if (!expectedKey.contentEquals(store.pairedKey)) return@use
+                        // Another saved Mac, which has proven its key by now.
+                        store.otherMac(session.peerStaticPub)?.let(store::activate)
                         s.soTimeout = READ_TIMEOUT_MS
                         pairingRequested = false
                         pairTarget = null
@@ -352,6 +361,8 @@ class LinkService : Service() {
                     continue@reconnect
                 } catch (e: UntrustedPeerException) {
                     if (!expectedKey.contentEquals(store.pairedKey)) continue@reconnect
+                    // A saved Mac that is not the one to dial here ([mayTake]).
+                    if (store.otherMac(e.peerStaticPub) != null) { peer?.let { notOurs += it.id }; continue }
                     // A stale IP can belong to anyone. Only Bonjour supplies the name used for key-change warnings.
                     if (e.pinMismatch && peer == null) continue
                     if (e.pinMismatch && peer != null && MacPick.skipOnMismatch(peer, store.pairedName, otherPeers)) {
@@ -402,7 +413,13 @@ class LinkService : Service() {
         val active = cm.activeNetwork
         val vpn = active?.takeIf { it in vpnNetworks } ?: vpnNetworks.firstOrNull()
         val knownLAN = onMacNetwork()
-        networkKey().let { if (it != notOursNet) { notOurs.clear(); notOursNet = it } }
+        networkKey().let {
+            if (it != notOursNet) {
+                notOurs.clear()
+                if (notOursNet != null) picked = false
+                notOursNet = it
+            }
+        }
         val mac = store.activeMac
         val name = store.pairedName
         val cached = store.lastEndpoint ?: mac?.endpoint
@@ -439,9 +456,10 @@ class LinkService : Service() {
         if (refused && !scheduled) refusedEndpoint = cached
         val target = pairTarget.takeUnless { store.isPaired }
         val settle = if (target != null) 0L else PAIRED_SETTLE_MS
+        val others = if (away()) store.savedMacs.map { it.name } else emptyList()
         val peers = discovery.browse(settleMs = settle) { found ->
             if (target != null) found.any { it.service == target }
-            else found.any { it.id !in notOurs && (name.isEmpty() || it.name == name) }
+            else found.any { it.id !in notOurs && (name.isEmpty() || it.name == name || it.name in others) }
         }
         Link.macSeenOnNetwork = peers.isNotEmpty()
         if (target != null && peers.none { it.service == target }) {
@@ -604,6 +622,7 @@ class LinkService : Service() {
                 macAsleep = false
                 backoffIndex = 0
                 attempt = 0
+                picked = false
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
                 Link.macVersion = Version.find(msg.optString("app").take(40))
                 val caps = msg.optJSONArray("caps")
@@ -873,6 +892,30 @@ class LinkService : Service() {
     private fun onMacNetwork(): Boolean {
         val known = store.macNetwork ?: return true
         return networkKey().let { it == null || it == known }
+    }
+
+    /**
+     * Whether another saved Mac may take over: on a network that is not the active one's. On its own
+     * network a sleeping Mac is waited for, or the phone would leave it for good every night.
+     */
+    private fun away() = !picked && !onMacNetwork()
+
+    /**
+     * Another Mac this phone is paired with, known by its key whatever its name, may answer in place
+     * of the active one: the one just picked, or the one on a network where the active one is not.
+     */
+    private fun mayTake(key: ByteArray) = store.otherMac(key) != null && (pairingRequested || away())
+
+    /**
+     * Home and office: on the network of another saved Mac that one is dialled, without a trip to
+     * the settings. Not while a VPN is up, over which the active one can be reached from anywhere.
+     */
+    private fun followNetwork() {
+        if (picked || pairingRequested || vpnNetworks.isNotEmpty()) return
+        val macs = store.savedMacs
+        if (macs.size < 2) return
+        val next = MacPick.follow(macs.map { MacPick.Saved(it.key, it.network, it.lastSeen) }, store.activeMacKey, networkKey()) ?: return
+        store.activate(macs.first { it.key == next.key })
     }
 
     @Synchronized

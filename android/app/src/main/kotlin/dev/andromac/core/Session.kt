@@ -115,7 +115,8 @@ class Session internal constructor(
         /**
          * Client-side (role A) handshake.
          *
-         * [pinnedKeyFor] returns the stored pin if there is one, otherwise null. A pinned key
+         * [pinnedKeyFor] returns the stored pin if there is one, otherwise null. It is told the key
+         * the Mac claims, unproven at that point, to choose among several pins. A pinned key
          * that does not match ends the attempt before this phone's static key is sent
          * ([UntrustedPeerException] with `pinMismatch = true` and no SAS). With no pin, the
          * handshake completes, the peer proves its key, and the exception carries the SAS to
@@ -127,7 +128,7 @@ class Session internal constructor(
             staticPriv: PrivateKey,
             staticPubBytes: ByteArray,
             peerName: String,
-            pinnedKeyFor: () -> ByteArray?,
+            pinnedKeyFor: (claimed: ByteArray) -> ByteArray?,
         ): Session {
             val input = DataInputStream(socket.getInputStream().buffered())
             val output = DataOutputStream(socket.getOutputStream().buffered())
@@ -165,7 +166,7 @@ class Session internal constructor(
             // The pin is checked BEFORE our static key goes out: a changed key ends the attempt
             // here, with nothing about this phone revealed. There is no SAS yet — the user
             // resets the pairing and the next attempt shows a fresh code.
-            val pinned = pinnedKeyFor()
+            val pinned = pinnedKeyFor(sPubB)
             if (pinned != null && !Crypto.constantTimeEquals(pinned, sPubB)) {
                 socket.close()
                 throw UntrustedPeerException(sPubB, peerName, sas = "", pinMismatch = true)

@@ -334,13 +334,18 @@ final class AppState: ObservableObject {
 
     /// Everything this Mac keeps about its phones goes with the last of them.
     static func forgetAllPhones() {
-        for device in Store.shared.pairedDevices { forgetTraces(of: device.id) }
+        let ids = Store.shared.pairedDevices.map(\.id)
+        ids.forEach(forgetTraces)
         Store.shared.unpairAll()
         NotificationHistory.shared.clear()
         ClipboardHistory.shared.clear()
         AppModes.shared.clear()
         IconCache.shared.clear()
-        Task { await Server.shared.stop(); await Server.shared.start() }
+        Task {
+            for id in ids { await Server.shared.hangUp(id) }
+            await Server.shared.stop()
+            await Server.shared.start()
+        }
     }
 
     /// One of several phones: its own notifications, queued files and mirror window go; the
@@ -350,7 +355,8 @@ final class AppState: ObservableObject {
         forgetTraces(of: id)
         NotificationHistory.shared.forget(peer: id)
         Store.shared.unpair(id: id)
-        Task { await Server.shared.disconnect(id) }
+        // Told to stay away: it would dial again at once and ask to be paired.
+        Task { await Server.shared.hangUp(id) }
     }
 
     private static func forgetTraces(of id: String) {

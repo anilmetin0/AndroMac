@@ -130,6 +130,9 @@ object Link {
 
     val isConnected: Boolean get() = session != null
 
+    /** The proven key of the Mac on the other end; null without a link. */
+    val macKey: ByteArray? get() = session?.peerStaticPub
+
     /**
      * Most callers run on the main thread (NotificationListenerService, BroadcastReceiver,
      * activities). A socket write there throws `NetworkOnMainThreadException`, so sending is
@@ -161,6 +164,10 @@ object Link {
 
     /** True if the message was queued. With no link it is dropped silently (PROTOCOL §6 — nothing is buffered). */
     fun send(msg: JSONObject): Boolean = enqueue { it.send(msg) }
+
+    /** [send], but only to the Mac with this key: the link may have moved to another one meanwhile. */
+    internal fun sendTo(mac: ByteArray, msg: JSONObject): Boolean =
+        enqueue(session?.takeIf { it.peerStaticPub.contentEquals(mac) }) { it.send(msg) }
 
     internal fun sendMedia(msg: Protocol.MediaUpdate): Boolean = enqueue { it.sendJson(msg.json()) }
 

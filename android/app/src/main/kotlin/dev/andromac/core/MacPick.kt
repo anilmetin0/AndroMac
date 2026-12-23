@@ -27,6 +27,19 @@ object MacPick {
         if (target != null) peers.filter { it.service == target }
         else peers.filter { it.id !in notOurs }.sortedBy { it.name != pairedName }
 
+    /** A saved Mac as [follow] sees it: [network] is the LAN it was last reached on. */
+    data class Saved(val key: String, val network: String?, val lastSeen: Long)
+
+    /**
+     * The saved Mac to dial instead of the [active] one, because the phone was carried from that
+     * one's network to theirs ([here]); null to stay. On one network with both, the active one stays.
+     */
+    fun follow(saved: List<Saved>, active: String?, here: String?): Saved? {
+        val home = saved.firstOrNull { it.key == active }?.network
+        if (here == null || home == null || home == here) return null
+        return saved.filter { it.key != active && it.network == here }.maxByOrNull { it.lastSeen }
+    }
+
     /**
      * A pinned key that does not match is a key change only when the Mac claims our Mac's name
      * (or no name was saved). Any other Mac is simply somebody else's, and is skipped quietly.

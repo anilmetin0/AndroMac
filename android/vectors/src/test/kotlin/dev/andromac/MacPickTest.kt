@@ -59,4 +59,19 @@ class MacPickTest {
         // Nothing saved to compare with: every mismatch is a key change.
         assertFalse(MacPick.skipOnMismatch(arda, "", listOf(mine)))
     }
+
+    @Test
+    fun theSavedMacOfTheNetworkTheyWereCarriedToIsFollowed() {
+        val home = MacPick.Saved("home", "192.168.1.0/24/192.168.1.1", 9)
+        val office = MacPick.Saved("office", "10.0.0.0/24/10.0.0.1", 5)
+        val lab = MacPick.Saved("lab", office.network, 7)
+        assertEquals(lab, MacPick.follow(listOf(home, office, lab), "home", office.network))
+        // At home, on a network nobody was reached on, or with either side unknown, nothing changes.
+        assertEquals(null, MacPick.follow(listOf(home, office), "home", home.network))
+        assertEquals(null, MacPick.follow(listOf(home, office), "home", "172.16.0.0/24/172.16.0.1"))
+        assertEquals(null, MacPick.follow(listOf(home, office), "home", null))
+        assertEquals(null, MacPick.follow(listOf(home.copy(network = null), office), "home", office.network))
+        // Two Macs on one desk: the one in use stays.
+        assertEquals(null, MacPick.follow(listOf(office, lab), "office", office.network))
+    }
 }

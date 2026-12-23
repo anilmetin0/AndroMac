@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.MacPick
-import dev.andromac.core.Store
 import dev.andromac.net.Discovery
 import dev.andromac.net.LinkService
 import dev.andromac.ui.theme.AndroMacSize
@@ -43,8 +42,8 @@ import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * Pair: one dialog that searches, then lists every Mac that answered, and dials
- * only the one the user picks, even when it is the only one. A Mac saved on this phone under the
- * same name is switched to instead of paired again. Search again searches in the same dialog.
+ * only the one the user picks, even when it is the only one. A Mac this phone is already paired with
+ * is switched to instead of paired again. Search again searches in the same dialog.
  *
  * The browse runs here rather than in the link loop: picking needs a list, not a connection.
  * Known limit: on API 29-33 it can collide with a browse the service runs at the same moment
@@ -52,7 +51,7 @@ import dev.andromac.ui.theme.AndroMacSpacing
  *
  * The screen keeps one of these in a state variable while the dialog is up, and drops it to close.
  */
-class MacSearch(private val activity: Activity, private val store: Store) {
+class MacSearch(private val activity: Activity) {
 
     /** Null while searching; empty when no Mac answered. */
     var peers by mutableStateOf<List<MacPick.Peer>?>(null)
@@ -73,22 +72,10 @@ class MacSearch(private val activity: Activity, private val store: Store) {
         }.start()
     }
 
+    /** A name proves nothing, so the handshake decides: a saved Mac connects, a new one shows its code. */
     fun pick(peer: MacPick.Peer) {
-        val all = peers.orEmpty()
         close()
-        // Name and address first. A name alone decides only when no other row carries
-        // it: two Macs with one name would otherwise switch to the one not tapped.
-        val ip = peer.host.hostAddress
-        val saved = store.savedMacs.firstOrNull { it.name == peer.name && it.host == ip }
-            ?: store.savedMacs.firstOrNull { it.name == peer.name }
-                ?.takeIf { all.count { p -> p.name == peer.name } == 1 }
-        if (saved != null) {
-            store.activate(saved)
-            store.lastEndpoint = "${peer.host.hostAddress}:${peer.port}"
-            LinkService.start(activity, LinkService.ACTION_SWITCH)
-        } else {
-            LinkService.start(activity, LinkService.ACTION_PAIR, peer.service)
-        }
+        LinkService.start(activity, LinkService.ACTION_PAIR, peer.service)
     }
 }
 

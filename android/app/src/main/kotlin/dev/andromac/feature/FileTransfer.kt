@@ -56,6 +56,8 @@ object FileTransfer {
 
     private class Outgoing(
         val id: String, val name: String, val size: Long, val mime: String?, val input: InputStream,
+        /** The Mac it was shared for ([Store.activeMacKey]); no other one is offered it. */
+        val mac: String?,
     ) {
         val digest: MessageDigest = MessageDigest.getInstance("SHA-256")
         var seq = 0
@@ -64,7 +66,8 @@ object FileTransfer {
         var sent = 0L
         var done = false
         var lastUi = 0L
-        val buf = ByteArray(Protocol.FILE_CHUNK)
+        /** Only the file being read holds one; fifty may wait. */
+        val buf by lazy(LazyThreadSafetyMode.NONE) { ByteArray(Protocol.FILE_CHUNK) }
     }
 
     private val queue = ArrayDeque<Outgoing>()
@@ -80,21 +83,34 @@ object FileTransfer {
      * valid — the grant dies with the activity, an open descriptor does not, so a file shared while
      * the Mac is away waits in the queue and goes out once it connects. Opening can mean a download
      * from a cloud provider, so it happens outside the lock. Returns how many were dropped because
-     * the queue was full or the Uri could not be opened.
+     * the queue was full or the Uri could not be opened. Nothing is queued once [stopped] says so.
      */
-    fun enqueue(ctx: Context, uris: List<Uri>): Int {
+    fun enqueue(ctx: Context, uris: List<Uri>, stopped: () -> Boolean): Int {
         val app = ctx.applicationContext
-        var dropped = 0
+        val mac = Store(app).activeMacKey
+        val room = synchronized(this) { MAX_QUEUE - queue.size }
+        val opened = mutableListOf<Outgoing>()
         for (uri in uris) {
-            val full = synchronized(this) { queue.size >= MAX_QUEUE }
-            val item = if (full) null else open(app, uri)
-            if (item == null) dropped++ else synchronized(this) { queue.addLast(item) }
+            if (stopped() || opened.size >= room) break
+            open(app, uri, mac)?.let { opened += it }
         }
-        synchronized(this) { if (out == null) startNext(app) }
-        return dropped
+        synchronized(this) {
+            if (stopped()) { opened.forEach(::close); return 0 }
+            queue.addAll(opened)
+            if (out == null) startNext(app)
+        }
+        return uris.size - opened.size
     }
 
-    private fun open(ctx: Context, uri: Uri): Outgoing? {
+    /** The next file for the Mac that has proven this key; those shared for another one wait for that one. */
+    private fun next(ctx: Context, link: ByteArray): Outgoing? {
+        val mac = Store(ctx).keyOf(link)
+        return queue.firstOrNull { it.mac == mac }
+    }
+
+    private fun close(o: Outgoing) { val _ = runCatching { o.input.close() } }
+
+    private fun open(ctx: Context, uri: Uri, mac: String?): Outgoing? {
         // Only content:// — a file:// pointing into our own data directory would let any app
         // ship our prefs to the Mac through the exported share target.
         if (uri.scheme != "content") return null
@@ -121,14 +137,19 @@ object FileTransfer {
             size = size,
             mime = r.getType(uri),
             input = input,
+            mac = mac,
         )
     }
 
     private fun startNext(ctx: Context) {
         if (out != null) return
-        if (!Link.isConnected) { showWaiting(ctx); return }
-        val next = queue.removeFirstOrNull() ?: return
-        if (!Link.send(Protocol.fileOffer(next.id, next.name, next.size, next.mime))) {
+        // A Mac that was forgotten is not coming back for its files.
+        val saved = Store(ctx).savedMacs.map { it.key }
+        queue.filter { it.mac !in saved }.forEach { close(it); queue.remove(it) }
+        val link = Link.macKey ?: run { showWaiting(ctx); return }
+        val next = next(ctx, link) ?: return
+        queue.remove(next)
+        if (!Link.sendTo(link, Protocol.fileOffer(next.id, next.name, next.size, next.mime))) {
             // The link dropped under us: nothing of this file was read, so it waits for the next one.
             queue.addFirst(next)
             showWaiting(ctx)
@@ -194,17 +215,17 @@ object FileTransfer {
     private fun endOut(ctx: Context, titleRes: Int?) {
         closeOut(titleRes)
         startNext(ctx)
-        if (out == null && queue.isEmpty()) showResults(ctx)
+        if (out == null && Link.macKey?.let { next(ctx, it) } == null) showResults(ctx)
     }
 
     private fun closeOut(titleRes: Int?) {
         val o = out ?: return
-        val _ = runCatching { o.input.close() }
+        close(o)
         if (titleRes != null) results += o.name to titleRes
         out = null
     }
 
-    /** The queue is empty: one notification for all of it, so thirty photos do not alert thirty times. */
+    /** Nothing more for this Mac: one notification for all of it, so thirty photos do not alert thirty times. */
     private fun showResults(ctx: Context) {
         Updater.transferEnded()
         val all = results.toList()
@@ -473,7 +494,7 @@ object FileTransfer {
                 discardIn(app)
             }
             ACTION_CANCEL_QUEUE -> {
-                queue.forEach { val _ = runCatching { it.input.close() } }
+                queue.forEach(::close)
                 queue.clear()
                 if (out == null) {
                     app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
@@ -555,7 +576,8 @@ object FileTransfer {
     /** The queue is waiting for the Mac; it can be emptied from here. */
     private fun showWaiting(ctx: Context) {
         if (queue.isEmpty()) return
-        val mac = Store(ctx).pairedName.ifEmpty { "Mac" }
+        val key = queue.first().mac
+        val mac = Store(ctx).savedMacs.firstOrNull { it.key == key }?.name.orEmpty().ifEmpty { "Mac" }
         ctx.getSystemService(NotificationManager::class.java).notify(
             NOTIF_OUT,
             builder(ctx, quiet = true)

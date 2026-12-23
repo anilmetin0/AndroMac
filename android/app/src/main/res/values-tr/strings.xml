@@ -325,11 +325,13 @@
     <!-- pairing -->
     <string name="pairing_title">Eşleştirme kodu</string>
     <string name="pairing_question">Mac ekranındaki kod ile aynı mı? Değilse Reddet’e dokun: araya giren biri olabilir.</string>
+    <string name="pairing_same_name">%1$s adlı bir Mac’i daha önce eşleştirdin. Bunun anahtarı farklı; ikinci bir Mac’se ya da AndroMac’i yeniden kurduysan bu normaldir.</string>
+    <string name="pair_finish_on_mac">Mac’te de Eşleştir’e tıkla</string>
     <string name="pairing_reject">Reddet</string>
     <string name="pairing_review">Kodu karşılaştır</string>
     <string name="key_changed_title">Anahtar değişti</string>
     <string name="key_changed_body">%1$s daha önce kaydettiğimizden farklı bir anahtar sunuyor.\n\nMac’e uygulamayı yeniden kurduysan normaldir. Aksi hâlde araya giren biri olabilir.</string>
-    <string name="key_changed_reset">Eşleştirmeyi sıfırla</string>
+    <string name="key_changed_reset">Yeniden eşleştir</string>
 
     <!-- find my phone -->
     <string name="find_channel">Telefonu bul</string>

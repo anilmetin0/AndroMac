@@ -47,7 +47,7 @@ class ConnectionActivity : ComponentActivity() {
 
     private class Ui(
         val state: String, val lastSeen: String?,
-        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean,
+        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean, val keyChanged: Boolean,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
@@ -75,7 +75,7 @@ class ConnectionActivity : ComponentActivity() {
                     GroupCard {
                         for (row in state.macs) item {
                             // The Mac in use says the link's state under its name: one place, no separate Status.
-                            val detail = if (row.active) listOfNotNull(state.state, state.lastSeen).joinToString(" · ") else row.detail
+                            val detail = if (row.active) listOfNotNull(state.state, state.lastSeen, row.detail.ifEmpty { null }).joinToString(" · ") else row.detail
                             SegmentRow(
                                 supportingContent = detail.ifEmpty { null }?.let { { Text(it) } },
                                 leadingContent = { IconBox(R.drawable.ic_laptop) },
@@ -97,7 +97,10 @@ class ConnectionActivity : ComponentActivity() {
                             ) { Text(row.name) }
                         }
                         if (state.paired && !state.connected) item {
-                            NavRow(stringResource(R.string.connection_now), icon = R.drawable.ic_replay, chevron = false, onClick = ::connectNow)
+                            NavRow(
+                                stringResource(if (state.keyChanged) R.string.key_changed_review else R.string.connection_now),
+                                icon = R.drawable.ic_replay, chevron = false, onClick = ::connectNow,
+                            )
                         }
                         if (state.connected) item {
                             NavRow(stringResource(R.string.disconnect), icon = R.drawable.ic_close, chevron = false) {
@@ -154,10 +157,15 @@ class ConnectionActivity : ComponentActivity() {
 
     private fun openPicker() {
         if (needsLocalNetwork()) { pickAfterGrant = true; return }
-        if (search == null) search = MacSearch(this, store).also { it.search() }
+        if (search == null) search = MacSearch(this).also { it.search() }
     }
 
     private fun connectNow() {
+        // Connecting again changes nothing while the key is another one; the home screen asks about it.
+        if (Link.state is Link.State.KeyChanged) {
+            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            return
+        }
         if (!needsLocalNetwork()) LinkService.start(this, LinkService.ACTION_CONNECT)
     }
 
@@ -193,6 +201,7 @@ class ConnectionActivity : ComponentActivity() {
                 when {
                     state is Link.State.Connected -> R.string.state_connected
                     state is Link.State.Searching -> R.string.state_waiting_mac
+                    state is Link.State.KeyChanged -> R.string.state_key_changed
                     !paired -> R.string.state_unpaired
                     Link.restLeft > 0 -> R.string.state_disconnected
                     else -> R.string.state_offline
@@ -204,9 +213,11 @@ class ConnectionActivity : ComponentActivity() {
                 val isActive = mac.key == activeKey
                 val lastSeen = if (isActive || mac.lastSeen <= 0) null
                     else getString(R.string.mac_last_seen, ago(mac.lastSeen))
-                MacItem(mac, mac.name.ifEmpty { none }, lastSeen.orEmpty(), isActive)
+                // Two of the same name: the address tells them apart, as in the picker.
+                val host = mac.host.takeIf { macs.count { it.name == mac.name } > 1 && it.isNotEmpty() }
+                MacItem(mac, mac.name.ifEmpty { none }, listOfNotNull(host, lastSeen).joinToString(" · "), isActive)
             },
-            connected = connected, paired = paired,
+            connected = connected, paired = paired, keyChanged = state is Link.State.KeyChanged,
         )
     }
 }

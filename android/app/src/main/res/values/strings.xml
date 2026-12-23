@@ -336,11 +336,13 @@
     <!-- pairing -->
     <string name="pairing_title">Pairing code</string>
     <string name="pairing_question">Does it match the code on your Mac? If not, tap Reject: someone may be in the middle.</string>
+    <string name="pairing_same_name">You already paired a Mac called %1$s. This one has a different key, which is normal for a second Mac or after reinstalling AndroMac on it.</string>
+    <string name="pair_finish_on_mac">Click Pair on the Mac too</string>
     <string name="pairing_reject">Reject</string>
     <string name="pairing_review">Compare the code</string>
     <string name="key_changed_title">Key changed</string>
     <string name="key_changed_body">%1$s is presenting a different key than the one we saved.\n\nThat is normal if you reinstalled the app on your Mac. Otherwise someone may be in the middle.</string>
-    <string name="key_changed_reset">Reset pairing</string>
+    <string name="key_changed_reset">Pair again</string>
 
     <!-- find my phone -->
     <string name="find_channel">Find my phone</string>

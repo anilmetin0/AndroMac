@@ -167,8 +167,13 @@ automatic discovery.
 
 ### Several Macs
 
-A phone can be paired with more than one Mac. Pair each one the same way. Settings → Connection
-on the phone lists the saved Macs. Tap one to switch to it.
+A phone can be paired with more than one Mac and is connected to one of them at a time. Pair each
+one with **Pair another Mac** in Settings → Connection on the phone, which also lists the saved Macs.
+Tap one to switch to it; no code is needed again.
+
+At home and at work it switches by itself: on the network of another saved Mac, the phone connects
+to that one. On the network of the Mac in use it waits for that Mac, even while it sleeps. A file
+you share while a Mac is away waits for that Mac and goes to no other.
 
 ### Staying connected
 
@@ -196,7 +201,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Files | Both ways | Share from the phone's share sheet, or drop files onto the Mac panel. Files sent while the other side is away wait and go out once it connects. Files are accepted without asking; turn auto-accept off to be asked first. Files go to Downloads by default (change this under Sync & sharing → Files), are checked when they arrive, and are never opened for you. |
 | Messages | Both ways | SMS conversations on the Messages page of the Mac's window (⌘⇧M, or the message button on the phone's card): the 50 most recent conversations, the last 200 texts of each, replies and new texts sent through the phone. SMS only, no MMS, RCS or chat apps. Off until you turn it on in the phone's Settings → Messages. Nothing is stored on the Mac. |
 | Several phones | Mac | More than one phone can be connected at once. The panel shows them as tabs. Each one can be disconnected on its own and has its own clipboard switch. Settings → Phones lists every phone with its IP address and when it was last seen, and is where you forget one. |
-| Several Macs | Phone | A phone can remember more than one Mac and switch between them in Settings → Connection. |
+| Several Macs | Phone | A phone can remember more than one Mac. It switches by itself between networks, or in Settings → Connection. |
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets **Fill code** and **Copy code**, and the panel shows a copy button for it. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied instead. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
 | Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones and updates when a phone's battery or connection changes. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |

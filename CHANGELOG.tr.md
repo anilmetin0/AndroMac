@@ -70,6 +70,11 @@ Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon 
 - Telefondaki AndroMac bildirimine dokunmak her seferinde yeni bir ekran açmak yerine açık olan ekrana dönüyor.
 - Android'in arka planda kapattığı telefon uygulaması artık "sürekli duruyor" uyarısı vermiyor. Bağlantının bu durumda da sürmesi için sınırsız pil kullanımına izin ver.
 - Mac, ekran kilitliyken de bildirim ve pano geçmişini kaydediyor. O sırada gelen görseller kayboluyordu.
+- Mac'i yokken paylaşılan dosya o Mac'i bekliyor, başka bir Mac'e hiç gönderilmiyor.
+- Telefondaki eski bir kopya, sonradan gönderdiğin ya da kopyaladığın metnin yerine geçmiyor.
+- Bluetooth ile arama eşleştirmesi Android 13 ve üstünde artık başarısız görünmüyor; kapsama alanından çıkıp kopan aramalar yeniden bağlanıyor.
+- Mac'teki görüşme için sessize alınan telefon, Mac uyumadan ya da uygulama kapanmadan önce eski zil düzenine dönüyor.
+- Mac'te unutulan telefon hemen yeni bir eşleştirme isteği göstermiyor.
 - Mac'teki karşılama penceresi telefonun henüz eşleşmediğini söylüyor; telefondaki kurulum da pil izninin neden önemli olduğunu anlatıyor.
 - Android 12 ve üstünde başka hiçbir uygulama telefondaki eşleştirme kodunun ya da “Mac’e gönder” sorusunun üstüne çizim yapamaz.
 
