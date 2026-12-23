@@ -199,7 +199,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde **Kodu doldur** ve **Kodu kopyala** çıkar, panel de kod için bir kopyalama düğmesi gösterir. Kodu doldur, kodu imlecin bulunduğu alana yazar. [Trackpad ve klavyeyle](#maci-telefondan-kontrol-etme) aynı macOS iznini ister; izin verene kadar kod kopyalanır. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
 | Pil widget'ı | Mac | Masaüstüne sağ tıkla, **Araç Takımlarını Düzenle**'yi seç ve AndroMac'i ara. En çok dört eşleşmiş telefonu gösterir, telefonun pili ya da bağlantısı değişince güncellenir. |
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |
-| Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, boyutlandırılabilen kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
+| Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |
 | Güncellemeler | İki taraf | İki uygulama da günde bir kez denetler ve güncellemeyi kendisi kurar. Bkz. [Güncellemeler](#güncellemeler). |
 
@@ -276,13 +276,20 @@ Telefonu ekranı olmadan Mac'ten dinlemek için **Telefon** menüsünden ya da p
 
 AndroMac penceresinde **Uygulamalar**'ı aç ve bir uygulamaya tıkla. Uygulama kendi penceresinde,
 telefonun yalnızca onun için açtığı bir ekranda çalışır. Telefonun kendi ekranı olduğu gibi kalır.
-Pencereyi boyutlandırınca uygulama yeni boyuta göre yerleşir. Bir bildirimin seçeneklerinden ya da
+Uygulama telefondaki boyut ve oranlarıyla görünür; pencereyi boyutlandırınca büyür ya da küçülür. Bir bildirimin seçeneklerinden ya da
 sağ tık menüsünden **Pencerede Aç**'ı da seçebilirsin. Zaten açık olan uygulama öne gelir;
 simgesinin altındaki nokta açık olduğunu gösterir.
 
 Ekran yansıtmayla aynı bağlantıyı ve kalite ayarlarını kullanır, yani Kablosuz hata ayıklama açık
 olmalı. Telefonun sesi ilk pencereden gelir, sonrakiler sessizdir. Banka ve video uygulamaları gibi
 bazıları buna izin vermez; siyah bir pencere gösterir ya da telefonda açılır.
+
+Uzun bir aradan sonra AndroMac, telefonun ekranını ya da bir uygulamasını açmadan önce Touch ID ya da
+Mac'inin parolasını ister: bu Mac'in, telefonun ya da ikisinin kilidini dört saattir açmadıysan.
+**Aramalar ve ekran → Touch ID ya da parola iste** ayarıyla bunu her seferinde sorulacak ya da hiç
+sorulmayacak şekilde değiştirebilirsin; daha seyrek sorulması için de Touch ID gerekir. Telefonun
+mikrofonunu burada dinlemek de aynı onayı ister. Mac'ini paylaştığın kişileri telefonunun ekranından uzak tutar,
+Kablosuz hata ayıklamayı kapatmaz.
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`

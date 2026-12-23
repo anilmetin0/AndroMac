@@ -945,6 +945,7 @@ struct MirrorOptions: View {
         if compact { Text(String(localized: title)) } else { SettingLabel(symbol: symbol, title: String(localized: title)) }
     }
     @ObservedObject private var mirror = ScreenMirror.shared
+    @State private var check = Store.shared.mirrorCheck
     private var q: Scrcpy.Quality { mirror.quality }
 
     private func field<T>(_ key: WritableKeyPath<Scrcpy.Quality, T>) -> Binding<T> {
@@ -1067,6 +1068,22 @@ struct MirrorOptions: View {
         Toggle(isOn: field(\.screenOff)) { label("rectangle.portrait.slash", "Turn off the phone's screen while mirroring") }
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
+        if !compact {
+            Picker(selection: $check) {
+                Text("After a long break").tag(Scrcpy.Check.afterBreak)
+                Text("Every time").tag(Scrcpy.Check.always)
+                Text("Never").tag(Scrcpy.Check.never)
+            } label: {
+                SettingLabel(symbol: "touchid", title: String(localized: "Ask for Touch ID or password"),
+                             detail: String(localized: "Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone."))
+            }
+            .onChange(of: check) { old, new in
+                guard new != Store.shared.mirrorCheck else { return }
+                Task {
+                    if await mirror.mayChange(from: old, to: new) { Store.shared.mirrorCheck = new } else { check = old }
+                }
+            }
+        }
     }
 
     private var keyboard: some View {

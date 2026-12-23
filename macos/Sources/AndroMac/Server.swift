@@ -857,7 +857,8 @@ actor Server {
                 volumeMax: max,
                 canSilence: msg["can_silence"] as? Bool ?? false,
                 wirelessDebugging: msg["wireless_debugging"] as? Bool ?? false,
-                streams: Self.streams(msg["streams"])
+                streams: Self.streams(msg["streams"]),
+                unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) }
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {

@@ -34,5 +34,7 @@ class SystemStateTest {
         assertFalse(msg.getBoolean("wireless_debugging"))
         assertEquals("[2,7]", msg.getJSONObject("streams").getJSONArray("ring").toString())
         assertFalse(base.copy(streams = emptyMap()).json().has("streams"))
+        assertFalse(msg.has("unlocked"))
+        assertEquals(1_798_000_000, base.copy(unlocked = 1_798_000_000).json().getLong("unlocked"))
     }
 }

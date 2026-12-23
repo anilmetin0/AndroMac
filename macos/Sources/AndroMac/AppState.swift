@@ -102,6 +102,8 @@ final class AppState: ObservableObject {
         var wirelessDebugging: Bool = false
         /// Ring, notification and alarm volume, by wire name; empty from a phone that sends none.
         var streams: [String: Level] = [:]
+        /// When the phone was last unlocked, to the hour; nil from a phone that does not say.
+        var unlocked: Date?
 
         struct Level: Equatable {
             var value: Int

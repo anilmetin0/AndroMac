@@ -32,7 +32,7 @@ Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https:/
 - **Bildirimler ve SMS** — Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder.
 - **Dosyalar ve pano** — Finder’dan veya telefonun paylaşım menüsünden dosya gönder. Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişinde ara.
 - **Ekran yansıtma** — [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
-- **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, diğer pencereler gibi boyutlandır. Telefonun ekranı bu sırada boşta kalır.
+- **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaçını. Telefonun ekranı bu sırada boşta kalır.
 - **Canlı Etkinlikler** — Telefondaki zamanlayıcı, yol tarifi ya da teslimat Mac’in menü çubuğunda kendiliğinden belirir, bitince kaybolur.
 - **Aramalar ve ses** — Bluetooth ile aramaları yanıtla veya reddet. Görüşme sesinin Mac’e aktarılması sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
 - **Mac’in kumandası** — Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.

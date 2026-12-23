@@ -17,7 +17,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
 ### Yeni
-- **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
+- **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama telefondaki oranlarıyla bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi ya da teslimat başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor. Kendi ayar sayfasından tek tek uygulamaları kapatabilir ya da yalnızca panelde gösterebilirsin.
 - **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat, Mac'i kilitle ya da telefonu trackpad ve klavye olarak kullan. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.
@@ -33,6 +33,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
 - **Evden uzaktayken.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor. İki taraftaki yeni sayfa adımları gösteriyor, bitenleri işaretliyor ve Tailscale'de neye bakacağını söylüyor. Mac, fişe takılıyken uyanık kalabiliyor.
 - **Aramalar panelde.** Aramanın arayanı, süreyi, mikrofon düğmesini ve Mac ya da telefon sesini gösteren kendi kartı var. Aramalar için Bluetooth bağlantısı telefonla birlikte kendiliğinden geri geliyor.
+- **Birden fazla Mac, düşünmeden.** Telefon evde de işte de bulunduğu ağdaki kayıtlı Mac'e bağlanıyor. Tanıdığı bir Mac için yeniden kod istemiyor, ikinci bir telefon da ilkinin hemen ardından eşleştirilebiliyor.
+- **Uzun aradan sonra Touch ID.** İki cihazın da kilidini bir süredir açmadıysan telefonun ekranı ve uygulamaları Mac'te ancak Touch ID ya da parolayla açılıyor. İstersen her seferinde sorsun ya da hiç sormasın.
 - **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'teki telefon menüsünde tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, istediğin bildirim sesi, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
 - **Bağlantılar Mac'te açılıyor.** Telefondaki paylaşım menüsünden gönderdiğin sayfa Mac'in tarayıcısında açılıyor.

@@ -637,3 +637,11 @@
 "Your own go in the Sounds folder of your Library." = "Kendi seslerini Kitaplık içindeki Sounds klasörüne koy.";
 
 "Navy follows the icon style chosen in macOS." = "Lacivert, macOS’ta seçtiğin simge stiline uyar.";
+
+/* TODO translate */
+"After a long break" = "Uzun aradan sonra";
+"Ask for Touch ID or password" = "Touch ID ya da parola iste";
+"Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone." = "Telefonun ekranı ya da bir uygulaması burada açılmadan önce. Uzun ara, bu Mac’in ya da telefonun kilidini dört saat boyunca açmamandır.";
+"Every time" = "Her seferinde";
+"open your phone’s screen" = "telefonunun ekranını açmak";
+"ask for Touch ID less often" = "Touch ID’nin daha seyrek sorulmasını sağlamak";

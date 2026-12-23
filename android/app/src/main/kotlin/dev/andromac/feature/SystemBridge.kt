@@ -4,6 +4,7 @@
 
 package dev.andromac.feature
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -73,6 +74,19 @@ class SystemBridge(private val context: Context) {
         }
     }
 
+    /** The Mac asks for Touch ID before it opens the phone's screen when this is long ago. */
+    private val unlockWatcher = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = noteUnlock()
+    }
+
+    private fun noteUnlock() {
+        val now = System.currentTimeMillis() / 1000
+        // An unlock an hour after the last one told is news; the ones between are not worth the radio.
+        if (now - (unlocked ?: 0) in 0 until UNLOCK_STEP_S) return
+        unlocked = now
+        report()
+    }
+
     private var watching = false
 
     // Compare the values before building JSON. A failed enqueue must remain retryable.
@@ -81,6 +95,7 @@ class SystemBridge(private val context: Context) {
     /** Called when the link comes up: the Mac gets the current state and every change after it. */
     fun start() {
         lastSent = null
+        if (!context.getSystemService(KeyguardManager::class.java).isDeviceLocked) unlocked = System.currentTimeMillis() / 1000
         report()
         if (watching) return
         watching = true
@@ -89,6 +104,7 @@ class SystemBridge(private val context: Context) {
                 ringerWatcher, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
                 null, handler,
             )
+            context.registerReceiver(unlockWatcher, IntentFilter(Intent.ACTION_USER_PRESENT), null, handler)
             // No public broadcast carries a volume change, but the value lives in Settings.System
             // and the observer fires on every step of the hardware keys.
             context.contentResolver.registerContentObserver(
@@ -110,6 +126,7 @@ class SystemBridge(private val context: Context) {
         if (!watching) return
         watching = false
         val _ = runCatching { context.unregisterReceiver(ringerWatcher) }
+        val _ = runCatching { context.unregisterReceiver(unlockWatcher) }
         val _ = runCatching { context.contentResolver.unregisterContentObserver(settingsWatcher) }
     }
 
@@ -125,6 +142,7 @@ class SystemBridge(private val context: Context) {
             streams = STREAMS.mapValues { (_, stream) ->
                 runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
             },
+            unlocked = unlocked,
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }
@@ -257,6 +275,10 @@ class SystemBridge(private val context: Context) {
         private const val NOTIF_TEST = 7
         /** It has done its job the moment it reaches the Mac; it should not linger in the shade. */
         private const val TEST_TIMEOUT_MS = 30_000L
+
+        /** Survives a reconnect made while the phone is locked. */
+        @Volatile private var unlocked: Long? = null
+        private const val UNLOCK_STEP_S = 3600L
 
         private const val ADB_WIFI_ENABLED = "adb_wifi_enabled"
         private const val CHANNEL_MIRROR = "andromac.mirror"

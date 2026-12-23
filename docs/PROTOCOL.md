@@ -319,7 +319,7 @@ that reads a phone's clipboard without one of them.
 ### `system`, Android → macOS
 ```json
 {"t":"system","ringer":"normal","volume":9,"volume_max":15,"can_silence":true,"wireless_debugging":false,
- "streams":{"ring":[5,7],"notification":[4,7],"alarm":[6,7]}}
+ "streams":{"ring":[5,7],"notification":[4,7],"alarm":[6,7]},"unlocked":1798000000}
 ```
 Ringer mode and media volume, sent when the link comes up and whenever either changes on the
 phone (a broadcast and a settings observer, no polling). `ringer` is one of
@@ -330,7 +330,9 @@ silent ringer, so the Mac disables that button instead of sending a command that
 readable by any app). Screen mirroring needs it or a USB cable, and a Mac waiting for it continues
 once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
 as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
-names. The message is sent only when one of these values changes.
+names. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
+at most once an hour after that. The Mac opens the phone's screen without Touch ID only when both
+were unlocked lately. The message is sent only when one of these values changes.
 
 ### `system_control`, macOS → Android
 ```json

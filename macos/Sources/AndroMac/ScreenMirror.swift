@@ -5,6 +5,7 @@
 import AndroMacKit
 import AppKit
 import Foundation
+import LocalAuthentication
 
 /// The phone's screen in a window on the Mac, with mouse and keyboard control, through scrcpy.
 ///
@@ -16,7 +17,7 @@ import Foundation
 /// 6-digit code shown on the phone, done once per Mac.
 ///
 /// The same way opens one phone app in a window of its own, on a virtual display: the phone's
-/// screen stays as it is, and the app lays itself out for the window (`start(app:)`).
+/// screen stays as it is (`start(app:)`).
 ///
 /// This class only finds the right adb device for a connected phone and starts or stops scrcpy.
 /// Release builds carry scrcpy and adb inside the bundle (`build.sh`, `scripts/fetch-scrcpy.sh`);
@@ -83,6 +84,8 @@ final class ScreenMirror: ObservableObject {
         let app: PhoneApp?
         /// The phone's sound alone, with no window.
         let sound: Bool
+        /// What that sound is, as it was when the start was allowed: the microphone asks first.
+        let source: String
         let serial: String
         let title: String
         let tools: Tools
@@ -119,6 +122,9 @@ final class ScreenMirror: ObservableObject {
     private var ownedServer: URL?
 
     private init() {
+        DistributedNotificationCenter.default().addObserver(
+            forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main
+        ) { _ in MainActor.assumeIsolated { ScreenMirror.shared.macUnlocked = Date() } }
         // scrcpy is a separate process and would outlive the app.
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -172,7 +178,13 @@ final class ScreenMirror: ObservableObject {
         guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
         requests[deviceID] = (host, title, app, sound)
         phases[deviceID] = .starting
+        let source = quality.source
         Task {
+            // The sound a phone plays shows nothing and controls nothing. Its microphone listens.
+            if !sound || source != "output", await !confirmed(for: deviceID) {
+                phases[deviceID] = nil
+                return
+            }
             await ScrcpyUpdate.shared.installation?.value
             guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
                 phases[deviceID] = .notInstalled
@@ -195,12 +207,56 @@ final class ScreenMirror: ObservableObject {
                                               environment: tools.environment())
                     capabilities[deviceID] = await Scrcpy.Capabilities(display: display.out, encoders: list.out)
                 }
-                launch(Session(deviceID: deviceID, app: app, sound: sound, serial: serial, title: app?.label ?? title, tools: tools))
+                launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial, title: app?.label ?? title, tools: tools))
             case .failure(let problem):
                 phases[deviceID] = problem.phase
                 releaseServer()
             }
         }
+    }
+
+    private var lastConfirmed: Date?
+    private var macUnlocked = ScreenMirror.login()
+
+    /// When somebody last logged in at this Mac's screen. The app's own start says nothing: an
+    /// update starts it again at any hour.
+    private static func login() -> Date {
+        setutxent()
+        defer { endutxent() }
+        var last = Date.distantPast
+        while let entry = getutxent()?.pointee {
+            let line = withUnsafeBytes(of: entry.ut_line) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+            guard entry.ut_type == USER_PROCESS, line == "console" else { continue }
+            last = max(last, Date(timeIntervalSince1970: TimeInterval(entry.ut_tv.tv_sec)))
+        }
+        return last
+    }
+
+    /// Touch ID or the Mac's password, when `Scrcpy.Check` wants it. A courtesy between people who
+    /// share a Mac: adb on this Mac reaches the phone without it.
+    private func confirmed(for deviceID: String) async -> Bool {
+        let phone = AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.unlocked
+        guard Store.shared.mirrorCheck.due(confirmed: lastConfirmed, macUnlocked: macUnlocked,
+                                           phoneUnlocked: phone, now: Date()) else { return true }
+        let reason = String(localized: "open your phone’s screen", comment: "Touch ID prompt: “AndroMac” is trying to …")
+        guard await authenticated(reason) else { return false }
+        lastConfirmed = Date()
+        return true
+    }
+
+    /// Whether the user may set `check`: asking less often takes the same proof as opening the phone.
+    func mayChange(from old: Scrcpy.Check, to check: Scrcpy.Check) async -> Bool {
+        if check == .always || old == .never { return true }
+        return await authenticated(String(localized: "ask for Touch ID less often", comment: "Touch ID prompt: “AndroMac” is trying to …"))
+    }
+
+    private func authenticated(_ reason: String) async -> Bool {
+        let context = LAContext()
+        var problem: NSError?
+        // A Mac without a password has nothing to ask for.
+        if !context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem),
+           problem?.code == LAError.passcodeNotSet.rawValue { return true }
+        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
     }
 
     func retry(_ deviceID: String) {
@@ -278,8 +334,8 @@ final class ScreenMirror: ObservableObject {
 
     // MARK: scrcpy
 
-    /// A phone's shape, short enough for a 13-inch display; the user resizes it from there.
-    private static let appWindow = (width: 420, height: 760)
+    /// Short enough for a 13-inch display; the user resizes it from there.
+    private static let appWindowHeight = 760
 
     // scrcpy creates its own window after launch. Budget for a portrait window on this display.
     static var displayPixels: Int {
@@ -296,18 +352,20 @@ final class ScreenMirror: ObservableObject {
         if sessions.values.contains(where: { $0.deviceID == deviceID }) { quality.audio = false }
         var args = ["--serial=\(session.serial)"]
         if session.sound {
+            quality.source = session.source
             args += quality.soundArguments
         } else {
             args.append("--window-title=\(session.title)")
             args += geometry
             args += quality.arguments(displayPixels: Self.displayPixels,
                                       capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""),
-                                      resizable: session.app != nil)
+                                      app: session.app != nil)
             if let app = session.app {
-                args += Scrcpy.appArguments(app, points: Self.appWindow, scale: Int(NSScreen.main?.backingScaleFactor ?? 2))
+                args += Scrcpy.appArguments(app, height: Self.appWindowHeight)
             }
-            // AndroMac already carries the clipboard; two syncs of the same text would echo.
-            if Store.shared.syncClipboard { args.append("--no-clipboard-autosync") }
+            // AndroMac carries the clipboard, under the user's switches: it holds passwords back,
+            // and with Clipboard off nothing is copied across. ⌘V in the window still pastes.
+            args.append("--no-clipboard-autosync")
         }
 
         let process = Process()

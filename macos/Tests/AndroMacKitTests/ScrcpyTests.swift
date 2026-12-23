@@ -50,12 +50,34 @@ struct ScrcpyTests {
 
     @Test func appWindow() throws {
         let app = try #require(PhoneApp(pkg: "com.android.settings", label: "Settings"))
-        #expect(Scrcpy.appArguments(app, points: (420, 760), scale: 2).starts(with:
-            ["--new-display=840x1520/320", "--flex-display", "--start-app=com.android.settings"]))
-        // The window sets the size, so a limit on the long edge does not apply; the rest does.
-        let q = Scrcpy.Quality.load(try #require(UserDefaults(suiteName: UUID().uuidString)))
+        // The phone's own size and density: no numbers after --new-display.
+        #expect(Scrcpy.appArguments(app, height: 760).starts(with:
+            ["--new-display", "--window-height=760", "--start-app=com.android.settings"]))
+        // Never sharper than this display shows; a lower limit of the user's stays.
+        var q = Scrcpy.Quality.load(try #require(UserDefaults(suiteName: UUID().uuidString)))
         let phone = Scrcpy.Capabilities(display: "", encoders: "")
-        #expect(!q.arguments(displayPixels: 1600, capabilities: phone, resizable: true).contains { $0.hasPrefix("--max-size") })
+        for (size, limit) in [(0, 1600), (-1, 1600), (3840, 1600), (1024, 1024)] {
+            q.size = size
+            #expect(q.arguments(displayPixels: 1600, capabilities: phone, app: true).contains("--max-size=\(limit)"))
+        }
+    }
+
+    @Test func checkBeforeTheScreenOpens() {
+        let now = Date(), hour = 3600.0
+        func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * hour) }
+        func due(_ check: Scrcpy.Check, _ confirmed: Date?, mac: Double, phone: Double?) -> Bool {
+            check.due(confirmed: confirmed, macUnlocked: ago(mac), phoneUnlocked: phone.map(ago), now: now)
+        }
+        #expect(!due(.afterBreak, nil, mac: 1, phone: 3))
+        #expect(due(.afterBreak, nil, mac: 5, phone: 1))
+        #expect(due(.afterBreak, nil, mac: 1, phone: 5))
+        #expect(due(.afterBreak, nil, mac: 1, phone: nil))         // a phone that does not say
+        #expect(!due(.afterBreak, ago(3), mac: 9, phone: 9))       // confirmed since
+        #expect(due(.afterBreak, ago(4), mac: 9, phone: 9))
+        #expect(due(.always, nil, mac: 0, phone: 0))
+        #expect(!due(.always, now.addingTimeInterval(-30), mac: 0, phone: 0))
+        #expect(due(.always, ago(1), mac: 0, phone: 0))
+        #expect(!due(.never, nil, mac: 99, phone: 99))
     }
 
     @Test func phoneApps() {
