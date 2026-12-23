@@ -124,7 +124,7 @@ class MacControlActivity : ComponentActivity() {
         mac = if (watching) Link.macSystem else null
         if (!watching && Link.macControllable) {
             watching = true
-            send("watch") { put("on", true) }
+            Link.watchMac(this, true)
         }
     }
 
@@ -135,14 +135,13 @@ class MacControlActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        Link.macSystem = null
         Link.addListener(listener)
     }
 
     override fun onStop() {
         Link.removeListener(listener)
         pad.release()
-        if (watching) send("watch") { put("on", false) }
+        if (watching) Link.watchMac(this, false)
         watching = false
         super.onStop()
     }

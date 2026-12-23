@@ -66,11 +66,11 @@
 
     <!-- main screen sections -->
     <string name="home_section_actions">Mac’e gönder</string>
+    <string name="section_sync">Eşitleme</string>
     <string name="home_files">Dosyalar</string>
     <string name="home_send_files">Mac’e dosya gönder</string>
     <string name="home_notifications_note">Mac’te görünür</string>
     <string name="home_clipboard_note">İki yönde kopyala, yapıştır</string>
-    <string name="section_sync">Eşitleme</string>
 
     <!-- setup -->
     <string name="setup_notif_title">Bildirim erişimi</string>
@@ -423,6 +423,10 @@
     <string name="history_send">Mac’e gönder</string>
     <string name="history_clear_confirm">Pano geçmişi temizlensin mi?</string>
     <string name="history_clear">Temizle</string>
+    <string name="recent_all">Tümünü göster</string>
+    <string name="recent_from_mac">Mac’ten geldi</string>
+    <string name="recent_to_mac">Mac’e gitti</string>
+    <string name="recent_copy">Kopyala</string>
     <string name="history_from_mac">Mac’ten · %1$s</string>
     <string name="history_to_mac">Mac’e · %1$s</string>
     <string name="just_now">az önce</string>

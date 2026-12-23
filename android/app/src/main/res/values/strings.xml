@@ -72,11 +72,11 @@
 
     <!-- main screen sections -->
     <string name="home_section_actions">Send to Mac</string>
+    <string name="section_sync">Sync</string>
     <string name="home_files">Files</string>
     <string name="home_send_files">Send files to Mac</string>
     <string name="home_notifications_note">Shown on your Mac</string>
     <string name="home_clipboard_note">Copy here, paste there</string>
-    <string name="section_sync">Sync</string>
 
     <!-- permission banner -->
     <string name="permission_banner_title">Allow required permissions</string>
@@ -435,6 +435,10 @@
     <string name="history_send">Send to Mac</string>
     <string name="history_clear_confirm">Clear clipboard history?</string>
     <string name="history_clear">Clear</string>
+    <string name="recent_all">Show all</string>
+    <string name="recent_from_mac">From Mac</string>
+    <string name="recent_to_mac">To Mac</string>
+    <string name="recent_copy">Copy</string>
     <string name="history_from_mac">From Mac · %1$s</string>
     <string name="history_to_mac">To Mac · %1$s</string>
     <!-- A time under a minute ago; the platform would say "0 minutes ago". -->

@@ -23,9 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
+import dev.andromac.core.Protocol
+import dev.andromac.feature.ClipHistory
 import dev.andromac.ui.ConnectionGuide
 import dev.andromac.ui.GuideState
 import dev.andromac.ui.Permission
@@ -35,9 +41,11 @@ import dev.andromac.ui.components.CardButton
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -58,9 +66,11 @@ data class MainUiState(
     val guide: GuideState?,
     val notifications: Boolean,
     val clipboard: Boolean,
-    val media: Boolean,
-    val battery: Boolean,
-    val clipPreview: String,
+    /** The last few copies, newest first. */
+    val recent: List<ClipHistory.Entry>,
+    /** What the Mac plays, and whether it takes the player's buttons from here. */
+    val track: Protocol.MacTrack?,
+    val canPlay: Boolean,
     val canSendClip: Boolean,
     /** Paired with file transfer on; offline the files wait in the queue for the Mac. */
     val canSendFiles: Boolean,
@@ -79,8 +89,8 @@ class MainActions(
     val onVersionMismatch: () -> Unit,
     val onNotifications: (Boolean) -> Unit,
     val onClipboard: (Boolean) -> Unit,
-    val onMedia: (Boolean) -> Unit,
-    val onBattery: (Boolean) -> Unit,
+    val onPlayer: (key: String) -> Unit,
+    val onCopy: (ClipHistory.Entry) -> Unit,
     val onHistory: () -> Unit,
     val onSendClip: () -> Unit,
     val onSendFiles: () -> Unit,
@@ -118,6 +128,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
+        if (ui.track != null) item(key = "player", contentType = "player") { GroupCard { item { PlayerRow(ui.track, ui.canPlay, actions.onPlayer) } } }
         item(key = "actions-heading", contentType = "heading") { SectionHeader(stringResource(R.string.home_section_actions)) }
         item(key = "actions", contentType = "actions") {
             FlowRow(maxItemsInEachRow = if (compactTextLayout()) 1 else 2, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
@@ -131,9 +142,14 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 )
             }
         }
+        item(key = "history-heading", contentType = "heading") { SectionHeader(stringResource(R.string.history_title)) }
         item(key = "history", contentType = "history") {
             GroupCard {
-                item { NavRow(stringResource(R.string.history_title), subtitle = ui.clipPreview, subtitleLines = 1, icon = R.drawable.ic_clipboard, onClick = actions.onHistory) }
+                for (entry in ui.recent) item { ClipRow(entry) { actions.onCopy(entry) } }
+                item {
+                    if (ui.recent.isEmpty()) NavRow(stringResource(R.string.history_empty), subtitle = stringResource(R.string.history_empty_hint), icon = R.drawable.ic_clipboard, onClick = actions.onHistory)
+                    else NavRow(stringResource(R.string.recent_all), onClick = actions.onHistory)
+                }
             }
         }
         item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync)) }
@@ -151,21 +167,42 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                         subtitle = stringResource(R.string.home_clipboard_note), icon = R.drawable.ic_clipboard,
                     )
                 }
-                item {
-                    SwitchRow(
-                        stringResource(R.string.sync_media), ui.media, actions.onMedia,
-                        subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music,
-                    )
-                }
-                item {
-                    SwitchRow(
-                        stringResource(R.string.sync_battery), ui.battery, actions.onBattery,
-                        subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
-                    )
-                }
             }
         }
     }
+}
+
+/** What plays on the Mac, with its buttons, as the Mac's panel has the phone's. */
+@Composable
+private fun PlayerRow(track: Protocol.MacTrack, canPlay: Boolean, onPlayer: (String) -> Unit) {
+    SegmentRow(
+        leadingContent = if (compactTextLayout()) null else { { IconBox(R.drawable.ic_music) } },
+        supportingContent = track.artist.ifEmpty { null }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+        trailingContent = if (canPlay) {
+            {
+                Row {
+                    IconButton(onClick = { onPlayer("play") }) {
+                        Icon(painterResource(if (track.playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(R.string.control_play))
+                    }
+                    IconButton(onClick = { onPlayer("next") }) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.control_next)) }
+                }
+            }
+        } else null,
+    ) { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+}
+
+/** One of the last copies: a tap puts it back on this phone's clipboard. */
+@Composable
+private fun ClipRow(entry: ClipHistory.Entry, onCopy: () -> Unit) {
+    val from = stringResource(if (entry.fromMac) R.string.recent_from_mac else R.string.recent_to_mac)
+    SegmentRow(
+        onClick = onCopy,
+        modifier = Modifier.semantics { role = Role.Button },
+        leadingContent = {
+            Icon(painterResource(if (entry.fromMac) R.drawable.ic_arrow_down else R.drawable.ic_arrow_up), from, tint = MaterialTheme.colorScheme.primary)
+        },
+        trailingContent = { Icon(painterResource(R.drawable.ic_copy), stringResource(R.string.recent_copy), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    ) { Text(entry.text.take(200).trim().lineSequence().first(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -233,8 +270,9 @@ private fun MainScreenPreview() {
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok, connected = true),
                 cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
-                notifications = true, clipboard = true, media = false, battery = true,
-                clipPreview = "https://example.com/a/fairly/long/link", canSendClip = true, canSendFiles = false,
+                notifications = true, clipboard = true,
+                recent = listOf(ClipHistory.Entry(2, "https://example.com/a/fairly/long/link", true, 0), ClipHistory.Entry(1, "Platform 4, 18:20", false, 0)),
+                track = Protocol.MacTrack("Harbour Lights", "The Quiet Coast", true), canPlay = true, canSendClip = true, canSendFiles = false,
             ),
             MainActions(noop, noop, noop, noop, noop, noop, {}, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
         )

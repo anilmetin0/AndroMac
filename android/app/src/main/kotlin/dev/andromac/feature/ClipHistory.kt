@@ -20,7 +20,6 @@ object ClipHistory {
     private const val MAX = 20
     private val entries = ArrayDeque<Entry>()
     private var nextId = 0L
-    private var preview: Lazy<String>? = null
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
     /** The same text again moves to the top instead of filling the list with copies. */
@@ -28,32 +27,20 @@ object ClipHistory {
         synchronized(entries) {
             entries.removeAll { it.text == text }
             entries.addFirst(Entry(++nextId, text, fromMac, System.currentTimeMillis()))
-            preview = previewOf(text)
             while (entries.size > MAX) entries.removeLast()
         }
         listeners.forEach { val _ = runCatching { it() } }
     }
 
-    // Read a snapshot under the lock, then scan only once and outside the history lock.
-    fun latestPreview(): String? = synchronized(entries) { preview }?.value
-
     fun list(): List<Entry> = synchronized(entries) { entries.toList() }
 
     fun remove(id: Long) {
-        synchronized(entries) {
-            entries.removeAll { it.id == id }
-            preview = entries.firstOrNull()?.let { previewOf(it.text) }
-        }
+        synchronized(entries) { entries.removeAll { it.id == id } }
         listeners.forEach { val _ = runCatching { it() } }
     }
 
-    private fun previewOf(text: String) = lazy { text.lineSequence().first() }
-
     fun clear() {
-        synchronized(entries) {
-            entries.clear()
-            preview = null
-        }
+        synchronized(entries) { entries.clear() }
         listeners.forEach { val _ = runCatching { it() } }
     }
 

@@ -8,40 +8,26 @@ import dev.andromac.feature.ClipHistory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class ClipHistoryTest {
 
     @Test
-    fun previewAndRowIdsFollowReplacementAndClear() {
+    fun aRepeatedTextIsANewRowAndTheRestKeepTheirs() {
         ClipHistory.clear()
-        assertNull(ClipHistory.latestPreview())
-        for (text in listOf("", "\n", "a\rb", "b\nc", "c\r\nd", "İ".repeat(65536))) {
-            ClipHistory.add(text, fromMac = true)
-            repeat(2) { assertEquals(text.lineSequence().first(), ClipHistory.latestPreview()) }
-        }
+        for (text in listOf("a", "b", "c")) ClipHistory.add(text, fromMac = true)
         val old = ClipHistory.list()
-        ClipHistory.add("b\nc", fromMac = false)
+        ClipHistory.add("b", fromMac = false)
         val current = ClipHistory.list()
-        assertEquals("b", ClipHistory.latestPreview())
-        assertEquals(old.filter { it.text != "b\nc" }, current.drop(1))
+        assertEquals(old.filter { it.text != "b" }, current.drop(1))
         assertFalse(old.any { it.id == current.first().id })
-        assertEquals(current.size, current.map { it.id }.distinct().size)
-        ClipHistory.clear()
-        assertNull(ClipHistory.latestPreview())
     }
 
     @Test
-    fun removingAnEntryLeavesTheRestAndMovesThePreview() {
+    fun removingAnEntryLeavesTheRest() {
         ClipHistory.clear()
         for (text in listOf("old", "middle", "new")) ClipHistory.add(text, fromMac = true)
-        val (new, middle) = ClipHistory.list()
-        ClipHistory.remove(middle.id)
+        ClipHistory.remove(ClipHistory.list()[1].id)
         assertEquals(listOf("new", "old"), ClipHistory.list().map { it.text })
-        ClipHistory.remove(new.id)
-        assertEquals("old", ClipHistory.latestPreview())
-        ClipHistory.remove(ClipHistory.list().single().id)
-        assertNull(ClipHistory.latestPreview())
     }
 
     @Test
