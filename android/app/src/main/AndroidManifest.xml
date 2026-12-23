@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Local socket only. The app never connects to an internet address; discovery is link-local mDNS. -->
+    <!--
+        The link to the Mac on the local network or a VPN. The only internet address the app ever opens
+        is GitHub's, over HTTPS, for its own updates (feature/Updater.kt; not in the Google Play build).
+    -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -19,6 +22,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Android 12+: no other app can draw over a screen that asks for approval (ui/Approval.kt) -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
     <!-- "Find phone": vibration alongside the alarm sound (FindPhone.kt) -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Bluetooth calls: bond with the Mac when it asks (BluetoothPair). No scan, no location. -->
