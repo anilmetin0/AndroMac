@@ -140,7 +140,8 @@ click **Pair**.
 
 Pair on the same Wi-Fi first. Then, on the Mac, turn on **Settings → Phones → Away from home → Reach this Mac
 from anywhere** and let the phone connect once at home. From then on it finds the Mac on mobile data or any
-other Wi-Fi, without a VPN or an account. This needs macOS 14.5 or later.
+other Wi-Fi, without a VPN or an account. This needs macOS 14.5 or later and a phone with a 64-bit processor,
+as nearly all have.
 
 A sleeping Mac cannot be reached. **Keep this Mac awake on power**, on the same page, stops it from
 sleeping by itself while it is plugged in. Closing the lid still puts it to sleep.
