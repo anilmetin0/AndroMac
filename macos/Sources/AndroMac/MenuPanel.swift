@@ -187,6 +187,7 @@ struct MenuPanel: View {
             updates.checkIfDue()
             // Android cannot push a copy on its own, so opening the panel is when the Mac asks.
             Task { await ClipboardWatcher.shared.requestFromPhones() }
+            if !state.devices.isEmpty { BluetoothCalls.shared.phoneArrived() }
         }
         // Dropping files onto the panel is the second way to send (PROTOCOL §5, sender rules).
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in

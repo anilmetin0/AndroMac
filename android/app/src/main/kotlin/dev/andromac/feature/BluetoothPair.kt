@@ -88,7 +88,9 @@ object BluetoothPair {
             }
         }
         val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+        // Exported: Bluetooth is not the system's own process, and its broadcast would not arrive
+        // otherwise. Only the system may send this one.
+        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(r, filter, Context.RECEIVER_EXPORTED)
         else app.registerReceiver(r, filter)
         receiver = r
         // One delayed callback, not a timer: the user may simply walk away from the dialog.

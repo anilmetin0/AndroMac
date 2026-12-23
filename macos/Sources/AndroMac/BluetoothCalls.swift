@@ -86,9 +86,10 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         connect(quietly: true)
     }
 
-    /// A phone's AndroMac link came up, so it is back in the room: calls connect again by themselves.
+    /// A phone's AndroMac link came up or spoke, or the panel was opened: calls that dropped out of
+    /// range connect again by themselves.
     func phoneArrived() {
-        guard handsFree == nil, CBManager.authorization == .allowedAlways,
+        guard handsFree == nil, !DemoMode.isOn, UserDefaults.standard.bool(forKey: "bluetoothCallsEnabled"), CBManager.authorization == .allowedAlways,
               IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else { return }
         bootstrap()
     }
