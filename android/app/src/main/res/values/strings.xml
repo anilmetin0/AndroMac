@@ -162,7 +162,7 @@
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
     <string name="settings_live">Live activities</string>
-    <string name="settings_live_note">Timers, routes and downloads</string>
+    <string name="settings_live_note">Timers, routes and deliveries</string>
     <string name="settings_battery_note">Phone battery on the Mac</string>
     <string name="settings_setup_note">Review setup and permissions</string>
     <string name="summary_off">Off</string>

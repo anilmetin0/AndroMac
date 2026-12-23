@@ -187,7 +187,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Clipboard history | Mac | The last 50 entries from both sides. Search, click to copy, right-click to send back to the phone. × or a swipe to the left clears an entry. |
 | Notifications | Phone to Mac | They show up in Notification Center with the app's own icon. You can use their actions, including inline reply, from the Mac. Dismissing on one device dismisses on the other. |
 | Per-app setting | Both ways | Full, Title only, or Off, set from either device. Off sends nothing for that app. Title only sends the app name without the text. |
-| Live Activities | Phone to Mac | Timers, directions, deliveries and downloads under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
+| Live Activities | Phone to Mac | Timers, directions and deliveries under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
 | Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
 | Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. |
@@ -291,7 +291,7 @@ bundled, and under which licenses, is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY
 
 ### Live Activities
 
-Start a timer, a route, a delivery or a download on the phone and it comes up in the Mac's menu bar
+Start a timer, a route or a delivery on the phone and it comes up in the Mac's menu bar
 by itself, with the app's icon and the time left, the arrival time or the percentage. It leaves when
 it is over. Click it for the whole card with the phone's own buttons, such as Pause. Click the
 card's name to open the app [in a window](#a-phone-app-in-its-own-window). The same cards are in the panel.
@@ -302,8 +302,8 @@ phone. The Mac's page can also keep them out of the menu bar, or switch off sing
 Mac gets the timer or the percentage without any text, and Off sends nothing.
 
 On Android 16 and later this covers every app that uses Android's Live Updates. On older versions
-it covers timers, navigation and anything with a progress bar. Calls and music have their own place
-in the panel.
+it covers timers and navigation, and on a Galaxy phone what One UI shows in the Now Bar. App
+installs and downloads stay out. Calls and music have their own place in the panel.
 
 ### Control the Mac from the phone
 

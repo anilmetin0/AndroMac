@@ -1180,7 +1180,7 @@ private struct LiveSettings: View {
         Section {
             Toggle(isOn: $live.enabled) {
                 SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
-                             detail: String(localized: "Timers, directions, deliveries and downloads, for as long as they last"))
+                             detail: String(localized: "Timers, directions and deliveries, for as long as they last"))
             }
             Toggle(isOn: $live.inMenuBar) {
                 SettingLabel(symbol: "menubar.rectangle", title: String(localized: "Show them in the menu bar"),

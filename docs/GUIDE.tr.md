@@ -186,7 +186,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Pano geçmişi | Mac | İki taraftan son 50 kayıt. Arama, tıklayınca kopyalama, sağ tıkla telefona geri gönderme. × ya da sola kaydırma bir kaydı temizler. |
 | Bildirimler | Telefondan Mac'e | Uygulamanın kendi ikonuyla Bildirim Merkezi'ne düşer. Yanıt dahil eylemlerini Mac'ten kullanabilirsin. Bir cihazda kapatınca diğerinde de kapanır. |
 | Uygulama başına ayar | İki yön | Tam, Sadece başlık ya da Kapalı; iki cihazdan da ayarlanır. Kapalı o uygulama için hiçbir şey göndermez. Sadece başlık, metni göndermeden yalnızca uygulamanın adını gönderir. |
-| Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi, teslimat ve indirmeler, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
+| Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
 | Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. Aynalama yalnızca telefon kilitliyken çalışacak biçimde sınırlanabilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
 | Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. |
@@ -291,7 +291,7 @@ ile kurulanı kullanır. Uygulamayla neyin hangi lisansla geldiği
 
 ### Canlı Etkinlikler
 
-Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda
+Telefonda bir zamanlayıcı, yol tarifi ya da teslimat başlayınca Mac'in menü çubuğunda
 kendiliğinden belirir. Uygulamanın simgesini ve kalan süreyi, varış saatini ya da yüzdeyi gösterir,
 bitince kaybolur. Tıklayınca kartın tamamı ve telefondaki Duraklat gibi düğmeler açılır. Karttaki
 ada tıklayınca uygulama [kendi penceresinde](#telefon-uygulamasını-kendi-penceresinde-açma) açılır.
@@ -303,7 +303,8 @@ anahtarını kullan. Mac'teki sayfadan menü çubuğunda görünmelerini ya da t
 başlık'ta Mac'e metin gitmez, yalnızca süre ya da yüzde gider. Kapalı hiçbir şey göndermez.
 
 Android 16 ve üstünde, Android'in Canlı Güncellemeler özelliğini kullanan bütün uygulamaları kapsar.
-Daha eski sürümlerde zamanlayıcıları, navigasyonu ve ilerleme çubuğu olan bildirimleri kapsar.
+Daha eski sürümlerde zamanlayıcıları ve navigasyonu, Galaxy telefonlarda One UI'ın Now Bar'da
+gösterdiklerini kapsar. Uygulama yüklemeleri ve indirmeler gelmez.
 Aramaların ve müziğin panelde kendi yeri var.
 
 ### Mac'i telefondan kontrol etme
