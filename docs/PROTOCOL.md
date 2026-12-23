@@ -203,8 +203,9 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
 says which side is behind and offers to update it; a side that lacks `app` is not compared.
 
-The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05"}`: its maker and
-model, Android version and security update, which the Mac shows on the phone's page.
+The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05",
+"colors":["#2F6F8F"]}`: its maker and model, Android version, security update and up to three colours
+of its wallpaper, which the Mac shows on the phone's page.
 
 ### `update_now`, either direction
 

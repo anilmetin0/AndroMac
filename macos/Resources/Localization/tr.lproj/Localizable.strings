@@ -372,9 +372,6 @@
 
 "No phone paired" = "Eşleşmiş telefon yok";
 "Open this phone" = "Bu telefonu aç";
-"Phone settings…" = "Telefon ayarları…";
-"This Mac’s addresses" = "Bu Mac’in adresleri";
-
 "%lld files received" = "%lld dosya alındı";
 
 "%@ Notifications" = "%@ bildirimleri";
@@ -555,7 +552,6 @@
 "Unmute microphone" = "Mikrofonu aç";
 "App icon" = "Uygulama simgesi";
 "Navy" = "Lacivert";
-"A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac." = "Yeni bir Tailscale hesabında başka ayar gerekmez. Erişim kurallarını değiştirdiysen telefonun bu Mac’e ulaşmasına izin ver.";
 "A page you share to this Mac opens in the browser." = "Bu Mac’e paylaştığın sayfa tarayıcıda açılır.";
 "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "Bundan sonra telefon bu Mac’i her yerden bulur. Bağlantı uçtan uca şifreli kalır, internete hiçbir şey açılmaz.";
 "An app appears here once it has shown a Live Activity." = "Bir uygulama ilk Canlı Etkinliğini gösterince burada görünür.";
@@ -566,8 +562,6 @@
 "Fill code" = "Kodu doldur";
 "For VPN addresses, see Settings → Away from home." = "VPN adresleri için Ayarlar → Evden uzaktayken bölümüne bak.";
 "Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities." = "Menü çubuğundakini sağ tıklayarak gizleyebilirsin. Telefonda da Ayarlar → Canlı etkinlikler altında ayrı bir anahtar var.";
-"If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address." = "Telefon bu Mac’i yine de bulamazsa VPN adresini telefonda Ayarlar → Gelişmiş → Mac adresi bölümüne gir.";
-"If you use Tailscale" = "Tailscale kullanıyorsan";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "Bu Mac’te Tailscale ayarlarındaki “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.";
 "Install Tailscale on both and sign in with the same account. Another VPN of your own works too." = "Tailscale’i ikisine de kur ve aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.";
 "Keep AndroMac inside the VPN" = "AndroMac VPN içinde kalsın";
@@ -618,3 +612,22 @@
 "Open AndroMac to pair a phone" = "Telefon eşleştirmek için AndroMac’i aç";
 "Phone Battery" = "Telefon Pili";
 "Your phone's battery and connection" = "Telefonunun pili ve bağlantısı";
+
+"Enter the address by hand" = "Adresi elle gir";
+"For testing, and for when something goes wrong" = "Deneme yaparken ya da bir sorun çıkınca gerekenler";
+"How AndroMac looks and starts on this Mac" = "AndroMac’in bu Mac’teki görünümü ve açılışı";
+"How the connection is protected and what macOS allows" = "Bağlantının nasıl korunduğu ve macOS’un verdiği izinler";
+"If it does not connect" = "Bağlanamıyorsan";
+"Keep AndroMac and screen mirroring up to date" = "AndroMac’i ve ekran yansıtmayı güncel tut";
+"On the phone, under Settings → Advanced → Mac address. Use the VPN address." = "Telefonda Ayarlar → Gelişmiş → Mac adresi. VPN adresini kullan.";
+"Phone settings" = "Telefon ayarları";
+"Ring Phone" = "Çaldır";
+"Screen" = "Ekran";
+"Stay connected when the phone is not on this Mac’s Wi‑Fi" = "Telefon bu Mac’in Wi‑Fi ağında değilken de bağlı kal";
+"Take calls here and see the phone’s screen" = "Aramaları buradan cevapla, telefonun ekranını gör";
+"The phones paired with this Mac" = "Bu Mac ile eşleşmiş telefonlar";
+"Use the phone as this Mac’s remote, trackpad and keyboard" = "Telefonu bu Mac’in kumandası, izleme dörtgeni ve klavyesi olarak kullan";
+"What is copied between the phone and this Mac" = "Telefon ile bu Mac arasında kopyalananlar";
+"What is under way on the phone, shown on this Mac" = "Telefonda sürenler bu Mac’te görünür";
+"What the phone and this Mac share with each other" = "Telefonun ve bu Mac’in birbiriyle paylaştıkları";
+"Which notifications come here, and how" = "Hangi bildirimlerin nasıl geleceği";

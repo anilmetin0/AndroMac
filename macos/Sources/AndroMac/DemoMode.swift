@@ -41,7 +41,8 @@ enum DemoMode {
         }
 
         var phone = PairedDevice(key: key(0x11), name: "Pixel 9", lastAddress: "192.168.1.42")
-        phone.about = .init(model: "Google Pixel 9", os: "17", patch: Date().addingTimeInterval(-14 * 86400), app: "2.0.0")
+        phone.about = .init(model: "Google Pixel 9", os: "17", patch: Date().addingTimeInterval(-14 * 86400), app: "2.0.0",
+                            colors: [0x2F6F8F, 0xE8A36B, 0x1C3A4A])
         let tablet = PairedDevice(key: key(0x22), name: "Galaxy Tab S9",
                                   lastSeen: Date().addingTimeInterval(-2 * 3600), lastAddress: "192.168.1.57")
         Store.shared.pairedDevices = [phone, tablet]

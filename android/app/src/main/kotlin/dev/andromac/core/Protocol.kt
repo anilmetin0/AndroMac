@@ -92,15 +92,16 @@ object Protocol {
     const val MAX_NOTIFICATION_TEXT = 2048
     const val MAX_NOTIFICATION_ID = 256
 
-    /** [connect]: the user tapped Connect, which lets the phone in even where the Mac paused it. */
-    /** What the phone is, for its page on the Mac: maker and model, Android version, security update. */
-    data class Device(val maker: String, val model: String, val os: String, val patch: String) {
+    /** What the phone is, for its page on the Mac: maker and model, Android version, security update, wallpaper [colors]. */
+    data class Device(val maker: String, val model: String, val os: String, val patch: String, val colors: List<Int> = emptyList()) {
         fun json() = JSONObject()
             .put("model", if (model.startsWith(maker, ignoreCase = true)) model else "${maker.replaceFirstChar(Char::uppercaseChar)} $model")
             .put("os", os)
             .put("patch", patch)
+            .apply { if (colors.isNotEmpty()) put("colors", JSONArray(colors.map { "#%06X".format(java.util.Locale.ROOT, it and 0xFFFFFF) })) }
     }
 
+    /** [connect]: the user tapped Connect, which lets the phone in even where the Mac paused it. */
     fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)

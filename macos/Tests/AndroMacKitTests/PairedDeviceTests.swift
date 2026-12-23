@@ -47,6 +47,8 @@ struct PairedDeviceTests {
     @Test func readsWhatThePhoneSaysAboutItself() throws {
         let hello: [String: Any] = ["app": "2.0.0", "device": ["model": "Google Pixel 9", "os": "17", "patch": "2026-12-05"]]
         let about = try #require(PairedDevice.About(hello: hello))
+        let colored = PairedDevice.About(hello: ["device": ["model": "x", "colors": ["#0A2B3C", "red", "#FFFFFF", "#000000"]]])
+        #expect(colored?.colors == [0x0A2B3C, 0xFFFFFF] && about.colors == nil)
         #expect(about.model == "Google Pixel 9" && about.os == "17" && about.app == "2.0.0")
         #expect(about.patch?.formatted(.iso8601.year().month().day()) == "2026-12-05")
         #expect(PairedDevice.About(hello: ["app": "1.12.0"]) == nil)

@@ -250,32 +250,21 @@ private struct SwipeToRemove: ViewModifier {
 /// True when the click being handled is the second of a double click.
 @MainActor var isDoubleClick: Bool { (NSApp.currentEvent?.clickCount ?? 1) >= 2 }
 
-/// A round glass icon button with its tooltip and VoiceOver label, the one shape every panel
-/// action takes.
+/// An icon button with its tooltip and VoiceOver label: a circle under the pointer, as the
+/// controls inside Control Center's modules.
 struct IconButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let symbol: String
     let label: String
     var active = false
-    /// On a glass tile: no glass of its own, since glass is not laid on glass; a circle under
-    /// the pointer instead, as the controls inside Control Center's modules.
-    var onGlass = false
     let action: () -> Void
 
     var body: some View {
-        Group {
-            if onGlass {
-                Button(action: action) {
-                    glyph
-                        .frame(width: 28, height: 28)
-                        .contentShape(Circle())
-                        .hoverCircle()
-                }
-                .buttonStyle(PressDown())
-            } else {
-                Button(action: action) { glyph.frame(width: 16, height: 16) }
-                    .glassIcon()
-            }
+        Button(action: action) {
+            glyph
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
+                .hoverCircle()
         }
         .help(label)
         .accessibilityLabel(label)
@@ -283,7 +272,7 @@ struct IconButton: View {
 
     private var glyph: some View {
         Image(systemName: symbol)
-            .font(onGlass ? Theme.Font.body.weight(.medium) : Theme.Font.label)
+            .font(Theme.Font.body.weight(.medium))
             .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
     }
@@ -364,12 +353,11 @@ struct CodeCopyPill: View {
 struct GlassMenuButton: View {
     let symbol: String
     let label: String
-    var onGlass = false
     let items: () -> [PanelMenu.Item]
     @State private var anchor = MenuAnchor.Box()
 
     var body: some View {
-        IconButton(symbol: symbol, label: label, onGlass: onGlass) { PanelMenu.show(items(), under: anchor.view) }
+        IconButton(symbol: symbol, label: label) { PanelMenu.show(items(), under: anchor.view) }
             .background(MenuAnchor(box: anchor))
     }
 }
@@ -1275,22 +1263,52 @@ struct NotificationAppMenu: View {
 struct PhonePicture: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let connected: Bool
+    var battery: AppState.Battery? = nil
+    /// Its wallpaper's, behind the time as on a lock screen. Without them the screen fills to the
+    /// battery's level, as the menu bar icon does.
+    var colors: [Int]? = nil
+
+    private var wallpaper: [Color]? {
+        connected ? colors?.map { Color(red: Double($0 >> 16 & 255) / 255, green: Double($0 >> 8 & 255) / 255, blue: Double($0 & 255) / 255) } : nil
+    }
+
+    private var level: Double { connected ? Double(battery?.level ?? 100) / 100 : 0 }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .fill(Color(white: 0.16))
-            .strokeBorder(Color(white: 0.45), lineWidth: 1)
+        RoundedRectangle(cornerRadius: 19, style: .continuous)
+            .fill(Color(white: 0.1))
+            .strokeBorder(Color(white: 0.42), lineWidth: 1.5)
             .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(connected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(white: 0.28)))
-                    .overlay(alignment: .bottom) {
-                        Capsule().fill(.white.opacity(0.7)).frame(width: 16, height: 2).padding(.bottom, 4)
+                GeometryReader { screen in
+                    if let wallpaper {
+                        LinearGradient(colors: wallpaper, startPoint: .topLeading, endPoint: .bottomTrailing)
+                            .overlay(alignment: .top) {
+                                TimelineView(.everyMinute) { now in
+                                    // Both in two digits: with minute() alone, Turkish regions show 18:7.
+                                    Text(now.date, format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+                                        .font(.system(size: 21, weight: .semibold, design: .rounded)).monospacedDigit()
+                                        .foregroundStyle(.white).shadow(color: .black.opacity(0.35), radius: 1.5)
+                                }
+                                .padding(.top, 28)
+                            }
+                    } else {
+                        ZStack(alignment: .bottom) {
+                            Color(white: 0.24)
+                            Rectangle().fill(.tint).frame(height: screen.size.height * level)
+                        }
                     }
-                    .padding(3.5)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14.5, style: .continuous))
+                .overlay {
+                    if connected, battery?.charging == true {
+                        Image(systemName: "bolt.fill").font(.title).foregroundStyle(.white).shadow(color: .black.opacity(0.35), radius: 1.5)
+                    }
+                }
+                .padding(4.5)
             }
-            .frame(width: 46, height: 98)
-            .shadow(color: .black.opacity(0.2), radius: 5, y: 2)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: connected)
+            .frame(width: 88, height: 186)
+            .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: level)
             .accessibilityHidden(true)
     }
 }

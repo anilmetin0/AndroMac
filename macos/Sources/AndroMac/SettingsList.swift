@@ -47,12 +47,7 @@ struct SettingsList: View {
 
     var body: some View {
         Form {
-            if section == .notifications || section == .clipboard {
-                Section {
-                    SettingsHeader(section: section)
-                        .listRowBackground(Color.clear)
-                }
-            }
+            Section { SettingsHeader(section: section) }
             switch section {
             case .general: general
             case .devices: devices
@@ -83,7 +78,6 @@ struct SettingsList: View {
 
     // MARK: sections
 
-    // A section repeats no page title: the toolbar already names the page, as in System Settings.
     @ViewBuilder
     private var general: some View {
         Section {
@@ -363,7 +357,6 @@ struct SettingsList: View {
                         Button("Forget…", role: .destructive) {
                             DeviceCard.confirmForget(device, title: DeviceCard.name(device, nil))
                         }
-                        .controlSize(.small)
                         // As the ⓘ beside each device in Bluetooth settings.
                         IconButton(symbol: "info.circle", label: String(localized: "About this phone")) { state.showPhone(device.id) }
                     }
@@ -382,7 +375,6 @@ struct SettingsList: View {
                         Button("Open") {
                             state.showMessages(for: device.id)
                         }
-                        .controlSize(.small)
                     } label: {
                         SettingLabel(symbol: "message", title: String(localized: "Messages"))
                     }
@@ -768,6 +760,23 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         }
     }
 
+    var note: LocalizedStringKey {
+        switch self {
+        case .general: return "How AndroMac looks and starts on this Mac"
+        case .devices: return "The phones paired with this Mac"
+        case .away: return "Stay connected when the phone is not on this Mac’s Wi‑Fi"
+        case .sharing: return "What the phone and this Mac share with each other"
+        case .live: return "What is under way on the phone, shown on this Mac"
+        case .calls: return "Take calls here and see the phone’s screen"
+        case .control: return "Use the phone as this Mac’s remote, trackpad and keyboard"
+        case .updates: return "Keep AndroMac and screen mirroring up to date"
+        case .privacy: return "How the connection is protected and what macOS allows"
+        case .advanced: return "For testing, and for when something goes wrong"
+        case .notifications: return "Which notifications come here, and how"
+        case .clipboard: return "What is copied between the phone and this Mac"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .general: return "gearshape"
@@ -786,8 +795,8 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     }
 }
 
-/// The top of every settings page, as System Settings has it: the sidebar row's icon square, the
-/// page's name and a line on what it holds.
+/// The top of every settings page, as System Settings heads Wi-Fi or Notifications: the sidebar
+/// row's icon square, the page's name and a line on what it holds.
 private struct SettingsHeader: View {
     let section: SettingsSection
 
@@ -796,10 +805,14 @@ private struct SettingsHeader: View {
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
             AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
-            Text(section.title).font(Theme.Font.pageTitle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(section.title).font(Theme.Font.heading)
+                Text(section.note).font(Theme.Font.label).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, Theme.Space.small)
+        .padding(.vertical, Theme.Space.tight)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -844,7 +857,7 @@ private struct MetricsSection: View {
 struct TitleDisclosure<Content: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let content: () -> Content
-    @State private var open = false
+    @State private var open = DemoMode.panelOpen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
@@ -853,7 +866,12 @@ struct TitleDisclosure<Content: View>: View {
     }
 
     var body: some View {
-        DisclosureGroup(isExpanded: $open) { content() } label: {
+        DisclosureGroup(isExpanded: $open) {
+            // A row without a control beside it would be centred in here.
+            VStack(alignment: .leading, spacing: Theme.Space.medium) { content() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, Theme.Space.small)
+        } label: {
             Button {
                 withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { open.toggle() }
             } label: {
@@ -1091,9 +1109,9 @@ private struct AwaySettings: View {
                 if vpn == nil {
                     // The first start of Tailscale raises macOS's own questions for its extension and VPN.
                     if let tailscale {
-                        Button("Open Tailscale") { NSWorkspace.shared.openApplication(at: tailscale, configuration: .init()) }.controlSize(.small)
+                        Button("Open Tailscale") { NSWorkspace.shared.openApplication(at: tailscale, configuration: .init()) }
                     } else {
-                        Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }.controlSize(.small)
+                        Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }
                     }
                 }
             } label: {
@@ -1117,30 +1135,26 @@ private struct AwaySettings: View {
             Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
         }
 
+        // Folded: a new Tailscale account needs none of this.
         Section {
-            LabeledContent {
-                if tailscale != nil { Button("Open its settings") { open("tailscale://navigate/settings") }.controlSize(.small) }
-            } label: {
-                SettingLabel(symbol: "arrow.down.left.circle", title: String(localized: "Let this Mac take connections"),
-                             detail: String(localized: "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default."))
-            }
-            SettingLabel(symbol: "smartphone", title: String(localized: "Keep AndroMac inside the VPN"),
-                         detail: String(localized: "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling."))
-            LabeledContent {
-                Button("Open Machines") { open("https://console.tailscale.com/admin/machines") }.controlSize(.small)
-            } label: {
-                SettingLabel(symbol: "key", title: String(localized: "Stay signed in"),
-                             detail: String(localized: "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away."))
-            }
-        } header: {
-            Text("If you use Tailscale")
-        } footer: {
-            Text("A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac.").formNote()
-        }
-
-        if !state.macEndpoints.isEmpty {
-            Section {
-                TitleDisclosure("This Mac’s addresses") {
+            TitleDisclosure("If it does not connect") {
+                LabeledContent {
+                    if tailscale != nil { Button("Open its settings") { open("tailscale://navigate/settings") } }
+                } label: {
+                    SettingLabel(symbol: "arrow.down.left.circle", title: String(localized: "Let this Mac take connections"),
+                                 detail: String(localized: "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default."))
+                }
+                SettingLabel(symbol: "smartphone", title: String(localized: "Keep AndroMac inside the VPN"),
+                             detail: String(localized: "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling."))
+                LabeledContent {
+                    Button("Open Machines") { open("https://console.tailscale.com/admin/machines") }
+                } label: {
+                    SettingLabel(symbol: "key", title: String(localized: "Stay signed in"),
+                                 detail: String(localized: "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away."))
+                }
+                if !state.macEndpoints.isEmpty {
+                    SettingLabel(symbol: "keyboard", title: String(localized: "Enter the address by hand"),
+                                 detail: String(localized: "On the phone, under Settings → Advanced → Mac address. Use the VPN address."))
                     ForEach(state.macEndpoints, id: \.self) { endpoint in
                         LabeledContent {
                             Button {
@@ -1149,21 +1163,19 @@ private struct AwaySettings: View {
                             } label: {
                                 Label("Copy address", systemImage: "doc.on.doc").labelStyle(.iconOnly)
                             }
-                            .controlSize(.small)
                             .help("Copy address")
                         } label: {
-                            Text(endpoint).monospaced().textSelection(.enabled)
+                            Text(endpoint).monospaced().textSelection(.enabled).padding(.leading, 22 + Theme.Space.small)
                         }
                     }
                 }
-            } footer: {
-                Text("If the phone still cannot find this Mac, enter the VPN address on the phone under Settings → Advanced → Mac address.").formNote()
             }
         }
     }
 
     private func step(_ number: Int, done: Bool, _ title: String, _ detail: String) -> some View {
-        SettingLabel(symbol: done ? "checkmark.circle.fill" : "\(number).circle", title: title, detail: detail)
+        SettingLabel(symbol: done ? "checkmark.circle.fill" : "\(number).circle.fill", title: title, detail: detail,
+                     tone: done ? .green : .accentColor)
             .accessibilityElement(children: .combine)
             .accessibilityValue(done ? Text("Done") : Text(verbatim: ""))
     }
