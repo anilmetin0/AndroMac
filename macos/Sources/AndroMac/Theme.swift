@@ -458,6 +458,60 @@ private struct WindowSketch: View {
     }
 }
 
+/// The icon in the Dock and in the app's own windows while it runs. Finder and notifications read
+/// the bundle's: changing that one would break the app's signature.
+enum DockIcon {
+    static let key = "appIcon"
+    static let all: [(name: String, title: LocalizedStringResource)] = [
+        ("", "Navy"), ("graphite", "Graphite"), ("light", "Light"),
+    ]
+
+    static func image(_ name: String) -> NSImage? {
+        Bundle.main.url(forResource: "Icon-\(name.isEmpty ? "navy" : name)", withExtension: "png").flatMap(NSImage.init(contentsOf:))
+    }
+
+    /// AppKit forgets it when the Dock icon goes away with the last window, so every return sets it.
+    @MainActor static func apply() {
+        guard !DemoMode.isOn else { return }
+        let name = UserDefaults.standard.string(forKey: key) ?? ""
+        NSApp.applicationIconImage = name.isEmpty ? nil : image(name)
+    }
+}
+
+struct DockIconPicker: View {
+    @AppStorage(DockIcon.key) private var icon = ""
+
+    var body: some View {
+        LabeledContent {
+            HStack(spacing: 14) {
+                ForEach(DockIcon.all, id: \.name) { item in
+                    let on = icon == item.name
+                    Button { icon = item.name } label: {
+                        VStack(spacing: 5) {
+                            Image(nsImage: DockIcon.image(item.name) ?? NSApp.applicationIconImage)
+                                .resizable()
+                                .frame(width: 52, height: 52)
+                                .frame(width: 68)
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                    .strokeBorder(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2.5)
+                                    .frame(width: 52, height: 52))
+                            Text(item.title)
+                                .font(Theme.Font.label.weight(on ? .semibold : .regular))
+                                .foregroundStyle(on ? .primary : .secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(item.title))
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        } label: {
+            SettingLabel(symbol: "app.badge.checkmark", title: String(localized: "App icon"))
+        }
+        .onChange(of: icon) { DockIcon.apply() }
+    }
+}
+
 /// The accent dots, the first one the system's own.
 struct AccentPicker: View {
     @AppStorage(AppTheme.accentKey) private var accent = ""

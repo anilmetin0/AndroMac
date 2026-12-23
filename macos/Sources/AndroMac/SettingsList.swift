@@ -140,6 +140,7 @@ struct SettingsList: View {
         Section {
             AppearancePicker()
             AccentPicker()
+            DockIconPicker()
             Toggle(isOn: $colorIcons) {
                 SettingLabel(symbol: "paintpalette", title: String(localized: "Use colored icons"))
             }

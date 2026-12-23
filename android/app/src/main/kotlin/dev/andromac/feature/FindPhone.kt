@@ -26,7 +26,7 @@ import android.util.Log
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
-import dev.andromac.ui.MainActivity
+import dev.andromac.ui.HomeActivity
 
 /**
  * "Find phone": a single `find_phone` message arrives from the Mac and the phone sounds off.
@@ -153,7 +153,7 @@ object FindPhone {
         )
         val open = PendingIntent.getActivity(
             ctx, REQ_OPEN,
-            Intent(ctx, MainActivity::class.java)
+            Intent(ctx, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

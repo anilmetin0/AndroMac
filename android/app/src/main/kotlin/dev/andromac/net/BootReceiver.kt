@@ -15,7 +15,7 @@ import android.content.Intent
  *  - `BOOT_COMPLETED`, the obvious one.
  *  - `MY_PACKAGE_REPLACED`, the one that used to be missing. Installing a new APK force-stops the
  *    app, foreground service included, and nothing else in the app ever starts `LinkService` —
- *    `MainActivity.onCreate` and this receiver are the only callers. Without this action the phone
+ *    `HomeActivity.onCreate` and this receiver are the only callers. Without this action the phone
  *    stayed silent after every update until the user opened the app or rebooted, while the Mac sat
  *    in "Waiting for phone". The pairing itself survives an update (the identity key is
  *    Keystore-wrapped in the app's prefs), so there is nothing to redo: just start the service.

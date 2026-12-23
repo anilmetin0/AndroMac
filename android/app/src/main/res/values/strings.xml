@@ -141,6 +141,11 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_clipboard">Clipboard</string>
     <string name="settings_language">Language</string>
+    <string name="settings_icon">App icon</string>
+    <string name="icon_navy">Navy</string>
+    <string name="icon_graphite">Graphite</string>
+    <string name="icon_light">Light</string>
+    <string name="settings_icon_note">Changes when you leave AndroMac. You may need to add its home screen shortcut again</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_setup">Setup guide</string>
     <string name="settings_devices">Macs</string>

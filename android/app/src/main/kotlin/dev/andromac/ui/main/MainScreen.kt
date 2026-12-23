@@ -42,7 +42,7 @@ import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
 
-/** What the home screen shows; [dev.andromac.ui.MainActivity] rebuilds it whenever something changes. */
+/** What the home screen shows; [dev.andromac.ui.HomeActivity] rebuilds it whenever something changes. */
 data class MainUiState(
     val card: CardState,
     /** Tapping the card opens the Macs (connected) or connects (not), once any Mac is saved. */

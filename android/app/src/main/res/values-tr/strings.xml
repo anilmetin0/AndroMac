@@ -133,6 +133,11 @@
     <string name="settings_notifications">Bildirimler</string>
     <string name="settings_clipboard">Pano</string>
     <string name="settings_language">Dil</string>
+    <string name="settings_icon">Uygulama simgesi</string>
+    <string name="icon_navy">Lacivert</string>
+    <string name="icon_graphite">Grafit</string>
+    <string name="icon_light">Açık</string>
+    <string name="settings_icon_note">AndroMac’ten çıkınca değişir. Ana ekrandaki kısayolunu yeniden eklemen gerekebilir</string>
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_setup">Kurulum rehberi</string>
     <string name="settings_devices">Mac’ler</string>

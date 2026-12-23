@@ -59,14 +59,17 @@ class SettingsActivity : ComponentActivity() {
 
     private var ui by mutableStateOf<Ui?>(null)
     private var confirmReset by mutableStateOf(false)
+    private var icon by mutableStateOf(LauncherIcon.NAVY)
     private var activeMac by mutableStateOf<Store.SavedMac?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        icon = LauncherIcon.current(this)
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             var editMacAddress by rememberSaveable { mutableStateOf(false) }
+            var pickIcon by rememberSaveable { mutableStateOf(false) }
             AndroMacScaffold(stringResource(R.string.settings_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.settings_devices)) }
                 item {
@@ -152,6 +155,9 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         item {
+                            NavRow(stringResource(R.string.settings_icon), subtitle = stringResource(icon.title), icon = R.drawable.ic_palette) { pickIcon = true }
+                        }
+                        item {
                             NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
                                 open(HelpActivity::class.java)
                             }
@@ -210,6 +216,11 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
             if (editMacAddress) MacAddressDialog { editMacAddress = false }
+            if (pickIcon) LauncherIconDialog(icon, onPick = {
+                pickIcon = false
+                icon = it
+                LauncherIcon.pick(it)
+            }) { pickIcon = false }
             if (confirmReset) AlertDialog(
                 onDismissRequest = { confirmReset = false },
                 title = { Text(stringResource(R.string.reset_title)) },

@@ -20,7 +20,7 @@ import dev.andromac.feature.FindPhone
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
-import dev.andromac.ui.MainActivity
+import dev.andromac.ui.HomeActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -758,7 +758,7 @@ class Store(context: Context) {
             modeCache = null
             listOf(app.cacheDir, app.filesDir).forEach { dir -> dir.listFiles()?.forEach { it.deleteRecursively() } }
             activity.startActivity(
-                Intent(app, MainActivity::class.java)
+                Intent(app, HomeActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
             Runtime.getRuntime().exit(0)
