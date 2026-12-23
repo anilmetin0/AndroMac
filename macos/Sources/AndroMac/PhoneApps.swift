@@ -24,10 +24,79 @@ final class PhoneApps: ObservableObject {
         if byDevice[deviceID] != apps { byDevice[deviceID] = apps }
     }
 
-    func forget(_ deviceID: String) { byDevice[deviceID] = nil }
+    func forget(_ deviceID: String) {
+        byDevice[deviceID] = nil
+        opened[deviceID] = nil
+    }
+
+    /// Asked for once per connection by the panel; the Apps page asks again each time.
+    func refreshIfUnknown(_ deviceID: String) { if byDevice[deviceID] == nil { refresh(deviceID) } }
+
+    static let recentCount = 5
+
+    /// The apps last opened from here, then the ones that last notified, as far as the phone's
+    /// launcher has them.
+    func recent(on deviceID: String) -> [PhoneApp] {
+        let opened = (opened[deviceID] ?? []).compactMap { $0.count == 2 ? PhoneApp(pkg: $0[0], label: $0[1]) : nil }
+        guard let installed = byDevice[deviceID] else { return Array(opened.prefix(Self.recentCount)) }
+        let known = Dictionary(installed.map { ($0.pkg, $0) }, uniquingKeysWith: { first, _ in first })
+        var found: [PhoneApp] = []
+        let notified = NotificationHistory.shared.entries.lazy.filter { $0.peer == deviceID }.map(\.pkg)
+        for pkg in Array(opened.map(\.pkg)) + Array(notified) {
+            guard found.count < Self.recentCount else { break }
+            if let app = known[pkg], !found.contains(app) { found.append(app) }
+        }
+        return found
+    }
+
+    @Published private var opened = Store.shared.recentApps { didSet { Store.shared.recentApps = opened } }
+
+    private func note(_ app: PhoneApp, on deviceID: String) {
+        opened[deviceID] = Array(([[app.pkg, app.label]] + (opened[deviceID] ?? []).filter { $0.first != app.pkg }).prefix(Self.recentCount))
+    }
 
     static func open(_ app: PhoneApp, on phone: AppState.DeviceState) {
+        shared.note(app, on: phone.id)
         ScreenMirror.shared.start(deviceID: phone.id, host: phone.host, title: phone.name, app: app)
+    }
+}
+
+/// The panel's row of apps used last; a click opens one in a window of its own.
+struct RecentApps: View {
+    let phone: AppState.DeviceState
+    @EnvironmentObject private var state: AppState
+    @ObservedObject private var phoneApps = PhoneApps.shared
+    @ObservedObject private var history = NotificationHistory.shared
+
+    var body: some View {
+        if phone.caps.contains("apps") {
+            let apps = phoneApps.recent(on: phone.id)
+            Group {
+                if !apps.isEmpty {
+                    Divider()
+                    VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                        Button { state.showMainWindow(.apps) } label: {
+                            HStack(spacing: Theme.Space.small) {
+                                SectionTitle("Apps")
+                                SectionChevron(open: false)
+                            }
+                            .contentShape(Rectangle())
+                            .hoverHighlight()
+                        }
+                        .buttonStyle(.plain)
+                        .help("All the phone’s apps")
+                        HStack(spacing: 0) {
+                            ForEach(apps) { AppTile(app: $0, phone: phone, small: true) }
+                            // A short row keeps the full one's columns.
+                            ForEach(apps.count..<PhoneApps.recentCount, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                        }
+                    }
+                } else {
+                    Color.clear.frame(height: 0)
+                }
+            }
+            .task(id: phone.id) { phoneApps.refreshIfUnknown(phone.id) }
+        }
     }
 }
 
@@ -36,6 +105,7 @@ struct AppLauncher: View {
 
     @EnvironmentObject private var state: AppState
     @ObservedObject private var phoneApps = PhoneApps.shared
+    fileprivate static let columns = [GridItem(.adaptive(minimum: 88), spacing: Theme.Space.small)]
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
 
@@ -51,8 +121,9 @@ struct AppLauncher: View {
                 VStack(spacing: Theme.Space.large) {
                     MirrorStatus(deviceID: phone.id, name: AppState.displayName(phone.name) ?? phone.name,
                                  canOpenOnPhone: phone.caps.contains("debugging"))
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: Theme.Space.small)],
-                              spacing: Theme.Space.tight) {
+                    // A search looks through everything, so it is one list then.
+                    if apps != nil, matches.count == apps?.count { RecentGrid(phone: phone) }
+                    LazyVGrid(columns: Self.columns, spacing: Theme.Space.tight) {
                         ForEach(matches) { AppTile(app: $0, phone: phone) }
                     }
                 }
@@ -78,28 +149,54 @@ struct AppLauncher: View {
     }
 }
 
+/// Above all the apps: the panel's recent ones, in the same columns. A view of its own, so that a
+/// notification redraws these few and not the whole page.
+private struct RecentGrid: View {
+    let phone: AppState.DeviceState
+    @ObservedObject private var phoneApps = PhoneApps.shared
+    @ObservedObject private var history = NotificationHistory.shared
+
+    var body: some View {
+        let recent = phoneApps.recent(on: phone.id)
+        if !recent.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Space.small) {
+                SectionTitle("Recent")
+                LazyVGrid(columns: AppLauncher.columns, spacing: Theme.Space.tight) {
+                    ForEach(recent) { AppTile(app: $0, phone: phone) }
+                }
+                Divider().padding(.bottom, Theme.Space.small)
+                SectionTitle("All apps")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 private struct AppTile: View {
     let app: PhoneApp
     let phone: AppState.DeviceState
+    /// In the panel: a smaller icon and one line.
+    var small = false
     @ObservedObject private var mirror = ScreenMirror.shared
 
     var body: some View {
         let open = mirror.isOpen(app, on: phone.id)
         let starting = mirror.starting(on: phone.id) == app
         Button { PhoneApps.open(app, on: phone) } label: {
-            VStack(spacing: Theme.Space.tight) {
-                AppIcon(pkg: app.pkg, fallback: app.label, size: Theme.Size.launcherIcon)
+            VStack(spacing: small ? Theme.Space.hair : Theme.Space.tight) {
+                AppIcon(pkg: app.pkg, fallback: app.label, size: small ? Theme.Module.circle - 4 : Theme.Size.launcherIcon)
                     .opacity(starting ? 0.4 : 1)
                     .overlay { if starting { ProgressView().controlSize(.small) } }
                 Text(app.label)
                     .font(Theme.Font.label)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(small ? 1 : 2, reservesSpace: true)
                     .multilineTextAlignment(.center)
                 // As in the Dock: a dot under an app that has a window open.
                 Circle().fill(open ? AnyShapeStyle(.secondary) : AnyShapeStyle(.clear)).frame(width: 4, height: 4)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, Theme.Space.small)
+            .padding(.top, small ? Theme.Space.tight : Theme.Space.small)
+            .padding(.bottom, small ? 0 : Theme.Space.small)
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             .hoverHighlight()
         }

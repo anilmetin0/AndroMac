@@ -58,13 +58,15 @@ public struct LiveActivity: Equatable, Sendable {
 
     /// How long the running timer keeps showing what it shows at `now`; nil when nothing runs.
     public func nextTick(after now: Date) -> TimeInterval? {
-        guard case .running(let zero, _) = timer else { return nil }
+        guard case .running(let zero, let down) = timer else { return nil }
         let left = zero.timeIntervalSince(now)
+        // A countdown that is over stays at 0:00: nothing left to redraw.
+        if down, left <= 0 { return nil }
         let part = left - left.rounded(.down)
         return part > 0.01 ? part : 1
     }
 
-    /// What the timer reads: "4:09", "1:02:03", or "-0:05" once a countdown is over.
+    /// What the timer reads: "4:09", "1:02:03", and "0:00" once a countdown is over, as macOS's own timers stop.
     public func clock(at now: Date) -> String? {
         switch timer {
         case .none: nil
@@ -77,11 +79,10 @@ public struct LiveActivity: Equatable, Sendable {
     private static func clock(_ seconds: TimeInterval, down: Bool) -> String {
         // A countdown shows the second it is in until that second is over, as the phone does.
         // The small margin keeps a redraw that lands a hair early from repeating the last second.
-        let whole = Int(down ? (seconds - 0.05).rounded(.up) : (seconds + 0.05).rounded(.down))
-        let n = abs(whole), sign = whole < 0 ? "-" : ""
+        let n = max(Int(down ? (seconds - 0.05).rounded(.up) : (seconds + 0.05).rounded(.down)), 0)
         return n >= 3600
-            ? String(format: "%@%d:%02d:%02d", sign, n / 3600, n / 60 % 60, n % 60)
-            : String(format: "%@%d:%02d", sign, n / 60, n % 60)
+            ? String(format: "%d:%02d:%02d", n / 3600, n / 60 % 60, n % 60)
+            : String(format: "%d:%02d", n / 60, n % 60)
     }
 
     /// The menu bar's text: the phone's own chip text, else the timer, else the percentage, which

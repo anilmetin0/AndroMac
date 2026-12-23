@@ -332,6 +332,19 @@ final class ScreenMirror: ObservableObject {
         retry(deviceID)
     }
 
+    /// The picture on the phone's home screen, small and as a JPEG. Android gives it to adb, not to an
+    /// app, so AndroMac's own copy on the phone is run by adb to print it (`WallpaperPrinter`).
+    func wallpaper(host: String?) async -> Data? {
+        guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else { return nil }
+        await ensureServer(tools.adb)
+        defer { releaseServer() }
+        guard case .success(let serial) = await Self.resolve(host: host, adb: tools.adb, asking: false) else { return nil }
+        let (status, out) = await Self.run(tools.adb, ["-s", serial, "shell",
+            "CLASSPATH=$(pm path dev.andromac | head -n 1 | cut -d: -f2) app_process / dev.andromac.core.WallpaperPrinter"])
+        guard status == 0, out.utf8.count < 2_000_000 else { return nil }
+        return Data(base64Encoded: out.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     // MARK: scrcpy
 
     /// Short enough for a 13-inch display; the user resizes it from there.
@@ -449,7 +462,8 @@ final class ScreenMirror: ObservableObject {
     /// from, so every route is matched against that address; a cable is matched by asking the
     /// phone for its own address. With no address to go on, a single device is taken as it.
     /// The adb server is already running (`ensureServer`).
-    nonisolated static func resolve(host: String?, adb: URL) async -> Result<String, Problem> {
+    /// With `asking: false` only the ways that cannot bring up a question on the phone are tried.
+    nonisolated static func resolve(host: String?, adb: URL, asking: Bool = true) async -> Result<String, Problem> {
         var devices = AdbOutput.devices(await run(adb, ["devices"]).out)
         let services = await self.services(adb: adb)
 
@@ -459,7 +473,7 @@ final class ScreenMirror: ObservableObject {
             // `_adb._tcp` is a phone left in `adb tcpip` mode that announces itself; it still asks
             // the user to allow this Mac on first contact.
             if let connect = services.first(where: {
-                ["_adb-tls-connect._tcp", "_adb._tcp"].contains($0.type) && $0.host == host
+                ($0.type == "_adb-tls-connect._tcp" || asking && $0.type == "_adb._tcp") && $0.host == host
             }) {
                 let (_, out) = await run(adb, ["connect", connect.address])
                 if out.contains("connected to") { return .success(connect.address) }
@@ -468,6 +482,7 @@ final class ScreenMirror: ObservableObject {
             if services.contains(where: { $0.type == "_adb-tls-pairing._tcp" && $0.host == host }) {
                 return .failure(.pairing)
             }
+            guard asking else { return .failure(.debugging) }
             // `adb tcpip 5555`, the pre-Android 11 way, survives until the phone reboots.
             let (_, out) = await run(adb, ["connect", "\(host):5555"], timeout: .seconds(3))
             if out.contains("connected to") {

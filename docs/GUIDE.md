@@ -139,7 +139,7 @@ click **Pair**.
 ### Away from home
 
 Pair on the same Wi-Fi first. Then open **Settings → Away from home** on the phone, or
-**Settings → Away from home** on the Mac, and follow the steps there:
+**Settings → Phones → Away from home** on the Mac, and follow the steps there:
 
 1. Install Tailscale on the phone and the Mac and sign in to both with the same account. Another VPN of
    your own works too.
@@ -159,7 +159,7 @@ A new Tailscale account needs no other setting. If the phone still does not conn
   Expiry** for both on its [Machines page](https://console.tailscale.com/admin/machines) before a long trip.
 - If you changed Tailscale's access rules, they let the phone reach the Mac.
 
-You can also give the phone the address yourself. On the Mac, open **Settings → Away from home → If it
+You can also give the phone the address yourself. On the Mac, open **Settings → Phones → Away from home → If it
 does not connect** and copy the VPN address with its port. On your phone, go to **Settings →
 Advanced → Mac address**, paste it and tap **Save**. You can also enter a MagicDNS hostname.
 If you specify an IPv6 address with a port, use `[address]:port`. Clear the field to return to
@@ -204,6 +204,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Several Macs | Phone | A phone can remember more than one Mac. It switches by itself between networks, or in Settings → Connection. |
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets **Fill code** and **Copy code**, and the panel shows a copy button for it. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied instead. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
 | Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones and updates when a phone's battery or connection changes. |
+| Mac widget | Phone | Hold the home screen, choose **Widgets** and search for AndroMac. It shows the Mac's name and battery, with buttons for the clipboard, files and the remote. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
 | Phone apps | Phone to Mac | A phone app in its own window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
@@ -232,7 +233,7 @@ that for you:
 
 1. On the phone, allow **Calls on your Mac** (Nearby devices) in Settings → Features or Settings →
    Permissions.
-2. On the Mac, open **Settings → Calls & screen** and click **Pair** next to the phone. The button shows
+2. On the Mac, open **Settings → Calls, screen & control** and click **Pair** next to the phone. The button shows
    while the phone is connected to AndroMac and its app version supports it. The welcome window has
    the same button.
 3. The phone shows a notification naming your Mac. Tap it: the phone starts the Bluetooth pairing,
@@ -241,7 +242,7 @@ that for you:
 
 Nothing pairs until you tap that notification, so a Mac cannot pair the phone with something else.
 Pairing gives up after two minutes. To pair by hand instead, pair the phone in macOS Bluetooth settings
-(**Bluetooth settings…** in Settings → Calls & screen opens them), click **Refresh**, choose the phone and
+(**Bluetooth settings…** in Settings → Calls, screen & control opens them), click **Refresh**, choose the phone and
 click **Connect**.
 
 Incoming calls appear in the panel and in Notification Center, with **Answer** and **Decline**. Answer on
@@ -269,7 +270,7 @@ phone yourself:
 3. The phone's screen opens in a window. Close the window to stop.
 
 While Wireless debugging is off the panel says so, and **Open on phone** opens that setting on
-the phone. Once it is on, the Mac continues by itself. Choose a preset, or enter a long edge and bit rate under **Custom values**, in **Calls & screen → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
+the phone. Once it is on, the Mac continues by itself. Choose a preset, or enter a long edge and bit rate under **Custom values**, in **Calls, screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
 
 Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌘ or ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
 
@@ -292,7 +293,7 @@ banking or video apps, do not allow it and show a black window or open on the ph
 
 After a long break AndroMac asks for Touch ID or your Mac's password before it opens the phone's
 screen or an app: when you have unlocked neither this Mac nor the phone for four hours, or only one
-of them. **Calls & screen → Ask for Touch ID or password** makes that every time or never; asking less often
+of them. **Calls, screen & control → Ask for Touch ID or password** makes that every time or never; asking less often
 takes Touch ID too. So does playing the phone's microphone here. It keeps
 people who share your Mac out of the phone's screen; it does not close Wireless debugging itself.
 
@@ -326,7 +327,7 @@ turn its display off and lock it, media keys, a trackpad and a keyboard.
 - The keyboard button types into whatever is active on the Mac.
 
 Volume and display work right away. The trackpad, the keyboard and the media keys are off until you turn on **Settings →
-Control from the phone → Trackpad and keyboard** on the Mac and give AndroMac macOS's permission. A phone with that
+Calls, screen & control → Trackpad and keyboard** on the Mac and give AndroMac macOS's permission. A phone with that
 access can do what you can at the Mac, so turn it on only for phones you alone use.
 
 **Allow…** on that page asks macOS and opens the right list in System Settings. On macOS 27.3 and later:
@@ -404,14 +405,14 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
 | Phones | Every paired phone with its status and when it was last seen, and **Forget**, then this Mac’s name. **Battery** has the switch for the phone's battery, the full and low battery alerts and the low-battery level (10, 15, 20 or 30 percent). A QR code downloads the app on the phone; it is first on the page until one is paired. |
-| Away from home | The steps for a VPN, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
+| Phones, away from home | The steps for a VPN, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | The notification and clipboard settings in one place, **Receive files**, **Accept files automatically** (on by default) and the folder, and **Show what’s playing on the phone**. |
 | Live Activities | Whether they show, whether they show in the menu bar, and a switch for each app that has sent one. See [Live Activities](#live-activities). |
-| Calls & screen, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
-| Calls & screen, while in a call | **Silence the phone** (off by default) silences the phone while an app on this Mac uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |
-| Calls & screen, mirroring | Quality, resolution, frame rate and codec, then sound, the phone's display and the window, when to ask for Touch ID, and the keyboard layout. |
-| Control from the phone | **Volume and display** (on) and **Trackpad and keyboard** (off). See [Control the Mac from the phone](#control-the-mac-from-the-phone). |
+| Calls, screen & control, calls | **Pair** for the connected phone, then the Bluetooth phone, **Bluetooth settings…**, **Refresh** and **Connect**. See [Bluetooth calls](#bluetooth-calls). |
+| Calls, screen & control, while in a call | **Silence the phone** (off by default) silences the phone while an app on this Mac uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |
+| Calls, screen & control, mirroring | Quality, resolution, frame rate and codec, then sound, the phone's display and the window, when to ask for Touch ID, and the keyboard layout. |
+| Calls, screen & control, control from the phone | **Volume and display** (on) and **Trackpad and keyboard** (off). See [Control the Mac from the phone](#control-the-mac-from-the-phone). |
 | Privacy & security | Notifications, Local Network, Bluetooth, Microphone and Keychain access, each with a button to the right System Settings pane. |
 | Software Update | See [Updates](#updates). |
 | Advanced | The privacy note explains that sync is end-to-end encrypted over Wi-Fi or your own VPN. **Network** has the Mac's address, the Bonjour service and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects for each phone. |
@@ -427,7 +428,7 @@ Enable full charge alerts in **Phones → Battery**. Connecting an already full 
 | Problem | What to check |
 |---|---|
 | The phone does not find the Mac | AndroMac is open on the Mac. Both devices are on the same Wi-Fi, not a guest network or one with client isolation. The Mac has the Local Network permission (Settings → Permissions). On Android 17 and later, the phone has Local network access. |
-| It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Away from home**. |
+| It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Phones → Away from home**. |
 | It connects, then drops | Battery optimization exemption on the phone, and AP isolation on the router. |
 | Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Off. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
 | The phone warns that the Mac's key changed | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Phones. |

@@ -42,6 +42,14 @@ struct NotificationImageTests {
         #expect(properties[kCGImagePropertyPixelWidth] as? Int == 64)
     }
 
+    @Test func aWallpaperIsAReencodedJpegOfASaneSize() throws {
+        let clean = try #require(NotificationImage.wallpaper(encoded(.jpeg, width: 1800, height: 700, gps: true)))
+        #expect(try gpsOf(clean) == nil)
+        #expect(NotificationImage.wallpaper(try encoded(.png, width: 64, height: 64)) == nil)
+        #expect(NotificationImage.wallpaper(try encoded(.jpeg, width: 4200, height: 8)) == nil)
+        #expect(NotificationImage.wallpaper(Data("not a picture".utf8)) == nil)
+    }
+
     private func gpsOf(_ data: Data) throws -> Any? {
         let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])

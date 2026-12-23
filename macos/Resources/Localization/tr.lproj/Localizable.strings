@@ -363,7 +363,6 @@
 
 /* macOS settings */
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
-"Calls & screen" = "Aramalar ve ekran";
 "Phones" = "Telefonlar";
 "Sync & sharing" = "Eşitleme ve paylaşım";
 "Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
@@ -560,7 +559,6 @@
 "Connect once with the VPN on" = "VPN açıkken bir kez bağlan";
 "Custom values" = "Özel değerler";
 "Fill code" = "Kodu doldur";
-"For VPN addresses, see Settings → Away from home." = "VPN adresleri için Ayarlar → Evden uzaktayken bölümüne bak.";
 "Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities." = "Menü çubuğundakini sağ tıklayarak gizleyebilirsin. Telefonda da Ayarlar → Canlı etkinlikler altında ayrı bir anahtar var.";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "Bu Mac’te Tailscale ayarlarındaki “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.";
 "Install Tailscale on both and sign in with the same account. Another VPN of your own works too." = "Tailscale’i ikisine de kur ve aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.";
@@ -582,7 +580,6 @@
 "Stay signed in" = "Oturum açık kalsın";
 "Stop the phone’s sound" = "Telefonun sesini durdur";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale bir süre sonra cihazların oturumunu kapatır. Machines sayfasında bu Mac için “Disable Key Expiry” seç, yoksa sen dışarıdayken bağlantı kopar.";
-"Timers, directions and deliveries, for as long as they last" = "Zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece";
 "Turn on a VPN on this Mac and the phone" = "Bu Mac’te ve telefonda VPN’i aç";
 "When off, they are only in the panel." = "Kapalıyken yalnızca panelde görünürler.";
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";
@@ -623,10 +620,6 @@
 "Phone settings" = "Telefon ayarları";
 "Ring Phone" = "Çaldır";
 "Screen" = "Ekran";
-"Stay connected when the phone is not on this Mac’s Wi‑Fi" = "Telefon bu Mac’in Wi‑Fi ağında değilken de bağlı kal";
-"Take calls here and see the phone’s screen" = "Aramaları buradan cevapla, telefonun ekranını gör";
-"The phones paired with this Mac" = "Bu Mac ile eşleşmiş telefonlar";
-"Use the phone as this Mac’s remote, trackpad and keyboard" = "Telefonu bu Mac’in kumandası, izleme dörtgeni ve klavyesi olarak kullan";
 "What is copied between the phone and this Mac" = "Telefon ile bu Mac arasında kopyalananlar";
 "What is under way on the phone, shown on this Mac" = "Telefonda sürenler bu Mac’te görünür";
 "What the phone and this Mac share with each other" = "Telefonun ve bu Mac’in birbiriyle paylaştıkları";
@@ -638,10 +631,22 @@
 
 "Navy follows the icon style chosen in macOS." = "Lacivert, macOS’ta seçtiğin simge stiline uyar.";
 
-/* TODO translate */
 "After a long break" = "Uzun aradan sonra";
 "Ask for Touch ID or password" = "Touch ID ya da parola iste";
 "Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone." = "Telefonun ekranı ya da bir uygulaması burada açılmadan önce. Uzun ara, bu Mac’in ya da telefonun kilidini dört saat boyunca açmamandır.";
 "Every time" = "Her seferinde";
 "open your phone’s screen" = "telefonunun ekranını açmak";
 "ask for Touch ID less often" = "Touch ID’nin daha seyrek sorulmasını sağlamak";
+
+"All the phone’s apps" = "Telefonun bütün uygulamaları";
+"Pairing, battery and alerts" = "Eşleştirme, pil ve uyarılar";
+"Show what the phone plays" = "Telefonda çalanı göster";
+"The cover in the menu bar; a click opens the player." = "Kapağı menü çubuğunda durur, tıklayınca oynatıcı açılır.";
+"Timers, recordings, directions, workouts and deliveries, for as long as they last" = "Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimatlar, sürdükleri sürece";
+"Recent" = "Son kullanılanlar";
+"All apps" = "Tüm uygulamalar";
+"Calls, screen & control" = "Arama, ekran ve kontrol";
+"For VPN addresses, see Settings → Phones → Away from home." = "VPN adresleri için Ayarlar → Telefonlar → Evden uzaktayken bölümüne bak.";
+"Take calls and see the phone’s screen here, or control this Mac from it" = "Aramaları buradan cevapla, telefonun ekranını gör ya da bu Mac’i telefondan kontrol et";
+"The phones paired with this Mac, at home and away" = "Bu Mac ile eşleşmiş telefonlar, evde ve uzaktayken";
+"Reach this Mac from anywhere" = "Bu Mac’e her yerden ulaş";

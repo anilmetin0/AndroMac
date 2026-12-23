@@ -281,6 +281,17 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "liveInMenuBar") }
     }
 
+    var liveMusic: Bool {
+        get { flag("liveMusic", default: true) }
+        set { write(newValue, "liveMusic") }
+    }
+
+    /// The apps last opened from this Mac, newest first, as [package, name] by phone.
+    var recentApps: [String: [[String]]] {
+        get { defaults.dictionary(forKey: "recentApps") as? [String: [[String]]] ?? [:] }
+        set { write(newValue, "recentApps") }
+    }
+
     var liveApps: [String: String] {
         get { defaults.dictionary(forKey: "liveApps") as? [String: String] ?? [:] }
         set { write(newValue, "liveApps") }

@@ -33,8 +33,8 @@ struct MenuPanel: View {
     /// Sections grown in place to their whole list, scrolling at the screen edge.
     @State private var allClips = false
     @State private var allNotifications = DemoMode.panelOpen
-    /// The notification row unfolded to its whole text; one at a time.
-    @State private var openRow: String?
+    /// The notifications unfolded to their whole text; each stays open until it is folded.
+    @State private var openRows: Set<String> = []
     /// Notification stacks the user opened, by their newest entry.
     @State private var openStacks: Set<String> = []
 
@@ -44,10 +44,10 @@ struct MenuPanel: View {
         let history = NotificationHistory.shared
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
         case "photo":
-            _openRow = State(initialValue: history.entries.first { $0.image != nil }?.id)
+            _openRows = State(initialValue: Set([history.entries.first { $0.image != nil }?.id].compactMap { $0 }))
             _allNotifications = State(initialValue: true)
         case "detail", "animate":
-            _openRow = State(initialValue: (history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id)
+            _openRows = State(initialValue: Set([(history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id].compactMap { $0 }))
             if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "detail" {
                 _openClip = State(initialValue: "last")
             }
@@ -82,7 +82,7 @@ struct MenuPanel: View {
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
     /// Notification Center's own motion: a spring that settles without a visible bounce.
-    private static let unfold = Animation.spring(duration: 0.35, bounce: 0.08)
+    private static let unfold = Theme.Motion.unfold
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -481,7 +481,7 @@ struct MenuPanel: View {
         allClips = false
         allNotifications = false
         openClip = nil
-        openRow = nil
+        openRows.removeAll()
         openStacks.removeAll()
     }
 
@@ -527,9 +527,9 @@ struct MenuPanel: View {
         // the pointer, as in Notification Center.
         .overlay(alignment: .trailing) {
             if let clearAll, hovered || DemoMode.swiped {
-                ClearCorner(all: true, action: clearAll)
+                ClearCorner(all: true, pinned: .trailing, action: clearAll)
                     .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
-                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                    .transition(.opacity)
             }
         }
         }
@@ -569,7 +569,7 @@ struct MenuPanel: View {
     private func shownStacks(_ all: [Stack]) -> [ShownStack] {
         return all.prefix(allNotifications ? all.count : recentCount).map { stack in
             (stack: stack, layouts: rows(of: stack).map {
-                NotificationRow.Layout($0, open: openRow == $0.id, stacked: stacked(stack, $0))
+                NotificationRow.Layout($0, open: openRows.contains($0.id), stacked: stacked(stack, $0))
             })
         }
     }
@@ -617,11 +617,16 @@ struct MenuPanel: View {
                             let entry = layout.entry
                             NotificationRow(layout: layout,
                                             onToggle: {
-                                                toggle($openRow, entry.id)
-                                                if openRow != nil { withAnimation(reduceMotion ? nil : Self.unfold) { allNotifications = true } }
+                                                withAnimation(reduceMotion ? nil : Self.unfold) {
+                                                    if openRows.remove(entry.id) == nil {
+                                                        openRows.insert(entry.id)
+                                                        allNotifications = true
+                                                    }
+                                                }
                                             },
-                                            onRemove: {
-                                                if openRow == entry.id { openRow = nil }
+                                            // Animated here too, or the panel's height jumped while the rows slid.
+                                            onRemove: { withAnimation(reduceMotion ? nil : Self.unfold) {
+                                                openRows.remove(entry.id)
                                                 // A folded stack goes whole, as Clear on one does in
                                                 // Notification Center.
                                                 if stacked(stack, entry) > 0 {
@@ -634,7 +639,7 @@ struct MenuPanel: View {
                                                     }
                                                     history.remove(ids: [entry.id])
                                                 }
-                                            },
+                                            } },
                                             onOpenStack: { setStack(stack.id, open: true) })
                             // Each card slides out from under the one above it, and back in, as a
                             // Notification Center stack opens: one card's travel, not the whole
@@ -659,7 +664,9 @@ struct MenuPanel: View {
     /// Everything the panel lists. When that is the whole history it asks first, as the menu does.
     private func clearAll(_ all: [Stack]) {
         let ids = Set(all.flatMap { $0.entries.map(\.id) })
-        if ids.count == history.entries.count { Self.confirmClearHistory() } else { history.remove(ids: ids) }
+        if ids.count == history.entries.count { Self.confirmClearHistory() } else {
+            withAnimation(reduceMotion ? nil : Self.unfold) { history.remove(ids: ids) }
+        }
     }
 
     private static func confirmClearHistory() {
@@ -676,7 +683,8 @@ struct MenuPanel: View {
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.addButton(withTitle: String(localized: "Clear")).hasDestructiveAction = true
         NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertSecondButtonReturn { clear() }
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : unfold, clear)
     }
 
     private func stackLine(_ stack: Stack) -> some View {
@@ -698,7 +706,7 @@ struct MenuPanel: View {
             let mirror = ScreenMirror.shared, id = live.id, busy = mirror.phase(live.id).busy
             let mirroring = mirror.isMirroring(id), sound = mirror.isPlayingSound(of: id)
             items = [
-                .header([live.name, live.battery.map { "\($0.level)%" }].compactMap { $0 }.joined(separator: " · ")),
+                .header([live.name, live.battery.map { String(localized: "\($0.level)%") }].compactMap { $0 }.joined(separator: " · ")),
                 .action(String(localized: "Ring this phone"), symbol: "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) {
                     Task { await Server.shared.send(["t": "find_phone"], to: id) }
                 },
@@ -801,24 +809,23 @@ private struct StackTitle: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(Text("Show less"))
             Button(action: onFold) {
-                ZStack {
-                    if clearing {
-                        Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold)).transition(.opacity)
-                    } else {
-                        Text("Show less").fixedSize().padding(.horizontal, 9).transition(.opacity)
-                    }
+                ZStack(alignment: .trailing) {
+                    Text("Show less").fixedSize().padding(.horizontal, 9).opacity(clearing ? 0 : 1)
+                    Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold))
+                        .frame(width: 20, height: 20).opacity(clearing ? 1 : 0)
                 }
+                .frame(width: clearing ? 20 : nil, alignment: .trailing)
                 .clearPill()
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Show less"))
-            ClearCorner(all: false, action: onClear) { clearing = $0 }
+            ClearCorner(all: false, pinned: .trailing, action: onClear) { clearing = $0 }
                 .accessibilityLabel(String(localized: "Clear all from \(app)"))
                 // The pill's own edge on the cards' edge below it.
                 .padding(.trailing, -ClearCorner.reach)
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: clearing)
+        .animation(reduceMotion ? nil : Theme.Motion.move, value: clearing)
     }
 }
 
@@ -878,7 +885,7 @@ private struct ScrollEdges: ViewModifier {
                 Hidden(top: g.contentOffset.y + g.contentInsets.top > 1,
                        bottom: g.contentOffset.y + g.containerSize.height < g.contentSize.height - 1)
             } action: { _, edges in
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { value = edges }
+                withAnimation(reduceMotion ? nil : Theme.Motion.hover) { value = edges }
             }
         } else {
             content

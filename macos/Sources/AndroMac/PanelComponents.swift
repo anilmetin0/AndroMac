@@ -38,7 +38,7 @@ private struct HoverCircle: ViewModifier {
         content
             .background(Circle().fill(hovered ? Theme.hover : .clear))
             .onHover { hovered = $0 }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+            .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
     }
 }
 
@@ -51,7 +51,7 @@ struct HoverReveal<Content: View>: View {
     var body: some View {
         content(hovered)
             .onHover { hovered = $0 }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
+            .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
     }
 }
 
@@ -68,7 +68,7 @@ private struct HoverHighlight: ViewModifier {
                     .padding(.horizontal, -Theme.highlightBleed)
             }
             .onHover { hovered = $0 }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+            .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
     }
 }
 
@@ -161,7 +161,7 @@ private struct SwipeToRemove: ViewModifier {
                         .lineLimit(1)
                         .fixedSize()
                         .scaleEffect(past ? 1.15 : 1)
-                        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: past)
+                        .animation(reduceMotion ? nil : Theme.Motion.move, value: past)
                         // Only as wide as the gap the row has uncovered: a row has no fill of its
                         // own, and a wider button showed through its text.
                         .frame(width: max(0, -offset - Theme.Space.small))
@@ -244,20 +244,20 @@ private struct SwipeToRemove: ViewModifier {
         // A flick alone never clears: the row itself has to be past the point.
         if -end >= Self.full { remove(); return }
         if open { NotificationCenter.default.post(name: Self.opened, object: id) }
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) {
             rest = open ? -Self.reveal : 0
         }
     }
 
     private func close() {
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { rest = 0 }
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { rest = 0 }
     }
 
     private func remove() {
         removing = true
         withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -width - room.leading }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
-            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { onRemove() }
+            withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { onRemove() }
         }
     }
 }
@@ -306,7 +306,7 @@ struct BatteryBadge: View {
             Text("\(percent)%")
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(percent)))
-                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: percent)
+                .animation(reduceMotion ? nil : Theme.Motion.move, value: percent)
             Image(systemName: symbol)
                 .foregroundStyle(tint)
                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
@@ -401,6 +401,17 @@ extension NSMenuItem {
     }
 }
 
+extension NSMenu {
+    /// Its top-left corner just under the view's bottom-left one, and always clear of the menu bar:
+    /// a menu whose frame starts inside it is cut short, and lost its first row or the room under its last.
+    @MainActor func drop(under view: NSView) {
+        guard let window = view.window else { return }
+        let box = window.convertToScreen(view.convert(view.bounds, to: nil))
+        let top = min(box.minY - 6, (window.screen?.visibleFrame.maxY ?? .infinity) - 6)
+        popUp(positioning: nil, at: NSPoint(x: box.minX, y: top), in: nil)
+    }
+}
+
 /// The native menu behind `GlassMenuButton`.
 @MainActor
 final class PanelMenu: NSObject {
@@ -425,9 +436,7 @@ final class PanelMenu: NSObject {
         current = target
         let menu = target.build(items)
         if let anchor {
-            // Its top-left corner just under the button's bottom-left one.
-            let below = anchor.isFlipped ? anchor.bounds.maxY + 6 : anchor.bounds.minY - 6
-            menu.popUp(positioning: nil, at: NSPoint(x: anchor.bounds.minX, y: below), in: anchor)
+            menu.drop(under: anchor)
         } else {
             menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         }
@@ -791,7 +800,7 @@ struct NotificationRow: View {
             card(Color(nsColor: hovered && !open ? .tertiarySystemFill : .quaternarySystemFill))
         }
         .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         // One view folded and opened, so the thumbnail itself grows into the picture.
         .overlay(alignment: .topLeading) {
             if let frame = layout.picture {
@@ -805,7 +814,7 @@ struct NotificationRow: View {
                 ClearCorner(all: stacked > 0 && !open, action: onRemove) { cornerHovered = $0 }
                 // Over the icon's corner; the capsule's top meets the card's, so the list never clips it.
                 .offset(x: -6, y: -3)
-                .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                .transition(.opacity)
             }
         }
         .contextMenu {
@@ -1158,7 +1167,7 @@ struct ClipRow: View {
                 .padding(.horizontal, -Theme.highlightBleed)
         }
         .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .help(open ? "" : String(text.prefix(600)))
         .contextMenu {
             Button("Copy", systemImage: "doc.on.doc", action: onCopy)
@@ -1280,8 +1289,9 @@ struct PhonePicture: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let connected: Bool
     var battery: AppState.Battery? = nil
-    /// Its wallpaper's, behind the time as on a lock screen. Without them the screen fills to the
-    /// battery's level, as the menu bar icon does.
+    /// Its home screen's own picture (`PhoneWallpaper`), or the colours of it, behind the time as on
+    /// a lock screen. With neither, the screen fills to the battery's level, as the menu bar icon does.
+    var picture: NSImage? = nil
     var colors: [Int]? = nil
 
     private var wallpaper: [Color]? {
@@ -1296,8 +1306,16 @@ struct PhonePicture: View {
             .strokeBorder(Color(white: 0.42), lineWidth: 1.5)
             .overlay {
                 GeometryReader { screen in
-                    if let wallpaper {
-                        LinearGradient(colors: wallpaper, startPoint: .topLeading, endPoint: .bottomTrailing)
+                    if picture != nil || wallpaper != nil {
+                        Group {
+                            if let picture {
+                                Image(nsImage: picture).resizable().scaledToFill().saturation(connected ? 1 : 0)
+                            } else if let wallpaper {
+                                LinearGradient(colors: wallpaper, startPoint: .topLeading, endPoint: .bottomTrailing)
+                            }
+                        }
+                            .frame(width: screen.size.width, height: screen.size.height)
+                            .overlay { if !connected { Color.black.opacity(0.45) } }
                             .overlay(alignment: .top) {
                                 TimelineView(.everyMinute) { now in
                                     // Both in two digits: with minute() alone, Turkish regions show 18:7.
@@ -1334,14 +1352,17 @@ struct PhonePicture: View {
 struct PhoneBadge: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppTheme.accentKey) private var accent = ""
+    /// On the sidebar's selected row, which is the accent colour itself.
+    @Environment(\.backgroundProminence) private var prominence
     let connected: Bool
 
     var body: some View {
+        let selected = prominence == .increased
         Image(systemName: "smartphone")
             .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(connected ? AnyShapeStyle(AppTheme.onAccent(accent)) : AnyShapeStyle(.secondary))
+            .foregroundStyle(!connected ? AnyShapeStyle(.secondary) : selected ? AnyShapeStyle(.tint) : AnyShapeStyle(AppTheme.onAccent(accent)))
             .frame(width: 30, height: 30)
-            .background(Circle().fill(connected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.1))))
+            .background(Circle().fill(!connected ? AnyShapeStyle(.primary.opacity(0.1)) : selected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint)))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: connected)
             .accessibilityHidden(true)
     }
@@ -1357,6 +1378,8 @@ extension EnvironmentValues {
 /// for a closed stack or a section, before it is clicked.
 struct ClearCorner: View {
     let all: Bool
+    /// The side that stays put while the word opens towards the other.
+    var pinned: HorizontalAlignment = .leading
     let action: () -> Void
     var onHover: (Bool) -> Void = { _ in }
     @State private var hovered = false
@@ -1366,13 +1389,15 @@ struct ClearCorner: View {
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                if hovered {
-                    Text(title).fixedSize().padding(.horizontal, 9).transition(.opacity)
-                } else {
-                    Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).transition(.opacity)
-                }
+            // Both are always there, one of them faded out: swapped in and out they had places of
+            // their own to come from, and the × slid across the row.
+            ZStack(alignment: Alignment(horizontal: pinned, vertical: .center)) {
+                Text(title).fixedSize().padding(.horizontal, 9).opacity(hovered ? 1 : 0)
+                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                    .frame(width: 20, height: 20).opacity(hovered ? 0 : 1)
             }
+            .frame(width: hovered ? nil : 20, alignment: Alignment(horizontal: pinned, vertical: .center))
+            .foregroundStyle(hovered ? .primary : .secondary)
             .clearPill()
             // A bigger target than the glyph.
             .padding(.horizontal, Self.reach)
@@ -1381,7 +1406,7 @@ struct ClearCorner: View {
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0; onHover($0) }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.move, value: hovered)
         .help(title)
         .accessibilityLabel(title)
     }
@@ -1399,6 +1424,8 @@ extension View {
             // A shade lighter than what is under it, as in Notification Center.
             .background(.primary.opacity(0.08), in: Capsule())
             .background(.regularMaterial, in: Capsule())
+            // A word that is still wider than its capsule stays inside it.
+            .clipShape(Capsule())
             .overlay { Capsule().strokeBorder(.primary.opacity(0.1), lineWidth: 0.5) }
     }
 }

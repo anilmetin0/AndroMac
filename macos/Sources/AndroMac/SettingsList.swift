@@ -53,9 +53,7 @@ struct SettingsList: View {
             switch section {
             case .general: general
             case .devices: devices
-            case .away: AwaySettings()
             case .live: LiveSettings()
-            case .control: remote
             case .notifications: notifications
             case .clipboard: clipboard
             case .sharing:
@@ -67,6 +65,7 @@ struct SettingsList: View {
                 BluetoothCallSettings()
                 meeting
                 mirroring
+                remote
             case .updates: UpdateSettings()
             case .privacy:
                 encryption
@@ -451,7 +450,10 @@ struct SettingsList: View {
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
         }
 
-        if Store.shared.isPaired { phoneApp }
+        if Store.shared.isPaired {
+            AwaySettings()
+            phoneApp
+        }
     }
 
     private var remote: some View {
@@ -474,6 +476,8 @@ struct SettingsList: View {
             if macControl, macPointer, !control.trusted {
                 ControlAccess()
             }
+        } header: {
+            Text("Control from the phone")
         } footer: {
             Text("On the phone, open AndroMac and tap Control Mac.").formNote()
         }
@@ -535,7 +539,7 @@ struct SettingsList: View {
         } header: {
             Text("Network")
         } footer: {
-            Text("For VPN addresses, see Settings → Away from home.").formNote()
+            Text("For VPN addresses, see Settings → Phones → Away from home.").formNote()
         }
 
         MetricsSection()
@@ -750,23 +754,20 @@ extension View {
 
 /// Sidebar pages and the two settings inspectors attached to history pages.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, devices, away, sharing, live, calls, control, updates, privacy, advanced, notifications, clipboard
+    case general, devices, sharing, live, calls, updates, privacy, advanced, notifications, clipboard
 
     var id: String { rawValue }
 
     /// The sidebar's groups: this Mac and its phones, what the two do together, then the app itself.
-    static let sidebar: [[Self]] = [[.general, .devices, .away], [.sharing, .live, .calls, .control],
-                                    [.updates, .privacy, .advanced]]
+    static let sidebar: [[Self]] = [[.general, .devices], [.sharing, .live, .calls], [.updates, .privacy, .advanced]]
 
     var title: LocalizedStringKey {
         switch self {
         case .general: return "General"
         case .devices: return "Phones"
-        case .away: return "Away from home"
         case .sharing: return "Sync & sharing"
         case .live: return "Live Activities"
-        case .calls: return "Calls & screen"
-        case .control: return "Control from the phone"
+        case .calls: return "Calls, screen & control"
         case .updates: return "Software Update"
         case .privacy: return "Privacy & security"
         case .advanced: return "Advanced"
@@ -778,12 +779,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var note: LocalizedStringKey {
         switch self {
         case .general: return "How AndroMac looks and starts on this Mac"
-        case .devices: return "The phones paired with this Mac"
-        case .away: return "Stay connected when the phone is not on this Mac’s Wi‑Fi"
+        case .devices: return "The phones paired with this Mac, at home and away"
         case .sharing: return "What the phone and this Mac share with each other"
         case .live: return "What is under way on the phone, shown on this Mac"
-        case .calls: return "Take calls here and see the phone’s screen"
-        case .control: return "Use the phone as this Mac’s remote, trackpad and keyboard"
+        case .calls: return "Take calls and see the phone’s screen here, or control this Mac from it"
         case .updates: return "Keep AndroMac and screen mirroring up to date"
         case .privacy: return "How the connection is protected and what macOS allows"
         case .advanced: return "For testing, and for when something goes wrong"
@@ -796,11 +795,9 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .devices: return "smartphone"
-        case .away: return "globe"
         case .sharing: return "arrow.left.arrow.right"
         case .live: return "timer"
         case .calls: return "phone"
-        case .control: return "computermouse"
         case .updates: return "arrow.down.circle"
         case .privacy: return "checkmark.shield"
         case .advanced: return "slider.horizontal.3"
@@ -888,7 +885,7 @@ struct TitleDisclosure<Content: View>: View {
                 .padding(.vertical, Theme.Space.small)
         } label: {
             Button {
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { open.toggle() }
+                withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { open.toggle() }
             } label: {
                 Text(title).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }
@@ -1137,38 +1134,39 @@ private struct AwaySettings: View {
     var body: some View {
         let vpn = NetworkInfo.vpnAddress(), tailscale = tailscale
         Section {
-            LabeledContent {
-                if vpn == nil {
-                    // The first start of Tailscale raises macOS's own questions for its extension and VPN.
-                    if let tailscale {
-                        Button("Open Tailscale") { NSWorkspace.shared.openApplication(at: tailscale, configuration: .init()) }
-                    } else {
-                        Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }
+            // Folded: most phones never leave the Mac's own Wi-Fi.
+            TitleDisclosure("Reach this Mac from anywhere") {
+                LabeledContent {
+                    if vpn == nil {
+                        // The first start of Tailscale raises macOS's own questions for its extension and VPN.
+                        if let tailscale {
+                            Button("Open Tailscale") { NSWorkspace.shared.openApplication(at: tailscale, configuration: .init()) }
+                        } else {
+                            Button("Get Tailscale…") { open("https://tailscale.com/download/mac") }
+                        }
                     }
+                } label: {
+                    step(1, done: vpn != nil, String(localized: "Turn on a VPN on this Mac and the phone"),
+                         vpn.map { String(localized: "On at this Mac: \($0)") }
+                             ?? (tailscale == nil
+                                 ? String(localized: "Install Tailscale on both and sign in with the same account. Another VPN of your own works too.")
+                                 : String(localized: "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.")))
                 }
-            } label: {
-                step(1, done: vpn != nil, String(localized: "Turn on a VPN on this Mac and the phone"),
-                     vpn.map { String(localized: "On at this Mac: \($0)") }
-                         ?? (tailscale == nil
-                             ? String(localized: "Install Tailscale on both and sign in with the same account. Another VPN of your own works too.")
-                             : String(localized: "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.")))
+                step(2, done: vpn != nil && !state.devices.isEmpty, String(localized: "Connect once with the VPN on"),
+                     String(localized: "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself."))
+                Toggle(isOn: $stayAwake) {
+                    step(3, done: stayAwake, String(localized: "Keep this Mac awake on power"),
+                         String(localized: "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep."))
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .onChange(of: stayAwake) { _, on in
+                    Store.shared.stayAwake = on
+                    StayAwake.apply()
+                }
+                Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
             }
-            step(2, done: vpn != nil && !state.devices.isEmpty, String(localized: "Connect once with the VPN on"),
-                 String(localized: "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself."))
-            Toggle(isOn: $stayAwake) {
-                step(3, done: stayAwake, String(localized: "Keep this Mac awake on power"),
-                     String(localized: "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep."))
-            }
-            .onChange(of: stayAwake) { _, on in
-                Store.shared.stayAwake = on
-                StayAwake.apply()
-            }
-        } footer: {
-            Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
-        }
-
-        // Folded: a new Tailscale account needs none of this.
-        Section {
+            // A new Tailscale account needs none of this.
             TitleDisclosure("If it does not connect") {
                 LabeledContent {
                     if tailscale != nil { Button("Open its settings") { open("tailscale://navigate/settings") } }
@@ -1202,6 +1200,8 @@ private struct AwaySettings: View {
                     }
                 }
             }
+        } header: {
+            Text("Away from home")
         }
     }
 
@@ -1224,13 +1224,18 @@ private struct LiveSettings: View {
         Section {
             Toggle(isOn: $live.enabled) {
                 SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
-                             detail: String(localized: "Timers, directions and deliveries, for as long as they last"))
+                             detail: String(localized: "Timers, recordings, directions, workouts and deliveries, for as long as they last"))
             }
             Toggle(isOn: $live.inMenuBar) {
                 SettingLabel(symbol: "menubar.rectangle", title: String(localized: "Show them in the menu bar"),
                              detail: String(localized: "When off, they are only in the panel."))
             }
             .disabled(!live.enabled)
+            Toggle(isOn: $live.musicOn) {
+                SettingLabel(symbol: "music.note", title: String(localized: "Show what the phone plays"),
+                             detail: String(localized: "The cover in the menu bar; a click opens the player."))
+            }
+            .disabled(!live.enabled || !live.inMenuBar)
         } footer: {
             Text("Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities.").formNote()
         }
