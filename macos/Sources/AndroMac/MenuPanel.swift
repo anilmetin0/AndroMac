@@ -105,7 +105,7 @@ struct MenuPanel: View {
             // Mirroring into a Notification Center that refuses us is the quietest failure the app
             // has, so it is said here, once, with the switch one click away.
             if state.notificationsAuthorized == false { notificationsOff }
-            if calls.incoming || calls.active {
+            if calls.busy {
                 CallCard()
                 if let error = calls.error { Text(error).font(Theme.Font.label).foregroundStyle(.red) }
                 Divider()

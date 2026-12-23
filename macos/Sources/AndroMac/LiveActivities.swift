@@ -81,6 +81,34 @@ final class LiveActivities {
         }
     }
 
+    /// A call over Bluetooth comes before everything else.
+    struct Call: Equatable {
+        let name: String
+        let ringing: Bool
+        let since: Date?
+
+        func label(at now: Date) -> String {
+            if ringing { return String(localized: "Incoming call") }
+            guard let since else { return String(localized: "Calling…") }
+            let passed = Duration.seconds(max(0, Int(now.timeIntervalSince(since))))
+            return passed.formatted(.time(pattern: passed < .seconds(3600) ? .minuteSecond : .hourMinuteSecond))
+        }
+    }
+    private var callHidden = false
+    var call: Call? {
+        let calls = BluetoothCalls.shared
+        guard enabled, inMenuBar, !callHidden, calls.busy else { return nil }
+        return Call(name: calls.who, ringing: calls.incoming, since: calls.startedAt)
+    }
+
+    /// Opens the island by itself. False where there is no capsule for it to grow from.
+    @discardableResult
+    func openIsland() -> Bool {
+        guard enabled, inMenuBar, !callHidden else { return false }
+        menuItem.openSoon()
+        return true
+    }
+
     @ObservationIgnored private lazy var menuItem = LiveMenuItem()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     /// What a phone may hold here; the oldest goes first.
@@ -130,6 +158,7 @@ final class LiveActivities {
     func hide() {
         hidden.formUnion(items.map(\.id))
         musicHidden = playing != nil
+        callHidden = BluetoothCalls.shared.busy
         draw()
     }
 
@@ -140,8 +169,19 @@ final class LiveActivities {
         ticker?.cancel()
         ticker = nil
         let shown = shown
-        menuItem.show(shown, music: music)
-        guard let first = shown.first?.activity, first.short.isEmpty, let wait = first.nextTick(after: Date()),
+        if !BluetoothCalls.shared.busy { callHidden = false }
+        let call = call
+        menuItem.show(shown, music: music, call: call)
+        if let since = call?.since {
+            guard CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
+            let passed = Date().timeIntervalSince(since)
+            ticker = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1 - passed.truncatingRemainder(dividingBy: 1)), tolerance: .milliseconds(50))
+                if !Task.isCancelled { self?.draw() }
+            }
+            return
+        }
+        guard call == nil, let first = shown.first?.activity, first.short.isEmpty, let wait = first.nextTick(after: Date()),
               CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
         ticker = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait), tolerance: .milliseconds(50))
@@ -166,6 +206,7 @@ private struct LiveCapsule {
     var progress: Double?
     /// Music: the cover, and the bars of a player where the text would be.
     var wave = false
+    var call = false
     var icon: NSImage?
     /// The only other activity's icon, when it is another app's; else how many there are.
     var second: NSImage?
@@ -180,7 +221,7 @@ private struct LiveCapsule {
 
     /// Nothing but its place on the way changed: no new layout, no new label.
     func same(as other: LiveCapsule) -> Bool {
-        text == other.text && timed == other.timed && progress == other.progress && wave == other.wave && icon === other.icon
+        text == other.text && timed == other.timed && progress == other.progress && wave == other.wave && call == other.call && icon === other.icon
             && second === other.second && more == other.more
     }
 
@@ -247,7 +288,7 @@ private struct LiveCapsule {
         let used = 2 * 6 + Self.side + (progress != nil || wave ? box.width : text.isEmpty ? 0 : box.width)
         var x = used < box.width ? (box.width - used) / 2 + 6 : 6
         let place = NSRect(x: x, y: (box.height - Self.side) / 2, width: Self.side, height: Self.side)
-        if let icon { Self.icon(icon, in: place) } else { Self.symbol(timed ? "timer" : wave ? "music.note" : "app.badge", .white, centeredIn: place) }
+        if let icon { Self.icon(icon, in: place) } else { Self.symbol(call ? "phone.fill" : timed ? "timer" : wave ? "music.note" : "app.badge", call ? .systemGreen : .white, centeredIn: place) }
         x += Self.side + Self.gap
         if wave {
             Self.symbol("waveform", .white, centeredIn: NSRect(x: x, y: 0, width: 16, height: box.height))
@@ -262,7 +303,7 @@ private struct LiveCapsule {
                 ring.stroke()
             }
         } else if !text.isEmpty {
-            let label = Self.string(text, 13, timed ? Self.orange : .white)
+            let label = Self.string(text, 13, call ? .systemGreen : timed ? Self.orange : .white)
             label.draw(at: NSPoint(x: x, y: (box.height - label.size().height) / 2))
         }
     }
@@ -294,6 +335,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var motion: Task<Void, Never>?
     private let island = IslandState()
     private var panel: NSPanel?
+    /// On its way out, for 0.3 s.
+    private var closing: NSPanel?
     private var outside: Any?
     private var leaving = false
 
@@ -320,8 +363,17 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     private func draw() { item?.button?.image = face.image }
 
-    func show(_ shown: [LiveActivities.Item], music: LiveActivities.Music?) {
+    func show(_ shown: [LiveActivities.Item], music: LiveActivities.Music?, call: LiveActivities.Call?) {
         let cover = music.flatMap { $0.art.flatMap(NowPlaying.decoded) ?? IconCache.shared.image(for: $0.pkg) }
+        if let call {
+            var next = LiveCapsule()
+            next.call = true
+            next.text = call.label(at: Date())
+            let others = shown.count + (music == nil ? 0 : 1)
+            next.second = others != 1 ? nil : cover ?? shown.first.flatMap { IconCache.shared.image(for: $0.activity.pkg) }
+            next.more = others > 0 ? "+\(others)" : ""
+            return put(next, name: call.name)
+        }
         guard let activity = shown.first?.activity else {
             guard let music else { return leave() }
             var next = LiveCapsule()
@@ -413,7 +465,21 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         override func cancelOperation(_ sender: Any?) { onCancel() }
     }
 
+    /// The capsule may be only just on its way into the menu bar, and grows out of its place there.
+    func openSoon() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            if panel == nil, item != nil, !leaving { open() }
+        }
+    }
+
     private func open() {
+        // Clicked again while it shrinks: the same island grows back from where it is.
+        if let closing {
+            self.closing = nil
+            closing.ignoresMouseEvents = false
+            return raise(closing)
+        }
         guard let capsule, let screen = item?.button?.window?.screen?.visibleFrame else { return }
         // The panel is clear and as tall as the screen: the island grows and shrinks inside it.
         let width = Theme.panelWidth + 2 * LiveCards.margin
@@ -437,9 +503,13 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         let host = NSHostingView(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
         host.sizingOptions = []
         panel.contentView = host
+        host.layoutSubtreeIfNeeded()       // measures the height it grows to
+        raise(panel)
+    }
+
+    private func raise(_ panel: NSPanel) {
         panel.delegate = self
         self.panel = panel
-        host.layoutSubtreeIfNeeded()       // measures the height it grows to
         panel.makeKeyAndOrderFront(nil)
         // Another menu bar item or the desktop takes the click without taking the keyboard.
         outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -466,7 +536,12 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         move(\.open, to: 0)
         island.settled = false
         withAnimation(Self.still ? nil : .smooth(duration: 0.28)) { island.open = false }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { panel.orderOut(nil) }
+        closing = panel
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, closing === panel else { return }
+            closing = nil
+            panel.orderOut(nil)
+        }
     }
 
     /// Where the capsule is on the screen.
@@ -508,6 +583,7 @@ final class IslandState {
 struct LiveCards: View {
     @EnvironmentObject private var state: AppState
     let island: IslandState
+    @ObservedObject private var calls = BluetoothCalls.shared
     @State private var height: CGFloat = 0
 
     /// Room for the shadow and for the spring to swing.
@@ -539,6 +615,10 @@ struct LiveCards: View {
     private var content: some View {
         let shown = LiveActivities.shared.shown, music = LiveActivities.shared.music
         return VStack(spacing: Theme.Space.medium) {
+            if LiveActivities.shared.call != nil {
+                CallCard(island: true)
+                if !shown.isEmpty { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+            }
             ForEach(shown) { item in
                 LiveCard(item: item, island: true, rolls: island.settled)
                 if item.id != shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
