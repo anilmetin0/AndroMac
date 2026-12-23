@@ -91,6 +91,8 @@ final class ScreenMirror: ObservableObject {
         let serial: String
         let title: String
         let tools: Tools
+        /// Which place on the display an app window takes, so that several stand side by side.
+        var slot = 0
     }
     private var sessions = [String: Session]()
     private var restarts = [String: [String]]()
@@ -102,8 +104,12 @@ final class ScreenMirror: ObservableObject {
               let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return [] }
         // CG reports the frame from the top left. SDL asks for the content area.
         let content = NSWindow.contentRect(forFrameRect: frame, styleMask: [.titled, .resizable, .closable, .miniaturizable])
+        // scrcpy takes the place in points and the size in pixels. AppKit counts y from the bottom
+        // of the first screen.
+        let middle = NSPoint(x: frame.midX, y: (NSScreen.screens.first?.frame.maxY ?? 0) - frame.midY)
+        let scale = (NSScreen.screens.first { $0.frame.contains(middle) } ?? .main)?.backingScaleFactor ?? 1
         return ["--window-x=\(Int(content.minX))", "--window-y=\(Int(frame.minY + frame.height - content.height))",
-                "--window-width=\(Int(content.width))", "--window-height=\(Int(content.height))"]
+                "--window-width=\(Int(content.width * scale))", "--window-height=\(Int(content.height * scale))"]
     }
 
     private var processes: [String: Process] = [:] {
@@ -122,6 +128,17 @@ final class ScreenMirror: ObservableObject {
     /// and AndroMac, keeping its USB and mDNS watchers and its link to the phone; one this app
     /// started is stopped when the last mirror ends. A server someone else started is left alone.
     private var ownedServer: URL?
+    /// Phones whose screen was off when their first window opened, and the session that keeps it off.
+    private struct Dark {
+        let process: Process
+        /// Reads the phone's touchscreen and buttons, to notice somebody picking it up.
+        let hands: Process
+        let serial: String
+        let adb: URL
+        /// The phone's own screen was open too, so it may have been unlocked from here.
+        var mirrored: Bool
+    }
+    private var dark = [String: Dark]()
 
     private init() {
         DistributedNotificationCenter.default().addObserver(
@@ -146,7 +163,7 @@ final class ScreenMirror: ObservableObject {
 
     /// Stop the adb server this app started once nothing uses it.
     private func releaseServer() {
-        guard let adb = ownedServer, processes.isEmpty, !phases.values.contains(.starting) else { return }
+        guard let adb = ownedServer, processes.isEmpty, dark.isEmpty, !phases.values.contains(.starting) else { return }
         ownedServer = nil
         let process = Process()
         process.executableURL = adb
@@ -200,13 +217,7 @@ final class ScreenMirror: ObservableObject {
             await ensureServer(tools.adb)
             switch await Self.resolve(host: host, adb: tools.adb) {
             case .success(let serial):
-                // A sleeping phone renders no frames until something wakes it, and the window stays
-                // black meanwhile. WAKEUP only turns the screen on (it never locks or unlocks), and
-                // does nothing to a screen that is already on.
-                if !sound {
-                    _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
-                                       timeout: .seconds(3))
-                }
+                if !sound { await wake(deviceID, serial: serial, tools: tools, mirror: app == nil) }
                 // A phone's encoders do not change; an app window need not wait for them again.
                 if !sound, app == nil || capabilities[deviceID] == nil {
                     async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
@@ -214,11 +225,101 @@ final class ScreenMirror: ObservableObject {
                                               environment: tools.environment())
                     capabilities[deviceID] = await Scrcpy.Capabilities(display: display.out, encoders: list.out)
                 }
-                launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial, title: app?.label ?? title, tools: tools))
+                let taken = Set(sessions.values.filter { $0.app != nil }.map(\.slot))
+                launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial,
+                               title: app?.label ?? title, tools: tools, slot: (0...).first { !taken.contains($0) } ?? 0))
             case .failure(let problem):
                 phases[deviceID] = problem.phase
-                releaseServer()
+                settle(deviceID)
             }
+        }
+    }
+
+    /// A sleeping phone renders no frames until something wakes it, and the window stays black
+    /// meanwhile. One whose screen is off keeps it off while its windows are open (`darkArguments`).
+    /// Waking never unlocks a phone.
+    private func wake(_ deviceID: String, serial: String, tools: Tools, mirror: Bool) async {
+        if dark[deviceID] != nil {
+            if mirror { dark[deviceID]?.mirrored = true }
+            return
+        }
+        let (_, out) = await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys power | grep -m1 mWakefulness="],
+                                      timeout: .seconds(3))
+        guard out.contains("Dozing") || out.contains("Asleep") else { return }
+        let process = Process(), output = Pipe(), log = LastLine()
+        process.executableURL = tools.scrcpy
+        process.arguments = ["--serial=\(serial)"] + Scrcpy.darkArguments
+        process.environment = tools.environment()
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = output
+        process.standardError = output
+        // The next scrcpy waits for this one: two starts at once replace each other's server file.
+        let (started, signal) = AsyncStream.makeStream(of: Void.self)
+        output.fileHandleForReading.readabilityHandler = { handle in
+            if log.feed(handle.availableData) { signal.finish() }
+        }
+        process.terminationHandler = { process in
+            output.fileHandleForReading.readabilityHandler = nil
+            signal.finish()
+            Task { @MainActor in
+                guard let phone = ScreenMirror.shared.dark[deviceID], phone.process === process else { return }
+                if phone.hands.isRunning { phone.hands.terminate() }
+                ScreenMirror.shared.dark[deviceID] = nil
+            }
+        }
+        // What a window sends to the phone does not show up here, only the phone's own hardware.
+        let hands = Process(), events = Pipe()
+        hands.executableURL = tools.adb
+        hands.arguments = ["-s", serial, "shell", "-tt", "getevent", "-lq"]
+        hands.standardInput = FileHandle.nullDevice
+        hands.standardOutput = events
+        hands.standardError = FileHandle.nullDevice
+        events.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            let touched = Scrcpy.isTouch(String(decoding: data, as: UTF8.self))
+            if data.isEmpty || touched { handle.readabilityHandler = nil }
+            if touched { Task { @MainActor in ScreenMirror.shared.light(deviceID) } }
+        }
+        guard (try? process.run()) != nil else { return }
+        try? hands.run()
+        dark[deviceID] = Dark(process: process, hands: hands, serial: serial, adb: tools.adb, mirrored: mirror)
+        let limit = Task { try? await Task.sleep(for: .seconds(8)); signal.finish() }
+        for await _ in started {}
+        limit.cancel()
+        // It presses the power button and turns the panel off half a second later.
+        try? await Task.sleep(for: .milliseconds(700))
+    }
+
+    /// Somebody touched a phone whose screen is kept off, or pressed its power button: it is theirs
+    /// again. The windows stay open.
+    private func light(_ deviceID: String) {
+        guard let phone = dark.removeValue(forKey: deviceID) else { return }
+        if phone.hands.isRunning { phone.hands.terminate() }
+        Task {
+            phone.process.terminate()
+            await Task.detached { phone.process.waitUntilExit() }.value
+            // The power button has put a phone that was awake to sleep.
+            try? await Task.sleep(for: .milliseconds(500))
+            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
+                               timeout: .seconds(3))
+        }
+    }
+
+    /// The last window of a phone closed: one that was asleep goes back to sleep, unless somebody
+    /// has unlocked it by hand meanwhile. It sleeps before the session that keeps it dark ends,
+    /// because scrcpy turns the panel of a phone that is awake on again.
+    private func settle(_ deviceID: String) {
+        guard let phone = dark[deviceID], !phase(deviceID).busy,
+              !sessions.values.contains(where: { $0.deviceID == deviceID && !$0.sound }) else { return releaseServer() }
+        dark[deviceID] = nil
+        if phone.hands.isRunning { phone.hands.terminate() }
+        Task {
+            let sleep = "input keyevent KEYCODE_SLEEP"
+            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", phone.mirrored ? sleep
+                : "dumpsys window | grep -q isKeyguardShowing=true && \(sleep)"], timeout: .seconds(3))
+            phone.process.terminate()
+            await Task.detached { phone.process.waitUntilExit() }.value
+            releaseServer()
         }
     }
 
@@ -295,6 +396,12 @@ final class ScreenMirror: ObservableObject {
         pending?.cancel()
         restarts.removeAll()
         processes.values.forEach { $0.terminate() }
+        // On quit there is no time to put the phone to sleep first: its lock screen shows until the
+        // phone's own timeout.
+        for phone in dark.values {
+            phone.process.terminate()
+            if phone.hands.isRunning { phone.hands.terminate() }
+        }
     }
 
     /// The code from the phone's "Pair device with pairing code" dialog. The dialog advertises its
@@ -354,9 +461,6 @@ final class ScreenMirror: ObservableObject {
 
     // MARK: scrcpy
 
-    /// Short enough for a 13-inch display; the user resizes it from there.
-    private static let appWindowHeight = 760
-
     // scrcpy creates its own window after launch. Budget for a portrait window on this display.
     static var displayPixels: Int {
         guard let screen = NSScreen.main else { return 0 }
@@ -368,6 +472,8 @@ final class ScreenMirror: ObservableObject {
         let deviceID = session.deviceID
         let key = Self.key(deviceID, session.app, sound: session.sound)
         var quality = quality
+        // The phone's panel is off already, and closing this window must not turn it on.
+        if dark[deviceID] != nil { quality.screenOff = false }
         // Every window would play all of the phone's sound, one over the other.
         if sessions.values.contains(where: { $0.deviceID == deviceID }) { quality.audio = false }
         var args = ["--serial=\(session.serial)"]
@@ -381,7 +487,15 @@ final class ScreenMirror: ObservableObject {
                                       capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""),
                                       app: session.app != nil)
             if let app = session.app {
-                args += Scrcpy.appArguments(app, height: Self.appWindowHeight)
+                // Nearly as tall as the display, with room to see that it is a window.
+                let height = Self.displayPixels * 9 / 10
+                args += Scrcpy.appArguments(app, height: height)
+                if geometry.isEmpty, let screen = NSScreen.main {
+                    // shortcut: takes 9:19.5 for the phone's shape; ask the phone if tablets overlap.
+                    let width = Double(height) / screen.backingScaleFactor * 9 / 19.5
+                    let area = screen.visibleFrame
+                    args.append("--window-x=\(Scrcpy.windowX(slot: session.slot, width: width, in: area.minX...area.maxX))")
+                }
             }
             // AndroMac carries the clipboard, under the user's switches: it holds passwords back,
             // and with Clipboard off nothing is copied across. ⌘V in the window still pastes.
@@ -426,7 +540,7 @@ final class ScreenMirror: ObservableObject {
             }
         } catch {
             phases[deviceID] = .failed(error.localizedDescription)
-            releaseServer()
+            settle(deviceID)
         }
     }
 
@@ -448,7 +562,7 @@ final class ScreenMirror: ObservableObject {
         if status != 0, status != 2, reason != .uncaughtSignal, !phase(session.deviceID).busy {
             phases[session.deviceID] = .failed(error ?? String(localized: "Screen mirroring stopped unexpectedly."))
         }
-        releaseServer()
+        settle(session.deviceID)
     }
 
     // MARK: finding the phone in adb

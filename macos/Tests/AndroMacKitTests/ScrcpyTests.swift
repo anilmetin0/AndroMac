@@ -60,6 +60,25 @@ struct ScrcpyTests {
             q.size = size
             #expect(q.arguments(displayPixels: 1600, capabilities: phone, app: true).contains("--max-size=\(limit)"))
         }
+        // Turning the phone's screen off is for mirroring it, not for a window beside it.
+        q.screenOff = true
+        #expect(!q.arguments(displayPixels: 1600, capabilities: phone, app: true).contains("--turn-screen-off"))
+        #expect(q.arguments(displayPixels: 1600, capabilities: phone).contains("--turn-screen-off"))
+    }
+
+    @Test func somebodyPicksUpThePhone() {
+        #expect(Scrcpy.isTouch("/dev/input/event0: EV_KEY       KEY_POWER            DOWN\r\n"))
+        #expect(Scrcpy.isTouch("/dev/input/event3: EV_ABS       ABS_MT_TRACKING_ID   00000000\r\n"))
+        #expect(!Scrcpy.isTouch("add device 1: /dev/input/event7\r\n/dev/input/event7: EV_KEY       KEY_A                DOWN\r\n"))
+    }
+
+    @Test func appWindowsStandSideBySide() {
+        // Middle, right, left, then the same three a little further along.
+        let x = (0..<4).map { Scrcpy.windowX(slot: $0, width: 400, in: 0...1500) }
+        #expect(x == [550, 962, 138, 578])
+        // No room for a second one, and a window wider than the display starts at its edge.
+        #expect(Scrcpy.windowX(slot: 1, width: 400, in: 100...600) == 178)
+        #expect(Scrcpy.windowX(slot: 0, width: 900, in: 100...600) == 100)
     }
 
     @Test func checkBeforeTheScreenOpens() {

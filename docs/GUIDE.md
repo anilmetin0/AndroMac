@@ -294,10 +294,14 @@ or the panel's **⋯** menu. The phone itself is silent meanwhile. This needs An
 #### A phone app in its own window
 
 Open **Apps** in the AndroMac window and click an app. It opens in a window of its own, on a display
-the phone keeps only for it, so the phone's screen stays as it was. The app has the phone's own size
-and proportions, and resizing the window makes it larger or smaller. You can also choose **Open in a Window** in a banner's options or
-by right-clicking a notification. An app that is already open comes to the front, and a dot under its
+the phone keeps only for it, so the phone's screen stays as it was: on if it was on, off if it was
+off. The window opens nearly as tall as your display, with the phone's proportions, and resizing it
+makes the app larger or smaller. Open as many apps as you like; their windows stand side by side. You
+can also choose **Open in a Window** in a banner's options or by right-clicking a notification. An app that is already open comes to the front, and a dot under its
 icon shows that it is open.
+
+If the phone's screen was off, touching it or pressing the power button turns it on again; the
+windows stay open. When you close the last one, the phone goes back to sleep.
 
 This uses the same connection and quality settings as screen mirroring, so Wireless debugging has to
 be on. The first window plays the phone's sound and the next ones are silent. Some apps, such as

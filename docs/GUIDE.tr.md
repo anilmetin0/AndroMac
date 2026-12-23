@@ -293,10 +293,14 @@ Telefonu ekranı olmadan Mac'ten dinlemek için **Telefon** menüsünden ya da p
 #### Telefon uygulamasını kendi penceresinde açma
 
 AndroMac penceresinde **Uygulamalar**'ı aç ve bir uygulamaya tıkla. Uygulama kendi penceresinde,
-telefonun yalnızca onun için açtığı bir ekranda çalışır. Telefonun kendi ekranı olduğu gibi kalır.
-Uygulama telefondaki boyut ve oranlarıyla görünür; pencereyi boyutlandırınca büyür ya da küçülür. Bir bildirimin seçeneklerinden ya da
-sağ tık menüsünden **Pencerede Aç**'ı da seçebilirsin. Zaten açık olan uygulama öne gelir;
+telefonun yalnızca onun için açtığı bir ekranda çalışır. Telefonun kendi ekranı olduğu gibi kalır:
+açıksa açık, kapalıysa kapalı. Pencere, telefonun oranlarıyla ve neredeyse ekranın boyunda açılır;
+boyutlandırınca uygulama büyür ya da küçülür. İstediğin kadar uygulama açabilirsin, pencereleri yan yana dizilir.
+Bir bildirimin seçeneklerinden ya da sağ tık menüsünden **Pencerede Aç**'ı da seçebilirsin. Zaten açık olan uygulama öne gelir;
 simgesinin altındaki nokta açık olduğunu gösterir.
+
+Telefonun ekranı kapalıysa, telefona dokununca ya da güç tuşuna basınca ekran yeniden açılır; pencereler
+açık kalır. Son pencereyi kapatınca telefon yeniden uykuya geçer.
 
 Ekran yansıtmayla aynı bağlantıyı ve kalite ayarlarını kullanır, yani Kablosuz hata ayıklama açık
 olmalı. Telefonun sesi ilk pencereden gelir, sonrakiler sessizdir. Banka ve video uygulamaları gibi
