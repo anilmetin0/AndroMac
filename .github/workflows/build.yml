@@ -142,7 +142,7 @@ jobs:
 
       - name: Newest Xcode
         run: |
-          latest="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          latest="$(printf '%s\n' /Applications/Xcode*.app | sort -V | tail -1)"
           sudo xcode-select -s "$latest"
           swift --version
 
@@ -399,7 +399,7 @@ jobs:
 
       - name: Checksums
         working-directory: dist
-        run: sha256sum * > SHA256SUMS.txt
+        run: sha256sum -- * > SHA256SUMS.txt
 
       # Stable: the "## <version>" section of CHANGELOG.md, then the commits since the previous
       # version. Nightly: the features and fixes since v<VERSION>. English only; the Turkish changelog lives in
@@ -471,7 +471,7 @@ jobs:
           for file in dist/AndroMac-"${VERSION}"-*; do
             cp "$file" "nightly/AndroMac-nightly-${file#"dist/AndroMac-${VERSION}-"}"
           done
-          (cd nightly && sha256sum * > SHA256SUMS.txt)
+          (cd nightly && sha256sum -- * > SHA256SUMS.txt)
           { echo "AndroMac ${VERSION}. The notes are on its [release page](https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${VERSION})."
             echo; tail -n 1 notes.md; } > nightly-notes.md
           gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
