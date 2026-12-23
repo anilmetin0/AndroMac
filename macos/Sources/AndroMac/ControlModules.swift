@@ -295,7 +295,7 @@ private struct TrackProgress: View {
         // Stays where it was let go until the phone answers; a player that ignored it wins.
         Task {
             try? await Task.sleep(for: .seconds(2))
-            if dragged == target, !held { dragged = nil }
+            if dragged == target, !held { withAnimation(reduceMotion ? nil : Theme.Motion.move) { dragged = nil } }
         }
     }
 

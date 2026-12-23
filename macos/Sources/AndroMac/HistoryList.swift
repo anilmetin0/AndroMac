@@ -60,9 +60,7 @@ struct HistoryList: View {
                         Section {
                             DayHeading(day: group.day)
                             ForEach(group.entries, id: \.self) { entry in
-                                // As in the panel: shown greyed, with the reason on hover, once the phone no longer has it.
-                                let showActions = !entry.buttons.isEmpty
-                                HistoryRow(entry: entry, showActions: showActions, selected: highlighted == entry.id)
+                                HistoryRow(entry: entry, showActions: !entry.buttons.isEmpty, selected: highlighted == entry.id)
                                     // The panel's swipe, so Clear looks and moves the same in both places.
                                     .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
                                     // The row's own top and leading room holds the × (HistoryRow.closeRoom).
@@ -223,8 +221,6 @@ struct HistoryRow: View {
                 }
                 .font(Theme.Font.label)
                 .foregroundStyle(Theme.detail)
-                .contentShape(Rectangle())
-                .onTapGesture { if foldable { toggle() } }
                 HStack(alignment: .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
@@ -236,6 +232,8 @@ struct HistoryRow: View {
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
+                        // Folded, a click on the text opens the card like one beside it.
+                        .allowsHitTesting(expanded || !foldable)
                 }
                 // Opened, the picture is shown whole under the text, as large as the card allows.
                 if expanded, let large {
@@ -243,11 +241,7 @@ struct HistoryRow: View {
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
-                // Only while the phone still has the notification: a dead button is just grey.
-                if showActions {
-                    NotificationActions(entry: entry)
-                        .padding(.top, Theme.Space.tight)
-                }
+                if showActions { NotificationActions(entry: entry) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
@@ -271,6 +265,8 @@ struct HistoryRow: View {
         .background {
             Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
+        .contentShape(Rectangle())
+        .gesture(TapGesture().onEnded(toggle), including: foldable && !expanded ? .all : .subviews)
         .overlay {
             if selected {
                 // The card a banner led to lights up for a moment.

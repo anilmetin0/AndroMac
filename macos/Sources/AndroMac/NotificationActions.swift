@@ -48,7 +48,15 @@ struct NotificationActions: View {
         return NotificationHistory.shared.activeIDs.contains(entry.id) && AppState.shared.devices.contains { $0.id == peer }
     }
 
+    /// In the window they go once the phone no longer has the notification, as in the panel: a button
+    /// that cannot work is only grey. Not while one is in use.
     var body: some View {
+        if lines != nil || available || sending || sentIndex != nil || replying != nil || failed {
+            buttons.padding(.top, lines == nil ? Theme.Space.tight : 0)
+        }
+    }
+
+    private var buttons: some View {
         VStack(alignment: .trailing, spacing: Theme.Space.tight) {
             ForEach(lines ?? [entry.buttons], id: \.first?.index) { line in
                 HStack(spacing: Theme.Space.tight) {
