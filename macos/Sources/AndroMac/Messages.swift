@@ -69,7 +69,11 @@ final class Messages: ObservableObject {
         @Published var text = ""
     }
 
-    private var isOpen = false
+    /// How many Messages pages are on screen. Changing to it from another page, SwiftUI shows a
+    /// second one before the first leaves: a yes or no was closed by the one that left, and the
+    /// page said "Phone not connected".
+    private var pages = 0
+    private var isOpen: Bool { pages > 0 }
     private var watch: AnyCancellable?
     /// A text went to a number with no conversation in the list yet; once the list has one, it opens.
     private var selectWhenListed: String?
@@ -77,8 +81,8 @@ final class Messages: ObservableObject {
     // MARK: window
 
     func open() {
-        guard !isOpen else { return }
-        isOpen = true
+        pages += 1
+        guard pages == 1 else { return }
         // Event-driven: AppState publishes when a phone connects, leaves, advertises its caps or the
         // panel switches phones. The first value arrives at once and picks the phone.
         watch = AppState.shared.$devices
@@ -89,7 +93,8 @@ final class Messages: ObservableObject {
     }
 
     func close() {
-        isOpen = false
+        pages -= 1
+        guard pages == 0 else { return }
         watch = nil
         deviceID = nil
         reset()
