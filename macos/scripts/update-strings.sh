@@ -38,6 +38,12 @@ swiftc -c -application-extension \
     -target "$(uname -m)-apple-macos14.0" \
     -sdk "$(xcrun --show-sdk-path)" \
     "$MACOS"/ShareExtension/*.swift
+swiftc -c -application-extension -parse-as-library \
+    -emit-localized-strings -emit-localized-strings-path "$TMP" \
+    -module-name AndroMacWidget \
+    -target "$(uname -m)-apple-macos14.0" \
+    -sdk "$(xcrun --show-sdk-path)" \
+    "$MACOS"/WidgetExtension/*.swift "$MACOS"/Sources/AndroMacKit/PhoneSnapshot.swift
 cd "$MACOS"
 
 python3 - "$TMP" "${1:-}" <<'PY'

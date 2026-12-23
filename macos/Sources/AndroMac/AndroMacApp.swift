@@ -309,6 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         BluetoothCalls.shared.disconnect()
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
+        PhoneWidget.quit()
         let ringers = MeetingQuiet.shared.handBack()
         // Closing the sessions politely, but never at the cost of a slow quit. Detached: this
         // method runs on the main actor, so a plain `Task` inherited it and could not even start
