@@ -264,14 +264,14 @@ struct IconButton: View {
 
     private var glyph: some View {
         Image(systemName: symbol)
-            .font(Theme.Font.label)
+            .font(onGlass ? Theme.Font.body.weight(.medium) : Theme.Font.label)
             .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
     }
 }
 
-/// The battery as the phone card shows it: the percentage, then the level glyph; a bolt while it
-/// charges.
+/// The battery beside the phone's state, in that line's font: the percentage, then the level glyph;
+/// a bolt while it charges.
 struct BatteryBadge: View {
     let percent: Int
     let charging: Bool
@@ -280,11 +280,10 @@ struct BatteryBadge: View {
     var body: some View {
         HStack(spacing: Theme.Space.tight) {
             Text("\(percent)%")
-                .font(Theme.Font.heading.monospacedDigit())
+                .monospacedDigit()
                 .contentTransition(.numericText(value: Double(percent)))
                 .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: percent)
             Image(systemName: symbol)
-                .font(Theme.Font.heading)
                 .foregroundStyle(tint)
                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
@@ -605,7 +604,7 @@ struct NotificationRow: View {
             } else {
                 titleHeight = 0
                 bodyHeight = 0
-                cardHeight = foldedHeight(entry, hasButton: code != nil || link != nil)
+                cardHeight = foldedHeight(entry, hasButton: code != nil)
                 picture = entry.image == nil ? nil : Self.thumbnail(centre: cardHeight / 2)
             }
         }
@@ -617,7 +616,7 @@ struct NotificationRow: View {
         var height: CGFloat { cardHeight + peekHeight(stacked) + cardGap }
 
         var transitionHeight: CGFloat {
-            (open ? foldedHeight(entry, hasButton: code != nil || link != nil) : cardHeight) + cardGap
+            (open ? foldedHeight(entry, hasButton: code != nil) : cardHeight) + cardGap
         }
     }
 
@@ -635,7 +634,7 @@ struct NotificationRow: View {
     private static func foldedWraps(_ entry: NotificationHistory.Entry, hasButton: Bool) -> Bool {
         let text = foldedText(entry)
         guard !text.isEmpty else { return false }
-        // The text column, less the code or link button and the picture beside it.
+        // The text column, less the code button and the picture beside it.
         var width = textWidth
         if hasButton { width -= 100 }
         if entry.image != nil { width -= pictureSize + Theme.Space.small }
@@ -651,13 +650,13 @@ struct NotificationRow: View {
     /// Notification Center's card: its own rounded surface, a little room inside it, a gap after.
     /// The card sits on the panel's text column, as the phone box and the tiles above it do, and
     /// its content keeps the same inset from the card's edge as theirs.
-    private static let cardPadH: CGFloat = 12
+    private static let cardPadH = Theme.cardInset
     private static let cardPadV: CGFloat = 6
     /// Where a folded one-line card centres its icon, so opening a card does not move it.
     private static let openPadV = cardPadV + (Theme.Size.notificationRow - iconSize) / 2
     static let cardGap: CGFloat = 8
-    /// Measured on a real Notification Center banner on macOS 27 (2x capture): about 18 pt.
-    static let cardRadius: CGFloat = 18
+    /// The radius of every card in the app.
+    static let cardRadius = Theme.Radius.large
     /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
     private static let peek: CGFloat = 6
     private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
@@ -756,7 +755,7 @@ struct NotificationRow: View {
         .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
-            card(Color(nsColor: hovered && !open ? .secondarySystemFill : .tertiarySystemFill))
+            card(Color(nsColor: hovered && !open ? .tertiarySystemFill : .quaternarySystemFill))
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
@@ -850,14 +849,20 @@ struct NotificationRow: View {
             .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
             .accessibilityHint(Text("Shows the whole notification"))
             if let code { copyCode(code) }
-            else if let link = layout.link { OpenLinkButton(url: link) }
             if entry.image != nil { Color.clear.frame(width: Self.pictureSize, height: Self.pictureSize) }
         }
         .frame(maxHeight: .infinity)
-        // Notification Center's quick action: the first action at the corner under the pointer.
+        // Notification Center's quick action: the first action, or the link, at the corner under
+        // the pointer. Always there, the link took its room from the title and moved the time.
         .overlay(alignment: .bottomTrailing) {
-            if hovered, stacked == 0, !entry.buttons.isEmpty, NotificationActions.available(entry), code == nil, layout.link == nil {
-                NotificationActions(entry: entry, lines: [[entry.buttons[0]]])
+            if hovered, stacked == 0, code == nil {
+                Group {
+                    if !entry.buttons.isEmpty, NotificationActions.available(entry) {
+                        NotificationActions(entry: entry, lines: [[entry.buttons[0]]])
+                    } else if let link = layout.link {
+                        Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
+                    }
+                }
                     // Beside the picture, never over it.
                     .padding(.trailing, entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small)
                     .transition(.opacity)
@@ -1059,7 +1064,7 @@ struct ClipRow: View {
                         TimelineView(.everyMinute) { context in
                             if let date { Text(RelativeTime.string(date, now: context.date)) }
                         }
-                        .font(Theme.Font.label)
+                        .font(Theme.Font.caption)
                         .foregroundStyle(Theme.detail)
                         .fixedSize()
                     }

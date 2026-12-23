@@ -507,11 +507,7 @@ struct MenuPanel: View {
         } label: {
             HStack(spacing: Theme.Space.small) {
                 SectionTitle(title, count: count)
-                Image(systemName: "chevron.right")
-                    .font(Theme.Font.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .rotationEffect(.degrees(grown.wrappedValue ? 90 : 0))
-                    .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                SectionChevron(open: grown.wrappedValue)
             }
             .contentShape(Rectangle())
             .hoverHighlight()

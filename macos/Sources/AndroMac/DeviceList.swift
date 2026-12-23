@@ -208,7 +208,7 @@ struct DeviceCard: View {
                 }
                 ForEach(activities.prefix(3)) { item in
                     LiveCard(item: item)
-                        .padding(Theme.Space.small)
+                        .padding(Theme.cardInset)
                         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 }
                 if let media {
@@ -263,8 +263,8 @@ struct DeviceCard: View {
         .padding(.horizontal, Theme.Space.tight)
     }
 
-    /// Who, what state and the battery on one line. Clicking the name opens this phone's entry
-    /// in Settings.
+    /// Who, and under the name the state and the battery, so a long name has the line to itself.
+    /// Clicking it opens this phone's entry in Settings.
     private var header: some View {
         HStack(spacing: Theme.Space.small) {
             Button {
@@ -283,10 +283,15 @@ struct DeviceCard: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     // The circle before the name says the state in colour; no dot again here.
-                    Text(statusLine)
-                        .lineLimit(1)
-                        .font(Theme.Font.label)
-                        .foregroundStyle(Theme.detail)
+                    HStack(spacing: Theme.Space.tight) {
+                        Text(statusLine).lineLimit(1)
+                        if let battery = live?.battery, Store.shared.syncBattery {
+                            Text(verbatim: "·")
+                            BatteryLine(battery: battery)
+                        }
+                    }
+                    .font(Theme.Font.label)
+                    .foregroundStyle(Theme.detail)
                 }
               }
                 .contentShape(Rectangle())
@@ -294,19 +299,15 @@ struct DeviceCard: View {
             .buttonStyle(.plain)
             // The address only on hover: it tells two phones apart without crowding the line.
             .help(address.map { Text("Open this phone") + Text(verbatim: " · \($0)") } ?? Text("Open this phone"))
-            .accessibilityLabel("\(title), \(statusLine)")
+            .accessibilityElement(children: .combine)
             Spacer(minLength: Theme.Space.tight)
-            // The battery belongs to the device, not to the panel: with two phones, one line at
-            // the bottom could only ever describe one of them.
-            if let battery = live?.battery, Store.shared.syncBattery {
-                BatteryLine(battery: battery)
-            }
             // Settings one click away, beside More, as the gear in a System Settings pane.
             if !inWindow {
                 IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
                     .help("Settings")
             }
-            more
+            // The dots, not the round target around them, end on the panel's edge.
+            more.padding(.trailing, inWindow ? 0 : -Theme.highlightBleed)
         }
     }
 
@@ -328,7 +329,9 @@ struct DeviceCard: View {
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        HStack(spacing: Theme.Space.small) {
+        // In the panel the outer two sit on its edges, under the badge and over the cards.
+        HStack(spacing: 0) {
+            if inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
                          active: ringing) {
@@ -342,7 +345,9 @@ struct DeviceCard: View {
                 }
             }
             .disabled(live?.caps.contains("find_phone") != true)
+            Spacer(minLength: 0)
             mirrorButton
+            Spacer(minLength: 0)
             ActionCircle(symbol: "message.fill",
                          help: String(localized: "Open messages")) {
                 state.showMessages(for: device.id)
@@ -351,6 +356,7 @@ struct DeviceCard: View {
             .contextMenu {
                 Button(String(localized: "Open messages"), systemImage: "message") { state.showMessages(for: device.id) }
             }
+            Spacer(minLength: 0)
             ActionCircle(symbol: "folder.fill",
                          help: String(localized: "Send files to this phone")) {
                 chooseFiles()
@@ -361,6 +367,7 @@ struct DeviceCard: View {
                 Divider()
                 Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
             }
+            if inWindow { Spacer(minLength: 0) }
         }
     }
 
@@ -561,7 +568,9 @@ struct PhoneControls: View {
     /// "music" is the media volume; "ring", "notification" and "alarm" come from `system.streams`.
     var stream = "music"
 
-    /// The slider's live value while dragging. Committed on release: sending on every frame would
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var held = false
+    /// The bar's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
     @State private var dragging: Double?
     /// The level sent on release, shown until the phone reports it back: without it the knob went
@@ -574,31 +583,21 @@ struct PhoneControls: View {
             Image(systemName: "speaker.fill")
                 .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
-            // No `step`: a stepped macOS slider draws a tick mark per step. The value is rounded
-            // when it is sent instead.
-            Slider(
-                value: Binding(get: { dragging ?? Double(sent ?? current) },
-                               set: { dragging = $0 }),
-                in: 0...Double(max(maximum, 1)),
-                onEditingChanged: { editing in
-                    guard !editing, let value = dragging else { return }
-                    let level = Int(value.rounded())
-                    sent = level
-                    dragging = nil
-                    Self.send("volume", level: level, stream: stream, to: deviceID)
-                    // A phone that clamps the level, or never answers, still lets the knob go.
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .seconds(2))
-                        if sent == level { sent = nil }
-                    }
+            GlideBar(fraction: (dragging ?? Double(sent ?? current)) / Double(max(maximum, 1)), held: $held,
+                     move: { dragging = $0 * Double(maximum) }, drop: { set(Int(($0 * Double(maximum)).rounded())) })
+                .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: held)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: sent ?? current)
+                .contentShape(.focusEffect, Capsule())
+                .focusable(interactions: .activate)
+                .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
+                    step(key.key == .rightArrow ? 1 : -1)
+                    return .handled
                 }
-            )
-            .controlSize(.small)
-            // In a grouped Form an unlabeled slider still takes the label column and starts mid-row.
-            .labelsHidden()
-            .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
-            .accessibilityLabel(Self.title(stream))
-            .accessibilityValue("\(percent)%")
+                .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
+                .accessibilityElement()
+                .accessibilityLabel(Self.title(stream))
+                .accessibilityValue("\(percent)%")
+                .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
             Image(systemName: "speaker.wave.3.fill")
                 .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
@@ -607,6 +606,19 @@ struct PhoneControls: View {
 
     private var current: Int { stream == "music" ? system.volume : system.streams[stream]?.value ?? 0 }
     private var maximum: Int { stream == "music" ? system.volumeMax : system.streams[stream]?.max ?? 0 }
+
+    private func step(_ by: Int) { set(min(max((sent ?? current) + by, 0), maximum)) }
+
+    private func set(_ level: Int) {
+        sent = level
+        dragging = nil
+        Self.send("volume", level: level, stream: stream, to: deviceID)
+        // A phone that clamps the level, or never answers, still lets the bar go.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            if sent == level { sent = nil }
+        }
+    }
 
     private var level: Int { Int((dragging ?? Double(sent ?? current)).rounded()) }
 

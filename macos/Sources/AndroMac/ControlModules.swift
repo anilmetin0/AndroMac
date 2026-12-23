@@ -18,13 +18,16 @@ struct ActionCircle: View {
 
     @Environment(\.isEnabled) private var enabled
 
+    /// Every round button on the panel: white while it is on.
+    static func fill(_ on: Bool) -> Color { on ? .white : .primary.opacity(0.09) }
+
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                .background(Circle().fill(active ? Color.white : Color.primary.opacity(0.09)))
+                .background(Circle().fill(Self.fill(active)))
                 .contentShape(Circle())
                 .hoverCircle()
         }
@@ -33,7 +36,6 @@ struct ActionCircle: View {
         .help(help)
         .accessibilityLabel(help)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .frame(maxWidth: .infinity)
     }
 }
 
@@ -65,7 +67,7 @@ struct NowPlaying: View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
         if let cover, let art = media.art, let backdrop = CoverBackdrop.image(of: cover, key: art) {
             content(cover)
-                .padding(Theme.Space.small)
+                .padding(Theme.cardInset)
                 .background {
                     Image(nsImage: backdrop).resizable().interpolation(.high)
                         .id(art)
@@ -78,7 +80,7 @@ struct NowPlaying: View {
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: art)
         } else {
             content(cover)
-                .padding(Theme.Space.small)
+                .padding(Theme.cardInset)
                 .contentSurface(in: shape)
         }
     }
@@ -104,8 +106,7 @@ struct NowPlaying: View {
                     }
                 }
                 .frame(width: Self.artSize, height: Self.artSize)
-                // Concentric with the card: its radius less the inset the cover sits at.
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large - Theme.Space.small, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
                 // The cover steps back while the music is paused, as in Music.
                 .scaleEffect(media.playing ? 1 : 0.86)
                 .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
@@ -238,8 +239,6 @@ private struct TrackButton: View {
 }
 
 /// The line of a track with the time on either side; dragging it seeks where the player allows.
-/// As in Music it swells under the pointer and again while held, gives a little past its ends,
-/// and glides to where it was clicked.
 private struct TrackProgress: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: AppState.Media.Progress
@@ -249,46 +248,26 @@ private struct TrackProgress: View {
     /// Where the user put it: while held, and after that until the phone answers.
     @State private var dragged: TimeInterval?
     @State private var held = false
-    @State private var hovered = false
-    @State private var stretch: CGFloat = 0
-
-    private var thickness: CGFloat { held ? 9 : hovered ? 6 : 4 }
 
     var body: some View {
         // Counts here, once a second, and only while it is on screen and playing.
         TimelineView(.animation(minimumInterval: 1, paused: !playing || dragged != nil)) { context in
             let position = dragged ?? progress.position(playing: playing, now: context.date)
             VStack(spacing: 3) {
-                GeometryReader { box in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(.primary.opacity(held ? 0.32 : 0.22))
-                        Rectangle().fill(.primary.opacity(held ? 1 : 0.85))
-                            .frame(width: box.size.width * position / progress.duration)
-                    }
-                    .clipShape(Capsule())
-                    .frame(height: thickness)
-                    .scaleEffect(x: held ? 1.02 : 1)
-                    .scaleEffect(x: 1 + abs(stretch) / max(box.size.width, 1), y: 1 - abs(stretch) / 20,
-                                 anchor: stretch < 0 ? .trailing : .leading)
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .onHover { hovered = $0 && progress.seekable }
-                    .gesture(drag(width: box.size.width), including: progress.seekable ? .all : .none)
-                }
-                .frame(height: 12)
+                GlideBar(fraction: position / progress.duration, enabled: progress.seekable, held: $held,
+                         move: { dragged = $0 * progress.duration }, drop: drop)
                 HStack {
                     Text(Self.clock(position))
                     Spacer()
                     Text("-" + Self.clock(progress.duration.rounded(.down) - position.rounded(.down)))
                 }
-                .font(.caption2.monospacedDigit())
+                .font(Theme.Font.caption.monospacedDigit())
                 .foregroundStyle(held ? Color.primary : Theme.detail)
                 .contentTransition(.identity)
             }
             // The click that starts a hold moves the line too, so it glides there; the drag after
             // it changes neither value and stays under the pointer.
             .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: held)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
             .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: progress)
             .accessibilityElement()
             .accessibilityLabel("Track position")
@@ -298,29 +277,18 @@ private struct TrackProgress: View {
                 seek(min(max(position + (direction == .increment ? 10 : -10), 0), progress.duration))
             }
         }
-        .sensoryFeedback(.alignment, trigger: stretch != 0) { _, past in past }
         .onChange(of: progress) { if !held { dragged = nil } }
     }
 
-    private func drag(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged {
-                let scrub = Scrub(x: $0.location.x, width: width)
-                held = true
-                dragged = scrub.fraction * progress.duration
-                stretch = reduceMotion ? 0 : scrub.stretch
-            }
-            .onEnded { _ in
-                held = false
-                stretch = 0
-                guard let target = dragged else { return }
-                seek(target)
-                // Stays where it was let go until the phone answers; a player that ignored it wins.
-                Task {
-                    try? await Task.sleep(for: .seconds(2))
-                    if dragged == target, !held { dragged = nil }
-                }
-            }
+    private func drop(_ fraction: Double) {
+        let target = fraction * progress.duration
+        dragged = target
+        seek(target)
+        // Stays where it was let go until the phone answers; a player that ignored it wins.
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if dragged == target, !held { dragged = nil }
+        }
     }
 
     private static func clock(_ seconds: TimeInterval) -> String {
@@ -412,7 +380,8 @@ struct SoundModule: View {
     let deviceID: String
     let system: AppState.PhoneSystem
     @EnvironmentObject private var state: AppState
-    @State private var expanded = false
+    /// ANDROMAC_DEMO_PANEL=sound starts it open, for the screenshots.
+    @State private var expanded = DemoMode.isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "sound"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var others: [String] { ["ring", "notification", "alarm"].filter { system.streams[$0] != nil } }
@@ -420,17 +389,12 @@ struct SoundModule: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button(action: toggle) {
-                HStack {
-                    Text("Sound").font(Theme.Font.heading)
-                    Spacer()
-                    // The same chevron in the same column as the Clipboard and Notifications titles.
-                    Image(systemName: "chevron.right")
-                        .font(Theme.Font.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(expanded ? 90 : 0))
-                        .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                HStack(spacing: Theme.Space.small) {
+                    SectionTitle("Sound")
+                    SectionChevron(open: expanded)
                 }
                 .contentShape(Rectangle())
+                .hoverHighlight()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Sound")
@@ -452,8 +416,8 @@ struct SoundModule: View {
                 ForEach(others, id: \.self) { stream in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: PhoneControls.title(stream))
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.secondary)
+                            .font(Theme.Font.label)
+                            .foregroundStyle(Theme.detail)
                         PhoneControls(deviceID: deviceID, system: system, stream: stream)
                     }
                 }
@@ -474,8 +438,9 @@ struct SoundModule: View {
             Button { state.showMainWindow(.phone) } label: {
                 Text("Sound Settings…")
                     .font(Theme.Font.body)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: Theme.Size.panelRow, alignment: .leading)
                     .contentShape(Rectangle())
+                    .hoverHighlight()
             }
             .buttonStyle(.plain)
         }
@@ -495,21 +460,19 @@ private struct RingerToggle: View {
     let on: Bool
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                     .frame(width: Theme.Module.circle, height: Theme.Module.circle)
-                    .background(Circle().fill(on ? AnyShapeStyle(.white)
-                                              : AnyShapeStyle(colorScheme == .dark ? .white.opacity(0.28) : .black.opacity(0.08))))
-                Text(title).font(.system(size: 13, weight: .semibold))
+                    .background(Circle().fill(ActionCircle.fill(on)))
+                Text(title).font(Theme.Font.label.weight(.semibold))
                 Text(on ? String(localized: "On") : String(localized: "Off"))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(Theme.detail)
             }
             .contentShape(Rectangle())
         }
