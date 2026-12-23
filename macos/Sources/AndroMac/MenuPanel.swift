@@ -35,6 +35,7 @@ struct MenuPanel: View {
     @State private var allNotifications = DemoMode.panelOpen
     /// The notifications unfolded to their whole text; each stays open until it is folded.
     @State private var openRows: Set<String> = []
+    @State private var lastOpened: String?
     /// Notification stacks the user opened, by their newest entry.
     @State private var openStacks: Set<String> = []
 
@@ -82,7 +83,7 @@ struct MenuPanel: View {
     private static let highlightBleed = Theme.highlightBleed
     /// Quick and smooth, close to the system's own disclosure.
     /// Notification Center's own motion: a spring that settles without a visible bounce.
-    private static let unfold = Theme.Motion.unfold
+    fileprivate static let unfold = Theme.Motion.unfold
 
     private var isPaired: Bool { Store.shared.isPaired }
 
@@ -116,7 +117,7 @@ struct MenuPanel: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
                 Divider()
                 let pool = clipPool
-                let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text) }
+                let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text, room: clipRoom) }
                 let stacks = history.menuStacks
                 let shown = shownStacks(stacks)
                 let heights = listHeights(clipCount: pool.rows.count, open: layout, shown: shown)
@@ -388,8 +389,8 @@ struct MenuPanel: View {
     // MARK: clipboard
 
     /// The last three copies, the phone's newest first, either direction; the chevron grows the
-    /// section in place to the last twenty. A click on a row unfolds its whole text, selectable,
-    /// with Copy and Open link under it; the copy button on the row copies at once, and so does ⌘C
+    /// section in place to the last twenty. A click on a row unfolds its whole text,
+    /// with Copy and Open link above it; the copy button on the row copies at once, and so does ⌘C
     /// for the newest. Sending goes by itself, so no row carries a Send button.
     private func clipboard(_ rows: [Clip], count: Int, layout: ClipRow.Layout?, height: CGFloat) -> some View {
         let header = sectionHeader("Clipboard", count: count == 0 ? nil : count, hidden: count - rows.count, grown: $allClips,
@@ -404,8 +405,7 @@ struct MenuPanel: View {
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(height,
-                          header: header) {
+                grownList(height, header: header, focus: openClip, anchor: .center) {
                     ForEach(rows, id: \.id) { clip in
                         ClipRow(text: clip.text, direction: clip.direction, date: clip.date,
                                 layout: openClip == clip.id ? layout : nil,
@@ -424,11 +424,10 @@ struct MenuPanel: View {
             TransferRow()
         }
         .background {
-            // ⌘C while the panel is open copies the phone's last clipboard; not while a row is
-            // open, where ⌘C copies what is selected in it.
-            Button("Copy") { clipPool.rows.first { $0.id == "last" }.map(copy) }
+            // ⌘C while the panel is open copies the unfolded row, else the phone's last clipboard.
+            Button("Copy") { clipPool.rows.first { $0.id == openClip ?? "last" }.map(copy) }
                 .keyboardShortcut("c")
-                .disabled(state.lastClipboard.isEmpty || openClip != nil)
+                .disabled(state.lastClipboard.isEmpty && openClip == nil)
                 .opacity(0)
                 .accessibilityHidden(true)
         }
@@ -480,6 +479,7 @@ struct MenuPanel: View {
         allNotifications = false
         openClip = nil
         openRows.removeAll()
+        lastOpened = nil
         openStacks.removeAll()
     }
 
@@ -534,8 +534,8 @@ struct MenuPanel: View {
     }
 
     /// Keep an explicit ideal height even on subsequent menu openings.
-    private func grownList(_ height: CGFloat, header: some View, @ViewBuilder rows: () -> some View) -> some View {
-        GrownList(height: min(height, screenHeight), header: header, rows: rows())
+    private func grownList(_ height: CGFloat, header: some View, focus: String?, anchor: UnitPoint? = nil, @ViewBuilder rows: () -> some View) -> some View {
+        GrownList(height: min(height, screenHeight), header: header, rows: rows(), focus: focus, anchor: anchor)
     }
 
     // MARK: notifications
@@ -572,6 +572,15 @@ struct MenuPanel: View {
         }
     }
 
+    /// What the two lists share. Everything else in the panel: the phone, two dividers, the two section titles.
+    private var listRoom: CGFloat {
+        screenHeight - 2 * Theme.panelInset - deviceHeight
+            - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
+    }
+
+    /// An opened clip's text takes what the screen has left beside one notification.
+    private var clipRoom: CGFloat { min(max(listRoom - 2 * ClipRow.foldedHeight - 80, 120), 320) }
+
     /// What each list needs, then shared out within the panel's height.
     private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
         let clips = clipCount == 0 ? 0 : CGFloat(clipCount - 1) * ClipRow.foldedHeight + (open?.height ?? ClipRow.foldedHeight)
@@ -579,15 +588,13 @@ struct MenuPanel: View {
             sum + group.layouts.reduce(CGFloat(0)) { $0 + $1.height }
                 + (openStacks.contains(group.stack.id) ? Self.stackLineHeight : 0)
         }
-        // Everything else in the panel: the phone, two dividers, the two section titles.
-        let budget = screenHeight - 2 * Theme.panelInset - deviceHeight
-            - 4 * Theme.Space.small - 2 - 2 * (Theme.Size.sectionTitle + Theme.Space.tight)
+        let budget = listRoom
         guard clips + notifications > budget, budget > 0 else { return (clips, notifications) }
         // Notification cards are three times a clipboard row's height and carry more, so the
         // clipboard keeps a quarter of the room (four rows or so) and the notifications the rest;
         // either takes what the other leaves.
-        // An opened clip keeps its whole height, or its buttons were cut off.
-        let clipShare = min(clips, max(budget / 4, open?.height ?? 0, budget - notifications))
+        // An opened clip keeps its whole height and a row more, for the list's faded edges.
+        let clipShare = min(clips, max(budget / 4, open.map { $0.height + ClipRow.foldedHeight } ?? 0, budget - notifications))
         return (clipShare, budget - clipShare)
     }
 
@@ -605,7 +612,7 @@ struct MenuPanel: View {
                     .foregroundStyle(.secondary)
                     .frame(height: ClipRow.foldedHeight)
             } else {
-                grownList(height, header: header) {
+                grownList(height, header: header, focus: lastOpened) {
                     ForEach(shown, id: \.stack.id) { group in
                         let stack = group.stack
                         if openStacks.contains(stack.id) {
@@ -618,7 +625,12 @@ struct MenuPanel: View {
                                                 withAnimation(reduceMotion ? nil : Self.unfold) {
                                                     if openRows.remove(entry.id) == nil {
                                                         openRows.insert(entry.id)
+                                                        lastOpened = entry.id
                                                         allNotifications = true
+                                                        // Its room goes to the card just opened.
+                                                        openClip = nil
+                                                    } else {
+                                                        lastOpened = nil
                                                     }
                                                 }
                                             },
@@ -832,6 +844,10 @@ private struct GrownList<Header: View, Rows: View>: View {
     let height: CGFloat
     let header: Header
     let rows: Rows
+    /// The row just opened: brought into view, clear of the faded edges.
+    let focus: String?
+    let anchor: UnitPoint?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Whether rows lie past the top and the bottom edge, each faded there.
     @State private var edges = ScrollEdges.Hidden()
 
@@ -842,9 +858,18 @@ private struct GrownList<Header: View, Rows: View>: View {
         // text column: the scroll view clips, and it squared the highlight's corners off.
         VStack(alignment: .leading, spacing: Theme.Space.tight) {
             header
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) { rows }
-                    .padding(.horizontal, Self.bleed)
+            ScrollViewReader { list in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) { rows }
+                        .padding(.horizontal, Self.bleed)
+                }
+                .onChange(of: focus) { _, row in
+                    guard let row else { return }
+                    // Once more at the end: the list itself may have grown meanwhile.
+                    withAnimation(reduceMotion ? nil : MenuPanel.unfold) { list.scrollTo(row, anchor: anchor) } completion: {
+                        withAnimation(reduceMotion ? nil : Theme.Motion.hover) { list.scrollTo(row, anchor: anchor) }
+                    }
+                }
             }
             .clipped()
             .padding(.horizontal, -Self.bleed)
@@ -854,11 +879,11 @@ private struct GrownList<Header: View, Rows: View>: View {
                 VStack(spacing: 0) {
                     LinearGradient(colors: [.black.opacity(edges.top ? 0 : 1), .black],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 28)
+                        .frame(height: focus == nil ? 28 : ClipRow.foldedHeight / 2)
                     Color.black
                     LinearGradient(colors: [.black, .black.opacity(edges.bottom ? 0 : 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 32)
+                        .frame(height: focus == nil ? 32 : ClipRow.foldedHeight / 2)
                 }
                 // The view's own frame is the text column; the rows' cards reach past it.
                 .padding(.horizontal, -Self.bleed)
