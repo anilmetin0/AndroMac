@@ -176,6 +176,8 @@ class Store(context: Context) {
         val endpoint: String? = null,
         val addresses: Protocol.MacAddresses? = null,
         val manualAddress: String? = null,
+        /** The LAN it was last reached on, as [macNetwork]. */
+        val network: String? = null,
     )
 
     /**
@@ -193,14 +195,16 @@ class Store(context: Context) {
                             optString("endpoint").ifEmpty { null },
                             optJSONObject("mac_addresses")?.let(Protocol::readMacAddresses),
                             optString("manual_address").ifEmpty { null },
+                            optString("network").ifEmpty { null },
                         )
                     }
                 }
             }.getOrDefault(emptyList())
             val key = prefs.getString(K_PEER_KEY, null) ?: return stored
             val endpoint = lastEndpoint
+            // The Mac may have been renamed: its hello changes the active name only.
             return if (stored.any { it.key == key }) stored.map {
-                if (it.key == key && it.endpoint == null) it.copy(endpoint = endpoint) else it
+                if (it.key == key) it.copy(name = pairedName.ifEmpty { it.name }, endpoint = it.endpoint ?: endpoint) else it
             } else stored + SavedMac(
                 key, pairedName, endpoint?.let(NetworkInfo::parseLastEndpoint)?.host.orEmpty(), 0, endpoint,
             )
@@ -218,7 +222,7 @@ class Store(context: Context) {
         list.forEach {
             a.put(JSONObject().put("k", it.key).put("n", it.name).put("h", it.host).put("s", it.lastSeen)
                 .put("endpoint", it.endpoint).put("mac_addresses", it.addresses?.json())
-                .put("manual_address", it.manualAddress))
+                .put("manual_address", it.manualAddress).put("network", it.network))
         }
         prefs.edit().putString(K_SAVED_MACS, a.toString()).apply()
     }
@@ -250,7 +254,10 @@ class Store(context: Context) {
         if (i < 0 && !active) return    // forgotten while its session was still up
         val name = if (active) pairedName else list[i].name
         val mac = (list.getOrNull(i) ?: SavedMac(k, name, host, 0)).let {
-            it.copy(name = name, host = host, lastSeen = System.currentTimeMillis(), endpoint = endpoint ?: it.endpoint)
+            it.copy(
+                name = name, host = host, lastSeen = System.currentTimeMillis(),
+                endpoint = endpoint ?: it.endpoint, network = network ?: it.network,
+            )
         }
         if (active && endpoint != null) {
             prefs.edit().putString(K_ENDPOINT, endpoint).apply()
@@ -267,6 +274,16 @@ class Store(context: Context) {
         pairedKey = unb64(mac.key)
         pairedName = mac.name
         lastEndpoint = mac.endpoint
+        macNetwork = mac.network
+    }
+
+    /** [SavedMac.key] for a raw public key. */
+    fun keyOf(pub: ByteArray): String = b64(pub)
+
+    /** The saved Mac with this key, other than the active one. */
+    fun otherMac(key: ByteArray): SavedMac? {
+        val id = b64(key)
+        return if (id == activeMacKey) null else savedMacs.firstOrNull { it.key == id }
     }
 
     /** Drops [mac] from this phone; the active one is unpaired, as before this list existed. */

@@ -165,8 +165,13 @@ Otomatik adres bulmaya dönmek için alanı boş bırak.
 
 ### Birden fazla Mac
 
-Bir telefon birden fazla Mac ile eşleşebilir. Her birini aynı yolla eşleştir. Telefonda Ayarlar →
-Bağlantı kayıtlı Mac'leri listeler; birine dokunarak ona geçersin.
+Bir telefon birden fazla Mac ile eşleşebilir, aynı anda bunlardan birine bağlıdır. Her birini
+telefonda Ayarlar → Bağlantı'daki **Başka bir Mac eşleştir** ile ekle. Kayıtlı Mac'ler de orada
+listelenir; birine dokununca ona geçersin, yeniden kod gerekmez.
+
+Ev ve iş arasında kendiliğinden geçer: başka bir kayıtlı Mac'in ağına girince telefon ona bağlanır.
+Kullandığın Mac'in ağındayken, o Mac uyusa bile onu bekler. Bir Mac yokken paylaştığın dosya o Mac'i
+bekler, başkasına gitmez.
 
 ### Bağlı kalma
 
@@ -195,7 +200,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Dosyalar | İki yön | Telefonda paylaşım menüsünden, Mac'te dosyaları panele bırakarak. Karşı taraf bağlı değilken gönderilen dosyalar bekler, bağlanınca gider. Dosyalar sorulmadan kabul edilir; önce sorulsun istersen otomatik kabulü kapat. Dosyalar Eşitleme ve paylaşım → Dosyalar bölümünde seçtiğin klasöre (varsayılan İndirilenler) iner, gelince denetlenir ve kendiliğinden açılmaz. |
 | Mesajlar | İki yönlü | SMS konuşmaları Mac penceresinin Mesajlar sayfasında (⌘⇧M ya da telefon kartındaki mesaj düğmesi): en son 50 konuşma, her birinin son 200 mesajı, telefon üzerinden yanıt ve yeni mesaj. Yalnızca SMS; MMS, RCS ve sohbet uygulamaları yok. Telefonda Ayarlar → Mesajlar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. |
 | Birden fazla telefon | Mac | Aynı anda birden fazla telefon bağlanabilir. Panel onları sekme olarak gösterir. Her birinin bağlantısı ayrı kesilebilir, her birinin kendi pano anahtarı var. Ayarlar → Telefonlar her telefonu IP adresi ve en son ne zaman görüldüğüyle listeler; unutma da oradan yapılır. |
-| Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar, Ayarlar → Bağlantı'dan aralarında geçiş yapılır. |
+| Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar. Ağ değişince kendiliğinden, istersen Ayarlar → Bağlantı'dan geçiş yapar. |
 | Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde **Kodu doldur** ve **Kodu kopyala** çıkar, panel de kod için bir kopyalama düğmesi gösterir. Kodu doldur, kodu imlecin bulunduğu alana yazar. [Trackpad ve klavyeyle](#maci-telefondan-kontrol-etme) aynı macOS iznini ister; izin verene kadar kod kopyalanır. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
 | Pil widget'ı | Mac | Masaüstüne sağ tıkla, **Araç Takımlarını Düzenle**'yi seç ve AndroMac'i ara. En çok dört eşleşmiş telefonu gösterir, telefonun pili ya da bağlantısı değişince güncellenir. |
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |

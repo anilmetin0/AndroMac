@@ -209,6 +209,10 @@ actor Server {
     func rearm(key: Data, approved: Bool) async {
         if approved {
             rejectedKeys[key] = nil
+            // The wait between prompts is for strangers: the next phone may ask at once.
+            lastPairingPrompt = nil
+            // The phone may be between two attempts; it need not wait for the next one.
+            if let device = Store.shared.pairedDevices.first(where: { $0.key == key }) { knock(device.id) }
         } else {
             let count = (rejectedKeys[key]?.count ?? 0) + 1
             let minutes = min(60, 1 << (count - 1))

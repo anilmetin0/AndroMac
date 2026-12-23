@@ -131,14 +131,22 @@ others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
   each side pins the other side's static public key and name permanently.
 - On later connections the incoming static public key must be byte-for-byte identical to a
   pinned one, otherwise the connection is rejected. Nothing is ever re-pinned silently.
-- The phone pins exactly one Mac, so a key that differs from the pinned one is a "key changed"
-  warning, never a first contact, and tapping "Pair" does not drop the pin. The Mac pins a set of
+- The phone dials one Mac at a time and pins its key; it keeps the keys of the other Macs it was
+  paired with. A key of one of those is that Mac, whatever name it advertises: picked in the Pair
+  list it connects without a code. The key in message 2 is only a claim; the phone changes its active
+  Mac after the confirmation round has proven it. A key it has never pinned, under the active Mac's name, is a
+  "key changed" warning, never a first contact, and "Pair again" there keeps the old entry. The Mac pins a set of
   phones, so that state does not exist there: an unknown key is an unknown device and gets the
   ordinary first-contact prompt (see the multi-device bullet below).
 - With other Macs on the network, the phone dials the Mac advertising the paired name first. A
   mismatching key from a Mac that advertises a different name is somebody else's Mac: it is
   skipped for the rest of the network session, with no warning. Only a mismatch under the paired
-  name is a "key changed". While unpaired, Pair with two or more Macs in view asks which one.
+  name is a "key changed". Pair always lists the Macs in view, and dials only the one picked.
+- Which saved Mac is dialled: the active one, except on a network (address prefix and gateway)
+  where the active one was not last reached and another saved Mac was. The phone then makes that
+  one active. On the active Mac's own network another saved Mac is never taken instead, or a Mac
+  that sleeps would lose its phone. A Mac the user picked by hand stays active until the network
+  changes. While a VPN is up nothing is switched.
 - On first contact the connection is closed after the handshake; both sides show the SAS and
   wait for confirmation. On a phone-side mismatch the phone hangs up before message 3 and shows
   "key changed" without a code; the Mac shows that attempt's code. After
@@ -146,7 +154,8 @@ others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
   phone's first attempt is still rejected, and the phone retries on its backoff ladder (1, 2, 5 s
   and so on), so the user does not have to tap a second time.
 - On the macOS side the handshake must finish within 10 s, and at most 4 unverified connections
-  are held at once. The pairing prompt is shown at most once per 30 s. A key the user rejected in
+  are held at once. The pairing prompt is shown at most once per 30 s, counted anew after an approval,
+  so a second phone can follow at once. After an approval the Mac knocks (§1) at the phone's address. A key the user rejected in
   that prompt is muted for 1, 2, 4 and up to 60 minutes (doubling per rejection, cleared by an
   approval or a restart). An established session is given up only after a new connection's
   handshake has succeeded, so another device on the network cannot drop a paired session by
@@ -164,7 +173,8 @@ others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
     until the user removes it. This is deliberate. KDE Connect instead fails the TLS connection
     with no message, which leaves a device listed as paired that never connects again and cannot
     be recovered inside the app.
-  - Approving a phone never drops another. Unpairing removes one device and leaves the rest.
+  - Approving a phone never drops another. Unpairing removes one device and leaves the rest. The Mac
+    sends `disconnect` first, or the phone would dial again at once and raise a new pairing prompt.
   - Auto-connect is always on (1.13). The phone still sends `"auto_connect":{"on":true,"ts":…}` in
     `hello`; a phone from before 1.13 may send `on:false`. The Mac lets it in anyway and answers
     with `auto_connect` on, dated now, which that phone adopts as the newer switch. `"connect":true` in
@@ -446,7 +456,7 @@ everything still under way again. Empty fields are left out.
 {"t":"app_modes","apps":[{"pkg":"com.whatsapp","label":"WhatsApp","mode":2}]}
 ```
 Sent on connect and on every tier change. `mode`: `0` off, `1` title only, `2` full.
-The phone owns this list, and macOS only displays it.
+The phone owns this list. macOS displays it and can ask for another tier with `app_mode`.
 
 ### `app_mode`, macOS → Android
 ```json

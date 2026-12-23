@@ -332,7 +332,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if approved {
                 // Added, not replaced: approving a phone must never quietly drop one already paired.
                 Store.shared.remember(
-                    PairedDevice(key: request.peerKey, name: request.peerName)
+                    PairedDevice(key: request.peerKey, name: request.peerName, lastAddress: request.address)
                 )
             }
             Task { await Server.shared.rearm(key: request.peerKey, approved: approved) }

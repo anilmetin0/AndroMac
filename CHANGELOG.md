@@ -71,6 +71,11 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 - The phone app no longer reports that it keeps stopping after Android closed it in the background. Allow unrestricted battery use to keep the connection through that.
 - The Mac keeps its notification and clipboard history while the screen is locked. Pictures that arrived then were lost.
 - No other app can draw over the phone's pairing code or the Send to Mac question on Android 12 and later.
+- A file shared while its Mac is away waits for that Mac, and is never offered to another one.
+- An older copy on the phone no longer replaces what you sent or copied since.
+- Pairing calls over Bluetooth is no longer reported as failed on Android 13 and later, and calls that dropped out of range connect again.
+- A phone silenced for a call on the Mac gets its ringer back before the Mac sleeps or quits.
+- Forgetting a phone on the Mac no longer brings up a new pairing request at once.
 - The welcome window on the Mac says when a phone still has to be paired, and the phone's setup explains why battery use matters.
 
 ### Performance

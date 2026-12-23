@@ -74,7 +74,7 @@ class HomeActivity : ComponentActivity() {
             ui?.let { MainScreen(it, actions) }
             when (val d = dialog) {
                 is MainDialog.Pairing -> PairingSheet(
-                    pairingUi(R.string.pairing_title, false, d.peer, d.sas, getString(R.string.pairing_question), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
+                    pairingUi(R.string.pairing_title, false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
                     onConfirm = {
                         dialog = null
                         store.pair(d.key, d.peer)
@@ -90,9 +90,7 @@ class HomeActivity : ComponentActivity() {
                     pairingUi(R.string.key_changed_title, true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true),
                     onConfirm = {
                         dialog = null
-                        // The saved entry holds the old key: it goes, and the user picks the Mac again.
-                        store.activeMac?.let(store::forget)
-                        LinkService.start(this)
+                        // The old entry stays: it may be another Mac of the same name.
                         openPicker()
                     },
                     onDismiss = { dialog = null },
@@ -136,7 +134,8 @@ class HomeActivity : ComponentActivity() {
             onCardClick = {
                 when {
                     !hasMacs() -> Unit
-                    Link.state is Link.State.Connected -> open(ConnectionActivity::class.java)
+                    // The one in use was forgotten: which of the others is chosen there.
+                    Link.state is Link.State.Connected || !store.isPaired -> open(ConnectionActivity::class.java)
                     needsLocalNetwork() -> Unit
                     else -> LinkService.start(this, LinkService.ACTION_CONNECT)
                 }
@@ -250,8 +249,10 @@ class HomeActivity : ComponentActivity() {
     private fun render(state: Link.State) {
         val paired = store.isPaired
         // Away from the Mac: when it was last connected, as a chat app shows a contact's last seen.
-        fun lastSeen() = store.activeMac?.lastSeen?.takeIf { it > 0 }
-            ?.let { getString(R.string.mac_last_seen, ago(it)) }.orEmpty()
+        fun lastSeen() = store.activeMac?.let {
+            // Confirmed here and never connected: the Mac is still waiting for its own click.
+            if (it.lastSeen > 0) getString(R.string.mac_last_seen, ago(it.lastSeen)) else getString(R.string.pair_finish_on_mac)
+        }.orEmpty()
         val guide = if (paired) null else guideState()
         fun hasNetwork() = guide?.wifiOk ?: (lanIpv4() != null || hasVpn())
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
@@ -405,7 +406,7 @@ class HomeActivity : ComponentActivity() {
 
     private fun openPicker() {
         if (needsLocalNetwork()) { pickAfterGrant = true; return }
-        if (search == null) search = MacSearch(this, store).also { it.search() }
+        if (search == null) search = MacSearch(this).also { it.search() }
     }
 
     private fun onPairTapped() {
@@ -429,6 +430,10 @@ class HomeActivity : ComponentActivity() {
         if (dialog is MainDialog.KeyChanged) return
         dialog = MainDialog.KeyChanged(peerName, sas)
     }
+
+    /** A Mac with the name of a paired one and another key: said here, as only the user can tell which it is. */
+    private fun pairingNote(peer: String) = getString(R.string.pairing_question) +
+        if (store.savedMacs.any { it.name == peer }) "\n\n" + getString(R.string.pairing_same_name, peer) else ""
 
     /** Both screens share the body; only the title text and colour differ. */
     private fun pairingUi(
