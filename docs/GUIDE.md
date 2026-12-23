@@ -38,6 +38,8 @@ On first launch:
 
 On the phone, open the [releases page](https://github.com/anilmetin0/AndroMac/releases/latest),
 tap `AndroMac-<version>-android.apk`, and allow installs from your browser when Android asks.
+Google Play Protect may warn about the file, because an app from outside Google Play that can read
+notifications and texts is rare. Go on only if the file came from this repository or its site.
 
 From a Mac, with the phone connected over adb and [GitHub CLI](https://cli.github.com) installed:
 
