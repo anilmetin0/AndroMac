@@ -403,6 +403,8 @@
     <string name="section_app">Gizlilik ve güncellemeler</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_source">GitHub’da AndroMac</string>
+    <string name="licenses_title">Lisanslar</string>
+    <string name="licenses_libraries">Kitaplıklar</string>
     <string name="settings_privacy">Gizlilik politikası</string>
     <string name="reset_title">AndroMac’i sıfırla</string>
     <string name="reset_summary">Eşleşmeyi ve tüm ayarları sil</string>
@@ -438,6 +440,8 @@
     <string name="pairing_secure">Uçtan uca şifreli</string>
     <string name="state_connecting">Bağlanıyor…</string>
     <string name="settings_general">Genel</string>
+    <string name="settings_feedback">Geri bildirim gönder</string>
+    <string name="settings_feedback_note">GitHub’da sorun bildir ya da fikir öner</string>
     <string name="settings_bug_report">Hata raporunu paylaş</string>
     <string name="settings_bug_report_note">Sürüm, durum ve son kayıtlar</string>
     <string name="step_complete">Tamamlandı</string>
