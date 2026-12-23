@@ -37,6 +37,10 @@ class Discovery(context: Context) {
     /** Every Mac resolved this round, by instance name; [browse] wakes on each new one. */
     private val found = LinkedHashMap<String, Peer>()
     private val resolved = Semaphore(0)
+    @Volatile private var cancelled = false
+
+    /** Ends a [browse] under way, from any thread. */
+    fun cancel() { cancelled = true; resolved.release() }
 
     /**
      * API 29-33 only: NsdManager resolves ONE service at a time. A second concurrent
@@ -91,7 +95,7 @@ class Discovery(context: Context) {
             nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, l)
             val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS)
             var until = deadline
-            while (true) {
+            while (!cancelled) {
                 val left = until - System.nanoTime()
                 if (left <= 0) break
                 resolved.tryAcquire(left, TimeUnit.NANOSECONDS)

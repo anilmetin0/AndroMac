@@ -16,9 +16,10 @@ struct PhonesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: PhoneSnapshot.widgetKind, provider: Provider()) { entry in
             PhonesView(phones: entry.phones).containerBackground(.background, for: .widget)
+                .widgetURL(PhoneSnapshot.Page.phone.url)
         }
         .configurationDisplayName("Phone Battery")
-        .description("Your phone's battery and connection")
+        .description("Your phone's battery, and shortcuts to its pages")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -62,6 +63,27 @@ struct PhonesView: View {
                 Text(phone.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        } else if phones.count == 1, let phone = phones.first {
+            HStack(spacing: 20) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Ring(phone: phone).frame(width: 58, height: 58)
+                    Spacer(minLength: 8)
+                    Level(phone: phone).font(.title.weight(.medium))
+                    Text(phone.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    GridRow {
+                        Shortcut(page: .messages, symbol: "message.fill", title: "Messages")
+                        Shortcut(page: .notifications, symbol: "bell.fill", title: "Notifications")
+                    }
+                    GridRow {
+                        Shortcut(page: .clipboard, symbol: "list.clipboard.fill", title: "Clipboard")
+                        Shortcut(page: .apps, symbol: "square.grid.2x2.fill", title: "Apps")
+                    }
+                }
+                .frame(width: 176)
+            }
         } else {
             HStack(alignment: .top, spacing: 12) {
                 ForEach(phones.prefix(4)) { phone in
@@ -73,6 +95,24 @@ struct PhonesView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+        }
+    }
+}
+
+/// Opens one of the window's pages.
+private struct Shortcut: View {
+    let page: PhoneSnapshot.Page
+    let symbol: String
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Link(destination: page.url) {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.title3).frame(height: 20)
+                Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }

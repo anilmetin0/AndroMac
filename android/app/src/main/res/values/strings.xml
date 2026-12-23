@@ -502,4 +502,8 @@
     <string name="widget_title">Mac</string>
     <string name="widget_note">Your Mac’s battery, clipboard, files and volume</string>
     <string name="widget_control">Control</string>
+    <string name="pair_known">Paired before</string>
+    <string name="pair_shared_network">Safe on a shared network too: only your Mac shows the same code as this phone, and everything sent is encrypted</string>
+    <string name="widget_battery_title">Mac battery</string>
+    <string name="widget_battery_note">Your Mac’s battery as a ring</string>
 </resources>

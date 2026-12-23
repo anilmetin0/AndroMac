@@ -608,7 +608,6 @@
 
 "Open AndroMac to pair a phone" = "Telefon eşleştirmek için AndroMac’i aç";
 "Phone Battery" = "Telefon Pili";
-"Your phone's battery and connection" = "Telefonunun pili ve bağlantısı";
 
 "Enter the address by hand" = "Adresi elle gir";
 "For testing, and for when something goes wrong" = "Deneme yaparken ya da bir sorun çıkınca gerekenler";
@@ -650,3 +649,6 @@
 "Take calls and see the phone’s screen here, or control this Mac from it" = "Aramaları buradan cevapla, telefonun ekranını gör ya da bu Mac’i telefondan kontrol et";
 "The phones paired with this Mac, at home and away" = "Bu Mac ile eşleşmiş telefonlar, evde ve uzaktayken";
 "Reach this Mac from anywhere" = "Bu Mac’e her yerden ulaş";
+
+/* TODO translate */
+"Your phone's battery, and shortcuts to its pages" = "Telefonunun pili ve sayfalarına kısayollar";

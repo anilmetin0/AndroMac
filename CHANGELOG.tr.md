@@ -26,8 +26,9 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **QR kodla telefon uygulaması.** Mac'teki ilk açılış ve telefon eşleşene kadar panel, uygulamayı telefona indiren bir kod gösteriyor. Telefondan başladıysan kurulumu, Mac uygulamasını nereden alacağını gösteriyor ve bağlantıyı sana gönderebiliyor.
 - **Apple'ın denetiminden geçti.** Mac uygulaması Apple Developer ID ile imzalı ve Apple onaylı. macOS ek adım istemeden açar, Anahtar Zinciri de güncellemelerden sonra sormaz.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı, menü çubuğuna Telefon menüsü geldi; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
-- **Pil widget'ı.** Masaüstünde ve Bildirim Merkezi'nde eşleşmiş her telefonun pilini ve bağlantısını gösteriyor.
-- **Telefonda ana ekran widget'ı.** Mac'in pilini gösteriyor; pano, dosya ve kumanda düğmeleri var.
+- **Pil widget'ı.** Masaüstünde ve Bildirim Merkezi'nde eşleşmiş her telefonun pilini ve bağlantısını gösteriyor. Orta boyu Mesajlar, Bildirimler, Pano ve Uygulamalar sayfalarını da açıyor.
+- **Telefonda iki ana ekran widget'ı.** Birinde Mac'in pili, çalan parça; pano, dosya ve kumanda düğmeleri var. Küçük olanı pili halka olarak gösteriyor.
+- **Mac'ler bulundukça listeleniyor.** Telefondaki liste sen bakarken doluyor, tanıdığı Mac işaretli görünüyor.
 - **Bu telefon hakkında.** Telefonun sayfası, Kablosuz hata ayıklama açıkken kendi ana ekran resmini, değilken duvar kâğıdının renklerini gösteriyor; modeli, Android sürümü, güvenlik güncellemesi ve adresi de orada.
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
