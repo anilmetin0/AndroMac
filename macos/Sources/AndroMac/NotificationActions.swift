@@ -58,7 +58,7 @@ struct NotificationActions: View {
         }
         .font(Theme.Font.label)
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: sentIndex)
-        .frame(height: lines.map(Self.height) ?? Theme.Size.actionRow)
+        .frame(height: lines.map(Self.height) ?? Self.rowHeight)
         .alert("Could not send the action. Reconnect your phone and try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
@@ -82,9 +82,8 @@ struct NotificationActions: View {
                 }
                 Text(verbatim: action.title).lineLimit(1)
             }
-            .frame(height: Theme.Size.actionLabel)
         }
-        .modifier(ActionStyle(capsule: lines != nil))
+        .cardAction()
         .disabled(!available || sending)
         .help(available ? action.title : String(localized: "This notification is no longer available on the connected phone."))
         .popover(isPresented: Binding(
@@ -128,12 +127,5 @@ struct NotificationActions: View {
                 failed = true
             }
         }
-    }
-}
-
-private struct ActionStyle: ViewModifier {
-    let capsule: Bool
-    func body(content: Content) -> some View {
-        if capsule { content.cardAction() } else { content.rowAction() }
     }
 }

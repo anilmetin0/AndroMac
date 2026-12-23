@@ -65,10 +65,13 @@ extension View {
     /// the row covers it again. Only a swipe across most of the row removes it at once.
     @ViewBuilder
     /// `pointer: false` where text can be selected: dragging across it to select removed the row.
-    func swipeToRemove(pointer: Bool = true, _ onRemove: @escaping () -> Void) -> some View {
+    /// `room` is what the row keeps free around its card: Clear is as tall as the card, and the card
+    /// leaves under the pane's edge, `room.leading` away, instead of fading out in mid-air.
+    func swipeToRemove(pointer: Bool = true, room: EdgeInsets = EdgeInsets(top: 0, leading: Theme.panelInset, bottom: 0, trailing: 0),
+                       _ onRemove: @escaping () -> Void) -> some View {
         // Our own even on 27: the system's swipe outside a List draws a small red pill, where
         // Notification Center uncovers a full-height Clear.
-        modifier(SwipeToRemove(pointer: pointer, onRemove: onRemove))
+        modifier(SwipeToRemove(pointer: pointer, room: room, onRemove: onRemove))
     }
 }
 
@@ -78,9 +81,10 @@ extension Notification.Name {
 
 private struct SwipeToRemove: ViewModifier {
     let pointer: Bool
+    let room: EdgeInsets
     let onRemove: () -> Void
     /// Where the row rests: 0, or `-reveal` with Clear showing.
-    @State private var rest: CGFloat = 0
+    @State private var rest: CGFloat = DemoMode.swiped ? -Self.reveal : 0
     /// The live swipe on top of it.
     @State private var delta: CGFloat = 0
     @State private var monitor: Any?
@@ -102,14 +106,15 @@ private struct SwipeToRemove: ViewModifier {
             // The row's own trailing controls give way to Clear while it is swiped.
             .environment(\.swiping, offset < 0)
             .offset(x: offset)
-            // The part sliding off fades out at the list's edge instead of being cut there.
+            // The part sliding off fades out at the pane's edge instead of being cut there.
             .mask {
                 if offset < 0 {
                     HStack(spacing: 0) {
                         LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: 28)
+                            .frame(width: Theme.Space.small)
                         Color.black
                     }
+                    .padding(.leading, -room.leading)
                     // Room below for a stack's edges, which hang under the card.
                     .padding(.bottom, -16)
                 } else {
@@ -145,7 +150,8 @@ private struct SwipeToRemove: ViewModifier {
                                     in: RoundedRectangle(cornerRadius: NotificationRow.cardRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .padding(.vertical, 2)
+                .padding(.top, room.top)
+                .padding(.bottom, room.bottom)
                 .opacity(min(1, -offset / Self.reveal))
                 .accessibilityHidden(rest == 0)
             }
@@ -330,9 +336,8 @@ struct CodeCopyPill: View {
                 if wide { Text("Copy code \(code)").monospacedDigit() } else { Text(verbatim: code).monospacedDigit() }
             }
             .font(Theme.Font.label.weight(.semibold))
-            .frame(height: Theme.Size.actionLabel)
         }
-        .rowAction()
+        .cardAction()
         .fixedSize()
         .help("Copy this code to the Mac clipboard")
         .accessibilityLabel("Copy code \(code)")

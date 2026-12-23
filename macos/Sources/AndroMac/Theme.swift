@@ -56,7 +56,6 @@ enum Theme {
         /// A capsule control: a chip, "Show more".
         static let capsule: CGFloat = 22
         static let actionRow: CGFloat = 24
-        static let actionLabel: CGFloat = 16
         /// One action under an opened notification card, as Notification Center lists them:
         /// a full-width line of text under a hairline.
         static let cardAction: CGFloat = 26
@@ -86,6 +85,8 @@ enum Theme {
     }
 
     /// How far a row's hover highlight reaches past its text column.
+    /// What an inset List keeps free on each side of its rows.
+    static let listInset: CGFloat = 10
     static let highlightBleed: CGFloat = Space.tight + 2
     /// The room inside every card on the panel, so their icons and texts share one column.
     static let cardInset: CGFloat = Space.medium
@@ -134,17 +135,10 @@ extension View {
         }
     }
 
-    /// Bordered controls stay inside scrolling content. Glass casts shadows across the scroll edge.
-    /// An action line under an opened notification card: a hairline over it, the title centred
-    /// across the card, a faint fill under the pointer, darker while pressed.
+    /// The capsule of every action on a notification, in the panel and the window. Plain fills: a
+    /// system button's own material turned black under the mask of a swiped row.
     func cardAction() -> some View {
         buttonStyle(CardActionStyle())
-    }
-
-    func rowAction() -> some View {
-        buttonBorderShape(.capsule)
-            .buttonStyle(.bordered)
-            .controlSize(.small)
     }
 
     /// A round icon control in the panel's control layer: Liquid Glass on 26+, a bordered circle
