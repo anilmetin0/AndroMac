@@ -57,6 +57,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Bildirimlerdeki uzun düğme adları kesilmek yerine alt satıra geçiyor.
 - Telefondaki AndroMac bildirimine dokunmak her seferinde yeni bir ekran açmak yerine açık olan ekrana dönüyor.
 - Android'in arka planda kapattığı telefon uygulaması artık "sürekli duruyor" uyarısı vermiyor. Bağlantının bu durumda da sürmesi için sınırsız pil kullanımına izin ver.
+- Mac, ekran kilitliyken de bildirim ve pano geçmişini kaydediyor. O sırada gelen görseller kayboluyordu.
 - Mac'teki karşılama penceresi telefonun henüz eşleşmediğini söylüyor; telefondaki kurulum da pil izninin neden önemli olduğunu anlatıyor.
 
 ### Performans

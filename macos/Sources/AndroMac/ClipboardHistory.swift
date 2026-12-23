@@ -146,7 +146,7 @@ final class ClipboardHistory: ObservableObject {
         let url = fileURL
         loadTask = Task {
             let decoded: [Entry]? = await Task.detached {
-                guard let raw = try? Data(contentsOf: url),
+                guard let raw = await SealedFile.read(url),
                       let data = SealedFile.open(raw, key: key) else { return nil }
                 return try? JSONDecoder().decode([Entry].self, from: data)
             }.value
