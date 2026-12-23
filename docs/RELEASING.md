@@ -101,7 +101,8 @@ commit message of the push, or run the workflow on `main` from the Actions tab w
 ## Signing
 
 - Android: the APK is signed with the two keystores in the `ANDROID_*` repository secrets, created
-  by `scripts/setup-android-signing.sh`. `scripts/sign-apk.sh` puts both signatures on it. Without
+  by `scripts/setup-android-signing.sh`. `scripts/sign-apk.sh` puts both signatures on it, in a
+  job of its own that runs no Gradle, so no build dependency ever sees the keys. Without
   the secrets the APK is signed with a debug key
   that changes every run, and Android refuses to upgrade an installation signed with a
   different key.

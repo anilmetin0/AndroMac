@@ -305,29 +305,6 @@ jobs:
         with:
           cache-disabled: ${{ needs.version.outputs.channel != 'none' }}
 
-      # Signed with the release keystore from the repository secrets on a push to main, the build
-      # that gets published. Every other build (branches, pull requests) uses the runner's debug
-      # key, so a branch that edits the Gradle files never runs next to the real key. Without the
-      # secrets main falls back to the debug key too (installable, but not upgradable across
-      # builds; run scripts/setup-android-signing.sh once to fix that).
-      - name: Signing key
-        id: sign
-        env:
-          KEYSTORE_B64: ${{ needs.version.outputs.channel != 'none' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
-          PLAY_KEYSTORE_B64: ${{ needs.version.outputs.channel != 'none' && secrets.ANDROID_PLAY_KEYSTORE_BASE64 || '' }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            # Published with one key, a version could not be replaced by the Google Play copy.
-            [ -n "$PLAY_KEYSTORE_B64" ] || { echo "::error::ANDROID_PLAY_KEYSTORE_BASE64 is not set; run scripts/setup-android-signing.sh"; exit 1; }
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "$PLAY_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/play.keystore"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "signing=release" >> "$GITHUB_OUTPUT"
-          else
-            echo "signing=debug" >> "$GITHUB_OUTPUT"
-            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; the APK is signed with a debug key"
-          fi
-
       # The app's Android-free logic on a plain JVM: version ordering, the release lookup.
       - name: Unit tests (JVM) and lint
         working-directory: android
@@ -342,40 +319,73 @@ jobs:
           grep -q 'package="dev.andromac"' "$manifest"
           ! grep -E 'INSTALL_PACKAGES|WITHOUT_USER_ACTION|SYSTEM_ALERT_WINDOW|WRITE_SECURE_SETTINGS|BIND_ACCESSIBILITY' "$manifest"
 
+      # Signed with the runner's debug key; what is published gets its own in the next job. A branch
+      # or pull request build can be installed, but not over a published one.
       - name: APK
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ steps.sign.outputs.signing == 'release' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ANDROID_KEY_ALIAS: ${{ steps.sign.outputs.signing == 'release' && secrets.ANDROID_KEY_ALIAS || '' }}
-          ANDROID_KEY_PASSWORD: ${{ steps.sign.outputs.signing == 'release' && secrets.ANDROID_KEY_PASSWORD || '' }}
-          ANDROID_PLAY_KEYSTORE_PATH: ${{ runner.temp }}/play.keystore
-          ANDROID_PLAY_KEYSTORE_PASSWORD: ${{ steps.sign.outputs.signing == 'release' && secrets.ANDROID_PLAY_KEYSTORE_PASSWORD || '' }}
         run: |
           ./gradlew --no-daemon --console=plain :app:assembleRelease \
             -PandromacVersion="${{ needs.version.outputs.version }}" \
             -PandromacBuild="${{ needs.version.outputs.build }}" \
             -PandromacCommit="${{ needs.version.outputs.commit }}"
-          if [ "${{ steps.sign.outputs.signing }}" = release ]; then
-            ../scripts/sign-apk.sh app/build/outputs/apk/release/app-release.apk
-          fi
-          cp app/build/outputs/apk/release/app-release.apk \
-             "app/build/outputs/apk/release/${{ needs.version.outputs.name }}-android.apk"
 
-      # The decoded keystore must not outlive the build, not even on a failed run.
-      - name: Remove the signing keys
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/play.keystore"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug-key
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  # The release keys, on a push to main only and away from Gradle: no plugin or library of the
+  # build ever runs next to them. Without the secrets the APK keeps the debug key: installable, but
+  # not upgradable (scripts/setup-android-signing.sh sets them once).
+  sign-android:
+    name: Android · signature
+    if: needs.version.outputs.channel != 'none'
+    needs: [version, android]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      APK: dist/${{ needs.version.outputs.name }}-android.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-debug-key
+          path: dist
+      - name: Sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_B64: ${{ secrets.ANDROID_PLAY_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_PLAY_KEYSTORE_PATH: ${{ runner.temp }}/play.keystore
+          ANDROID_PLAY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          mv dist/app-release.apk "$APK"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; the APK is signed with a debug key"
+            exit 0
+          fi
+          # Published with one key, a version could not be replaced by the Google Play copy.
+          [ -n "$PLAY_KEYSTORE_B64" ] || { echo "::error::ANDROID_PLAY_KEYSTORE_BASE64 is not set; run scripts/setup-android-signing.sh"; exit 1; }
+          # The keys must not outlive this step, not even a failed one.
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH" "$ANDROID_PLAY_KEYSTORE_PATH"' EXIT
+          base64 -d <<<"$KEYSTORE_B64" > "$ANDROID_KEYSTORE_PATH"
+          base64 -d <<<"$PLAY_KEYSTORE_B64" > "$ANDROID_PLAY_KEYSTORE_PATH"
+          scripts/sign-apk.sh "$APK"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android
-          path: android/app/build/outputs/apk/release/AndroMac-*.apk
+          path: ${{ env.APK }}
           if-no-files-found: error
 
   release:
     name: GitHub Release
     if: needs.version.outputs.channel != 'none'
-    needs: [version, lint, macos, android]
+    needs: [version, lint, macos, sign-android]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -395,6 +405,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          pattern: '{macos,android}'
           merge-multiple: true
 
       - name: Checksums
