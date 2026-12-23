@@ -1103,6 +1103,7 @@ struct MirrorOptions: View {
                     if await mirror.mayChange(from: old, to: new) { Store.shared.mirrorCheck = new } else { check = old }
                 }
             }
+            if let phone = AppState.shared.focusedDevice { UnlockSetting(phone: phone).id(phone.id) }
         }
     }
 
@@ -1110,6 +1111,53 @@ struct MirrorOptions: View {
         Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {
             label("keyboard", "Type with the phone's keyboard layout")
         }
+    }
+}
+
+/// Whether opening the phone's screen here also unlocks it, with the PIN the user saved for that.
+private struct UnlockSetting: View {
+    let phone: AppState.DeviceState
+    /// Nil where the PIN has no safe place to be (`PhonePIN.isSaved`).
+    @State private var saved: Bool?
+    @State private var asking = false
+    @State private var secret = ""
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let saved {
+                Toggle(isOn: Binding(get: { saved }, set: { on in
+                    if on { asking = true } else { PhonePIN.forget(phone.id); self.saved = false }
+                })) {
+                    SettingLabel(symbol: "lock.open", title: String(localized: "Unlock the phone when its screen opens here"),
+                                 detail: String(localized: "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it."))
+                }
+            }
+        }
+        .onAppear { saved = PhonePIN.isSaved(for: phone.id) }
+        .sheet(isPresented: $asking, onDismiss: { secret = ""; failed = false }) {
+            VStack(alignment: .leading, spacing: Theme.Space.medium) {
+                Text("PIN or password of \(AppState.displayName(phone.name) ?? phone.name)").font(.headline)
+                Text("The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.")
+                    .font(Theme.Font.label).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                SecureField("PIN or password", text: $secret).textFieldStyle(.roundedBorder).onSubmit(save)
+                if failed { Text("It could not be saved. A PIN has at least 4 digits, and this Mac needs a password of its own.").font(Theme.Font.label).foregroundStyle(.red) }
+                HStack {
+                    Spacer()
+                    Button("Cancel", role: .cancel) { asking = false }.keyboardShortcut(.cancelAction)
+                    Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(secret.isEmpty)
+                }
+            }
+            .padding(Theme.Space.large)
+            .frame(width: 380)
+        }
+    }
+
+    private func save() {
+        guard Scrcpy.unlockScript(secret) != nil, PhonePIN.save(secret, for: phone.id) else { failed = true; return }
+        saved = true
+        asking = false
     }
 }
 

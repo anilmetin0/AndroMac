@@ -575,6 +575,7 @@ final class Store: @unchecked Sendable {
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AndroMac", isDirectory: true))
         forgetIdentity()
+        PhonePIN.forget(nil)
         if [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) {
             try? await SMAppService.mainApp.unregister()
         }

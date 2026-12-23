@@ -89,5 +89,14 @@ Out of scope:
   has used ML-KEM once is refused without it, and getting around that is a finding.
 - If the Android Keystore refuses to wrap the key, which some devices do, the key is stored
   unwrapped in the app's private storage, so the phone can still pair.
+- The phone's PIN, saved only if the user turns on unlocking from the Mac, is in the data protection
+  keychain behind `.userPresence`, on this Mac only. It is sent over adb, only
+  through USB or adb's own TLS, after the phone has shown a one-time value that went to it over the
+  AndroMac session (`adb_proof` in [PROTOCOL.md](docs/PROTOCOL.md)). Over Wi-Fi the phone also has to
+  report that its unencrypted `adb tcpip` port is off, and checks port 5555 itself before it shows the
+  value. An `adb tcpip` on another port is only caught by the report, which somebody on the same network
+  could forge. The phone locks again when the window closes,
+  somebody touches it or the connection breaks. Getting the PIN sent to any other
+  device is a finding. Anyone who can pass the Mac's Touch ID or password prompt can use it, by design.
 - The Bonjour TXT record carries no key material, only a device name and the protocol version.
   The pin decision is made only from the key proven during the handshake.

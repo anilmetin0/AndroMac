@@ -40,6 +40,7 @@ object Protocol {
     const val T_APP_MODE = "app_mode"
     const val T_ICON_REQUEST = "icon_request"
     const val T_APPS_REQUEST = "apps_request"
+    const val T_ADB_PROOF = "adb_proof"
     const val T_LAUNCHER_APPS = "launcher_apps"
     const val T_APP_ICON = "app_icon"
     const val T_PING = "ping"

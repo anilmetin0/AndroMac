@@ -115,6 +115,30 @@ public enum Scrcpy {
     public static let darkArguments = ["--no-window", "--no-audio", "--turn-screen-off", "--keep-active",
                                        "--record=/dev/null", "--record-format=mkv", "--max-size=128", "--max-fps=1"]
 
+    /// What unlocks the phone, for the standard input of `adb shell`: a command line would show the PIN
+    /// to every program on the Mac. Prints `open` or `locked` last. One try and never a second: a phone
+    /// locks its owner out after a few wrong ones. Nothing is typed once the lock screen is gone, or
+    /// the PIN would land in an app. Nil for what `input text` cannot type.
+    public static func unlockScript(_ secret: String) -> String? {
+        guard (4...64).contains(secret.count), !secret.contains("%s"),
+              secret.unicodeScalars.allSatisfy({ (0x20...0x7e).contains($0.value) }) else { return nil }
+        let typed = secret.replacingOccurrences(of: " ", with: "%s").replacingOccurrences(of: "'", with: "'\\''")
+        return """
+        locked() { dumpsys window 2>/dev/null | grep -q isKeyguardShowing=true; }
+        input keyevent KEYCODE_WAKEUP
+        locked || { echo open; exit; }
+        wm dismiss-keyguard
+        sleep 1
+        locked || { echo open; exit; }
+        input text '\(typed)'
+        sleep 0.5
+        locked && input keyevent KEYCODE_ENTER
+        for i in 1 2 3 4 5 6 7 8; do locked || { echo open; exit; }; sleep 0.3; done
+        echo locked
+
+        """
+    }
+
     /// Whether `getevent -l` reports a finger on the screen or the power button.
     public static func isTouch(_ events: String) -> Bool {
         ["BTN_TOUCH", "ABS_MT_TRACKING_ID", "KEY_POWER"].contains(where: events.contains)

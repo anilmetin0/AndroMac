@@ -526,6 +526,18 @@ macOS asks when it sees a package whose icon is not in its on-disk cache. It ask
 session and never again once the icon has been written to disk. If the phone does not
 answer, it may be asked again in the next session.
 
+### `adb_proof`, macOS → Android
+```json
+{"t":"adb_proof","proof":"<64 hex digits, new each time>","wifi":true}
+```
+Before macOS types a saved PIN into the phone's lock screen over adb, it makes sure that adb has
+reached this phone: adb encrypts the connection but accepts any device at the address. The phone prints
+the last proof in `dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only
+to adb and the system. macOS reads it in the same adb shell that then takes the PIN, and sends nothing
+if it does not match, or if over Wi-Fi the phone's `service.adb.tcp.port` shows that it also takes
+unencrypted adb. Somebody between the two could change that answer, so with `wifi` the phone also looks
+for itself: while its port 5555 answers, it does not print the proof. There is no answer over the session.
+
 ### `apps_request`, macOS → Android, and `launcher_apps`, Android → macOS
 ```json
 {"t":"apps_request"}
