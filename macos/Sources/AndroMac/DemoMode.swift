@@ -374,7 +374,8 @@ enum DemoMode {
         } else if let request = state.pairing {
             PairingView(request: request) { _ in }
         } else if env["ANDROMAC_DEMO_LIVE"] == "card" {
-            LiveCards(island: { let s = IslandState(); s.open = true; return s }()).frame(width: 394, height: 200)
+            LiveCards(island: { let s = IslandState(); s.open = true; return s }())
+                .frame(width: 394, height: env["ANDROMAC_DEMO_CALL"] == nil ? 200 : 420)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
             FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {

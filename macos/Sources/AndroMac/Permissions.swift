@@ -126,7 +126,10 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     }
 
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        Task { @MainActor in self.refresh() }
+        Task { @MainActor in
+            self.refresh()
+            BluetoothCalls.shared.setUp()
+        }
     }
 }
 
