@@ -412,7 +412,8 @@ to quit, use Quit there or the power button in the panel.
 The window has a sidebar with **Messages**, **Notifications**, **Clipboard** and **Apps** at the
 top (⌘1 to ⌘4), followed by the settings pages in three groups. The **Phone** menu has the panel's
 actions for the connected phone. On Notifications and Clipboard, the settings button in the
-toolbar (⌥⌘I) opens that page's settings beside the list.
+toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways with two fingers, or press
+⌘[ and ⌘], to go back and forward. ⌘F searches the list.
 
 | Page | What is on it |
 |---|---|

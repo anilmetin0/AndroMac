@@ -30,8 +30,6 @@ struct AppsList: View {
         let apps = modes.apps
         let matches = filtered(apps)
         VStack(spacing: 0) {
-            // A header names the three switches, so the rows under it can carry them bare.
-            if !matches.isEmpty { AppColumns.header }
             List(matches) { app in
                 AppColumns.row(app, modes: modes)
                     .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
@@ -42,6 +40,8 @@ struct AppsList: View {
             .listStyle(.inset)
             .scrollContentBackground(.hidden)
             .softScrollEdges()
+            // A header names the three switches, so the rows under it can carry them bare.
+            .pageBar { if !matches.isEmpty { AppColumns.header } }
             .emptyState(
                 matches.isEmpty,
                 symbol: "square.grid.2x2",

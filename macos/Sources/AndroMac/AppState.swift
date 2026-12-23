@@ -257,7 +257,35 @@ final class AppState: ObservableObject {
     }
 
     /// Which tab the window opened from the panel should show.
-    @Published var requestedTab: MainWindow.Tab = .notifications
+    @Published var requestedTab: MainWindow.Tab = .notifications {
+        didSet {
+            guard requestedTab != oldValue, !travelling else { return }
+            visitedBefore = visitedBefore.suffix(29) + [oldValue]
+            visitedAfter = []
+        }
+    }
+    /// The window's pages before and after this one, for Back and Forward.
+    @Published private(set) var visitedBefore: [MainWindow.Tab] = []
+    @Published private(set) var visitedAfter: [MainWindow.Tab] = []
+    private var travelling = false
+
+    func goBack() {
+        guard let page = visitedBefore.popLast() else { return }
+        visitedAfter.append(requestedTab)
+        travel(to: page)
+    }
+
+    func goForward() {
+        guard let page = visitedAfter.popLast() else { return }
+        visitedBefore.append(requestedTab)
+        travel(to: page)
+    }
+
+    private func travel(to page: MainWindow.Tab) {
+        travelling = true
+        requestedTab = page
+        travelling = false
+    }
     /// Whether a list shows its settings beside it (`MainWindow.Tab.settings`); the same switch for
     /// every list, as the inspector is in Finder.
     @Published var pageSettingsShown = false

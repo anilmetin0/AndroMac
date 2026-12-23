@@ -185,6 +185,7 @@
 "Forget all devices?" = "Forget all devices?";
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
+"Forward" = "Forward";
 "Frame rate" = "Frame rate";
 "full" = "full";
 "Full" = "Full";
@@ -221,6 +222,7 @@
 "Installing…" = "Installing…";
 "Invalid number" = "Invalid number";
 "IP address" = "IP address";
+"It connects again by itself within an hour" = "It connects again by itself within an hour";
 "Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
 "Keep AndroMac and screen mirroring up to date" = "Keep AndroMac and screen mirroring up to date";
 "Keep AndroMac inside the VPN" = "Keep AndroMac inside the VPN";
@@ -415,6 +417,7 @@
 "Screen Mirroring Settings…" = "Screen Mirroring Settings…";
 "Screen mirroring stopped unexpectedly." = "Screen mirroring stopped unexpectedly.";
 "Screen mirroring works when the phone is on this Mac’s network." = "Screen mirroring works when the phone is on this Mac’s network.";
+"Search" = "Search";
 "Search app, title or text" = "Search app, title or text";
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";

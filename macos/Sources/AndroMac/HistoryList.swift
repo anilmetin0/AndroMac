@@ -8,6 +8,24 @@ import SwiftUI
 
 // MARK: - Notifications
 
+/// A day's name over its rows. A row itself: as a section header it stuck under the toolbar with a
+/// background and a hard line of its own.
+struct DayHeading: View {
+    let day: Date
+
+    var body: some View {
+        Text(HistoryList.heading(day))
+            .font(Theme.Font.body.weight(.semibold))
+            .foregroundStyle(Theme.detail)
+            .padding(.leading, Theme.Space.small)
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(EdgeInsets(top: Theme.Space.small, leading: 0, bottom: Theme.Space.tight, trailing: 0))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .selectionDisabled()
+    }
+}
+
 struct HistoryList: View {
 
     @ObservedObject private var history = NotificationHistory.shared
@@ -31,8 +49,7 @@ struct HistoryList: View {
     var body: some View {
         let options = apps
         let matches = history.matching(query, app: app.flatMap { options.contains($0) ? $0 : nil })
-        VStack(spacing: 0) {
-            if options.count > 1 { chips(options) }
+        Group {
             // Straight under the toolbar, so it scrolls beneath it like any Mac list. Rows are keyed by
             // their whole content, not the notification key: the list keeps a row's measured height
             // for as long as its identity lasts, so a notification updated in place (short text, then
@@ -41,6 +58,7 @@ struct HistoryList: View {
                 List {
                     ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                         Section {
+                            DayHeading(day: group.day)
                             ForEach(group.entries, id: \.self) { entry in
                                 // As in the panel: shown greyed, with the reason on hover, once the phone no longer has it.
                                 let showActions = !entry.buttons.isEmpty
@@ -57,17 +75,13 @@ struct HistoryList: View {
                                     .listRowSeparator(.hidden)
                                     .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                             }
-                        } header: {
-                            Text(Self.heading(group.day))
-                                .font(Theme.Font.body.weight(.semibold))
-                                .foregroundStyle(Theme.detail)
-                                .padding(.leading, Theme.Space.small)
                         }
                     }
                 }
                 .listStyle(.inset)
                 .scrollContentBackground(.hidden)
                 .softScrollEdges()
+                .pageBar { if options.count > 1 { chips(options) } }
                 .emptyState(
                     matches.isEmpty,
                     symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",

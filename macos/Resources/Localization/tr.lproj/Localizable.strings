@@ -671,3 +671,7 @@
 "What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content." = "Gönderdiklerin bu Mac ile telefon arasında şifreli kalır. VPN yoksa iroh’un sunucuları iki cihazın birbirini bulmasına yardım eder, doğrudan yol yoksa şifreli veriyi aktarır. İki tarafın internet adresini görür, içeriği göremez.";
 
 "Screen mirroring works when the phone is on this Mac’s network." = "Ekran yansıtma, telefon bu Mac’in ağındayken çalışır.";
+
+"Forward" = "İleri";
+
+"Search" = "Ara";

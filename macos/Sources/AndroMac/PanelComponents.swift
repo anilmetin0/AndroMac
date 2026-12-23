@@ -94,6 +94,13 @@ extension Notification.Name {
     static let resetPanelSwipe = Notification.Name("andromac.resetPanelSwipe")
 }
 
+/// The row under the pointer, for the window's own sideways swipe (`PageSwipe`): a row takes a swipe
+/// to the left, and either way while it stands open.
+@MainActor enum SwipeRow {
+    static var under: UUID?
+    static var open: UUID?
+}
+
 private struct SwipeToRemove: ViewModifier {
     let pointer: Bool
     let room: EdgeInsets
@@ -193,6 +200,7 @@ private struct SwipeToRemove: ViewModifier {
             // Two fingers on the trackpad send scroll events, not a drag: only while the pointer is
             // over this row, and only mostly sideways ones, so the list still scrolls.
             .onHover { inside in
+                if inside { SwipeRow.under = id } else if SwipeRow.under == id { SwipeRow.under = nil }
                 if inside, monitor == nil {
                     monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
                         scrolled(event) ? nil : event
@@ -203,7 +211,12 @@ private struct SwipeToRemove: ViewModifier {
                     if delta != 0 && !removing { settle() }
                 }
             }
-            .onDisappear(perform: reset)
+            .onChange(of: rest) { if rest != 0 { SwipeRow.open = id } else if SwipeRow.open == id { SwipeRow.open = nil } }
+            .onDisappear {
+                reset()
+                if SwipeRow.under == id { SwipeRow.under = nil }
+                if SwipeRow.open == id { SwipeRow.open = nil }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .resetPanelSwipe)) { _ in reset() }
             .accessibilityAction(named: Text("Clear")) { onRemove() }
             // The trackpad's tick where letting go starts to leave the row open, and a second where it
@@ -232,6 +245,8 @@ private struct SwipeToRemove: ViewModifier {
         guard delta != 0 || abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) * 1.5 else { return false }
         // The fingers' own direction: natural scrolling (inverted) reports it as is.
         let step = event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
+        // Nothing to uncover on the other side: that way is the window's Back.
+        guard step < 0 || delta != 0 || rest != 0 else { return false }
         delta += step
         coast = step * 6
         return true
