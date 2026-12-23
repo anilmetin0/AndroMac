@@ -219,13 +219,7 @@ struct DeviceCard: View {
                     NowPlaying(media: media, deviceID: device.id)
                 }
                 if let system = live?.controls.system {
-                    if inWindow {
-                        SoundRow(deviceID: device.id, system: system)
-                            .padding(Theme.cardInset)
-                            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-                    } else {
-                        SoundModule(deviceID: device.id, system: system)
-                    }
+                    SoundModule(deviceID: device.id, system: system, inWindow: inWindow)
                 }
                 MirrorStatus(deviceID: device.id, name: title,
                              canOpenOnPhone: live?.caps.contains("debugging") == true)
@@ -608,6 +602,7 @@ struct PhoneControls: View {
     var stream = "music"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var held = false
     /// The bar's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
@@ -622,21 +617,19 @@ struct PhoneControls: View {
             Image(systemName: "speaker.fill")
                 .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
-            GlideBar(fraction: (dragging ?? Double(sent ?? current)) / Double(max(maximum, 1)), held: $held,
-                     move: { dragging = $0 * Double(maximum) }, drop: { set(Int(($0 * Double(maximum)).rounded())) })
-                .animation(reduceMotion ? nil : Theme.Motion.move, value: held)
-                .animation(reduceMotion ? nil : Theme.Motion.move, value: sent ?? current)
-                .contentShape(.focusEffect, Capsule())
-                .focusable(interactions: .activate)
-                .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
-                    step(key.key == .rightArrow ? 1 : -1)
-                    return .handled
-                }
-                .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
-                .accessibilityElement()
-                .accessibilityLabel(Self.title(stream))
-                .accessibilityValue("\(percent)%")
-                .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+            // The system's own slider: its knob turns to glass while it is held.
+            Slider(value: Binding(get: { dragging ?? Double(sent ?? current) }, set: { move($0) }),
+                   in: 0...Double(max(maximum, 1))) { editing in
+                held = editing
+                if !editing, let dragging { set(Int(dragging.rounded())) }
+            }
+            .labelsHidden()
+            .controlSize(.small)
+            .tint(colorScheme == .dark ? .white : nil)
+            .animation(reduceMotion || held ? nil : Theme.Motion.move, value: sent ?? current)
+            .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
+            .accessibilityLabel(Self.title(stream))
+            .accessibilityValue("\(percent)%")
             Image(systemName: "speaker.wave.3.fill")
                 .font(Theme.Font.caption)
                 .foregroundStyle(.secondary)
@@ -646,7 +639,10 @@ struct PhoneControls: View {
     private var current: Int { stream == "music" ? system.volume : system.streams[stream]?.value ?? 0 }
     private var maximum: Int { stream == "music" ? system.volumeMax : system.streams[stream]?.max ?? 0 }
 
-    private func step(_ by: Int) { set(min(max((sent ?? current) + by, 0), maximum)) }
+    /// The arrow keys move the knob without holding it, so each step is sent at once.
+    private func move(_ value: Double) {
+        if held { dragging = value } else { set(Int(value.rounded())) }
+    }
 
     private func set(_ level: Int) {
         sent = level

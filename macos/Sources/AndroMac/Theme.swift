@@ -277,7 +277,7 @@ struct SectionChevron: View {
     }
 }
 
-/// The line behind the track's position and the volumes. As in Music it swells under the pointer
+/// The line behind the track's position. As in Music it swells under the pointer
 /// and again while held, gives a little past its ends, and glides to where it was clicked.
 struct GlideBar: View {
     static let height: CGFloat = 12
