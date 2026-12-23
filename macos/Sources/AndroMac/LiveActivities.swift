@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppKit
+import Combine
 import SwiftUI
 
 /// What is under way on the phones: a timer, a route, a delivery (PROTOCOL §5 `live`). Each one
@@ -36,6 +37,50 @@ final class LiveActivities {
     private var hidden = Set<String>()
     var shown: [Item] { inMenuBar ? items.filter { !hidden.contains($0.id) } : [] }
 
+    /// What a phone plays, after whatever is under way: the capsule shows its cover, the island the
+    /// panel's own player. The panel itself has that card anyway.
+    struct Music: Equatable {
+        let peer: String
+        let pkg: String
+        let title: String
+        let art: Data?
+    }
+    var musicOn = Store.shared.liveMusic { didSet { Store.shared.liveMusic = musicOn; draw() } }
+    private var playing: Music?
+    private var musicHidden = false
+    var music: Music? { enabled && musicOn && inMenuBar && !musicHidden ? playing : nil }
+    @ObservationIgnored private var watching: AnyCancellable?
+    @ObservationIgnored private var pausing: Task<Void, Never>?
+
+    /// Called once at launch: follows the players of the connected phones.
+    func followMusic() {
+        watching = AppState.shared.$devices
+            .map { devices -> Music? in
+                devices.first { $0.controls.media?.playing == true }.flatMap { phone in
+                    phone.controls.media.map { Music(peer: phone.id, pkg: $0.pkg, title: $0.title, art: $0.art) }
+                }
+            }
+            .removeDuplicates()
+            .sink { music in MainActor.assumeIsolated { LiveActivities.shared.plays(music) } }
+    }
+
+    private func plays(_ music: Music?) {
+        pausing?.cancel()
+        if let music {
+            playing = music
+            return draw()
+        }
+        // Between two songs a player says "paused" for a moment, and a pause from the island must
+        // leave its Play button there for a while.
+        pausing = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(20), tolerance: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            playing = nil
+            musicHidden = false
+            draw()
+        }
+    }
+
     @ObservationIgnored private lazy var menuItem = LiveMenuItem()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     /// What a phone may hold here; the oldest goes first.
@@ -65,7 +110,15 @@ final class LiveActivities {
     }
 
     func removed(_ id: String, from peer: String) { drop { $0.peer == peer && $0.activity.id == id } }
-    func sessionEnded(_ peer: String) { drop { $0.peer == peer } }
+    func sessionEnded(_ peer: String) {
+        if playing?.peer == peer {
+            pausing?.cancel()
+            playing = nil
+            musicHidden = false
+            draw()
+        }
+        drop { $0.peer == peer }
+    }
 
     private func drop(_ over: (Item) -> Bool) {
         guard all.contains(where: over) else { return }
@@ -76,6 +129,7 @@ final class LiveActivities {
 
     func hide() {
         hidden.formUnion(items.map(\.id))
+        musicHidden = playing != nil
         draw()
     }
 
@@ -86,7 +140,7 @@ final class LiveActivities {
         ticker?.cancel()
         ticker = nil
         let shown = shown
-        menuItem.show(shown)
+        menuItem.show(shown, music: music)
         guard let first = shown.first?.activity, first.short.isEmpty, let wait = first.nextTick(after: Date()),
               CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
         ticker = Task { [weak self] in
@@ -110,6 +164,8 @@ private struct LiveCapsule {
     var text = ""
     var timed = false
     var progress: Double?
+    /// Music: the cover, and the bars of a player where the text would be.
+    var wave = false
     var icon: NSImage?
     /// The only other activity's icon, when it is another app's; else how many there are.
     var second: NSImage?
@@ -124,7 +180,7 @@ private struct LiveCapsule {
 
     /// Nothing but its place on the way changed: no new layout, no new label.
     func same(as other: LiveCapsule) -> Bool {
-        text == other.text && timed == other.timed && progress == other.progress && icon === other.icon
+        text == other.text && timed == other.timed && progress == other.progress && wave == other.wave && icon === other.icon
             && second === other.second && more == other.more
     }
 
@@ -136,7 +192,8 @@ private struct LiveCapsule {
     /// How wide the main capsule is; the island grows out of it.
     var mainWidth: CGFloat {
         var width = 2 * 6 + Self.side
-        if progress != nil { width += Self.gap + 13 }
+        if wave { width += Self.gap + 16 }
+        else if progress != nil { width += Self.gap + 13 }
         else if !text.isEmpty { width += Self.gap + ceil(Self.string(text, 13, .white).size().width) + 1 }
         return max(width, 38)
     }
@@ -187,12 +244,14 @@ private struct LiveCapsule {
     }
 
     private func content(in box: NSRect) {
-        let used = 2 * 6 + Self.side + (progress != nil ? Self.gap + 13 : text.isEmpty ? 0 : box.width)
+        let used = 2 * 6 + Self.side + (progress != nil || wave ? box.width : text.isEmpty ? 0 : box.width)
         var x = used < box.width ? (box.width - used) / 2 + 6 : 6
         let place = NSRect(x: x, y: (box.height - Self.side) / 2, width: Self.side, height: Self.side)
-        if let icon { Self.icon(icon, in: place) } else { Self.symbol(timed ? "timer" : "app.badge", .white, centeredIn: place) }
+        if let icon { Self.icon(icon, in: place) } else { Self.symbol(timed ? "timer" : wave ? "music.note" : "app.badge", .white, centeredIn: place) }
         x += Self.side + Self.gap
-        if let progress {
+        if wave {
+            Self.symbol("waveform", .white, centeredIn: NSRect(x: x, y: 0, width: 16, height: box.height))
+        } else if let progress {
             let center = NSPoint(x: x + 6, y: box.midY)
             for (color, end) in [(NSColor.white.withAlphaComponent(0.25), 1), (.white, max(progress, 0.02))] {
                 let ring = NSBezierPath()
@@ -211,7 +270,10 @@ private struct LiveCapsule {
     private static func icon(_ image: NSImage, in box: NSRect) {
         NSGraphicsContext.saveGraphicsState()
         NSBezierPath(roundedRect: box, xRadius: 4, yRadius: 4).addClip()
-        image.draw(in: box)
+        // A cover need not be square: filled, not squeezed.
+        let side = min(image.size.width, image.size.height)
+        image.draw(in: box, from: NSRect(x: (image.size.width - side) / 2, y: (image.size.height - side) / 2, width: side, height: side),
+                   operation: .sourceOver, fraction: 1)
         NSGraphicsContext.restoreGraphicsState()
     }
 
@@ -258,20 +320,35 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     private func draw() { item?.button?.image = face.image }
 
-    func show(_ shown: [LiveActivities.Item]) {
-        guard let activity = shown.first?.activity else { return leave() }
-        let new = item == nil
-        let item = item ?? make()
-        self.item = item
-        var next = face
+    func show(_ shown: [LiveActivities.Item], music: LiveActivities.Music?) {
+        let cover = music.flatMap { $0.art.flatMap(NowPlaying.decoded) ?? IconCache.shared.image(for: $0.pkg) }
+        guard let activity = shown.first?.activity else {
+            guard let music else { return leave() }
+            var next = LiveCapsule()
+            next.wave = true
+            next.icon = cover
+            return put(next, name: music.title)
+        }
+        var next = LiveCapsule()
         next.text = activity.label(at: Date())
         next.timed = activity.timer != nil
         next.progress = activity.timer == nil && activity.short.isEmpty ? activity.progress : nil
         next.icon = IconCache.shared.image(for: activity.pkg)
-        let others = shown.count - 1
+        let others = shown.count - 1 + (music == nil ? 0 : 1)
         // A timer of the same app has the same icon: a number says more there.
-        next.second = others == 1 && shown[1].activity.pkg != activity.pkg ? IconCache.shared.image(for: shown[1].activity.pkg) : nil
+        next.second = others != 1 ? nil : music != nil ? cover
+            : shown[1].activity.pkg != activity.pkg ? IconCache.shared.image(for: shown[1].activity.pkg) : nil
         next.more = others > 0 ? "+\(others)" : ""
+        put(next, name: activity.title.isEmpty ? activity.app : "\(activity.app): \(activity.title)")
+    }
+
+    private func put(_ content: LiveCapsule, name: String) {
+        let new = item == nil
+        let item = item ?? make()
+        self.item = item
+        var next = content
+        next.open = face.open
+        next.visible = face.visible
         if new || !next.same(as: face) {
             face = next
             draw()
@@ -281,7 +358,6 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             move(\.visible, to: 1)
         }
         guard let button = item.button else { return }
-        let name = activity.title.isEmpty ? activity.app : "\(activity.app): \(activity.title)"
         if button.toolTip != name { button.toolTip = name }
         button.setAccessibilityLabel([name, next.text, next.more].filter { !$0.isEmpty }.joined(separator: ", "))
     }
@@ -320,7 +396,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             menu.items[0].showSymbol("eye.slash")
             menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: "").target = self
             menu.items[1].showSymbol("gearshape")
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
+            menu.drop(under: button)
         } else if panel != nil {
             close()
         } else {
@@ -430,6 +506,7 @@ final class IslandState {
 /// The open island: everything under way on dark glass, in light mode too. The capsule's shape
 /// grows into the card's, and the content comes into focus in it.
 struct LiveCards: View {
+    @EnvironmentObject private var state: AppState
     let island: IslandState
     @State private var height: CGFloat = 0
 
@@ -460,10 +537,16 @@ struct LiveCards: View {
     }
 
     private var content: some View {
-        VStack(spacing: Theme.Space.medium) {
-            ForEach(LiveActivities.shared.shown) { item in
+        let shown = LiveActivities.shared.shown, music = LiveActivities.shared.music
+        return VStack(spacing: Theme.Space.medium) {
+            ForEach(shown) { item in
                 LiveCard(item: item, island: true, rolls: island.settled)
-                if item.id != LiveActivities.shared.shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+                if item.id != shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+            }
+            if let music, let media = state.devices.first(where: { $0.id == music.peer })?.controls.media {
+                // Its own colours reach the island's edge, as the Mac's own player does.
+                NowPlaying(media: media, deviceID: music.peer)
+                    .padding(-Theme.Space.small)
             }
         }
         .foregroundStyle(.white)        // glass over a white window would turn it black

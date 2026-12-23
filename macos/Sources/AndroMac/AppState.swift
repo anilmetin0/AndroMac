@@ -363,6 +363,7 @@ final class AppState: ObservableObject {
         FileTransfer.shared.forget(id)
         ScreenMirror.shared.stopAll(of: id)
         PhoneApps.shared.forget(id)
+        PhoneWallpaper.shared.forget(id)
         LiveActivities.shared.sessionEnded(id)
     }
 

@@ -134,7 +134,7 @@ private struct PhoneSwitcher: View {
                         if i != index { select(phones[i].id) }
                     }
             )
-            .animation(reduceMotion ? nil : .snappy(duration: 0.26), value: held)
+            .animation(reduceMotion ? nil : Theme.Motion.move, value: held)
         }
         .frame(height: Self.height)
         // Only the moving lens is glass. A second glass layer here would sit directly under it.
@@ -177,6 +177,7 @@ struct DeviceCard: View {
     var inWindow = false
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
+    @ObservedObject private var wallpaper = PhoneWallpaper.shared
     /// While the phone rings: a second `find_phone` stops it, so the tile turns into Stop.
     // shortcut: the phone does not report a ring it stopped itself (Found it, 30 s); the tile
     // drops back after the same 30 s, so a tap within them can start a new ring.
@@ -199,7 +200,10 @@ struct DeviceCard: View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             if inWindow { hero } else { header.frame(minHeight: Theme.Module.circle) }
             if connected {
-                if !inWindow { actions }
+                if !inWindow {
+                    actions
+                    if let live { RecentApps(phone: live) }
+                }
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
@@ -294,6 +298,7 @@ struct DeviceCard: View {
                 }
               }
                 .contentShape(Rectangle())
+                .hoverHighlight()
             }
             .buttonStyle(.plain)
             // The address only on hover: it tells two phones apart without crowding the line.
@@ -312,7 +317,7 @@ struct DeviceCard: View {
     /// state in the middle.
     private var hero: some View {
         HStack(spacing: Theme.Space.large) {
-            PhonePicture(connected: connected, battery: Store.shared.syncBattery ? live?.battery : nil, colors: device.about?.colors)
+            PhonePicture(connected: connected, battery: Store.shared.syncBattery ? live?.battery : nil, picture: wallpaper.image(for: device.id), colors: device.about?.colors)
                 .padding(.leading, Theme.Space.small)
             VStack(alignment: .leading, spacing: Theme.Space.large) {
                 VStack(alignment: .leading, spacing: Theme.Space.tight) {
@@ -354,11 +359,10 @@ struct DeviceCard: View {
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
     /// than removed, so the row does not reflow between phones.
     private var actions: some View {
-        // In the panel the outer two sit on its edges, under the badge and over the cards.
         HStack(spacing: inWindow ? Theme.Space.small : 0) {
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
-                         name: inWindow ? String(localized: "Ring Phone") : nil,
+                         name: String(localized: "Ring Phone"),
                          active: ringing) {
                 Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
                 ringing.toggle()
@@ -374,7 +378,7 @@ struct DeviceCard: View {
             mirrorButton
             if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "message.fill",
-                         help: String(localized: "Open messages"), name: inWindow ? String(localized: "Messages") : nil) {
+                         help: String(localized: "Open messages"), name: String(localized: "Messages")) {
                 state.showMessages(for: device.id)
             }
             .disabled(live?.caps.contains("sms") != true)
@@ -383,7 +387,7 @@ struct DeviceCard: View {
             }
             if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "folder.fill",
-                         help: String(localized: "Send files to this phone"), name: inWindow ? String(localized: "Files") : nil) {
+                         help: String(localized: "Send files to this phone"), name: String(localized: "Files")) {
                 FileSending.choose(for: device.id)
             }
             .disabled(live?.caps.contains("file") != true)
@@ -399,7 +403,7 @@ struct DeviceCard: View {
         let running = mirror.isMirroring(device.id)
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
-                            help: label, name: inWindow ? String(localized: "Screen") : nil, active: running) {
+                            help: label, name: String(localized: "Screen"), active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
         }
         .disabled(mirror.phase(device.id).busy)
@@ -600,8 +604,8 @@ struct PhoneControls: View {
                 .foregroundStyle(.secondary)
             GlideBar(fraction: (dragging ?? Double(sent ?? current)) / Double(max(maximum, 1)), held: $held,
                      move: { dragging = $0 * Double(maximum) }, drop: { set(Int(($0 * Double(maximum)).rounded())) })
-                .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: held)
-                .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: sent ?? current)
+                .animation(reduceMotion ? nil : Theme.Motion.move, value: held)
+                .animation(reduceMotion ? nil : Theme.Motion.move, value: sent ?? current)
                 .contentShape(.focusEffect, Capsule())
                 .focusable(interactions: .activate)
                 .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
@@ -728,6 +732,9 @@ struct PhonePage: View {
                         DeviceCard(device: device, live: state.devices.first { $0.id == device.id }, inWindow: true)
                             .id(device.id)      // another phone's card starts closed
                     }
+                    .task(id: "\(device.id) \(device.about?.colors ?? []) \(state.devices.first { $0.id == device.id }?.controls.system?.wirelessDebugging == true)") {
+                        await PhoneWallpaper.shared.refresh(device.id)
+                    }
                     // The phone stands on the page itself, as This Mac does in About.
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
@@ -736,7 +743,8 @@ struct PhonePage: View {
                             LabeledContent {
                                 Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
                             } label: {
-                                SettingLabel(symbol: "gearshape", title: String(localized: "Phone settings"))
+                                SettingLabel(symbol: "gearshape", title: String(localized: "Phone settings"),
+                                             detail: String(localized: "Pairing, battery and alerts"))
                             }
                             .contentShape(Rectangle())
                         }

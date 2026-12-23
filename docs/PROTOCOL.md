@@ -217,6 +217,11 @@ The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05
 "colors":["#2F6F8F"]}`: its maker and model, Android version, security update and up to three colours
 of its wallpaper, which the Mac shows on the phone's page.
 
+The wallpaper itself is not part of this protocol, because Android does not let an app read it. While
+Wireless debugging is on, the Mac asks over adb instead: it runs `dev.andromac.core.WallpaperPrinter`
+from the installed APK as the shell user, which prints one small JPEG. The Mac asks once per run, and
+again when `colors` change, and keeps the picture encrypted.
+
 ### `update_now`, either direction
 
 ```json
@@ -626,10 +631,12 @@ dropped. A held button is released when the session ends.
 
 ### `mac_system`, macOS → Android
 ```json
-{"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false}
+{"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,
+ "track":{"title":"Sunlight","artist":"Hozier","playing":true}}
 ```
 The answer to `watch`, and again on every change until `watch` is off or the session ends. `volume` is
-missing for an output that has none, such as a display over HDMI.
+missing for an output that has none, such as a display over HDMI. `track` is what Music or Spotify
+plays, and is missing for other players, which do not announce it.
 
 ### Messages (`sms_*`)
 

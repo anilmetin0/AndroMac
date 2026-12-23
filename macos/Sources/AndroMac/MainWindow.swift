@@ -88,10 +88,8 @@ struct MainWindow: View {
             case .appNotifications: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
-            case .setting(.away): return "globe"
             case .setting(.sharing): return "arrow.left.arrow.right"
             case .setting(.live): return "timer"
-            case .setting(.control): return "computermouse.fill"
             case .setting(.calls): return "phone.fill"
             case .setting(.updates): return "arrow.down.circle.fill"
             case .setting(.privacy): return "hand.raised.fill"
@@ -107,10 +105,8 @@ struct MainWindow: View {
             case .clipboard, .setting(.clipboard): return .blue
             case .apps: return .indigo
             case .setting(.devices): return .teal
-            case .setting(.away): return .indigo
             case .setting(.sharing): return .cyan
             case .setting(.live): return .orange
-            case .setting(.control): return .pink
             case .setting(.calls): return .green
             case .setting(.updates): return .purple
             case .setting(.privacy): return .blue
@@ -133,7 +129,6 @@ struct MainWindow: View {
         NavigationSplitView {
             List(selection: $state.requestedTab) {
                 phoneCard
-                    .listRowBackground(Color.clear)
                 // What came from the phone, each page with its own settings beside it, then the
                 // settings that belong to no list.
                 Section {
@@ -270,7 +265,6 @@ struct MainWindow: View {
         let paired = Store.shared.pairedDevices.first { $0.id == (live?.id ?? state.focusedDeviceID) }
             ?? Store.shared.pairedDevices.first
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
-            Button { state.requestedTab = .phone } label: {
                 HStack(spacing: Theme.Space.medium) {
                     PhoneBadge(connected: live != nil)
                     VStack(alignment: .leading, spacing: Theme.Space.hair) {
@@ -281,18 +275,16 @@ struct MainWindow: View {
                             Text(cardStatus(live, lastSeen: paired?.lastSeen)).fixedSize()
                             Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
                         }
-                        .font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1)
+                        .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, Theme.Space.tight)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                .hoverHighlight()
-            }
-            .buttonStyle(.plain)
-            .help("Open this phone")
-            .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen))"))
+                // A row like the others: the system selects and highlights it.
+                .tag(Tab.phone)
+                .help("Open this phone")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen))"))
         }
     }
 

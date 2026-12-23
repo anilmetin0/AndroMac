@@ -32,7 +32,20 @@ public enum NotificationImage {
         guard let kind = (kind as? String).flatMap(Kind.init(rawValue:)),
               let text = base64 as? String, !text.isEmpty, text.utf8.count <= maxBase64,
               let data = Data(base64Encoded: text), data.count <= maxBytes,
-              let type = signature(of: data),
+              let clean = reencoded(data, maxEdge: maxEdge)
+        else { return nil }
+        return Clean(data: clean.data, fileExtension: clean.fileExtension, kind: kind)
+    }
+
+    /// The home screen picture `WallpaperPrinter` prints: a JPEG about 700 px high, a wide one for
+    /// a wallpaper that scrolls with the pages.
+    public static func wallpaper(_ data: Data) -> Data? {
+        guard data.count <= 1_500_000, signature(of: data) == .jpeg else { return nil }
+        return reencoded(data, maxEdge: 4096)?.data
+    }
+
+    private static func reencoded(_ data: Data, maxEdge: Int) -> (data: Data, fileExtension: String)? {
+        guard let type = signature(of: data),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetType(source) as String? == type.identifier,
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -50,7 +63,7 @@ public enum NotificationImage {
         let options = alpha ? nil : [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary
         CGImageDestinationAddImage(destination, image, options)
         guard CGImageDestinationFinalize(destination) else { return nil }
-        return Clean(data: buffer as Data, fileExtension: alpha ? "png" : "jpg", kind: kind)
+        return (buffer as Data, alpha ? "png" : "jpg")
     }
 
     /// JPEG or PNG by magic bytes; everything else is refused before ImageIO sees it.

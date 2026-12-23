@@ -104,7 +104,7 @@ struct HistoryList: View {
     }
 
     fileprivate static func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { NotificationHistory.shared.remove(ids: [entry.id]) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { NotificationHistory.shared.remove(ids: [entry.id]) }
     }
 
     /// Filters stay in the content layer below the window toolbar.
@@ -176,7 +176,7 @@ struct HistoryRow: View {
     }
 
     private func toggle() {
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { expanded.toggle() }
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { expanded.toggle() }
     }
 
     var body: some View {
@@ -272,7 +272,7 @@ struct HistoryRow: View {
             if hovered {
                 ClearCorner(all: false) { HistoryList.remove(entry) }
                     .offset(x: -6, y: -6)
-                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                    .transition(.opacity)
             }
         }
         // Room for the × to reach past the card's corner: the list clips each row at its own
@@ -280,7 +280,7 @@ struct HistoryRow: View {
         .padding(.top, Self.closeRoom)
         .padding(.leading, Self.room.leading)
         .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .accessibilityElement(children: .contain)
     }
 

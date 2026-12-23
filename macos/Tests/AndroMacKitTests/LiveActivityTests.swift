@@ -17,7 +17,8 @@ struct LiveActivityTests {
         let tea = try #require(activity(["timer": ["ms": 249_000.0, "down": true]]))
         #expect(tea.clock(at: now) == "4:09")
         #expect(tea.clock(at: now.addingTimeInterval(9.5)) == "4:00")
-        #expect(tea.clock(at: now.addingTimeInterval(254)) == "-0:05")
+        #expect(tea.clock(at: now.addingTimeInterval(254)) == "0:00")
+        #expect(tea.nextTick(after: now.addingTimeInterval(254)) == nil)
         #expect(tea.ticks)
     }
 

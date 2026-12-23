@@ -57,7 +57,7 @@ struct NotificationActions: View {
             }
         }
         .font(Theme.Font.label)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: sentIndex)
+        .animation(reduceMotion ? nil : Theme.Motion.move, value: sentIndex)
         .frame(height: lines.map(Self.height) ?? Self.rowHeight)
         .alert("Could not send the action. Reconnect your phone and try again.", isPresented: $failed) {
             Button("OK", role: .cancel) {}

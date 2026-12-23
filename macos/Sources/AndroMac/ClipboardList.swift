@@ -79,7 +79,7 @@ struct ClipboardList: View {
     }
 
     private func remove(_ entry: ClipboardHistory.Entry) {
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .snappy(duration: 0.25)) { history.remove(entry) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { history.remove(entry) }
     }
 }
 
@@ -126,7 +126,7 @@ private struct ClipboardRow: View, Equatable {
                     .foregroundStyle(justCopied ? Color.green : Color.secondary)
                     .accessibilityHidden(true)
                     .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: justCopied)
+                    .animation(reduceMotion ? nil : Theme.Motion.hover, value: justCopied)
             }
             .padding(.horizontal, Theme.Space.large)
             .padding(.vertical, Theme.Space.medium)
@@ -141,10 +141,10 @@ private struct ClipboardRow: View, Equatable {
             if hovered {
                 ClearCorner(all: false, action: onRemove)
                     .offset(x: -6, y: -4)
-                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                    .transition(.opacity)
             }
         }
         .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
     }
 }

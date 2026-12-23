@@ -13,8 +13,8 @@ import SwiftUI
 struct ActionCircle: View {
     let symbol: String
     let help: String
-    /// Under the button in the window, as Contacts names its own; the panel has the tooltip only.
-    var name: String? = nil
+    /// Under the button, as Contacts names its own.
+    let name: String
     static let nameWidth: CGFloat = 72
     var active = false
     let action: () -> Void
@@ -34,10 +34,8 @@ struct ActionCircle: View {
                     .background(Circle().fill(Self.fill(active)))
                     .contentShape(Circle())
                     .hoverCircle()
-                if let name {
-                    Text(name).font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1).fixedSize()
-                        .frame(width: Self.nameWidth)
-                }
+                Text(name).font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                    .frame(width: Self.nameWidth)
             }
             .contentShape(Rectangle())
         }
@@ -66,7 +64,7 @@ struct NowPlaying: View {
         cache.totalCostLimit = 8 * 1024 * 1024
         return cache
     }()
-    private static func decoded(_ data: Data) -> NSImage? {
+    static func decoded(_ data: Data) -> NSImage? {
         if let image = cache.object(forKey: data as NSData) { return image }
         guard let image = NSImage(data: data) else { return nil }
         cache.setObject(image, forKey: data as NSData, cost: image.bitmapCost + data.count)
@@ -277,8 +275,8 @@ private struct TrackProgress: View {
             }
             // The click that starts a hold moves the line too, so it glides there; the drag after
             // it changes neither value and stays under the pointer.
-            .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: held)
-            .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: progress)
+            .animation(reduceMotion ? nil : Theme.Motion.move, value: held)
+            .animation(reduceMotion ? nil : Theme.Motion.move, value: progress)
             .accessibilityElement()
             .accessibilityLabel("Track position")
             .accessibilityValue(Text(verbatim: "\(Self.clock(position)) / \(Self.clock(progress.duration))"))
@@ -458,7 +456,7 @@ struct SoundModule: View {
     }
 
     private func toggle() {
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { expanded.toggle() }
     }
 }
 

@@ -28,6 +28,16 @@ enum Theme {
 
     static let detail = Color.primary.opacity(0.8)
 
+    /// The app's three motions, so that everything under the pointer answers alike.
+    enum Motion {
+        /// Highlights and controls that come and go with the pointer.
+        static let hover = Animation.easeInOut(duration: 0.15)
+        /// A control that changes size or place.
+        static let move = Animation.snappy(duration: 0.28)
+        /// Rows and sections that open, close or leave.
+        static let unfold = Animation.spring(duration: 0.35, bounce: 0.08)
+    }
+
     /// One spacing scale, 4-point based. Control Center density: tight inside a group, one step
     /// more between groups.
     enum Space {
@@ -267,13 +277,17 @@ struct GlideBar: View {
     @State private var stretch: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @Environment(\.colorScheme) private var colorScheme
+    /// Plain white or black, as Control Center's sliders: the panel's material mixed itself into
+    /// `.primary` and left the bar grey.
+    private var ink: Color { colorScheme == .dark ? .white : .black }
     private var thickness: CGFloat { held ? 9 : hovered ? 6 : 4 }
 
     var body: some View {
         GeometryReader { box in
             ZStack(alignment: .leading) {
-                Capsule().fill(.primary.opacity(held ? 0.32 : 0.22))
-                Rectangle().fill(.primary.opacity(held ? 1 : 0.85))
+                Capsule().fill(ink.opacity(held ? 0.32 : 0.22))
+                Rectangle().fill(ink.opacity(held ? 1 : 0.9))
                     .frame(width: box.size.width * min(max(fraction, 0), 1))
             }
             .clipShape(Capsule())
@@ -287,7 +301,7 @@ struct GlideBar: View {
             .gesture(drag(width: box.size.width), including: enabled ? .all : .none)
         }
         .frame(height: Self.height)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .sensoryFeedback(.alignment, trigger: stretch != 0) { _, past in past }
     }
 
