@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.andromac.R
+import dev.andromac.ui.GuardApproval
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -69,6 +70,7 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
             decorFitsSystemWindows = false,
         ),
     ) {
+        GuardApproval()
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.safeDrawingPadding().padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.l)) {
                 Column(

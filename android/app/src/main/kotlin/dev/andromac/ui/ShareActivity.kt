@@ -18,11 +18,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.DialogWindowProvider
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
@@ -108,9 +105,7 @@ class ShareActivity : ComponentActivity() {
                     title = { Text(stringResource(R.string.share_text_title)) },
                     text = preview?.let { { Text(it, Modifier.verticalScroll(rememberScrollState())) } },
                     confirmButton = {
-                        val dialogWindow = (LocalView.current.parent as DialogWindowProvider).window
-                        // Keep obscured taps from reaching the approval control.
-                        SideEffect { dialogWindow.decorView.filterTouchesWhenObscured = true }
+                        GuardApproval()
                         Button(onClick = {
                             val sent = ClipboardBridge(this, store).sendText(text, description)
                             done(getString(if (sent) R.string.clip_sent else R.string.clip_offline))

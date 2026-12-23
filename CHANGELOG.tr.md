@@ -59,6 +59,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Android'in arka planda kapattığı telefon uygulaması artık "sürekli duruyor" uyarısı vermiyor. Bağlantının bu durumda da sürmesi için sınırsız pil kullanımına izin ver.
 - Mac, ekran kilitliyken de bildirim ve pano geçmişini kaydediyor. O sırada gelen görseller kayboluyordu.
 - Mac'teki karşılama penceresi telefonun henüz eşleşmediğini söylüyor; telefondaki kurulum da pil izninin neden önemli olduğunu anlatıyor.
+- Android 12 ve üstünde başka hiçbir uygulama telefondaki eşleştirme kodunun ya da “Mac’e gönder” sorusunun üstüne çizim yapamaz.
 
 ### Performans
 - İki uygulama da pano önizlemeleri, bildirim görselleri ve simgeler için daha az bellek kullanıyor. Eşitleme durunca Mac panoyu denetlemeyi hemen bırakıyor.

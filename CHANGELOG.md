@@ -58,6 +58,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - Tapping the phone's AndroMac notification returns to the open screen instead of stacking another one with every tap.
 - The phone app no longer reports that it keeps stopping after Android closed it in the background. Allow unrestricted battery use to keep the connection through that.
 - The Mac keeps its notification and clipboard history while the screen is locked. Pictures that arrived then were lost.
+- No other app can draw over the phone's pairing code or the Send to Mac question on Android 12 and later.
 - The welcome window on the Mac says when a phone still has to be paired, and the phone's setup explains why battery use matters.
 
 ### Performance
