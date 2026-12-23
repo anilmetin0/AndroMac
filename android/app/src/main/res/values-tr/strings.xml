@@ -17,6 +17,8 @@
 
     <!-- onboarding -->
     <string name="onboarding_title">Bağlanmak için</string>
+    <string name="get_mac_app">Mac’ine AndroMac’i kur</string>
+    <string name="get_mac_app_note">Mac’te %1$s adresini aç ya da bağlantıyı kendine göndermek için dokun</string>
     <string name="onboarding_step1">Mac’te AndroMac’i aç</string>
     <string name="onboarding_step1_found">Mac ağda görüldü</string>
     <string name="onboarding_step1_missing">Mac ağda bulunamadı</string>

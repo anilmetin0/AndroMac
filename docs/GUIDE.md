@@ -81,6 +81,9 @@ the app's update settings instead.
 
 ### First launch
 
+Started on the phone? Until it sees a Mac, **Get AndroMac for your Mac** on the last step and on
+the main screen shows the address to open on the Mac. Tap it to send yourself the link.
+
 Each app opens a short setup once, when it has no pairing yet. **Skip** leaves it at any step, and
 the permissions you skipped stay in Settings.
 

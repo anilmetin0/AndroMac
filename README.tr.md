@@ -44,6 +44,10 @@ Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. D�
 
 ## Kurulum
 
+AndroMac biri Mac'te, biri telefonda iki uygulamadan oluşur. Hangisinden istersen başla: Mac,
+telefon uygulaması için bir QR kod gösterir; telefon da Mac uygulamasının adresini gösterir ve
+bağlantıyı sana gönderebilir.
+
 ### Mac, Homebrew ile
 
 Apple Silicon, macOS 14 ve üstü. Terminal'e yapıştır:

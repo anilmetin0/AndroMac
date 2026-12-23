@@ -23,6 +23,8 @@
 
     <!-- onboarding -->
     <string name="onboarding_title">To connect</string>
+    <string name="get_mac_app">Get AndroMac for your Mac</string>
+    <string name="get_mac_app_note">Open %1$s on the Mac, or tap to send yourself the link</string>
     <string name="onboarding_step1">Open AndroMac on your Mac</string>
     <string name="onboarding_step1_found">Mac seen on the network</string>
     <string name="onboarding_step1_missing">Mac not found on the network</string>
