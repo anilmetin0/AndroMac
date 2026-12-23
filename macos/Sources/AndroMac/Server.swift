@@ -735,8 +735,9 @@ actor Server {
             let appVersion = (msg["app"] as? String).flatMap { AppVersion.find(in: String($0.prefix(40))) }
             // Per device: with two phones, the second one's hello must not rename the first, and
             // its caps must land on its own row, which is what the device card and `refocus` read.
-            if Store.shared.device(id: deviceID)?.name != name {
-                Store.shared.updateDevice(id: deviceID) { $0.name = name }
+            let about = PairedDevice.About(hello: msg)
+            if let known = Store.shared.device(id: deviceID), known.name != name || known.about != about {
+                Store.shared.updateDevice(id: deviceID) { $0.name = name; $0.about = about }
             }
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) {

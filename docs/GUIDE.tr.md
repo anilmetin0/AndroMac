@@ -143,6 +143,9 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 2. İki tarafta da VPN açıkken bir kez bağlan. Telefon Mac’in VPN adresini kendisi öğrenir.
 3. Evden çık. VPN açık ve Mac uyanıkken telefon Mac’i bulur.
 
+Uyuyan Mac’e ulaşılamaz. Mac’te aynı sayfadaki **Güç bağlıyken Mac’i uyanık tut**, Mac fişe takılıyken kendi
+kendine uyumasını önler. Kapağı kapatınca yine uyur.
+
 İnternete hiçbir şey açılmaz, AndroMac’in kendi şifrelemesi VPN’in içinde de sürer.
 
 Yeni bir Tailscale hesabında başka ayar gerekmez. Telefon yine de bağlanmıyorsa şunlara bak:
@@ -193,7 +196,8 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Mesajlar | İki yönlü | SMS konuşmaları Mac penceresinin Mesajlar sayfasında (⌘⇧M ya da telefon kartındaki mesaj düğmesi): en son 50 konuşma, her birinin son 200 mesajı, telefon üzerinden yanıt ve yeni mesaj. Yalnızca SMS; MMS, RCS ve sohbet uygulamaları yok. Telefonda Ayarlar → Mesajlar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. |
 | Birden fazla telefon | Mac | Aynı anda birden fazla telefon bağlanabilir. Panel onları sekme olarak gösterir. Her birinin bağlantısı ayrı kesilebilir, her birinin kendi pano anahtarı var. Ayarlar → Telefonlar her telefonu IP adresi ve en son ne zaman görüldüğüyle listeler; unutma da oradan yapılır. |
 | Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar, Ayarlar → Bağlantı'dan aralarında geçiş yapılır. |
-| Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde **Kodu doldur** ve **Kodu kopyala** çıkar, panel de kod için bir kopyalama düğmesi gösterir. Kodu doldur, kodu imlecin bulunduğu alana yazar. AndroMac için Erişilebilirlik izni ister; izin verene kadar kod kopyalanır. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
+| Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde **Kodu doldur** ve **Kodu kopyala** çıkar, panel de kod için bir kopyalama düğmesi gösterir. Kodu doldur, kodu imlecin bulunduğu alana yazar. [Trackpad ve klavyeyle](#maci-telefondan-kontrol-etme) aynı macOS iznini ister; izin verene kadar kod kopyalanır. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
+| Pil widget'ı | Mac | Masaüstüne sağ tıkla, **Araç Takımlarını Düzenle**'yi seç ve AndroMac'i ara. En çok dört eşleşmiş telefonu gösterir, telefonun pili ya da bağlantısı değişince güncellenir. |
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |
 | Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, boyutlandırılabilen kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |
@@ -305,15 +309,24 @@ Aramaların ve müziğin panelde kendi yeri var.
 ### Mac'i telefondan kontrol etme
 
 Telefonun ana ekranında **Mac'i kontrol et**'e dokun. Sayfada Mac'in ses düzeyi ve sessiz düğmesi, ekranını
-kapatan bir düğme, medya tuşları, trackpad ve klavye var.
+kapatan ve onu kilitleyen düğmeler, medya tuşları, trackpad ve klavye var.
 
 - İmleci hareket ettirmek için sürükle, tıklamak için dokun. İki parmakla sürüklersen kaydırır, iki parmakla
   dokunursan sağ tıklar. Bir şeyi taşımak için önce dokun, sonra yeniden dokunup sürükle.
 - Klavye düğmesi, Mac'te etkin olan yere yazar.
 
 Ses ve ekran hemen çalışır. Trackpad, klavye ve medya tuşları, Mac'te **Ayarlar → Telefondan kontrol → Trackpad ve
-klavye**'yi açıp Erişilebilirlik'te AndroMac'e izin verene kadar kapalıdır. Bu izni alan telefon, Mac başında
+klavye**'yi açıp AndroMac'e macOS iznini verene kadar kapalıdır. Bu izni alan telefon, Mac başında
 senin yapabildiklerini yapabilir. Yalnızca kendi kullandığın telefonlar için aç.
+
+O sayfadaki **İzin Ver…** düğmesi izni macOS'tan ister ve Sistem Ayarları'nda doğru listeyi açar. macOS 27.3 ve
+sonrasında:
+
+1. Listenin altındaki **+** düğmesine tıkla, **Son İsteyenler**'den AndroMac'i seç.
+2. **Sistem Korumalarını Geçersiz Kıl**'ı seç ve her satırı onayla.
+3. **Sistem ve Uygulama Korumasını Geçersiz Kılma'ya İzin Ver**'e tıkla ve parolanı gir.
+
+Daha eski macOS'ta açılan listede AndroMac'i aç. macOS 27.3'ten önce verdiğin izin geçerli kalır.
 
 ### Telefonun panosu neden isteniyor
 
@@ -365,8 +378,8 @@ aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındak
 **Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
 kontrolleri, ses düzeyi ve zil modu. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
 kayıtları ve son bildirimler gelir. Dosya göndermek için panele
-bırak. ⌘, Ayarlar'ı açar. Menü çubuğu simgesine sağ tıklayınca AndroMac'i aç, Ayarlar ve Çık
-çıkar. ⌘Q pencereleri ⌘W gibi kapatır, AndroMac menü çubuğunda çalışmaya devam
+bırak. ⌘, Ayarlar'ı açar. Menü çubuğu simgesine sağ tıklayınca telefonun işlemleri,
+pencere, Ayarlar, susturma ve Çık çıkar. ⌘Q pencereleri ⌘W gibi kapatır, AndroMac menü çubuğunda çalışmaya devam
 eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
 
 Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano** ve **Uygulamalar** (⌘1-⌘4),

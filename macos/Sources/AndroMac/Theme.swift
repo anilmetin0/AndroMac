@@ -36,7 +36,6 @@ enum Theme {
         static let small: CGFloat = 8
         static let medium: CGFloat = 12
         static let large: CGFloat = 16
-        static let xlarge: CGFloat = 20
         static let xxlarge: CGFloat = 24
     }
 
@@ -76,8 +75,6 @@ enum Theme {
         static let large: CGFloat = 16
         /// Glass tiles and featured rows in the panel.
         static let tile: CGFloat = 14
-        /// The menu bar panel's own corner before macOS 26.
-        static let legacyPanel: CGFloat = 10
         /// The menu bar panel's window corner on macOS 26+, measured on a 2x capture of the real
         /// `MenuBarExtra` window on macOS 27 (32-33 px). The window does not hand its shape to
         /// SwiftUI, so without this `ConcentricRectangle` fell back to its 6 pt minimum.
@@ -150,27 +147,6 @@ extension View {
             shaped.buttonStyle(.glass)
         } else {
             shaped.buttonStyle(.bordered)
-        }
-    }
-
-    /// Groups nearby glass shapes so they blend as one layer on 26+. A no-op before.
-    @ViewBuilder
-    func glassGroup(spacing: CGFloat = Theme.Space.small) -> some View {
-        if #available(macOS 26.0, *) {
-            GlassEffectContainer(spacing: spacing) { self }
-        } else {
-            self
-        }
-    }
-
-    /// Names a glass surface so it morphs into and out of the others of its `GlassEffectContainer`
-    /// when it appears or goes. `active` is false under Reduce Motion; nothing before 26.
-    @ViewBuilder
-    func glassMorph(_ id: some Hashable & Sendable, in namespace: Namespace.ID, active: Bool = true) -> some View {
-        if #available(macOS 26.0, *), active {
-            self.glassEffectID(id, in: namespace)
-        } else {
-            self
         }
     }
 

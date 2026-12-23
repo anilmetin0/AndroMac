@@ -27,7 +27,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
 
     // Always derive the ID from the immutable key, never from a stored field.
     private enum CodingKeys: String, CodingKey {
-        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard
+        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard, about
     }
     /// What the phone called itself in `hello`, or what the user renamed it to. Display only.
     public var name: String
@@ -50,6 +50,34 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     /// for the work phone than for the personal one. Incoming clipboards are always accepted —
     /// that is the phone's deliberate act, and refusing it silently would be baffling.
     public var receivesClipboard: Bool
+    /// What the phone said about itself last, kept for while it is away. `nil` from a phone older than 2.0.
+    public var about: About?
+
+    public struct About: Codable, Equatable, Sendable {
+        /// Maker and model, "Google Pixel 9".
+        public var model: String
+        /// The Android version, "17".
+        public var os: String
+        /// The Android security update's date.
+        public var patch: Date?
+        /// The AndroMac version.
+        public var app: String
+
+        public init(model: String, os: String, patch: Date? = nil, app: String) {
+            self.model = model
+            self.os = os
+            self.patch = patch
+            self.app = app
+        }
+
+        /// From a phone's `hello`; the sizes are capped, as the phone picks the words.
+        public init?(hello: [String: Any]) {
+            guard let device = hello["device"] as? [String: Any], let model = device["model"] as? String, !model.isEmpty else { return nil }
+            func text(_ value: Any?) -> String { String((value as? String ?? "").prefix(64)) }
+            self.init(model: text(model), os: text(device["os"]),
+                      patch: try? Date(text(device["patch"]), strategy: .iso8601.year().month().day()), app: text(hello["app"]))
+        }
+    }
 
     public init(
         key: Data, name: String, pairedAt: Date = Date(), lastSeen: Date? = nil,
@@ -84,6 +112,8 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         receivesClipboard = try c.decodeIfPresent(Bool.self, forKey: .receivesClipboard) ?? true
         lastAddress = try c.decodeIfPresent(String.self, forKey: .lastAddress)
         autoConnectChanged = try c.decodeIfPresent(Date.self, forKey: .autoConnectChanged)
+        // Display only: one that cannot be read must not cost the pairing.
+        about = try? c.decodeIfPresent(About.self, forKey: .about)
     }
 
     /// What to do with the phone's auto-connect switch against this Mac's (PROTOCOL §3).
@@ -122,18 +152,6 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         if connect { return true }
         guard let phoneOn else { return !paused }
         return syncAutoConnect(phoneOn: phoneOn, changed: changed) == .adopt ? phoneOn : !paused
-    }
-
-    /// Dates every pause written before the switch was dated (1.5.1) to `now`, once. The phone's
-    /// switch never touched it until then, so no change made there earlier may undo it.
-    /// - Returns: whether any was dated, so the caller writes the list back.
-    public static func dateUndatedPauses(_ devices: inout [PairedDevice], now: Date) -> Bool {
-        var dated = false
-        for i in devices.indices where devices[i].paused && devices[i].autoConnectChanged == nil {
-            devices[i].autoConnectChanged = now
-            dated = true
-        }
-        return dated
     }
 
     public static func id(of key: Data) -> String {

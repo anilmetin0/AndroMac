@@ -13,6 +13,7 @@ struct MacCommandTests {
         let move = try JSONSerialization.jsonObject(with: Data(#"{"cmd":"move","x":3,"y":-1.5}"#.utf8))
         #expect(MacCommand(try #require(move as? [String: Any])) == .move(x: 3, y: -1.5))
         #expect(MacCommand(["cmd": "key", "key": "return"]) == .key(.return))
+        #expect(MacCommand(["cmd": "lock"]) == .lock)
         #expect(MacCommand(["cmd": "type", "delete": 2, "text": "ğ😀"]) == .type(delete: 2, text: "ğ😀"))
     }
 
@@ -30,6 +31,6 @@ struct MacCommandTests {
         for cmd in [MacCommand.media(.play), .move(x: 0, y: 0), .scroll(x: 0, y: 0), .click(right: false), .hold(true), .key(.tab), .type(delete: 0, text: "a")] {
             #expect(cmd.needsPointer)
         }
-        for cmd in [MacCommand.watch(true), .settings, .displayOff, .volume(1), .mute(true)] { #expect(!cmd.needsPointer) }
+        for cmd in [MacCommand.watch(true), .settings, .displayOff, .lock, .volume(1), .mute(true)] { #expect(!cmd.needsPointer) }
     }
 }

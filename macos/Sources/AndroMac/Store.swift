@@ -297,6 +297,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "openSharedLinks") }
     }
 
+    /// Off until asked for: it keeps a plugged-in Mac from sleeping by itself.
+    var stayAwake: Bool {
+        get { flag("stayAwake", default: false) }
+        set { write(newValue, "stayAwake") }
+    }
+
     /// Silence the phones while an app on this Mac uses a microphone. See `MeetingQuiet`.
     var quietInMeetings: Bool {
         get { flag("quietInMeetings", default: false) }

@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -331,6 +330,7 @@ class HomeActivity : ComponentActivity() {
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,
                 connected = state is Link.State.Connected,
+                busy = state is Link.State.Searching && hasNetwork(),
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             connected = state is Link.State.Connected,

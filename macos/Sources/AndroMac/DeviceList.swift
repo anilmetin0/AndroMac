@@ -197,7 +197,7 @@ struct DeviceCard: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
-            header.frame(minHeight: Theme.Module.circle)
+            if inWindow { hero } else { header.frame(minHeight: Theme.Module.circle) }
             if connected {
                 actions
                 let playback = live?.controls.media
@@ -267,10 +267,7 @@ struct DeviceCard: View {
     /// Clicking it opens this phone's entry in Settings.
     private var header: some View {
         HStack(spacing: Theme.Space.small) {
-            Button {
-                // In the window this is the phone's page already.
-                if !inWindow { state.showMainWindow(.phone) }
-            } label: {
+            Button { state.showMainWindow(.phone) } label: {
               HStack(spacing: Theme.Space.small) {
                 // As Control Center's device modules: the device in a circle, filled in the
                 // accent colour while it is connected.
@@ -302,13 +299,31 @@ struct DeviceCard: View {
             .accessibilityElement(children: .combine)
             Spacer(minLength: Theme.Space.tight)
             // Settings one click away, beside More, as the gear in a System Settings pane.
-            if !inWindow {
-                IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
-                    .help("Settings")
-            }
+            IconButton(symbol: "gearshape", label: String(localized: "Settings"), onGlass: true) { state.showSettings() }
+                .help("Settings")
             // The dots, not the round target around them, end on the panel's edge.
-            more.padding(.trailing, inWindow ? 0 : -Theme.highlightBleed)
+            more.padding(.trailing, -Theme.highlightBleed)
         }
+    }
+
+    /// The window's page opens as a device does in System Settings: its picture, its name and its
+    /// state in the middle.
+    private var hero: some View {
+        VStack(spacing: Theme.Space.tight) {
+            PhonePicture(connected: connected).padding(.bottom, Theme.Space.small)
+            Text(title).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+            HStack(spacing: Theme.Space.tight) {
+                Text(statusLine)
+                if let battery = live?.battery, Store.shared.syncBattery {
+                    Text(verbatim: "·")
+                    BatteryLine(battery: battery)
+                }
+            }
+            .foregroundStyle(Theme.detail)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Theme.Space.small)
+        .overlay(alignment: .topTrailing) { more }
     }
 
     private var address: String? { live?.host ?? device.lastAddress }
@@ -319,11 +334,6 @@ struct DeviceCard: View {
     private var statusLine: String {
         if connected { return String(localized: "Connected") }
         return String(localized: "Offline")
-    }
-
-    static func dotColor(device: PairedDevice, connected: Bool) -> Color {
-        if connected { return .green }
-        return .orange
     }
 
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
@@ -431,8 +441,7 @@ struct DeviceCard: View {
         }
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         if let system = live?.controls.system {
-            items += [.separator, .header(String(localized: "Ringer"))]
-            items += PhoneControls.ringerItems(deviceID: device.id, system: system)
+            items.append(.submenu(String(localized: "Ringer"), symbol: "speaker.wave.2", PhoneControls.ringerItems(deviceID: device.id, system: system)))
         }
         return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
     }
@@ -671,6 +680,27 @@ struct PhoneControls: View {
 struct PhonePage: View {
     @EnvironmentObject private var state: AppState
 
+    /// As System Settings lists a device's details: what it is, then where it is and whose key it has.
+    @ViewBuilder
+    private func about(_ device: PairedDevice, _ live: AppState.DeviceState?) -> some View {
+        Section("About this phone") {
+            if let about = device.about {
+                LabeledContent("Model", value: about.model)
+                LabeledContent("Version", value: "Android \(about.os)")
+                if let patch = about.patch {
+                    LabeledContent("Security update", value: patch.formatted(date: .long, time: .omitted))
+                }
+                if !about.app.isEmpty { LabeledContent("AndroMac", value: about.app) }
+            }
+            if let address = live?.host ?? device.lastAddress { LabeledContent("IP address", value: address) }
+            if device.pairedAt > .distantPast {
+                LabeledContent("Paired", value: device.pairedAt.formatted(date: .long, time: .omitted))
+            }
+            LabeledContent("Key fingerprint") { Text(device.shortFingerprint).monospaced() }
+        }
+        .textSelection(.enabled)
+    }
+
     /// The phone, then its calls, in the grouped form every settings page uses, so edges and
     /// widths line up with the rest of the window.
     var body: some View {
@@ -691,6 +721,7 @@ struct PhonePage: View {
                             .buttonStyle(.link)
                         }
                     }
+                    about(device, state.devices.first { $0.id == device.id })
                     BluetoothCallSettings()
                 }
                 .formStyle(.grouped)

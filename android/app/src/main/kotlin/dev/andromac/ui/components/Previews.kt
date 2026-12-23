@@ -36,7 +36,7 @@ private fun ComponentsPreview() {
                 GroupCard {
                     item { SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell) }
                     item { NavRow("Clipboard", subtitle = "Auto-paste", icon = R.drawable.ic_clipboard, onClick = {}) }
-                    item { StepRow(true, "Open AndroMac on your Mac", "Mac seen on the network") }
+                    item { StepRow(1, true, "Open AndroMac on your Mac", "Mac seen on the network") }
                 }
             }
         }

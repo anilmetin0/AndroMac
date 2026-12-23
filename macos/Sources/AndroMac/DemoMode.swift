@@ -40,7 +40,8 @@ enum DemoMode {
             Store.shared.updateBeta = true
         }
 
-        let phone = PairedDevice(key: key(0x11), name: "Pixel 9")
+        var phone = PairedDevice(key: key(0x11), name: "Pixel 9", lastAddress: "192.168.1.42")
+        phone.about = .init(model: "Google Pixel 9", os: "17", patch: Date().addingTimeInterval(-14 * 86400), app: "2.0.0")
         let tablet = PairedDevice(key: key(0x22), name: "Galaxy Tab S9",
                                   lastSeen: Date().addingTimeInterval(-2 * 3600), lastAddress: "192.168.1.57")
         Store.shared.pairedDevices = [phone, tablet]

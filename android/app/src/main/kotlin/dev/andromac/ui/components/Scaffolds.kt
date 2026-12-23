@@ -21,15 +21,18 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -40,7 +43,7 @@ import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
- * The shell of every detail screen: a Material top bar, optional back button,
+ * The shell of every screen: a Material top bar, large and folding away on a page with a way back,
  * and a lazy list with 16 dp side margins. [content] adds the items.
  */
 @Composable
@@ -53,20 +56,21 @@ fun AndroMacScaffold(
     content: LazyListScope.() -> Unit,
 ) {
     val stacked = compactTextLayout()
+    val large = onBack != null && !stacked
+    val scroll = if (large) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else null
     Scaffold(
-        modifier = modifier,
+        modifier = if (scroll != null) modifier.nestedScroll(scroll.nestedScrollConnection) else modifier,
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
-                title = { if (!stacked) Text(title, Modifier.semantics { heading() }) },
-                navigationIcon = {
-                    if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
-                    }
-                },
-                actions = actions,
-            )
+            val name = @Composable { if (!stacked) Text(title, Modifier.semantics { heading() }) }
+            val back = @Composable {
+                if (onBack != null) IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
+                }
+            }
+            if (large) LargeFlexibleTopAppBar(title = name, navigationIcon = back, actions = actions, scrollBehavior = scroll)
+            else TopAppBar(title = name, navigationIcon = back, actions = actions)
         },
     ) { inner ->
         Box(Modifier.padding(inner).consumeWindowInsets(inner).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {

@@ -454,7 +454,7 @@
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">Drag to move, tap to click. Two fingers scroll or right-click. Tap, then drag to hold.</string>
     <string name="control_trackpad_off">Trackpad and keyboard are off</string>
-    <string name="control_trackpad_off_note">Turn them on once on the Mac, in AndroMac’s Phones settings</string>
+    <string name="control_trackpad_off_note">Turn them on once on the Mac, in AndroMac’s Control from the phone settings</string>
     <string name="control_open_mac">Show on Mac</string>
     <string name="control_off">This Mac does not allow control from the phone</string>
     <string name="control_volume">Mac volume</string>
@@ -466,7 +466,7 @@
     <string name="control_next">Next track</string>
     <string name="control_keyboard">Keyboard</string>
     <string name="control_type">Type on the Mac</string>
-    <string name="control_display_off">Turn off display</string>
+    <string name="control_display_off">Display off</string>
     <string name="control_waiting">Waiting for the Mac…</string>
     <string name="control_delete">Delete</string>
     <string name="away_intro">Use AndroMac on mobile data or another Wi-Fi, through a private network between your own devices. Everything stays encrypted between the phone and the Mac.</string>
@@ -483,5 +483,12 @@
     <string name="away_ready">Ready</string>
     <string name="away_set_up">Set up</string>
     <string name="away_help">If it does not connect</string>
-    <string name="away_help_steps">On the Mac: Allow incoming connections must be on in Tailscale’s settings. It is on by default.\n\nOn the phone: AndroMac must not be selected under Tailscale → App-based split tunneling.\n\nBefore a long trip: choose Disable Key Expiry for both devices on Tailscale’s Machines page, or Tailscale signs them out after a while.\n\nA new Tailscale account needs no other setting.</string>
+    <string name="control_lock">Lock Mac</string>
+    <string name="away_help_mac">On the Mac</string>
+    <string name="away_help_mac_note">Allow incoming connections must be on in Tailscale’s settings. It is on by default.</string>
+    <string name="away_help_split">On the phone</string>
+    <string name="away_help_split_note">AndroMac must not be selected under Tailscale → App-based split tunneling</string>
+    <string name="away_help_expiry">Before a long trip</string>
+    <string name="away_help_expiry_note">Choose Disable Key Expiry for both devices on Tailscale’s Machines page, or it signs them out after a while</string>
+    <string name="away_help_new">A new Tailscale account needs no other setting.</string>
 </resources>

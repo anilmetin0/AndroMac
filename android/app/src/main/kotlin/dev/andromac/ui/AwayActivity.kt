@@ -10,7 +10,9 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +25,12 @@ import dev.andromac.core.NetworkInfo
 import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
+import dev.andromac.ui.components.ValueRow
+import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
 
 /** How far the way in from outside is set up. AndroMac has no relay: a VPN of the user's own is the way. */
@@ -63,34 +68,54 @@ class AwayActivity : ComponentActivity() {
                 item {
                     GroupCard {
                         item {
-                            StepRow(away.vpn, stringResource(R.string.away_step_app),
+                            StepRow(1, away.vpn, stringResource(R.string.away_step_app),
                                 stringResource(if (away.vpn) R.string.away_step_app_on else R.string.away_step_app_note))
                         }
                         item {
-                            StepRow(away.macAddress != null, stringResource(R.string.away_step_mac),
+                            StepRow(2, away.macAddress != null, stringResource(R.string.away_step_mac),
                                 away.macAddress ?: stringResource(R.string.away_step_mac_note))
                         }
                         item {
-                            StepRow(away.connected, stringResource(R.string.away_step_go),
+                            StepRow(3, away.connected, stringResource(R.string.away_step_go),
                                 stringResource(if (away.connected) R.string.away_step_go_on else R.string.away_step_go_note))
                         }
                     }
                 }
                 if (!away.vpn) item {
                     val tailscale = packageManager.getLaunchIntentForPackage(TAILSCALE)
-                    Button(onClick = { openTailscale(tailscale) }, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { openTailscale(tailscale) }, shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction),
+                    ) {
                         Text(stringResource(if (tailscale != null) R.string.away_open else R.string.away_get))
                     }
                 }
                 item { SectionHeader(stringResource(R.string.away_help)) }
-                item { NoteText(stringResource(R.string.away_help_steps)) }
+                item {
+                    GroupCard {
+                        item { ValueRow(stringResource(R.string.away_help_mac), stringResource(R.string.away_help_mac_note)) }
+                        item { ValueRow(stringResource(R.string.away_help_split), stringResource(R.string.away_help_split_note)) }
+                        item {
+                            NavRow(stringResource(R.string.away_help_expiry), subtitle = stringResource(R.string.away_help_expiry_note)) {
+                                view("https://console.tailscale.com/admin/machines")
+                            }
+                        }
+                    }
+                }
+                item { NoteText(stringResource(R.string.away_help_new)) }
             }
         }
     }
 
     private fun openTailscale(app: Intent?) {
-        val page = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$TAILSCALE"))
-        val _ = runCatching { startActivity(app ?: page) }
+        if (app == null) return view("https://play.google.com/store/apps/details?id=$TAILSCALE")
+        // Tailscale's own switch for other apps. It connects if it was set up before; its screen shows the rest.
+        sendBroadcast(Intent("$TAILSCALE.CONNECT_VPN").setClassName(TAILSCALE, "$TAILSCALE.IPNReceiver"))
+        val _ = runCatching { startActivity(app) }
+    }
+
+    private fun view(page: String) {
+        val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) }
     }
 
     override fun onResume() {

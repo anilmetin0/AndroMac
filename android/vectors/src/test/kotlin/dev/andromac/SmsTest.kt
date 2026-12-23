@@ -203,6 +203,9 @@ class SmsTest {
         assertFalse(Protocol.smsSent("7c1e", true).has("reason"))
         assertEquals("no_service", Protocol.smsSent("7c1e", false, Sms.REASON_NO_SERVICE).getString("reason"))
         assertEquals("sms_changed", Protocol.smsChanged().getString("t"))
-        assertTrue("sms" in Protocol.hello("p", "1.0.0", true, 0, false).getJSONArray("caps").toList())
+        assertTrue("sms" in Protocol.hello("p", "1.0.0", Protocol.Device("samsung", "SM-S926B", "17", "2026-12-05"), true, 0, false).getJSONArray("caps").toList())
+        // A maker that already heads the model is not said twice.
+        assertEquals("Samsung SM-S926B", Protocol.Device("samsung", "SM-S926B", "17", "").json().getString("model"))
+        assertEquals("OnePlus 13", Protocol.Device("OnePlus", "OnePlus 13", "17", "").json().getString("model"))
     }
 }

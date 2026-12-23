@@ -42,6 +42,19 @@ private struct HoverCircle: ViewModifier {
     }
 }
 
+/// Builds its content again when the pointer comes and goes, for controls that show only under it.
+struct HoverReveal<Content: View>: View {
+    @ViewBuilder let content: (Bool) -> Content
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        content(hovered)
+            .onHover { hovered = $0 }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
+    }
+}
+
 private struct HoverHighlight: ViewModifier {
     @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
@@ -391,6 +404,7 @@ final class PanelMenu: NSObject {
         case action(String, symbol: String, checked: Bool = false, enabled: Bool = true,
                     destructive: Bool = false, run: () -> Void)
         case separator
+        case submenu(String, symbol: String, [Item])
         /// A section's name, as the system's menus head their groups.
         case header(String)
         /// A line of explanation, not clickable.
@@ -405,6 +419,19 @@ final class PanelMenu: NSObject {
     static func show(_ items: [Item], under anchor: NSView? = nil) {
         let target = PanelMenu()
         current = target
+        let menu = target.build(items)
+        if let anchor {
+            // Its top-left corner just under the button's bottom-left one.
+            let below = anchor.isFlipped ? anchor.bounds.maxY + 6 : anchor.bounds.minY - 6
+            menu.popUp(positioning: nil, at: NSPoint(x: anchor.bounds.minX, y: below), in: anchor)
+        } else {
+            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
+        // Opening a window during NSMenu tracking leaves MenuBarExtra unable to dismiss.
+        if let selection = target.selection { target.actions[selection]() }
+    }
+
+    private func build(_ items: [Item]) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         for item in items {
@@ -413,15 +440,20 @@ final class PanelMenu: NSObject {
                 menu.addItem(.separator())
             case .header(let title):
                 menu.addItem(.sectionHeader(title: title))
+            case let .submenu(title, symbol, items):
+                let row = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                row.showSymbol(symbol)
+                row.submenu = build(items)
+                menu.addItem(row)
             case .note(let text):
                 let row = NSMenuItem(title: text, action: nil, keyEquivalent: "")
                 row.isEnabled = false
                 menu.addItem(row)
             case let .action(title, symbol, checked, enabled, destructive, run):
                 let row = NSMenuItem(title: title, action: #selector(run(_:)), keyEquivalent: "")
-                row.target = target
-                row.tag = target.actions.count
-                target.actions.append(run)
+                row.target = self
+                row.tag = actions.count
+                actions.append(run)
                 row.state = checked ? .on : .off
                 row.isEnabled = enabled
                 row.showSymbol(symbol)
@@ -432,15 +464,7 @@ final class PanelMenu: NSObject {
                 menu.addItem(row)
             }
         }
-        if let anchor {
-            // Its top-left corner just under the button's bottom-left one.
-            let below = anchor.isFlipped ? anchor.bounds.maxY + 6 : anchor.bounds.minY - 6
-            menu.popUp(positioning: nil, at: NSPoint(x: anchor.bounds.minX, y: below), in: anchor)
-        } else {
-            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-        }
-        // Opening a window during NSMenu tracking leaves MenuBarExtra unable to dismiss.
-        if let selection = target.selection { target.actions[selection]() }
+        return menu
     }
 
     @objc private func run(_ sender: NSMenuItem) {
@@ -1092,18 +1116,27 @@ struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
                 } else if (hovered || copied) && !swiping {
-                    Button(action: onCopy) {
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(copied ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                            .frame(width: 14, height: 14)
+                    HStack(spacing: Theme.Space.tight) {
+                        Button(action: onCopy) {
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(copied ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                                .clearPill()
+                                .contentShape(Capsule())
+                        }
+                        .help(String(localized: "Copy to the Mac clipboard"))
+                        .accessibilityLabel(String(localized: "Copy to the Mac clipboard"))
+                        if hovered {
+                            Button(action: onRemove) {
+                                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).clearPill().contentShape(Capsule())
+                            }
+                            .help(String(localized: "Clear"))
+                            .accessibilityLabel(String(localized: "Clear"))
+                        }
                     }
-                    .buttonBorderShape(.circle)
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .help(String(localized: "Copy to the Mac clipboard"))
-                    .accessibilityLabel(String(localized: "Copy to the Mac clipboard"))
+                    .buttonStyle(.plain)
+                    .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .trailing)))
                 }
             }
             .frame(height: Self.foldedHeight)
@@ -1234,6 +1267,31 @@ struct NotificationAppMenu: View {
         Button("Clear", systemImage: "trash", action: onClear)
         Divider()
         Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.appNotifications) }
+    }
+}
+
+/// A plain Android phone, drawn, on the phone's page: System Settings shows the device itself
+/// there. The screen lights up in the accent colour while the phone is connected.
+struct PhonePicture: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let connected: Bool
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 11, style: .continuous)
+            .fill(Color(white: 0.16))
+            .strokeBorder(Color(white: 0.45), lineWidth: 1)
+            .overlay {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(connected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(white: 0.28)))
+                    .overlay(alignment: .bottom) {
+                        Capsule().fill(.white.opacity(0.7)).frame(width: 16, height: 2).padding(.bottom, 4)
+                    }
+                    .padding(3.5)
+            }
+            .frame(width: 46, height: 98)
+            .shadow(color: .black.opacity(0.2), radius: 5, y: 2)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: connected)
+            .accessibilityHidden(true)
     }
 }
 

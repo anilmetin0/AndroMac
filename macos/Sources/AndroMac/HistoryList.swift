@@ -169,8 +169,19 @@ struct HistoryRow: View {
     static let room = EdgeInsets(top: closeRoom, leading: Theme.listInset + closeRoom, bottom: 0, trailing: 0)
 
     private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
+    /// The room for an opened picture. An avatar or a logo stays a thumbnail: blown up it is a blur.
+    private var largePicture: CGSize? {
+        NotificationPicture.largeSize(entry, fitting: CGSize(width: Theme.Size.rowPicture * 8, height: Theme.Size.rowPicture * 6))
+    }
+
+    private func toggle() {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) { expanded.toggle() }
+    }
 
     var body: some View {
+        let text = NotificationText.tidy(entry.text)
+        let large = largePicture
+        let foldable = large != nil || NotificationText.isLong(text, foldedLines: Self.foldedLines)
         HStack(alignment: .top, spacing: Theme.Space.medium) {
             AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
@@ -179,9 +190,26 @@ struct HistoryRow: View {
                     Text(entry.app).lineLimit(1)
                     Spacer(minLength: Theme.Space.small)
                     RelativeTime(date: entry.date).fixedSize()
+                    // Notification Center's own way to the rest: an arrow at the card's corner.
+                    if foldable {
+                        Button(action: toggle) {
+                            Image(systemName: "chevron.down")
+                                .font(Theme.Font.caption.weight(.semibold))
+                                .rotationEffect(.degrees(expanded ? 180 : 0))
+                                .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                                .contentShape(Circle())
+                                .hoverCircle()
+                        }
+                        .buttonStyle(.plain)
+                        .help(expanded ? "Show less" : "Show more")
+                        .accessibilityLabel(expanded ? Text("Show less") : Text("Show more"))
+                        .padding(.vertical, -3)
+                    }
                 }
                 .font(Theme.Font.label)
                 .foregroundStyle(Theme.detail)
+                .contentShape(Rectangle())
+                .onTapGesture { if foldable { toggle() } }
                 HStack(alignment: .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
@@ -189,27 +217,16 @@ struct HistoryRow: View {
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
                 if !entry.text.isEmpty {
-                    let text = NotificationText.tidy(entry.text)
                     Text(text)
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
-                    if NotificationText.isLong(text, foldedLines: Self.foldedLines) {
-                        Button {
-                            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded.toggle() }
-                        } label: {
-                            Text(expanded ? "Show less" : "Show more")
-                                .frame(minHeight: Theme.Size.actionRow).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.link)
-                        .font(Theme.Font.label)
-                    }
                 }
                 // Opened, the picture is shown whole under the text, as large as the card allows.
-                if expanded, entry.image != nil {
-                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture * 6, fit: true)
+                if expanded, let large {
+                    NotificationPicture(entry: entry, size: max(large.width, large.height), box: large)
                         .padding(.top, Theme.Space.small)
-                        .transition(.opacity)
+                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
                 // Only while the phone still has the notification: a dead button is just grey.
                 if showActions {
@@ -220,10 +237,10 @@ struct HistoryRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
                 else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
-                if entry.image != nil, !expanded {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { expanded = true }
-                    } label: {
+                if entry.image != nil, large == nil {
+                    NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
+                } else if entry.image != nil, !expanded {
+                    Button(action: toggle) {
                         NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
                             .contentShape(Rectangle())
                     }
@@ -241,8 +258,9 @@ struct HistoryRow: View {
         }
         .overlay {
             if selected {
+                // The card a banner led to lights up for a moment.
                 RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
-                    .strokeBorder(.tint, lineWidth: 2)
+                    .fill(.tint.opacity(0.16))
                     .allowsHitTesting(false)
             }
         }

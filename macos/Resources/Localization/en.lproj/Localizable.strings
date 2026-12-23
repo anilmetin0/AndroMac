@@ -25,10 +25,10 @@
 "A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac." = "A new Tailscale account needs no other setting. If you changed its access rules, let the phone reach this Mac.";
 "A new version of AndroMac is available" = "A new version of AndroMac is available";
 "A page you share to this Mac opens in the browser." = "A page you share to this Mac opens in the browser.";
-"A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options." = "A sleeping Mac cannot be reached. Turn off automatic sleeping on power under Options.";
+"A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep.";
+"About this phone" = "About this phone";
 "Accept" = "Accept";
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
-"Accessibility access is off" = "Accessibility access is off";
 "Advanced" = "Advanced";
 "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.";
 "Alarms" = "Alarms";
@@ -43,6 +43,7 @@
 "Allow SMS access on your phone" = "Allow SMS access on your phone";
 "Allow USB debugging on the phone." = "Allow USB debugging on the phone.";
 "Allowed" = "Allowed";
+"Allow…" = "Allow…";
 "Almost done" = "Almost done";
 "Always on top" = "Always on top";
 "An app appears here once it has shown a Live Activity." = "An app appears here once it has shown a Live Activity.";
@@ -95,6 +96,7 @@
 "Checking the download…" = "Checking the download…";
 "Checking…" = "Checking…";
 "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.";
+"Choose Override System Protections and confirm each line" = "Choose Override System Protections and confirm each line";
 "Choose up to 50 files in Finder, then share them with AndroMac." = "Choose up to 50 files in Finder, then share them with AndroMac.";
 "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent." = "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent.";
 "Clear" = "Clear";
@@ -103,6 +105,8 @@
 "Clear notification history" = "Clear notification history";
 "Clear the clipboard history?" = "Clear the clipboard history?";
 "Clear the notification history?" = "Clear the notification history?";
+"Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
+"Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
 "Clipboard" = "Clipboard";
 "Close AndroMac Windows" = "Close AndroMac Windows";
 "Close Window" = "Close Window";
@@ -119,6 +123,7 @@
 "Content hidden" = "Content hidden";
 "Continue" = "Continue";
 "Control from the phone" = "Control from the phone";
+"Control this Mac" = "Control this Mac";
 "Copied" = "Copied";
 "Copy" = "Copy";
 "Copy address" = "Copy address";
@@ -162,6 +167,7 @@
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
 "Folder unavailable. Incoming files will go to Downloads." = "Folder unavailable. Incoming files will go to Downloads.";
 "Folds the notification" = "Folds the notification";
+"For the phone’s trackpad and keyboard, and for Fill code" = "For the phone’s trackpad and keyboard, and for Fill code";
 "For VPN addresses, see Settings → Away from home." = "For VPN addresses, see Settings → Away from home.";
 "Forget" = "Forget";
 "Forget %@?" = "Forget %@?";
@@ -170,8 +176,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
@@ -203,11 +209,13 @@
 "Installing. AndroMac will restart itself." = "Installing. AndroMac will restart itself.";
 "Installing…" = "Installing…";
 "Invalid number" = "Invalid number";
+"IP address" = "IP address";
 "Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
 "Keep AndroMac inside the VPN" = "Keep AndroMac inside the VPN";
 "Keep private copies on this Mac" = "Keep private copies on this Mac";
-"Keep the Mac awake" = "Keep the Mac awake";
 "Keep the phone awake while charging" = "Keep the phone awake while charging";
+"Keep this Mac awake on power" = "Keep this Mac awake on power";
+"Key fingerprint" = "Key fingerprint";
 "Keyboard" = "Keyboard";
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
@@ -231,6 +239,7 @@
 "Metrics" = "Metrics";
 "Microphone" = "Microphone";
 "Mirror this phone's screen" = "Mirror this phone's screen";
+"Model" = "Model";
 "More" = "More";
 "Most frequent" = "Most frequent";
 "Multicolor" = "Multicolor";
@@ -287,14 +296,14 @@
 "Open" = "Open";
 "Open %@ in a window" = "Open %@ in a window";
 "Open an App…" = "Open an App…";
-"Open AndroMac" = "Open AndroMac";
 "Open AndroMac on the phone to pair it." = "Open AndroMac on the phone to pair it.";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Open AndroMac on the phone, on the same Wi‑Fi.";
+"Open AndroMac to pair a phone" = "Open AndroMac to pair a phone";
 "Open at login" = "Open at login";
-"Open Battery settings" = "Open Battery settings";
 "Open clipboard history" = "Open clipboard history";
 "Open in a Window" = "Open in a Window";
 "Open in window" = "Open in window";
+"Open its settings" = "Open its settings";
 "Open link" = "Open link";
 "Open links shared from the phone" = "Open links shared from the phone";
 "Open Local Network settings" = "Open Local Network settings";
@@ -303,6 +312,7 @@
 "Open Notification settings" = "Open Notification settings";
 "Open on phone" = "Open on phone";
 "Open Settings" = "Open Settings";
+"Open Tailscale" = "Open Tailscale";
 "Open the release page" = "Open the release page";
 "Open this phone" = "Open this phone";
 "Open window" = "Open window";
@@ -315,7 +325,7 @@
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
 "Pair your phone from the menu bar when you're ready" = "Pair your phone from the menu bar when you're ready";
 "Paired" = "Paired";
-"Paired phones can change this Mac’s volume and turn its display off." = "Paired phones can change this Mac’s volume and turn its display off.";
+"Paired phones can change this Mac’s volume, turn its display off and lock it." = "Paired phones can change this Mac’s volume, turn its display off and lock it.";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use.";
 "Pairing code" = "Pairing code";
 "Pairing did not finish. Try again, or pair in Bluetooth settings." = "Pairing did not finish. Try again, or pair in Bluetooth settings.";
@@ -324,6 +334,7 @@
 "Permissions" = "Permissions";
 "Phone" = "Phone";
 "Phone and window" = "Phone and window";
+"Phone Battery" = "Phone Battery";
 "Phone fully charged" = "Phone fully charged";
 "Phone microphone" = "Phone microphone";
 "Phone not connected" = "Phone not connected";
@@ -382,6 +393,7 @@
 "Search app, title or text" = "Search app, title or text";
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";
+"Security update" = "Security update";
 "Send" = "Send";
 "Send a test notification from this phone" = "Send a test notification from this phone";
 "Send files to this phone" = "Send files to this phone";
@@ -475,7 +487,7 @@
 "Trackpad and keyboard" = "Trackpad and keyboard";
 "Traffic" = "Traffic";
 "Try again" = "Try again";
-"Turn AndroMac on in System Settings → Privacy & Security → Accessibility." = "Turn AndroMac on in System Settings → Privacy & Security → Accessibility.";
+"Turn AndroMac on in the list that opens" = "Turn AndroMac on in the list that opens";
 "Turn Off" = "Turn Off";
 "Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
 "Turn On" = "Turn On";
@@ -485,6 +497,7 @@
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
+"Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time." = "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.";
 "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.";
 "Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
@@ -508,6 +521,7 @@
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
+"Version" = "Version";
 "Version %@" = "Version %@";
 "Vibrate" = "Vibrate";
 "Video codec" = "Video codec";
@@ -524,4 +538,5 @@
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone's notifications, clipboard, files and calls on your Mac" = "Your Android phone's notifications, clipboard, files and calls on your Mac";
+"Your phone's battery and connection" = "Your phone's battery and connection";
 "Your phone's battery is low" = "Your phone's battery is low";

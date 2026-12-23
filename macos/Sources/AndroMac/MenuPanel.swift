@@ -17,7 +17,6 @@ struct MenuPanel: View {
     @State private var panelAnchor = MenuAnchor.Box()
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var morph
     @EnvironmentObject private var state: AppState
     @ObservedObject private var history = NotificationHistory.shared
 
@@ -418,8 +417,8 @@ struct MenuPanel: View {
                                 },
                                 onCopy: { copy(clip) },
                                 onOpenHistory: { state.showMainWindow(.clipboard) },
-                                onRemove: { remove(clip) })
-                            .transition(.opacity)
+                                onRemove: { withAnimation(reduceMotion ? nil : Self.unfold) { remove(clip) } })
+                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     }
                 }
             }
@@ -501,7 +500,7 @@ struct MenuPanel: View {
                                grown: Binding<Bool>, clearAll: (() -> Void)? = nil,
                                openWindow: @escaping () -> Void) -> some View {
         let grows = hidden > 0 || grown.wrappedValue
-        return Button {
+        return HoverReveal { hovered in Button {
             if grows { withAnimation(reduceMotion ? nil : Self.unfold) { grown.wrappedValue.toggle() } }
             else { openWindow() }
         } label: {
@@ -513,15 +512,25 @@ struct MenuPanel: View {
             .hoverHighlight()
         }
         .buttonStyle(.plain)
-        .contextMenu { Button("Open in window", systemImage: "macwindow", action: openWindow) }
+        .contextMenu {
+            Button("Open in window", systemImage: "macwindow", action: openWindow)
+            if let clearAll {
+                Divider()
+                Button("Clear All", systemImage: "trash", role: .destructive, action: clearAll)
+            }
+        }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
-        // Just before the chevron, over the row: nothing beside it moves when it opens.
+        .accessibilityAction(named: Text("Clear All")) { clearAll?() }
+        // Just before the chevron, over the row: nothing beside it moves when it opens. Only under
+        // the pointer, as in Notification Center.
         .overlay(alignment: .trailing) {
-            if let clearAll {
+            if let clearAll, hovered || DemoMode.swiped {
                 ClearCorner(all: true, action: clearAll)
                     .padding(.trailing, Theme.Size.capsule + Theme.Space.tight)
+                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
+        }
         }
     }
 
@@ -630,7 +639,7 @@ struct MenuPanel: View {
                             // Notification Center stack opens: one card's travel, not the whole
                             // stack's, so they never pass behind the stacks below.
                             .zIndex(-Double(index))
-                            .transition(index == 0 ? .opacity : .asymmetric(
+                            .transition(index == 0 ? .opacity.combined(with: .scale(scale: 0.96)) : .asymmetric(
                                 insertion: .offset(y: -layout.transitionHeight)
                                     .combined(with: .scale(scale: 0.94, anchor: .top))
                                     .combined(with: .opacity),
@@ -680,6 +689,44 @@ struct MenuPanel: View {
     }
 
     /// `settings: false` inside the main window.
+    /// The menu bar icon's right click: the phone's quick actions without opening the panel, then the app's.
+    static func statusMenuItems(_ state: AppState) -> [PanelMenu.Item] {
+        guard Store.shared.isPaired else { return appMenuItems(state) }
+        var items: [PanelMenu.Item] = []
+        if let live = state.focusedDevice {
+            let mirror = ScreenMirror.shared, id = live.id, busy = mirror.phase(live.id).busy
+            let mirroring = mirror.isMirroring(id), sound = mirror.isPlayingSound(of: id)
+            items = [
+                .header([live.name, live.battery.map { "\($0.level)%" }].compactMap { $0 }.joined(separator: " · ")),
+                .action(String(localized: "Ring this phone"), symbol: "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) {
+                    Task { await Server.shared.send(["t": "find_phone"], to: id) }
+                },
+                .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
+                .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
+                .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+                        symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !busy) {
+                    mirror.toggle(deviceID: id, host: live.host, title: live.name)
+                },
+                .action(sound ? String(localized: "Stop the phone’s sound") : String(localized: "Play the phone’s sound here"),
+                        symbol: sound ? "speaker.slash" : "hifispeaker", enabled: !busy && (sound || !mirroring)) {
+                    mirror.toggleSound(of: id, host: live.host, title: live.name)
+                },
+            ]
+            if let system = live.controls.system {
+                items.append(.submenu(String(localized: "Ringer"), symbol: "speaker.wave.2", PhoneControls.ringerItems(deviceID: id, system: system)))
+            }
+            if live.caps.contains("disconnect") {
+                items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle") { Task { await Server.shared.hangUp(id) } })
+            }
+        } else if let id = state.focusedDeviceID ?? Store.shared.pairedDevices.first?.id {
+            items = [
+                .header(Store.shared.pairedDevices.first { $0.id == id }?.name ?? String(localized: "Phone")),
+                .action(String(localized: "Connect"), symbol: "arrow.clockwise") { Task { await Server.shared.setAutoConnect(true, for: id) } },
+            ]
+        }
+        return items + [.header("AndroMac")] + appMenuItems(state)
+    }
+
     static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {
         var items: [PanelMenu.Item] = [
             .action(String(localized: "Open window"), symbol: "macwindow") {
@@ -690,11 +737,9 @@ struct MenuPanel: View {
             items.append(.action(String(localized: "Settings…"), symbol: "gearshape") { state.showSettings() })
         }
         if Store.shared.isPaired {
-            items += [.separator, .header(String(localized: "Mute all notifications"))]
-            items += Snooze.options.map { option in
+            items.append(.submenu(String(localized: "Mute all notifications"), symbol: "bell.slash", Snooze.options.map { option in
                 .action(option.label, symbol: option == .off ? "bell" : "bell.slash") { option.select() }
-            }
-            items.append(.separator)
+            }))
         }
         let history = NotificationHistory.shared
         if Store.shared.isPaired, !history.entries.isEmpty {

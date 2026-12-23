@@ -233,7 +233,8 @@ struct NotificationPicture: View {
                 let info = source.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) } as? [CFString: Any]
                 pixels = CGSize(width: info?[kCGImagePropertyPixelWidth] as? Int ?? 0, height: info?[kCGImagePropertyPixelHeight] as? Int ?? 0)
             }
-            sizes = [name: pixels]              // one card is open at a time
+            if sizes.count > 500 { sizes.removeAll() }
+            sizes[name] = pixels
         }
         guard max(pixels.width, pixels.height) > 200 else { return nil }
         let scale = min(room.width / pixels.width, room.height / pixels.height)

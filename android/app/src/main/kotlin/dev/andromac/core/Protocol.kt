@@ -93,12 +93,21 @@ object Protocol {
     const val MAX_NOTIFICATION_ID = 256
 
     /** [connect]: the user tapped Connect, which lets the phone in even where the Mac paused it. */
-    fun hello(name: String, app: String, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
+    /** What the phone is, for its page on the Mac: maker and model, Android version, security update. */
+    data class Device(val maker: String, val model: String, val os: String, val patch: String) {
+        fun json() = JSONObject()
+            .put("model", if (model.startsWith(maker, ignoreCase = true)) model else "${maker.replaceFirstChar(Char::uppercaseChar)} $model")
+            .put("os", os)
+            .put("patch", patch)
+    }
+
+    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)
         .put("platform", "android")
         .put("proto", VERSION)
         .put("app", app)
+        .put("device", device.json())
         .put("auto_connect", JSONObject().put("on", autoConnect).put("ts", autoConnectChanged))
         .apply { if (connect) put("connect", true) }
         .put(

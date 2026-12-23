@@ -274,6 +274,13 @@ final class AppState: ObservableObject {
     }
 
     /// The Messages page on one phone: the page follows the focused phone (`Messages.follow`).
+    /// The phone's own page, for this phone.
+    func showPhone(_ deviceID: String) {
+        focusedDeviceID = deviceID
+        refocus()
+        showMainWindow(.phone)
+    }
+
     func showMessages(for deviceID: String) {
         focusedDeviceID = deviceID
         refocus()
