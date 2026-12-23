@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+import AndroMacKit
 import SwiftUI
 
 /// The few numbers the interface is built from, in one place.
@@ -86,6 +87,8 @@ enum Theme {
 
     /// How far a row's hover highlight reaches past its text column.
     static let highlightBleed: CGFloat = Space.tight + 2
+    /// The room inside every card on the panel, so their icons and texts share one column.
+    static let cardInset: CGFloat = Space.medium
     /// A row under the pointer: the system fill, which lifts the dark panel by 20 levels as the
     /// Battery menu's highlight does. A vibrant `.primary.opacity(0.1)` was washed out to 4.
     static let hover = Color(nsColor: .systemFill)
@@ -273,6 +276,76 @@ struct SectionTitle: View {
             Spacer(minLength: Theme.Space.small)
         }
         .frame(height: Theme.Size.sectionTitle)
+    }
+}
+
+/// The chevron of every section title, its tip on the panel's own trailing edge.
+struct SectionChevron: View {
+    var open = false
+
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(Theme.Font.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .rotationEffect(.degrees(open ? 90 : 0))
+            // Square around the glyph, so turning keeps it on the edge.
+            .frame(width: 10, height: 10)
+            .frame(width: Theme.Size.capsule, height: Theme.Size.capsule, alignment: .trailing)
+    }
+}
+
+/// The line behind the track's position and the volumes. As in Music it swells under the pointer
+/// and again while held, gives a little past its ends, and glides to where it was clicked.
+struct GlideBar: View {
+    static let height: CGFloat = 12
+    let fraction: Double
+    var enabled = true
+    @Binding var held: Bool
+    /// While the pointer moves, then once more where it was let go.
+    let move: (Double) -> Void
+    let drop: (Double) -> Void
+
+    @State private var hovered = false
+    @State private var stretch: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var thickness: CGFloat { held ? 9 : hovered ? 6 : 4 }
+
+    var body: some View {
+        GeometryReader { box in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.primary.opacity(held ? 0.32 : 0.22))
+                Rectangle().fill(.primary.opacity(held ? 1 : 0.85))
+                    .frame(width: box.size.width * min(max(fraction, 0), 1))
+            }
+            .clipShape(Capsule())
+            .frame(height: thickness)
+            .scaleEffect(x: held ? 1.02 : 1)
+            .scaleEffect(x: 1 + abs(stretch) / max(box.size.width, 1), y: 1 - abs(stretch) / 20,
+                         anchor: stretch < 0 ? .trailing : .leading)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onHover { hovered = $0 && enabled }
+            .gesture(drag(width: box.size.width), including: enabled ? .all : .none)
+        }
+        .frame(height: Self.height)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: hovered)
+        .sensoryFeedback(.alignment, trigger: stretch != 0) { _, past in past }
+    }
+
+    private func drag(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged {
+                let scrub = Scrub(x: $0.location.x, width: width)
+                held = true
+                move(scrub.fraction)
+                stretch = reduceMotion ? 0 : scrub.stretch
+            }
+            .onEnded {
+                held = false
+                stretch = 0
+                drop(Scrub(x: $0.location.x, width: width).fraction)
+            }
     }
 }
 

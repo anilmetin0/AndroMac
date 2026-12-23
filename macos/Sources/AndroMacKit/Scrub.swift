@@ -11,7 +11,7 @@ public struct Scrub: Equatable, Sendable {
     /// Points the line stretches: negative past the start, positive past the end, never over `give`.
     public let stretch: Double
 
-    /// With the swelling it still ends inside the card's 8 pt margin.
+    /// With the swelling it still ends inside the card's 12 pt margin.
     public static let give = 4.0
 
     public init(x: Double, width: Double) {

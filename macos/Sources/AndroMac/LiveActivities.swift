@@ -480,19 +480,20 @@ struct LiveCards: View {
     }
 }
 
-/// The thick bar of the Mac's own live activities.
-private struct IslandProgress: View {
+/// Thick on the island, as on the Mac's own live activities; thin on the panel, as its other bars.
+private struct ActivityProgress: View {
     let value: Double
+    let height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        Capsule().fill(.white.opacity(0.18))
+        Capsule().fill(.primary.opacity(0.22))
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
-                    Rectangle().fill(.white.opacity(0.75)).frame(width: geo.size.width * value)
+                    Rectangle().fill(.primary.opacity(0.85)).frame(width: geo.size.width * value)
                 }
             }
             .clipShape(Capsule())
-            .frame(height: 8)
+            .frame(height: height)
             .animation(reduceMotion ? nil : .smooth, value: value)
             .accessibilityElement()
             .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
@@ -548,7 +549,7 @@ struct LiveCard: View {
                 header
             }
             if let progress = activity.progress {
-                if island { IslandProgress(value: progress) } else { ProgressView(value: progress) }
+                ActivityProgress(value: progress, height: island ? 8 : 4)
             } else if activity.indeterminate {
                 ProgressView().progressViewStyle(.linear)
             }

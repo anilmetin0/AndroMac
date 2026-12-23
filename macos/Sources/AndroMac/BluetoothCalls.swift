@@ -503,7 +503,7 @@ struct CallCard: View {
                 button("phone.down.fill", "End call", fill: .red) { calls.endCall() }
             }
         }
-        .padding(Theme.Space.small)
+        .padding(Theme.cardInset)
         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
     }
 
