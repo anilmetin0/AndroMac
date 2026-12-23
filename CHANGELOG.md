@@ -49,6 +49,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **The phone's sound on the Mac**, without its screen.
 - Right-click the menu bar icon to ring the phone, send files, mirror its screen or mute notifications without opening the panel.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
+- Go Back and Forward in the Mac window by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
+- App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.
 - Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
 - Choose the folder for received files. Files sent together arrive under one notification.
 - An alert when the phone is fully charged, and the Mac's battery on the phone.

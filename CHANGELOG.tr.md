@@ -49,6 +49,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Telefonun sesi Mac'te**, ekranı olmadan.
 - Menü çubuğu simgesine sağ tıklayıp paneli açmadan telefonu çaldır, dosya gönder, ekranını yansıt ya da bildirimleri sustur.
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
+- Mac penceresinde iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri ve ileri git. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
+- Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
 - Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
 - Telefon tam dolunca uyarı ve telefonda Mac'in pili.

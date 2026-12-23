@@ -115,14 +115,24 @@ enum Theme {
 
 extension View {
 
-    /// Let a scrolling list fade under the surface above it instead of stopping at a hard line.
-    /// The pre-26 fallback is simply no effect.
+    /// Rows leaving at the top fade away over a few points instead of stopping at a line. The system's
+    /// own soft edge is not used: macOS 27 draws the hard one for a list, whatever it is asked for.
     @ViewBuilder
     func softScrollEdges() -> some View {
+        if #available(macOS 26.0, *) { modifier(SoftTopEdge()) } else { self }
+    }
+
+    /// What stays above a page's list: filters, column titles. After `softScrollEdges`, so that it
+    /// does not fade with the rows.
+    @ViewBuilder
+    func pageBar(@ViewBuilder _ bar: () -> some View) -> some View {
         if #available(macOS 26.0, *) {
-            self.scrollEdgeEffectStyle(.soft, for: .all)
+            VStack(spacing: 0) {
+                bar()
+                self
+            }
         } else {
-            self
+            safeAreaInset(edge: .top, spacing: 0) { bar().frame(maxWidth: .infinity).background(.bar) }
         }
     }
 
@@ -548,5 +558,29 @@ struct CardActionStyle: ButtonStyle {
         @ViewBuilder let content: (Bool) -> Content
         @State private var hovered = false
         var body: some View { content(hovered).onHover { hovered = $0 } }
+    }
+}
+
+@available(macOS 26.0, *)
+private struct SoftTopEdge: ViewModifier {
+    @State private var scrolled = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        VStack(spacing: 0) {
+            // Keeps the list from reaching under the toolbar, which is where the hard edge comes from.
+            Color.clear.frame(height: 1)
+            content
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 1 } action: { _, now in
+                    withAnimation(reduceMotion ? nil : Theme.Motion.hover) { scrolled = now }
+                }
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.black.opacity(scrolled ? 0 : 1), .black], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 28)
+                        Color.black
+                    }
+                }
+        }
     }
 }

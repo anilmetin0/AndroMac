@@ -148,7 +148,9 @@ struct MainWindow: View {
                     MessagesView()
                 } else {
                     content
+                        .modifier(PageArrival())
                         .id(state.requestedTab)
+                        .modifier(PageSwipe(state: state))
                         // The page's name in the system toolbar, where a Mac app puts it.
                         .navigationTitle(Text(state.requestedTab.title))
                 }
@@ -160,6 +162,16 @@ struct MainWindow: View {
             // threw "already contains an item" and ended the app: Notifications to Clipboard.
             .modifier(PageSearch(prompt: state.requestedTab.searchPrompt, text: $query))
             .toolbar {
+                ToolbarItemGroup(placement: .navigation) {
+                    Button("Back", systemImage: "chevron.backward", action: state.goBack)
+                        .help("Back")
+                        .keyboardShortcut("[", modifiers: .command)
+                        .disabled(state.visitedBefore.isEmpty)
+                    Button("Forward", systemImage: "chevron.forward", action: state.goForward)
+                        .help("Forward")
+                        .keyboardShortcut("]", modifiers: .command)
+                        .disabled(state.visitedAfter.isEmpty)
+                }
                 if state.requestedTab == .notifications || state.requestedTab == .clipboard {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Clear") { clearTarget = state.requestedTab }
@@ -180,7 +192,7 @@ struct MainWindow: View {
             }
             .onChange(of: state.requestedTab) { query = "" }
         }
-        // The desktop shows through, blurred, as in Notification Center and Control Center.
+        // The desktop's colour shows through, but a white window behind it must not wash out the text.
         .translucentWindow()
         // With a page's settings open the window may not get narrower than its three columns:
         // at the old 760 the split view clipped the sidebar and the inspector, and pushed the
@@ -338,6 +350,116 @@ struct MainWindow: View {
     }
 }
 
+/// A page fades in where the last one stood. Only the new page moves: two at once would put two
+/// toolbars' worth of items into the window (see `PageSettings`).
+private struct PageArrival: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var arrived = DemoMode.isOn
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(arrived || reduceMotion ? 1 : 0)
+            .offset(y: arrived || reduceMotion ? 0 : Theme.Space.small)
+            .onAppear { withAnimation(Theme.Motion.move) { arrived = true } }
+    }
+}
+
+/// Two fingers sideways go Back and Forward, and the page follows them, as in Safari. Off where
+/// "Swipe between pages" is off in System Settings.
+private struct PageSwipe: ViewModifier {
+    let state: AppState
+    /// How far the page has moved, in points: right is Back, left is Forward.
+    @State private var moved: CGFloat = 0
+    /// How far it would coast if let go now, so a short flick is enough.
+    @State private var coast: CGFloat = 0
+    @State private var phase = Phase.idle
+    @State private var width: CGFloat = 1
+    @State private var monitor: Any?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// `starting`: the fingers are down and have not moved yet. `leaving`: let go, the page is on its way.
+    private enum Phase { case idle, starting, swiping, leaving }
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max(1, $0) }
+            .offset(x: reduceMotion ? 0 : moved)
+            .opacity(1 - min(1, abs(moved) / width) * 0.7)
+            // The trackpad's tick where letting go starts to change the page.
+            .sensoryFeedback(.alignment, trigger: passed) { _, _ in phase == .swiping }
+            .onAppear {
+                guard monitor == nil else { return }
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { handle($0) ? nil : $0 }
+            }
+            .onDisappear {
+                if let monitor { NSEvent.removeMonitor(monitor) }
+                monitor = nil
+            }
+    }
+
+    private var passed: Bool { abs(moved + coast) > width * 0.35 }
+
+    /// True when the event moved the page and is not passed on.
+    private func handle(_ event: NSEvent) -> Bool {
+        // The coasting after the fingers lift: not a scroll of the page that has just come.
+        if event.momentumPhase != [] { return phase == .leaving }
+        let x = event.scrollingDeltaX, y = event.scrollingDeltaY
+        switch event.phase {
+        case .began, .changed:
+            // Only as the fingers set off: a list being scrolled never turns into a swipe half way.
+            if event.phase == .began { if phase == .leaving { return false } else { phase = .starting } }
+            if phase == .starting, x != 0 || y != 0 { phase = starts(event) ? .swiping : .idle }
+            guard phase == .swiping else { return false }
+            // The other way there is nothing to go to.
+            moved = min(state.visitedBefore.isEmpty ? 0 : width, max(state.visitedAfter.isEmpty ? 0 : -width, moved + x))
+            coast = x * 6
+            return true
+        case .ended, .cancelled:
+            guard phase == .swiping else { phase = phase == .leaving ? .leaving : .idle; return false }
+            finish(going: event.phase == .ended && passed)
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func starts(_ event: NSEvent) -> Bool {
+        let x = event.scrollingDeltaX, back = x > 0
+        // The way the content goes, as in Safari whichever way the user scrolls; a row goes by the fingers.
+        let fingersRight = back == event.isDirectionInvertedFromDevice
+        return abs(x) > abs(event.scrollingDeltaY) * 1.5 && NSEvent.isSwipeTrackingFromScrollEventsEnabled
+            && event.window?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true
+            && !(back ? state.visitedBefore : state.visitedAfter).isEmpty
+            && (SwipeRow.under == nil || (fingersRight && SwipeRow.open != SwipeRow.under))
+            && !scrollsSideways(at: event)
+    }
+
+    private func finish(going: Bool) {
+        let back = moved > 0
+        phase = .leaving
+        withAnimation(reduceMotion ? nil : going ? .easeOut(duration: 0.16) : Theme.Motion.unfold) {
+            moved = going ? (back ? width : -width) : 0
+            coast = 0
+        } completion: {
+            phase = .idle
+            guard going else { return }
+            if back { state.goBack() } else { state.goForward() }
+            // The next page fades in at its own place (`PageArrival`).
+            moved = 0
+        }
+    }
+
+    /// The filter chips and other strips keep their own sideways scroll.
+    private func scrollsSideways(at event: NSEvent) -> Bool {
+        var view = event.window?.contentView?.hitTest(event.locationInWindow)
+        while let up = view {
+            if let scroll = up as? NSScrollView, (scroll.documentView?.frame.width ?? 0) > scroll.contentView.bounds.width + 1 { return true }
+            view = up.superview
+        }
+        return false
+    }
+}
+
 /// The window's one search field, on the pages that have a list to search. Going from one list to
 /// another keeps the same field; only a page without a list takes it away.
 private struct PageSearch: ViewModifier {
@@ -348,8 +470,31 @@ private struct PageSearch: ViewModifier {
     func body(content: Content) -> some View {
         if let prompt {
             content.searchable(text: $text, prompt: Text(prompt))
+                .modifier(FindShortcut())
         } else {
             content
+        }
+    }
+}
+
+/// ⌘F goes to the search field.
+private struct FindShortcut: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) { content.modifier(Focus()) } else { content }
+    }
+
+    @available(macOS 15.0, *)
+    private struct Focus: ViewModifier {
+        @FocusState private var searching: Bool
+        func body(content: Content) -> some View {
+            content
+                .searchFocused($searching)
+                .background {
+                    Button("Search") { searching = true }
+                        .keyboardShortcut("f", modifiers: .command)
+                        .opacity(0)
+                        .accessibilityHidden(true)
+                }
         }
     }
 }
@@ -411,7 +556,7 @@ private struct PageSettings: ViewModifier {
 private extension View {
     @ViewBuilder
     func translucentWindow() -> some View {
-        if #available(macOS 15.0, *) { containerBackground(.thinMaterial, for: .window) } else { self }
+        if #available(macOS 15.0, *) { containerBackground(.ultraThickMaterial, for: .window) } else { self }
     }
 }
 
@@ -427,6 +572,8 @@ private struct SidebarMotion: NSViewRepresentable {
             var view: NSView? = superview
             while let up = view, !((up as? NSSplitView)?.delegate is NSSplitViewController) { view = up.superview }
             ((view as? NSSplitView)?.delegate as? NSSplitViewController)?.splitViewItems.first?.collapseBehavior = .useConstraints
+            // The pages fade out under the toolbar (`softScrollEdges`); its own background would cut them.
+            if #available(macOS 26.0, *) { window?.titlebarAppearsTransparent = true }
         }
     }
 }

@@ -415,7 +415,8 @@ eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
 
 Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano** ve **Uygulamalar** (⌘1-⌘4),
 altında üç grup hâlinde ayar sayfaları var. **Telefon** menüsünde bağlı telefon için paneldeki eylemler bulunur. Bildirimler ve Pano'da araç çubuğundaki ayarlar düğmesi (⌥⌘I) o
-sayfanın ayarlarını listenin yanında açar.
+sayfanın ayarlarını listenin yanında açar. Geri ve ileri gitmek için iki parmakla yana kaydır ya da
+⌘[ ve ⌘] tuşlarına bas. ⌘F listede arar.
 
 | Sayfa | İçinde ne var |
 |---|---|

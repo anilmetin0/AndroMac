@@ -25,6 +25,7 @@ struct ClipboardList: View {
             List {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     Section {
+                        DayHeading(day: group.day)
                         ForEach(group.entries) { entry in
                             ClipboardRow(entry: entry, preview: history.preview(for: entry),
                                          justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
@@ -54,11 +55,6 @@ struct ClipboardList: View {
                                 Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
                             }
                         }
-                    } header: {
-                        Text(HistoryList.heading(group.day))
-                            .font(Theme.Font.body.weight(.semibold))
-                            .foregroundStyle(Theme.detail)
-                            .padding(.leading, Theme.Space.small)
                     }
                 }
             }
