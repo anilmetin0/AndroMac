@@ -8,54 +8,65 @@ import AppKit
 ///
 /// The two devices are kept in EVERY state; only the phone changes. Turning into a battery icon
 /// while connected made the app lose its identity: the user could no longer tell which menu bar
-/// icon was this app. The battery detail lives in the panel and, optionally, in the percentage text.
+/// icon was this app. The phone's screen is as full as its battery; the exact number is in the panel
+/// and, optionally, beside the icon.
 @MainActor
 enum MenuBarIcon {
     enum State { case off, waiting, connected, charging }
 
     static let off = image(fill: 0, slashed: true)
-    /// From an empty phone, waiting for one, to a full phone, connected.
-    static let phone = [0, 1.5, 3, 5, 7].map { image(fill: $0) }
+    /// From an empty phone, waiting for one, to a full one.
+    static let phone = [0, 1.25, 2.5, 3.5, 4.75, 5.75].map { image(fill: $0) }
     static var full: Int { phone.count - 1 }
 
+    /// How full the phone is drawn for a battery level; one that is there is never drawn empty.
+    static func fill(for level: Int?) -> Int {
+        guard let level else { return full }
+        return min(max(Int((Double(level) / 100 * Double(full)).rounded()), 1), full)
+    }
+
     private static func image(fill: CGFloat, slashed: Bool = false) -> NSImage {
-        let image = NSImage(size: NSSize(width: 18, height: 16), flipped: true) { rect in
+        let image = NSImage(size: NSSize(width: 21, height: 16), flipped: true) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             NSColor.black.set()
-            let line = CGMutablePath()
-            line.move(to: CGPoint(x: 2, y: 15))
-            line.addLine(to: CGPoint(x: 16, y: 1))
-            func slash(_ width: CGFloat) -> CGPath {
-                line.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 1)
-            }
             if slashed {
+                let line = CGMutablePath()
+                line.move(to: CGPoint(x: 2.5, y: 15.25))
+                line.addLine(to: CGPoint(x: 17.5, y: 0.75))
+                func slash(_ width: CGFloat) -> CGPath {
+                    line.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 1)
+                }
                 context.addPath(slash(1.5))
                 context.fillPath()
-                leaveOut(slash(4), in: rect, context)
+                // Everything drawn from here on stays clear of it.
+                context.addRect(rect)
+                context.addPath(slash(3.5))
+                context.clip(using: .evenOdd)
             }
 
-            let phone = NSRect(x: 12.5, y: 5, width: 4.5, height: 9)
-            NSBezierPath(roundedRect: phone.insetBy(dx: 0.5, dy: 0.5), xRadius: 1, yRadius: 1).stroke()
-            NSRect(x: phone.minX + 1, y: phone.maxY - 1 - fill, width: phone.width - 2, height: fill).fill()
+            let phone = NSRect(x: 14, y: 5.25, width: 6.5, height: 9.25)
+            let body = NSBezierPath(roundedRect: phone.insetBy(dx: 0.625, dy: 0.625), xRadius: 1.5, yRadius: 1.5)
+            body.lineWidth = 1.25
+            body.stroke()
+            NSBezierPath(roundedRect: NSRect(x: phone.minX + 1.75, y: phone.maxY - 1.75 - fill, width: phone.width - 3.5, height: fill),
+                         xRadius: 0.5, yRadius: 0.5).fill()
 
-            // Wider for the Mac: a narrower gap left crumbs of its corners.
-            if slashed { leaveOut(slash(8.5), in: rect, context) }
-            leaveOut(CGPath(rect: NSRect(x: phone.minX - 1, y: phone.minY - 1, width: 6.5, height: 12), transform: nil),
-                     in: rect, context)
-            let screen = NSBezierPath(roundedRect: NSRect(x: 2.75, y: 2.75, width: 12.5, height: 8), xRadius: 1.75, yRadius: 1.75)
+            // The Mac behind it: its lines end round, one gap away from the phone, rather than cut off.
+            let end = phone.minX - 2
+            let screen = NSBezierPath()
+            // Beside the slash only whole strokes are left, no crumbs of them.
+            screen.move(to: NSPoint(x: slashed ? 4.25 : end, y: 10.75))
+            screen.appendArc(from: NSPoint(x: 2.25, y: 10.75), to: NSPoint(x: 2.25, y: 1.25), radius: 2)
+            screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 16.25, y: 1.25), radius: 2)
+            screen.appendArc(from: NSPoint(x: 16.25, y: 1.25), to: NSPoint(x: 16.25, y: 3.25), radius: 2)
+            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 13.75))
+            screen.line(to: NSPoint(x: end, y: 13.75))
             screen.lineWidth = 1.5
+            screen.lineCapStyle = .round
             screen.stroke()
-            NSBezierPath(roundedRect: NSRect(x: 1, y: 12.5, width: 16, height: 1.5), xRadius: 0.75, yRadius: 0.75).fill()
             return true
         }
         image.isTemplate = true
         return image
-    }
-
-    /// Everything drawn from here on stays outside `path`.
-    private static func leaveOut(_ path: CGPath, in rect: NSRect, _ context: CGContext) {
-        context.addRect(rect)
-        context.addPath(path)
-        context.clip(using: .evenOdd)
     }
 }
