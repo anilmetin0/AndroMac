@@ -56,11 +56,7 @@ Apple Silicon, macOS 14 ve üstü. Terminal'e yapıştır:
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
 ```
-
-Uygulama Apple'ın noter onayından geçmediği için macOS'un açmasına izin vermek üzere `xattr`
-satırı bir kez gerekir.
 
 Uygulama kendini günceller. Homebrew ile elle güncellemek için: `brew upgrade --cask andromac`.
 
@@ -69,12 +65,8 @@ sürümleri izler. Birini kurmak diğerini kaldırır.
 
 ### Mac, Homebrew olmadan
 
-[Yayınlardan](https://github.com/anilmetin0/AndroMac/releases/latest) `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir, AndroMac'i
-Uygulamalar'a sürükle, sonra çalıştır:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
-```
+[Yayınlardan](https://github.com/anilmetin0/AndroMac/releases/latest) `AndroMac-<sürüm>-macOS.dmg` dosyasını indir,
+AndroMac'i Uygulamalar'a sürükle.
 
 ### Android
 

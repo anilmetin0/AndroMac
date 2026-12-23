@@ -18,20 +18,15 @@ ona güvenmeni ister:
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
 brew install --cask andromac    # en yeni derleme için andromac@nightly
-xattr -dr com.apple.quarantine /Applications/AndroMac.app
 ```
 
-Homebrew olmadan: `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir, aç, `AndroMac.app`'i
-**Uygulamalar**'a sürükle ve yukarıdaki `xattr` satırını çalıştır.
-
-Uygulama Apple'ın noter onayından geçmediği için macOS ilk açılışı engeller. `xattr` satırı bunu
-bir kez çözer. Ya da uygulamayı açmayı dene, macOS reddedince **Sistem Ayarları → Gizlilik ve
-Güvenlik**'te **Yine de Aç**'a bas.
+Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroMac.app`'i
+**Uygulamalar**'a sürükle.
 
 İlk açılışta:
 
-1. Anahtar Zinciri sorusuna **Always Allow** de. Reddedersen uygulama yine çalışır, panel geçici
-   bir anahtar kullandığını söyler.
+1. Bu Mac'te AndroMac 1.x kullandıysan Anahtar Zinciri sorusuna **Her Zaman İzin Ver** de.
+   Reddedersen uygulama yine çalışır, panel geçici bir anahtar kullandığını söyler.
 2. Yerel Ağ sorusuna **İzin ver** de. Verilmezse telefon Mac'i bulamaz. [Karşılama
    penceresi](#karşılama-ve-kurulum) de bunu ister.
 3. AndroMac Dock'ta değil, menü çubuğunda durur. Paneli açmak için simgesine tıkla: bir Mac ve önünde telefon.
@@ -397,7 +392,7 @@ Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir 
 | Bağlanıyor, sonra kopuyor | Telefonda pil optimizasyonu muafiyeti ve modemdeki AP izolasyonu. |
 | Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Kapalı'ya ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
 | Telefon, Mac'in anahtarının değiştiğini söylüyor | Mac uygulamasını yeniden kurduysan normal: telefonda Mac'i unut ve yeniden eşleştir. Hiçbir şeyi yeniden kurmadıysan reddet. Yeniden kurulan bir telefon Mac'te yeni cihaz olarak görünür; eski kaydı Ayarlar → Cihazlar'dan unut. |
-| Anahtar Zinciri güncellemeden sonra yine soruyor | Yayın derlemeleri Apple Developer ID ile imzalı olmadığı için Anahtar Zinciri her güncellemede bir kez sorabilir. **Always Allow** de. |
+| Anahtar Zinciri 1.x'ten güncelleyince soruyor | AndroMac anahtarını uygulamaya ait bir yere taşır ve eskisini bir kez okuması gerekir. **Her Zaman İzin Ver** de; sonraki güncellemeler sormaz. |
 | Telefonun panosu Mac'e kendiliğinden gelmiyor | [Yukarıda anlatılan](#telefonun-panosu-neden-isteniyor) Android sınırı. Mac panelini aç ya da telefonda AndroMac'i aç. **Diğer uygulamaların üzerinde göster** iznini verirsen dokunmadan çalışır. |
 | Mac'ten telefon sessize alınmıyor | Telefonda **Rahatsız Etmeyin erişimi** ver. |
 | Ekran yansıtma Kablosuz hata ayıklama istiyor | Telefon aynı Wi-Fi'dayken Geliştirici seçeneklerinde **Kablosuz hata ayıklama**'yı aç, ya da USB hata ayıklama açıkken kabloyla bağla. İlk seferde **Cihazı eşleme koduyla eşle** ekranındaki kodu panele yaz. |

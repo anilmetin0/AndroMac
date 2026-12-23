@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version="$(tr -d '[:space:]' < VERSION)"
-dmg="AndroMac-$version-macOS-arm64.dmg"
+dmg="AndroMac-$version-macOS.dmg"
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 
