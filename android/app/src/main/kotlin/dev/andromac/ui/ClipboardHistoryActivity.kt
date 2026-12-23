@@ -4,9 +4,6 @@
 
 package dev.andromac.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -133,7 +130,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                                     role = Role.Button
                                     customActions = listOf(CustomAccessibilityAction(clear) { ClipHistory.remove(entry.id); true })
                                 },
-                                onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { copy(entry.text) },
+                                onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { bridge.copyHere(entry.text) },
                             ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                         }
                     }
@@ -156,14 +153,6 @@ class ClipboardHistoryActivity : ComponentActivity() {
 
     private fun load() {
         entries = ClipHistory.list()
-    }
-
-    private fun copy(text: String) {
-        // Marked as the Mac's, so returning to the app does not send it straight back.
-        ClipboardBridge.lastFromMac = text
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("AndroMac", text))
-        // Android 13+ confirms a copy itself; a toast on top would say it twice.
-        if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.clip_pasted, Toast.LENGTH_SHORT).show()
     }
 
     private fun send(text: String) {

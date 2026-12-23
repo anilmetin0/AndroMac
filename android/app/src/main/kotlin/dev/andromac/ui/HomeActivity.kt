@@ -19,11 +19,9 @@ import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.core.Version
-import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
-import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
@@ -41,9 +39,10 @@ import org.json.JSONObject
  * The home screen.
  *
  * Design rule: the screen shows state, not prose. Status on top (with the Mac's name), the
- * required permissions only while one is missing, the connection guide only while unpaired, the
- * four sync switches and the clipboard. Everything else is behind the Settings icon; the guide
- * and diagnostics stay behind the info icon once paired.
+ * required permissions only while one is missing, the connection guide only while unpaired, what the
+ * Mac plays, sending, the last copies, and the two switches people do reach for. What nearly
+ * everyone leaves on is behind the Settings icon; the guide and diagnostics stay behind the info
+ * icon once paired.
  */
 class HomeActivity : ComponentActivity() {
 
@@ -58,6 +57,7 @@ class HomeActivity : ComponentActivity() {
     private var ui by mutableStateOf<MainUiState?>(null)
     private var dialog by mutableStateOf<MainDialog?>(null)
     private var search by mutableStateOf<MacSearch?>(null)
+    private var watchingMac = false
 
     private sealed interface MainDialog {
         class Pairing(val peer: String, val sas: String, val key: ByteArray, val hybrid: Boolean) : MainDialog
@@ -160,15 +160,13 @@ class HomeActivity : ComponentActivity() {
             },
             onNotifications = { store.syncNotifications = it; render(Link.state) },
             onClipboard = { store.syncClipboard = it; render(Link.state) },
-            onMedia = {
-                // render() moving the tile to a value set on the other screen is no change made here.
-                if (it != store.syncMedia) {
-                    store.syncMedia = it
-                    MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
-                }
-                render(Link.state)
+            onPlayer = { key ->
+                Link.send(Protocol.macControl("media").put("key", key))
+                // The press shows at once; the Mac's own report replaces it.
+                val track = ui?.track
+                if (key == "play" && track != null) ui = ui?.copy(track = track.copy(playing = !track.playing))
             },
-            onBattery = { store.syncBattery = it; BatteryReporter.settingChanged(); render(Link.state) },
+            onCopy = { ClipboardBridge(this, store).copyHere(it.text) },
             onHistory = { open(ClipboardHistoryActivity::class.java) },
             onSendClip = ::sendClipboard,
             onSendFiles = ::pick,
@@ -237,6 +235,8 @@ class HomeActivity : ComponentActivity() {
 
     override fun onStop() {
         Link.removeListener(listener)
+        if (watchingMac) Link.watchMac(this, false)
+        watchingMac = false
         ClipHistory.removeListener(historyChanged)
         Updater.removeListener(installChanged)
         // A rotation takes the unanswered offer along to the new screen; anything else counts as Later.
@@ -324,6 +324,14 @@ class HomeActivity : ComponentActivity() {
         val showPermissions = missing.isNotEmpty() && store.permissionsDismissed != missing.joinToString(",") { it.name }
         val newer = newerRelease(store)
 
+        // What the Mac plays is asked for once per link: a reconnect starts a new session there.
+        val controllable = state is Link.State.Connected && Link.macControllable
+        if (controllable != watchingMac) {
+            watchingMac = controllable
+            if (controllable) Link.watchMac(this, true)
+        }
+        val player = if (controllable) Link.macSystem?.takeIf { it.allowed } else null
+
         ui = MainUiState(
             card = CardState(
                 title = macName ?: getString(R.string.connection_title),
@@ -339,16 +347,16 @@ class HomeActivity : ComponentActivity() {
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             connected = state is Link.State.Connected,
-            canControl = state is Link.State.Connected && Link.macControllable,
+            canControl = controllable,
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
             versionMismatch = versionMismatch(state),
             guide = guide,
             notifications = store.syncNotifications,
             clipboard = store.syncClipboard,
-            media = store.syncMedia,
-            battery = store.syncBattery,
-            clipPreview = ClipHistory.latestPreview() ?: getString(R.string.history_empty),
+            recent = ClipHistory.list().take(3),
+            track = player?.track,
+            canPlay = player?.pointer == true,
             canSendClip = Link.isConnected,
             canSendFiles = paired && store.fileTransfer,
         )

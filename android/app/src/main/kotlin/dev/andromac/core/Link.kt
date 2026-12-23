@@ -67,7 +67,23 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
-    /** The Mac's sound and what it allows, while the control page is open; null before it answered. */
+    /** The screens showing what the Mac plays and how loud. It reports that only while one is open. */
+    private val macWatchers = mutableSetOf<Any>()
+
+    /** Each new link needs its own call: the Mac forgets who asked when one ends. */
+    fun watchMac(screen: Any, on: Boolean) {
+        val last = synchronized(macWatchers) {
+            if (on) macWatchers += screen else macWatchers -= screen
+            macWatchers.isEmpty()
+        }
+        if (on && macControllable) send(Protocol.macControl("watch").put("on", true))
+        else if (last) {
+            macSystem = null
+            send(Protocol.macControl("watch").put("on", false))
+        }
+    }
+
+    /** The Mac's sound and what it allows, while such a screen is open; null before it answered. */
     @Volatile
     var macSystem: Protocol.MacSystem? = null
         internal set(value) {
