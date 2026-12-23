@@ -78,6 +78,10 @@ uygulamanın güncelleme ayarlarında **Nightly sürümler**'i aç.
 
 ### Karşılama ve kurulum
 
+Telefondan mı başladın? Telefon bir Mac görene kadar son adımda ve ana ekranda **Mac'ine
+AndroMac'i kur** satırı, Mac'te açacağın adresi gösterir. Dokunursan bağlantıyı kendine
+gönderebilirsin.
+
 Her uygulama, henüz eşleşmesi yokken bir kez kısa bir kurulum açar. Mac'te **Atla**, telefonda
 **Geç** kurulumu her adımda bırakır; atladığın izinler Ayarlar'da durur.
 

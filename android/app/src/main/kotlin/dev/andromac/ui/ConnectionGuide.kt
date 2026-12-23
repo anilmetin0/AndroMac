@@ -5,6 +5,7 @@
 package dev.andromac.ui
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -14,6 +15,7 @@ import android.net.NetworkCapabilities.TRANSPORT_WIFI
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -77,11 +79,26 @@ private fun Context.networks(match: (NetworkCapabilities) -> Boolean): List<Netw
     return cm.allNetworks.filter { network -> cm.getNetworkCapabilities(network)?.let(match) == true }
 }
 
+/** The page that has the Mac app: short enough to type on the Mac. */
+private const val MAC_APP_PAGE = "anilmetin0.github.io/AndroMac"
+
+/** Sends the page's address to the Mac by whatever the phone has: mail, a note, a message to oneself. */
+private fun Context.shareMacApp() = startActivity(
+    Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://$MAC_APP_PAGE/"), null),
+)
+
 @Composable
 fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
         if (showHeader) SectionHeader(stringResource(R.string.onboarding_title))
         GroupCard {
+            // Whoever started on the phone has nothing on the Mac to open yet.
+            if (!state.macSeen) item {
+                NavRow(stringResource(R.string.get_mac_app), subtitle = stringResource(R.string.get_mac_app_note, MAC_APP_PAGE), icon = R.drawable.ic_laptop) {
+                    context.shareMacApp()
+                }
+            }
             item { StepRow(state.macSeen, stringResource(R.string.onboarding_step1), state.macText) }
             item { StepRow(state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText) }
             item { StepRow(state.ready, stringResource(R.string.onboarding_step3), state.readyText) }

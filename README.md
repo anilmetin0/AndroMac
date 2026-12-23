@@ -44,6 +44,9 @@ Paired devices reconnect over Wi-Fi. Away from home, you can use your own VPN su
 
 ## Install
 
+AndroMac is two apps, one on the Mac and one on the phone. Start with either: the Mac shows a QR
+code for the phone app, and the phone shows the address of the Mac app and can send you the link.
+
 ### Mac, with Homebrew
 
 Apple Silicon, macOS 14 or later. Paste this into Terminal:
