@@ -17,12 +17,22 @@ struct DayHeading: View {
         Text(HistoryList.heading(day))
             .font(Theme.Font.body.weight(.semibold))
             .foregroundStyle(Theme.detail)
-            .padding(.leading, Theme.Space.small)
+            .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset + Theme.Space.tight,
+                                bottom: Theme.Space.tight, trailing: Theme.pageInset))
             .accessibilityAddTraits(.isHeader)
-            .listRowInsets(EdgeInsets(top: Theme.Space.small, leading: 0, bottom: Theme.Space.tight, trailing: 0))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .selectionDisabled()
+    }
+}
+
+/// The cards of a history page. A `List` hosts and measures each row by itself, which held up the
+/// change to this page for a fifth of a second.
+struct CardColumn<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) { content }
+                .padding(.bottom, Theme.pageInset)
+        }
     }
 }
 
@@ -50,34 +60,19 @@ struct HistoryList: View {
         let options = apps
         let matches = history.matching(query, app: app.flatMap { options.contains($0) ? $0 : nil })
         Group {
-            // Straight under the toolbar, so it scrolls beneath it like any Mac list. Rows are keyed by
-            // their whole content, not the notification key: the list keeps a row's measured height
-            // for as long as its identity lasts, so a notification updated in place (short text, then
-            // the long one) stayed at the old height and showed half a line until it was scrolled.
+            // Straight under the toolbar, so it scrolls beneath it like any Mac list.
             ScrollViewReader { proxy in
-                List {
+                CardColumn {
                     ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                        Section {
-                            DayHeading(day: group.day)
-                            ForEach(group.entries, id: \.self) { entry in
-                                HistoryRow(entry: entry, showActions: !entry.buttons.isEmpty, selected: highlighted == entry.id)
-                                    // The panel's swipe, so Clear looks and moves the same in both places.
-                                    .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
-                                    // The row's own top and leading room holds the × (HistoryRow.closeRoom).
-                                    .listRowInsets(EdgeInsets(
-                                        top: 0, leading: -Theme.listInset,
-                                        bottom: 0, trailing: Theme.Space.small
-                                    ))
-                                    .listRowBackground(Color.clear)
-                                    // After the swipe: under it the lines between the cards came back.
-                                    .listRowSeparator(.hidden)
-                                    .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
-                            }
+                        DayHeading(day: group.day)
+                        ForEach(group.entries, id: \.self) { entry in
+                            HistoryRow(entry: entry, showActions: !entry.buttons.isEmpty, selected: highlighted == entry.id)
+                                // The panel's swipe, so Clear looks and moves the same in both places.
+                                .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
+                                .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
                         }
                     }
                 }
-                .listStyle(.inset)
-                .scrollContentBackground(.hidden)
                 .softScrollEdges()
                 .pageBar { if options.count > 1 { chips(options) } }
                 .emptyState(
@@ -128,7 +123,7 @@ struct HistoryList: View {
                     chip(name, selected: app == name) { app = name }
                 }
             }
-            .padding(.horizontal, Theme.Space.xxlarge)
+            .padding(.horizontal, Theme.pageInset)
         }
         .scrollIndicators(.never)
         .scrollBounceBehavior(.basedOnSize)
@@ -179,7 +174,7 @@ struct HistoryRow: View {
     /// Half the × button: how far it reaches past the card's corner.
     static let closeRoom = Theme.Space.small
     /// The row starts at the pane's edge, so that a swiped card can leave under it.
-    static let room = EdgeInsets(top: closeRoom, leading: Theme.listInset + closeRoom, bottom: 0, trailing: 0)
+    static let room = EdgeInsets(top: closeRoom, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset)
 
     private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
     /// The room for an opened picture. An avatar or a logo stays a thumbnail: blown up it is a blur.
@@ -285,10 +280,8 @@ struct HistoryRow: View {
                     .transition(.opacity)
             }
         }
-        // Room for the × to reach past the card's corner: the list clips each row at its own
-        // bounds, and a button reaching past them lost its top half.
-        .padding(.top, Self.closeRoom)
-        .padding(.leading, Self.room.leading)
+        // The gap to the card above, which the × reaches into.
+        .padding(Self.room)
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .accessibilityElement(children: .contain)

@@ -22,44 +22,37 @@ struct ClipboardList: View {
     var body: some View {
         let matches = filtered
         VStack(spacing: 0) {
-            List {
+            CardColumn {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                    Section {
-                        DayHeading(day: group.day)
-                        ForEach(group.entries) { entry in
-                            ClipboardRow(entry: entry, preview: history.preview(for: entry),
-                                         justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
-                                Task {
-                                    await ClipboardWatcher.shared.restore(entry.text)
-                                    feedback.wrappedValue = entry.id
-                                    try? await Task.sleep(for: .seconds(1.4))
-                                    if feedback.wrappedValue == entry.id { feedback.wrappedValue = nil }
-                                }
+                    DayHeading(day: group.day)
+                    ForEach(group.entries) { entry in
+                        ClipboardRow(entry: entry, preview: history.preview(for: entry),
+                                     justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
+                            Task {
+                                await ClipboardWatcher.shared.restore(entry.text)
+                                feedback.wrappedValue = entry.id
+                                try? await Task.sleep(for: .seconds(1.4))
+                                if feedback.wrappedValue == entry.id { feedback.wrappedValue = nil }
                             }
-                            .equatable()
-                            // As in the panel and the notification history: swiped left, Clear. Two fingers
-                            // only: a mouse's drag would end in a click, and a click copies.
-                            .swipeToRemove(pointer: false) { remove(entry) }
-                            .listRowInsets(EdgeInsets(top: Theme.Space.tight, leading: Theme.Space.small,
-                                                      bottom: Theme.Space.tight, trailing: Theme.Space.small))
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                            .contextMenu {
-                                Button("Copy to clipboard", systemImage: "doc.on.doc") {
-                                    Task { await ClipboardWatcher.shared.restore(entry.text) }
-                                }
-                                Button("Send to phone", systemImage: "paperplane") {
-                                    Task { await ClipboardWatcher.shared.sendManually(entry.text) }
-                                }
-                                Divider()
-                                Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
+                        }
+                        .equatable()
+                        // As in the panel and the notification history: swiped left, Clear. Two fingers
+                        // only: a mouse's drag would end in a click, and a click copies.
+                        .swipeToRemove(pointer: false) { remove(entry) }
+                        .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
+                        .contextMenu {
+                            Button("Copy to clipboard", systemImage: "doc.on.doc") {
+                                Task { await ClipboardWatcher.shared.restore(entry.text) }
                             }
+                            Button("Send to phone", systemImage: "paperplane") {
+                                Task { await ClipboardWatcher.shared.sendManually(entry.text) }
+                            }
+                            Divider()
+                            Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
                         }
                     }
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
             .softScrollEdges()
             .emptyState(
                 matches.isEmpty,

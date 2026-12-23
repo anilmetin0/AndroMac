@@ -147,7 +147,7 @@ struct MainWindow: View {
                     // Names its own title: the open conversation, with the number or phone under it.
                     MessagesView()
                 } else {
-                    content
+                    Filling { content }
                         .modifier(PageArrival())
                         .id(state.requestedTab)
                         .modifier(PageSwipe(state: state))
@@ -348,6 +348,18 @@ struct MainWindow: View {
     }
 }
 
+/// As large as it is offered, without asking the page. The split view asks for the smallest, the ideal
+/// and the current size of a new page, and a page answers by laying out all of its rows each time.
+private struct Filling: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions(by: CGSize(width: 600, height: 500))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
 /// A page fades in where the last one stood. Only the new page moves: two at once would put two
 /// toolbars' worth of items into the window (see `PageSettings`).
 private struct PageArrival: ViewModifier {
@@ -357,8 +369,7 @@ private struct PageArrival: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(arrived || reduceMotion ? 1 : 0)
-            .offset(y: arrived || reduceMotion ? 0 : Theme.Space.small)
-            .onAppear { withAnimation(Theme.Motion.move) { arrived = true } }
+            .onAppear { withAnimation(Theme.Motion.hover) { arrived = true } }
     }
 }
 
