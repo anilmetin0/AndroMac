@@ -7,6 +7,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # init and analyze must be the same version; on their own each PR fails.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
     commit-message:
       prefix: "ci"
   - package-ecosystem: gradle

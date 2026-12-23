@@ -211,6 +211,8 @@ CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELO
 VERSION                            the released version; raising it publishes the next stable release
 CODE_OF_CONDUCT.md                 how we treat each other, and where to report
 NOTICE                             copyright and the additional terms under GPLv3 section 7
+SECURITY.md                        how to report a vulnerability
+PRODUCT.md                         who AndroMac is for and how it should look and read
 THIRD-PARTY-NOTICES.md             what the Mac package and the APK bundle, and the licenses
 Casks/andromac.rb                  Homebrew cask; its version follows VERSION, CI checks it
 Casks/andromac@nightly.rb          the cask for the nightly release, with no version to follow
@@ -221,6 +223,7 @@ docs/
   ENERGY.md                        the energy rules, where each lives, and how to measure them
   PERF.md                          performance measurements and how to repeat them
   RELEASING.md                     the release checklist and what the pipeline does with it
+  TRANSLATING.md                   how to add or correct a language
   images/                          screenshots and the icon the READMEs show
 
 scripts/
@@ -229,6 +232,8 @@ scripts/
   setup-android-signing.sh         creates the APK signing key and uploads it as secrets
   setup-macos-signing.sh           creates the Mac's self-signed certificate and uploads it as
                                    secrets; --local only imports it for local builds
+  setup-notarization.sh            uploads the Developer ID certificate and Apple's key as secrets
+  sign-apk.sh                      signs the APK with the old and the current key
   pin-cask.sh                      pins the stable DMG's checksum in Casks/andromac.rb
   translations.py                  how much of each language is translated; starts a new one
   bump-scrcpy.sh                   moves the bundled scrcpy and adb to the latest release
@@ -237,8 +242,9 @@ scripts/
   workflows/build.yml              verify, test, build both apps, publish the release
   workflows/codeql.yml             CodeQL on the workflow files
   workflows/scrcpy.yml             weekly: opens a pull request when scrcpy has a new release
-  workflows/coderabbit.yml         asks CodeRabbit to review a Dependabot pull request
-  workflows/dependabot.yml         merges a Dependabot pull request once it passed and was approved
+  workflows/pages.yml              publishes the website from the landing branch, with the newest
+                                   stable downloads and its numbers
+  workflows/dependabot.yml         merges a Dependabot pull request once every check passed
   scripts/                         the Python behind bump-scrcpy.sh, and the merge gate's tests
   dependabot.yml                   weekly updates for the actions and the Gradle plugins
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
@@ -262,6 +268,9 @@ macos/                             Swift package, swift-tools 6.2, macOS 14+, no
   build.sh                         builds and packages the .app, sets the version, signs it
   scripts/fetch-scrcpy.sh          fetches and verifies the bundled scrcpy and adb into vendor/
   scripts/update-strings.sh        extracts the localization keys and rewrites the .strings files
+  scripts/make-dmg.sh              packs the .app into the disk image
+  ShareExtension/                  Send to Android in Finder's Share menu
+  WidgetExtension/                 the battery widget; only in builds signed with a Developer ID
   Resources/                       Info.plist, en.lproj and tr.lproj, make-icon.swift
   Sources/AndroMacKit/             platform-free: Crypto, Session, Wire, Version, FileNames,
                                    PairedDevice, SealedFile, AdbOutput, ReleaseInfo,
