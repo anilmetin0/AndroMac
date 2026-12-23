@@ -36,6 +36,7 @@
 "Alert me on low battery" = "Alert me on low battery";
 "Alert me when fully charged" = "Alert me when fully charged";
 "All" = "All";
+"All apps" = "All apps";
 "All the phone’s apps" = "All the phone’s apps";
 "Allow" = "Allow";
 "Allow access" = "Allow access";
@@ -90,6 +91,7 @@
 "Calls" = "Calls";
 "Calls and verification codes still alert you." = "Calls and verification codes still alert you.";
 "Calls on your Mac" = "Calls on your Mac";
+"Calls, screen & control" = "Calls, screen & control";
 "Can't connect" = "Can't connect";
 "Can't reply to this sender" = "Can't reply to this sender";
 "Cancel" = "Cancel";
@@ -175,6 +177,7 @@
 "Folds the notification" = "Folds the notification";
 "For testing, and for when something goes wrong" = "For testing, and for when something goes wrong";
 "For the phone’s trackpad and keyboard, and for Fill code" = "For the phone’s trackpad and keyboard, and for Fill code";
+"For VPN addresses, see Settings → Phones → Away from home." = "For VPN addresses, see Settings → Phones → Away from home.";
 "Forget" = "Forget";
 "Forget %@?" = "Forget %@?";
 "Forget all devices" = "Forget all devices";
@@ -182,8 +185,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
@@ -228,8 +231,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
@@ -370,11 +373,13 @@
 "Quality" = "Quality";
 "Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
+"Reach this Mac from anywhere" = "Reach this Mac from anywhere";
 "Ready" = "Ready";
 "Ready for calls" = "Ready for calls";
 "Ready to install. AndroMac restarts into it when it is not in use." = "Ready to install. AndroMac restarts into it when it is not in use.";
 "Receive files" = "Receive files";
 "Received from phone" = "Received from phone";
+"Recent" = "Recent";
 "Reconnects" = "Reconnects";
 "Red" = "Red";
 "Refresh" = "Refresh";
@@ -464,6 +469,7 @@
 "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.";
 "System" = "System";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
+"Take calls and see the phone’s screen here, or control this Mac from it" = "Take calls and see the phone’s screen here, or control this Mac from it";
 "Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Text message" = "Text message";
@@ -480,6 +486,7 @@
 "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
+"The phones paired with this Mac, at home and away" = "The phones paired with this Mac, at home and away";
 "The release publishes no checksum for this download." = "The release publishes no checksum for this download.";
 "The release's checksum file could not be read." = "The release's checksum file could not be read.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
@@ -559,12 +566,5 @@
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone's notifications, clipboard, files and calls on your Mac" = "Your Android phone's notifications, clipboard, files and calls on your Mac";
 "Your own go in the Sounds folder of your Library." = "Your own go in the Sounds folder of your Library.";
-"Your phone's battery and connection" = "Your phone's battery and connection";
 "Your phone's battery is low" = "Your phone's battery is low";
-"Recent" = "Recent";
-"All apps" = "All apps";
-"Calls, screen & control" = "Calls, screen & control";
-"For VPN addresses, see Settings → Phones → Away from home." = "For VPN addresses, see Settings → Phones → Away from home.";
-"Take calls and see the phone’s screen here, or control this Mac from it" = "Take calls and see the phone’s screen here, or control this Mac from it";
-"The phones paired with this Mac, at home and away" = "The phones paired with this Mac, at home and away";
-"Reach this Mac from anywhere" = "Reach this Mac from anywhere";
+"Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";

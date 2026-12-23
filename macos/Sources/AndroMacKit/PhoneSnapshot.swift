@@ -28,6 +28,18 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
     public init(phones: [Phone]) { self.phones = phones }
 
     public static let widgetKind = "phones"
+
+    /// The pages the widget opens. Any website can open such a link too, so one only ever shows a page.
+    public enum Page: String, CaseIterable, Sendable {
+        case phone, messages, notifications, clipboard, apps
+
+        public var url: URL { URL(string: "andromac://\(rawValue)")! }
+
+        public init?(url: URL) {
+            guard url.scheme?.lowercased() == "andromac", let page = Page(rawValue: url.host() ?? "") else { return nil }
+            self = page
+        }
+    }
     /// A group with the team's prefix needs no profile, and macOS does not ask about it.
     public static let group = "4FHPU4QAXA.dev.andromac"
 

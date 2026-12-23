@@ -5,8 +5,9 @@
 package dev.andromac.ui
 
 import android.app.Activity
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,9 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,23 +25,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.MacPick
+import dev.andromac.core.Store
 import dev.andromac.net.Discovery
 import dev.andromac.net.LinkService
+import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.IconBox
+import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
- * Pair: one dialog that searches, then lists every Mac that answered, and dials
+ * Pair: one dialog that lists the Macs as they answer, for as long as a browse runs, and dials
  * only the one the user picks, even when it is the only one. A Mac this phone is already paired with
- * is switched to instead of paired again. Search again searches in the same dialog.
+ * is switched to instead of paired again. Search again starts over in the same dialog.
  *
  * The browse runs here rather than in the link loop: picking needs a list, not a connection.
  * Known limit: on API 29-33 it can collide with a browse the service runs at the same moment
@@ -53,22 +55,32 @@ import dev.andromac.ui.theme.AndroMacSpacing
  */
 class MacSearch(private val activity: Activity) {
 
-    /** Null while searching; empty when no Mac answered. */
-    var peers by mutableStateOf<List<MacPick.Peer>?>(null)
+    var peers by mutableStateOf<List<MacPick.Peer>>(emptyList())
         private set
-    private var open = true
+    var searching by mutableStateOf(false)
+        private set
+    private var discovery: Discovery? = null
+    private val saved = Store(activity).savedMacs
 
-    fun close() { open = false }
+    fun close() {
+        discovery?.cancel()
+        discovery = null
+    }
 
     fun search() {
-        peers = null
+        close()
+        peers = emptyList()
+        searching = true
+        val own = Discovery(activity).also { discovery = it }
+        fun show(found: List<MacPick.Peer>, done: Boolean) = activity.runOnUiThread {
+            if (discovery !== own) return@runOnUiThread
+            peers = found
+            if (done) searching = false
+        }
         Thread {
-            // One row per Mac: a Mac on two interfaces answers twice under one service name.
-            val found = Discovery(activity).browse(settleMs = SETTLE_MS) { it.isNotEmpty() }.distinctBy { it.service }
+            val found = own.browse { show(it, done = false); false }
             Link.macSeenOnNetwork = found.isNotEmpty()
-            activity.runOnUiThread {
-                if (open && !activity.isFinishing && !activity.isDestroyed) peers = found
-            }
+            show(found, done = true)
         }.start()
     }
 
@@ -76,6 +88,19 @@ class MacSearch(private val activity: Activity) {
     fun pick(peer: MacPick.Peer) {
         close()
         LinkService.start(activity, LinkService.ACTION_PAIR, peer.service)
+    }
+
+    /**
+     * What tells this Mac from the others: that it was paired before, and its address when another has
+     * its name. A name alone is not enough to call it paired: a stranger's Mac may carry the same one.
+     */
+    fun note(peer: MacPick.Peer): String? {
+        val host = peer.host.hostAddress.orEmpty().substringBefore('%')
+        val known = saved.any { it.name == peer.name && it.host == host }
+        return listOfNotNull(
+            activity.getString(R.string.pair_known).takeIf { known },
+            host.takeIf { peers.count { it.name == peer.name } > 1 },
+        ).joinToString(" · ").ifEmpty { null }
     }
 }
 
@@ -86,33 +111,34 @@ fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pair_choose_title)) },
         text = {
-            when {
-                peers == null -> Row(Modifier.padding(vertical = AndroMacSpacing.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.l)) {
-                    CircularProgressIndicator(Modifier.size(AndroMacSize.icon), strokeWidth = 3.dp)
-                    Text(stringResource(R.string.pair_searching), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                peers.isEmpty() -> Text(stringResource(R.string.onboarding_step1_missing), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> androidx.compose.foundation.layout.Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                    for (peer in peers) {
-                        ListItem(
-                            // The address only tells two Macs with the same name apart.
-                            supportingContent = if (peers.count { it.name == peer.name } > 1) {
-                                { Text(peer.host.hostAddress.orEmpty().substringBefore('%')) }
-                            } else null,
-                            leadingContent = { Icon(painterResource(R.drawable.ic_laptop), null) },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable(role = Role.Button) { search.pick(peer); onDismiss() },
+            Column(
+                Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
+            ) {
+                if (peers.isNotEmpty()) GroupCard {
+                    for (peer in peers) item {
+                        val note = search.note(peer)
+                        SegmentRow(
+                            leadingContent = { IconBox(R.drawable.ic_laptop) },
+                            supportingContent = note?.let { { Text(it) } },
+                            modifier = Modifier.semantics { role = Role.Button },
+                            onClick = { search.pick(peer); onDismiss() },
                         ) { Text(peer.name) }
                     }
                 }
+                if (search.searching) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                    CircularProgressIndicator(Modifier.size(AndroMacSize.icon), strokeWidth = 3.dp)
+                    Text(stringResource(R.string.pair_searching), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else if (peers.isEmpty()) Text(stringResource(R.string.onboarding_step1_missing), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (peers.isNotEmpty()) Text(
+                    stringResource(R.string.pair_shared_network),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = search::search, enabled = peers != null) { Text(stringResource(R.string.pair_search_again)) }
+            TextButton(onClick = search::search, enabled = !search.searching) { Text(stringResource(R.string.pair_search_again)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 }
-
-/** How long to keep listening after the first Mac answers, so a second one is listed too. */
-private const val SETTLE_MS = 1_500L

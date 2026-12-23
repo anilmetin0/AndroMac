@@ -305,6 +305,18 @@
                 android:resource="@xml/widget_mac" />
         </receiver>
 
+        <receiver
+            android:name=".feature.MacBatteryWidget"
+            android:exported="false"
+            android:label="@string/widget_battery_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mac_battery" />
+        </receiver>
+
         <service
             android:name=".feature.ClipTile"
             android:exported="true"

@@ -26,8 +26,9 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **The phone app from a QR code.** The Mac's first launch, and the panel until a phone is paired, show a code that downloads the app on the phone. If you start on the phone, its setup shows where to get the Mac app and can send you the link.
 - **Checked by Apple.** The Mac app is signed with an Apple Developer ID and notarized, so macOS opens it without the extra step, and the Keychain stops asking after updates.
 - **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are in new groups, the menu bar has a Phone menu, and you can pick light or dark and an accent colour.
-- **A battery widget** for the desktop and Notification Center, with every paired phone's level and connection.
-- **A home screen widget on the phone** with the Mac's battery, and buttons for the clipboard, files and the remote.
+- **A battery widget** for the desktop and Notification Center, with every paired phone's level and connection. The medium size also opens Messages, Notifications, Clipboard and Apps.
+- **Two home screen widgets on the phone.** One has the Mac's battery, what it plays, and buttons for the clipboard, files and the remote. The small one shows the battery as a ring.
+- **Macs appear as they are found.** The phone's list fills in while you look at it, and a Mac it already knows is marked.
 - **About this phone.** The phone's page shows its own home screen picture while Wireless debugging is on, and its wallpaper's colors otherwise, with its model, Android version, security update and address.
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.

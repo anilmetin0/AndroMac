@@ -145,7 +145,7 @@ private struct MenuBarLabel: View {
             Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off
                   : charging ? MenuBarIcon.charging[fill] : MenuBarIcon.phone[fill])
             if let battery = state.battery, state.showBatteryInMenuBar {
-                // As the system's own battery reads: a bare number beside an icon said nothing.
+                // As the system's own battery reads, in the size of the clock beside it.
                 Text(String(localized: "\(battery.level)%"))
                     .font(.system(size: 13, weight: .medium).monospacedDigit())
             }
@@ -324,7 +324,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        FileSending.share(urls.filter(\.isFileURL))
+        if let page = urls.lazy.compactMap(PhoneSnapshot.Page.init(url:)).first {
+            let tab: MainWindow.Tab = switch page {
+            case .phone: .phone
+            case .messages: .messages
+            case .notifications: .notifications
+            case .clipboard: .clipboard
+            case .apps: .apps
+            }
+            AppState.shared.showMainWindow(tab)
+        }
+        let files = urls.filter(\.isFileURL)
+        if !files.isEmpty { FileSending.share(files) }
     }
 
     /// Pairing is confirmed by the user; the code must match the one on the phone (PROTOCOL §3).

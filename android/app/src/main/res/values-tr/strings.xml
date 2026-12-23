@@ -489,4 +489,8 @@
     <string name="widget_title">Mac</string>
     <string name="widget_note">Mac’inin pili, pano, dosyalar ve ses</string>
     <string name="widget_control">Kontrol</string>
+    <string name="pair_known">Daha önce eşleşti</string>
+    <string name="pair_shared_network">Ortak ağda da güvenli: bu telefondaki kodun aynısını yalnızca senin Mac’in gösterir, gönderilen her şey şifrelidir</string>
+    <string name="widget_battery_title">Mac pili</string>
+    <string name="widget_battery_note">Mac’inin pili, halka olarak</string>
 </resources>
