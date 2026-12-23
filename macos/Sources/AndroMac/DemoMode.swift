@@ -74,7 +74,8 @@ enum DemoMode {
             BluetoothCalls.shared.showDemo(incoming: call == "ringing")
         }
         state.devices[0].controls.media = .init(
-            playing: true, title: "Sunlight", artist: "Hozier", app: "Spotify", pkg: "com.spotify.music",
+            playing: true, title: sample("Evening Walk", "Akşam Yürüyüşü"), artist: sample("Paper Boats", "Kâğıt Gemiler"),
+            app: sample("Music", "Müzik"), pkg: "com.example.music",
             progress: .init(position: 74, duration: 214),
             art: picture(named: "demo-sunset").flatMap {
                 NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [:])
@@ -156,7 +157,7 @@ enum DemoMode {
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_APPS_EMPTY"] != "1" {
             PhoneApps.shared.replace(with: PhoneApp.list(launcher.map { ["pkg": $0.0, "label": $0.1] }), from: phone.id)
             let modes: [String: AppModes.Mode] = [
-                "org.thoughtcrime.securesms": .titleOnly,
+                "com.example.chat": .titleOnly,
                 "com.google.android.apps.photos": .off,
             ]
             AppModes.shared.replace(with: AppModes.parse(notifications.map { entry in
@@ -207,14 +208,14 @@ enum DemoMode {
     private static let notifications: [(app: String, pkg: String, title: String, text: String, image: String?)] = [
         (sample("Messages", "Mesajlar"), "com.google.android.apps.messaging", sample("Bank", "Banka"),
          sample("Your verification code is 123456", "Doğrulama kodunuz: 123456"), nil),
-        ("Signal", "org.thoughtcrime.securesms", "Deniz", sample("Photo", "Fotoğraf"), "demo-beach"),
+        (sample("Chat", "Sohbet"), "com.example.chat", "Deniz", sample("Photo", "Fotoğraf"), "demo-beach"),
         (sample("Calendar", "Takvim"), "com.google.android.calendar", sample("Standup", "Haftalık toplantı"),
          sample("In 10 minutes · Room B", "10 dakika sonra · B odası"), nil),
         (sample("Photos", "Fotoğraflar"), "com.google.android.apps.photos", sample("Memories", "Anılar"),
          sample("A day at the coast, one year ago", "Bir yıl önce, sahilde bir gün"), "demo-sunset"),
         (sample("Maps", "Haritalar"), "com.google.android.apps.maps", sample("Traffic", "Trafik"),
          sample("12 min to home, light traffic", "Eve 12 dk, trafik az"), nil),
-        ("Podcasts", "com.google.android.apps.podcasts", sample("New episode", "Yeni bölüm"), sample("Search Engine · 41 min", "Search Engine · 41 dk"), nil),
+        ("Podcasts", "com.google.android.apps.podcasts", sample("New episode", "Yeni bölüm"), sample("The Long Way Home · 41 min", "Eve Uzun Yol · 41 dk"), nil),
     ]
 
     // MARK: messages
@@ -295,12 +296,12 @@ enum DemoMode {
 
     @MainActor private static let iconStyle: [String: (String, NSColor)] = [
         "com.google.android.apps.messaging": ("message.fill", .systemBlue),
-        "org.thoughtcrime.securesms": ("bubble.left.and.bubble.right.fill", .systemIndigo),
+        "com.example.chat": ("bubble.left.and.bubble.right.fill", .systemIndigo),
         "com.google.android.calendar": ("calendar", .systemRed),
         "com.google.android.apps.photos": ("photo.on.rectangle", .systemOrange),
         "com.google.android.apps.maps": ("map.fill", .systemGreen),
         "com.google.android.apps.podcasts": ("mic.fill", .systemPurple),
-        "com.spotify.music": ("music.note", .systemGreen),
+        "com.example.music": ("music.note", .systemGreen),
         "com.android.settings": ("gearshape.fill", .systemGray),
         "com.android.camera2": ("camera.fill", .darkGray),
         "com.google.android.deskclock": ("clock.fill", .systemIndigo),
@@ -317,12 +318,12 @@ enum DemoMode {
     /// The Apps page: the phone's launcher, in the language the picture is taken in.
     @MainActor private static let launcher: [(String, String)] = [
         ("com.google.android.apps.messaging", sample("Messages", "Mesajlar")),
-        ("org.thoughtcrime.securesms", "Signal"),
+        ("com.example.chat", sample("Chat", "Sohbet")),
         ("com.google.android.calendar", sample("Calendar", "Takvim")),
         ("com.google.android.apps.photos", sample("Photos", "Fotoğraflar")),
         ("com.google.android.apps.maps", sample("Maps", "Haritalar")),
         ("com.google.android.apps.podcasts", "Podcasts"),
-        ("com.spotify.music", "Spotify"),
+        ("com.example.music", sample("Music", "Müzik")),
         ("com.android.settings", sample("Settings", "Ayarlar")),
         ("com.android.camera2", sample("Camera", "Kamera")),
         ("com.google.android.deskclock", sample("Clock", "Saat")),
