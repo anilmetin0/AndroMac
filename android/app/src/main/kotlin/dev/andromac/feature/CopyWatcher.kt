@@ -10,7 +10,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
-import dev.andromac.R
 import android.content.Context
 import android.provider.Settings
 import android.os.Handler
@@ -18,6 +17,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import dev.andromac.R
+import dev.andromac.core.CopySignals
 import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
@@ -34,15 +35,6 @@ import dev.andromac.ui.ClipHelperActivity
 class CopyWatcher : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    /** When the helper last read the clipboard. */
-    private var lastRead = 0L
-
-    /** SystemUI's toast for the copy a tap already read is skipped until then. */
-    private var skipToastUntil = 0L
-
-    /** This phone's SystemUI has announced a copy with a toast. */
-    private var systemAnnounces = false
-
     /** When a copy was seen with no link up; it is read once the link comes back. 0 when none. */
     @Volatile private var missedAt = 0L
 
@@ -52,38 +44,25 @@ class CopyWatcher : AccessibilityService() {
         // the copy made in between is read then, not lost.
         if (!Link.isConnected) { missedAt = SystemClock.elapsedRealtime(); return@Runnable }
         missedAt = 0L
-        lastRead = SystemClock.elapsedRealtime()
         runCatching { startActivity(ClipHelperActivity.getIntent(this, quiet = true)) }
             .onFailure { Log.i(Link.TAG, "copy watcher could not take focus: ${it.message}") }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.packageName == packageName || !looksLikeCopy(event)) return
-        val now = SystemClock.elapsedRealtime()
         val click = event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
-        // A Galaxy S24's SystemUI shows one "Copied" toast for every clipboard write, whichever
-        // app made it. An app may add its own ("Message copied"); the two share one toast queue
-        // and came up to 9 s apart there.
-        val systemToast = !click && event.packageName == SYSTEM_UI
-        if (systemToast) systemAnnounces = true
-        when {
-            // A tap on Copy is the user; the toast for this same copy follows it.
-            click -> skipToastUntil = now + QUIET_MS
-            // The Mac's text written here gets the same toasts as a copy.
-            now - ClipboardBridge.lastFromMacAt < QUIET_MS -> return
-            // One toast per copy: a second copy a few seconds later is read too.
-            systemToast -> if (now < skipToastUntil) { skipToastUntil = 0L; return }
-            // Where SystemUI announces copies, an app's toast is only a second one for the same copy.
-            systemAnnounces -> return
-            // Elsewhere an app's toast is the only signal, and one may follow the copy just read.
-            now - lastRead < QUIET_MS -> return
+        val sign = when {
+            click -> CopySignals.Sign.TAP
+            event.packageName == SYSTEM_UI -> CopySignals.Sign.SYSTEM_TOAST
+            else -> CopySignals.Sign.APP_TOAST
         }
+        if (!signals.shouldRead(sign, SystemClock.elapsedRealtime(), ClipboardBridge.lastFromMacAt)) return
         // Which signal fired, never what it said or in which app: enough to tell a missed copy from a stray read.
         Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)}")
         // The app writes the clip right after the tap; a toast already follows the write. A burst
-        // of events is one read.
+        // of events is one read. An app that writes later than this is read at its toast.
         handler.removeCallbacks(read)
-        handler.postDelayed(read, if (click) 250 else 0)
+        handler.postDelayed(read, if (click) 100 else 0)
     }
 
     private fun looksLikeCopy(event: AccessibilityEvent): Boolean {
@@ -127,7 +106,11 @@ class CopyWatcher : AccessibilityService() {
     }
 
     companion object {
-        private const val QUIET_MS = 8_000L
+        private val signals = CopySignals()
+
+        /** The read found nothing new. */
+        fun foundNothing() = signals.foundNothing()
+
         /** A copy missed while offline still goes if the link is back within this. */
         private const val MISSED_MS = 60_000L
         private const val STUCK_ID = 12

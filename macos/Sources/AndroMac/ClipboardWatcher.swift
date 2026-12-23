@@ -17,8 +17,8 @@ import Foundation
 /// battery should not be woken twice a second for nothing. The sleep carries a tolerance so
 /// the system can fold these wake-ups into others.
 ///
-/// Known limit: a fixed 0.5 s interval; if it ever shows up in a measurement, a CGEventTap for Cmd+C
-/// replaces the poll.
+/// A copy follows a key or a click, so for a few seconds after either the poll runs faster and a copy
+/// leaves almost at once; an untouched Mac keeps the slow one.
 actor ClipboardWatcher {
 
     static let shared = ClipboardWatcher()
@@ -37,30 +37,41 @@ actor ClipboardWatcher {
     private let echoSeconds: TimeInterval = 10
 
     /// A phone wants the clipboard. Whatever was copied before this is not sent.
-    func startWatching() {
-        if !wanted { lastChangeCount = NSPasteboard.general.changeCount }
+    ///
+    /// Except after a short drop: the phone's link often goes and comes back within seconds, and a
+    /// copy made in between would otherwise be lost without a word. The phone does the same.
+    /// Only for that same phone, and never after a Disconnect: then it was meant to stay here.
+    func startWatching(for phone: String) {
+        let back = lost.map { $0.phone == phone && -$0.at.timeIntervalSinceNow < 60 } ?? false
         wanted = true
         observeScreen()
-        refresh()
+        refresh(keepingCopies: back)
     }
 
-    func stopWatching() {
+    /// `dropped`: the phone whose link went without anyone asking for it.
+    func stopWatching(dropped phone: String? = nil) {
+        lost = task == nil ? nil : phone.map { ($0, Date()) }
         wanted = false
         refresh()
     }
 
+    private var lost: (phone: String, at: Date)?
+
     /// Start or stop the poll to match the conditions above. Settings call it when a switch moves.
-    func refresh() {
-        let run = wanted && !displayAsleep && !locked
-            && Store.shared.syncClipboard && Store.shared.clipboardAutoSend
+    func refresh(keepingCopies: Bool = false) {
+        let allowed = !displayAsleep && !locked && Store.shared.syncClipboard && Store.shared.clipboardAutoSend
+        // Locked, or sending switched off, during a drop: what was copied then stays here.
+        if !allowed || wanted { lost = nil }
+        let run = wanted && allowed
         if run, task == nil {
             // Whatever was copied while the poll was off (auto-send switched off, the screen
             // locked) is not sent when it comes back: the user may have copied a password under
             // "Only when I ask" precisely so it would not go.
-            lastChangeCount = NSPasteboard.general.changeCount
+            if !keepingCopies { lastChangeCount = NSPasteboard.general.changeCount }
             task = Task { [weak self] in
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .milliseconds(500), tolerance: .milliseconds(150))
+                    let inUse = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: Self.anyInput) < 3
+                    try? await Task.sleep(for: .milliseconds(inUse ? 150 : 500), tolerance: .milliseconds(inUse ? 30 : 150))
                     await self?.poll()
                 }
             }
@@ -69,6 +80,9 @@ actor ClipboardWatcher {
             task = nil
         }
     }
+
+    /// kCGAnyInputEventType, which Swift does not import.
+    private static let anyInput = CGEventType(rawValue: ~0)!
 
     private var wanted = false
     private var displayAsleep = false

@@ -14,6 +14,7 @@ import android.widget.Toast
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.ClipboardBridge
+import dev.andromac.feature.CopyWatcher
 
 // The share-sheet target used to live here as ClipActivity; it is now ShareActivity, which
 // handles both text (→ clipboard) and files (→ FileTransfer). The clipboard read/write modes
@@ -67,7 +68,7 @@ class ClipHelperActivity : Activity() {
                 done = true
                 if (intent.getBooleanExtra(EXTRA_QUIET, false)) {
                     // Nothing was tapped, so nothing is shown, and a copy the Mac already has is not sent again.
-                    bridge.sendCurrentClipIfNew()
+                    if (!bridge.sendCurrentClipIfNew()) CopyWatcher.foundNothing()
                     finishWithoutToast()
                 } else {
                     finishQuietly(bridge.sendCurrentClip())

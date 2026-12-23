@@ -652,7 +652,7 @@ actor Server {
 
         // The pasteboard poller is shared: one watcher feeds every phone that wants the clipboard,
         // so a second device does not mean a second poll.
-        await ClipboardWatcher.shared.startWatching()
+        await ClipboardWatcher.shared.startWatching(for: deviceID)
 
         while !Task.isCancelled {
             do {
@@ -704,7 +704,10 @@ actor Server {
             if !stillConnected { AppState.shared.status = .listening }
         }
         // The poller exists to feed phones; with none left it is just a timer burning cycles.
-        if sessions.isEmpty { await ClipboardWatcher.shared.stopWatching() }
+        // A Disconnect, on either side, has paused the phone; anything else is a drop.
+        if sessions.isEmpty {
+            await ClipboardWatcher.shared.stopWatching(dropped: Store.shared.device(id: deviceID)?.paused == false ? deviceID : nil)
+        }
     }
 
     private func startReportingBattery(to deviceID: String) async {

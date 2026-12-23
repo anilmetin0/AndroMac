@@ -130,21 +130,31 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     /**
      * The app itself came to the front, which is the one moment Android lets it read the
      * clipboard unasked. Sends what is there unless the Mac already has it; no toast, no
-     * notification, because nothing was tapped.
+     * notification, because nothing was tapped. False when there was nothing new.
      */
-    fun sendCurrentClipIfNew() {
-        if (!Link.isConnected || !store.syncClipboard) return
-        val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return
-        if (sensitiveBlocked(clip.description)) return
+    fun sendCurrentClipIfNew(): Boolean {
+        if (!Link.isConnected || !store.syncClipboard) return false
+        val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return false
+        if (sensitiveBlocked(clip.description)) return false
         val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
-        if (text.isEmpty() || text == lastFromMac || text == lastSent) return
+        if (text.isEmpty() || text == lastFromMac || text == lastSent) return false
         if (sendText(text, clip.description) == R.string.clip_sent) clipSent(text)
+        return true
     }
 
     /** This phone's own clipboard is what the Mac holds now, so what the Mac sent before is not. */
     private fun clipSent(text: String) {
         lastSent = text
         lastFromMac = null
+    }
+
+    /** Puts an entry of the history back on this phone's clipboard. */
+    fun copyHere(text: String) {
+        // Marked as the Mac's, so returning to the app does not send it straight back.
+        lastFromMac = text
+        cm.setPrimaryClip(ClipData.newPlainText("AndroMac", text))
+        // Android 13+ confirms a copy itself; a toast on top would say it twice.
+        if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(context, R.string.clip_pasted, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     /**
