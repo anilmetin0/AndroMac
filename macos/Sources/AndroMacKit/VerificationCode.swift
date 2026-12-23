@@ -105,6 +105,12 @@ public enum VerificationCode {
         return result
     }
 
+    /// Only what a code is made of may be typed for the user: a crafted notification cannot make the
+    /// Mac press Return or type a sentence.
+    public static func canType(_ code: String) -> Bool {
+        code.wholeMatch(of: /[A-Za-z0-9-]{1,12}/) != nil
+    }
+
     /// AOSP's rule: the word before the code, at most `reach` characters away, in the same or the
     /// previous sentence; or after it, at most `reach` away, in the same sentence.
     private static func near(_ word: NSRange, _ code: NSRange, in text: NSString) -> Bool {
