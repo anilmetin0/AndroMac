@@ -454,6 +454,11 @@ jobs:
           fi
           {
             if [ "$CHANNEL" = "stable" ]; then
+              # Downloads first, then the app itself. Both apps leave out lines that start with
+              # **Install:** or <sub>, so their update windows show the notes alone.
+              files="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/AndroMac-${VERSION}"
+              echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew and first steps](https://github.com/${GITHUB_REPOSITORY}#install) · [Türkçe değişiklikler](https://github.com/${GITHUB_REPOSITORY}/blob/v${VERSION}/CHANGELOG.tr.md)"; echo
+              echo "<sub><img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/v${VERSION}/docs/images/macos-apps.png\" width=\"720\" alt=\"The phone's apps in the AndroMac window on the Mac\"></sub>"; echo
               echo "## What's new"; echo; echo "$en"; echo
               echo "## Changes in this release"; echo; commits; echo
             else
