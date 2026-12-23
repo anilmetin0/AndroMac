@@ -50,25 +50,30 @@ func bitmap(_ px: Int, draw: (NSRect) -> Void) -> NSBitmapImageRep {
 let markSize = NSSize(width: 67.7, height: 46)
 let phone = NSBezierPath(roundedRect: NSRect(x: 52.5, y: 14.4, width: 15.2, height: 31.6), xRadius: 4.2, yRadius: 4.2)
 
-/// The Mac: its faintly lit screen, its frame and its base. The phone in front
-/// keeps 3 clear around itself.
+/// The Mac: its faintly lit screen, its frame and its base. The lines end round, 3 away from
+/// the phone in front.
 func drawMac() {
     NSGraphicsContext.saveGraphicsState()
-    defer { NSGraphicsContext.restoreGraphicsState() }
     let clear = NSBezierPath(rect: NSRect(x: -5, y: -5, width: 90, height: 70))
     clear.append(NSBezierPath(roundedRect: NSRect(x: 49.5, y: 11.4, width: 40, height: 50), xRadius: 7.2, yRadius: 7.2))
     clear.windingRule = .evenOdd
     clear.addClip()
-
-    let inside = NSBezierPath(roundedRect: NSRect(x: 10, y: 5, width: 44, height: 28), xRadius: 3, yRadius: 3)
     colour(style.mac, 0.12).setFill()
-    inside.fill()
-    let frame = NSBezierPath(roundedRect: NSRect(x: 5, y: 0, width: 54, height: 38), xRadius: 8, yRadius: 8)
-    frame.append(inside)
-    frame.windingRule = .evenOdd
-    colour(style.mac).setFill()
-    frame.fill()
-    NSBezierPath(roundedRect: NSRect(x: 0, y: 41, width: 64, height: 5), xRadius: 2.5, yRadius: 2.5).fill()
+    NSBezierPath(roundedRect: NSRect(x: 10, y: 5, width: 44, height: 28), xRadius: 3, yRadius: 3).fill()
+    NSGraphicsContext.restoreGraphicsState()
+
+    let lines = NSBezierPath()
+    lines.move(to: NSPoint(x: 47, y: 35.5))
+    lines.appendArc(from: NSPoint(x: 7.5, y: 35.5), to: NSPoint(x: 7.5, y: 2.5), radius: 5.5)
+    lines.appendArc(from: NSPoint(x: 7.5, y: 2.5), to: NSPoint(x: 56.5, y: 2.5), radius: 5.5)
+    lines.appendArc(from: NSPoint(x: 56.5, y: 2.5), to: NSPoint(x: 56.5, y: 8.9), radius: 5.5)
+    lines.line(to: NSPoint(x: 56.5, y: 8.9))
+    lines.move(to: NSPoint(x: 2.5, y: 43.5))
+    lines.line(to: NSPoint(x: 47, y: 43.5))
+    lines.lineWidth = 5
+    lines.lineCapStyle = .round
+    colour(style.mac).setStroke()
+    lines.stroke()
 }
 
 func render(_ px: Int) -> Data {
