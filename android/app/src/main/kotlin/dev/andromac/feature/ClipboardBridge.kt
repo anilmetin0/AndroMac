@@ -142,10 +142,10 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
      * intent carries the originating [ClipDescription] when there is one, so a password
      * manager's "share" reaches the same sensitivity check as a copy.
      */
-    fun sendText(text: String, description: ClipDescription? = null): Boolean {
+    fun sendText(text: String, description: ClipDescription? = null, shared: Boolean = false): Boolean {
         if (text.isEmpty() || !store.syncClipboard) return false
         if (sensitiveBlocked(description)) return false
-        val queued = Link.sendConfirmed(Protocol.Clipboard(text, isSensitive(description)))
+        val queued = Link.sendConfirmed(Protocol.Clipboard(text, isSensitive(description), shared))
         if (queued) lastSent = text
         // Sent anyway with the protection off, but a password never lands in the history.
         if (queued && !isSensitive(description)) ClipHistory.add(text, fromMac = false)

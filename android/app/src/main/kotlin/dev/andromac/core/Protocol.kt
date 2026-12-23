@@ -209,7 +209,8 @@ object Protocol {
             }
     }
 
-    class Clipboard(text: String, private val sensitive: Boolean = false) {
+    /** [shared] is the share sheet: the user wants the text on the Mac now, so a link in it opens there. */
+    class Clipboard(text: String, private val sensitive: Boolean = false, private val shared: Boolean = false) {
         private val clipped = text.take(MAX_CLIPBOARD)
         private val timestamp = System.currentTimeMillis()
 
@@ -220,10 +221,10 @@ object Protocol {
                     .put("t", T_CLIPBOARD)
                     .put("text", clipped)
                     .put("ts", timestamp)
-                    .apply { if (sensitive) put("sensitive", true) }
+                    .apply { if (sensitive) put("sensitive", true); if (shared) put("shared", true) }
                     .toString().toByteArray()
             }
-            val marker = if (sensitive) ",\"sensitive\":true" else ""
+            val marker = (if (sensitive) ",\"sensitive\":true" else "") + if (shared) ",\"shared\":true" else ""
             return "{\"t\":\"$T_CLIPBOARD\",\"text\":\"$clipped\",\"ts\":$timestamp$marker}".toByteArray()
         }
     }

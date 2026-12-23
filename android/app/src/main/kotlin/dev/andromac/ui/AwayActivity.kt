@@ -24,6 +24,7 @@ import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -81,6 +82,8 @@ class AwayActivity : ComponentActivity() {
                         Text(stringResource(if (tailscale != null) R.string.away_open else R.string.away_get))
                     }
                 }
+                item { SectionHeader(stringResource(R.string.away_help)) }
+                item { NoteText(stringResource(R.string.away_help_steps)) }
             }
         }
     }

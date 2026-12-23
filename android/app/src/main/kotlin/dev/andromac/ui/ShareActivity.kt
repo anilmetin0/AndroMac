@@ -107,7 +107,9 @@ class ShareActivity : ComponentActivity() {
                     confirmButton = {
                         GuardApproval()
                         Button(onClick = {
-                            val sent = ClipboardBridge(this, store).sendText(text, description)
+                            // The Mac opens a link in it, so the whole text must have been on this screen.
+                            val seen = preview == text.trim()
+                            val sent = ClipboardBridge(this, store).sendText(text, description, shared = seen)
                             done(getString(if (sent) R.string.clip_sent else R.string.clip_offline))
                         }) { Text(stringResource(R.string.share_target)) }
                     },
