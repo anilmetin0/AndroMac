@@ -73,7 +73,11 @@ fun ConnectionCard(
     val dot by animateColorAsState(state.dot, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "dot")
     val body: @Composable () -> Unit = {
         Column(
-            Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(AndroMacSpacing.inCard),
+            Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(
+                start = AndroMacSpacing.inCard, end = AndroMacSpacing.inCard, top = AndroMacSpacing.inCard,
+                // A button's touch area reaches 4 dp past its edge, which already belongs to the margin.
+                bottom = if (buttons.isEmpty() && state.primaryLabel == null) AndroMacSpacing.inCard else AndroMacSpacing.m,
+            ),
             verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {

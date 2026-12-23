@@ -94,6 +94,8 @@ enum Theme {
     /// How far a row's hover highlight reaches past its text column.
     /// What an inset List keeps free on each side of its rows.
     static let listInset: CGFloat = 10
+    /// The left and right edge of a page of cards.
+    static let pageInset = Space.large
     static let highlightBleed: CGFloat = Space.tight + 2
     /// The room inside every card on the panel, so their icons and texts share one column.
     static let cardInset: CGFloat = Space.medium
@@ -451,9 +453,7 @@ enum DockIcon {
         ("", "Navy"), ("graphite", "Graphite"), ("light", "Light"),
     ]
 
-    static func image(_ name: String) -> NSImage? {
-        Bundle.main.url(forResource: "Icon-\(name.isEmpty ? "navy" : name)", withExtension: "png").flatMap(NSImage.init(contentsOf:))
-    }
+    static func image(_ name: String) -> NSImage? { Bundle.main.image(forResource: "Icon-\(name.isEmpty ? "navy" : name)") }
 
     /// AppKit forgets it when the Dock icon goes away with the last window, so every return sets it.
     @MainActor static func apply() {
