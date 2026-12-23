@@ -204,6 +204,7 @@ final class NotificationHistory: ObservableObject {
         let remaining = activeIDs.intersection(updated.map(\.id))
         if remaining.count != activeIDs.count { activeIDs = remaining }
         deleteImages(dropped)
+        NotificationPicture.warm(updated.prefix(1))
         scheduleSave()
     }
 
@@ -288,6 +289,7 @@ final class NotificationHistory: ObservableObject {
             }
             sweepImages()
             prune()
+            NotificationPicture.warm(entries)
             if !fresh.isEmpty { scheduleSave() }        // what arrived before the load was not saved
         }
     }

@@ -789,6 +789,7 @@ actor Server {
                     $0.appVersion = appVersion
                 }
                 FileTransfer.shared.peerReady()
+                if caps.contains("apps") { PhoneApps.shared.refreshIfUnknown(deviceID) }
             }
             await syncAutoConnect(msg["auto_connect"], from: deviceID)
 

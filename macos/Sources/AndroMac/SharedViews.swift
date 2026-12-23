@@ -187,7 +187,8 @@ struct NotificationPicture: View {
     /// instead of sitting on a grey square.
     var body: some View {
         ZStack {
-            if let image {
+            // From memory in the first frame: the panel is rebuilt each time it opens.
+            if let image = Self.cached(entry, pixels: size * scale) ?? image {
                 if fit {
                     Image(decorative: image, scale: scale)
                         .resizable()
@@ -242,10 +243,26 @@ struct NotificationPicture: View {
     }
     @MainActor private static var sizes: [String: CGSize] = [:]
 
+    private static func key(_ name: String, _ pixels: CGFloat) -> NSString { "\(name)@\(Int(pixels))" as NSString }
+
+    @MainActor
+    private static func cached(_ entry: NotificationHistory.Entry, pixels: CGFloat) -> CGImage? {
+        entry.image.flatMap { cache.object(forKey: key($0, pixels)) }
+    }
+
+    /// Reads the newest thumbnails before the panel or the window is opened.
+    @MainActor
+    static func warm(_ entries: some Collection<NotificationHistory.Entry>) {
+        let scale = NSScreen.main?.backingScaleFactor ?? 2
+        for entry in entries.prefix(12) where entry.image != nil {
+            for size in [NotificationRow.pictureSize, Theme.Size.rowPicture] { Task { _ = await load(entry, pixels: size * scale) } }
+        }
+    }
+
     @MainActor
     private static func load(_ entry: NotificationHistory.Entry, pixels: CGFloat) async -> CGImage? {
         guard let name = entry.image else { return nil }
-        let key = "\(name)@\(Int(pixels))" as NSString
+        let key = key(name, pixels)
         if let hit = cache.object(forKey: key) { return hit }
         let image: CGImage?
         if DemoMode.isOn {
