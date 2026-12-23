@@ -48,7 +48,7 @@ concurrency:
 
 env:
   JAVA_VERSION: "25"
-  ANDROID_PACKAGES: "platforms;android-37.0 build-tools;36.0.0"
+  ANDROID_PACKAGES: "platforms;android-37.2 build-tools;37.0.0"
 
 jobs:
   # The workflows and every shell script: actionlint (with shellcheck on each run: block) and
