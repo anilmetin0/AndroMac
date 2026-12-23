@@ -12,7 +12,7 @@ import CoreAudio
 ///
 /// Nothing is watched until a phone opens its control page, and it stops with the last one.
 @MainActor
-final class MacControl: ObservableObject {
+final class MacControl: NSObject, ObservableObject {
     static let shared = MacControl()
 
     /// macOS lets AndroMac move the pointer and type: Accessibility in Privacy & Security, which
@@ -20,7 +20,7 @@ final class MacControl: ObservableObject {
     @Published private(set) var trusted = CGPreflightPostEventAccess()
 
     private struct Report: Equatable {
-        var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool
+        var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool, track: MacTrack?
     }
 
     private var watchers: [String: Report?] = [:]
@@ -31,7 +31,11 @@ final class MacControl: ObservableObject {
     private var lastClick: (at: Date, point: CGPoint, count: Int)?
     private var scrollRest = CGPoint.zero
 
-    private init() {
+    /// The last one announced, and by which player. Kept from launch on: a player says nothing when asked.
+    private var track: (track: MacTrack, player: String)?
+
+    private override init() {
+        super.init()
         // Sent when any app's Accessibility access changes; the answer is right only a moment later.
         DistributedNotificationCenter.default().addObserver(
             forName: .init("com.apple.accessibility.api"), object: nil, queue: .main
@@ -41,6 +45,29 @@ final class MacControl: ObservableObject {
                 MacControl.shared.refresh()
             }
         }
+    }
+
+    /// Costs nothing while nothing plays: the players call, nothing here asks.
+    func followPlayers() {
+        for name in MacTrack.players.keys {
+            // Without this an app in the background gets them only once it comes forward.
+            DistributedNotificationCenter.default().addObserver(
+                self, selector: #selector(playerChanged), name: .init(name), object: nil, suspensionBehavior: .deliverImmediately)
+        }
+    }
+
+    @objc private func playerChanged(_ note: Notification) {
+        guard let player = MacTrack.players[note.name.rawValue] else { return }
+        if let new = MacTrack(note.userInfo) {
+            // A second player that is only paused does not take over from the one that plays.
+            if let old = track, old.player != player, old.track.playing, !new.playing { return }
+            track = (new, player)
+        } else if track?.player == player { track = nil }
+        report()
+    }
+
+    private var playing: MacTrack? {
+        track.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0.player).isEmpty ? nil : $0.track }
     }
 
     /// A switch in Settings or the Accessibility access changed.
@@ -86,7 +113,7 @@ final class MacControl: ObservableObject {
             if !on, heldBy == deviceID { release() }
             watchSound(!watchers.isEmpty)
             report()
-        case .settings: AppState.shared.showMainWindow(.setting(.control))
+        case .settings: AppState.shared.showMainWindow(.setting(.calls))
         case _ where !Store.shared.macControl || command.needsPointer && !pointerOn: break
         case .volume(let value): setVolume(value)
         case .mute(let on): setMuted(on)
@@ -110,12 +137,16 @@ final class MacControl: ObservableObject {
 
     private func report() {
         guard !watchers.isEmpty else { return }
-        let now = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted)
+        let now = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted,
+                         track: Store.shared.macControl ? playing : nil)
         for (deviceID, last) in watchers where last != now {
             watchers[deviceID] = now
             Task {
                 var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted]
                 message["volume"] = now.volume
+                if let track = now.track {
+                    message["track"] = ["title": track.title, "artist": track.artist, "playing": track.playing] as [String: Any]
+                }
                 await Server.shared.send(message, to: deviceID)
             }
         }

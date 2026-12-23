@@ -168,13 +168,21 @@ object Protocol {
     }
 
     /** What the phone may control on the Mac. [volume] is null for an output without one (HDMI). */
-    data class MacSystem(val allowed: Boolean, val pointer: Boolean, val volume: Int?, val muted: Boolean)
+    data class MacSystem(
+        val allowed: Boolean, val pointer: Boolean, val volume: Int?, val muted: Boolean, val track: MacTrack?,
+    )
+
+    /** What Music or Spotify plays on the Mac. */
+    data class MacTrack(val title: String, val artist: String, val playing: Boolean)
 
     fun readMacSystem(message: JSONObject) = MacSystem(
         allowed = message.optBoolean("allowed"),
         pointer = message.optBoolean("pointer"),
         volume = message.optInt("volume", -1).takeIf { it in 0..100 },
         muted = message.optBoolean("muted"),
+        track = message.optJSONObject("track")?.let {
+            MacTrack(it.optString("title").take(200), it.optString("artist").take(200), it.optBoolean("playing"))
+        }?.takeIf { it.title.isNotEmpty() },
     )
 
     fun macControl(cmd: String) = JSONObject().put("t", T_MAC_CONTROL).put("cmd", cmd)
