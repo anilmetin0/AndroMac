@@ -163,3 +163,9 @@ Bu projelere, belirli bir sıra olmadan teşekkürler:
 - [Shizuku](https://github.com/RikkaApps/Shizuku), Android'in Kablosuz hata ayıklama anahtarını doğrudan açmanın yolunu gösterdiği için
 - [Obtainium](https://github.com/ImranR98/Obtainium) ve [Homebrew](https://brew.sh), mağaza dışında kurmayı ve güncellemeyi kolaylaştırdıkları için
 - AndroMac'i deneyen, sorun bildiren ve kullanan herkese
+
+## Ticari markalar
+
+Android, Google LLC'nin ticari markasıdır. Mac ve macOS, Apple Inc.'in ABD'de ve diğer ülke ve
+bölgelerde tescilli ticari markalarıdır. AndroMac bağımsız bir projedir; bu şirketlerle bağlantısı
+yoktur ve onlar tarafından desteklenmez.
