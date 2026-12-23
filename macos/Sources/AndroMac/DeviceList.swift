@@ -718,7 +718,8 @@ private struct BatterySection: View {
     var body: some View {
         Section("Battery") {
             LabeledContent("Level") { BatteryBadge(percent: battery.level, charging: battery.charging) }
-            LabeledContent("State", value: BatteryLine.label(battery.status))
+            let state = BatteryLine.label(battery.status)
+            LabeledContent("State", value: state.prefix(1).uppercased(with: .current) + state.dropFirst())
             if let left = battery.timeLeft { LabeledContent("Time remaining", value: left) }
             if let celsius = battery.temperature {
                 LabeledContent("Temperature", value: Measurement(value: celsius, unit: UnitTemperature.celsius)
@@ -763,7 +764,7 @@ struct PhonePage: View {
             if let device {
                 Form {
                     Section {
-                        Button { state.requestedTab = .setting(.devices) } label: {
+                        Button { state.follow(.setting(.devices)) } label: {
                             LabeledContent {
                                 Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
                             } label: {

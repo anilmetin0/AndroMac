@@ -61,7 +61,10 @@ struct AndroMacApp: App {
             CommandGroup(after: .toolbar) {
                 Divider()
                 ForEach(Array(MainWindow.Tab.pages.enumerated()), id: \.element) { index, tab in
-                    Button(tab.title, systemImage: tab.symbol) { state.showMainWindow(tab) }
+                    Button(tab.title, systemImage: tab.symbol) {
+                        state.requestedTab = tab
+                        state.showMainWindow(tab)
+                    }
                         .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
                 }
                 Divider()

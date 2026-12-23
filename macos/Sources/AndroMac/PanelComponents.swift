@@ -101,6 +101,49 @@ extension Notification.Name {
     static var open: UUID?
 }
 
+/// How far something moves sideways, with where it is on the screen right now: while it animates, the
+/// state already holds the end. Fingers set down on a moving row or page take it up from there.
+struct Glide: ViewModifier, Animatable {
+    @MainActor final class Shown { var x: CGFloat = 0 }
+    /// Ends the spring under way at the value set with it. Set without an animation, the value would
+    /// come on top of what the spring still had to go, and the thing jumped. Only a spring takes over
+    /// from another one.
+    static let halt = Animation.spring(duration: 0.01)
+
+    var x: CGFloat
+    let shown: Shown
+    /// For a row: how far left of itself it may still be seen, where it fades out.
+    var edge: CGFloat?
+    nonisolated var animatableData: CGFloat {
+        get { x }
+        set { x = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        shown.x = x
+        let swiped = edge != nil && x < 0
+        return content
+            // The row's own trailing controls give way to Clear while it is swiped.
+            .environment(\.swiping, swiped)
+            .offset(x: x)
+            // The part sliding off fades out at the pane's edge instead of being cut there.
+            .mask {
+                if swiped, let edge {
+                    HStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: Theme.Space.small)
+                        Color.black
+                    }
+                    .padding(.leading, -edge)
+                    // Room below for a stack's edges, which hang under the card.
+                    .padding(.bottom, -16)
+                } else {
+                    Rectangle().padding(-40)
+                }
+            }
+    }
+}
+
 private struct SwipeToRemove: ViewModifier {
     let pointer: Bool
     let room: EdgeInsets
@@ -111,6 +154,12 @@ private struct SwipeToRemove: ViewModifier {
     @State private var delta: CGFloat = 0
     @State private var monitor: Any?
     @State private var removing = false
+    @State private var shown = Glide.Shown()
+    /// Whether the two-finger gesture under way moves this row, once it has shown where it is going.
+    /// One that began elsewhere never does: the pointer left that row half way.
+    @State private var gesture = Gesture.other
+    @GestureState private var dragging = false
+    private enum Gesture { case starting, swipe, other }
     /// How far the row would coast if let go now, so a short flick opens or closes it.
     @State private var coast: CGFloat = 0
     /// The window's rows are wider than the panel's.
@@ -132,24 +181,7 @@ private struct SwipeToRemove: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            // The row's own trailing controls give way to Clear while it is swiped.
-            .environment(\.swiping, offset < 0)
-            .offset(x: offset)
-            // The part sliding off fades out at the pane's edge instead of being cut there.
-            .mask {
-                if offset < 0 {
-                    HStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: Theme.Space.small)
-                        Color.black
-                    }
-                    .padding(.leading, -room.leading)
-                    // Room below for a stack's edges, which hang under the card.
-                    .padding(.bottom, -16)
-                } else {
-                    Rectangle().padding(-40)
-                }
-            }
+            .modifier(Glide(x: offset, shown: shown, edge: room.leading))
             .onReceive(NotificationCenter.default.publisher(for: Self.opened)) { note in
                 if note.object as? UUID != id, rest != 0 { close() }
             }
@@ -189,14 +221,18 @@ private struct SwipeToRemove: ViewModifier {
             // The pointer: a drag that starts sideways. A vertical one is left to the list's scroll.
             .simultaneousGesture(
                 DragGesture(minimumDistance: 10)
+                    .updating($dragging) { _, dragging, _ in dragging = true }
                     .onChanged { value in
-                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        guard !removing, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        if delta == 0 { grab() }
                         delta = value.translation.width
                         coast = value.predictedEndTranslation.width - value.translation.width
                     }
                     .onEnded { _ in settle() },
                 including: pointer ? .all : .subviews
             )
+            // A drag the system takes away ends without `onEnded`.
+            .onChange(of: dragging) { if !dragging, delta != 0, !removing { settle() } }
             // Two fingers on the trackpad send scroll events, not a drag: only while the pointer is
             // over this row, and only mostly sideways ones, so the list still scrolls.
             .onHover { inside in
@@ -208,6 +244,7 @@ private struct SwipeToRemove: ViewModifier {
                 } else if !inside, let m = monitor {
                     NSEvent.removeMonitor(m)
                     monitor = nil
+                    gesture = .other
                     if delta != 0 && !removing { settle() }
                 }
             }
@@ -227,6 +264,7 @@ private struct SwipeToRemove: ViewModifier {
 
     private func reset() {
         if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
+        gesture = .other
         delta = 0
         coast = 0
         rest = 0
@@ -236,23 +274,38 @@ private struct SwipeToRemove: ViewModifier {
     private func scrolled(_ event: NSEvent) -> Bool {
         guard event.hasPreciseScrollingDeltas, !removing else { return false }
         // Momentum after the fingers lift is the scroll coasting, not the user.
-        if event.momentumPhase != [] { return delta != 0 }
-        if event.phase == .ended || event.phase == .cancelled {
-            guard delta != 0 else { return false }
+        if event.momentumPhase != [] { return false }
+        let x = event.scrollingDeltaX, y = event.scrollingDeltaY
+        // The fingers' own direction: natural scrolling (inverted) reports it as is.
+        let step = event.isDirectionInvertedFromDevice ? x : -x
+        switch event.phase {
+        case .ended, .cancelled:
+            defer { gesture = .other }
+            guard gesture == .swipe else { return false }
             settle()
             return true
+        case .began: gesture = .starting
+        case .changed: break
+        default: return false
         }
-        guard delta != 0 || abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) * 1.5 else { return false }
-        // The fingers' own direction: natural scrolling (inverted) reports it as is.
-        let step = event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
-        // Nothing to uncover on the other side: that way is the window's Back.
-        guard step < 0 || delta != 0 || rest != 0 else { return false }
+        if gesture == .starting, x != 0 || y != 0 {
+            // Nothing to uncover on the other side: that way is the window's Back.
+            gesture = abs(x) > abs(y) * 1.5 && (step < 0 || rest != 0 || shown.x < 0) ? .swipe : .other
+            if gesture == .swipe { grab() }
+        }
+        guard gesture == .swipe else { return false }
         delta += step
         coast = step * 6
         return true
     }
 
+    /// Takes the row up where it is on the screen, also half way through an animation.
+    private func grab() {
+        if abs(shown.x - rest) > 0.5 { withAnimation(Glide.halt) { rest = shown.x } }
+    }
+
     private func settle() {
+        guard !removing else { return }
         let end = offset
         let open = -(end + coast) >= Self.reveal / 2
         delta = 0
@@ -267,10 +320,12 @@ private struct SwipeToRemove: ViewModifier {
     }
 
     private func close() {
+        guard !removing else { return }
         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { rest = 0 }
     }
 
     private func remove() {
+        guard !removing else { return }
         removing = true
         withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -width - room.leading }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
@@ -814,8 +869,13 @@ struct NotificationRow: View {
         .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
+            // Opened, its edges fold it again; the text in it can be selected.
             card(Color(nsColor: hovered && !open ? .tertiarySystemFill : .quaternarySystemFill))
+                .onTapGesture(perform: tapped)
         }
+        // Folded, the whole card is one button, its edges and the picture's column too.
+        .contentShape(Rectangle())
+        .gesture(TapGesture().onEnded(tapped), including: open ? .subviews : .all)
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         // One view folded and opened, so the thumbnail itself grows into the picture.
@@ -823,6 +883,7 @@ struct NotificationRow: View {
             if let frame = layout.picture {
                 NotificationPicture(entry: entry, size: max(frame.width, frame.height), box: frame.size)
                     .offset(x: frame.minX, y: frame.minY)
+                    .allowsHitTesting(false)
             }
         }
         // The close button on the top-left corner, where Notification Center puts it.
@@ -904,8 +965,6 @@ struct NotificationRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: tapped)
             .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
             .accessibilityHint(Text("Shows the whole notification"))
             if let code { copyCode(code) }
@@ -937,6 +996,7 @@ struct NotificationRow: View {
         return VStack(alignment: .leading, spacing: Theme.Space.small) {
             HStack(alignment: .top, spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
+                    .onTapGesture(perform: onToggle)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .top, spacing: Theme.Space.tight) {
                         header(lines: 2)
@@ -1130,6 +1190,7 @@ struct ClipRow: View {
                         .fixedSize()
                     }
                 }
+                .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
                 // A double click copies, as a double click opens elsewhere; the first click's
                 // unfolding is undone.

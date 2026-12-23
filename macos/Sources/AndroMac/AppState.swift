@@ -256,20 +256,40 @@ final class AppState: ObservableObject {
         refocus()
     }
 
-    /// Which tab the window opened from the panel should show.
+    /// The page the window shows. Picked in the sidebar it stands on its own: there is no way back from
+    /// one list to another, only from a page that a link opened (`follow`).
     @Published var requestedTab: MainWindow.Tab = .notifications {
         didSet {
-            guard requestedTab != oldValue, !travelling else { return }
-            visitedBefore = visitedBefore.suffix(29) + [oldValue]
+            guard requestedTab != oldValue else { return }
+            // The window had grown for the settings beside the last page: a page without any goes back
+            // to the width it had, instead of standing in the middle of the wider window.
+            if pageSettingsShown, requestedTab.settings == nil {
+                MainWindow.toggleSettings(self, animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            }
+            guard !travelling else { return }
+            visitedBefore = []
             visitedAfter = []
         }
     }
-    /// The window's pages before and after this one, for Back and Forward.
+    /// The pages the user came through to this one, and those they went back from.
     @Published private(set) var visitedBefore: [MainWindow.Tab] = []
     @Published private(set) var visitedAfter: [MainWindow.Tab] = []
     private var travelling = false
 
+    /// A page's settings beside it are one step further in than the page.
+    private var insideSettings: Bool { pageSettingsShown && requestedTab.settings != nil }
+    var canGoBack: Bool { !visitedBefore.isEmpty || insideSettings }
+
+    /// Opens a page from a link on the one that is showing.
+    func follow(_ page: MainWindow.Tab) {
+        guard page != requestedTab else { return }
+        visitedBefore.append(requestedTab)
+        visitedAfter = []
+        travel(to: page)
+    }
+
     func goBack() {
+        if insideSettings { return MainWindow.toggleSettings(self, animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) }
         guard let page = visitedBefore.popLast() else { return }
         visitedAfter.append(requestedTab)
         travel(to: page)
@@ -305,7 +325,8 @@ final class AppState: ObservableObject {
     /// single call; the order matters: Dock policy first, then activation, then the window, then
     /// making it key. When the window closes, AppDelegate returns the policy to .accessory.
     func showMainWindow(_ tab: MainWindow.Tab) {
-        requestedTab = tab.page
+        // From the window itself it is a link; from the panel or a notification, a fresh start.
+        if NSApp.keyWindow?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true { follow(tab.page) } else { requestedTab = tab.page }
         if tab.page != tab { pageSettingsShown = true }
         present(AndroMacApp.mainWindowID) { self.openMainWindow?() }
     }

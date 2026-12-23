@@ -166,7 +166,7 @@ struct MainWindow: View {
                     Button("Back", systemImage: "chevron.backward", action: state.goBack)
                         .help("Back")
                         .keyboardShortcut("[", modifiers: .command)
-                        .disabled(state.visitedBefore.isEmpty)
+                        .disabled(!state.canGoBack)
                     Button("Forward", systemImage: "chevron.forward", action: state.goForward)
                         .help("Forward")
                         .keyboardShortcut("]", modifiers: .command)
@@ -192,8 +192,6 @@ struct MainWindow: View {
             }
             .onChange(of: state.requestedTab) { query = "" }
         }
-        // The desktop's colour shows through, but a white window behind it must not wash out the text.
-        .translucentWindow()
         // With a page's settings open the window may not get narrower than its three columns:
         // at the old 760 the split view clipped the sidebar and the inspector, and pushed the
         // sidebar off the leading edge and back while it laid out.
@@ -257,7 +255,7 @@ struct MainWindow: View {
     private static let sidebarIdeal: CGFloat = 220
     static let sidebarMax: CGFloat = 240
     /// A page's settings beside its list: the inspector's ideal width, and what the list keeps.
-    static let inspectorWidth: CGFloat = 280
+    static let inspectorWidth: CGFloat = 320
     static let listMinWidth: CGFloat = 420
     static let widthWithSettings = sidebarMax + listMinWidth + inspectorWidth
 
@@ -377,13 +375,19 @@ private struct PageSwipe: ViewModifier {
     @State private var monitor: Any?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// `starting`: the fingers are down and have not moved yet. `leaving`: let go, the page is on its way.
-    private enum Phase { case idle, starting, swiping, leaving }
+    @State private var shown = Glide.Shown()
+    /// Counts the times the page was let go: an animation that was interrupted ends too.
+    @State private var turn = 0
+
+    /// `starting`: the fingers are down and have not moved yet. `leaving`: let go, the page is on its
+    /// way out. `returning`: on its way back, and fingers set down again take it up. `settings`: the
+    /// settings beside the page are what Back closes.
+    private enum Phase { case idle, starting, swiping, leaving, returning, settings }
 
     func body(content: Content) -> some View {
         content
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max(1, $0) }
-            .offset(x: reduceMotion ? 0 : moved)
+            .modifier(Glide(x: reduceMotion ? 0 : moved, shown: shown))
             .opacity(1 - min(1, abs(moved) / width) * 0.7)
             // The trackpad's tick where letting go starts to change the page.
             .sensoryFeedback(.alignment, trigger: passed) { _, _ in phase == .swiping }
@@ -407,15 +411,35 @@ private struct PageSwipe: ViewModifier {
         switch event.phase {
         case .began, .changed:
             // Only as the fingers set off: a list being scrolled never turns into a swipe half way.
-            if event.phase == .began { if phase == .leaving { return false } else { phase = .starting } }
-            if phase == .starting, x != 0 || y != 0 { phase = starts(event) ? .swiping : .idle }
+            if event.phase == .began {
+                if phase == .leaving { return false }
+                if phase == .returning, !reduceMotion, abs(shown.x) > 1 {
+                    withAnimation(Glide.halt) { moved = shown.x }
+                    phase = .swiping
+                } else {
+                    phase = .starting
+                }
+            }
+            if phase == .starting, x != 0 || y != 0 {
+                phase = !starts(event) ? .idle : x > 0 && state.pageSettingsShown && state.requestedTab.settings != nil ? .settings : .swiping
+                coast = 0
+            }
+            if phase == .settings {
+                // Nothing to drag along: the column closes with the window, once the swipe is meant.
+                coast += x
+                if coast > 40 { phase = .idle; coast = 0; state.goBack() }
+                return true
+            }
             guard phase == .swiping else { return false }
             // The other way there is nothing to go to.
             moved = min(state.visitedBefore.isEmpty ? 0 : width, max(state.visitedAfter.isEmpty ? 0 : -width, moved + x))
             coast = x * 6
             return true
         case .ended, .cancelled:
-            guard phase == .swiping else { phase = phase == .leaving ? .leaving : .idle; return false }
+            guard phase == .swiping else {
+                if phase == .starting || phase == .settings { phase = .idle; coast = 0 }
+                return false
+            }
             finish(going: event.phase == .ended && passed)
             return true
         default:
@@ -429,18 +453,21 @@ private struct PageSwipe: ViewModifier {
         let fingersRight = back == event.isDirectionInvertedFromDevice
         return abs(x) > abs(event.scrollingDeltaY) * 1.5 && NSEvent.isSwipeTrackingFromScrollEventsEnabled
             && event.window?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true
-            && !(back ? state.visitedBefore : state.visitedAfter).isEmpty
+            && (back ? state.canGoBack : !state.visitedAfter.isEmpty)
             && (SwipeRow.under == nil || (fingersRight && SwipeRow.open != SwipeRow.under))
             && !scrollsSideways(at: event)
     }
 
     private func finish(going: Bool) {
         let back = moved > 0
-        phase = .leaving
+        phase = going ? .leaving : .returning
+        turn += 1
+        let turn = turn
         withAnimation(reduceMotion ? nil : going ? .easeOut(duration: 0.16) : Theme.Motion.unfold) {
             moved = going ? (back ? width : -width) : 0
             coast = 0
         } completion: {
+            guard turn == self.turn, phase == .leaving || phase == .returning else { return }
             phase = .idle
             guard going else { return }
             if back { state.goBack() } else { state.goForward() }
@@ -550,13 +577,6 @@ private struct PageSettings: ViewModifier {
                     }
                 }
             }
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func translucentWindow() -> some View {
-        if #available(macOS 15.0, *) { containerBackground(.ultraThickMaterial, for: .window) } else { self }
     }
 }
 
