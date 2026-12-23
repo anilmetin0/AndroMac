@@ -537,6 +537,9 @@ sorun var demektir; bir issue aç. Ayrıntılar [ENERGY.md](ENERGY.md)'de (İngi
 <td colspan="4" align="center"><img src="images/macos-window.png" alt="macOS'ta AndroMac ana penceresi" width="640"></td>
 </tr>
 <tr>
+<td colspan="4" align="center"><img src="images/macos-files.png" alt="macOS'ta Dosyalar sayfası, gönderilen ve alınan dosyalarla" width="640"></td>
+</tr>
+<tr>
 <td colspan="4" align="center"><img src="images/macos-apps.png" alt="macOS'ta Uygulamalar sayfası, telefondaki uygulamalarla" width="640"></td>
 </tr>
 <tr>

@@ -537,13 +537,16 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 <td colspan="4" align="center"><img src="images/macos-window.png" alt="The AndroMac main window on macOS" width="640"></td>
 </tr>
 <tr>
+<td colspan="4" align="center"><img src="images/macos-files.png" alt="The Files page on macOS, with files sent and received" width="640"></td>
+</tr>
+<tr>
 <td colspan="4" align="center"><img src="images/macos-apps.png" alt="The Apps page on macOS, with the phone's apps" width="640"></td>
 </tr>
 <tr>
 <td colspan="4" align="center"><img src="images/macos-settings.png" alt="Settings on macOS, General" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls &amp; screen" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls, screen &amp; control" width="640"></td>
 </tr>
 </table>
 
