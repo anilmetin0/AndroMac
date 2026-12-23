@@ -150,7 +150,7 @@
     <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
     <string name="settings_mac_address_save">Kaydet</string>
     <string name="help_away">Evden uzaktayken</string>
-    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
+    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_live">Canlı etkinlikler</string>
@@ -469,4 +469,6 @@
     <string name="away_get">Tailscale’i indir</string>
     <string name="away_ready">Hazır</string>
     <string name="away_set_up">Kur</string>
+    <string name="away_help">Bağlanmıyorsa</string>
+    <string name="away_help_steps">Mac’te: Tailscale ayarlarında “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.\n\nTelefonda: Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı.\n\nUzun bir yolculuktan önce: Tailscale’in Machines sayfasında iki cihaz için de “Disable Key Expiry” seç. Yoksa Tailscale bir süre sonra oturumu kapatır.\n\nYeni bir Tailscale hesabında başka ayar gerekmez.</string>
 </resources>

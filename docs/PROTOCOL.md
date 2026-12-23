@@ -271,6 +271,8 @@ its display on the connection card and ongoing notification and defaults to on.
 ```
 `sensitive` is present only when the phone's clip carried its sensitive marker. The Mac then pastes it
 with `org.nspasteboard.ConcealedType` and keeps it out of its history.
+`"shared":true` is present only when the user sent the text from the phone's share sheet. The Mac then also
+opens the first `http` or `https` link in it, unless that is switched off or the text is `sensitive`.
 Only `text/plain` is sent. Empty text is not sent, and anything above 64 KiB is truncated.
 
 Sensitive content can be held back in either direction. Password managers and OTP fields mark the

@@ -158,7 +158,7 @@
     <string name="settings_mac_address_invalid">Enter an address and a valid port. You can omit the port if it is already known.</string>
     <string name="settings_mac_address_save">Save</string>
     <string name="help_away">Away from home</string>
-    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Phones and enter it in Settings → Advanced → Mac address.</string>
+    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Away from home and enter it in Settings → Advanced → Mac address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
     <string name="settings_live">Live activities</string>
@@ -482,4 +482,6 @@
     <string name="away_get">Get Tailscale</string>
     <string name="away_ready">Ready</string>
     <string name="away_set_up">Set up</string>
+    <string name="away_help">If it does not connect</string>
+    <string name="away_help_steps">On the Mac: Allow incoming connections must be on in Tailscale’s settings. It is on by default.\n\nOn the phone: AndroMac must not be selected under Tailscale → App-based split tunneling.\n\nBefore a long trip: choose Disable Key Expiry for both devices on Tailscale’s Machines page, or Tailscale signs them out after a while.\n\nA new Tailscale account needs no other setting.</string>
 </resources>
