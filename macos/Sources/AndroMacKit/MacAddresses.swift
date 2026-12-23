@@ -64,6 +64,12 @@ public struct MacAddresses: Codable, Equatable, Sendable {
         return address.isLoopback || address.isLinkLocal || ((address.rawValue.first ?? 0) & 0xFE) == 0xFC
     }
 
+    public static func isLoopback(_ host: NWEndpoint.Host) -> Bool {
+        if let bytes = ipv4Bytes(host) { return bytes[0] == 127 }
+        guard case .ipv6(let address) = host else { return false }
+        return address.isLoopback
+    }
+
     /// IPv4 can arrive as an IPv4-mapped address on the dual-stack listener.
     public static func ipv4Bytes(_ host: NWEndpoint.Host) -> [UInt8]? {
         switch host {

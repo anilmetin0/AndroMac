@@ -138,16 +138,28 @@ click **Pair**.
 
 ### Away from home
 
-Pair on the same Wi-Fi first. Then open **Settings → Away from home** on the phone, or
-**Settings → Phones → Away from home** on the Mac, and follow the steps there:
+Pair on the same Wi-Fi first. Then, on the Mac, turn on **Settings → Phones → Away from home → Reach this Mac
+from anywhere** and let the phone connect once at home. From then on it finds the Mac on mobile data or any
+other Wi-Fi, without a VPN or an account. This needs macOS 14.5 or later.
+
+A sleeping Mac cannot be reached. **Keep this Mac awake on power**, on the same page, stops it from
+sleeping by itself while it is plugged in. Closing the lid still puts it to sleep.
+
+The two devices are connected by [iroh](https://www.iroh.computer), directly when their networks allow it and
+otherwise through one of its servers. Those servers see the internet addresses of both and how much is sent.
+They cannot read it: AndroMac's own encryption, with the keys from pairing, runs inside. With the switch off,
+which is the default, AndroMac never contacts them. On mobile data, files and pictures count toward your plan.
+Screen mirroring needs the phone and the Mac on the same network.
+
+#### With your own VPN
+
+If you would rather use a network of your own, leave the switch off and follow the steps under **Use your own
+VPN instead**:
 
 1. Install Tailscale on the phone and the Mac and sign in to both with the same account. Another VPN of
    your own works too.
 2. Connect once with the VPN on at both ends. The phone learns the Mac’s VPN address by itself.
 3. Leave home. With the VPN on and the Mac awake, the phone finds the Mac.
-
-A sleeping Mac cannot be reached. **Keep this Mac awake on power**, on the same page on the Mac, stops it from
-sleeping by itself while it is plugged in. Closing the lid still puts it to sleep.
 
 Nothing is opened to the internet, and AndroMac’s own encryption stays on inside the VPN.
 
@@ -159,8 +171,8 @@ A new Tailscale account needs no other setting. If the phone still does not conn
   Expiry** for both on its [Machines page](https://console.tailscale.com/admin/machines) before a long trip.
 - If you changed Tailscale's access rules, they let the phone reach the Mac.
 
-You can also give the phone the address yourself. On the Mac, open **Settings → Phones → Away from home → If it
-does not connect** and copy the VPN address with its port. On your phone, go to **Settings →
+You can also give the phone the address yourself. On the Mac, open **Settings → Phones → Away from home → If the
+VPN does not connect** and copy the VPN address with its port. On your phone, go to **Settings →
 Advanced → Mac address**, paste it and tap **Save**. You can also enter a MagicDNS hostname.
 If you specify an IPv6 address with a port, use `[address]:port`. Clear the field to return to
 automatic discovery.
@@ -375,7 +387,7 @@ Settings → Support → About. Copy the whole string into bug reports.
 | File transfer | **Receive files from the Mac** and **Accept files automatically** (on by default). Files go to Downloads. To send, use any app's share sheet. |
 | Messages | Turns Messages on the Mac on or off (off by default) and asks for SMS access. Contacts access is optional and only puts names to numbers. |
 | Calls on your Mac | Asks for Nearby devices. Once it is allowed, the row opens Android's Bluetooth settings. See [Bluetooth calls](#bluetooth-calls). |
-| Away from home | The three steps for using AndroMac over a VPN, each marked when it is done. See [Away from home](#away-from-home). |
+| Away from home | Whether the Mac can be reached from anywhere, and the three steps for a VPN of your own, each marked when it is done. See [Away from home](#away-from-home). |
 | Setup guide | The first-launch setup again. See [First launch](#first-launch). |
 | App icon | Navy, graphite or light. It changes when you leave AndroMac. Some launchers drop the home screen shortcut when it changes; add it again. |
 | Language | Android's per-app language picker, with English and Turkish. |
@@ -405,7 +417,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list.
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
 | Phones | Every paired phone with its status and when it was last seen, and **Forget**, then this Mac’s name. **Battery** has the switch for the phone's battery, the full and low battery alerts and the low-battery level (10, 15, 20 or 30 percent). A QR code downloads the app on the phone; it is first on the page until one is paired. |
-| Phones, away from home | The steps for a VPN, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
+| Phones, away from home | Reaching this Mac from anywhere, keeping it awake, the steps for a VPN of your own, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
 | App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. |
 | Sync & sharing | The notification and clipboard settings in one place, **Receive files**, **Accept files automatically** (on by default) and the folder, and **Show what’s playing on the phone**. |
 | Live Activities | Whether they show, whether they show in the menu bar, and a switch for each app that has sent one. See [Live Activities](#live-activities). |
@@ -449,7 +461,8 @@ match is refused. If a saved key changes, AndroMac warns you instead of acceptin
 
 What goes where:
 
-- Sync data goes directly between your phone and Mac over Wi-Fi or your own VPN. The update
+- Sync data goes directly between your phone and Mac over Wi-Fi or your own VPN. Only with **Reach this Mac from
+  anywhere** on, it can pass through iroh’s servers, encrypted so that they cannot read it. The update
   check and update downloads go to GitHub.
 - For each app, the notification setting decides what leaves the phone: everything (Full), only
   the app name (Title only), or nothing (Off). Clipboard text marked as sensitive, for example by

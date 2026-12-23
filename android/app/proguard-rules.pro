@@ -6,3 +6,8 @@
 
 # Started by name over adb (core/WallpaperPrinter.kt)
 -keep class dev.andromac.core.WallpaperPrinter { public static void main(java.lang.String[]); }
+
+# iroh (net/Remote.kt) is called by name through JNA
+-keep class computer.iroh.** { *; }
+-keep class com.sun.jna.** { *; }
+-dontwarn java.awt.**

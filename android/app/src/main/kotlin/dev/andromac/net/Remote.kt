@@ -1,0 +1,118 @@
+package dev.andromac.net
+
+import android.content.Context
+import android.util.Log
+import computer.iroh.Connection
+import computer.iroh.Endpoint
+import computer.iroh.EndpointAddr
+import computer.iroh.EndpointId
+import computer.iroh.EndpointOptions
+import computer.iroh.IrohAndroid
+import computer.iroh.SecretKey
+import computer.iroh.presetN0
+import dev.andromac.core.Crypto
+import dev.andromac.core.Link
+import dev.andromac.core.Protocol
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.security.PrivateKey
+import kotlin.concurrent.thread
+
+/**
+ * Dials the Mac from another network without a VPN (docs/PROTOCOL.md §7), once its owner turned that on.
+ *
+ * iroh finds a direct path or passes the bytes through a relay. It only carries them: what comes back is
+ * a socket like any other, over which [dev.andromac.core.Session] runs the same pinned handshake as on
+ * the local network. Nothing of iroh is loaded or running unless a dial is under way or up.
+ */
+internal object Remote {
+    private val ALPN = "andromac/1".toByteArray()
+    private const val DIAL_TIMEOUT_MS = 15_000L
+
+    // The key follows from this phone's identity, so there is no second secret to keep.
+    private fun secret(identity: PrivateKey) = Crypto.hkdf(ByteArray(32), identity.encoded, "AndroMac iroh", 32)
+
+    /** This phone's iroh key as hex, which the Mac lets in. */
+    fun id(identity: PrivateKey): String? = runCatching {
+        SecretKey.fromBytes(secret(identity)).use { key -> key.public().use { it.toBytes().toHexString() } }
+    }.getOrElse { Log.w(Link.TAG, "iroh is not available", it); null }
+
+    fun dial(context: Context, mac: Protocol.Remote, identity: PrivateKey): Socket? {
+        val id = mac.id ?: return null
+        return try {
+            IrohAndroid.installAndroidContext(context.applicationContext)
+            runBlocking {
+                val endpoint = Endpoint.bind(EndpointOptions(preset = presetN0(), secretKey = secret(identity)))
+                val connection = withTimeoutOrNull(DIAL_TIMEOUT_MS) {
+                    runCatching { endpoint.connect(EndpointAddr(EndpointId.fromString(id), mac.relay, emptyList()), ALPN) }.getOrNull()
+                }
+                if (connection == null) {
+                    endpoint.shutdown()
+                    endpoint.close()
+                    null
+                } else carry(endpoint, connection)
+            }
+        } catch (e: Exception) {
+            Log.i(Link.TAG, "no way in from this network (${e.javaClass.simpleName})")
+            null
+        } catch (e: LinkageError) {
+            Log.w(Link.TAG, "iroh is not available", e)
+            null
+        }
+    }
+
+    /** A socket whose other end is the stream to the Mac. Closing either ends both, and iroh with them. */
+    private suspend fun carry(endpoint: Endpoint, connection: Connection): Socket {
+        val stream = connection.openBi()
+        val (near, far) = pair()
+        fun end() {
+            val _ = runCatching { near.close() }
+            val _ = runCatching { far.close() }
+            val _ = runCatching { connection.close(0, ByteArray(0)) }
+        }
+        val up = thread(name = "remote-up", isDaemon = true) {
+            val _ = runCatching {
+                val input = far.getInputStream()
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    runBlocking { stream.send().writeAll(buffer.copyOf(n)) }
+                }
+            }
+            end()
+        }
+        thread(name = "remote-down", isDaemon = true) {
+            val _ = runCatching {
+                val output = far.getOutputStream()
+                while (true) {
+                    val bytes = runBlocking { stream.recv().read(65536u) }
+                    if (bytes.isEmpty()) break
+                    output.write(bytes)
+                }
+            }
+            end()
+            up.join()
+            val _ = runCatching { runBlocking { endpoint.shutdown() }; endpoint.close() }
+        }
+        return near
+    }
+
+    /** Two ends of one loopback connection. Another app that gets to the port first is turned away. */
+    private fun pair(): Pair<Socket, Socket> = ServerSocket(0, 4, InetAddress.getLoopbackAddress()).use { server ->
+        server.soTimeout = 2_000
+        val near = Socket(server.inetAddress, server.localPort)
+        near.tcpNoDelay = true
+        repeat(8) {
+            val far = server.accept()
+            if (far.port == near.localPort) return near to far.apply { tcpNoDelay = true }
+            far.close()
+        }
+        near.close()
+        throw IOException("loopback port taken")
+    }
+}

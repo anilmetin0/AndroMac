@@ -18,6 +18,8 @@ MACOS="$PWD"
 # The AndroMacKit module must be importable during extraction.
 swift build >/dev/null
 BIN="$(swift build --show-bin-path)"
+# iroh's C module, which IrohLib imports.
+IROH="$(dirname "$(find "$MACOS/.build/artifacts" -path "*macos-arm64*" -name module.modulemap | head -1)")"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -30,7 +32,7 @@ swiftc -c \
     -package-name macos \
     -target "$(uname -m)-apple-macos14.0" \
     -sdk "$(xcrun --show-sdk-path)" \
-    -I "$BIN" -I "$BIN/Modules" \
+    -I "$BIN" -I "$BIN/Modules" -I "$IROH" \
     "$MACOS"/Sources/AndroMac/*.swift
 swiftc -c -application-extension \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \

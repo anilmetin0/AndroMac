@@ -33,9 +33,9 @@ import dev.andromac.ui.components.ValueRow
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.setAndroMacContent
 
-/** How far the way in from outside is set up. AndroMac has no relay: a VPN of the user's own is the way. */
-class AwayState(val vpn: Boolean, val macAddress: String?, val connected: Boolean) {
-    val ready get() = vpn && macAddress != null
+/** How far the way in from outside is set up: the switch on the Mac ([remote]), or a VPN of the user's own. */
+class AwayState(val remote: Boolean, val vpn: Boolean, val macAddress: String?, val connected: Boolean) {
+    val ready get() = remote || vpn && macAddress != null
 }
 
 fun Context.awayState(store: Store): AwayState {
@@ -45,14 +45,15 @@ fun Context.awayState(store: Store): AwayState {
         ?.let { NetworkInfo.isOverlayAddress(it) && (it.address.size == 4 || host.startsWith("fd7a:115c:a1e0:")) } == true
     val last = store.lastEndpoint?.let(NetworkInfo::parseLastEndpoint)?.host
     return AwayState(
+        remote = mac?.remote != null,
         vpn = hasVpn(),
         // An address typed by hand counts: it may be a name only the VPN knows.
         macAddress = mac?.addresses?.addresses?.firstOrNull(::overlay) ?: mac?.manualAddress,
-        connected = Link.isConnected && (overlay(last) || hasVpn() && lanIpv4() == null),
+        connected = Link.isConnected && !Link.isRemote && (overlay(last) || hasVpn() && lanIpv4() == null),
     )
 }
 
-/** Settings → Away from home: three steps, each showing whether it is done. */
+/** Settings → Away from home: the Mac's switch first, then the VPN's three steps, each showing whether it is done. */
 class AwayActivity : ComponentActivity() {
     private lateinit var store: Store
     private var state by mutableStateOf<AwayState?>(null)
@@ -65,6 +66,24 @@ class AwayActivity : ComponentActivity() {
             val away = state ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.help_away), onBack = ::finish) {
                 item { NoteText(stringResource(R.string.away_intro)) }
+                item {
+                    GroupCard {
+                        item {
+                            ValueRow(
+                                stringResource(R.string.away_remote),
+                                stringResource(
+                                    when {
+                                        Link.isConnected && Link.isRemote -> R.string.away_remote_connected
+                                        away.remote -> R.string.away_remote_on
+                                        else -> R.string.away_remote_off
+                                    }
+                                ),
+                            )
+                        }
+                    }
+                }
+                item { NoteText(stringResource(R.string.away_remote_note)) }
+                item { SectionHeader(stringResource(R.string.away_vpn)) }
                 item {
                     GroupCard {
                         item {

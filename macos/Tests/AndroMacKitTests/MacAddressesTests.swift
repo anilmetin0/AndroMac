@@ -39,4 +39,9 @@ struct MacAddressesTests {
             #expect(!MacAddresses.isPrivate(NWEndpoint.Host(host)), "Expected to reject \(host)")
         }
     }
+
+    @Test func loopbackIsOnlyThisMac() {
+        for ip in ["127.0.0.1", "::1", "::ffff:127.0.0.1"] { #expect(MacAddresses.isLoopback(NWEndpoint.Host(ip))) }
+        for ip in ["192.168.1.5", "10.0.0.1", "fe80::1", "example.com"] { #expect(!MacAddresses.isLoopback(NWEndpoint.Host(ip))) }
+    }
 }

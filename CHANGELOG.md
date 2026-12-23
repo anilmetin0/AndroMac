@@ -37,7 +37,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.
-- **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale. Both sides show the steps, mark the ones that are done and say what to check in Tailscale. The Mac can stay awake while it is plugged in.
+- **Away from home.** Turn on **Reach this Mac from anywhere** and a paired phone finds the Mac on mobile data or another Wi-Fi, without a VPN or an account. It is off by default. Your own VPN, such as Tailscale, works too, with the steps shown on both sides. The Mac can stay awake while it is plugged in.
 - **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **Several Macs without a thought.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.
 - **Touch ID after a long break.** The phone's screen and apps open on the Mac only after Touch ID or the password when you have not unlocked both devices for a while. Ask every time or never, if you prefer.

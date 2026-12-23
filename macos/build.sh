@@ -20,6 +20,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources/Licenses"
 cp ../LICENSE "$APP/Contents/Resources/Licenses/AndroMac-LICENSE.txt"
 cp ../NOTICE "$APP/Contents/Resources/Licenses/AndroMac-NOTICE.txt"
+cp ../THIRD-PARTY-IROH.txt "$APP/Contents/Resources/Licenses/"
 
 # Screen mirroring: scrcpy and adb, fetched and checksum-verified by scripts/fetch-scrcpy.sh.
 # Without them the app looks for a Homebrew scrcpy instead, so a plain source build still works.

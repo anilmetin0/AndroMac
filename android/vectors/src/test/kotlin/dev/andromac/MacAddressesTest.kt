@@ -77,4 +77,16 @@ class MacAddressesTest {
             assertFalse(NetworkInfo.isKnockSource(InetAddress.getByName(ip)), ip)
         }
     }
+
+    @Test fun remoteTakesOnlyAWholeKeyAndAnHttpsRelay() {
+        fun read(id: String?, relay: String? = null) =
+            Protocol.readRemote(JSONObject().put("t", "remote").put("id", id).put("relay", relay))
+        val id = "0123456789abcdef".repeat(4)
+        assertEquals(Protocol.Remote(id, "https://relay.example/"), read(id, "https://relay.example/"))
+        assertEquals(Protocol.Remote(id, null), read(id, "http://relay.example/"))
+        assertEquals(Protocol.Remote(id, null), read(id, "https://" + "a".repeat(255)))
+        assertEquals(Protocol.Remote(null, null), read(null))       // switched off on the Mac
+        for (bad in listOf(id.drop(1), id + "0", id.uppercase(), "g".repeat(64))) assertNull(read(bad), bad)
+        assertNull(Protocol.readRemote(JSONObject().put("t", "hello").put("id", id)))
+    }
 }

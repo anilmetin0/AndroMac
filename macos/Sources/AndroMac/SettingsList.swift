@@ -516,7 +516,7 @@ struct SettingsList: View {
         Section {
             SettingLabel(symbol: "lock.shield",
                          title: String(localized: "End-to-end encrypted"),
-                         detail: String(localized: "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service."))
+                         detail: String(localized: "Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud."))
         } footer: {
             Text("Forgetting all phones clears notification and clipboard history on this Mac.").formNote()
         }
@@ -1142,6 +1142,7 @@ private struct MirrorNumber: View {
 private struct AwaySettings: View {
     @EnvironmentObject private var state: AppState
     @State private var stayAwake = Store.shared.stayAwake
+    @State private var remote = Store.shared.remoteAccess
 
     /// Tailscale's two Mac builds, its own site's and the App Store's.
     private var tailscale: URL? {
@@ -1152,8 +1153,26 @@ private struct AwaySettings: View {
     var body: some View {
         let vpn = NetworkInfo.vpnAddress(), tailscale = tailscale
         Section {
-            // Folded: most phones never leave the Mac's own Wi-Fi.
-            TitleDisclosure("Reach this Mac from anywhere") {
+            if #available(macOS 14.5, *) {
+                Toggle(isOn: $remote) {
+                    SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
+                                 detail: String(localized: "On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home."))
+                }
+                .onChange(of: remote) { _, on in
+                    Store.shared.remoteAccess = on
+                    Task { await Server.shared.applyRemoteAccess() }
+                }
+            }
+            Toggle(isOn: $stayAwake) {
+                SettingLabel(symbol: "cup.and.saucer", title: String(localized: "Keep this Mac awake on power"),
+                             detail: String(localized: "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep."))
+            }
+            .onChange(of: stayAwake) { _, on in
+                Store.shared.stayAwake = on
+                StayAwake.apply()
+            }
+            // Folded: only for those who would rather use a network of their own.
+            TitleDisclosure("Use your own VPN instead") {
                 LabeledContent {
                     if vpn == nil {
                         // The first start of Tailscale raises macOS's own questions for its extension and VPN.
@@ -1172,20 +1191,9 @@ private struct AwaySettings: View {
                 }
                 step(2, done: vpn != nil && !state.devices.isEmpty, String(localized: "Connect once with the VPN on"),
                      String(localized: "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself."))
-                Toggle(isOn: $stayAwake) {
-                    step(3, done: stayAwake, String(localized: "Keep this Mac awake on power"),
-                         String(localized: "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep."))
-                }
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .onChange(of: stayAwake) { _, on in
-                    Store.shared.stayAwake = on
-                    StayAwake.apply()
-                }
-                Text("After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.").formNote()
             }
             // A new Tailscale account needs none of this.
-            TitleDisclosure("If it does not connect") {
+            TitleDisclosure("If the VPN does not connect") {
                 LabeledContent {
                     if tailscale != nil { Button("Open its settings") { open("tailscale://navigate/settings") } }
                 } label: {
@@ -1220,6 +1228,8 @@ private struct AwaySettings: View {
             }
         } header: {
             Text("Away from home")
+        } footer: {
+            Text("What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.").formNote()
         }
     }
 

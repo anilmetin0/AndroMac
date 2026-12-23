@@ -35,7 +35,7 @@ final class PhoneWallpaper: ObservableObject {
             images[id] = SealedFile.openSealed(sealed, key: key).flatMap(NSImage.init(data:))
         }
         let colors = Store.shared.pairedDevices.first { $0.id == id }?.about?.colors ?? []
-        guard let phone = AppState.shared.devices.first(where: { $0.id == id }),
+        guard let phone = AppState.shared.devices.first(where: { $0.id == id }), !phone.remote,
               phone.controls.system?.wirelessDebugging == true, asked.insert("\(id) \(colors)").inserted else { return }
         guard let data = await ScreenMirror.shared.wallpaper(host: phone.host).flatMap(NotificationImage.wallpaper),
               let image = NSImage(data: data),

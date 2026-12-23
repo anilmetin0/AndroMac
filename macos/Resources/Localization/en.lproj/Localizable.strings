@@ -31,7 +31,6 @@
 "Accept files from all paired phones without asking" = "Accept files from all paired phones without asking";
 "Advanced" = "Advanced";
 "After a long break" = "After a long break";
-"After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet.";
 "Alarms" = "Alarms";
 "Alert at" = "Alert at";
 "Alert me on low battery" = "Alert me on low battery";
@@ -187,8 +186,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "Full in %@" = "Full in %@";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
@@ -203,9 +202,9 @@
 "History only" = "History only";
 "How AndroMac looks and starts on this Mac" = "How AndroMac looks and starts on this Mac";
 "How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
-"If it does not connect" = "If it does not connect";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
+"If the VPN does not connect" = "If the VPN does not connect";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default.";
 "in use" = "in use";
 "Incoming call" = "Incoming call";
@@ -303,6 +302,7 @@
 "On" = "On";
 "On a call" = "On a call";
 "On at this Mac: %@" = "On at this Mac: %@";
+"On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home." = "On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home.";
 "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling.";
 "On the phone, open AndroMac and tap Control Mac." = "On the phone, open AndroMac and tap Control Mac.";
 "On the phone, open AndroMac → Permissions." = "On the phone, open AndroMac → Permissions.";
@@ -338,7 +338,7 @@
 "Options" = "Options";
 "Orange" = "Orange";
 "Pair" = "Pair";
-"Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN.";
+"Pair once on Wi-Fi. The phone then reconnects by itself." = "Pair once on Wi-Fi. The phone then reconnects by itself.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
 "Pair your phone from the menu bar when you're ready" = "Pair your phone from the menu bar when you're ready";
@@ -414,6 +414,7 @@
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
 "Screen Mirroring Settings…" = "Screen Mirroring Settings…";
 "Screen mirroring stopped unexpectedly." = "Screen mirroring stopped unexpectedly.";
+"Screen mirroring works when the phone is on this Mac’s network." = "Screen mirroring works when the phone is on this Mac’s network.";
 "Search app, title or text" = "Search app, title or text";
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";
@@ -474,7 +475,7 @@
 "Stores the key used to recognize this Mac" = "Stores the key used to recognize this Mac";
 "Sync & sharing" = "Sync & sharing";
 "Sync clipboard" = "Sync clipboard";
-"Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service.";
+"Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud." = "Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud.";
 "System" = "System";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
 "Take calls and see the phone’s screen here, or control this Mac from it" = "Take calls and see the phone’s screen here, or control this Mac from it";
@@ -552,6 +553,7 @@
 "Use phone audio" = "Use phone audio";
 "Use shared settings" = "Use shared settings";
 "Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
+"Use your own VPN instead" = "Use your own VPN instead";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
 "Version" = "Version";
@@ -565,6 +567,7 @@
 "What is copied between the phone and this Mac" = "What is copied between the phone and this Mac";
 "What is under way on the phone, shown on this Mac" = "What is under way on the phone, shown on this Mac";
 "What the phone and this Mac share with each other" = "What the phone and this Mac share with each other";
+"What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content." = "What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.";
 "What’s new" = "What’s new";
 "What’s new in AndroMac" = "What’s new in AndroMac";
 "When I copy" = "When I copy";

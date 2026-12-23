@@ -42,6 +42,11 @@ object Link {
     var macSeenOnNetwork: Boolean = false
         internal set
 
+    /** The link up now came through [dev.andromac.net.Remote]. */
+    @Volatile
+    var isRemote: Boolean = false
+        internal set
+
     /**
      * The Macs the last mDNS browse saw, in the order found: Bonjour instance name to the Mac's
      * own TXT `n` (the instance name until it resolves). The screen says which Mac a pairing goes

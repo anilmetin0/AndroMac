@@ -43,7 +43,7 @@
     <string name="onboarding_done">Done</string>
     <string name="onboarding_progress">Step %1$d of %2$d</string>
     <string name="onboarding_welcome_title">Your phone, on your Mac</string>
-    <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, over Wi-Fi or your own VPN</string>
+    <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, at home and away</string>
     <string name="onboarding_required_title">Required permissions</string>
     <string name="onboarding_required_body">AndroMac can\'t connect or mirror notifications without these</string>
     <string name="onboarding_recommended_title">Stay connected</string>
@@ -64,7 +64,7 @@
     <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Off in the app filter.\n• Silent notifications are not sent by default.</string>
     <string name="help_notification_access">Notification access is greyed out</string>
     <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
-    <string name="help_how_it_works">The phone and Mac connect directly over Wi-Fi or your own VPN, such as Tailscale. AndroMac uses no account or cloud service.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the Mac\'s key is pinned on the phone; if that key ever changes the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted, with fresh keys for every session.</string>
+    <string name="help_how_it_works">The phone and Mac connect directly over Wi-Fi or your own VPN, such as Tailscale. Away from home they can also connect without a VPN, if you turn that on: iroh’s servers then help, and cannot read anything. AndroMac uses no account and stores nothing in a cloud.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the Mac\'s key is pinned on the phone; if that key ever changes the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted, with fresh keys for every session.</string>
 
     <!-- header -->
     <string name="back">Back</string>
@@ -112,8 +112,8 @@
     <string name="permission_turn_on_again">Turn on again</string>
     <string name="permission_granted">Granted</string>
     <string name="permission_allow">Allow</string>
-    <string name="disclosure_notifications">AndroMac reads your notifications, with their text and pictures, and sends them to the Mac you paired, also while the app is closed. They travel encrypted and never reach a server.</string>
-    <string name="disclosure_sms">AndroMac reads your texts, with names from your contacts, and sends them to the Mac you paired, also while the app is closed. It sends a text only when you write one on the Mac. They travel encrypted and never reach a server.</string>
+    <string name="disclosure_notifications">AndroMac reads your notifications, with their text and pictures, and sends them to the Mac you paired, also while the app is closed. They travel encrypted, and only that Mac can read them.</string>
+    <string name="disclosure_sms">AndroMac reads your texts, with names from your contacts, and sends them to the Mac you paired, also while the app is closed. It sends a text only when you write one on the Mac. They travel encrypted, and only that Mac can read them.</string>
     <string name="permission_required">Required</string>
     <string name="permission_recommended">Recommended</string>
     <string name="permission_optional">Optional</string>
@@ -160,7 +160,7 @@
     <string name="settings_mac_address_invalid">Enter an address and a valid port. You can omit the port if it is already known.</string>
     <string name="settings_mac_address_save">Save</string>
     <string name="help_away">Away from home</string>
-    <string name="help_away_steps">Pair once on the same Wi-Fi with your VPN on both devices. When you are away, keep Tailscale or your own VPN on both devices. If the phone cannot connect automatically, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac address.</string>
+    <string name="help_away_steps">At home, turn on Settings → Phones → Reach this Mac from anywhere on the Mac and let the phone connect once. After that it finds the Mac on mobile data or another Wi-Fi, without a VPN. If you use your own VPN instead and the phone cannot connect, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
     <string name="settings_live">Live activities</string>
@@ -481,7 +481,13 @@
     <string name="control_display_off">Display off</string>
     <string name="control_waiting">Waiting for the Mac…</string>
     <string name="control_delete">Delete</string>
-    <string name="away_intro">Use AndroMac on mobile data or another Wi-Fi, through a private network between your own devices. Everything stays encrypted between the phone and the Mac.</string>
+    <string name="away_intro">Use AndroMac on mobile data or another Wi-Fi. Everything stays encrypted between the phone and the Mac.</string>
+    <string name="away_remote">Reach the Mac from anywhere</string>
+    <string name="away_remote_off">Off. On the Mac, turn on Settings → Phones → Reach this Mac from anywhere, then let the phone connect once at home</string>
+    <string name="away_remote_on">On. The phone finds the Mac by itself while the Mac is awake</string>
+    <string name="away_remote_connected">Connected from another network</string>
+    <string name="away_remote_note">iroh’s servers help the two devices find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.</string>
+    <string name="away_vpn">Use your own VPN instead</string>
     <string name="away_step_app">A VPN on both devices</string>
     <string name="away_step_app_note">Install Tailscale on the phone and the Mac and sign in with the same account. Another VPN of yours works too.</string>
     <string name="away_step_app_on">VPN is on</string>
@@ -494,7 +500,7 @@
     <string name="away_get">Get Tailscale</string>
     <string name="away_ready">Ready</string>
     <string name="away_set_up">Set up</string>
-    <string name="away_help">If it does not connect</string>
+    <string name="away_help">If the VPN does not connect</string>
     <string name="control_lock">Lock Mac</string>
     <string name="away_help_mac">On the Mac</string>
     <string name="away_help_mac_note">Allow incoming connections must be on in Tailscale’s settings. It is on by default.</string>

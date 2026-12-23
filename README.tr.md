@@ -38,7 +38,7 @@ Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https:/
 - **Mac’in kumandası** — Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
 - **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
 
-Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. Dışarıdayken Tailscale gibi kendi VPN’ini kullanabilirsin. Hesap veya bulut depolama gerekmez.
+Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. Ayarını açarsan evden uzaktayken de bağlanır, VPN gerekmez. Hesap veya bulut depolama gerekmez.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 
@@ -90,8 +90,8 @@ adb install AndroMac-*-android.apk
 3. Listeden Mac'ini seç. Her Mac adıyla ve IP adresiyle görünür.
 4. İki ekranda aynı altı hanenin çıktığını kontrol et ve ikisinde de onayla.
 
-Evden uzaktayken otomatik bağlanmak için Wi-Fi bağlantısı sırasında iki cihazda da VPN’i bir
-kez aç. Adresi elle girmek için [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzaktayken) bölümüne bak.
+Evden uzaktayken kullanmak için Mac’te **Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş**’ı aç ya da kendi
+VPN’ini kullan. Bkz. [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzaktayken).
 
 Her adımın ayrıntısı ve telefon Mac'i bulamazsa ne yapacağın [rehberde](docs/GUIDE.tr.md#kurulum).
 
