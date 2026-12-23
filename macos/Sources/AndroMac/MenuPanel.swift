@@ -177,7 +177,10 @@ struct MenuPanel: View {
             resetPanel()
         }
         // Opening the panel is the Mac-side "app opened" moment; the check itself is opt-in and daily.
+        // The panel lists what is new, so what arrived up to its closing has been seen.
+        .onDisappear { history.markSeen() }
         .onAppear {
+            history.markSeen()
             NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
             if let screen = panelAnchor.view?.window?.screen {
                 visibleHeight = screen.visibleFrame.height

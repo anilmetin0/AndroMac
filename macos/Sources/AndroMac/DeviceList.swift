@@ -337,11 +337,15 @@ struct DeviceCard: View {
                         .foregroundStyle(Theme.detail)
                     }
                     Spacer(minLength: 0)
-                    // The link's own switch stands in the open, across from the state it changes.
-                    if canDisconnect {
-                        Button("Disconnect", action: disconnect).fixedSize().help("It connects again by itself within an hour")
+                    // The link's own switch stands in the open, across from the state it changes, as tall
+                    // as the circle beside it.
+                    HStack(spacing: Theme.Space.small) {
+                        if canDisconnect {
+                            Button("Disconnect", action: disconnect).controlSize(.large).fixedSize()
+                                .help("It connects again by itself within an hour")
+                        }
+                        more
                     }
-                    more
                 }
                 if connected {
                     // The first circle under the name: each stands in the middle of its wider label.
@@ -765,11 +769,12 @@ struct PhonePage: View {
                 Form {
                     Section {
                         Button { state.follow(.setting(.devices)) } label: {
-                            LabeledContent {
-                                Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
-                            } label: {
+                            // Not LabeledContent: it puts the chevron on the first line's baseline.
+                            HStack {
                                 SettingLabel(symbol: "gearshape", title: String(localized: "Phone settings"),
                                              detail: String(localized: "Pairing, battery and alerts"))
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
                             }
                             .contentShape(Rectangle())
                         }

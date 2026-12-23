@@ -44,6 +44,24 @@ final class NotificationHistory: ObservableObject {
         var top: Entry { entries[0] }
     }
 
+    /// When the list was last looked at, in the window or the panel.
+    @Published private(set) var seen: Date = {
+        if DemoMode.isOn { return Date() }      // a demo touches none of the user's settings
+        if let saved = UserDefaults.standard.object(forKey: "notificationsSeen") as? Date { return saved }
+        // The first launch with a count: what is already listed is not new.
+        UserDefaults.standard.set(Date(), forKey: "notificationsSeen")
+        return Date()
+    }()
+
+    /// New since then: the number beside Notifications in the sidebar.
+    var unseen: Int { entries.count { $0.date > seen } }
+
+    func markSeen() {
+        guard unseen > 0 else { return }
+        seen = Date()
+        if !DemoMode.isOn { UserDefaults.standard.set(seen, forKey: "notificationsSeen") }
+    }
+
     private var cachedStacks: [Stack]?
     /// The day's cut moves on its own, so the stacks are worked out again now and then.
     private var stacksAt = Date.distantPast
