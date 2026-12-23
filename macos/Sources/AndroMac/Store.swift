@@ -386,6 +386,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "notificationSound") }
     }
 
+    /// The sound's file name; empty is the system's own.
+    var alertSound: String {
+        get { defaults.string(forKey: "alertSound") ?? "" }
+        set { write(newValue, "alertSound") }
+    }
+
     /// Launch at login. The system is the single source of truth: had we mirrored it into
     /// UserDefaults, the UI would lie once the user turned it off in System Settings.
     var launchAtLogin: Bool { SMAppService.mainApp.status == .enabled }

@@ -631,3 +631,7 @@
 "What is under way on the phone, shown on this Mac" = "Telefonda sürenler bu Mac’te görünür";
 "What the phone and this Mac share with each other" = "Telefonun ve bu Mac’in birbiriyle paylaştıkları";
 "Which notifications come here, and how" = "Hangi bildirimlerin nasıl geleceği";
+
+"Default sound" = "Varsayılan ses";
+"Notification sound" = "Bildirim sesi";
+"Your own go in the Sounds folder of your Library." = "Kendi seslerini Kitaplık içindeki Sounds klasörüne koy.";
