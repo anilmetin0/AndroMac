@@ -163,3 +163,9 @@ Thanks to these projects, in no particular order:
 - [Shizuku](https://github.com/RikkaApps/Shizuku) for showing how to open Android's Wireless debugging switch directly
 - [Obtainium](https://github.com/ImranR98/Obtainium) and [Homebrew](https://brew.sh), which make installing and updating outside the stores easy
 - Everyone who tests AndroMac, reports problems and uses it
+
+## Trademarks
+
+Android is a trademark of Google LLC. Mac and macOS are trademarks of Apple Inc., registered in the
+U.S. and other countries and regions. AndroMac is an independent project and is not affiliated with
+or endorsed by either company.
