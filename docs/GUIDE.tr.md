@@ -136,15 +136,27 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 ### Evden uzaktayken
 
-Önce aynı Wi-Fi ağında eşleştir. Sonra telefonda **Ayarlar → Evden uzaktayken**’i ya da Mac’te
-**Ayarlar → Telefonlar → Evden uzaktayken** bölümünü aç ve adımları izle:
+Önce aynı Wi-Fi ağında eşleştir. Sonra Mac’te **Ayarlar → Telefonlar → Evden uzaktayken → Bu Mac’e her yerden
+ulaş**’ı aç ve telefon evde bir kez bağlansın. Bundan sonra telefon mobil veride ya da başka bir Wi-Fi’da Mac’i
+VPN ve hesap olmadan bulur. Bunun için macOS 14.5 ya da üstü gerekir.
+
+Uyuyan Mac’e ulaşılamaz. Aynı sayfadaki **Güç bağlıyken Mac’i uyanık tut**, Mac fişe takılıyken kendi
+kendine uyumasını önler. Kapağı kapatınca yine uyur.
+
+İki cihazı [iroh](https://www.iroh.computer) bağlar; ağlar izin veriyorsa doğrudan, vermiyorsa kendi
+sunucularından biri üzerinden. Bu sunucular iki tarafın internet adresini ve ne kadar veri gittiğini görür.
+İçeriği okuyamaz: AndroMac’in eşleştirme anahtarlarıyla yaptığı şifreleme bunun içinde sürer. Ayar kapalıyken,
+ki varsayılan budur, AndroMac bu sunuculara hiç bağlanmaz. Mobil veride dosyalar ve resimler kotandan gider.
+Ekran yansıtma için telefon ve Mac aynı ağda olmalı.
+
+#### Kendi VPN’inle
+
+Kendi ağını kullanmak istersen ayarı kapalı bırak ve **Bunun yerine kendi VPN’ini kullan** altındaki adımları
+izle:
 
 1. Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.
 2. İki tarafta da VPN açıkken bir kez bağlan. Telefon Mac’in VPN adresini kendisi öğrenir.
 3. Evden çık. VPN açık ve Mac uyanıkken telefon Mac’i bulur.
-
-Uyuyan Mac’e ulaşılamaz. Mac’te aynı sayfadaki **Güç bağlıyken Mac’i uyanık tut**, Mac fişe takılıyken kendi
-kendine uyumasını önler. Kapağı kapatınca yine uyur.
 
 İnternete hiçbir şey açılmaz, AndroMac’in kendi şifrelemesi VPN’in içinde de sürer.
 
@@ -157,7 +169,7 @@ Yeni bir Tailscale hesabında başka ayar gerekmez. Telefon yine de bağlanmıyo
   **Disable Key Expiry**’yi seç.
 - Tailscale’in erişim kurallarını değiştirdiysen telefonun Mac’e ulaşmasına izin verdiklerinden emin ol.
 
-Adresi telefona kendin de verebilirsin. Mac’te **Ayarlar → Telefonlar → Evden uzaktayken → Bağlanamıyorsan**
+Adresi telefona kendin de verebilirsin. Mac’te **Ayarlar → Telefonlar → Evden uzaktayken → VPN bağlanmıyorsa**
 altında VPN adresini bağlantı noktasıyla birlikte kopyala.
 Telefonda **Ayarlar → Gelişmiş → Mac adresi** alanına yapıştır ve **Kaydet**’e dokun. MagicDNS
 adını da girebilirsin. IPv6 adresine bağlantı noktası eklemek için `[adres]:port` biçimini kullan.
@@ -379,7 +391,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Dosya aktarımı | **Mac'ten dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
 | Mac'te aramalar | Yakındaki cihazlar iznini ister. İzin verilince satır Android'in Bluetooth ayarlarını açar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
-| Evden uzaktayken | AndroMac'i VPN üzerinden kullanmanın üç adımı; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
+| Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve kendi VPN'in için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
 | Uygulama simgesi | Lacivert, grafit ya da açık. AndroMac'ten çıkınca değişir. Bazı ana ekranlar kısayolu kaldırır; yeniden ekle. |
 | Dil | Android'in uygulama başına dil seçicisi; İngilizce ve Türkçe. |
@@ -408,7 +420,7 @@ sayfanın ayarlarını listenin yanında açar.
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster**, görünüm, vurgu rengi, **Uygulama simgesi** (lacivert, grafit ya da açık; çalışırken Dock'ta ve AndroMac'in kendi pencerelerinde, Finder'da lacivert kalır) ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
 | Telefonlar | Eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile; ardından bu Mac’in adı. **Pil** telefonun pilini gösteren anahtarı, tam şarj ve düşük pil uyarılarını ve uyarı düzeyini (%10, %15, %20 ya da %30) taşır. Bir QR kod uygulamayı telefona indirir; telefon eşleşene kadar sayfanın en üstündedir. |
-| Telefonlar, evden uzaktayken | VPN adımları, Tailscale’de bakılacaklar ve bu Mac’in kopyalanabilir adresleri. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
+| Telefonlar, evden uzaktayken | Bu Mac’e her yerden ulaşma, uyanık tutma, kendi VPN’in için adımlar, Tailscale’de bakılacaklar ve bu Mac’in kopyalanabilir adresleri. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. |
 | Eşitleme ve paylaşım | Bildirim ve pano ayarları bir arada, **Dosya al**, **Dosyaları otomatik kabul et** (varsayılan açık) ve klasör, **Telefonda ne çaldığını göster**. |
 | Canlı Etkinlikler | Görünüp görünmeyecekleri, menü çubuğunda gösterilip gösterilmeyecekleri ve canlı etkinlik göndermiş her uygulama için bir anahtar. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
@@ -452,7 +464,8 @@ reddedilir. Kayıtlı bir anahtar değişirse AndroMac onu kabul etmez, seni uya
 
 Ne nereye gider:
 
-- Eşitlenen veriler Wi-Fi veya kendi VPN’in üzerinden doğrudan telefonla Mac arasında gider. GitHub’a
+- Eşitlenen veriler Wi-Fi veya kendi VPN’in üzerinden doğrudan telefonla Mac arasında gider. Yalnız
+  **Bu Mac’e her yerden ulaş** açıkken, okunamayacak biçimde şifreli olarak iroh’un sunucularından geçebilir. GitHub’a
   güncelleme denetimi ve güncelleme indirmeleri gider.
 - Telefondan ne çıkacağını her uygulamanın bildirim ayarı belirler: her şey (Tam), yalnızca
   uygulamanın adı (Sadece başlık) ya da hiçbir şey (Kapalı). Parola yöneticisi gibi uygulamaların

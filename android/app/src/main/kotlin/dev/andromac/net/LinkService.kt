@@ -103,7 +103,7 @@ class LinkService : Service() {
     /** The open session. If onDestroy does not close the socket, the read loop lives on for another 300 s. */
     @Volatile private var current: Session? = null
     /** Includes an in-progress TCP connect or handshake, so network loss can interrupt it too. */
-    private data class BoundSocket(val socket: Socket, val network: Network?)
+    private data class BoundSocket(val socket: Socket, val network: Network?, val remote: Boolean = false)
     @Volatile private var connection: BoundSocket? = null
 
     /** Android did not let this start go to the foreground; see [onCreate]. */
@@ -315,7 +315,7 @@ class LinkService : Service() {
                 await(rest)                  // or until Connect, here or on the Mac
                 continue
             }
-            if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty()) {
+            if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty() && !remoteReady()) {
                 Link.setState(Link.State.Searching)
                 note(getString(R.string.onboarding_step2_none))
                 await(0)                     // indefinite: the network callback wakes it
@@ -346,8 +346,10 @@ class LinkService : Service() {
                         pairingRequested = false
                         pairTarget = null
                         Link.macSeenOnNetwork = true
-                        val host = s.inetAddress.hostAddress.orEmpty()
-                        val endpoint = NetworkInfo.Endpoint(host, s.port).toString()
+                        val remote = connection?.remote == true
+                        Link.isRemote = remote
+                        val host = s.inetAddress.hostAddress.orEmpty().takeUnless { remote }
+                        val endpoint = host?.let { NetworkInfo.Endpoint(it, s.port).toString() }
                         refusedEndpoint = null
                         // Reached over a VPN, the LAN this phone is on says nothing about the Mac's.
                         val onLan = connection?.network?.let { it in lanNetworks } == true
@@ -451,6 +453,9 @@ class LinkService : Service() {
             }
         }
 
+        // On a network that is not the Mac's there is nothing to browse for first.
+        if (!knownLAN || lan == null) remote(name)?.let { yield(it) }
+
         // Keep the existing mDNS schedule and immediate browse on the first cached-port refusal.
         val scheduled = ReconnectPolicy.shouldBrowse(cached != null, attempt, knownLAN)
         attempt++
@@ -478,6 +483,20 @@ class LinkService : Service() {
                 yield(Dial(it, peer.name, peer, ordered.subList(index + 1, ordered.size)))
             }
         }
+        // The phone is home and the Mac is not. As seldom as the browse: most often it only sleeps.
+        if (knownLAN && lan != null) remote(name)?.let { yield(it) }
+    }
+
+    /** The Mac offers a way in from other networks, and this phone has one to go out on. */
+    private fun remoteReady() = store.activeMac?.remote != null &&
+        getSystemService(ConnectivityManager::class.java).activeNetwork != null
+
+    private fun remote(name: String): Dial? {
+        if (!running || connectRequested || pairingRequested || !remoteReady()) return null
+        val mac = store.activeMac?.remote ?: return null
+        val socket = Remote.dial(this, mac, store.identity().first) ?: return null
+        connection = BoundSocket(socket, null, remote = true)
+        return Dial(socket, name)
     }
 
     private fun connect(host: InetAddress, port: Int, network: Network?, bind: Boolean = true): Socket? {
@@ -564,6 +583,11 @@ class LinkService : Service() {
             Protocol.T_MAC_ADDRESSES -> Protocol.readMacAddresses(msg)?.let {
                 store.rememberMacAddresses(session.peerStaticPub, it)
             }
+            Protocol.T_REMOTE -> Protocol.readRemote(msg)?.let {
+                store.rememberRemote(session.peerStaticPub, it)
+                // Answered only while it is on there, so a Mac that never offers it never loads iroh here.
+                if (it.id != null) Remote.id(store.identity().first)?.let { id -> Link.send(Protocol.Remote(id, null).json()) }
+            }
             // Disconnect clicked on the Mac: it stays down here just as after a tap here.
             Protocol.T_DISCONNECT -> {
                 Link.rest()
@@ -647,7 +671,7 @@ class LinkService : Service() {
     private fun sleepBackoff() {
         // Away from the Mac's network with no VPN to reach it: retrying only spends battery. Wait
         // for a network change, the Mac's knock or the app being opened instead (PROTOCOL §6.4).
-        if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork()) {
+        if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork() && !remoteReady()) {
             Log.i(Link.TAG, "not on the Mac's network; waiting for a change")
             await(0)
             return
@@ -717,8 +741,13 @@ class LinkService : Service() {
                     // DHCP or the tunnel address may arrive after onAvailable.
                     if (network in networks && properties.linkAddresses.any {
                             !it.address.isLinkLocalAddress
-                        } && addressed.add(network) && current == null
-                    ) onEvent()
+                        } && addressed.add(network)
+                    ) {
+                        // Home again: the short way instead of the one through the internet.
+                        connection?.takeIf { it.remote && network in lanNetworks && onMacNetwork() }
+                            ?.let { val _ = runCatching { it.socket.close() } }
+                        if (current == null || connection?.remote == true) onEvent()
+                    }
                 }
             }
             return runCatching {
@@ -729,6 +758,13 @@ class LinkService : Service() {
         val lanWatched = watch(req, lanNetworks)
         val vpnWatched = watch(vpnRequest, vpnNetworks)
         watchingNetworks = lanWatched && vpnWatched
+        // Mobile data coming up matters only to [Remote].
+        val internet = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                if (current == null && store.activeMac?.remote != null) onEvent()
+            }
+        }
+        if (runCatching { cm.registerDefaultNetworkCallback(internet) }.isSuccess) netCallbacks += internet
 
         // Picking the phone up is the other event worth a dial: "Mac started later" is the
         // common case, and the user should not wait out a 300 s ceiling with the phone in hand.
@@ -738,7 +774,7 @@ class LinkService : Service() {
                 if (current != null) battery.flush()
                 // Only where the Mac was last seen: at the office every unlock would otherwise
                 // cost a SYN and an 8 s browse.
-                else if (lanNetworks.isNotEmpty() && store.isPaired && store.autoConnect && onMacNetwork()) onEvent()
+                else if (store.isPaired && store.autoConnect && (lanNetworks.isNotEmpty() && onMacNetwork() || remoteReady())) onEvent()
             }
         }
         screenReceiver = screen

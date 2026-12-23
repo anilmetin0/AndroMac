@@ -138,8 +138,10 @@ GitHub in what Play's rules forbid (`android/app/src/play/AndroidManifest.xml`):
 - before notification access, SMS and contacts it says what is read and where it goes.
 
 Play Console asks for these declarations: SMS as cross-device synchronization, contacts as names
-for those messages, and the `connectedDevice` foreground service. Under Data safety nothing is
-collected or shared: everything goes end-to-end encrypted to the user's own Mac. A reviewer has no
+for those messages, and the `connectedDevice` foreground service. Under Data safety, what is
+synced needs no entry: it goes end-to-end encrypted to the user's own Mac. "Device or other IDs" is
+declared as collected, optional, for app functionality, because iroh's servers get the phone's iroh key
+while remote access is on (PROTOCOL §7). A reviewer has no
 Mac, so add a video of the two apps working together.
 
 GitHub and Play share one identity. Play takes an app signing key of one's own only as RSA, and
@@ -177,5 +179,10 @@ its adb, and opens a pull request that bundles it. `scripts/bump-scrcpy.sh` does
 it updates the pinned version and hash in `macos/scripts/fetch-scrcpy.sh` and the versions in
 `THIRD-PARTY-NOTICES.md`. Merging either is a push to `main`, so the nightly carries it; a stable
 release with it still takes a raised `VERSION`.
+
+iroh is in both apps. Dependabot raises it on the phone (`iroh-android` in `android/app/build.gradle.kts`). On the
+Mac, take the same version by hand: the archive's address and checksum in `macos/Package.swift`, and iroh-ffi's
+`IrohLib.swift` from that tag into `macos/Sources/IrohLib/`. Then run `scripts/iroh-licenses.py` and correct the version
+in `THIRD-PARTY-NOTICES.md`. Only iroh's latest minor version gets security fixes.
 
 `main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.

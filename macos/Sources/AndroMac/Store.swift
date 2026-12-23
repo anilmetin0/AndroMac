@@ -314,6 +314,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "stayAwake") }
     }
 
+    /// Off until asked for: reaching this Mac from another network without a VPN. See `RemoteAccess`.
+    var remoteAccess: Bool {
+        get { flag("remoteAccess", default: false) }
+        set { write(newValue, "remoteAccess") }
+    }
+
     /// Silence the phones while an app on this Mac uses a microphone. See `MeetingQuiet`.
     var quietInMeetings: Bool {
         get { flag("quietInMeetings", default: false) }

@@ -1,6 +1,7 @@
 # Keeps the CI actions and the Gradle side current: AGP, the Kotlin plugin, the AndroidX libraries
-# and the org.json copy the vectors module needs on a plain JVM. The Mac app has no package
-# dependencies; scrcpy, which it bundles, is followed by the scrcpy workflow.
+# and the org.json copy the vectors module needs on a plain JVM. The Mac app's only package,
+# iroh, is pinned by checksum in Package.swift and moves by hand with the phone's (RELEASING.md);
+# scrcpy, which it bundles, is followed by the scrcpy workflow.
 version: 2
 updates:
   - package-ecosystem: github-actions

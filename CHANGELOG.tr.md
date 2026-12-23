@@ -37,7 +37,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.
-- **Evden uzaktayken.** Eşleşmiş telefon, Tailscale gibi kendi VPN'in üzerinden yeniden bağlanıyor. İki taraf da adımları gösteriyor, bitenleri işaretliyor ve Tailscale'de neye bakacağını söylüyor. Mac, fişe takılıyken uyanık kalabiliyor.
+- **Evden uzaktayken.** **Bu Mac'e her yerden ulaş**'ı açınca eşleşmiş telefon Mac'i mobil veride ya da başka bir Wi-Fi'da VPN ve hesap olmadan buluyor. Varsayılan olarak kapalı. Tailscale gibi kendi VPN'in de çalışıyor, adımları iki tarafta da görünüyor. Mac, fişe takılıyken uyanık kalabiliyor.
 - **Aramalar panelde.** Aramanın arayanı, süreyi, mikrofon düğmesini ve Mac ya da telefon sesini gösteren kendi kartı var. Aramalar için Bluetooth bağlantısı telefonla birlikte kendiliğinden geri geliyor.
 - **Birden fazla Mac, düşünmeden.** Telefon evde de işte de bulunduğu ağdaki kayıtlı Mac'e bağlanıyor. Tanıdığı bir Mac için yeniden kod istemiyor, ikinci bir telefon da ilkinin hemen ardından eşleştirilebiliyor.
 - **Uzun aradan sonra Touch ID.** İki cihazın da kilidini bir süredir açmadıysan telefonun ekranı ve uygulamaları Mac'te ancak Touch ID ya da parolayla açılıyor. İstersen her seferinde sorsun ya da hiç sormasın.

@@ -155,6 +155,9 @@ final class AppState: ObservableObject {
         let controls = Controls()
         /// The IPv4 address the session came from. Screen mirroring finds the phone in adb by it.
         var host: String?
+        /// Connected from another network (`RemoteAccess`): adb cannot reach it, and any phone adb does
+        /// have here is a different one.
+        var remote = false
     }
 
     /// The phones with a live session, in the order they connected.
@@ -215,10 +218,10 @@ final class AppState: ObservableObject {
     /// A phone connected. It takes the focus only when no connected phone has it: another one
     /// joining the Wi-Fi took the panel, the Messages page and the next dropped file away from the
     /// one in use. One back from a short drop gets it back, unless another was picked meanwhile.
-    func connected(_ id: String, name: String, host: String?) {
+    func connected(_ id: String, name: String, host: String?, remote: Bool) {
         let back = standIn.map { $0.dropped == id && $0.shown == focusedDeviceID } ?? false
         if back || !devices.contains(where: { $0.id == focusedDeviceID }) { focusedDeviceID = id; standIn = nil }
-        update(deviceID: id, name: name) { $0.host = host }
+        update(deviceID: id, name: name) { $0.host = host; $0.remote = remote }
     }
 
     /// Update one device's state, creating its entry if this is its first message.

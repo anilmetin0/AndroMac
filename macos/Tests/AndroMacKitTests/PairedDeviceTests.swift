@@ -183,4 +183,26 @@ struct PairedDeviceTests {
         #expect(migrated)
         #expect(devices.map(\.key) == [keyA])
     }
+
+    // MARK: remote access
+
+    @Test func remoteIDIsExactly64HexDigits() {
+        #expect(PairedDevice.remoteID(hex: String(repeating: "0a", count: 32)) == Data(repeating: 0x0A, count: 32))
+        for bad in ["", String(repeating: "0a", count: 31), String(repeating: "0a", count: 33),
+                    String(repeating: "+1", count: 32), String(repeating: "zz", count: 32)] {
+            #expect(PairedDevice.remoteID(hex: bad) == nil)
+        }
+    }
+
+    @Test func remoteIDIsKeptAndABrokenOneCostsNoPairing() throws {
+        var phone = PairedDevice(key: keyA, name: "Phone")
+        phone.remoteID = Data(repeating: 7, count: 32)
+        let data = try JSONEncoder().encode(phone)
+        #expect(try JSONDecoder().decode(PairedDevice.self, from: data).remoteID == phone.remoteID)
+        var stored = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        stored["remoteID"] = 5
+        let broken = try JSONDecoder().decode(PairedDevice.self, from: JSONSerialization.data(withJSONObject: stored))
+        #expect(broken.key == keyA)
+        #expect(broken.remoteID == nil)
+    }
 }

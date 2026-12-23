@@ -38,7 +38,7 @@ Official builds come only from this repository and [anilmetin0.github.io/AndroMa
 - **Remote for the Mac** — Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
 - **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
 
-Paired devices reconnect over Wi-Fi. Away from home, you can use your own VPN such as Tailscale. No account or cloud storage is required.
+Paired devices reconnect over Wi-Fi. Away from home they can too, once you turn it on, without a VPN. No account or cloud storage is required.
 
 [Settings and troubleshooting](docs/GUIDE.md)
 
@@ -89,9 +89,8 @@ adb install AndroMac-*-android.apk
 3. Pick your Mac from the list. It shows each Mac's name and IP address.
 4. Check that both screens show the same six digits, and confirm on both.
 
-For automatic reconnection away from home, turn on your VPN on both devices while they are
-connected on Wi-Fi once. See [Away from home](docs/GUIDE.md#away-from-home) for the manual
-address option.
+To use it away from home, turn on **Settings → Phones → Reach this Mac from anywhere** on the Mac, or use
+your own VPN. See [Away from home](docs/GUIDE.md#away-from-home).
 
 The [guide](docs/GUIDE.md#install) has every step in detail, and help if the phone cannot find
 the Mac.

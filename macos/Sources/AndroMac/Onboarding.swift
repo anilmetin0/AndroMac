@@ -196,7 +196,7 @@ struct OnboardingView: View {
         case .welcome: return "Your Android phone's notifications, clipboard, files and calls on your Mac"
         case .install: return "Scan with the phone's camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
-        case .pair: return "Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN."
+        case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."
         case .calls: return "Answer calls with the Mac's microphone and speakers"
         case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you're ready"
         }

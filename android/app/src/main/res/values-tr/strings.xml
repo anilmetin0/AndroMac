@@ -37,7 +37,7 @@
     <string name="onboarding_done">Bitti</string>
     <string name="onboarding_progress">Adım %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Telefonun, Mac’inde</string>
-    <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar Wi-Fi veya kendi VPN’in üzerinden Mac’inde</string>
+    <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar evde de dışarıda da Mac’inde</string>
     <string name="onboarding_required_title">Gerekli izinler</string>
     <string name="onboarding_required_body">Bunlar olmadan AndroMac bağlanamaz, bildirimleri de aktaramaz</string>
     <string name="onboarding_recommended_title">Bağlantı açık kalsın</string>
@@ -58,7 +58,7 @@
     <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• Uygulama filtresinde o uygulama Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
-    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac’in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
+    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. Açarsan evden uzaktayken VPN olmadan da bağlanır: o zaman iroh’un sunucuları yardım eder, hiçbir şeyi okuyamaz. AndroMac için hesap gerekmez, bulutta bir şey saklanmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac’in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
 
     <!-- header -->
     <string name="back">Geri</string>
@@ -104,8 +104,8 @@
     <string name="permission_turn_on_again">Yeniden aç</string>
     <string name="permission_granted">Verildi</string>
     <string name="permission_allow">İzin ver</string>
-    <string name="disclosure_notifications">AndroMac bildirimlerini, metin ve görselleriyle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, hiçbir sunucuya ulaşmaz.</string>
-    <string name="disclosure_sms">AndroMac SMS’lerini kişilerindeki isimlerle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Yalnızca Mac’te yazdığın mesajı gönderir. Veriler şifreli gider, hiçbir sunucuya ulaşmaz.</string>
+    <string name="disclosure_notifications">AndroMac bildirimlerini, metin ve görselleriyle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
+    <string name="disclosure_sms">AndroMac SMS’lerini kişilerindeki isimlerle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Yalnızca Mac’te yazdığın mesajı gönderir. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="permission_required">Zorunlu</string>
     <string name="permission_recommended">Önerilir</string>
     <string name="permission_optional">İsteğe bağlı</string>
@@ -152,7 +152,7 @@
     <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
     <string name="settings_mac_address_save">Kaydet</string>
     <string name="help_away">Evden uzaktayken</string>
-    <string name="help_away_steps">İki cihazda da VPN açıkken aynı Wi-Fi ağında bir kez eşleştir. Evden uzaktayken iki cihazda da Tailscale veya kendi VPN’in açık olsun. Telefon otomatik bağlanamazsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
+    <string name="help_away_steps">Evdeyken Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç ve telefon bir kez bağlansın. Sonra mobil veride ya da başka bir Wi-Fi’da Mac’i VPN olmadan bulur. Bunun yerine kendi VPN’ini kullanıyorsan ve telefon bağlanamıyorsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_live">Canlı etkinlikler</string>
@@ -468,7 +468,13 @@
     <string name="control_display_off">Ekranı kapat</string>
     <string name="control_waiting">Mac bekleniyor…</string>
     <string name="control_delete">Sil</string>
-    <string name="away_intro">AndroMac’i mobil veride ya da başka bir Wi-Fi’da, kendi cihazların arasındaki özel ağ üzerinden kullan. Veriler telefonla Mac arasında şifreli kalır.</string>
+    <string name="away_intro">AndroMac’i mobil veride ya da başka bir Wi-Fi’da kullan. Veriler telefonla Mac arasında şifreli kalır.</string>
+    <string name="away_remote">Mac’e her yerden ulaş</string>
+    <string name="away_remote_off">Kapalı. Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç, sonra telefon evde bir kez bağlansın</string>
+    <string name="away_remote_on">Açık. Mac uyanıkken telefon onu kendisi bulur</string>
+    <string name="away_remote_connected">Başka bir ağdan bağlı</string>
+    <string name="away_remote_note">iroh’un sunucuları iki cihazın birbirini bulmasına yardım eder, doğrudan yol yoksa şifreli veriyi aktarır. İki tarafın internet adresini görür, içeriği göremez.</string>
+    <string name="away_vpn">Bunun yerine kendi VPN’ini kullan</string>
     <string name="away_step_app">İki cihazda da VPN</string>
     <string name="away_step_app_note">Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.</string>
     <string name="away_step_app_on">VPN açık</string>
@@ -481,7 +487,7 @@
     <string name="away_get">Tailscale’i indir</string>
     <string name="away_ready">Hazır</string>
     <string name="away_set_up">Kur</string>
-    <string name="away_help">Bağlanmıyorsa</string>
+    <string name="away_help">VPN bağlanmıyorsa</string>
     <string name="control_lock">Mac’i kilitle</string>
     <string name="away_help_mac">Mac’te</string>
     <string name="away_help_mac_note">Tailscale ayarlarında “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.</string>

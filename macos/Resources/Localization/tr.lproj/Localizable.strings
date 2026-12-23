@@ -143,7 +143,7 @@
 
 "Alert me on low battery" = "Düşük pilde uyar";
 "Allowed" = "İzin verildi";
-"Sync is end-to-end encrypted over Wi-Fi or your own VPN. AndroMac uses no account or cloud service." = "Eşitleme, Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulut hizmeti kullanılmaz.";
+"Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud." = "Eşitleme her ağda uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulutta bir şey saklanmaz.";
 "History" = "Geçmiş";
 "Keychain" = "Anahtar Zinciri";
 "Local Network" = "Yerel Ağ";
@@ -288,7 +288,7 @@
 "Microphone" = "Mikrofon";
 "None paired over Bluetooth" = "Bluetooth ile eşlenmiş telefon yok";
 "Not set up" = "Kurulmadı";
-"Pair once on Wi-Fi. Reconnect over Wi-Fi or your own VPN." = "Wi-Fi ağında bir kez eşle. Wi-Fi veya kendi VPN’in üzerinden yeniden bağlan.";
+"Pair once on Wi-Fi. The phone then reconnects by itself." = "Wi-Fi ağında bir kez eşle. Telefon sonra kendiliğinden bağlanır.";
 "Paired" = "Eşlendi";
 "Pairs with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşir";
 "Ready" = "Hazır";
@@ -550,7 +550,6 @@
 "App icon" = "Uygulama simgesi";
 "Navy" = "Lacivert";
 "A page you share to this Mac opens in the browser." = "Bu Mac’e paylaştığın sayfa tarayıcıda açılır.";
-"After that the phone finds this Mac from anywhere. The connection stays encrypted end to end, and nothing is opened to the internet." = "Bundan sonra telefon bu Mac’i her yerden bulur. Bağlantı uçtan uca şifreli kalır, internete hiçbir şey açılmaz.";
 "An app appears here once it has shown a Live Activity." = "Bir uygulama ilk Canlı Etkinliğini gösterince burada görünür.";
 "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself." = "Evde, aynı Wi-Fi ağında. Telefon bu Mac’in VPN adresini kendisi öğrenir.";
 "Battery" = "Pil";
@@ -611,7 +610,6 @@
 "For testing, and for when something goes wrong" = "Deneme yaparken ya da bir sorun çıkınca gerekenler";
 "How AndroMac looks and starts on this Mac" = "AndroMac’in bu Mac’teki görünümü ve açılışı";
 "How the connection is protected and what macOS allows" = "Bağlantının nasıl korunduğu ve macOS’un verdiği izinler";
-"If it does not connect" = "Bağlanamıyorsan";
 "Keep AndroMac and screen mirroring up to date" = "AndroMac’i ve ekran yansıtmayı güncel tut";
 "On the phone, under Settings → Advanced → Mac address. Use the VPN address." = "Telefonda Ayarlar → Gelişmiş → Mac adresi. VPN adresini kullan.";
 "Phone settings" = "Telefon ayarları";
@@ -665,3 +663,10 @@
 "State" = "Durum";
 "Temperature" = "Sıcaklık";
 "Time remaining" = "Kalan süre";
+
+"If the VPN does not connect" = "VPN bağlanmıyorsa";
+"On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home." = "Mobil veride ya da başka bir Wi-Fi’da, VPN olmadan. Açtıktan sonra telefon evde bir kez bağlansın.";
+"Use your own VPN instead" = "Bunun yerine kendi VPN’ini kullan";
+"What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content." = "Gönderdiklerin bu Mac ile telefon arasında şifreli kalır. VPN yoksa iroh’un sunucuları iki cihazın birbirini bulmasına yardım eder, doğrudan yol yoksa şifreli veriyi aktarır. İki tarafın internet adresini görür, içeriği göremez.";
+
+"Screen mirroring works when the phone is on this Mac’s network." = "Ekran yansıtma, telefon bu Mac’in ağındayken çalışır.";

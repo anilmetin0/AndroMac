@@ -24,13 +24,14 @@ against it.
   disconnected. Android accepts this
   wake hint from site-local addresses, shared IPv4 space (100.64.0.0/10), and IPv6 ULA (fc00::/7).
   The same 10 s rate limit applies. Away from the network the Mac was last reached on, with no
-  VPN up, the phone does not retry on a timer; it waits for a network change, a knock, or the app
+  VPN up and no way in from outside (§7), the phone does not retry on a timer; it waits for a network change, a knock, or the app
   being opened.
   The knock is never answered and cannot authenticate a peer.
   After a click on Connect the Mac also sends `andromac-connect`, which ends a Disconnect (§5) on
   the phone. Forged, either one costs a single dial, and the phone still checks the saved key.
 
-Sync traffic stays between the devices over the LAN or the user's own VPN. The Mac's inbound
+Sync traffic stays between the devices over the LAN or the user's own VPN, or goes through iroh when
+the user turned that on (§7). The Mac's inbound
 source filter still applies (§3). Update checks and downloads use GitHub or Homebrew as before.
 
 ## 2. Handshake
@@ -248,6 +249,14 @@ loopback, link-local, and multicast addresses are excluded. The phone replaces i
 announcement for that authenticated Mac, including when the new list is empty. An invalid
 announcement is ignored. This is an optional v3 message. Older phones ignore unknown types,
 and newer phones still work with Macs that send no announcement.
+
+### `remote`, bidirectional
+```json
+{"t":"remote","id":"<64 hex digits>","relay":"https://…"}
+```
+The device's iroh key and, from the Mac, the relay it is on. The Mac sends it after its hello and when the
+switch moves; without `id` the way in from other networks is off. The phone answers with its own `id` only
+to a Mac that has it on. Each side keeps the other's for the authenticated peer (§7).
 
 ### `auto_connect`, bidirectional
 ```json
@@ -837,3 +846,22 @@ These rules are part of the protocol, and both implementations must follow them:
 14. A live activity is sent when it starts, changes or ends, 300 ms after the change and at most once
     every 2 s for each one, except right after one of its buttons was pressed on the Mac. A running
     timer is one message: the Mac counts on by itself.
+
+## 7. From another network
+
+Off by default; the switch is on the Mac (macOS 14.5 or later) and needs no VPN. The Mac then runs an
+[iroh](https://github.com/n0-computer/iroh) endpoint with the ALPN `andromac/1`. iroh finds a direct path
+between two devices behind their routers, and falls back to a relay.
+
+- Each device's iroh key is `HKDF(its static private key, info = "AndroMac iroh")`, so nothing more is
+  stored, and forgetting an identity ends it too.
+- The keys are exchanged in `remote` (§5) over an authenticated session, so the first connection is always
+  on the LAN or a VPN. The Mac closes a connection from any key that is not a paired phone's before
+  reading a byte of it.
+- One bidirectional stream carries one session: the bytes of §2 to §5, unchanged. The Mac passes them to its
+  own listener on the loopback address. The pinned handshake runs inside iroh's encryption, so iroh, a
+  relay or a stolen iroh key can neither read a session nor take part in one.
+- The phone dials this way after the direct addresses have failed: before browsing on a network that is not the
+  Mac's, after it on the Mac's own. It loads and starts iroh for that dial only. Back on the Mac's LAN it
+  closes the session and dials the short way.
+- iroh's public servers learn both devices' iroh keys and IP addresses, and when and how much they send.

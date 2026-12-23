@@ -22,6 +22,7 @@ object Protocol {
     const val KNOCK_CONNECT = "andromac-connect"
 
     const val T_MAC_ADDRESSES = "mac_addresses"
+    const val T_REMOTE = "remote"
     const val T_DISCONNECT = "disconnect"
     const val T_MAC_SYSTEM = "mac_system"
     const val T_MAC_CONTROL = "mac_control"
@@ -127,6 +128,22 @@ object Protocol {
             .put("port", port)
             .put("addresses", JSONArray(addresses))
     }
+
+    /** Where the Mac is found from another network (PROTOCOL §7); [id] null while that is off there. */
+    data class Remote(val id: String?, val relay: String?) {
+        fun json() = JSONObject().put("t", T_REMOTE).put("id", id).put("relay", relay)
+    }
+
+    /** Null for a message that is not understood: what was known stays. */
+    fun readRemote(message: JSONObject): Remote? {
+        if (message.opt("t") != T_REMOTE) return null
+        val id = message.optString("id").ifEmpty { return Remote(null, null) }
+        if (!REMOTE_ID.matches(id)) return null
+        val relay = message.optString("relay").takeIf { it.length <= 255 && it.startsWith("https://") }
+        return Remote(id, relay)
+    }
+
+    private val REMOTE_ID = Regex("[0-9a-f]{64}")
 
     fun readMacAddresses(message: JSONObject): MacAddresses? {
         if (message.opt("t") != T_MAC_ADDRESSES) return null

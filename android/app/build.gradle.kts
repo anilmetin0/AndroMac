@@ -29,6 +29,8 @@ android {
         versionName = andromacVersion
         resValue("string", "build_commit", andromacCommit)
         buildConfigField("boolean", "FROM_PLAY", play.toString())
+        // iroh brings a library per processor. 32-bit x86 has no phones, x86_64 only Chromebooks from Play.
+        ndk { abiFilters += if (play) listOf("arm64-v8a", "armeabi-v7a", "x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     if (play) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
@@ -66,6 +68,13 @@ android {
     // A language may ship unfinished; scripts/translations.py keeps Turkish complete.
     lint { disable += setOf("UseKtx", "MissingTranslation") }
 
+    packaging {
+        // iroh's and JNA's libraries for desktop systems, which come along in their jars.
+        resources.excludes += listOf("darwin-*/**", "linux-*/**", "win32-*/**", "com/sun/jna/**/*.{so,dll,jnilib,a}")
+        // Compressed in the APK: a download from GitHub is a third of the size.
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildFeatures {
         resValues = true
         buildConfig = true
@@ -85,13 +94,13 @@ abstract class LicenseAssets : DefaultTask() {
 val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
     texts.from(
         rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
-        rootDir.resolveSibling("THIRD-PARTY-NOTICES.md"), "licenses/Apache-2.0.txt",
+        rootDir.resolveSibling("THIRD-PARTY-NOTICES.md"), rootDir.resolveSibling("THIRD-PARTY-IROH.txt"), "licenses/Apache-2.0.txt",
     )
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }
 
 // Only the screens use Compose (activity-compose, Material 3); org.json, javax.crypto and
-// NsdManager ship with the platform, so the link, features and receivers have no dependencies.
+// NsdManager ship with the platform, so the link, features and receivers need only iroh.
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
@@ -99,4 +108,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.13.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    // Reaching the Mac from another network without a VPN (net/Remote.kt).
+    implementation("computer.iroh:iroh-android:2.0.0")
 }

@@ -1,7 +1,19 @@
 # Third-party notices
 
 The Android app contains the AndroidX and Kotlin libraries listed under
-[Android app](#android-app). The Mac app links no third-party library.
+[Android app](#android-app). Both apps contain iroh.
+
+## iroh 2.0.0, in both apps
+
+- Copyright 2025 N0, INC.
+- License: MIT or Apache License 2.0
+- Source: https://github.com/n0-computer/iroh-ffi/tree/v2.0.0
+- Used for reaching the Mac from another network. The library is the one its authors publish, unmodified;
+  the Mac app also contains its generated Swift file, `macos/Sources/IrohLib/IrohLib.swift`.
+
+The library is written in Rust. Its crates, with their licenses and texts, are listed in
+[`THIRD-PARTY-IROH.txt`](THIRD-PARTY-IROH.txt), which is in both apps too.
+`scripts/iroh-licenses.py` writes that file.
 
 ## Mac app
 
@@ -95,6 +107,7 @@ Libraries by others, which AndroidX brings along:
 | kotlinx.serialization (core) | 1.7.3 | JetBrains s.r.o. and Kotlin Programming Language contributors | https://github.com/Kotlin/kotlinx.serialization |
 | JetBrains annotations | 23.0.0 | JetBrains s.r.o. | https://github.com/JetBrains/java-annotations |
 | Guava `listenablefuture` | 1.0 | The Guava Authors | https://github.com/google/guava |
+| Java Native Access (JNA) | 5.17.0 | Timothy Wall and contributors | https://github.com/java-native-access/jna |
 | JSpecify | 1.0.0 | The JSpecify Authors | https://github.com/jspecify/jspecify |
 
 To list them again after an update, run this in `android/`:

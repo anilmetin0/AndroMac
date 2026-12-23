@@ -231,6 +231,7 @@ actor Server {
             await MainActor.run { AppState.shared.listener(.listening) }
             await refreshAddresses()
             knockPhones()
+            await applyRemoteAccess()
         case .failed(let e):
             // Most likely the saved port is taken now: the next listener takes any free one.
             if onPreferredPort { preferredPort = nil }
@@ -258,6 +259,30 @@ actor Server {
         for deviceID in Array(sessions.keys) { await announceAddresses(to: deviceID) }
         // A new DHCP lease leaves the phones dialling the old address; a knock sends them to Bonjour.
         knockPhones()
+    }
+
+    var port: NWEndpoint.Port? { listener?.port }
+
+    func applyRemoteAccess() async {
+        guard #available(macOS 14.5, *) else { return }
+        await RemoteAccess.shared.apply()
+        await announceRemote()
+    }
+
+    /// PROTOCOL §7: where the phone finds this Mac from another network. Without an `id` it is off.
+    func announceRemote() async {
+        for deviceID in Array(sessions.keys) { await announceRemote(to: deviceID) }
+    }
+
+    private func announceRemote(to deviceID: String) async {
+        guard #available(macOS 14.5, *) else { return }
+        var message: [String: String] = ["t": "remote"]
+        if let address = await RemoteAccess.shared.address {
+            message["id"] = address.id.map { String(format: "%02x", $0) }.joined()
+            message["relay"] = address.relay
+        }
+        guard let json = try? JSONEncoder().encode(message) else { return }
+        _ = await send(json: json, to: deviceID)
     }
 
     private func announceAddresses(to deviceID: String) async {
@@ -317,6 +342,7 @@ actor Server {
         // A listener that survived the sleep never turns .ready again, so the phones that were
         // told `sleep` hear it here.
         knockPhones()
+        await applyRemoteAccess()
     }
 
     /// PROTOCOL §1 knock: one UDP datagram to each paired, unpaused phone that is not connected,
@@ -437,13 +463,16 @@ actor Server {
             }
 
             sessions[deviceID] = session
-            let address = Self.ipv4(host)
+            // From another network it arrives through `RemoteAccess`, on this Mac's own address: that says
+            // nothing about where the phone is, and adb must not be pointed at it.
+            let remote = MacAddresses.isLoopback(host)
+            let address = remote ? nil : Self.ipv4(host)
             Store.shared.updateDevice(id: deviceID) {
                 $0.lastSeen = Date()
                 $0.paused = false            // it dialled in, so its Disconnect is over
-                $0.lastAddress = address ?? String(describing: host)
+                if !remote { $0.lastAddress = address ?? String(describing: host) }
             }
-            serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, first: first) }
+            serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, remote: remote, first: first) }
             Task { @MainActor in BluetoothCalls.shared.phoneArrived() }
         } catch let WireError.untrusted(key, name, sas, isFirstDevice) {
             // An untrusted peer does not touch the current session; the user is simply asked.
@@ -585,11 +614,11 @@ actor Server {
         }
     }
 
-    private func serve(_ session: Session, id deviceID: String, address: String?, first: sending [String: Any]?) async {
+    private func serve(_ session: Session, id deviceID: String, address: String?, remote: Bool, first: sending [String: Any]?) async {
         let store = Store.shared
         let name = store.device(id: deviceID)?.name ?? ""
         await MainActor.run {
-            AppState.shared.connected(deviceID, name: name, host: address)
+            AppState.shared.connected(deviceID, name: name, host: address, remote: remote)
             LinkStats.shared.sessionStarted(deviceID)
         }
 
@@ -601,6 +630,7 @@ actor Server {
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
+        await announceRemote(to: deviceID)
         // A send that failed closed the session; going on would bring back a phone that has left.
         guard sessions[deviceID] === session else { return }
         var images = SessionImages()
@@ -733,6 +763,13 @@ actor Server {
             await send(["t": "pong"], to: deviceID)
 
         case "pong": break
+
+        case "remote":
+            // 32 bytes as hex, or none: the phone's key for coming in from another network (PROTOCOL §7).
+            let id = (msg["id"] as? String).flatMap(PairedDevice.remoteID(hex:))
+            if Store.shared.device(id: deviceID)?.remoteID != id {
+                Store.shared.updateDevice(id: deviceID) { $0.remoteID = id }
+            }
 
         case "hello":
             let name = clip(msg["name"], 64).isEmpty ? "Android" : clip(msg["name"], 64)

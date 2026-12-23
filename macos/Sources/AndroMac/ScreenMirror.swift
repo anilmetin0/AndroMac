@@ -38,6 +38,8 @@ final class ScreenMirror: ObservableObject {
         case needsApproval
         /// A build from source without scrcpy on the machine.
         case notInstalled
+        /// The phone is on another network, where adb does not reach it.
+        case away
         case failed(String)
 
         var busy: Bool { self == .starting }
@@ -177,6 +179,11 @@ final class ScreenMirror: ObservableObject {
         }
         guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
         requests[deviceID] = (host, title, app, sound)
+        // Without its address `resolve` would take the one phone adb has, which cannot be this one.
+        if AppState.shared.devices.first(where: { $0.id == deviceID })?.remote == true {
+            phases[deviceID] = .away
+            return
+        }
         phases[deviceID] = .starting
         let source = quality.source
         Task {

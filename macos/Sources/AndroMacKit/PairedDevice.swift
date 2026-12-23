@@ -27,7 +27,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
 
     // Always derive the ID from the immutable key, never from a stored field.
     private enum CodingKeys: String, CodingKey {
-        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard, about
+        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard, about, remoteID
     }
     /// What the phone called itself in `hello`, or what the user renamed it to. Display only.
     public var name: String
@@ -52,6 +52,9 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     public var receivesClipboard: Bool
     /// What the phone said about itself last, kept for while it is away. `nil` from a phone older than 2.0.
     public var about: About?
+    /// The phone's iroh key, sent over a paired session: the only one let in from another network
+    /// (PROTOCOL §7). It opens the way, never the session, which still asks for `key`.
+    public var remoteID: Data?
 
     public struct About: Codable, Equatable, Sendable {
         /// Maker and model, "Google Pixel 9".
@@ -119,6 +122,18 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         autoConnectChanged = try c.decodeIfPresent(Date.self, forKey: .autoConnectChanged)
         // Display only: one that cannot be read must not cost the pairing.
         about = try? c.decodeIfPresent(About.self, forKey: .about)
+        remoteID = try? c.decodeIfPresent(Data.self, forKey: .remoteID)
+    }
+
+    /// The phone's iroh key from its message: exactly 64 hex digits.
+    public static func remoteID(hex: String) -> Data? {
+        let digits = Array(hex.utf8)
+        guard digits.count == 64 else { return nil }
+        let bytes = stride(from: 0, to: 64, by: 2).compactMap { i in
+            digits[i...i + 1].allSatisfy { UnicodeScalar($0).properties.isASCIIHexDigit }
+                ? UInt8(String(decoding: digits[i...i + 1], as: UTF8.self), radix: 16) : nil
+        }
+        return bytes.count == 32 ? Data(bytes) : nil
     }
 
     /// What to do with the phone's auto-connect switch against this Mac's (PROTOCOL §3).
