@@ -90,7 +90,8 @@ public enum Scrcpy {
             if let selected, selected != "h264" { args.append("--video-codec=\(selected)") }
             if !audio { args.append("--no-audio") }
             else if source != "output" { args.append("--audio-source=\(source)") }
-            if screenOff { args.append("--turn-screen-off") }
+            // An app window leaves the phone's own screen as it is (`darkArguments`).
+            if screenOff && !app { args.append("--turn-screen-off") }
             if awake { args.append("--stay-awake") }
             if onTop { args.append("--always-on-top") }
             if hardwareKeyboard == true { args.append("--keyboard=uhid") }
@@ -99,13 +100,36 @@ public enum Scrcpy {
     }
 
     /// One app on a display of its own with the phone's size and density, in a window `height`
-    /// points tall. Any other density breaks apps that also ask the phone's own screen: Instagram
+    /// pixels tall. Any other density breaks apps that also ask the phone's own screen: Instagram
     /// drew its stories at twice their size on a display that followed the window.
     /// The phone's keyboard stays hidden: the Mac's is the one in use. The phone is kept awake
     /// while the window is open, because a sleeping phone stops drawing the app.
     public static func appArguments(_ app: PhoneApp, height: Int) -> [String] {
         ["--new-display", "--window-height=\(height)",
          "--start-app=\(app.pkg)", "--no-vd-system-decorations", "--display-ime-policy=hide", "--keep-active"]
+    }
+
+    /// A session nobody sees, for a phone whose screen was off. A sleeping phone draws no app, so it
+    /// wakes the phone and turns the panel off again at once. scrcpy does both only for the phone's
+    /// own display, and that needs a picture: the smallest one, once a second, thrown away.
+    public static let darkArguments = ["--no-window", "--no-audio", "--turn-screen-off", "--keep-active",
+                                       "--record=/dev/null", "--record-format=mkv", "--max-size=128", "--max-fps=1"]
+
+    /// Whether `getevent -l` reports a finger on the screen or the power button.
+    public static func isTouch(_ events: String) -> Bool {
+        ["BTN_TOUCH", "ABS_MT_TRACKING_ID", "KEY_POWER"].contains(where: events.contains)
+    }
+
+    /// Where the left edge of an app window goes: the first in the middle of `area`, the next ones
+    /// to its right and left while they fit, and after that each a little further along.
+    public static func windowX(slot: Int, width: Double, in area: ClosedRange<Double>) -> Int {
+        let gap = 12.0, middle = (area.lowerBound + area.upperBound - width) / 2
+        let free = (0..<20).map { (n: Int) -> Double in
+            let steps = Double((n + 1) / 2) * (width + gap)
+            return n % 2 == 1 ? middle + steps : middle - steps
+        }.filter { $0 >= area.lowerBound && $0 + width <= area.upperBound }
+        guard !free.isEmpty else { return Int(max(middle, area.lowerBound)) }
+        return Int(free[slot % free.count] + Double(slot / free.count) * 28)
     }
 
     /// When opening the phone's screen asks for Touch ID or the Mac's password first.
