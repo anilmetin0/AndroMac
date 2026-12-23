@@ -43,6 +43,19 @@ public enum SealedFile {
     }
 }
 
+extension SealedFile {
+    /// The file's bytes, or nil when there is none. A history written before 2.0 cannot be read
+    /// while the screen is locked; taking that for an empty one would overwrite it, so wait.
+    package static func read(_ url: URL) async -> Data? {
+        while true {
+            do { return try Data(contentsOf: url) }
+            catch CocoaError.fileReadNoPermission {
+                do { try await Task.sleep(for: .seconds(30), tolerance: .seconds(10)) } catch { return nil }
+            } catch { return nil }
+        }
+    }
+}
+
 /// One serial queue per history. Clear and quit must wait for older snapshots.
 package final class HistoryWriter: Sendable {
     private let queue = DispatchQueue(label: "dev.andromac.history", qos: .utility)
@@ -58,7 +71,9 @@ package final class HistoryWriter: Sendable {
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700]
             )
-            try? data.write(to: url, options: [.atomic, .completeFileProtection])
+            // Not `.complete`: macOS refuses that class while the screen is locked, and
+            // notifications keep arriving then. The content is sealed either way.
+            try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
     }
 

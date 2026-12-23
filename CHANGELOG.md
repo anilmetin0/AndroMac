@@ -57,6 +57,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - Long button titles on notifications move to the next line instead of being cut.
 - Tapping the phone's AndroMac notification returns to the open screen instead of stacking another one with every tap.
 - The phone app no longer reports that it keeps stopping after Android closed it in the background. Allow unrestricted battery use to keep the connection through that.
+- The Mac keeps its notification and clipboard history while the screen is locked. Pictures that arrived then were lost.
 - The welcome window on the Mac says when a phone still has to be paired, and the phone's setup explains why battery use matters.
 
 ### Performance

@@ -155,7 +155,7 @@ final class NotificationHistory: ObservableObject {
                                 attributes: [.posixPermissions: 0o700])
         let ok = fm.createFile(
             atPath: imagesURL.appendingPathComponent(name).path, contents: sealed,
-            attributes: [.posixPermissions: 0o600, .protectionKey: FileProtectionType.complete]
+            attributes: [.posixPermissions: 0o600, .protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
         )
         return ok ? name : nil
     }
@@ -272,7 +272,7 @@ final class NotificationHistory: ObservableObject {
         let url = fileURL
         loadTask = Task {
             let decoded: [Entry]? = await Task.detached {
-                guard let raw = try? Data(contentsOf: url),
+                guard let raw = await SealedFile.read(url),
                       let data = SealedFile.open(raw, key: key) else { return nil }
                 return try? JSONDecoder().decode([Entry].self, from: data)
             }.value
