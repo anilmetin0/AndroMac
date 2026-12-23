@@ -224,8 +224,8 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
@@ -256,6 +256,7 @@
 "Mute until turned off" = "Mute until turned off";
 "Muted. Click to unmute" = "Muted. Click to unmute";
 "Navy" = "Navy";
+"Navy follows the icon style chosen in macOS." = "Navy follows the icon style chosen in macOS.";
 "Network" = "Network";
 "Never" = "Never";
 "Never checked" = "Never checked";

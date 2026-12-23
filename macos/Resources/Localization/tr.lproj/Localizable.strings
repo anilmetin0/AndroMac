@@ -635,3 +635,5 @@
 "Default sound" = "Varsayılan ses";
 "Notification sound" = "Bildirim sesi";
 "Your own go in the Sounds folder of your Library." = "Kendi seslerini Kitaplık içindeki Sounds klasörüne koy.";
+
+"Navy follows the icon style chosen in macOS." = "Lacivert, macOS’ta seçtiğin simge stiline uyar.";

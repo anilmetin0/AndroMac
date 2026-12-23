@@ -464,7 +464,8 @@ struct DockIconPicker: View {
                 }
             }
         } label: {
-            SettingLabel(symbol: "app.badge.checkmark", title: String(localized: "App icon"))
+            SettingLabel(symbol: "app.badge.checkmark", title: String(localized: "App icon"),
+                         detail: String(localized: "Navy follows the icon style chosen in macOS."))
         }
         .onChange(of: icon) { DockIcon.apply() }
     }
