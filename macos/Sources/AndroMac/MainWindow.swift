@@ -119,6 +119,7 @@ struct MainWindow: View {
     @AppStorage("colorIcons") private var colorIcons = true
     @ObservedObject private var notifications = NotificationHistory.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
+    @ObservedObject private var updates = UpdateCheck.shared
     @State private var query = ""
     /// The list whose Clear was pressed; the dialog acts on it even if the page changes meanwhile.
     @State private var clearTarget: Tab?
@@ -318,6 +319,8 @@ struct MainWindow: View {
                 Image(systemName: tab.symbol)
             }
         }
+        // As System Settings marks General: a number while an update waits.
+        .badge(tab == .setting(.updates) && updates.available != nil ? 1 : 0)
         .tag(tab)
     }
 

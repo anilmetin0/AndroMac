@@ -24,12 +24,16 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. A verification code takes one click to copy, or **Fill code** types it into the field you are in.
 - **A new icon**, an Android phone in front of a Mac. It follows the light, dark, clear or tinted icon style of macOS 26 and later, and themed icons on Android 13 and later. Choose navy, graphite or light in Settings, on the Mac and on the phone. In the menu bar the phone is as full as your phone's battery, with a bolt on it while it charges.
 - **The phone app from a QR code.** The Mac's first launch, and the panel until a phone is paired, show a code that downloads the app on the phone. If you start on the phone, its setup shows where to get the Mac app and can send you the link.
-- **Checked by Apple.** The Mac app is signed with an Apple Developer ID and notarized, so macOS opens it without the extra step, and the Keychain stops asking after updates.
+- **Signed and notarized.** The Mac app is signed with an Apple Developer ID and notarized by Apple, so macOS opens it without the extra step, and the Keychain stops asking after updates.
 - **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are in new groups, the menu bar has a Phone menu, and you can pick light or dark and an accent colour.
 - **A battery widget** for the desktop and Notification Center, with every paired phone's level and connection. The medium size also opens Messages, Notifications, Clipboard and Apps.
 - **Two home screen widgets on the phone.** One has the Mac's battery, what it plays, and buttons for the clipboard, files and the remote. The small one shows the battery as a ring.
 - **Macs appear as they are found.** The phone's list fills in while you look at it, and a Mac it already knows is marked.
 - **About this phone.** The phone's page shows its own home screen picture while Wireless debugging is on, and its wallpaper's colors otherwise, with its model, Android version, security update and address.
+- **Every license in reach.** Both apps open the license texts of what they contain from their settings.
+- **How long the battery has left.** Beside the percentage: until full while the phone or the Mac charges, until empty otherwise. The phone's page also lists temperature and charge cycles.
+- **Feedback in one click.** Settings on the Mac and the phone open the form for a problem or an idea. AndroMac still collects no usage data.
+- **Updates you can follow.** A waiting update sits at the top of the panel, its window shows what changed and how far the download is, and the same notes open again after the restart, in English or Turkish.
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.
 - **What is playing.** The track over its cover's colours, with a progress bar you can drag, the player's own buttons such as shuffle and like, and a Sound section with the ringtone, notification and alarm volumes.
 - **A new phone app** in Material 3 Expressive. The home screen fits on one screen, settings are shorter, and large text and wide screens are supported.

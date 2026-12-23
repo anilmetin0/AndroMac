@@ -2,6 +2,7 @@
 
 "%@ available · checked %@" = "%@ available · checked %@";
 "%@ is connected" = "%@ is connected";
+"%@ left" = "%@ left";
 "%@ Notifications" = "%@ Notifications";
 "%@ wants to send you a file" = "%@ wants to send you a file";
 "%@ · Currently %@" = "%@ · Currently %@";
@@ -95,6 +96,7 @@
 "Can't connect" = "Can't connect";
 "Can't reply to this sender" = "Can't reply to this sender";
 "Cancel" = "Cancel";
+"Charge cycles" = "Charge cycles";
 "charging" = "charging";
 "Check for updates daily" = "Check for updates daily";
 "Check now" = "Check now";
@@ -158,7 +160,6 @@
 "Disconnected. It connects again by itself within an hour." = "Disconnected. It connects again by itself within an hour.";
 "Dismiss" = "Dismiss";
 "Done" = "Done";
-"Downloading AndroMac %@… %lld%%" = "Downloading AndroMac %@… %lld%%";
 "Downloading… %lld%%" = "Downloading… %lld%%";
 "Downloads" = "Downloads";
 "End call" = "End call";
@@ -169,6 +170,7 @@
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
 "Every time" = "Every time";
 "Expanded" = "Expanded";
+"Feedback" = "Feedback";
 "File received" = "File received";
 "Files" = "Files";
 "Fill code" = "Fill code";
@@ -187,6 +189,7 @@
 "Frame rate" = "Frame rate";
 "Full" = "Full";
 "full" = "full";
+"Full in %@" = "Full in %@";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
@@ -213,7 +216,6 @@
 "Install AndroMac updates automatically" = "Install AndroMac updates automatically";
 "Install now" = "Install now";
 "Install Tailscale on both and sign in with the same account. Another VPN of your own works too." = "Install Tailscale on both and sign in with the same account. Another VPN of your own works too.";
-"Install this update and restart" = "Install this update and restart";
 "Installation failed. Check for updates and try again." = "Installation failed. Check for updates and try again.";
 "Installing and restarting…" = "Installing and restarting…";
 "Installing. AndroMac will restart itself." = "Installing. AndroMac will restart itself.";
@@ -231,11 +233,12 @@
 "Keychain" = "Keychain";
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
+"Level" = "Level";
 "Licenses" = "Licenses";
 "Light" = "Light";
 "Live Activities" = "Live Activities";
@@ -387,6 +390,7 @@
 "Release notes" = "Release notes";
 "Reply" = "Reply";
 "Report a Problem" = "Report a Problem";
+"Report a problem or suggest an idea on GitHub" = "Report a problem or suggest an idea on GitHub";
 "Reset AndroMac" = "Reset AndroMac";
 "Reset AndroMac?" = "Reset AndroMac?";
 "Reset AndroMac…" = "Reset AndroMac…";
@@ -414,8 +418,11 @@
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";
 "Security update" = "Security update";
+"See what’s new" = "See what’s new";
+"See what’s new and install" = "See what’s new and install";
 "Send" = "Send";
 "Send a test notification from this phone" = "Send a test notification from this phone";
+"Send feedback" = "Send feedback";
 "Send files to this phone" = "Send files to this phone";
 "Send files…" = "Send files…";
 "Send my clipboard here" = "Send my clipboard here";
@@ -456,6 +463,7 @@
 "Sound" = "Sound";
 "Sound Settings…" = "Sound Settings…";
 "Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
+"State" = "State";
 "Status" = "Status";
 "Stay signed in" = "Stay signed in";
 "Step %lld of %lld" = "Step %lld of %lld";
@@ -472,6 +480,7 @@
 "Take calls and see the phone’s screen here, or control this Mac from it" = "Take calls and see the phone’s screen here, or control this Mac from it";
 "Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
+"Temperature" = "Temperature";
 "Text message" = "Text message";
 "Text you copy on either device appears here." = "Text you copy on either device appears here.";
 "The code did not match. Open a new code on the phone and try again." = "The code did not match. Open a new code on the phone and try again.";
@@ -499,6 +508,7 @@
 "This notification is no longer available on the connected phone." = "This notification is no longer available on the connected phone.";
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
 "This release has no macOS build to install." = "This release has no macOS build to install.";
+"Time remaining" = "Time remaining";
 "Timers, recordings, directions, workouts and deliveries, for as long as they last" = "Timers, recordings, directions, workouts and deliveries, for as long as they last";
 "Title only" = "Title only";
 "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds.";
@@ -555,6 +565,8 @@
 "What is copied between the phone and this Mac" = "What is copied between the phone and this Mac";
 "What is under way on the phone, shown on this Mac" = "What is under way on the phone, shown on this Mac";
 "What the phone and this Mac share with each other" = "What the phone and this Mac share with each other";
+"What’s new" = "What’s new";
+"What’s new in AndroMac" = "What’s new in AndroMac";
 "When I copy" = "When I copy";
 "When off, they are only in the panel." = "When off, they are only in the panel.";
 "Which notifications come here, and how" = "Which notifications come here, and how";

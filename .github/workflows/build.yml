@@ -413,8 +413,7 @@ jobs:
         run: sha256sum -- * > SHA256SUMS.txt
 
       # Stable: the "## <version>" section of CHANGELOG.md, then the commits since the previous
-      # version. Nightly: the features and fixes since v<VERSION>. English only; the Turkish changelog lives in
-      # the repository.
+      # version. Nightly: the features and fixes since v<VERSION>, in English.
       - name: Release notes
         run: |
           section() { awk -v v="$2" '/^## /{p = ($2 == v)} p && !/^## /' "$1" | sed -e '1{/^$/d;}'; }
@@ -451,15 +450,19 @@ jobs:
           if [ "$CHANNEL" = "stable" ]; then
             en="$(section CHANGELOG.md "$VERSION" | unwrap)"
             [ -n "$en" ] || { echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1; }
+            tr="$(section CHANGELOG.tr.md "$VERSION" | unwrap)"
+            [ -n "$tr" ] || { echo "::error::CHANGELOG.tr.md has no '## $VERSION' section"; exit 1; }
           fi
           {
             if [ "$CHANNEL" = "stable" ]; then
               # Downloads first, then the app itself. Both apps leave out lines that start with
               # **Install:** or <sub>, so their update windows show the notes alone.
               files="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/AndroMac-${VERSION}"
-              echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew and first steps](https://github.com/${GITHUB_REPOSITORY}#install) · [Türkçe değişiklikler](https://github.com/${GITHUB_REPOSITORY}/blob/v${VERSION}/CHANGELOG.tr.md)"; echo
+              echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew and first steps](https://github.com/${GITHUB_REPOSITORY}#install)"; echo
               echo "<sub><img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/v${VERSION}/docs/images/macos-apps.png\" width=\"720\" alt=\"The phone's apps in the AndroMac window on the Mac\"></sub>"; echo
               echo "## What's new"; echo; echo "$en"; echo
+              # Folded on the page; an app in Turkish shows this block instead of the English one.
+              echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo
               echo "## Changes in this release"; echo; commits; echo
             else
               commits; echo

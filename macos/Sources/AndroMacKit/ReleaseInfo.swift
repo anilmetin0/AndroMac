@@ -96,7 +96,10 @@ public struct Release: Equatable, Sendable {
 
     /// The page that always points at the current stable build, whatever the version is.
     public static let latestURL = URL(string: "https://github.com/\(repo)/releases/latest")!
+    public static let feedbackURL = URL(string: "https://github.com/\(repo)/issues/new/choose")!
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
+    /// A stable version's own page, with its notes.
+    public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }
 
     /// A GitHub release object → `Release`; `nil` when it carries no version or points elsewhere.
     public static func parse(_ json: Data) -> Release? {
@@ -205,8 +208,8 @@ public struct Release: Equatable, Sendable {
 
     // MARK: notes
 
-    /// 20 000 characters: a long changelog is a few thousand.
-    public static let maxNotes = 20_000
+    /// 40 000 characters: the 2.0 changelog is 10 000, and a release carries it in two languages.
+    public static let maxNotes = 40_000
 
     /// The body as the update window shows it: Markdown, without the HTML the release page uses
     /// (`<details>`, `<summary>`, the `<sub>` footer) or the install links.

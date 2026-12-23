@@ -53,8 +53,8 @@ A nightly is built after its version, so its title has none (`AndroMac nightly 2
 (abc1234)`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
 read the version from the title only, so they see the stable releases but not these nightlies.
 
-The notes are in English only; `CHANGELOG.tr.md` is the Turkish changelog in the repository. The
-commit list has New (`feat`) and Fixed (`fix`), with the scope shown as the platform
+The notes are in English, with the same section of `CHANGELOG.tr.md` folded under them; an app in
+Turkish shows that one. Both sections must exist, or the release fails. The commit list has New (`feat`) and Fixed (`fix`), with the scope shown as the platform
 (`fix(macos):` becomes **Mac:**); docs, CI and other housekeeping commits are left out.
 
 Every release body ends with the install line, which carries the build and the commit in an
