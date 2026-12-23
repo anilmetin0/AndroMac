@@ -976,8 +976,8 @@ struct NotificationRow: View {
         .overlay(alignment: .bottomTrailing) {
             if hovered, stacked == 0, code == nil {
                 Group {
-                    if !entry.buttons.isEmpty, NotificationActions.available(entry) {
-                        NotificationActions(entry: entry, lines: [[entry.buttons[0]]])
+                    if let action = NotificationAction.oneClick(entry.buttons), NotificationActions.available(entry) {
+                        NotificationActions(entry: entry, lines: [[action]])
                     } else if let link = layout.link {
                         Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
                     }

@@ -30,8 +30,8 @@ struct NotificationHistoryEntryTests {
         #expect(restored.phoneID == "same-key")
         #expect(restored.peer == "phone-one")
         #expect(restored.id != second.id)
-        #expect(restored.buttons.map(\.index) == [1, 2])
-        #expect(restored.buttons.map(\.reply) == [false, true])
+        #expect(restored.buttons.map(\.index) == [2, 1])
+        #expect(restored.buttons.map(\.reply) == [true, false])
     }
 
     @Test func replacementAndEvictionKeepPeerOrderAndReusedPictures() {

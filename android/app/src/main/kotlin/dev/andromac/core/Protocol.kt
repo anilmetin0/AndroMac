@@ -304,9 +304,13 @@ object Protocol {
         }
     }
 
-    /** One notification action. When [reply] is true the Mac may show a text field. */
-    data class Action(val title: String, val reply: Boolean) {
+    /**
+     * One notification action. When [reply] is true the Mac may show a text field; one that
+     * [deletes] what the notification is about never becomes its first choice.
+     */
+    data class Action(val title: String, val reply: Boolean, val deletes: Boolean = false) {
         fun json(): JSONObject = JSONObject().put("title", title).put("reply", reply)
+            .apply { if (deletes) put("deletes", true) }
     }
 
     /** The notification's picture or avatar, already encoded (PROTOCOL §5 `img`, `img_kind`). */
