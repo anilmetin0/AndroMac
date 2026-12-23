@@ -689,6 +689,8 @@ struct NotificationRow: View {
         let picture: CGRect?
         /// The phone's actions on the opened card, one array per line.
         let actions: [[NotificationAction]]
+        /// Opened with none of those, it still has Copy text and Open link to show.
+        var ownActions: Bool { open && actions.isEmpty }
 
         init(_ entry: NotificationHistory.Entry, open: Bool, stacked: Int) {
             self.entry = entry
@@ -713,7 +715,7 @@ struct NotificationRow: View {
                 } else {
                     picture = beside ? Self.thumbnail(centre: openPadV + iconSize / 2) : nil
                 }
-                if !actions.isEmpty { height += Theme.Space.small + NotificationActions.height(actions) }
+                height += Theme.Space.small + (actions.isEmpty ? NotificationActions.rowHeight : NotificationActions.height(actions))
                 cardHeight = height + openPadV
             } else {
                 titleHeight = 0
@@ -869,13 +871,13 @@ struct NotificationRow: View {
         .frame(height: layout.cardHeight, alignment: .top)
         // Notification Center's card, a shade lighter under the pointer.
         .background {
-            // Opened, its edges fold it again; the text in it can be selected.
-            card(Color(nsColor: hovered && !open ? .tertiarySystemFill : .quaternarySystemFill))
-                .onTapGesture(perform: tapped)
+            card(Color(nsColor: hovered ? .tertiarySystemFill : .quaternarySystemFill))
         }
-        // Folded, the whole card is one button, its edges and the picture's column too.
+        // The whole card is one button, folded or open, as in Notification Center: its text, its edges
+        // and the picture's column too. Text that could be selected took the click and did nothing with
+        // it; Copy text is in the card, its ⋯ menu and the right click.
         .contentShape(Rectangle())
-        .gesture(TapGesture().onEnded(tapped), including: open ? .subviews : .all)
+        .gesture(TapGesture().onEnded(tapped))
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         // One view folded and opened, so the thumbnail itself grows into the picture.
@@ -996,7 +998,6 @@ struct NotificationRow: View {
         return VStack(alignment: .leading, spacing: Theme.Space.small) {
             HStack(alignment: .top, spacing: Theme.Space.small) {
                 AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
-                    .onTapGesture(perform: onToggle)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .top, spacing: Theme.Space.tight) {
                         header(lines: 2)
@@ -1004,15 +1005,12 @@ struct NotificationRow: View {
                     }
                         .frame(height: layout.titleHeight, alignment: .top)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                        .onTapGesture(perform: onToggle)
                         .rowActivation(onToggle)
                         .accessibilityHint(Text("Folds the notification"))
                     if !Self.bodyText(entry).isEmpty {
                         ScrollView {
                             Text(Self.bodyText(entry))
                                 .font(Theme.Font.body)
-                                .textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .scrollIndicators(.automatic)
@@ -1024,12 +1022,29 @@ struct NotificationRow: View {
             if let picture = layout.picture, large { Color.clear.frame(height: picture.height) }
 
             // As Notification Center's opened card: the phone's actions as capsules at the trailing
-            // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu.
-            if !layout.actions.isEmpty {
-                NotificationActions(entry: entry, lines: layout.actions)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+            // edge; Copy code, Copy text and Open link wait in the header's ⋯ menu. With no actions
+            // left on the phone those two take the place, so opening a short one shows something.
+            Group {
+                if layout.ownActions { ownActions } else { NotificationActions(entry: entry, lines: layout.actions) }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private var ownActions: some View {
+        HStack(spacing: Theme.Space.tight) {
+            Button { put(Self.fullText(entry)) } label: {
+                HStack(spacing: Theme.Space.tight) {
+                    if copied == Self.fullText(entry) { Image(systemName: "checkmark") }
+                    Text(copied == Self.fullText(entry) ? "Copied" : "Copy text")
+                }
+            }
+            .cardAction()
+            if let link = layout.link {
+                Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
             }
         }
+        .frame(height: NotificationActions.rowHeight)
     }
 
     /// Notification Center's ⋯ on an opened card: what is done with the text itself.
@@ -1111,7 +1126,6 @@ struct NotificationRow: View {
 struct ClipRow: View {
     @Environment(\.swiping) private var swiping
     static let foldedHeight: CGFloat = Theme.Size.panelRow
-    private static let openTextMax: CGFloat = 160
     /// The open text starts under the folded text: the device glyph's column and the gap after it.
     private static let glyph: CGFloat = 16
     private static let indent: CGFloat = glyph + Theme.Space.small
@@ -1123,24 +1137,24 @@ struct ClipRow: View {
         let bodyHeight: CGFloat
         let height: CGFloat
 
-        init(_ text: String) {
+        /// `room`: how tall the text may be before it scrolls.
+        init(_ text: String, room: CGFloat) {
             trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            let rawHeight = textHeight(text)
+            let rawHeight = textHeight(text, room)
             // The outer row includes edge whitespace, while its scroll view displays trimmed text.
-            bodyHeight = trimmed.utf8.count == text.utf8.count ? rawHeight : textHeight(trimmed)
-            // Copy, and Open link when the text holds one: capsules in one row, as on a notification card.
-            height = foldedHeight + rawHeight + Theme.Space.tight + NotificationActions.rowHeight + Theme.Space.small
+            bodyHeight = trimmed.utf8.count == text.utf8.count ? rawHeight : textHeight(trimmed, room)
+            height = foldedHeight + Theme.Space.tight + rawHeight + Theme.Space.small
         }
     }
 
     /// Measured with the font the text is drawn in, so the row is as tall as the text needs.
-    private static func textHeight(_ text: String) -> CGFloat {
+    private static func textHeight(_ text: String, _ room: CGFloat) -> CGFloat {
         let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: textWidth, height: openTextMax * 2),
+            with: CGSize(width: textWidth, height: room * 2),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
             attributes: [.font: NSFont.preferredFont(forTextStyle: .body)]
         )
-        return min(ceil(bounds.height) + 2, openTextMax)
+        return min(ceil(bounds.height) + 2, room)
     }
 
     let text: String
@@ -1171,15 +1185,18 @@ struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .frame(width: Self.glyph)
                         .help(direction.label)
-                    Group {
-                        if open {
-                            Text(direction.label).font(Theme.Font.label).foregroundStyle(Theme.detail)
-                        } else {
-                            Text(ClipboardPreview.oneLine(trimmed)).font(Theme.Font.body)
+                    if open {
+                        // Beside its buttons the longer label may not fit; the glyph says it too.
+                        ViewThatFits(in: .horizontal) {
+                            Text(direction.label).fixedSize()
+                            if let date { Text(RelativeTime.string(date, now: Date())).fixedSize() }
+                            Color.clear.frame(width: 0, height: 0)
                         }
+                        .font(Theme.Font.label)
+                        .foregroundStyle(Theme.detail)
+                    } else {
+                        Text(ClipboardPreview.oneLine(trimmed)).font(Theme.Font.body).lineLimit(1).truncationMode(.tail)
                     }
-                    .lineLimit(1)
-                    .truncationMode(.tail)
                     Spacer(minLength: 0)
                     if !open && !hovered && !copied {
                         TimelineView(.everyMinute) { context in
@@ -1191,17 +1208,12 @@ struct ClipRow: View {
                     }
                 }
                 .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                // A double click copies, as a double click opens elsewhere; the first click's
-                // unfolding is undone.
-                .onTapGesture {
-                    onToggle()
-                    if isDoubleClick { onToggle(); onCopy() }
-                }
                 .rowActivation(onToggle)
                 .accessibilityAction(named: Text("Copy to the Mac clipboard")) { onCopy() }
                 .accessibilityHint(open ? Text("Show less") : Text("Shows the whole text"))
                 if open {
+                    // Above the text, so a long one never hides them.
+                    actions.transition(.opacity)
                     Image(systemName: "chevron.up")
                         .font(Theme.Font.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -1239,6 +1251,13 @@ struct ClipRow: View {
         }
         .frame(height: layout?.height ?? Self.foldedHeight, alignment: .top)
         .clipped()
+        // Anywhere on the row but its buttons, folded or open: the chevron and the open text too.
+        .contentShape(Rectangle())
+        // A double click copies, as a double click opens elsewhere; the first click's unfolding is undone.
+        .gesture(TapGesture().onEnded {
+            onToggle()
+            if isDoubleClick { onToggle(); onCopy() }
+        })
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                 .fill(hovered || open ? Theme.hover : .clear)
@@ -1256,36 +1275,31 @@ struct ClipRow: View {
         .swipeToRemove(pointer: !open, onRemove)
     }
 
-    @ViewBuilder
     private func openBody(_ layout: Layout) -> some View {
-        let trimmed = layout.trimmed
-        VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                ScrollView {
-                    Text(trimmed)
-                        .font(Theme.Font.body)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(height: layout.bodyHeight)
-                .padding(.leading, Self.indent)
-
-                HStack(spacing: Theme.Space.tight) {
-                    Button(action: onCopy) {
-                        HStack(spacing: Theme.Space.tight) {
-                            if copied { Image(systemName: "checkmark") }
-                            Text(copied ? String(localized: "Copied") : String(localized: "Copy"))
-                        }
-                    }
-                    .cardAction()
-                    if let link = WebLink.find(in: trimmed) {
-                        Button("Open link") { NSWorkspace.shared.open(link) }
-                            .help(link.absoluteString)
-                            .cardAction()
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.leading, Self.indent)
+        ScrollView {
+            Text(layout.trimmed)
+                .font(Theme.Font.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(height: layout.bodyHeight)
+        .padding(.leading, Self.indent)
+    }
+
+    /// Copy, and Open link when the text holds one.
+    private var actions: some View {
+        HStack(spacing: Theme.Space.tight) {
+            Button(action: onCopy) {
+                HStack(spacing: Theme.Space.tight) {
+                    if copied { Image(systemName: "checkmark") }
+                    Text(copied ? String(localized: "Copied") : String(localized: "Copy"))
+                }
+            }
+            if let link = WebLink.find(in: trimmed) {
+                Button("Open link") { NSWorkspace.shared.open(link) }.help(link.absoluteString)
+            }
+        }
+        .cardAction()
+        .fixedSize()
     }
 }
 

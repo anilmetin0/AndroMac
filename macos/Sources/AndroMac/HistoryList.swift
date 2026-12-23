@@ -266,7 +266,8 @@ struct HistoryRow: View {
             Color.clear.contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         }
         .contentShape(Rectangle())
-        .gesture(TapGesture().onEnded(toggle), including: foldable && !expanded ? .all : .subviews)
+        // Opened, everything but the text, which can be selected, folds it again.
+        .gesture(TapGesture().onEnded(toggle), including: foldable ? .all : .subviews)
         .overlay {
             if selected {
                 // The card a banner led to lights up for a moment.
