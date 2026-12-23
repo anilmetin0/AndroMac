@@ -712,3 +712,5 @@
 "See, answer and make your phone’s calls here, over Bluetooth" = "Telefonunun aramalarını Bluetooth üzerinden burada gör, cevapla ve yap";
 
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden AndroMac PIN’i göndermedi. Kapatmak için telefonu yeniden başlat ya da kabloyla bağla.";
+
+"%lld new" = "%lld yeni";

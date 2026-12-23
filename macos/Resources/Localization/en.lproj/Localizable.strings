@@ -16,6 +16,7 @@
 "%lld files received" = "%lld files received";
 "%lld h %lld min" = "%lld h %lld min";
 "%lld min" = "%lld min";
+"%lld new" = "%lld new";
 "%lld of %lld allowed" = "%lld of %lld allowed";
 "%lld sent · %lld received" = "%lld sent · %lld received";
 "%lld%%" = "%lld%%";

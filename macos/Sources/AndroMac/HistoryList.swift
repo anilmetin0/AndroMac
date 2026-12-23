@@ -43,6 +43,7 @@ struct HistoryList: View {
     @Binding var query: String
     @State private var highlighted: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlActiveState) private var activeState
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
 
@@ -103,6 +104,10 @@ struct HistoryList: View {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { highlighted = nil }
                 }
             }
+        }
+        // Seen while the window is in front; behind another app the sidebar goes on counting.
+        .onChange(of: activeState == .inactive ? -1 : history.unseen, initial: true) {
+            if activeState != .inactive { history.markSeen() }
         }
         .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.

@@ -428,7 +428,8 @@ pencere, Ayarlar, susturma ve Çık çıkar. ⌘Q pencereleri ⌘W gibi kapatır
 eder; çıkmak için oradaki Çık'ı ya da paneldeki güç düğmesini kullan.
 
 Pencerenin kenar çubuğunda üstte **Mesajlar**, **Bildirimler**, **Pano** ve **Uygulamalar** (⌘1-⌘4),
-altında üç grup hâlinde ayar sayfaları var. **Telefon** menüsünde bağlı telefon için paneldeki eylemler bulunur. Bildirimler ve Pano'da araç çubuğundaki ayarlar düğmesi (⌥⌘I) o
+altında üç grup hâlinde ayar sayfaları var. Bildirimler'in yanındaki sayı, listeye burada ya da panelde son
+bakışından beri kaç bildirim geldiğini gösterir. **Telefon** menüsünde bağlı telefon için paneldeki eylemler bulunur. Bildirimler ve Pano'da araç çubuğundaki ayarlar düğmesi (⌥⌘I) o
 sayfanın ayarlarını listenin yanında açar. Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan geri
 dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ ve ⌘] tuşlarına bas. ⌘F listede arar.
 

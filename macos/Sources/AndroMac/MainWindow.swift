@@ -321,7 +321,11 @@ struct MainWindow: View {
         // Colour: tinted tiles as System Settings has, in the menu bar panel's section colours.
         // Plain: the system's own sidebar symbols, as Mail and Music have.
         Label {
-            Text(tab.title)
+            HStack(spacing: Theme.Space.tight) {
+                Text(tab.title)
+                Spacer(minLength: 0)
+                SidebarCount(count: count(tab), selected: state.requestedTab == tab)
+            }
         } icon: {
             if colorIcons {
                 AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint)
@@ -329,9 +333,16 @@ struct MainWindow: View {
                 Image(systemName: tab.symbol)
             }
         }
-        // As System Settings marks General: a number while an update waits.
-        .badge(tab == .setting(.updates) && updates.available != nil ? 1 : 0)
         .tag(tab)
+    }
+
+    /// New notifications, and, as System Settings marks General, an update that waits.
+    private func count(_ tab: Tab) -> Int {
+        switch tab {
+        case .notifications: notifications.unseen
+        case .setting(.updates): updates.available != nil ? 1 : 0
+        default: 0
+        }
     }
 
     @ViewBuilder
@@ -345,6 +356,32 @@ struct MainWindow: View {
         case .appNotifications: AppsList(query: query)
         case .setting(let section): SettingsList(section: section)
         }
+    }
+}
+
+/// How many are new, at the trailing edge of a sidebar row. It grows in, its digits roll, and it
+/// shrinks away once they are seen. `.badge` draws a number too, but swaps it without any motion.
+private struct SidebarCount: View {
+    let count: Int
+    let selected: Bool
+    @AppStorage(AppTheme.accentKey) private var accent = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if count > 0 {
+                Text(verbatim: count > 99 ? "99+" : "\(count)")
+                    .font(Theme.Font.label.weight(.semibold).monospacedDigit())
+                    .contentTransition(.numericText(value: Double(count)))
+                    .foregroundStyle(selected ? .white : AppTheme.onAccent(accent))
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(selected ? AnyShapeStyle(.white.opacity(0.25)) : AnyShapeStyle(.tint), in: Capsule())
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+                    .accessibilityLabel(Text("\(count) new"))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.3), value: count)
     }
 }
 

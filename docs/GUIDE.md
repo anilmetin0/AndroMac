@@ -426,7 +426,8 @@ actions, the window, Settings, muting and Quit. ⌘Q closes the windows like ⌘
 to quit, use Quit there or the power button in the panel.
 
 The window has a sidebar with **Messages**, **Notifications**, **Clipboard** and **Apps** at the
-top (⌘1 to ⌘4), followed by the settings pages in three groups. The **Phone** menu has the panel's
+top (⌘1 to ⌘4), followed by the settings pages in three groups. The number beside Notifications is how
+many came since you last looked at them, here or in the panel. The **Phone** menu has the panel's
 actions for the connected phone. On Notifications and Clipboard, the settings button in the
 toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways with two fingers, or press
 ⌘[ and ⌘], to leave a page's settings or a page you reached through a link, and to go forward again. ⌘F searches the list.
