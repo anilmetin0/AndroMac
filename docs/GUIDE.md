@@ -264,8 +264,9 @@ If letters such as ş, ğ or ı do not arrive when you type, turn on **Type with
 
 Open **Apps** in the AndroMac window and click an app. It opens in a window of its own, on a display
 the phone keeps only for it, so the phone's screen stays as it was. Resize the window and the app
-lays itself out again. You can also right-click a notification and choose **Open in a Window**. An app
-that is already open comes to the front, and a dot under its icon shows that it is open.
+lays itself out again. You can also choose **Open in a Window** in a banner's options or
+by right-clicking a notification. An app that is already open comes to the front, and a dot under its
+icon shows that it is open.
 
 This uses the same connection and quality settings as screen mirroring, so Wireless debugging has to
 be on. The first window plays the phone's sound and the next ones are silent. Some apps, such as

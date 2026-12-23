@@ -17,7 +17,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
 ### Yeni
-- **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirime sağ tıkla; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
+- **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama boyutlandırabildiğin bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, yol tarifi, teslimat ya da indirme başlayınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor.
 - **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat ya da telefonu trackpad ve klavye olarak kullan. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
 - **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Pano öğeleri ve bildirimler yerinde açılıyor, metnin tamamını ve eylemlerini gösteriyor. İki liste de panelin içinde genişliyor.

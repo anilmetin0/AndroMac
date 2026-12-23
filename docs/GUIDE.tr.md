@@ -261,7 +261,7 @@ Yazarken ş, ğ ya da ı gibi harfler telefona gitmiyorsa aynı ayarlardan **Tel
 
 AndroMac penceresinde **Uygulamalar**'ı aç ve bir uygulamaya tıkla. Uygulama kendi penceresinde,
 telefonun yalnızca onun için açtığı bir ekranda çalışır. Telefonun kendi ekranı olduğu gibi kalır.
-Pencereyi boyutlandırınca uygulama yeni boyuta göre yerleşir. Bir bildirime sağ tıklayıp **Pencerede
+Pencereyi boyutlandırınca uygulama yeni boyuta göre yerleşir. Bir bildirimin seçeneklerinden ya da
 Aç**'ı da seçebilirsin. Zaten açık olan uygulama öne gelir; simgesinin altındaki nokta açık olduğunu
 gösterir.
 
