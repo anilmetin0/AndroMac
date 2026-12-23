@@ -213,11 +213,17 @@ private struct LiveCapsule {
     /// The only other activity's icon, when it is another app's; else how many there are.
     var second: NSImage?
     var more = ""
-    /// 0...1, on the way between closed and open, and between gone and there.
+    /// 0...1, on the way between closed and open, and between gone and there. `joined`: the small
+    /// capsule, which comes out from behind the main one.
     var open: CGFloat = 0
     var visible: CGFloat = 0
+    var joined: CGFloat = 1
 
-    private static let side: CGFloat = 16, gap: CGFloat = 6
+    var both: Bool { second != nil || !more.isEmpty }
+
+    private static let side: CGFloat = 16, gap: CGFloat = 5
+    /// Icons are round and share their centre with the capsule's round end.
+    private static var inset: CGFloat { (height - side) / 2 }
     private static let orange = NSColor(srgbRed: 1, green: 0.624, blue: 0.039, alpha: 1)
     static var height: CGFloat { min(22, NSStatusBar.system.thickness - 2) }
 
@@ -227,6 +233,9 @@ private struct LiveCapsule {
             && second === other.second && more == other.more
     }
 
+    /// The progress ring's outer width.
+    private static let ring: CGFloat = 12.5
+
     private static func string(_ text: String, _ size: CGFloat, _ color: NSColor) -> NSAttributedString {
         NSAttributedString(string: text, attributes: [
             .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium), .foregroundColor: color])
@@ -234,18 +243,18 @@ private struct LiveCapsule {
 
     /// How wide the main capsule is; the island grows out of it.
     var mainWidth: CGFloat {
-        var width = 2 * 6 + Self.side
-        if wave { width += Self.gap + 16 }
-        else if progress != nil { width += Self.gap + 13 }
-        else if !text.isEmpty { width += Self.gap + ceil(Self.string(text, 13, .white).size().width) + 1 }
-        return max(width, 38)
+        let icon = Self.inset + Self.side
+        if wave { return icon + Self.gap + 16 + 7 }
+        if progress != nil { return icon + Self.gap + Self.ring / 2 + Self.height / 2 }
+        if !text.isEmpty { return icon + Self.gap + ceil(Self.string(text, 13, .white).size().width) + 8 }
+        return Self.height
     }
 
     var image: NSImage {
         let height = Self.height, main = mainWidth
-        let extra = more.isEmpty && second == nil ? 0
+        let extra = !both ? 0
             : second != nil ? height : max(height, ceil(Self.string(more, 11, .white).size().width) + 10)
-        let size = NSSize(width: main + (extra > 0 ? 4 + extra : 0), height: height)
+        let size = NSSize(width: main + (extra > 0 ? (4 + extra) * joined : 0), height: height)
         return NSImage(size: size, flipped: false) { [self] rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             func layer(_ alpha: CGFloat, scale: CGFloat, about middle: CGPoint, _ draw: () -> Void) {
@@ -261,6 +270,10 @@ private struct LiveCapsule {
                 context.restoreGState()
             }
             layer(visible, scale: 0.4 + 0.6 * visible, about: CGPoint(x: rect.midX, y: rect.midY)) {
+                if extra > 0 {
+                    let bubble = NSRect(x: main + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height)
+                    layer(joined, scale: 0.6 + 0.4 * joined, about: CGPoint(x: bubble.midX, y: bubble.midY)) { self.bubble(in: bubble) }
+                }
                 let box = NSRect(x: 0, y: 0, width: main, height: height)
                 NSColor.black.withAlphaComponent(0.75 * (1 - open)).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
@@ -271,35 +284,34 @@ private struct LiveCapsule {
                 layer(open, scale: 0.7 + 0.3 * open, about: middle) {
                     Self.symbol("chevron.up", .labelColor, centeredIn: box)
                 }
-                guard extra > 0 else { return }
-                let bubble = NSRect(x: main + 4, y: 0, width: extra, height: height)
-                NSColor.black.withAlphaComponent(0.75).setFill()
-                NSBezierPath(roundedRect: bubble, xRadius: height / 2, yRadius: height / 2).fill()
-                if let second {
-                    // Round in its round bubble: a square icon's corners reached the edge.
-                    Self.icon(second, in: bubble.insetBy(dx: (extra - Self.side) / 2, dy: (height - Self.side) / 2), radius: Self.side / 2)
-                } else {
-                    let count = Self.string(more, 11, .white.withAlphaComponent(0.85)), size = count.size()
-                    count.draw(at: NSPoint(x: bubble.midX - size.width / 2, y: bubble.midY - size.height / 2))
-                }
             }
             return true
         }
     }
 
+    private func bubble(in box: NSRect) {
+        NSColor.black.withAlphaComponent(0.75).setFill()
+        NSBezierPath(roundedRect: box, xRadius: box.height / 2, yRadius: box.height / 2).fill()
+        if let second {
+            Self.icon(second, in: box.insetBy(dx: (box.width - Self.side) / 2, dy: Self.inset))
+        } else {
+            let count = Self.string(more, 11, .white.withAlphaComponent(0.85)), size = count.size()
+            count.draw(at: NSPoint(x: box.midX - size.width / 2, y: box.midY - size.height / 2))
+        }
+    }
+
     private func content(in box: NSRect) {
-        let used = 2 * 6 + Self.side + (progress != nil || wave ? box.width : text.isEmpty ? 0 : box.width)
-        var x = used < box.width ? (box.width - used) / 2 + 6 : 6
-        let place = NSRect(x: x, y: (box.height - Self.side) / 2, width: Self.side, height: Self.side)
+        var x = Self.inset
+        let place = NSRect(x: x, y: Self.inset, width: Self.side, height: Self.side)
         if let icon { Self.icon(icon, in: place) } else { Self.symbol(call ? "phone.fill" : timed ? "timer" : wave ? "music.note" : "app.badge", call ? .systemGreen : .white, centeredIn: place) }
         x += Self.side + Self.gap
         if wave {
             Self.symbol("waveform", .white, centeredIn: NSRect(x: x, y: 0, width: 16, height: box.height))
         } else if let progress {
-            let center = NSPoint(x: x + 6, y: box.midY)
+            let center = NSPoint(x: box.maxX - box.height / 2, y: box.midY)
             for (color, end) in [(NSColor.white.withAlphaComponent(0.25), 1), (.white, max(progress, 0.02))] {
                 let ring = NSBezierPath()
-                ring.appendArc(withCenter: center, radius: 5, startAngle: 90, endAngle: 90 - 360 * end, clockwise: true)
+                ring.appendArc(withCenter: center, radius: (Self.ring - 2.5) / 2, startAngle: 90, endAngle: 90 - 360 * end, clockwise: true)
                 ring.lineWidth = 2.5
                 ring.lineCapStyle = end == 1 ? .butt : .round
                 color.setStroke()
@@ -311,9 +323,10 @@ private struct LiveCapsule {
         }
     }
 
-    private static func icon(_ image: NSImage, in box: NSRect, radius: CGFloat = 4) {
+    private static func icon(_ image: NSImage, in box: NSRect) {
         NSGraphicsContext.saveGraphicsState()
-        NSBezierPath(roundedRect: box, xRadius: radius, yRadius: radius).addClip()
+        NSBezierPath(ovalIn: box).addClip()
+        NSGraphicsContext.current?.imageInterpolation = .high
         // A cover need not be square: filled, not squeezed.
         let side = min(image.size.width, image.size.height)
         image.draw(in: box, from: NSRect(x: (image.size.width - side) / 2, y: (image.size.height - side) / 2, width: side, height: side),
@@ -335,7 +348,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     private var item: NSStatusItem?
     private var face = LiveCapsule()
-    private var motion: Task<Void, Never>?
+    private var motions: [PartialKeyPath<LiveCapsule>: Task<Void, Never>] = [:]
+    /// The small capsule is on its way back behind the main one, with what it held.
+    private var parting = false
     private let island = IslandState()
     private var panel: NSPanel?
     /// On its way out, for 0.3 s.
@@ -347,11 +362,10 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     /// The capsule's own motion, a picture per frame and only for these few hundred milliseconds.
     private func move(_ part: WritableKeyPath<LiveCapsule, CGFloat>, to end: CGFloat, then: @escaping () -> Void = {}) {
-        motion?.cancel()
-        // One that was under way goes to its end: a new motion takes its place.
+        motions[part]?.cancel()
         let start = face[keyPath: part], begun = ContinuousClock.now
         guard start != end, !Self.still else { face[keyPath: part] = end; draw(); return then() }
-        motion = Task {
+        motions[part] = Task {
             while true {
                 let t = min((ContinuousClock.now - begun) / .milliseconds(280), 1)
                 face[keyPath: part] = start + (end - start) * t * t * (3 - 2 * t)      // ease in and out
@@ -404,17 +418,36 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         var next = content
         next.open = face.open
         next.visible = face.visible
+        next.joined = new || leaving ? 1 : face.joined
+        var after: () -> Void = {}
+        if new || leaving {
+            parting = false
+            after = { [self] in leaving = false; move(\.visible, to: 1) }
+        } else if face.both, !next.both {
+            (next.second, next.more) = (face.second, face.more)
+            if !parting {
+                parting = true
+                after = { [self] in
+                    move(\.joined, to: 0) { [self] in
+                        parting = false
+                        (face.second, face.more, face.joined) = (nil, "", 1)
+                        draw()
+                    }
+                }
+            }
+        } else if next.both, !face.both || parting {
+            if !parting { next.joined = 0 }
+            parting = false
+            after = { [self] in move(\.joined, to: 1) }
+        }
         if new || !next.same(as: face) {
             face = next
             draw()
         }
-        if new || leaving {
-            leaving = false
-            move(\.visible, to: 1)
-        }
+        after()
         guard let button = item.button else { return }
         if button.toolTip != name { button.toolTip = name }
-        button.setAccessibilityLabel([name, next.text, next.more].filter { !$0.isEmpty }.joined(separator: ", "))
+        button.setAccessibilityLabel([name, content.text, content.more].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// The last one is over: the capsule shrinks away, then its place in the menu bar goes.
