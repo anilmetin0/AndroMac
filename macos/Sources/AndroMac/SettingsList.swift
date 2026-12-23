@@ -24,6 +24,7 @@ struct SettingsList: View {
     @AppStorage("appNameOnly") private var appNameOnly = false
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
+    @State private var alertSound = Store.shared.alertSound
     /// Picked in the main window's sidebar.
     let section: SettingsSection
     @State private var fileTransfer = Store.shared.fileTransfer
@@ -259,6 +260,19 @@ struct SettingsList: View {
             }
             .disabled(!syncNotifications)
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
+            Picker(selection: $alertSound) {
+                Text("Default sound").tag("")
+                Divider()
+                ForEach(AlertSound.files, id: \.self) { Text($0.deletingPathExtension().lastPathComponent).tag($0.lastPathComponent) }
+            } label: {
+                SettingLabel(symbol: "music.note", title: String(localized: "Notification sound"),
+                             detail: String(localized: "Your own go in the Sounds folder of your Library."))
+            }
+            .disabled(!syncNotifications || !notificationSound)
+            .onChange(of: alertSound) { _, v in
+                Store.shared.alertSound = v
+                AlertSound.preview(v)
+            }
             Picker(selection: $notificationDays) {
                 Text("Never").tag(0)
                 Text("1 day").tag(1)

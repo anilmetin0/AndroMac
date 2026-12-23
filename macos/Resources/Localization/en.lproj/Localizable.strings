@@ -143,6 +143,7 @@
 "Custom values" = "Custom values";
 "Dark" = "Dark";
 "Decline" = "Decline";
+"Default sound" = "Default sound";
 "Delete old entries" = "Delete old entries";
 "Deliver Quietly" = "Deliver Quietly";
 "Device %@" = "Device %@";
@@ -177,8 +178,8 @@
 "Forgetting all phones clears notification and clipboard history on this Mac." = "Forgetting all phones clears notification and clipboard history on this Mac.";
 "Forget…" = "Forget…";
 "Frame rate" = "Frame rate";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
@@ -281,6 +282,7 @@
 "Not set up" = "Not set up";
 "Nothing copied yet" = "Nothing copied yet";
 "Notification Settings…" = "Notification Settings…";
+"Notification sound" = "Notification sound";
 "Notifications" = "Notifications";
 "Notifications are off for AndroMac" = "Notifications are off for AndroMac";
 "Notifications from your phone appear here." = "Notifications from your phone appear here.";
@@ -551,5 +553,6 @@
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone's notifications, clipboard, files and calls on your Mac" = "Your Android phone's notifications, clipboard, files and calls on your Mac";
+"Your own go in the Sounds folder of your Library." = "Your own go in the Sounds folder of your Library.";
 "Your phone's battery and connection" = "Your phone's battery and connection";
 "Your phone's battery is low" = "Your phone's battery is low";

@@ -102,9 +102,15 @@ private struct SwipeToRemove: ViewModifier {
     @State private var delta: CGFloat = 0
     @State private var monitor: Any?
     @State private var removing = false
+    /// How far the row would coast if let go now, so a short flick opens or closes it.
+    @State private var coast: CGFloat = 0
+    /// The window's rows are wider than the panel's.
+    @State private var width: CGFloat = Theme.panelWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var offset: CGFloat { min(0, rest + delta) }
+    /// Letting go now clears the row.
+    private var past: Bool { -offset >= Self.full }
     /// The Clear button's width plus its margin.
     private static let reveal: CGFloat = 76
     /// Let go past this and the row goes without Clear being clicked, as a full swipe does.
@@ -116,6 +122,7 @@ private struct SwipeToRemove: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             // The row's own trailing controls give way to Clear while it is swiped.
             .environment(\.swiping, offset < 0)
             .offset(x: offset)
@@ -153,6 +160,8 @@ private struct SwipeToRemove: ViewModifier {
                         // One line always: a narrow gap mid-swipe broke the word in two.
                         .lineLimit(1)
                         .fixedSize()
+                        .scaleEffect(past ? 1.15 : 1)
+                        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: past)
                         // Only as wide as the gap the row has uncovered: a row has no fill of its
                         // own, and a wider button showed through its text.
                         .frame(width: max(0, -offset - Theme.Space.small))
@@ -174,6 +183,7 @@ private struct SwipeToRemove: ViewModifier {
                     .onChanged { value in
                         guard abs(value.translation.width) > abs(value.translation.height) else { return }
                         delta = value.translation.width
+                        coast = value.predictedEndTranslation.width - value.translation.width
                     }
                     .onEnded { _ in settle() },
                 including: pointer ? .all : .subviews
@@ -194,19 +204,20 @@ private struct SwipeToRemove: ViewModifier {
             .onDisappear(perform: reset)
             .onReceive(NotificationCenter.default.publisher(for: .resetPanelSwipe)) { _ in reset() }
             .accessibilityAction(named: Text("Clear")) { onRemove() }
-            // The trackpad's tick as the swipe passes the point where letting go clears the row,
-            // and again if it comes back, as Mail's full swipe does; another as the row snaps open.
-            .sensoryFeedback(.alignment, trigger: -offset >= Self.full)
-            .sensoryFeedback(.levelChange, trigger: rest == -Self.reveal) { _, open in open }
+            // The trackpad's tick where letting go starts to leave the row open, and a second where it
+            // clears it; again on the way back. Only under the fingers: once lifted, nobody feels it.
+            .sensoryFeedback(.alignment, trigger: -offset >= Self.reveal / 2) { _, _ in delta != 0 }
+            .sensoryFeedback(.levelChange, trigger: past) { _, _ in delta != 0 }
     }
 
-    /// True when the event moved the row and is not passed on.
     private func reset() {
         if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
         delta = 0
+        coast = 0
         rest = 0
     }
 
+    /// True when the event moved the row and is not passed on.
     private func scrolled(_ event: NSEvent) -> Bool {
         guard event.hasPreciseScrollingDeltas, !removing else { return false }
         // Momentum after the fingers lift is the scroll coasting, not the user.
@@ -218,16 +229,20 @@ private struct SwipeToRemove: ViewModifier {
         }
         guard delta != 0 || abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) * 1.5 else { return false }
         // The fingers' own direction: natural scrolling (inverted) reports it as is.
-        delta += event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
+        let step = event.isDirectionInvertedFromDevice ? event.scrollingDeltaX : -event.scrollingDeltaX
+        delta += step
+        coast = step * 6
         return true
     }
 
     private func settle() {
         let end = offset
+        let open = -(end + coast) >= Self.reveal / 2
         delta = 0
+        coast = 0
         rest = end
+        // A flick alone never clears: the row itself has to be past the point.
         if -end >= Self.full { remove(); return }
-        let open = -end >= Self.reveal / 2
         if open { NotificationCenter.default.post(name: Self.opened, object: id) }
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
             rest = open ? -Self.reveal : 0
@@ -240,7 +255,7 @@ private struct SwipeToRemove: ViewModifier {
 
     private func remove() {
         removing = true
-        withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -Theme.panelWidth }
+        withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -width - room.leading }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
             withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { onRemove() }
         }
@@ -266,6 +281,7 @@ struct IconButton: View {
                 .contentShape(Circle())
                 .hoverCircle()
         }
+        .buttonStyle(PressDown())
         .help(label)
         .accessibilityLabel(label)
     }

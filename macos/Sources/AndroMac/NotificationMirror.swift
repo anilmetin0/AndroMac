@@ -127,7 +127,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
         content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
         content.body = privateBanner ? "" : redacted ? String(localized: "Content hidden") : text
-        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : .default
+        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : AlertSound.chosen
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
@@ -415,5 +415,29 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         default:
             break
         }
+    }
+}
+
+/// The sounds macOS offers for alerts, with the user's own from ~/Library/Sounds.
+@MainActor
+enum AlertSound {
+    static let files: [URL] = {
+        let folders = [URL.libraryDirectory.appending(path: "Sounds"), URL(filePath: "/Library/Sounds"), URL(filePath: "/System/Library/Sounds")]
+        let found = folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? [] }
+            .filter { ["aiff", "aif", "wav", "caf"].contains($0.pathExtension.lowercased()) }
+        return found.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }()
+
+    static var chosen: UNNotificationSound {
+        let name = Store.shared.alertSound
+        return name.isEmpty ? .default : UNNotificationSound(named: .init(name))
+    }
+
+    private static var playing: NSSound?
+
+    static func preview(_ name: String) {
+        playing?.stop()
+        playing = files.first { $0.lastPathComponent == name }.flatMap { NSSound(contentsOf: $0, byReference: true) }
+        if let playing { playing.play() } else { NSSound.beep() }
     }
 }

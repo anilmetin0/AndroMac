@@ -34,7 +34,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Away from home.** A paired phone reconnects over your own VPN, such as Tailscale. A new page on both sides shows the steps, marks the ones that are done and says what to check in Tailscale. The Mac can stay awake while it is plugged in.
 - **Calls in the panel.** A call has its own card with the caller, the time, a microphone switch and Mac or phone audio. The Bluetooth link for calls comes back by itself with the phone.
 - **Disconnect when you want.** One tap on the phone, in its notification or in the Mac's phone menu keeps it away for an hour. Connect brings it back at once.
-- **More control over notifications on the Mac.** Settings for each phone, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
+- **More control over notifications on the Mac.** Settings for each phone, a sound of your choice, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
 - **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
 - **A quiet phone in meetings.** Turn on Silence the phone and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
 - **The phone's sound on the Mac**, without its screen.

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -86,10 +87,13 @@ class MacControlActivity : ComponentActivity() {
         override fun move(dx: Float, dy: Float) = send("move") { put("x", tenths(dx)); put("y", tenths(dy)) }
         override fun scroll(dx: Float, dy: Float) = send("scroll") { put("x", tenths(dx)); put("y", tenths(dy)) }
         override fun click(right: Boolean) { tick(); send("click") { put("right", right) } }
-        override fun hold(down: Boolean) { tick(); send("hold") { put("down", down) } }
+        override fun hold(down: Boolean) { tick(if (down) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP); send("hold") { put("down", down) } }
         private fun tenths(value: Float) = (value * 10).roundToInt() / 10.0
-        private fun tick() { window.decorView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
     })
+
+    private fun tick(kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
+        window.decorView.performHapticFeedback(kind)
+    }
 
     /** Asks for the Mac's state once per link: a reconnect starts a new session there. */
     private fun linkChanged() {
@@ -190,11 +194,17 @@ class MacControlActivity : ComponentActivity() {
         val view = LocalView.current
         // A page someone points with is in use, however long the finger rests.
         LaunchedEffect(view) { (view as View).keepScreenOn = true }
+        var touched by remember { mutableStateOf(false) }
+        val surface by animateColorAsState(
+            MaterialTheme.colorScheme.run { if (touched) surfaceContainerHighest else surfaceContainerHigh },
+            MaterialTheme.motionScheme.fastEffectsSpec(), label = "pad",
+        )
         Surface(
             modifier.fillMaxWidth().semantics { contentDescription = label }.pointerInput(Unit) {
                 awaitEachGesture {
                     val first = awaitFirstDown()
                     first.consume()
+                    touched = true
                     pad.down(first.uptimeMillis)
                     var last = first.uptimeMillis
                     try {
@@ -210,11 +220,12 @@ class MacControlActivity : ComponentActivity() {
                         }
                         pad.up(last)
                     } finally {
+                        touched = false
                         pad.release()
                     }
                 }
             },
-            shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.extraLarge, color = surface,
         ) {
             Box(contentAlignment = Alignment.BottomCenter) {
                 Text(
@@ -232,12 +243,12 @@ class MacControlActivity : ComponentActivity() {
                 Triple("previous", R.drawable.ic_skip_previous, R.string.control_previous),
                 Triple("play", R.drawable.ic_play_pause, R.string.control_play),
                 Triple("next", R.drawable.ic_skip_next, R.string.control_next),
-            )) FilledTonalIconButton(onClick = { send("media") { put("key", key) } }, Modifier.weight(1f).heightIn(min = 52.dp)) {
+            )) FilledTonalIconButton(onClick = { tick(); send("media") { put("key", key) } }, Modifier.weight(1f).heightIn(min = 52.dp)) {
                 Icon(painterResource(icon), stringResource(label))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-            IconButton(onClick = { send("mute") { put("on", !state.muted) } }) {
+            IconButton(onClick = { tick(); send("mute") { put("on", !state.muted) } }) {
                 Icon(
                     painterResource(if (state.muted) R.drawable.ic_volume_off else R.drawable.ic_volume),
                     stringResource(if (state.muted) R.string.control_unmute else R.string.control_mute),
