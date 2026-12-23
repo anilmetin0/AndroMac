@@ -120,12 +120,10 @@
 "Checking the download…" = "İndirilen dosya doğrulanıyor…";
 "Connect" = "Bağlan";
 "Disconnect" = "Bağlantıyı kes";
-"Downloading AndroMac %@… %lld%%" = "AndroMac %@ indiriliyor… %%%lld";
 "Downloading… %lld%%" = "İndiriliyor… %%%lld";
 "Ready to install. AndroMac restarts into it when it is not in use." = "Kurulmaya hazır. AndroMac kullanılmadığında yeniden başlayıp güncellenir.";
 "Install %@" = "Yükle (%@)";
 "Install now" = "Şimdi yükle";
-"Install this update and restart" = "Bu güncellemeyi kur ve yeniden başlat";
 "Installing and restarting…" = "Kuruluyor ve yeniden başlatılıyor…";
 "Installing. AndroMac will restart itself." = "Kuruluyor. AndroMac kendini yeniden başlatacak.";
 "Later" = "Sonra";
@@ -650,5 +648,20 @@
 "The phones paired with this Mac, at home and away" = "Bu Mac ile eşleşmiş telefonlar, evde ve uzaktayken";
 "Reach this Mac from anywhere" = "Bu Mac’e her yerden ulaş";
 
-/* TODO translate */
 "Your phone's battery, and shortcuts to its pages" = "Telefonunun pili ve sayfalarına kısayollar";
+
+"See what’s new" = "Yenilikleri gör";
+"See what’s new and install" = "Yenilikleri gör ve yükle";
+"What’s new" = "Yenilikler";
+"What’s new in AndroMac" = "AndroMac’teki yenilikler";
+
+"%@ left" = "%@ kaldı";
+"Charge cycles" = "Şarj döngüsü";
+"Feedback" = "Geri bildirim";
+"Full in %@" = "%@ sonra dolu";
+"Level" = "Seviye";
+"Report a problem or suggest an idea on GitHub" = "GitHub’da sorun bildir ya da fikir öner";
+"Send feedback" = "Geri bildirim gönder";
+"State" = "Durum";
+"Temperature" = "Sıcaklık";
+"Time remaining" = "Kalan süre";

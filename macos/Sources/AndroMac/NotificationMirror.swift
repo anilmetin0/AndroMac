@@ -335,10 +335,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
-        // "AndroMac was updated" (UpdateCheck): a click shows the version that is running now.
+        // "AndroMac was updated" (UpdateCheck): a click shows what is new in it.
         if userInfo["updated"] as? Bool == true {
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
-                await MainActor.run { AppState.shared.showMainWindow(.setting(.updates)) }
+                await MainActor.run {
+                    if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
+                    else { AppState.shared.showMainWindow(.setting(.updates)) }
+                }
             }
             return
         }

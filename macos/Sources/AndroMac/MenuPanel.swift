@@ -276,44 +276,39 @@ struct MenuPanel: View {
     }
 
     private func update(_ release: Release) -> some View {
-        Button {
-            if !Updater.canInstall(release) {
-                NSWorkspace.shared.open(release.url)
-            } else {
-                // The changelog first; the window's own button installs.
-                UpdateWindow.show(release)
-            }
-        } label: {
-            HStack(spacing: Theme.Space.small) {
-                Image(systemName: updater.phase.busy ? "arrow.down.circle.fill" : "arrow.down.circle")
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                Text(updateLine(release))
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                if !updater.phase.busy {
-                    Image(systemName: "chevron.right")
-                        .font(Theme.Font.caption.weight(.semibold))
-                        .foregroundStyle(Theme.detail)
+        VStack(alignment: .leading, spacing: Theme.Space.small) {
+            Button {
+                if Updater.canInstall(release) { UpdateWindow.show(release) } else { NSWorkspace.shared.open(release.url) }
+            } label: {
+                HStack(spacing: Theme.Space.small) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable().frame(width: Theme.Size.headerIcon, height: Theme.Size.headerIcon)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("AndroMac \(release.displayName) is available")
+                            .font(Theme.Font.heading)
+                            .lineLimit(1)
+                        Text(updater.phase.line ?? String(localized: "See what’s new and install"))
+                            .font(Theme.Font.label)
+                            .foregroundStyle(updater.phase.failed ? AnyShapeStyle(.red) : AnyShapeStyle(Theme.detail))
+                            .monospacedDigit()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    SectionChevron()
                 }
+                .padding(.vertical, Theme.highlightBleed)
+                .contentShape(Rectangle())
+                .hoverHighlight()
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .padding(.vertical, -Theme.highlightBleed)
+            if case .downloading(let percent) = updater.phase {
+                ProgressView(value: Double(percent), total: 100).controlSize(.small).accessibilityHidden(true)
+            }
+            Divider()
         }
-        .buttonStyle(.plain)
-        .disabled(updater.phase.busy)
-        .help(!Updater.canInstall(release) ? "Open the release page" : "Install this update and restart")
-    }
-
-    private func updateLine(_ release: Release) -> String {
-        switch updater.phase {
-        case .downloading(let p): return String(localized: "Downloading AndroMac \(release.displayName)… \(p)%")
-        case .verifying: return String(localized: "Checking the download…")
-        case .installing: return String(localized: "Installing and restarting…")
-        case .failed(let reason): return reason
-        case .idle: return String(localized: "AndroMac \(release.displayName) is available")
-        }
+        .padding(.top, Theme.Space.tight)
     }
 
     /// Shown while macOS has notifications turned off for AndroMac. Click opens the pane.

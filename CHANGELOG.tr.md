@@ -17,6 +17,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
 ### Yeni
+- **Pilin ne kadar süresi kaldı.** Yüzdenin yanında: telefon ya da Mac şarjdayken dolmasına, değilken bitmesine kalan süre. Telefonun sayfasında sıcaklık ve şarj döngüsü de var.
+- **Tek tıkla geri bildirim.** Mac'teki ve telefondaki Ayarlar, sorun ya da fikir formunu açıyor. AndroMac hâlâ kullanım verisi toplamıyor.
 - **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama telefondaki oranlarıyla bir pencerede açılır. Telefonun kendi ekranı olduğu gibi kalır.
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, ses kaydı, yol tarifi ya da teslimat başlayınca ya da şarkı çalınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor. Kendi ayar sayfasından tek tek uygulamaları kapatabilir ya da yalnızca panelde gösterebilirsin.
 - **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat, Mac'i kilitle ya da telefonu trackpad ve klavye olarak kullan. Mac'te Müzik ya da Spotify'da çalan parça da görünüyor. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
@@ -24,12 +26,14 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor, **Kodu doldur** ise kodu imlecin bulunduğu alana yazıyor.
 - **Yeni simge**, Mac'in önünde bir Android telefon. macOS 26 ve sonrasının açık, koyu, saydam ve renkli simge stiline, Android 13 ve sonrasının temalı simgelerine uyuyor. Mac'te de telefonda da Ayarlar'dan lacivert, grafit ya da açık rengi seç. Menü çubuğundaki telefon, seninkinin pili kadar dolu, şarj olurken üzerinde şimşek var.
 - **QR kodla telefon uygulaması.** Mac'teki ilk açılış ve telefon eşleşene kadar panel, uygulamayı telefona indiren bir kod gösteriyor. Telefondan başladıysan kurulumu, Mac uygulamasını nereden alacağını gösteriyor ve bağlantıyı sana gönderebiliyor.
-- **Apple'ın denetiminden geçti.** Mac uygulaması Apple Developer ID ile imzalı ve Apple onaylı. macOS ek adım istemeden açar, Anahtar Zinciri de güncellemelerden sonra sormaz.
+- **İmzalı ve taranmış.** Mac uygulaması Apple Developer ID ile imzalı ve Apple'ın otomatik zararlı yazılım taramasından geçiyor. macOS ek adım istemeden açar, Anahtar Zinciri de güncellemelerden sonra sormaz.
 - **Yeni pencere.** Telefonun aramalarıyla birlikte kendi sayfası var. Bildirim, pano ve uygulama sayfaları ayarlarını listenin yanında açıyor. Ayarlar yeniden gruplandı, menü çubuğuna Telefon menüsü geldi; açık ya da koyu görünümü ve vurgu rengini seçebilirsin.
 - **Pil widget'ı.** Masaüstünde ve Bildirim Merkezi'nde eşleşmiş her telefonun pilini ve bağlantısını gösteriyor. Orta boyu Mesajlar, Bildirimler, Pano ve Uygulamalar sayfalarını da açıyor.
 - **Telefonda iki ana ekran widget'ı.** Birinde Mac'in pili, çalan parça; pano, dosya ve kumanda düğmeleri var. Küçük olanı pili halka olarak gösteriyor.
 - **Mac'ler bulundukça listeleniyor.** Telefondaki liste sen bakarken doluyor, tanıdığı Mac işaretli görünüyor.
 - **Bu telefon hakkında.** Telefonun sayfası, Kablosuz hata ayıklama açıkken kendi ana ekran resmini, değilken duvar kâğıdının renklerini gösteriyor; modeli, Android sürümü, güvenlik güncellemesi ve adresi de orada.
+- **Bütün lisanslar elinin altında.** İki uygulama da içerdiği yazılımların lisans metinlerini ayarlarından açıyor.
+- **Takip edebildiğin güncellemeler.** Bekleyen güncelleme panelin en üstünde duruyor, penceresi neyin değiştiğini ve indirmenin ne kadar ilerlediğini gösteriyor, yeniden başlayınca aynı notlar Türkçe ya da İngilizce yine açılıyor.
 - **Dosya aktarımı Canlı Güncelleme olarak.** Android 16 ve sonrasında aktarılan dosyanın yüzdesi telefonun durum çubuğunda görünüyor.
 - **Çalan parça.** Kapağının renkleri üzerinde parça, sürükleyebildiğin bir ilerleme çubuğu, karıştır ve beğen gibi oynatıcının kendi düğmeleri ve zil, bildirim, alarm seslerini gösteren bir Ses bölümü.
 - **Yeni telefon uygulaması**, Material 3 Expressive ile. Ana ekran tek ekrana sığıyor, ayarlar kısaldı, büyük yazı ve geniş ekranlar destekleniyor.

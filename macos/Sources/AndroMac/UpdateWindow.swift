@@ -7,6 +7,7 @@ import AppKit
 import SwiftUI
 
 /// The update offer: what changed in the release, then Install now, Later or Skip this version.
+/// It stays up while the update downloads. After the restart the same window shows what is new.
 /// Its own window rather than an alert, because the notes need room to be read.
 @MainActor
 enum UpdateWindow {
@@ -14,7 +15,7 @@ enum UpdateWindow {
     private static var window: NSWindow?
 
     @discardableResult
-    static func show(_ release: Release) -> NSWindow {
+    static func show(_ release: Release, installed: Bool = false) -> NSWindow {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
         close()
         let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -23,7 +24,7 @@ enum UpdateWindow {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
-        let host = NSHostingController(rootView: UpdateView(release: release) { close() }.themed())
+        let host = NSHostingController(rootView: UpdateView(release: release, installed: installed) { close() }.themed())
         window.contentViewController = host
         // Sized from the view now: left to the hosting controller, the window sometimes came up
         // zero points wide.
@@ -45,38 +46,52 @@ enum UpdateWindow {
 
         - **Settings** has its own window, with every section in the sidebar.
         - The clipboard history keeps the last 20 items, and one click copies an item back.
-        - The phone's name shows while it connects.
         - Pictures in notifications, sealed on disk like the histories.
-        - Updates show what changed and install themselves.
-
-        - **Mac:** Reset AndroMac in Settings → General (0fd351c)
-        - **Android:** Material 3 look with wallpaper colours (a67af19)
 
         ### Fixed
 
-        - **Mac:** Run one copy at a time (1e8edd0)
-        - **Mac:** Clearing a history no longer crashes (5c0ffee)
+        - The phone's name shows while it connects.
+        - Clearing a history no longer closes the window.
 
-        **Install:** see the README. <!-- Build 354 · commit fd7d47a · version 1.12.0 -->
+        <details><summary>Türkçe</summary>
+
+        ### Yeni
+
+        - **Ayarlar** kendi penceresinde, bütün bölümler kenar çubuğunda.
+        - Pano geçmişi son 20 öğeyi tutuyor, tek tıkla yeniden kopyalanıyor.
+        - Bildirimlerdeki görseller geçmiş gibi diskte şifreli duruyor.
+
+        ### Düzeltilen
+
+        - Bağlanırken telefonun adı görünüyor.
+        - Geçmişi temizlemek pencereyi kapatmıyor.
+
+        </details>
+
+        **Install:** see the README. <!-- Build 900 · commit fd7d47a · version 2.1.0 -->
         """
-        let base = "https://github.com/\(Release.repo)/releases/download/nightly/"
-        let assets = ["AndroMac-nightly-macOS-arm64.dmg", "SHA256SUMS.txt"].map {
+        let base = "https://github.com/\(Release.repo)/releases/download/v2.1.0/"
+        let assets = ["AndroMac-2.1.0-macOS.dmg", "SHA256SUMS.txt"].map {
             Release.Asset(name: $0, url: URL(string: base + $0)!, size: 0)
         }
-        return Release(version: AppVersion(1, 12, 0), commit: "fd7d47a", url: Release.latestURL,
-                       assets: assets, build: 354, prerelease: true, body: body)
+        return Release(version: AppVersion(2, 1, 0), commit: "fd7d47a", url: Release.latestURL,
+                       assets: assets, build: 900, body: body)
     }
 }
 
 struct UpdateView: View {
 
     let release: Release
+    /// This release is the one running: its notes, and nothing left to install.
+    let installed: Bool
     let dismiss: @MainActor () -> Void
     @ObservedObject private var updater = Updater.shared
+    @State private var asked = false
     private let notes: String
 
-    init(release: Release, dismiss: @escaping @MainActor () -> Void) {
+    init(release: Release, installed: Bool = false, dismiss: @escaping @MainActor () -> Void) {
         self.release = release
+        self.installed = installed
         self.dismiss = dismiss
         notes = release.notes(turkish: Bundle.main.preferredLocalizations.first == "tr")
     }
@@ -87,11 +102,11 @@ struct UpdateView: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                    Text("A new version of AndroMac is available")
+                    Text(installed ? "What’s new in AndroMac" : "A new version of AndroMac is available")
                         .font(Theme.Font.pageTitle)
                     let current = release.prerelease && UpdateCheck.currentBuild > 0
                         ? String(UpdateCheck.currentBuild) : UpdateCheck.current.description
-                    Text("\(release.displayName) · Currently \(current)")
+                    Text(installed ? release.displayName : String(localized: "\(release.displayName) · Currently \(current)"))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -108,49 +123,72 @@ struct UpdateView: View {
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             }
 
-            // The automatic download may already be under way; Install now then waits for it.
-            if case .downloading(let percent) = updater.phase {
-                ProgressView(value: Double(percent), total: 100)
-                    .accessibilityLabel(Text("Update"))
-            }
-
-            if case .failed(let reason) = updater.phase {
-                Text(reason)
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            HStack(spacing: Theme.Space.small) {
-                QuietButton(String(localized: "Skip this version")) {
-                    Store.shared.updateSkipped = release.label
-                    Updater.shared.cancelWaiting()
-                    dismiss()
-                }
-                Spacer(minLength: 0)
-                Button("Later") { dismiss() }
-                    .secondaryAction()
-                    .keyboardShortcut(.cancelAction)
-                if Updater.canInstall(release) {
-                    Button("Install now") {
-                        dismiss()
-                        Task { await Updater.shared.install(release) }
-                    }
-                    .prominentAction()
-                    .keyboardShortcut(.defaultAction)
+            HStack(spacing: Theme.Space.medium) {
+                if installed {
+                    Spacer(minLength: 0)
+                    Button("Done") { dismiss() }
+                        .prominentAction()
+                        .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Open the release page") {
-                        dismiss()
-                        NSWorkspace.shared.open(release.url)
-                    }
-                    .prominentAction()
-                    .keyboardShortcut(.defaultAction)
+                    progress
+                    Spacer(minLength: 0)
+                    buttons
                 }
             }
             .controlSize(.regular)
         }
         .padding(Theme.Space.xxlarge)
         .frame(width: 508)
+    }
+
+    /// In the place of Skip, so the window keeps its size: how far the update is, or why it stopped.
+    @ViewBuilder
+    private var progress: some View {
+        if let line = updater.phase.line {
+            VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                Text(line)
+                    .font(Theme.Font.label)
+                    .monospacedDigit()
+                    .foregroundStyle(updater.phase.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                    .fixedSize(horizontal: false, vertical: true)
+                if case .downloading(let percent) = updater.phase {
+                    ProgressView(value: Double(percent), total: 100).controlSize(.small).accessibilityHidden(true)
+                } else if updater.phase.busy {
+                    ProgressView().progressViewStyle(.linear).controlSize(.small).accessibilityHidden(true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            QuietButton(String(localized: "Skip this version")) {
+                Store.shared.updateSkipped = release.label
+                Updater.shared.cancelWaiting()
+                dismiss()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        Button("Later") { dismiss() }
+            .secondaryAction()
+            .keyboardShortcut(.cancelAction)
+        if Updater.canInstall(release) {
+            Button(updater.phase.failed ? "Try again" : "Install now") {
+                asked = true
+                Task { await Updater.shared.install(release) }
+            }
+            .prominentAction()
+            .keyboardShortcut(.defaultAction)
+            // An automatic download may already be under way: one press makes it install at once.
+            .disabled(updater.phase.busy && (asked || updater.phase == .installing))
+        } else {
+            Button("Open the release page") {
+                dismiss()
+                NSWorkspace.shared.open(release.url)
+            }
+            .prominentAction()
+            .keyboardShortcut(.defaultAction)
+        }
     }
 }
 

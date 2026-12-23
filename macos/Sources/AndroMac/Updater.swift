@@ -45,9 +45,24 @@ final class Updater: ObservableObject {
             case .downloading, .verifying, .installing: return true
             }
         }
+
+        var failed: Bool { if case .failed = self { true } else { false } }
+
+        /// What is happening or why it stopped, in one line; nil while there is nothing to say.
+        var line: String? {
+            switch self {
+            case .idle: nil
+            case .downloading(let percent): String(localized: "Downloading… \(percent)%")
+            case .verifying: String(localized: "Checking the download…")
+            case .installing: String(localized: "Installing and restarting…")
+            case .failed(let reason): reason
+            }
+        }
     }
 
-    @Published private(set) var phase: Phase = .idle
+    /// ANDROMAC_DEMO_UPDATE=3 is a download half way, for the screenshots.
+    @Published private(set) var phase: Phase =
+        DemoMode.isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_UPDATE"] == "3" ? .downloading(43) : .idle
 
     /// A downloaded, verified app waiting for its swap, and the release it came from.
     @Published private var prepared: (label: String, app: URL, staging: URL)?
@@ -311,6 +326,7 @@ final class Updater: ObservableObject {
             try Self.swap(into: Bundle.main.bundleURL, from: prepared.app, staging: prepared.staging)
             self.prepared = nil                 // the installer script owns these files now
             Store.shared.updateAttempt = Self.attempt(release.label)
+            Store.shared.updateNews = release
             NSApp.terminate(nil)
         } catch {
             phase = .failed(error.localizedDescription)
@@ -339,6 +355,7 @@ final class Updater: ObservableObject {
         do {
             try task.run()
             Store.shared.updateAttempt = Self.attempt(release.label)
+            Store.shared.updateNews = release
             NSApp.terminate(nil)
         } catch {
             phase = .failed(error.localizedDescription)

@@ -505,6 +505,24 @@ final class Store: @unchecked Sendable {
 
     /// The newest release the last check found, as (version, commit, page URL), or nil when up to date.
     /// Persisted so the panel can show it after a relaunch without another request.
+    /// The release being installed, with its notes: the build it becomes shows them (`UpdateCheck.news`).
+    var updateNews: Release? {
+        get {
+            guard let d = defaults.dictionary(forKey: "updateNews"), let version = AppVersion.find(in: d["version"] as? String ?? ""),
+                  let url = URL(string: d["url"] as? String ?? "") else { return nil }
+            return Release(version: version, commit: nil, url: url, build: d["build"] as? Int,
+                           prerelease: d["prerelease"] as? Bool ?? false, body: d["body"] as? String ?? "")
+        }
+        set {
+            var d: [String: Any] = [:]
+            if let r = newValue {
+                d = ["version": r.version.description, "url": r.url.absoluteString, "prerelease": r.prerelease, "body": r.body]
+                d["build"] = r.build
+            }
+            write(newValue == nil ? nil : d, "updateNews")
+        }
+    }
+
     var updateFound: (version: String, commit: String?, url: String)? {
         get {
             guard let v = defaults.string(forKey: "updateFoundVersion"),

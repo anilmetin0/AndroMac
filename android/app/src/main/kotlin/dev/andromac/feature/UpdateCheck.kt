@@ -43,7 +43,7 @@ object UpdateCheck {
     private const val TIMEOUT_MS = 10_000
     private const val MAX_BODY = 1024 * 1024
     /** 20 000 characters: a long changelog is a few thousand. */
-    const val MAX_NOTES = 20_000
+    const val MAX_NOTES = 40_000
     private val COMMIT = Regex("""\(([0-9a-fA-F]{7,40})\)""")
     private val FOOTER_BUILD = Regex("""Build (\d{1,9}) · commit""")
     private val BASE_VERSION = Regex("""· version (\d{1,6}\.\d{1,6}\.\d{1,6}) -->""")

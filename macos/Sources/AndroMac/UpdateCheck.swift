@@ -43,7 +43,7 @@ final class UpdateCheck: ObservableObject {
     private init() {
         lastChecked = Store.shared.updateLastCheck
         available = Store.shared.updateFound.flatMap(Self.stillNewer)
-        if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] == "updates" {
+        if DemoMode.isOn, ProcessInfo.processInfo.environment["ANDROMAC_DEMO_UPDATE"] != nil {
             available = UpdateWindow.demoRelease
             lastChecked = Date()
         }
@@ -216,6 +216,11 @@ final class UpdateCheck: ObservableObject {
     /// This build in one string: version, CI run and commit.
     nonisolated static let runningBuild = "\(current) \(currentBuild) \(currentCommit ?? "")"
 
+    /// The notes of the build that is running, when an update put it here.
+    static let news: Release? = Store.shared.updateNews.flatMap {
+        $0.matches(shortVersion: current.description, bundleVersion: String(currentBuild)) ? $0 : nil
+    }
+
     /// The first launch of a different build than last time says so, once.
     private func announceIfUpdated() {
         let last = Store.shared.updateLastRun
@@ -223,7 +228,8 @@ final class UpdateCheck: ObservableObject {
         guard !last.isEmpty, last != Self.runningBuild else { return }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "AndroMac was updated to \(Self.currentLabel)")
-        content.userInfo = ["updated": true]     // a click opens Settings › Updates (NotificationMirror)
+        if Self.news != nil { content.body = String(localized: "See what’s new") }
+        content.userInfo = ["updated": true]     // a click shows the notes, or Settings › Updates (NotificationMirror)
         let request = UNNotificationRequest(identifier: "andromac.updated", content: content, trigger: nil)
         Task {
             do { try await UNUserNotificationCenter.current().add(request) } catch {

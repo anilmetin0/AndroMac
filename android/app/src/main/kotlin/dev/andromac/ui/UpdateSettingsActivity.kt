@@ -103,21 +103,6 @@ class UpdateSettingsActivity : ComponentActivity() {
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.update_title), onBack = ::finish) {
-                item { SectionHeader(stringResource(R.string.update_section_check)) }
-                item {
-                    GroupCard {
-                        item {
-                            SwitchRow(stringResource(R.string.update_check), state.check, {
-                                store.updateCheck = it
-                                if (it) check() else refresh()
-                            }, subtitle = stringResource(R.string.update_check_note))
-                        }
-                        item {
-                            SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
-                                subtitle = stringResource(R.string.update_ready))
-                        }
-                    }
-                }
                 item {
                     GroupCard {
                         block {
@@ -136,6 +121,21 @@ class UpdateSettingsActivity : ComponentActivity() {
                                 ReleaseNotes(state.notes)
                                 Button(shapes = ButtonDefaults.shapes(), onClick = ::primary, enabled = state.buttonEnabled, modifier = Modifier.fillMaxWidth()) { Text(state.button) }
                             }
+                        }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.update_section_check)) }
+                item {
+                    GroupCard {
+                        item {
+                            SwitchRow(stringResource(R.string.update_check), state.check, {
+                                store.updateCheck = it
+                                if (it) check() else refresh()
+                            }, subtitle = stringResource(R.string.update_check_note))
+                        }
+                        item {
+                            SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
+                                subtitle = stringResource(R.string.update_ready))
                         }
                     }
                 }

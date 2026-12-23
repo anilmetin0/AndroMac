@@ -624,16 +624,34 @@ private struct UpdateSettings: View {
     var body: some View {
         Section {
             LabeledContent {
-                Link(destination: Release.repositoryURL) {
-                    Image("GitHubMark").resizable().frame(width: 14, height: 14)
+                HStack(spacing: Theme.Space.medium) {
+                    QuietButton(String(localized: "What’s new")) {
+                        if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
+                        else { NSWorkspace.shared.open(Release.pageURL(UpdateCheck.current)) }
+                    }
+                    QuietButton(String(localized: "Licenses")) {
+                        if let resources = Bundle.main.resourceURL {
+                            NSWorkspace.shared.open(resources.appendingPathComponent("Licenses"))
+                        }
+                    }
+                    Link(destination: Release.repositoryURL) {
+                        Image("GitHubMark").resizable().frame(width: 14, height: 14)
+                    }
+                    .foregroundStyle(.secondary)
+                    .help("AndroMac on GitHub")
+                    .accessibilityLabel("AndroMac on GitHub")
                 }
-                .foregroundStyle(.secondary)
-                .help("AndroMac on GitHub")
-                .accessibilityLabel("AndroMac on GitHub")
+                .fixedSize()
             } label: {
                 SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"),
                              detail: "© 2026 Anıl Metin · GPLv3")
                     .textSelection(.enabled)
+            }
+            LabeledContent {
+                QuietButton(String(localized: "Send feedback")) { NSWorkspace.shared.open(Release.feedbackURL) }
+            } label: {
+                SettingLabel(symbol: "bubble.left", title: String(localized: "Feedback"),
+                             detail: String(localized: "Report a problem or suggest an idea on GitHub"))
             }
             LabeledContent {
                 HStack(spacing: Theme.Space.medium) {
