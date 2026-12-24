@@ -284,6 +284,7 @@ private struct TrackButton: View {
 /// The line of a track with the time on either side; dragging it seeks where the player allows.
 private struct TrackProgress: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onScreen) private var onScreen
     let progress: AppState.Media.Progress
     let playing: Bool
     let seek: (TimeInterval) -> Void
@@ -294,7 +295,7 @@ private struct TrackProgress: View {
 
     var body: some View {
         // Counts here, once a second, and only while it is on screen and playing.
-        TimelineView(.animation(minimumInterval: 1, paused: !playing || dragged != nil)) { context in
+        TimelineView(.animation(minimumInterval: 1, paused: !playing || dragged != nil || !onScreen)) { context in
             let position = dragged ?? progress.position(playing: playing, now: context.date)
             VStack(spacing: 3) {
                 GlideBar(fraction: position / progress.duration, enabled: progress.seekable, held: $held,
@@ -447,6 +448,8 @@ struct SoundModule: View {
         .padding(.top, Theme.Space.small)
         .padding(.bottom, Theme.Space.small)
         // Uncovered by the card as it grows, never drawn over the list that is still moving away.
+        // Without its own geometry the growing clip blackened the slider's translucent track.
+        .geometryGroup()
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
     }

@@ -23,6 +23,8 @@ enum DemoMode {
     static let isOn = ProcessInfo.processInfo.environment["ANDROMAC_DEMO"] == "1"
     /// ANDROMAC_DEMO_SWIPED=1 opens every row's Clear.
     static let swiped = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SWIPED"] == "1"
+    /// ANDROMAC_DEMO_POINTED=1 shows every notification card as it is under the pointer.
+    static let pointed = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_POINTED"] == "1"
     static let panelOpen = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "open"
 
     @MainActor
