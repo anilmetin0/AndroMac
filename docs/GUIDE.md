@@ -539,21 +539,23 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 
 <table>
 <tr>
+<td align="center"><img src="images/android-setup.png" alt="The setup on Android, Required permissions" width="230"></td>
 <td align="center"><img src="images/android-home.png" alt="The Android main screen" width="230"></td>
-<td align="center"><img src="images/android-home-dark.png" alt="The Android main screen in dark mode" width="230"></td>
 <td align="center"><img src="images/android-permissions.png" alt="The Permissions screen on Android" width="230"></td>
 <td align="center"><img src="images/android-settings.png" alt="Settings on Android" width="230"></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><img src="images/android-setup.png" alt="The setup on Android, Required permissions" width="230"></td>
-<td colspan="2" align="center"><img src="images/macos-welcome.png" alt="The welcome window on macOS" width="380"></td>
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="images/android-pairing.png" alt="The pairing code on Android" width="230"></td>
 <td colspan="2" align="center"><img src="images/macos-pairing.png" alt="The pairing code window on macOS" width="380"></td>
 </tr>
 <tr>
+<td colspan="4" align="center"><img src="images/macos-welcome.png" alt="The welcome window on macOS" width="380"></td>
+</tr>
+<tr>
 <td colspan="4" align="center"><img src="images/macos-window.png" alt="The AndroMac main window on macOS" width="640"></td>
+</tr>
+<tr>
+<td colspan="4" align="center"><img src="images/macos-calls.png" alt="The Calls page on macOS, with contacts and the keypad" width="640"></td>
 </tr>
 <tr>
 <td colspan="4" align="center"><img src="images/macos-files.png" alt="The Files page on macOS, with files sent and received" width="640"></td>
@@ -565,7 +567,7 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 <td colspan="4" align="center"><img src="images/macos-settings.png" alt="Settings on macOS, General" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls, screen &amp; control" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="Settings on macOS, Calls &amp; control" width="640"></td>
 </tr>
 </table>
 
