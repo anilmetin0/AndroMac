@@ -14,6 +14,12 @@ enum UpdateWindow {
 
     private static var window: NSWindow?
 
+    /// The red button and ⌘W mean Later.
+    private final class Closing: NSObject, NSWindowDelegate {
+        func windowShouldClose(_ sender: NSWindow) -> Bool { Updater.shared.postpone(); return true }
+    }
+    private static let closing = Closing()
+
     @discardableResult
     static func show(_ release: Release, installed: Bool = false) -> NSWindow {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
@@ -24,6 +30,7 @@ enum UpdateWindow {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
+        if !installed { window.delegate = closing }
         let host = NSHostingController(rootView: UpdateView(release: release, installed: installed) { close() }.themed())
         window.contentViewController = host
         // Sized from the view now: left to the hosting controller, the window sometimes came up
@@ -170,7 +177,7 @@ struct UpdateView: View {
     @ViewBuilder
     private var buttons: some View {
         Button("Later") {
-            if asked { Updater.shared.postpone() }
+            Updater.shared.postpone()
             dismiss()
         }
             .secondaryAction()

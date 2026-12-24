@@ -3,6 +3,7 @@
 // Additional terms under GPLv3 section 7: see NOTICE.
 
 import AppKit
+import SwiftUI
 
 /// The app icon's drawing at menu bar size: a phone in front of a Mac, on a 22 x 16 point grid.
 ///
@@ -49,7 +50,7 @@ enum MenuBarIcon {
             // Solid, as macOS draws its own battery: full strength up to the level, faint above it.
             // An outline with a bar inside left both too thin to read at this size.
             let phone = NSRect(x: 14.5, y: 5, width: 6.5, height: 10)
-            let body = NSBezierPath(roundedRect: phone, xRadius: 1.75, yRadius: 1.75)
+            let body = NSBezierPath(cgPath: RoundedRectangle(cornerRadius: 1.75, style: .continuous).path(in: phone).cgPath)
             NSColor.black.withAlphaComponent(0.4).setFill()
             body.fill()
             NSGraphicsContext.saveGraphicsState()

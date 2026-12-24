@@ -113,7 +113,7 @@ final class MacControl: NSObject, ObservableObject {
             if !on, heldBy == deviceID { release() }
             watchSound(!watchers.isEmpty)
             report()
-        case .settings: AppState.shared.showMainWindow(.setting(.calls))
+        case .settings: AppState.shared.showMainWindow(.setting(.control))
         case _ where !Store.shared.macControl || command.needsPointer && !pointerOn: break
         case .volume(let value): setVolume(value)
         case .mute(let on): setMuted(on)

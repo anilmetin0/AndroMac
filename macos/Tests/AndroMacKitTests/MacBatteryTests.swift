@@ -32,9 +32,12 @@ struct MacBatteryTests {
         #expect(try JSONDecoder().decode(MacBattery.self, from: JSONEncoder().encode(known)) == known)
         #expect(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: -1)?.minutesLeft == nil)
         #expect(MacBattery(level: 64, charging: false, onAC: false, minutesLeft: 300)?.minutesLeft == 300)
-        // The estimate alone is not worth a message; learning it, or a new percent, is.
-        #expect(try !#require(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: 46)).isNews(after: known))
-        #expect(try known.isNews(after: #require(MacBattery(level: 64, charging: true, onAC: true))))
-        #expect(try #require(MacBattery(level: 65, charging: true, onAC: true, minutesLeft: 46)).isNews(after: known))
+        // The estimate alone is not worth a message; learning it is, at once, and a new percent goes with the ping.
+        let later = try #require(MacBattery(level: 64, charging: true, onAC: true, minutesLeft: 46))
+        #expect(!later.isNews(after: known, withPing: true))
+        #expect(try known.isNews(after: #require(MacBattery(level: 64, charging: true, onAC: true)), withPing: false))
+        let fuller = try #require(MacBattery(level: 65, charging: true, onAC: true, minutesLeft: 46))
+        #expect(!fuller.isNews(after: known, withPing: false) && fuller.isNews(after: known, withPing: true))
+        #expect(try #require(MacBattery(level: 64, charging: false, onAC: false)).isNews(after: known, withPing: false))
     }
 }

@@ -115,6 +115,8 @@ struct AppLauncher: View {
 
     @EnvironmentObject private var state: AppState
     @ObservedObject private var phoneApps = PhoneApps.shared
+    /// The phone has not answered: it gives the list only once it has notification access.
+    @State private var unanswered = false
     fileprivate static let columns = [GridItem(.adaptive(minimum: 88), spacing: Theme.Space.small)]
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
@@ -142,13 +144,18 @@ struct AppLauncher: View {
         }
         .softScrollEdges()
         .overlay {
-            if let phone, apps == nil, state.devices.contains(where: { $0.id == phone.id }) { ProgressView() }
+            if let phone, apps == nil, !unanswered, state.devices.contains(where: { $0.id == phone.id }) { ProgressView() }
         }
-        .emptyState(phone == nil || (apps != nil && matches.isEmpty), symbol: "square.grid.2x2",
+        .emptyState(phone == nil || (apps == nil ? unanswered : matches.isEmpty), symbol: "square.grid.2x2",
                     message: state.focusedDevice == nil ? String(localized: "Phone not connected")
                         : phone == nil ? String(localized: "Update AndroMac on the phone to open its apps here.")
+                        : apps == nil ? String(localized: "On your phone, open AndroMac → Settings → Permissions and allow notification access")
                         : String(localized: "No apps match your search."))
         .onChange(of: phone?.id, initial: true) { _, id in if let id { phoneApps.refresh(id) } }
+        .task(id: phone?.id) {
+            unanswered = false
+            unanswered = (try? await Task.sleep(for: .seconds(5))) != nil
+        }
         // The tiles in view ask for theirs first; then the rest, a few at a time, before they are scrolled to.
         .task(id: apps?.count) {
             guard let id = phone?.id, let apps else { return }

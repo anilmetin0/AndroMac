@@ -109,7 +109,7 @@ private struct Shortcut: View {
         Link(destination: page.url) {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.title3).frame(height: 20)
-                Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(.caption2).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))

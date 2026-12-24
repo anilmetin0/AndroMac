@@ -490,6 +490,13 @@ extension AnyTransition {
             removal: .opacity.animation(.easeOut(duration: 0.12)).combined(with: .offset(y: 8)).combined(with: .scale(scale: 0.92, anchor: .bottom)))
     }
 
+    /// A card of a stack under its top one: out from under the card above it, and back in.
+    static func stacked(from height: CGFloat) -> AnyTransition {
+        .asymmetric(insertion: .opacity.animation(Theme.Motion.unfold.delay(0.1)), removal: .opacity.animation(.easeOut(duration: 0.15)))
+            .combined(with: .offset(y: -height))
+            .combined(with: .scale(scale: 0.94, anchor: .top))
+    }
+
     /// A card or a clip: a new one comes down from the top, a cleared one leaves sideways, as in
     /// Notification Center, while the rows below close the gap.
     static func row(delay: Double = 0) -> AnyTransition {

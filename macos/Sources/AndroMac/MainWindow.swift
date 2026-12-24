@@ -17,7 +17,7 @@ struct MainWindow: View {
         /// The phone on top of the sidebar: the panel's card at window size.
         case phone
         case calls, messages, notifications, clipboard, files, apps
-        /// Each app's notification rules, among the settings.
+        /// Each app's notification rules, reached from the settings beside Notifications.
         case appNotifications
         case setting(SettingsSection)
 
@@ -28,8 +28,10 @@ struct MainWindow: View {
         /// The settings shown beside the page, in an inspector, instead of a page of their own.
         var settings: SettingsSection? {
             switch self {
+            case .calls: return .calls
             case .notifications: return .notifications
             case .clipboard: return .clipboard
+            case .files: return .files
             default: return nil
             }
         }
@@ -37,8 +39,10 @@ struct MainWindow: View {
         /// A settings section that lives beside its list opens that list.
         var page: Tab {
             switch self {
+            case .setting(.calls): return .calls
             case .setting(.notifications): return .notifications
             case .setting(.clipboard): return .clipboard
+            case .setting(.files): return .files
             default: return self
             }
         }
@@ -87,18 +91,17 @@ struct MainWindow: View {
         var tileSymbol: String {
             switch self {
             case .phone: return "smartphone"
-            case .calls: return "phone.fill"
+            case .calls, .setting(.calls): return "phone.fill"
             case .messages: return "message.fill"
             case .notifications, .setting(.notifications): return "bell.fill"
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
-            case .files: return "folder.fill"
+            case .files, .setting(.files): return "folder.fill"
             case .apps: return "square.grid.2x2.fill"
             case .appNotifications: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
-            case .setting(.sharing): return "arrow.left.arrow.right"
+            case .setting(.control): return "rectangle.on.rectangle"
             case .setting(.live): return "timer"
-            case .setting(.calls): return "laptopcomputer"
             case .setting(.updates): return "arrow.down.circle.fill"
             case .setting(.privacy): return "hand.raised.fill"
             case .setting(.advanced): return "slider.horizontal.3"
@@ -107,16 +110,15 @@ struct MainWindow: View {
 
         var tint: Color {
             switch self {
-            case .calls, .messages: return .green
+            case .calls, .setting(.calls), .messages: return .green
             case .phone: return .teal
             case .notifications, .setting(.notifications), .appNotifications: return .red
             case .clipboard, .setting(.clipboard): return .blue
-            case .files: return .cyan
+            case .files, .setting(.files): return .cyan
             case .apps: return .indigo
             case .setting(.devices): return .teal
-            case .setting(.sharing): return .cyan
             case .setting(.live): return .orange
-            case .setting(.calls): return .mint
+            case .setting(.control): return .mint
             case .setting(.updates): return .purple
             case .setting(.privacy): return .blue
             case .setting: return .gray
@@ -126,6 +128,8 @@ struct MainWindow: View {
 
     @EnvironmentObject private var state: AppState
     @AppStorage("colorIcons") private var colorIcons = true
+    /// Covered or minimised, a playing track's clock stands still.
+    @State private var seen = true
     @ObservedObject private var notifications = NotificationHistory.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
     @ObservedObject private var files = FileHistory.shared
@@ -138,7 +142,8 @@ struct MainWindow: View {
     /// kept in sync both ways, and no animation wrapped around the whole split view.
     var body: some View {
         NavigationSplitView {
-            List(selection: $state.requestedTab) {
+            List(selection: Binding(get: { state.requestedTab == .appNotifications ? .notifications : state.requestedTab },
+                                    set: { state.requestedTab = $0 })) {
                 phoneCard
                 // What came from the phone, each page with its own settings beside it, then the
                 // settings that belong to no list.
@@ -147,7 +152,6 @@ struct MainWindow: View {
                 }
                 Section("Settings") { settingsRows(0) }
                 Section { settingsRows(1) }
-                Section { settingsRows(2) }
             }
             .navigationSplitViewColumnWidth(min: Self.sidebarMin, ideal: Self.sidebarIdeal, max: Self.sidebarMax)
             .background(SidebarMotion())
@@ -166,6 +170,11 @@ struct MainWindow: View {
                 }
             }
             .modifier(PageSettings(state: state))
+            .environment(\.onScreen, seen)
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+                guard let window = note.object as? NSWindow, window.identifier?.rawValue.contains("main") == true else { return }
+                seen = window.occlusionState.contains(.visible)
+            }
             // Search, Clear and the settings beside a list are the window's, outside the page that
             // is rebuilt on every selection. Declared per page, the next page's search field (or
             // inspector) went into the toolbar while the last one's was still there, and AppKit
@@ -184,7 +193,8 @@ struct MainWindow: View {
                 }
                 if [.notifications, .clipboard, .files].contains(state.requestedTab) {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Clear") { clearTarget = state.requestedTab }
+                        // Glass fits a word so closely that a short one ends up in a circle.
+                        Button { clearTarget = state.requestedTab } label: { Text("Clear").padding(.horizontal, 4) }
                             .disabled(nothingToClear)
                     }
                 }
@@ -238,6 +248,10 @@ struct MainWindow: View {
         if let screen = window.screen?.visibleFrame {
             frame.size.width = min(frame.width, screen.width)
             frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - frame.width))
+        }
+        // No room to grow, or none to give back in full screen: the column comes in inside the window.
+        if window.styleMask.contains(.fullScreen) || opening && frame.width - window.frame.width < columnWidth {
+            return withAnimation(animate ? Theme.Motion.unfold : nil) { state.pageSettingsShown = opening }
         }
         var quiet = Transaction()
         quiet.disablesAnimations = true
@@ -337,7 +351,6 @@ struct MainWindow: View {
     private func settingsRows(_ group: Int) -> some View {
         ForEach(SettingsSection.sidebar[group]) { section in
             row(.setting(section))
-            if section == .sharing { row(.appNotifications) }
         }
     }
 
@@ -639,8 +652,11 @@ private struct PageSettings: ViewModifier {
                 .frame(minWidth: state.frozenListWidth == nil ? MainWindow.columnWidth : 0,
                        maxWidth: MainWindow.columnWidth, alignment: .leading)
                 .clipped()
+                .transition(.move(edge: .trailing))
             }
         }
+        // A page without settings, chosen while they were open: it stays at its edge as the window shrinks.
+        .frame(maxWidth: .infinity, alignment: .leading)
             .toolbar {
                 if tab.settings != nil {
                     ToolbarItem(placement: .primaryAction) {

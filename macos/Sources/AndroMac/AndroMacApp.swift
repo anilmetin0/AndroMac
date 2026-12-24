@@ -127,7 +127,7 @@ private struct PhoneCommands: View {
                 .disabled(!caps.contains("disconnect"))
         } else {
             Button("Connect", systemImage: "arrow.clockwise") {
-                if let id { Task { await Server.shared.setAutoConnect(true, for: id) } }
+                if let id { Task { await Server.shared.connect(id) } }
             }
             .disabled(id == nil)
         }
@@ -144,12 +144,18 @@ private struct MenuBarLabel: View {
     /// How full the phone in the icon is.
     @State private var fill = 0
     @State private var wasCharging = false
+    /// Files on their way: how far, in steps of five so that the menu bar is redrawn seldom.
+    @State private var transfer: String?
+    @State private var transferSince: Date?
+    @State private var deliveredBefore = 0
 
     var body: some View {
         HStack(spacing: 5) {
             Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off
                   : charging ? MenuBarIcon.charging[fill] : MenuBarIcon.phone[fill])
-            if let battery = state.battery, state.showBatteryInMenuBar {
+            if let transfer {
+                Text(transfer).font(.system(size: 13, weight: .medium).monospacedDigit())
+            } else if let battery = state.battery, state.showBatteryInMenuBar {
                 // As the system's own battery reads, in the size of the clock beside it.
                 Text(String(localized: "\(battery.level)%"))
                     .font(.system(size: 13, weight: .medium).monospacedDigit())
@@ -161,6 +167,31 @@ private struct MenuBarLabel: View {
             state.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
         }
         .task(id: [charging ? 1 : 0, level]) { await move(to: level) }
+        .onReceive(FileTransfer.shared.$progress) { follow($0) }
+        .task(id: transfer == Self.arrived) {
+            guard transfer == Self.arrived, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+            transfer = nil
+        }
+    }
+
+    private static let arrived = "✓"
+
+    /// One that is over within a second does not show: it would only flicker.
+    private func follow(_ progress: FileTransfer.Progress?) {
+        guard let progress else {
+            if transfer != nil { transfer = FileTransfer.shared.delivered > deliveredBefore ? Self.arrived : nil }
+            transferSince = nil
+            return
+        }
+        guard !progress.waiting, !progress.asking else { return }
+        guard let since = transferSince else {
+            transferSince = Date()
+            deliveredBefore = FileTransfer.shared.delivered
+            return
+        }
+        guard Date().timeIntervalSince(since) > 1 else { return }
+        let next = (progress.outgoing ? "↑ " : "↓ ") + String(localized: "\(progress.percent / 5 * 5)%")
+        if next != transfer { transfer = next }
     }
 
     private var charging: Bool { state.menuBarState == .charging }
@@ -250,6 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // notifications and the local network the moment they are used.
         if OnboardingWindow.isDue { SystemPermissions.shared.hold() } else { SystemPermissions.shared.goOnAir() }
         ShareExtension.enable()
+        FileTransfer.shared.restore()
         BluetoothCalls.shared.bootstrap()
         MeetingQuiet.shared.refresh()
         DoNotDisturb.shared.refresh()
@@ -328,16 +360,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
         FileHistory.shared.flush()
+        FileTransfer.shared.flush()
         PictureHandle.discard()
         PhoneWidget.quit()
-        let ringers = MeetingQuiet.shared.handBack()
+        let ringers = MeetingQuiet.shared.handBack(), quiet = DoNotDisturb.shared.handBack()
         // Closing the sessions politely, but never at the cost of a slow quit. Detached: this
         // method runs on the main actor, so a plain `Task` inherited it and could not even start
         // while this thread sat on the semaphore. Every quit waited out the whole timeout.
         // Cancelling a socket is quick; 200 ms is a ceiling, not a wait.
         let done = DispatchSemaphore(value: 0)
         Task.detached {
-            await Server.shared.giveBackRingers(ringers)
+            await Server.shared.giveBackRingers(ringers, disturb: quiet)
             await Server.shared.stop(updateUI: false)
             done.signal()
         }

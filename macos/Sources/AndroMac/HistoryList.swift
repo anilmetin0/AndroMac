@@ -12,28 +12,43 @@ import SwiftUI
 /// background and a hard line of its own.
 struct DayHeading: View {
     let day: Date
-    let open: Bool
     /// Asked first when the day is all there is, as the toolbar's Clear does.
     var question: LocalizedStringKey?
-    let onFold: () -> Void
     let onClear: () -> Void
     @State private var asking = false
 
     var body: some View {
         let title = HistoryList.heading(day)
         HStack(spacing: Theme.Space.small) {
-            Text(title)
-                .font(Theme.Font.body.weight(.semibold))
-                .foregroundStyle(Theme.detail)
-                .accessibilityAddTraits(.isHeader)
+            HeadingText(Text(title))
             Spacer(minLength: 0)
-            FoldAndClear(open: open, clearLabel: String(localized: "Clear everything from \(title)"), onFold: onFold) {
-                if question == nil { onClear() } else { asking = true }
-            }
+            ClearCorner(all: true, pinned: .trailing) { if question == nil { onClear() } else { asking = true } }
+                .accessibilityLabel(String(localized: "Clear everything from \(title)"))
+                // The pill's own edge on the cards' edge below it.
+                .padding(.trailing, -ClearCorner.reach)
         }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset + Theme.Space.tight,
                                 bottom: Theme.Space.tight, trailing: Theme.pageInset))
             .confirmationDialog(question ?? "", isPresented: $asking) { Button("Clear", role: .destructive, action: onClear) }
+    }
+}
+
+private struct HeadingText: View {
+    let text: Text
+    init(_ text: Text) { self.text = text }
+    var body: some View {
+        text.font(Theme.Font.body.weight(.semibold)).foregroundStyle(Theme.detail).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A heading over cards that are not a day's, with nothing to fold or clear.
+private struct PageHeading: View {
+    let title: LocalizedStringKey
+    init(_ title: LocalizedStringKey) { self.title = title }
+    var body: some View {
+        HeadingText(Text(title))
+            .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset + Theme.Space.tight,
+                                bottom: Theme.Space.tight, trailing: Theme.pageInset))
     }
 }
 
@@ -60,8 +75,9 @@ struct HistoryList: View {
     @Environment(\.controlActiveState) private var activeState
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
-    /// The days folded with Show Less.
-    @State private var folded: Set<Date> = []
+    /// The stacks opened with a click, as in the panel. A closed one shows its newest card.
+    @State private var openStacks: Set<String> = []
+    @State private var leaving: Set<String> = []
 
     /// The apps in the history, in the order they last sent something.
     private var apps: [String] {
@@ -78,30 +94,56 @@ struct HistoryList: View {
     var body: some View {
         let options = apps
         let matches = history.matching(query, app: app.flatMap { options.contains($0) ? $0 : nil })
+        // Under way, not past: above the days, as they sit at the top of a phone's own notifications.
+        let live = query.isEmpty ? LiveActivities.shared.items.filter { app == nil || $0.activity.app == app } : []
         Group {
             // Straight under the toolbar, so it scrolls beneath it like any Mac list.
             ScrollViewReader { proxy in
                 CardColumn {
-                    ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                        let open = !folded.contains(group.day) || !query.isEmpty || history.reveal != nil
-                        DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the notification history?" : nil) {
-                            withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
-                        } onClear: {
-                            withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { history.remove(ids: Set(group.entries.map(\.id))) }
-                        }
-                        ForEach(open ? group.entries : [], id: \.self) { entry in
-                            HistoryRow(entry: entry, showActions: !entry.buttons.isEmpty, selected: highlighted == entry.id)
-                                // The panel's swipe, so Clear looks and moves the same in both places.
-                                .swipeToRemove(pointer: false, room: HistoryRow.room) { Self.remove(entry) }
-                                .contextMenu { NotificationAppMenu(entry: entry) { Self.remove(entry) } }
+                    if !live.isEmpty {
+                        PageHeading("Live Activities").transition(.opacity)
+                        ForEach(live) { item in
+                            LiveCard(item: item)
+                                .padding(.horizontal, Theme.Space.large)
+                                .padding(.vertical, Theme.Space.medium)
+                                .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                                .padding(HistoryRow.room)
                                 .transition(.row())
                         }
                     }
+                    ForEach(historyDays(matches, date: \.date), id: \.day) { group in
+                        // Narrowed to one app or to a search, every card stands on its own.
+                        let stacks = query.isEmpty && app == nil ? NotificationHistory.stacks(group.entries) : group.entries.map { .init(entries: [$0]) }
+                        DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the notification history?" : nil) {
+                            clear(group.entries, rows: stacks.count)
+                        }
+                        ForEach(Array(stacks.enumerated()), id: \.element.id) { place, stack in
+                            let many = stack.entries.count > 1, open = many && openStacks.contains(stack.id)
+                            if open {
+                                StackTitle(app: stack.top.app) { set(stack, open: false) } onClear: { clear(stack.entries, rows: stack.entries.count) }
+                                    .padding(EdgeInsets(top: Theme.Space.large, leading: Theme.pageInset + Theme.Space.tight, bottom: 0, trailing: Theme.pageInset))
+                                    .transition(.opacity)
+                            }
+                            ForEach(Array((open ? stack.entries : [stack.top]).enumerated()), id: \.element.id) { index, entry in
+                                let under = open || !many ? 0 : stack.entries.count - 1
+                                HistoryRow(entry: entry, stack: stack, selected: highlighted == entry.id, stacked: under,
+                                           onRemove: { under > 0 ? clear(stack.entries) : clear([entry], from: open ? stack : nil) },
+                                           onOpenStack: { set(stack, open: true) })
+                                    .equatable()
+                                    // An opened stack reads as one group with its title.
+                                    .padding(.bottom, open && entry.id == stack.id ? Theme.Space.small : 0)
+                                    .zIndex(-Double(index))
+                                    .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Leaving.step : 0))
+                                    .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3) : .stacked(from: 64))
+                            }
+                        }
+                    }
                 }
+                .animation(reduceMotion ? nil : Theme.Motion.unfold, value: live.map(\.id))
                 .softScrollEdges()
                 .pageBar { if options.count > 1 { chips(options) } }
                 .emptyState(
-                    matches.isEmpty,
+                    matches.isEmpty && live.isEmpty,
                     symbol: history.entries.isEmpty ? "bell.slash" : "magnifyingglass",
                     message: history.entries.isEmpty
                         ? String(localized: "Notifications from your phone appear here.")
@@ -109,7 +151,6 @@ struct HistoryList: View {
                 )
                 .onChange(of: history.reveal?.token, initial: true) {
                     guard history.reveal != nil else { return }
-                    folded = []
                     query = ""
                     app = nil
                     highlighted = nil
@@ -122,7 +163,12 @@ struct HistoryList: View {
                         if history.reveal?.token == request.token { history.reveal = nil }
                     }
                     guard let target = matches.first(where: { $0.matchesBanner(id: request.id, peer: request.peer) }) else { return }
-                    proxy.scrollTo(target, anchor: .center)
+                    // Out of a closed stack first; the scroll needs the row to be there.
+                    if let stack = NotificationHistory.stacks(matches).first(where: { $0.entries.contains(target) }), stack.top != target {
+                        for day in historyDays(stack.entries, date: \.date) { openStacks.insert(day.entries[day.entries.count - 1].id) }
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
+                    proxy.scrollTo(target.id, anchor: .center)
                     highlighted = target.id
                     try? await Task.sleep(for: .seconds(1.4))
                     guard history.reveal?.token == request.token else { return }
@@ -142,8 +188,22 @@ struct HistoryList: View {
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
-    fileprivate static func remove(_ entry: NotificationHistory.Entry) {
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { NotificationHistory.shared.remove(ids: [entry.id]) }
+    private func set(_ stack: NotificationHistory.Stack, open: Bool) {
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) {
+            if open { openStacks.insert(stack.id) } else { openStacks.remove(stack.id) }
+        }
+    }
+
+    /// `rows`: how many cards are seen to go; a closed stack is one.
+    private func clear(_ entries: [NotificationHistory.Entry], from stack: NotificationHistory.Stack? = nil, rows: Int = 1) {
+        $leaving.leave(Set(entries.map(\.id)), rows: rows, still: reduceMotion) {
+            // A stack goes by its oldest entry; without that one it stays open under the next.
+            if let stack, stack.entries.count > 2, entries.contains(where: { $0.id == stack.id }) {
+                openStacks.insert(stack.entries[stack.entries.count - 2].id)
+            }
+            openStacks.subtract(entries.map(\.id))
+            history.remove(ids: Set(entries.map(\.id)))
+        }
     }
 
     /// Filters stay in the content layer below the window toolbar.
@@ -194,10 +254,21 @@ struct HistoryList: View {
 /// A notification as Notification Center draws one: a flat card, the icon, then app and
 /// time on one line over the title and text, the code to copy and the picture at the trailing
 /// edge, and × on the card's corner under the pointer. The newest with a code is tinted.
-struct HistoryRow: View {
+struct HistoryRow: View, Equatable {
+    /// Closures cannot be compared, and with them every card on the page was built again for each
+    /// change beside it. What they were made for can: a stack that kept its ends and its size.
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.entry == b.entry && a.selected == b.selected && a.stacked == b.stacked
+            && a.stack.entries.count == b.stack.entries.count && a.stack.top.id == b.stack.top.id && a.stack.id == b.stack.id
+    }
+
     let entry: NotificationHistory.Entry
-    let showActions: Bool
+    let stack: NotificationHistory.Stack
     let selected: Bool
+    /// The cards under this one, while its stack is closed.
+    var stacked = 0
+    let onRemove: () -> Void
+    let onOpenStack: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copied = false
     @State private var hovered = false
@@ -207,6 +278,11 @@ struct HistoryRow: View {
     static let closeRoom = Theme.Space.small
     /// The row starts at the pane's edge, so that a swiped card can leave under it.
     static let room = EdgeInsets(top: closeRoom, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset)
+    private var room: EdgeInsets {
+        var room = Self.room
+        room.bottom = StackEdges.height(stacked)
+        return room
+    }
 
     private var code: String? { VerificationCode.find(title: entry.title, text: entry.text) }
     /// The room for an opened picture. An avatar or a logo stays a thumbnail: blown up it is a blur.
@@ -215,13 +291,14 @@ struct HistoryRow: View {
     }
 
     private func toggle() {
+        if stacked > 0 { return onOpenStack() }
         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { expanded.toggle() }
     }
 
     var body: some View {
         let text = NotificationText.tidy(entry.text)
         let large = largePicture
-        let foldable = large != nil || NotificationText.isLong(text, foldedLines: Self.foldedLines)
+        let foldable = stacked == 0 && (large != nil || NotificationText.isLong(text, foldedLines: Self.foldedLines))
         HStack(alignment: .top, spacing: Theme.Space.medium) {
             AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
@@ -260,7 +337,7 @@ struct HistoryRow: View {
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
                         // Folded, a click on the text opens the card like one beside it.
-                        .allowsHitTesting(expanded || !foldable)
+                        .allowsHitTesting(expanded || !foldable && stacked == 0)
                 }
                 // Opened, the picture is shown whole under the text, as large as the card allows.
                 if expanded, let large {
@@ -269,7 +346,7 @@ struct HistoryRow: View {
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
-                if showActions { NotificationActions(entry: entry) }
+                if stacked == 0, !entry.buttons.isEmpty { NotificationActions(entry: entry) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
@@ -295,7 +372,7 @@ struct HistoryRow: View {
         }
         .contentShape(Rectangle())
         // Opened, everything but the text, which can be selected, folds it again.
-        .gesture(TapGesture().onEnded(toggle), including: foldable ? .all : .subviews)
+        .gesture(TapGesture().onEnded(toggle), including: foldable || stacked > 0 ? .all : .subviews)
         .overlay {
             if selected {
                 // The card a banner led to lights up for a moment.
@@ -309,16 +386,21 @@ struct HistoryRow: View {
         // overlay sits on the card, not on the room around it, whose corner is off the card.
         .overlay(alignment: .topLeading) {
             if hovered {
-                ClearCorner(all: false) { HistoryList.remove(entry) }
+                ClearCorner(all: stacked > 0, action: onRemove)
                     .offset(ClearCorner.corner)
                     .transition(.opacity)
             }
         }
-        // The gap to the card above, which the × reaches into.
-        .padding(Self.room)
+        .background { if stacked > 0 { StackEdges(count: stacked, radius: Theme.Radius.large).onTapGesture(perform: onOpenStack).transition(.opacity) } }
+        // The gap to the card above, which the × reaches into, and the stack's edges below.
+        .padding(room)
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
+        // The panel's swipe, so Clear looks and moves the same in both places.
+        .swipeToRemove(pointer: false, room: room, onRemove)
+        .contextMenu { NotificationAppMenu(entry: entry, onClear: onRemove) }
     }
 
     private static let foldedLines = 4

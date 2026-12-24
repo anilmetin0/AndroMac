@@ -121,8 +121,9 @@ final class ClipboardHistory: ObservableObject {
         scheduleSave()
     }
 
-    func remove(_ entry: Entry) {
-        entries.removeAll { $0.id == entry.id }
+    func remove(_ gone: [Entry]) {
+        let ids = Set(gone.map(\.id))
+        entries.removeAll { ids.contains($0.id) }
         scheduleSave()
     }
 

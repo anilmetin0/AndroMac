@@ -35,8 +35,10 @@ final class LiveActivities {
     /// A call comes twice while the phone is also a Bluetooth headset's phone: that one brings its sound.
     var items: [Item] {
         guard enabled else { return [] }
-        let bluetooth = BluetoothCalls.shared.busy
-        return all.filter { !off.contains($0.activity.pkg) && !(bluetooth && $0.activity.call != nil) }
+        return all.filter { item in
+            !off.contains(item.activity.pkg)
+                && !(item.activity.call != nil && BluetoothCalls.shared.shows(item.activity.pkg, on: item.peer))
+        }
     }
     /// Hidden from the menu bar until they are over. The panel still lists them.
     private var hidden = Set<String>()
@@ -101,6 +103,13 @@ final class LiveActivities {
             return passed.formatted(.time(pattern: passed < .seconds(3600) ? .minuteSecond : .hourMinuteSecond))
         }
     }
+    /// Since when the phone's own call has been going on, as its notification counts it.
+    var callStart: Date? {
+        all.lazy.compactMap { item -> Date? in
+            guard item.activity.call == .ongoing, case .running(let zero, false) = item.activity.timer else { return nil }
+            return zero
+        }.first
+    }
     private var callHidden = false
     var call: Call? {
         let calls = BluetoothCalls.shared
@@ -142,8 +151,11 @@ final class LiveActivities {
                let last = all.lastIndex(where: { $0.peer == peer }) { hidden.remove(all.remove(at: last).id) }
             if !DemoMode.isOn { _ = IconCache.shared.cachedURLOrRequest(activity.pkg, from: peer) }
         }
+        if activity.call == .ongoing, let start = callStart { BluetoothCalls.shared.began(start) }
         draw()
     }
+
+    func clear() { apps = [:]; off = [] }
 
     func removed(_ id: String, from peer: String) { drop { $0.peer == peer && $0.activity.id == id } }
     func sessionEnded(_ peer: String) {
@@ -371,6 +383,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var panel: NSPanel?
     /// On its way out, for 0.3 s.
     private var closing: NSPanel?
+    /// What is left to do of the last opening or closing; the next click takes over from it.
+    private var turn: Task<Void, Never>?
     private var outside: Any?
     private var leaving = false
 
@@ -381,13 +395,15 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         motions[part]?.cancel()
         let start = face[keyPath: part], begun = ContinuousClock.now
         guard start != end, !Self.still else { face[keyPath: part] = end; draw(); return then() }
+        // As often as the display it is on draws: 120 times a second on a ProMotion screen.
+        let frame = Duration.seconds(1 / Double(item?.button?.window?.screen?.maximumFramesPerSecond ?? 60))
         motions[part] = Task {
             while true {
                 let t = min((ContinuousClock.now - begun) / .milliseconds(280), 1)
                 face[keyPath: part] = start + (end - start) * t * t * (3 - 2 * t)      // ease in and out
                 draw()
                 if t == 1 { break }
-                try? await Task.sleep(for: .milliseconds(16))
+                try? await Task.sleep(for: frame, tolerance: .zero)
                 if Task.isCancelled { return }
             }
             then()
@@ -531,15 +547,16 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         if let closing {
             self.closing = nil
             closing.ignoresMouseEvents = false
-            return raise(closing)
+            return raise(closing, new: false)
         }
         guard let capsule, let screen = item?.button?.window?.screen?.visibleFrame else { return }
-        // The panel is clear and as tall as the screen: the island grows and shrinks inside it.
+        // The panel is clear, and reaches from the capsule's own place in the menu bar to the bottom of
+        // the screen: the island comes out of the capsule and goes back into it.
         let width = Theme.panelWidth + 2 * LiveCards.margin
         let x = min(max(capsule.midX - width / 2, screen.minX + Theme.Space.small - LiveCards.margin),
                     screen.maxX - width - Theme.Space.small + LiveCards.margin)
         let top = min(capsule.minY, screen.maxY)
-        let panel = Island(contentRect: NSRect(x: x, y: screen.minY, width: width, height: top - screen.minY),
+        let panel = Island(contentRect: NSRect(x: x, y: screen.minY, width: width, height: capsule.maxY - screen.minY),
                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.onCancel = { [weak self] in self?.close() }
         panel.level = .popUpMenu
@@ -552,15 +569,18 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         panel.appearance = NSAppearance(named: .darkAqua)
         island.open = false
         island.start = CGSize(width: face.mainWidth, height: LiveCapsule.height)
-        island.offset = capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2 - (x + width / 2)
+        island.top = capsule.maxY - top + Theme.Space.hair
+        island.offset = CGSize(width: capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2 - (x + width / 2),
+                               height: (capsule.height - LiveCapsule.height) / 2 - island.top)
         let host = NSHostingView(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
         host.sizingOptions = []
+        host.safeAreaRegions = []
         panel.contentView = host
         host.layoutSubtreeIfNeeded()       // measures the height it grows to
-        raise(panel)
+        raise(panel, new: true)
     }
 
-    private func raise(_ panel: NSPanel) {
+    private func raise(_ panel: NSPanel, new: Bool) {
         panel.delegate = self
         self.panel = panel
         panel.makeKeyAndOrderFront(nil)
@@ -569,13 +589,14 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             MainActor.assumeIsolated { self?.clickedOutside() }
         }
         move(\.open, to: 1)
-        Task { [island] in
+        turn?.cancel()
+        turn = Task { [island] in
             // A frame later: opened in the same update as the measuring, it took that one's animation.
-            try? await Task.sleep(for: .milliseconds(16))
-            guard self.panel === panel else { return }
+            if new { try? await Task.sleep(for: .milliseconds(16)) }
+            if Task.isCancelled { return }
             withAnimation(Self.still ? nil : .spring(duration: 0.34, bounce: 0.18)) { island.open = true }
             try? await Task.sleep(for: .milliseconds(500))
-            if self.panel === panel { island.settled = true }
+            if !Task.isCancelled { island.settled = true }
         }
     }
 
@@ -590,8 +611,10 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         island.settled = false
         withAnimation(Self.still ? nil : .smooth(duration: 0.24)) { island.open = false }
         closing = panel
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard let self, closing === panel else { return }
+        turn?.cancel()
+        turn = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            if Task.isCancelled { return }
             closing = nil
             panel.orderOut(nil)
         }
@@ -621,14 +644,16 @@ private extension Color {
     static let liveTimer = Color(.sRGB, red: 1, green: 0.624, blue: 0.039)
 }
 
-/// Where the island grows from: the capsule's size, and how far it is from the card's middle.
+/// Where the island grows from: the capsule's size, and how far it is from the open card's place.
 @MainActor @Observable
 final class IslandState {
     var open = false
     /// Grown: digits roll from here on. Rolling ones are drawn outside a shape that is still growing.
     var settled = false
     var start = CGSize(width: 60, height: 22)
-    var offset: CGFloat = 0
+    var offset = CGSize.zero
+    /// The open card's distance from the top of its panel.
+    var top: CGFloat = 0
 }
 
 /// The open island: everything under way on dark glass, in light mode too. The capsule's shape
@@ -638,6 +663,7 @@ struct LiveCards: View {
     let island: IslandState
     @ObservedObject private var calls = BluetoothCalls.shared
     @State private var height: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Room for the shadow and for the spring to swing.
     static let margin: CGFloat = 32
@@ -659,9 +685,9 @@ struct LiveCards: View {
             .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.14)) {
                 $0.opacity(island.open ? 1 : 0)
             }
-            .offset(x: island.open ? 0 : island.offset)
-            .animation(island.open ? .smooth(duration: 0.26) : nil, value: height)
-            .padding(.top, Theme.Space.hair)
+            .offset(island.open ? .zero : island.offset)
+            .animation(island.open && !reduceMotion ? .smooth(duration: 0.26) : nil, value: height)
+            .padding(.top, island.top)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .environment(\.colorScheme, .dark)
     }
@@ -807,22 +833,34 @@ struct LiveCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(Theme.Font.heading).lineLimit(1)
-                if !detail.isEmpty {
+                if inCall {
+                    // Under the name, as on the card of a call over Bluetooth: the red button has the right side.
+                    clock { Text(verbatim: activity.clock(at: $0) ?? "") }
+                        .font(Theme.Font.label.monospacedDigit()).foregroundStyle(Theme.detail)
+                } else if !detail.isEmpty {
                     Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(2)
                 }
             }
             Spacer(minLength: Theme.Space.tight)
-            if activity.call != .ringing { count }
+            if activity.call != .ringing, !inCall, activity.timer != nil || !activity.shortRepeats { count }
         }
         .accessibilityElement(children: .combine)
     }
 
+    private var inCall: Bool { activity.call == .ongoing && activity.timer != nil }
+
     private var count: some View {
-        // Redrawn on the second it changes, and only while the card is on screen.
-        TimelineView(.periodic(from: lastTick, by: activity.ticks && onScreen ? 1 : 86_400)) { context in
-            Text(verbatim: activity.clock(at: context.date) ?? activity.label(at: context.date))
+        clock { now in
+            Text(verbatim: activity.clock(at: now) ?? activity.label(at: now))
                 .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
-                .foregroundStyle(!island || activity.timer == nil ? .primary : activity.call == nil ? Color.liveTimer : .green)
+                .foregroundStyle(!island || activity.timer == nil ? .primary : Color.liveTimer)
+        }
+    }
+
+    /// Redrawn on the second it changes, and only while the card is on screen.
+    private func clock(_ text: @escaping (Date) -> some View) -> some View {
+        TimelineView(.periodic(from: lastTick, by: activity.ticks && onScreen ? 1 : 86_400)) { context in
+            text(context.date)
                 .lineLimit(1)
                 .contentTransition(rolls ? .numericText(countsDown: activity.countsDown) : .identity)
                 .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)

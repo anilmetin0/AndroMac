@@ -39,7 +39,6 @@ final class AppState: ObservableObject {
         var minutesLeft: Int?
         /// Charge cycles so far, where the phone tells (Android 14).
         var cycles: Int?
-        var updated: Date
     }
 
     /// The track playing on the phone.
@@ -258,6 +257,8 @@ final class AppState: ObservableObject {
         update(deviceID: deviceID, name: device.name) { $0.controls.media = media }
         Task {
             try? await Task.sleep(for: .seconds(3))
+            // `update` would bring back a phone that has left meanwhile.
+            guard devices.contains(where: { $0.id == deviceID }) else { return }
             update(deviceID: deviceID, name: device.name) { if $0.controls.media?.asked == now { $0.controls.media = before } }
         }
     }
@@ -413,12 +414,12 @@ final class AppState: ObservableObject {
             return
         }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(100))
+            await Task.yield()              // the panel goes first
             open()
             // A window made for the first time can take longer than a fixed wait: one that was not
             // there yet at 200 ms stayed behind the app in front.
-            for _ in 0..<20 {
-                try? await Task.sleep(for: .milliseconds(50))
+            for _ in 0..<60 {
+                try? await Task.sleep(for: .milliseconds(16))
                 if let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.contains(id) == true }) {
                     Self.bringForward(window)
                     return
@@ -446,9 +447,10 @@ final class AppState: ObservableObject {
         ClipboardHistory.shared.clear()
         FileHistory.shared.clear()
         AppModes.shared.clear()
+        LiveActivities.shared.clear()
         IconCache.shared.clear()
         Task {
-            for id in ids { await Server.shared.hangUp(id) }
+            for id in ids { await Server.shared.hangUp(id, forgotten: true) }
             await Server.shared.stop()
             await Server.shared.start()
         }
@@ -462,7 +464,7 @@ final class AppState: ObservableObject {
         NotificationHistory.shared.forget(peer: id)
         Store.shared.unpair(id: id)
         // Told to stay away: it would dial again at once and ask to be paired.
-        Task { await Server.shared.hangUp(id) }
+        Task { await Server.shared.hangUp(id, forgotten: true) }
     }
 
     private static func forgetTraces(of id: String) {

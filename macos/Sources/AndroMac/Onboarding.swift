@@ -114,7 +114,6 @@ struct OnboardingView: View {
             page
                 .id(step)
                 .transition(transition)
-                // The welcome page has nothing below its title, so it sits in the middle.
                 .frame(maxWidth: .infinity, maxHeight: .infinity,
                        alignment: step == .welcome ? .center : .top)
             footer
@@ -130,16 +129,39 @@ struct OnboardingView: View {
         VStack(spacing: Theme.Space.large) {
             header
             switch step {
-            case .welcome: EmptyView()
+            case .welcome: features
             case .install: install
             case .permissions: form { Section { PermissionList(showsKeychain: false) } }
             case .pair: pair
-            case .calls: form { BluetoothCallSettings(linksToPage: false) }
+            case .calls: form { BluetoothCallSettings(showsCall: true) }
             case .done: form { summary }
             }
         }
         .padding(.top, step == .welcome ? 0 : Theme.Space.xxlarge)
         .padding(.horizontal, Theme.Space.large)
+    }
+
+    /// What it does, as the system's own welcome sheets list it.
+    private var features: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.large) {
+            feature("bell.badge.fill", .red, "Notifications", "Read and answer them here, and copy codes with a click")
+            feature("doc.on.clipboard.fill", .blue, "Clipboard and files", "Copy on one and paste on the other, or drag files to the menu bar")
+            feature("phone.fill", .green, "Calls and apps", "See who is calling, and open the phone's apps in windows")
+        }
+        .padding(.top, Theme.Space.small)
+        .frame(maxWidth: 360)
+    }
+
+    private func feature(_ symbol: String, _ tint: Color, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
+        HStack(spacing: Theme.Space.medium) {
+            AppIconSquare(systemImage: symbol, tint: tint, size: 36)
+            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                Text(title).font(Theme.Font.heading)
+                Text(text).font(Theme.Font.body).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var header: some View {
@@ -196,7 +218,7 @@ struct OnboardingView: View {
 
     private var subtitle: LocalizedStringKey {
         switch step {
-        case .welcome: return "Your Android phone's notifications, clipboard, files and calls on your Mac"
+        case .welcome: return "Your Android phone on your Mac, end-to-end encrypted"
         case .install: return "Scan with the phone's camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
         case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."
@@ -267,7 +289,8 @@ struct OnboardingView: View {
     }
 
     /// Every page can be passed over, pairing too.
-    private var hasPhone: Bool { !state.devices.isEmpty || Store.shared.isPaired }
+    /// A phone approved here first has no name until it is approved there too.
+    private var hasPhone: Bool { !state.devices.isEmpty || Store.shared.pairedDevices.contains { !$0.name.isEmpty } }
 
     private var phoneSummary: String {
         if let phone = state.devices.first { return AppState.displayName(phone.name) ?? phone.name }
@@ -329,10 +352,11 @@ struct OnboardingView: View {
     private func go(_ delta: Int) {
         let steps = Step.allCases
         let next = steps[min(max(index + delta, 0), steps.count - 1)]
+        let turn: @MainActor @Sendable () -> Void = { withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3)) { step = next } }
+        guard forward != (delta > 0) else { return turn() }
+        // The page that leaves goes the way it was last drawn with, so it hears of the turn first.
         forward = delta > 0
-        // Pairing needs the network, whatever was passed over before it.
-        if next == .pair { permissions.goOnAir() }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3)) { step = next }
+        DispatchQueue.main.async(execute: turn)
     }
 
     /// A page turn, or only a cross-fade with Reduce Motion on.

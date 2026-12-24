@@ -75,6 +75,7 @@ actor Server {
     /// MITM out; it keeps a stranger from turning the prompt into a nag and caps how many guesses
     /// anyone gets per hour. In memory only: a restart starts over.
     private var rejectedKeys: [Data: (count: Int, until: Date)] = [:]
+    private var pairingAttempts = PairingAttempts()
 
     /// Phones already warned about in this session (`checkLowBattery`). Per device — one phone
     /// going flat must not silence the warning for the other.
@@ -331,8 +332,10 @@ actor Server {
         }
     }
 
-    /// Before the link goes with the Mac: phones [MeetingQuiet] silenced get their ringer back.
-    func giveBackRingers(_ ringers: [String: String]) async {
+    /// Before the link goes with the Mac: phones [MeetingQuiet] silenced get their ringer back, and
+    /// Do Not Disturb that was on for this Mac's ends.
+    func giveBackRingers(_ ringers: [String: String], disturb: [String] = []) async {
+        for id in disturb { await send(["t": "system_control", "cmd": "dnd", "on": false], to: id) }
         for (id, mode) in ringers { await send(["t": "system_control", "cmd": "ringer", "mode": mode], to: id) }
     }
 
@@ -387,6 +390,7 @@ actor Server {
             await self.closeSession(deviceID)
         }
         _ = await send(["t": "ping"], to: deviceID)
+        await reportBattery(to: deviceID, withPing: true)
     }
 
     // MARK: connection
@@ -442,7 +446,7 @@ actor Server {
                 return
             }
             // A phone that still has its old switch off is let in and told auto-connect is on.
-            if Self.autoConnect(hello["auto_connect"])?.0 == false {
+            if Self.isOff(hello["auto_connect"]) {
                 _ = try? await session.send(Self.autoConnectMessage(device))
             }
             let first: [String: Any]? = hello
@@ -476,11 +480,11 @@ actor Server {
             }
             serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, remote: remote, first: first) }
             Task { @MainActor in BluetoothCalls.shared.phoneArrived() }
-        } catch let WireError.untrusted(key, name, sas, isFirstDevice) {
+        } catch let WireError.untrusted(key, name, sas, isFirstDevice, showing, at) {
             // An untrusted peer does not touch the current session; the user is simply asked.
             NSLog("AndroMac: pairing required")      // the code itself stays out of the log
             await promptPairing(key: key, name: name, sas: sas, isFirstDevice: isFirstDevice,
-                                address: Self.ipv4(host))
+                                address: Self.ipv4(host), showing: showing, at: at)
         } catch {
             NSLog("AndroMac: handshake failed — %@", error.localizedDescription)
         }
@@ -500,47 +504,37 @@ actor Server {
         return try? await session.receive()
     }
 
-    /// `{"on":true,"ts":<ms>}`; a `ts` of 0 means the switch was never changed there. A time past
-    /// tomorrow is a broken clock and counts as tomorrow: kept as it came, it would win every sync
-    /// after it, and no longer fit the `ts` this Mac sends back.
-    private static func autoConnect(_ value: Any?) -> (Bool, Date?)? {
-        guard let value = value as? [String: Any], let on = value["on"] as? Bool else { return nil }
-        let ms = value["ts"] as? Double ?? 0
-        guard ms.isFinite, ms > 0 else { return (on, nil) }
-        return (on, min(Date(timeIntervalSince1970: ms / 1000), Date().addingTimeInterval(86_400)))
-    }
-
     /// Dated now: a phone from before 1.13 adopts it only when it is newer than its own switch.
     private static func autoConnectMessage(_ device: PairedDevice) -> [String: Any] {
         ["t": "auto_connect", "on": !device.paused, "ts": Int64((Date().timeIntervalSince1970 * 1000).rounded())]
     }
 
-    /// The phone's switch against ours: the newer change wins on both sides (PROTOCOL §3).
+    /// Auto-connect is always on since 1.13: a phone kept away was the usual reason copies stopped
+    /// arriving. An older phone still reporting off is told otherwise, never followed.
     private func syncAutoConnect(_ value: Any?, from deviceID: String) async {
-        guard let (on, _) = Self.autoConnect(value),
-              let device = Store.shared.device(id: deviceID) else { return }
-        // Always on since 1.13: a phone still reporting off is told otherwise, never followed.
-        if !on { _ = await send(Self.autoConnectMessage(device), to: deviceID) }
+        guard Self.isOff(value), let device = Store.shared.device(id: deviceID) else { return }
+        _ = await send(Self.autoConnectMessage(device), to: deviceID)
     }
 
-    /// This Mac's auto-connect switch for one phone. Off keeps the link up, like the phone's own
-    /// switch, and refuses the next attempt; the phone hears of it now, or when it next dials.
-    func setAutoConnect(_ on: Bool, for deviceID: String) async {
-        // Always on since 1.13: a phone kept away was the usual reason copies stopped arriving.
-        let on = true
+    private static func isOff(_ value: Any?) -> Bool { (value as? [String: Any])?["on"] as? Bool == false }
+
+    /// Connect was clicked: an end to Disconnect's rest, here and on the phone.
+    func connect(_ deviceID: String) async {
         Store.shared.updateDevice(id: deviceID) { $0.paused = false; $0.autoConnectChanged = Date() }
         guard let device = Store.shared.device(id: deviceID) else { return }
         _ = await send(Self.autoConnectMessage(device), to: deviceID)
         // A phone parked with its own switch off hears of this one by dialling in once (PROTOCOL §1).
-        if on { knockPhones(only: deviceID, connect: true) }
+        knockPhones(only: deviceID, connect: true)
     }
 
     /// Disconnect: the phone is told to stay away, an hour at most, then the link is hung up. A link
     /// too clogged to take that within a second is closed anyway: the panel must not keep showing
     /// it connected for as long as a stalled write takes to fail.
-    func hangUp(_ deviceID: String) async {
+    func hangUp(_ deviceID: String, forgotten: Bool = false) async {
         Store.shared.updateDevice(id: deviceID) { $0.paused = true }
         let fallback = Task { try await Task.sleep(for: .seconds(1)); await self.disconnect(deviceID) }
+        await giveBackRingers(MeetingQuiet.shared.handBack(deviceID))
+        if forgotten { _ = await send(["t": "unpaired"], to: deviceID) }
         _ = await send(["t": "disconnect"], to: deviceID)
         fallback.cancel()
         await disconnect(deviceID)
@@ -563,6 +557,7 @@ actor Server {
         // and `accept` is the one that declines — otherwise a paused phone would be shown to the
         // user as an unknown device asking to pair.
         let pins = store.pairedDevices.map { Session.Pin(key: $0.key, proven: $0.proven) }
+        let asking = await MainActor.run { [PairingWindow.key, AppState.shared.pairing?.peerKey].compactMap { $0 } }
         let timeout = handshakeTimeout
 
         return try await withThrowingTaskGroup(of: Session?.self) { group in
@@ -571,7 +566,7 @@ actor Server {
                     connection: conn, queue: queue, staticKey: staticKey, secret: secret,
                     // An unknown phone has no name yet: it only says one inside the session, after
                     // pairing. Labelling the prompt with a paired phone's name would vouch for it.
-                    peerName: "", pins: pins
+                    peerName: "", pins: pins, asking: asking
                 )
             }
             group.addTask {
@@ -593,12 +588,20 @@ actor Server {
         }
     }
 
-    private func promptPairing(key: Data, name: String, sas: String, isFirstDevice: Bool, address: String?) async {
-        // The code is per attempt (handshake v2). Once the user confirmed on the phone, it pins and
-        // reconnects on its backoff ladder without showing a code; every retry would replace the
-        // window with a code the user can never compare. The first attempt's code is the one the
-        // phone showed, so a prompt already on screen for the same key is kept.
-        if await MainActor.run(body: { AppState.shared.pairing?.peerKey == key }) { return }
+    private func promptPairing(key: Data, name: String, sas: String, isFirstDevice: Bool, address: String?,
+                               showing: WireError.Showing, at: Date) async {
+        // Past the limit the peer's word counts for nothing: a code on screen stays, and an attempt it
+        // would rather drop is asked about like any other.
+        let showing = pairingAttempts.believes(showing, at: at)
+        // The code is per attempt (handshake v2). A phone that starts over shows a new one, and the
+        // window follows it. Once the user confirmed on the phone, it pins and reconnects on its
+        // backoff ladder without showing a code: the one on screen here is still the one to compare.
+        if await MainActor.run(body: {
+            if showing == .code { PairingWindow.show(code: sas, of: key) }
+            return AppState.shared.pairing?.peerKey == key || PairingWindow.key == key
+        }) { return }
+        // It has this Mac paired and shows no code to compare. It has just been told (PROTOCOL §3).
+        if showing == .nothing || showing == .paired { return }
         if let muted = rejectedKeys[key], Date() < muted.until { return }
         // The prompt shows the fingerprint so the user can recognise the device later. A new key
         // that shows the same 8 digits as a paired phone would borrow that phone's face, and
@@ -608,7 +611,8 @@ actor Server {
             NSLog("AndroMac: refused a pairing key whose fingerprint matches a paired phone")
             return
         }
-        if let last = lastPairingPrompt, Date().timeIntervalSince(last) < 30 { return }
+        // Counted from when the peer had the code: waiting past the limit with a good one gains nothing.
+        if let last = lastPairingPrompt, at.timeIntervalSince(last) < 30 { return }
         lastPairingPrompt = Date()
         await MainActor.run {
             AppState.shared.pairing = .init(
@@ -708,6 +712,7 @@ actor Server {
             NotificationHistory.shared.disconnected(deviceID)
             MacControl.shared.sessionEnded(deviceID)
             LiveActivities.shared.sessionEnded(deviceID)      // the phone sends them again when it is back
+            DoNotDisturb.shared.sessionEnded(deviceID)
             guard updateUI else { return }
             AppState.shared.removeDevice(id: deviceID)
             if !stillConnected { AppState.shared.status = .listening }
@@ -741,10 +746,11 @@ actor Server {
         for deviceID in Array(batteryPeers.keys) { await reportBattery(to: deviceID) }
     }
 
-    private func reportBattery(to deviceID: String) async {
+    /// A new percent by itself waits for the next ping: each one sent alone woke a sleeping phone's radio.
+    private func reportBattery(to deviceID: String, withPing: Bool = false) async {
         // Read after each suspension so a newer event cannot be followed by an older sample.
         guard let last = batteryPeers[deviceID], let battery = MacPowerSource.battery(),
-              battery.isNews(after: last), let json = try? JSONEncoder().encode(battery) else { return }
+              battery.isNews(after: last, withPing: withPing), let json = try? JSONEncoder().encode(battery) else { return }
         batteryPeers[deviceID] = battery
         _ = await send(json: json, to: deviceID)
     }
@@ -796,6 +802,9 @@ actor Server {
                 Store.shared.updateDevice(id: deviceID) { $0.name = name; $0.about = about }
             }
             await MainActor.run {
+                // Back before the Mac noticed it was away: what the open page asked for went into the dead socket.
+                PhoneCalls.shared.changed(from: deviceID)
+                Messages.shared.changed(from: deviceID)
                 AppState.shared.update(deviceID: deviceID, name: name) {
                     $0.name = name
                     $0.caps = caps
@@ -834,13 +843,12 @@ actor Server {
                 status: msg["status"] as? String ?? "unknown",
                 temperature: msg["temp"] as? Double,
                 minutesLeft: (msg["minutes_left"] as? Int).flatMap(MacBattery.estimate),
-                cycles: (msg["cycles"] as? Int).flatMap { (1...100_000).contains($0) ? $0 : nil },
-                updated: Date()
+                cycles: (msg["cycles"] as? Int).flatMap { (1...100_000).contains($0) ? $0 : nil }
             )
             let name = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.battery = b }
-                BluetoothCalls.shared.phoneArrived()
+                BluetoothCalls.shared.phoneArrived(reporting: true)
             }
             if cycles[deviceID, default: ChargeCycle()].reachedFull(level: level, charging: b.charging, status: b.status),
                UserDefaults.standard.bool(forKey: "fullAlert") {

@@ -123,7 +123,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         guard banner else { return }
         // Shown as a call already, with Answer and Decline.
-        if call, !redacted, BluetoothCalls.shared.named(title) { return }
+        if call, !redacted, BluetoothCalls.shared.named(title, by: pkg, on: peer) { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
         let code = redacted ? nil : VerificationCode.find(title: title, text: text)

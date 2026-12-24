@@ -30,6 +30,9 @@ enum ReportWindow {
         return window
     }
 
+    /// The file is dragged from here into the browser, which comes up over it.
+    static func stayInFront() { window?.level = .floating }
+
     /// Writes the report into Downloads.
     static func save() async throws -> URL {
         let state = AppState.shared, phones = Store.shared.pairedDevices
@@ -87,6 +90,7 @@ private struct ReportView: View {
     @State private var file: URL?
     @State private var failed = false
     @State private var opened = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
@@ -94,10 +98,7 @@ private struct ReportView: View {
                  String(localized: "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.")) {
                 if let file {
                     HStack(spacing: Theme.Space.medium) {
-                        Label(file.lastPathComponent, systemImage: "doc.text")
-                            .lineLimit(1).truncationMode(.middle)
-                            .draggable(file)
-                            .help("Drag this into the form")
+                        fileLabel(file)
                         Button("Read it") { NSWorkspace.shared.open(file) }
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
                     }
@@ -112,10 +113,15 @@ private struct ReportView: View {
             }
             step(2, done: opened, String(localized: "Open the form on GitHub"),
                  String(localized: "The versions are filled in already. You need a free GitHub account, and everyone can read what you send.")) {
-                Button("Open the form") { opened = NSWorkspace.shared.open(ReportWindow.form) }
+                Button("Open the form") {
+                    opened = NSWorkspace.shared.open(ReportWindow.form)
+                    if opened { ReportWindow.stayInFront() }
+                }
             }
             step(3, done: false, String(localized: "Drop the file into the form"),
-                 String(localized: "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone.")) { EmptyView() }
+                 String(localized: "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone.")) {
+                if let file { fileLabel(file) }
+            }
             Divider()
             Link("Found a security problem? Report it privately", destination: Release.repositoryURL.appending(path: "security/advisories/new"))
                 .font(Theme.Font.label)
@@ -125,11 +131,18 @@ private struct ReportView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    private func fileLabel(_ file: URL) -> some View {
+        Label(file.lastPathComponent, systemImage: "doc.text")
+            .lineLimit(1).truncationMode(.middle)
+            .draggable(file)
+            .help("Drag this into the form")
+    }
+
     private func step(_ number: Int, done: Bool, _ title: String, _ detail: String, @ViewBuilder _ action: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.medium) {
             Image(systemName: done ? "checkmark.circle.fill" : "\(number).circle")
                 .font(.title2).foregroundStyle(done ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .accessibilityLabel(done ? Text("Done") : Text(verbatim: "\(number)"))
             VStack(alignment: .leading, spacing: Theme.Space.small) {
                 Text(title).font(.headline)

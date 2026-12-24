@@ -321,7 +321,7 @@ private struct TrackProgress: View {
                 seek(min(max(position + (direction == .increment ? 10 : -10), 0), progress.duration))
             }
         }
-        .onChange(of: progress) { if !held { dragged = nil } }
+        .onChange(of: progress) { if !held { withAnimation(reduceMotion ? nil : Theme.Motion.move) { dragged = nil } } }
     }
 
     private func drop(_ fraction: Double) {
@@ -406,6 +406,7 @@ struct SoundModule: View {
     @EnvironmentObject private var state: AppState
     /// ANDROMAC_DEMO_PANEL=sound starts it open, for the screenshots.
     @State private var expanded = DemoMode.isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "sound"
+    @State private var pageHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var others: [String] { ["ring", "notification", "alarm"].filter { system.streams[$0] != nil } }
@@ -437,7 +438,15 @@ struct SoundModule: View {
                 }
                 .glassSurface(in: Circle())
             }
-            if expanded { page.transition(.opacity) }
+            // Always there, uncovered as its height is stepped: the panel's window follows that, where
+            // a page that comes and goes gave it the final height at once.
+            page
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
+                .modifier(AnimatedHeight(height: expanded ? pageHeight : 0))
+                .opacity(expanded ? 1 : 0)
+                .disabled(!expanded)
+                .accessibilityHidden(!expanded)
         }
         // Its own height, not the one the panel proposes: the panel's window is still the closed
         // height when the module opens, and the sliders were cut off inside it.

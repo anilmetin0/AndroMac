@@ -14,8 +14,6 @@ struct ClipboardList: View {
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
     @State private var copied: UUID?
-    /// The days folded with Show Less.
-    @State private var folded: Set<Date> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var filtered: [ClipboardHistory.Entry] {
@@ -27,15 +25,12 @@ struct ClipboardList: View {
         VStack(spacing: 0) {
             CardColumn {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                    let open = !folded.contains(group.day) || !query.isEmpty
-                    DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the clipboard history?" : nil) {
-                        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
-                    } onClear: {
-                        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { group.entries.forEach(history.remove) }
+                    DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the clipboard history?" : nil) {
+                        remove(group.entries)
                     }
-                    ForEach(open ? group.entries : []) { entry in
+                    ForEach(group.entries) { entry in
                         ClipboardRow(entry: entry, preview: history.preview(for: entry),
-                                     justCopied: copied == entry.id, onRemove: { remove(entry) }) { [feedback = $copied] in
+                                     justCopied: copied == entry.id, onRemove: { remove([entry]) }) { [feedback = $copied] in
                             Task {
                                 await ClipboardWatcher.shared.restore(entry.text)
                                 feedback.wrappedValue = entry.id
@@ -46,7 +41,7 @@ struct ClipboardList: View {
                         .equatable()
                         // As in the panel and the notification history: swiped left, Clear. Two fingers
                         // only: a mouse's drag would end in a click, and a click copies.
-                        .swipeToRemove(pointer: false) { remove(entry) }
+                        .swipeToRemove(pointer: false) { remove([entry]) }
                         .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
                         .contextMenu {
                             Button("Copy to clipboard", systemImage: "doc.on.doc") {
@@ -56,7 +51,7 @@ struct ClipboardList: View {
                                 Task { await ClipboardWatcher.shared.sendManually(entry.text) }
                             }
                             Divider()
-                            Button("Clear", systemImage: "trash", role: .destructive) { remove(entry) }
+                            Button("Clear", systemImage: "trash", role: .destructive) { remove([entry]) }
                         }
                         .transition(.row())
                     }
@@ -76,8 +71,8 @@ struct ClipboardList: View {
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
-    private func remove(_ entry: ClipboardHistory.Entry) {
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { history.remove(entry) }
+    private func remove(_ entries: [ClipboardHistory.Entry]) {
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { history.remove(entries) }
     }
 }
 

@@ -57,7 +57,7 @@ enum DemoMode {
                 id: phone.id,
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
-                                          temperature: 29.4, minutesLeft: 31, cycles: 214, updated: Date()),
+                                          temperature: 29.4, minutesLeft: 31, cycles: 214),
                 caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "calls", "apps", "disconnect"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
@@ -66,7 +66,7 @@ enum DemoMode {
                 id: tablet.id,
                 name: tablet.name,
                 battery: AppState.Battery(level: 41, charging: false, status: "discharging",
-                                          temperature: 27.1, minutesLeft: 560, updated: Date()),
+                                          temperature: 27.1, minutesLeft: 560),
                 caps: ["clipboard", "file"],
                 host: "192.168.1.57"
             ),
@@ -94,8 +94,16 @@ enum DemoMode {
                       "alarm": .init(value: 6, max: 7)]
         )
         // ANDROMAC_DEMO_LIVE=1 has a delivery and a timer under way; "card" draws only their cards, "call" one of a call.
+        // "chat" one whose chip repeats its title, "talk" a call under way.
         if let demo = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LIVE"] {
-            for live in demo == "call" ? [
+            for live in demo == "chat" ? [
+                ["id": "chat", "app": "Studio", "pkg": "com.example.studio", "title": "2 working", "text": "Working on the holiday photos",
+                 "short": "2 live", "actions": [["title": "Open"], ["title": "Dismiss"]]],
+            ] : demo == "talk" ? [
+                ["id": "call", "app": sample("Phone", "Telefon"), "pkg": "com.google.android.dialer", "call": "ongoing",
+                 "title": sample("Alex", "Deniz"), "timer": ["ms": 72_000.0, "down": false],
+                 "actions": [["title": sample("Hang up", "Kapat"), "call": "end"]]],
+            ] : demo == "call" ? [
                 ["id": "call", "app": sample("Phone", "Telefon"), "pkg": "com.google.android.dialer", "call": "ringing",
                  "title": sample("Alex", "Deniz"), "actions": [["title": sample("Decline", "Reddet"), "call": "end"],
                                                                ["title": sample("Answer", "Yanıtla"), "call": "answer"]]],
@@ -196,8 +204,7 @@ enum DemoMode {
         // ANDROMAC_DEMO_SETTINGS=permissions picks the settings section the same way.
         let settings = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SETTINGS"] ?? ""
         let section: SettingsSection? = switch settings {
-        case "files": .sharing
-        case "mirroring": .calls
+        case "mirroring": .control
         case "permissions": .privacy
         default: SettingsSection(rawValue: settings)
         }
@@ -221,7 +228,7 @@ enum DemoMode {
         // by actually pairing a phone.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PAIRING"] == "1" {
             state.pairing = AppState.PairingRequest(
-                peerKey: key(0x33), peerName: "Pixel 9", sas: "123 456", isFirstDevice: true,
+                peerKey: key(0x33), peerName: "Pixel 9", sas: "123456", isFirstDevice: true,
                 address: "192.168.1.63"
             )
         }
@@ -370,6 +377,7 @@ enum DemoMode {
         "com.android.settings": ("gearshape.fill", .systemGray),
         "com.android.camera2": ("camera.fill", .darkGray),
         "com.google.android.deskclock": ("clock.fill", .systemIndigo),
+        "com.google.android.dialer": ("phone.fill", .systemGreen),
         "com.google.android.contacts": ("person.fill", .systemBlue),
         "com.google.android.calculator": ("plus.forwardslash.minus", .systemOrange),
         "com.google.android.keep": ("note.text", .systemYellow),
@@ -437,12 +445,14 @@ enum DemoMode {
         } else if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
-            PairingView(request: request) { _ in }
-        } else if env["ANDROMAC_DEMO_LIVE"].map { ["card", "call"].contains($0) } == true {
+            PairingView(request: request, decide: { _ in })
+        } else if ["card", "call", "chat", "talk"].contains(env["ANDROMAC_DEMO_LIVE"] ?? "") {
             LiveCards(island: { let s = IslandState(); s.open = true; return s }())
                 .frame(width: 394, height: env["ANDROMAC_DEMO_CALL"] == nil ? 200 : 420)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
             FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
+        } else if let target = env["ANDROMAC_DEMO_SHELF"] {
+            ShelfView(model: { let m = DropShelf.Model(); m.phones = DropShelf.phones(); m.target = m.phones.first { $0.name == target }?.id; return m }())
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {
             ShareFilesView(urls: [URL(fileURLWithPath: path)]) {}
         } else if env["ANDROMAC_DEMO_SETTINGS"] != nil || env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {

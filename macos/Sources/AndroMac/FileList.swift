@@ -18,7 +18,6 @@ struct FileList: View {
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
     @State private var preview: URL?
-    @State private var folded: Set<Date> = []
 
     private var matches: [FileHistory.Entry] {
         let key = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
@@ -36,17 +35,12 @@ struct FileList: View {
             }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
             ForEach(historyDays(matches, date: \.date), id: \.day) { group in
-                let open = !folded.contains(group.day) || !query.isEmpty
-                DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the list of files? The files stay where they are." : nil) {
-                    withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
-                } onClear: { remove(group.entries) }
-                if open {
-                    ForEach(group.entries) { entry in
-                        FileRow(entry: entry, url: history.found[entry.id], preview: $preview) { remove([entry]) }
-                            .swipeToRemove(pointer: false) { remove([entry]) }
-                            .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
-                            .transition(.row())
-                    }
+                DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the list of files? The files stay where they are." : nil) { remove(group.entries) }
+                ForEach(group.entries) { entry in
+                    FileRow(entry: entry, url: history.found[entry.id], preview: $preview) { remove([entry]) }
+                        .swipeToRemove(pointer: false) { remove([entry]) }
+                        .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
+                        .transition(.row())
                 }
             }
         }
@@ -67,12 +61,11 @@ struct FileList: View {
 /// Where files are dropped for the phone, with the two folders' worth of buttons beside it.
 private struct SendCard: View {
     @EnvironmentObject private var state: AppState
-    @ObservedObject private var transfer = FileTransfer.shared
 
     var body: some View {
         let peer = FileSending.destination
         let name = peer.flatMap { id in Store.shared.device(id: id)?.name }.flatMap(AppState.displayName) ?? String(localized: "Phone")
-        HStack(spacing: Theme.Space.medium) {
+        let words = HStack(spacing: Theme.Space.medium) {
             Image(systemName: "arrow.up.doc")
                 .font(.system(size: 22, weight: .regular))
                 .foregroundStyle(.tint)
@@ -83,11 +76,27 @@ private struct SendCard: View {
                 Text(state.focusedDevice == nil ? LocalizedStringKey("They go out when the phone connects.") : "Up to 50 files, 4 GB each.")
                     .font(Theme.Font.label).foregroundStyle(Theme.detail)
             }
-            Spacer(minLength: Theme.Space.small)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        let buttons = HStack(spacing: Theme.Space.medium) {
             Button("Choose Files…") { if let peer { FileSending.choose(for: peer) } }
                 .disabled(peer == nil)
-            Button("Received Files") { NSWorkspace.shared.open(transfer.folder) }
+            Button("Received Files") { NSWorkspace.shared.open(FileTransfer.shared.folder) }
                 .help("Opens the folder files from the phone are saved to")
+        }
+        .fixedSize()
+        // The buttons go under the words where the settings leave the page less room.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Theme.Space.medium) {
+                words.fixedSize()
+                Spacer(minLength: Theme.Space.small)
+                buttons
+            }
+            VStack(alignment: .leading, spacing: Theme.Space.medium) {
+                words
+                buttons.padding(.leading, Theme.Size.rowPicture + Theme.Space.medium)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .controlSize(.large)
         .padding(Theme.Space.large)
@@ -265,7 +274,7 @@ struct DropToSend: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onDrop(of: [.fileURL], delegate: Target(over: $over))
+            .onDrop(of: FileSending.dropTypes, delegate: Target(over: $over))
             .overlay {
                 if over {
                     VStack(spacing: Theme.Space.small) {

@@ -29,7 +29,7 @@ struct MenuPanel: View {
     /// The clipboard row unfolded to its whole text; one at a time.
     /// ANDROMAC_DEMO_PANEL=open starts a demo with the newest copy unfolded and the
     /// notifications grown, for the screenshots of both.
-    @State private var openClip: String? = DemoMode.panelOpen ? "last" : nil
+    @State private var openClip: String?
     /// Sections grown in place to their whole list, scrolling at the screen edge.
     @State private var allClips = false
     @State private var allNotifications = DemoMode.panelOpen
@@ -50,6 +50,8 @@ struct MenuPanel: View {
     init() {
         guard DemoMode.isOn else { return }
         let history = NotificationHistory.shared
+        let newest = ClipboardHistory.shared.entries.first { $0.text == AppState.shared.lastClipboard }?.id.uuidString
+        if DemoMode.panelOpen { _openClip = State(initialValue: newest) }
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
         case "photo":
             _openRows = State(initialValue: Set([history.entries.first { $0.image != nil }?.id].compactMap { $0 }))
@@ -57,7 +59,7 @@ struct MenuPanel: View {
         case "detail", "animate":
             _openRows = State(initialValue: Set([(history.entries.first { !$0.buttons.isEmpty } ?? history.entries.first)?.id].compactMap { $0 }))
             if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "detail" {
-                _openClip = State(initialValue: "last")
+                _openClip = State(initialValue: newest)
             }
         case "stack":
             if let stack = history.menuStacks.first(where: { $0.entries.count > 1 }) {
@@ -166,6 +168,8 @@ struct MenuPanel: View {
                 .buttonStyle(.plain)
             }
         }
+        .animation(reduceMotion ? nil : Self.unfold, value: calls.busy)
+        .animation(reduceMotion ? nil : Self.unfold, value: updates.available != nil)
         .padding(Theme.panelInset)
         .coordinateSpace(.named("panel"))
         .environment(\.onScreen, onScreen)
@@ -229,7 +233,7 @@ struct MenuPanel: View {
             if !state.devices.isEmpty { BluetoothCalls.shared.phoneArrived() }
         }
         // Dropping files onto the panel is the second way to send (PROTOCOL §5, sender rules).
-        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+        .onDrop(of: FileSending.dropTypes, isTargeted: nil) { providers in
             !DragOut.underway && FileSending.receive(providers)
         }
     }
@@ -251,7 +255,8 @@ struct MenuPanel: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: Theme.Space.tight)
-                    Text(p.waiting ? String(localized: "Waiting for phone") : String(localized: "\(p.percent)%"))
+                    Text(p.waiting ? String(localized: "Waiting for phone")
+                         : p.asking ? String(localized: "Waiting for the phone to accept") : String(localized: "\(p.percent)%"))
                         .font(Theme.Font.label.monospacedDigit())
                         .foregroundStyle(.secondary)
                     QuietButton(String(localized: "Cancel")) { transfer.cancel() }
@@ -453,12 +458,13 @@ struct MenuPanel: View {
                             }
                     }
                 }
+                .animation(reduceMotion ? nil : Self.unfold, value: rows.map(\.id))
             }
             TransferRow()
         }
         .background {
             // ⌘C while the panel is open copies the unfolded row, else the phone's last clipboard.
-            Button("Copy") { clipPool(beside: []).rows.first { $0.id == openClip ?? "last" }.map(copy) }
+            Button("Copy") { { rows in rows.first { $0.id == openClip } ?? rows.first }(clipPool(beside: []).rows).map(copy) }
                 .keyboardShortcut("c")
                 .disabled(state.lastClipboard.isEmpty && openClip == nil)
                 .opacity(0)
@@ -472,8 +478,8 @@ struct MenuPanel: View {
     /// The phone's last clipboard, then the copies before it from the history.
     private func clipPool(beside shown: [ShownStack]) -> (rows: [Clip], count: Int) {
         let last = state.lastClipboard
-        let lastDate = last.isEmpty ? nil : clips.entries.first { $0.text == last }?.date
-        var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received, lastDate)]
+        let newest = last.isEmpty ? nil : clips.entries.first { $0.text == last }
+        var rows: [Clip] = last.isEmpty ? [] : [(newest?.id.uuidString ?? "last", last, .received, newest?.date)]
         // Beside a grown list or an opened card the clipboard fills its column down to the same line.
         var visible = allClips ? Self.clipPoolSize : wide ? Self.wideClips : recentCount
         if wide, !shown.isEmpty {
@@ -506,8 +512,8 @@ struct MenuPanel: View {
     /// Out of the panel and the history; the phone keeps its own clipboard.
     private func remove(_ clip: Clip) {
         if openClip == clip.id { openClip = nil }
-        for entry in clips.entries where entry.text == clip.text { clips.remove(entry) }
-        if clip.id == "last", let id = state.focusedDevice?.id {
+        clips.remove(clips.entries.filter { $0.text == clip.text })
+        if clip.text == state.lastClipboard, let id = state.focusedDevice?.id {
             state.update(deviceID: id, name: state.focusedDevice?.name ?? "") { $0.lastClipboard = "" }
         }
     }
@@ -674,29 +680,8 @@ struct MenuPanel: View {
             .transition(.asymmetric(insertion: .opacity.animation(Theme.Motion.hover.delay(0.25)), removal: .identity))
     }
 
-    /// Rows cleared by hand slide away, one after another, and then the list closes the gap. Not a
-    /// transition: SwiftUI keeps the one a row came with, and most rows that go were only covered by
-    /// a newer one or folded away.
     private func leave(_ ids: Set<String>, rows: Int = 1, _ change: @escaping () -> Void) {
-        guard !reduceMotion else { return change() }
-        leaving.formUnion(ids)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + Self.leaveStep * Double(min(rows - 1, 8))) {
-            withAnimation(Self.unfold) { change() } completion: { leaving.subtract(ids) }
-        }
-    }
-
-    private static let leaveStep = 0.04
-
-    private struct Leaving: ViewModifier {
-        let on: Bool
-        let delay: Double
-
-        func body(content: Content) -> some View {
-            content
-                .offset(x: on ? 110 : 0)
-                .opacity(on ? 0 : 1)
-                .animation(on ? .easeIn(duration: 0.22).delay(delay) : nil, value: on)
-        }
+        $leaving.leave(ids, rows: rows, still: reduceMotion, change)
     }
 
     private func notifications(_ all: [Stack], shown: [ShownStack], height: CGFloat) -> some View {
@@ -754,11 +739,8 @@ struct MenuPanel: View {
                             // stack's, so they never pass behind the stacks below. A cleared card
                             // leaves sideways instead, and Clear All takes them one after another.
                             .zIndex(-Double(index))
-                            .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Self.leaveStep : 0))
-                            .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3)
-                                : .asymmetric(insertion: .opacity.animation(Self.unfold.delay(0.1)), removal: .opacity.animation(.easeOut(duration: 0.15)))
-                                    .combined(with: .offset(y: -layout.transitionHeight))
-                                    .combined(with: .scale(scale: 0.94, anchor: .top)))
+                            .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Leaving.step : 0))
+                            .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3) : .stacked(from: layout.transitionHeight))
                         }
                     }
                 }
@@ -842,7 +824,7 @@ struct MenuPanel: View {
         } else if let id = state.focusedDeviceID ?? Store.shared.pairedDevices.first?.id {
             items = [
                 .header(Store.shared.pairedDevices.first { $0.id == id }?.name ?? String(localized: "Phone")),
-                .action(String(localized: "Connect"), symbol: "arrow.clockwise") { Task { await Server.shared.setAutoConnect(true, for: id) } },
+                .action(String(localized: "Connect"), symbol: "arrow.clockwise") { Task { await Server.shared.connect(id) } },
             ]
         }
         return items + [.header("AndroMac")] + appMenuItems(state)
@@ -880,7 +862,7 @@ struct MenuPanel: View {
 /// A height that animates in layout, not just on screen: `frame(height:)` hands the window its
 /// final size at once, so the menu bar window jumped while the rows were still sliding. A layout's
 /// animatable data is stepped every frame, and the window follows it down and up.
-private struct AnimatedHeight: ViewModifier, Animatable {
+struct AnimatedHeight: ViewModifier, Animatable {
     var height: CGFloat
     nonisolated var animatableData: CGFloat {
         get { height }
@@ -895,33 +877,6 @@ private struct AnimatedHeight: ViewModifier, Animatable {
         content.frame(minHeight: min(ideal, Theme.Size.sectionTitle + Theme.Space.tight + ClipRow.foldedHeight),
                       idealHeight: ideal, maxHeight: ideal, alignment: .top)
             .mask { Rectangle().padding(.horizontal, -Theme.highlightBleed - 8) }
-    }
-}
-
-/// An opened stack's title, as Notification Center heads one: the app's name, Show Less and ×. While ×
-/// is open to Clear, Show Less makes room for it and folds to its chevron.
-private struct StackTitle: View {
-    let app: String
-    let onFold: () -> Void
-    let onClear: () -> Void
-
-    var body: some View {
-        HStack(spacing: Theme.Space.small) {
-            // The name and the room after it fold the stack too, as on macOS.
-            HStack(spacing: 0) {
-                Text(app)
-                    .font(Theme.Font.heading)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onFold)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(Text("Show less"))
-            FoldAndClear(open: true, clearLabel: String(localized: "Clear all from \(app)"), onFold: onFold, onClear: onClear)
-        }
-        // It comes in where the stack's top card was, its Clear All under a pointer still clicking.
-        .modifier(RestingClicks(open: true, arriving: true, toggle: onFold))
     }
 }
 
@@ -963,7 +918,7 @@ private struct GrownList<Header: View, Rows: View>: View {
                     withAnimation(reduceMotion ? nil : MenuPanel.unfold) { list.scrollTo(row, anchor: anchor) }
                     // Once more when the list itself has grown: until then it had less room to show it in.
                     Task {
-                        try? await Task.sleep(for: .milliseconds(450))
+                        try? await Task.sleep(for: .milliseconds(280))
                         if focus == row { withAnimation(reduceMotion ? nil : Theme.Motion.hover) { list.scrollTo(row, anchor: anchor) } }
                     }
                 }
@@ -990,7 +945,7 @@ private struct GrownList<Header: View, Rows: View>: View {
             // mouse still gets one.
             .scrollIndicators(.hidden)
             // Only the scroll-edge fixture starts away from the top.
-            .defaultScrollAnchor(ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" && DemoMode.panelOpen ? .center : nil)
+            .defaultScrollAnchor(DemoMode.panelOpen && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_MANY"] == "1" ? .center : nil)
         }
         .modifier(AnimatedHeight(height: Theme.Size.sectionTitle + Theme.Space.tight + height))
     }

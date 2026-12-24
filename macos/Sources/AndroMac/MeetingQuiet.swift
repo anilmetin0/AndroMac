@@ -72,11 +72,16 @@ final class MeetingQuiet {
             guard before[deviceID] == nil, system.ringer == "normal" else { return }
             before[deviceID] = system.ringer
             Store.shared.ringerBefore = before
-            PhoneControls.send("ringer", mode: system.canSilence ? "silent" : "vibrate", to: deviceID)
+            PhoneControls.send("ringer", mode: system.canSilence ? "silent" : "vibrate", temporary: true, to: deviceID)
         } else if let old = before.removeValue(forKey: deviceID) {
             Store.shared.ringerBefore = before
             if system.ringer != old { PhoneControls.send("ringer", mode: old, to: deviceID) }
         }
+    }
+
+    /// This phone is disconnected during the call: nothing would give its ringer back later.
+    func handBack(_ deviceID: String) -> [String: String] {
+        Store.shared.ringerBefore.removeValue(forKey: deviceID).map { [deviceID: $0] } ?? [:]
     }
 
     /// The Mac is going to sleep or quitting, and the link with it: what each connected phone's

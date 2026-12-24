@@ -18,11 +18,22 @@ enum PhoneWidget {
         // Only the notarized app carries the widget; a self-signed copy has no app group to share.
         let widget = Bundle.main.builtInPlugInsURL?.appending(path: "AndroMacWidget.appex")
         guard !DemoMode.isOn, let widget, FileManager.default.fileExists(atPath: widget.path) else { return }
+        endOldWidget()
         let state = AppState.shared
         watching = state.$devices.map { _ in }.merge(with: state.$pairedDevicesChanged.map { _ in })
             // Published before the change lands, and a connecting phone sends several at once.
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
             .sink { MainActor.assumeIsolated { update() } }
+    }
+
+    /// After an update macOS keeps the old version's widget process, whose drawings it then refuses
+    /// ("Bundle version did not match"): the widget stayed at "Offline" for hours. macOS starts the
+    /// new one for the next reload.
+    private static func endOldWidget() {
+        let end = Process()
+        end.executableURL = URL(filePath: "/usr/bin/pkill")
+        end.arguments = ["-x", "-U", String(getuid()), "AndroMacWidget"]
+        try? end.run()
     }
 
     /// The widget outlives the app; no phone is connected to one that is not running.

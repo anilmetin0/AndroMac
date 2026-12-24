@@ -69,6 +69,9 @@ struct FileNamesTests {
         #expect(FileNames.sanitize("../../etc/passwd") == "passwd")
         #expect(FileNames.sanitize("C:\\x\\y.txt") == "y.txt")
         #expect(FileNames.sanitize("/tmp/photo.jpg") == "photo.jpg")
+        // One Character each, and none of them equal to "/".
+        #expect(FileNames.sanitize("/\u{200D}../\u{200D}.zshenv") == "zshenv")
+        #expect(!FileNames.sanitize("a/\u{0301}b").unicodeScalars.contains("/"))
     }
 
     @Test func dropsControlCharacters() {
