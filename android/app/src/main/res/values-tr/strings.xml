@@ -21,6 +21,7 @@
     <string name="get_mac_app_note">Mac’te %1$s adresini aç ya da bağlantıyı kendine göndermek için dokun</string>
     <string name="onboarding_step1">Mac’te AndroMac’i aç</string>
     <string name="onboarding_step1_found">Mac ağda görüldü</string>
+    <string name="onboarding_step1_later">Aramak için Eşleştir’e dokun</string>
     <string name="onboarding_step1_missing">Mac ağda bulunamadı</string>
     <string name="onboarding_step2">Aynı Wi-Fi ağında ol</string>
     <string name="onboarding_step2_ok">Telefon: %1$s</string>

@@ -102,7 +102,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         title = stringResource(R.string.app_name),
         onBack = null,
         actions = {
-            IconButton(onClick = actions.onHelp) { Icon(painterResource(R.drawable.ic_info), stringResource(R.string.help_title)) }
+            IconButton(onClick = actions.onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help_title)) }
             IconButton(onClick = actions.onSettings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title)) }
         },
     ) {

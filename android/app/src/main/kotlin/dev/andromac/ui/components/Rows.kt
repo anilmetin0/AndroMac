@@ -247,7 +247,8 @@ fun StepRow(number: Int, done: Boolean, title: String, subtitle: String?, modifi
         supportingContent = subtitle?.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         leadingContent = {
             AnimatedContent(done, label = "step") { finished ->
-                Box(Modifier.size(AndroMacSize.icon), contentAlignment = Alignment.Center) {
+                // As wide as the icons of the rows around it, so that every title starts at one line.
+                Box(Modifier.size(AndroMacSize.rowIcon), contentAlignment = Alignment.Center) {
                     if (finished) Icon(painterResource(R.drawable.ic_step_done), null, tint = LocalStatusColors.current.ok)
                     else Box(
                         Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
