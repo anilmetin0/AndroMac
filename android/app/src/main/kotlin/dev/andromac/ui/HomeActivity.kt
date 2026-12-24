@@ -6,6 +6,7 @@ package dev.andromac.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -67,6 +68,8 @@ class HomeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Copied texts stay out of the picture Android keeps for the recent apps.
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         store = Store(this)
         fakeUpdateIfAsked()
         // onResume builds the first state before the first frame.
