@@ -13,6 +13,12 @@ local.properties
 *.jks
 *.p12
 *.mobileprovision
+*.provisionprofile
+*.p8
+*.pem
+*.key
+*.cer
+.env*
 
 # Local tool output, never part of the project
 outputs/

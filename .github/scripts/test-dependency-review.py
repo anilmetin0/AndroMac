@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 """Exercise the actual workflow shell with a fake gh; never contact GitHub or merge."""
 import copy
 import json

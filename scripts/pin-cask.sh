@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Pins the stable release's DMG checksum in Casks/andromac.rb, so Homebrew verifies the download.
 # Run it after the build that publishes v<VERSION>, and again after a re-published one, then
 # commit the change as "chore(cask): pin the <VERSION> checksum".

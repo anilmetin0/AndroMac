@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Proves that the Android and macOS crypto implementations are byte-for-byte identical.
 #
 # Both sides implement P-256 ECDH + HKDF + AES-GCM INDEPENDENTLY (CryptoKit vs JCE).

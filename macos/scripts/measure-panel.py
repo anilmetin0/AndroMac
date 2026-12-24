@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 """Measures a screenshot of the menu bar panel against Control Center's geometry (SPEC below).
 
 Usage: uv run --with pillow --with numpy macos/scripts/measure-panel.py <panel.png> [--two-phones] [--compact [--folded folded.png] [--max-height points]]

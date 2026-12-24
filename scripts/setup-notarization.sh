@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Uploads what CI needs to sign the Mac app with the Developer ID and have Apple notarize it.
 #
 # The files come from the Apple Developer account and stay under ~/.andromac/ (never in the repo):

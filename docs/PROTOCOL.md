@@ -205,11 +205,20 @@ others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
 - On first contact the connection is closed after the handshake; both sides show the SAS and
   wait for confirmation. On a phone-side mismatch the phone hangs up before message 3 and shows
   "key changed" without a code; the Mac shows that attempt's code. After
-  confirmation the phone reconnects. If the Mac side is confirmed later than the phone side, the
-  phone's first attempt is still rejected, and the phone retries on its backoff ladder (1, 2, 5 s
-  and so on), so the user does not have to tap a second time.
+  confirmation the phone reconnects. The Mac shows its prompt once it knows what the phone shows: a
+  phone that is pairing hangs up after message 3, one that has the Mac pinned goes on with its `hello`.
+  The Mac waits up to 1 s for either. In the second case the phone shows no code, so the Mac asks
+  nothing and answers `unpaired`. When the phone starts a new attempt while the prompt is open, the
+  prompt takes that attempt's code. By then the peer knows its code, so both are limited: 5 attempts in
+  10 minutes for all unknown peers together, or somebody in the middle could drop or replace attempts
+  until the Mac's code equals the phone's. Beyond that a code on screen stays and every other attempt
+  is asked about. Peers that have proven the shared secret (§2) but are no longer paired have the same
+  limit, counted apart, so that they do not use up a new phone's attempts. If the Mac side is confirmed
+  later than the phone side, the phone's first attempt is still rejected, and the phone retries on its
+  backoff ladder (1, 2, 5 s and so on), so the user does not have to tap a second time.
 - On the macOS side the handshake must finish within 10 s, and at most 4 unverified connections
-  are held at once. The pairing prompt is shown at most once per 30 s, counted anew after an approval,
+  are held at once. The pairing prompt is shown at most once per 30 s, by the time the peer had the code,
+  counted anew after an approval,
   so a second phone can follow at once. After an approval the Mac knocks (§1) at the phone's address. A key the user rejected in
   that prompt is muted for 1, 2, 4 and up to 60 minutes (doubling per rejection, cleared by an
   approval or a restart). An established session is given up only after a new connection's
@@ -318,8 +327,8 @@ to a Mac that has it on. Each side keeps the other's for the authenticated peer 
 ```json
 {"t":"auto_connect","on":false,"ts":1750000000000}
 ```
-Always `on:true` since 1.13 (§3). The Mac sends it to a phone that still reports off; the phone
-adopts it. Neither side turns auto-connect off any more.
+Always `on:true` since 1.13 (§3). The Mac sends it to a phone that still reports off; a phone
+from before 1.13 adopts it, a newer one ignores it. Neither side turns auto-connect off any more.
 
 ### `update_channel`, bidirectional
 ```json
@@ -344,9 +353,9 @@ and `cycles`, the charge cycles so far.
 `level` is an integer percentage from 0 to 100. `charging` reports active charging, and `on_ac`
 reports external power, including while charging is paused or the battery is full. `minutes_left`,
 optional, runs until full while charging and until empty otherwise; a change of it alone sends nothing.
-The Mac sends the report after its hello on an admitted session, then when the level changes by
-at least one percentage point or either power flag changes. IOKit delivers the events without
-polling. Macs without an internal battery send no report.
+The Mac sends the report after its hello on an admitted session, then at once when either power flag
+changes or the first estimate is known. A new level alone goes with the next ping, so it does not wake
+the phone by itself. IOKit delivers the events without polling. Macs without an internal battery send no report.
 
 This is an optional encrypted v3 message. Older phones ignore the unknown type. Android keeps
 the latest valid report only for the current connection. **Show the Mac's battery** controls
@@ -356,8 +365,8 @@ its display on the connection card and ongoing notification and defaults to on.
 ```json
 {"t":"clipboard","text":"copied text","ts":1750000000000,"sensitive":true}
 ```
-`sensitive` is present only when the phone's clip carried its sensitive marker. The Mac then pastes it
-with `org.nspasteboard.ConcealedType` and keeps it out of its history.
+`sensitive` is present only when the clip carried the sender's own marker for it. The Mac then pastes it
+with `org.nspasteboard.ConcealedType`, the phone with `EXTRA_IS_SENSITIVE`, and neither keeps it in its history.
 `"shared":true` is present only when the user sent the text from the phone's share sheet. The Mac then also
 opens the first `http` or `https` link in it, unless that is switched off or the text is `sensitive`.
 Only `text/plain` is sent. Empty text is not sent, and anything above 64 KiB is truncated.
@@ -414,7 +423,7 @@ readable by any app). Screen mirroring needs it or a USB cable, and a Mac waitin
 once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
 as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
 names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Disturb is on, whatever
-turned it on. With **Share Do Not Disturb** the Mac follows it. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
+turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
 at most once an hour after that. The Mac opens the phone's screen without Touch ID only when both
 were unlocked lately. The message is sent only when one of these values changes.
 
@@ -437,7 +446,11 @@ opens Developer options at the Wireless debugging switch, or About phone while D
 are still locked. It starts the screen directly with "Display over other apps" and posts a
 notification that opens it otherwise. `dnd` turns the phone's Do Not Disturb on or off and is ignored without
 Do Not Disturb access. From Android 15 an app can only end what it turned on itself, so `"on":false` leaves
-the user's own Do Not Disturb and its schedules alone; the Mac sends it only to end what it started.
+the user's own Do Not Disturb and its schedules alone; the Mac sends it only to end what it started. It also
+sends it before it sleeps, quits or forgets the phone. `"on":true` does nothing while Do Not Disturb is already on,
+and the phone ends what the Mac turned on by itself after `sleep`, a Disconnect and on leaving the Mac's network. `"temporary":true` on a `ringer` command marks a mode the Mac
+only borrows, for a call on this Mac: the phone then puts its own ringer back by itself when the link stays down for
+5 minutes, counted while it is awake.
 Screen mirroring itself does not use this protocol: the Mac
 runs scrcpy over adb, and adb has its own pairing and encryption.
 
@@ -526,7 +539,9 @@ everything still under way again. Empty fields are left out.
 - `progress` is a whole percentage, or -1 while the end is not known.
 - `timer.ms` is what the timer reads at the moment of sending, so the two clocks need not agree.
   `down` marks a countdown, which goes below zero once it is over. The Mac counts on by itself;
-  with `"paused":true` it does not.
+  with `"paused":true` it does not. For a call it is the time since somebody picked up, and missing
+  while the phone still rings out. One UI's dialer has it only in the clock of its own layout, so the
+  phone reads it there.
 - `call` is `ringing` or `ongoing`, and missing for anything else. A ringing call is also sent as a
   `notification` with `"call":true`, taken back with `notification_remove` when somebody picks up.
   `actions[i].call` is `end` or `answer` for the two buttons Android's `CallStyle` adds, which the Mac
@@ -577,7 +592,8 @@ for itself: while its port 5555 answers, it does not print the proof. There is n
 {"t":"launcher_apps","apps":[{"pkg":"com.whatsapp","label":"WhatsApp"}]}
 ```
 macOS asks once when a phone with `apps` in `hello.caps` first connects, and again when the user
-opens the Apps page. The phone answers with every app its launcher shows. macOS keeps the list in
+opens the Apps page. The phone answers with every app its launcher shows, once it has notification access: that
+permission's screen is where its user is told of this list. macOS keeps the list in
 memory while the phone is paired. It asks for missing icons with `icon_request`: at once for the
 apps used last, and for the others a few at a time while the Apps page is open. Opening one of the
 apps goes through scrcpy on a virtual display, not through this protocol.
@@ -700,6 +716,15 @@ hour, then connects again as usual. Connect on either side, a restart of the pho
 pairing ends that early; a network change or a plain knock does not. It is not a switch: a phone
 kept away for good was the usual reason copies stopped arriving. The Mac offers Disconnect only for a
 phone with `disconnect` in its `caps`.
+
+### `unpaired`, macOS → Android
+```json
+{"t":"unpaired"}
+```
+The Mac has no pairing with this phone: it was forgotten there, or the Mac was reset. The Mac sends it in the
+session itself, either before it forgets a connected phone or to a phone that still dials with a key the Mac no
+longer knows (§3). The phone unpins that Mac, stops dialling it and says so, instead of raising a pairing prompt
+on the Mac again and again.
 
 ### `mac_control`, Android → macOS
 ```json
@@ -867,9 +892,10 @@ Flow, sender S → receiver R:
    is switched off in Settings, the reason is `disabled`. Then R asks the user (showing name
    and size), or accepts immediately while **Accept files automatically** is on, which is the default.
    That toggle only ever applies to pinned peers, because they are the only devices that can
-   reach this message. R answers `file_accept` or `file_reject` `declined`. Nothing is written
-   to disk before `file_accept`, and a `file_chunk` for an id that was not accepted is ignored
-   without allocating anything.
+   reach this message. R answers `file_accept` or `file_reject` `declined`. Files that follow an
+   accepted one within 10 s of its arrival come without another question, up to 50 with it; after `declined` S drops the rest of the
+   queue for that device. Nothing is written to disk before `file_accept`, and a `file_chunk` for an
+   id that was not accepted is ignored without allocating anything.
 3. S streams `file_chunk` with a window of 8: up to eight chunks may be unacked at once,
    and each `file_ack` frees one slot. Every chunk is exactly `524288` bytes (512 KiB) except
    the last one; `seq` is strictly sequential and R still acks every one of them in order.

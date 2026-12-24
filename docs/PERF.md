@@ -1997,3 +1997,25 @@ A separate 300-frame pilot compared 6db2bfb with 31786cf using the old
 JSON path. Round trips were 10.47 → 8.53, 12.56 → 12.66 and 9.75 → 9.76
 ms respectively. Compare within a connection only. Measurements exclude
 the player callback, 300 ms coalescing delay, physical Wi-Fi and SwiftUI.
+
+## 2026-12-24
+
+### Pages of the Mac window
+
+An optimized build with the demo's data, before and after flattening the lists. Main thread time in ms
+from the click to the drawn page, the lowest and highest of the runs. Other pages moved within the noise.
+
+| Page or action | Before | After |
+| --- | ---: | ---: |
+| Contacts | 57-72 | 24 |
+| Recent calls | 76-86 | 42 |
+| Calls, first opening | 123-127 | 90-103 |
+| Scrolling the calls | 430-484 | 331-345 |
+
+Opening the Sound section took about 7% fewer busy samples on the main thread (1866 → 1740).
+
+### Continuous corners on Android
+
+The same scroll through Settings on the API 37 emulator, debug build compiled with `speed`, quarter circles
+against the continuous corner, two runs each in turn. The median frame took 17-20 ms with either, and the
+share of late frames varied more between two runs of one build (2-17%) than between the two shapes.

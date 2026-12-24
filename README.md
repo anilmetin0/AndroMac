@@ -20,25 +20,61 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/macos-panel.png" alt="The AndroMac menu bar panel on macOS" width="360">
-  &nbsp;&nbsp;
-  <img src="docs/images/android-home.png" alt="The AndroMac main screen on Android" width="276">
+  <img src="docs/images/hero-en.webp" alt="AndroMac on a phone and in the menu bar of a Mac: the phone’s battery, apps, sound, clipboard and notifications">
 </p>
 
 Official builds come only from this repository and [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/).
 
 ## Features
 
-- **Notifications and SMS** — Choose which apps can notify you, reply from your Mac or start a new text through your phone.
-- **Files and clipboard** — Send files from Finder or Android’s share sheet. Copy text on either device and paste it on the other. Search clipboard history on your Mac.
-- **Screen mirroring** — View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
-- **Phone apps on your Mac** — Open an app from your phone in a window of its own, or several at once. The phone’s own screen stays free.
-- **Live Activities** — A timer, route or delivery on your phone appears in the Mac’s menu bar by itself and leaves when it is over.
-- **Calls and audio** — See who is calling and answer, decline or hang up from the Mac. Talking through the Mac uses Bluetooth and depends on system support. You can also control playback and volume.
-- **Remote for the Mac** — Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
-- **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/notifications-en.webp" alt="AndroMac’s Notifications page: a running timer above today’s notifications from Calendar and Chat"><br>
+<b>Notifications and SMS</b><br>
+Choose which apps can notify you, reply from your Mac or start a new text through your phone. Copy a sign-in code with one click.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/live-en.webp" alt="A tea timer and a food order from the phone, open under the Mac’s menu bar"><br>
+<b>Live Activities</b><br>
+A timer, route or delivery on your phone appears in the Mac’s menu bar by itself and leaves when it is over.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/apps-en.webp" alt="The Apps page on the Mac, with the phone’s Clock app open in its own window"><br>
+<b>Phone apps on your Mac</b><br>
+Open an app from your phone in a window of its own, or several at once. The phone’s own screen stays free.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/calls-en.webp" alt="An incoming call under the Mac’s menu bar, with buttons to decline and answer"><br>
+<b>Calls</b><br>
+See who is calling and answer, decline or hang up from the Mac. Talking through the Mac uses Bluetooth and depends on system support.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/files-en.webp" alt="A photo dragged onto the phone that drops down from the Mac’s menu bar"><br>
+<b>Files</b><br>
+Drag files to the top of the Mac’s screen, or send them from Finder and Android’s share sheet. They go both ways.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/clipboard-en.webp" alt="The clipboard history on the phone beside the clipboard in the Mac’s panel"><br>
+<b>Clipboard</b><br>
+Copy text on either device and paste it on the other. Search your clipboard history on the Mac.
+</td>
+</tr>
+</table>
 
-Paired devices reconnect over Wi-Fi. Away from home they can too, once you turn it on, without a VPN. No account or cloud storage is required.
+There is more:
+
+- **Screen mirroring:** View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
+- **Remote for the Mac:** Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
+- **Music and sound:** Control what the phone plays and its volume from the Mac.
+- **Devices and widgets:** Pair multiple phones or Macs, see battery levels in the menu bar or in a widget, and ring a misplaced phone.
+
+Paired devices reconnect over Wi-Fi, and everything between them is end-to-end encrypted. Away from
+home they can reconnect too, once you turn it on, without a VPN. No account or cloud storage is required.
 
 [Settings and troubleshooting](docs/GUIDE.md)
 
@@ -103,8 +139,18 @@ android/gradlew -p android :app:assembleDebug     # → the APK
 ```
 
 You need Xcode 27 or later, JDK 25 and the Android SDK with platform 37. [CONTRIBUTING.md](CONTRIBUTING.md)
-has the full toolchain, the tests and the rules for changes. The network protocol is described in
-[docs/PROTOCOL.md](docs/PROTOCOL.md) and the battery rules in [docs/ENERGY.md](docs/ENERGY.md).
+has the full toolchain, the tests and the rules for changes.
+
+| Folder | What is in it |
+| --- | --- |
+| [`macos/`](macos) | the Mac app, its Share extension and widget, in Swift |
+| [`android/`](android) | the Android app and its tests, in Kotlin |
+| [`docs/`](docs) | the [guide](docs/GUIDE.md), the [network protocol](docs/PROTOCOL.md), the [battery rules](docs/ENERGY.md) and the [release steps](docs/RELEASING.md) |
+| [`scripts/`](scripts) | signing, translation and the checks that both apps speak the same protocol |
+| [`Casks/`](Casks) | the Homebrew packages |
+
+The [full layout](CONTRIBUTING.md#repository-layout) names every part. The website is on the
+[`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) branch.
 
 ## Languages
 
