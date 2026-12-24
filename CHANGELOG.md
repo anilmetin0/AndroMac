@@ -21,7 +21,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Live Activities.** Start a timer, a recording, a route or a delivery on the phone, or play a song, and it appears in the Mac's menu bar by itself, with the time left or the progress. Click it for the phone's own buttons. It leaves when it is over. Its own settings page switches single apps off or keeps them in the panel.
 - **The phone's music in the Mac's own player.** What plays on the phone is in Control Center, answers the media keys and, on macOS 27.3 and later, takes the system's own place in the menu bar. Play and pause show at once.
 - **Your phone as the Mac's remote.** Set the volume, mute it, turn the display off, lock it, or use the phone as a trackpad and keyboard. It shows what Music or Spotify plays there. The trackpad and keyboard stay off until you allow them on the Mac.
-- **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. The apps you used last are one click away. Clipboard items and notifications open in place, several notifications at a time, and both lists grow inside the panel.
+- **A new menu bar panel.** Ring, Screen, Messages and Files sit in one row under the phone's name and battery. The apps you used last are one click away. Clipboard items and notifications open in place, several notifications at a time. The panel grows with what you open, and in two columns both lists open and fold together.
 - **Notifications that work as on the Mac.** Cards stack by app, swipe away and show the phone's own buttons. Click one to see its whole text and a large picture. A right click mutes an app for an hour or a day, or delivers it quietly. A verification code takes one click to copy, or **Fill code** types it into the field you are in. A banner has the action you most likely want, such as Reply or Fill code, one click away, and never Delete.
 - **A new icon**, an Android phone in front of a Mac. It follows the light, dark, clear or tinted icon style of macOS 26 and later, and themed icons on Android 13 and later. Choose navy, graphite or light in Settings, on the Mac and on the phone. In the menu bar the phone is as full as your phone's battery, with a bolt on it while it charges.
 - **The phone app from a QR code.** The Mac's first launch, and the panel until a phone is paired, show a code that downloads the app on the phone. If you start on the phone, its setup shows where to get the Mac app and can send you the link.
@@ -49,7 +49,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Disconnect when you want.** One tap on the phone, in its notification or on the phone's page on the Mac keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a sound of your choice, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
 - **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
-- **A quiet phone in meetings.** Turn on Silence the phone and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
+- **Do Not Disturb on both.** Turn on Share Do Not Disturb, and what you switch on the phone or the Mac happens on the other too, and ends there with it.
+- **A quiet phone in meetings.** Turn on Silence the phone during calls and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
 - **The phone's sound on the Mac**, without its screen.
 - Right-click the menu bar icon to ring the phone, send files, mirror its screen or mute notifications without opening the panel.
 - What you copy on the Mac leaves for the phone within about 0.15 seconds instead of up to 0.65, and a copy made while the link was down for a moment is sent when it returns. On the phone a copy is read at the first sign of it, not after a second message has had its turn.
@@ -60,7 +61,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
 - App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.
-- Screen mirroring fits your display, has quality and low power settings, and offers verified scrcpy updates. The app comes with scrcpy 5.2.
+- Screen mirroring shows every pixel and every frame of the phone's display, in H.265 where the phone has it. Lighter presets are a click away. The app comes with scrcpy 5.2 and offers verified updates.
 - **A Files page** lists what you sent and received. Drag a file from it to another app, click it for a quick look, or drop files on it to send them. A notification's picture can be dragged out too.
 - The panel can stand in two columns, with the notifications beside the phone. Choose it in Settings → General.
 - Choose the folder for received files. Files sent together arrive under one notification.
@@ -97,6 +98,8 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 - The phone's screen opens in front of other windows.
 - Pairing calls over Bluetooth is no longer reported as failed on Android 13 and later, and calls that dropped out of range connect again.
 - A phone silenced for a call on the Mac gets its ringer back before the Mac sleeps or quits.
+- Putting on headphones or pressing the Mac's play key no longer starts the phone's music long after you paused it.
+- Calls over Bluetooth connect at the first try after the Mac or its Bluetooth was off.
 - Forgetting a phone on the Mac no longer brings up a new pairing request at once.
 - The welcome window on the Mac says when a phone still has to be paired, and the phone's setup explains why battery use matters.
 
