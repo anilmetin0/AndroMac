@@ -21,6 +21,7 @@ class SystemStateTest {
             base.copy(canSilence = false), base.copy(wirelessDebugging = true),
             base.copy(streams = mapOf("ring" to (3 to 7))), base.copy(streams = mapOf("ring" to (2 to 8))),
             base.copy(streams = mapOf("alarm" to (2 to 7))), base.copy(streams = emptyMap()),
+            base.copy(dnd = true),
         )) assertNotEquals(base, changed)
     }
 
@@ -34,6 +35,8 @@ class SystemStateTest {
         assertFalse(msg.getBoolean("wireless_debugging"))
         assertEquals("[2,7]", msg.getJSONObject("streams").getJSONArray("ring").toString())
         assertFalse(base.copy(streams = emptyMap()).json().has("streams"))
+        assertFalse(msg.getBoolean("dnd"))
+        assertTrue(base.copy(dnd = true).json().getBoolean("dnd"))
         assertFalse(msg.has("unlocked"))
         assertEquals(1_798_000_000, base.copy(unlocked = 1_798_000_000).json().getLong("unlocked"))
     }

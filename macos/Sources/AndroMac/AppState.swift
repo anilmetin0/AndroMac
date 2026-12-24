@@ -111,6 +111,8 @@ final class AppState: ObservableObject {
         var streams: [String: Level] = [:]
         /// When the phone was last unlocked, to the hour; nil from a phone that does not say.
         var unlocked: Date?
+        /// Do Not Disturb is on; nil from a phone that does not say.
+        var dnd: Bool?
 
         struct Level: Equatable {
             var value: Int
@@ -260,21 +262,21 @@ final class AppState: ObservableObject {
         }
     }
 
-    func update(deviceID: String, name: String, _ change: (inout DeviceState) -> Void) {
-        if let index = devices.firstIndex(where: { $0.id == deviceID }) {
     /// A new song, or a play or pause, on a phone that is otherwise as it was. The player belongs to
     /// `Controls`, so that it redraws one card only, and `devices` says nothing about it.
     let mediaChanged = PassthroughSubject<[DeviceState], Never>()
 
+    func update(deviceID: String, name: String, _ change: (inout DeviceState) -> Void) {
+        if let index = devices.firstIndex(where: { $0.id == deviceID }) {
             // Changed in a copy: writing an element of a `@Published` array notifies even when it
             // comes out equal, and the menu bar label would redraw for every message.
             var device = devices[index]
+            let media = device.controls.media
             change(&device)
             if device != devices[index] { devices[index] = device }
-            let media = device.controls.media
+            else if device.controls.media != media { mediaChanged.send(devices) }
         } else {
             var fresh = DeviceState(id: deviceID, name: name)
-            else if device.controls.media != media { mediaChanged.send(devices) }
             change(&fresh)
             devices.append(fresh)
         }
@@ -488,14 +490,14 @@ final class AppState: ObservableObject {
         // it on top either way.
         window.orderFrontRegardless()
     }
-    /// Published separately so the menu bar label is redrawn.
-    @Published var showBatteryInMenuBar: Bool = Store.shared.showBatteryInMenuBar {
     /// A modal alert run from a Task holds up every other main-actor task until it is answered: no
     /// notification came in meanwhile. From the run loop it does not.
     static func outsideTask(_ body: @escaping @MainActor () -> Void) {
         RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { body() } }
     }
 
+    /// Published separately so the menu bar label is redrawn.
+    @Published var showBatteryInMenuBar: Bool = Store.shared.showBatteryInMenuBar {
         didSet { Store.shared.showBatteryInMenuBar = showBatteryInMenuBar }
     }
 

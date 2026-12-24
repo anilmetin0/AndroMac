@@ -918,13 +918,15 @@ actor Server {
                 canSilence: msg["can_silence"] as? Bool ?? false,
                 wirelessDebugging: msg["wireless_debugging"] as? Bool ?? false,
                 streams: Self.streams(msg["streams"]),
-                unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) }
+                unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) },
+                dnd: msg["dnd"] as? Bool
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: systemName) { $0.controls.system = system }
                 ScreenMirror.shared.phoneReported(deviceID: deviceID, wirelessDebugging: system.wirelessDebugging)
                 MeetingQuiet.shared.phoneReported(deviceID)
+                DoNotDisturb.shared.phoneReported(deviceID)
             }
 
         case "notification":

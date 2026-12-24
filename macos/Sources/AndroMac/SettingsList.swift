@@ -37,6 +37,8 @@ struct SettingsList: View {
     @State private var syncMedia = Store.shared.syncMedia
     @State private var openSharedLinks = Store.shared.openSharedLinks
     @State private var quietInMeetings = Store.shared.quietInMeetings
+    @State private var shareFocus = Store.shared.shareFocus
+    @ObservedObject private var dnd = DoNotDisturb.shared
     @State private var macControl = Store.shared.macControl
     @State private var macPointer = Store.shared.macPointer
     @ObservedObject private var control = MacControl.shared
@@ -60,16 +62,17 @@ struct SettingsList: View {
             case .clipboard: clipboard
             case .sharing:
                 notifications
+                focus
                 clipboard
                 files
                 media
             case .calls:
                 BluetoothCallSettings()
                 remote
+                mirroring
             case .updates: UpdateSettings()
             case .privacy:
                 encryption
-                mirroring
                 permissions
             case .advanced: advanced
             }
@@ -107,10 +110,10 @@ struct SettingsList: View {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"),
                              detail: Store.shared.syncBattery ? nil : String(localized: "Turn on Show the phone's battery in Phones first"))
             }
+            .disabled(!Store.shared.syncBattery)
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
-            .disabled(!Store.shared.syncBattery)
         }
 
         Section {
@@ -224,9 +227,6 @@ struct SettingsList: View {
                 SettingLabel(symbol: "bell", title: String(localized: "Show phone notifications"))
             }
             .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
-            LabeledContent {
-                Menu {
-                    ForEach(Snooze.options, id: \.self) { option in
             if syncNotifications, state.notificationsAuthorized == false {
                 LabeledContent {
                     Button("Open Settings") { SystemPermissions.openSettings(.notifications) }
@@ -235,6 +235,9 @@ struct SettingsList: View {
                                  detail: String(localized: "Allow AndroMac in System Settings"))
                 }
             }
+            LabeledContent {
+                Menu {
+                    ForEach(Snooze.options, id: \.self) { option in
                         Button(option.label) { option.select() }
                     }
                 } label: {
@@ -356,10 +359,30 @@ struct SettingsList: View {
         }
     }
 
-    private var meeting: some View {
-        Section("While this Mac is in a call") {
+    private var focus: some View {
+        Section("Do Not Disturb") {
+            Toggle(isOn: $shareFocus) {
+                SettingLabel(symbol: "moon", title: String(localized: "Share Do Not Disturb"),
+                             detail: String(localized: "Turn it on on the phone or on this Mac, and the other follows"))
+            }
+            .onChange(of: shareFocus) { _, v in dnd.turn(v) }
+            if shareFocus {
+                LabeledContent {
+                    if dnd.hasShortcut == false { Button("Add Shortcut…") { dnd.addShortcut() } } else if dnd.hasShortcut == true { done }
+                } label: {
+                    SettingLabel(symbol: "laptopcomputer.and.arrow.down", title: String(localized: "The phone turns it on here"),
+                                 detail: dnd.hasShortcut == false ? String(localized: "macOS leaves this to a shortcut. Click Add Shortcut in the window that opens") : nil)
+                }
+                LabeledContent {
+                    if !dnd.canRead { Button("Allow…") { dnd.askToRead() } } else if phoneMaySilence { done }
+                } label: {
+                    SettingLabel(symbol: "smartphone", title: String(localized: "This Mac turns it on on the phone"),
+                                 detail: !dnd.canRead ? String(localized: "AndroMac may see whether a Focus is on, not which one")
+                                    : phoneMaySilence ? nil : String(localized: "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions"))
+                }
+            }
             Toggle(isOn: $quietInMeetings) {
-                SettingLabel(symbol: "bell.slash", title: String(localized: "Silence the phone"),
+                SettingLabel(symbol: "bell.slash", title: String(localized: "Silence the phone during calls on this Mac"),
                              detail: String(localized: "While an app on this Mac uses a microphone. The ringer goes back afterwards."))
             }
             .onChange(of: quietInMeetings) { _, v in
@@ -367,17 +390,14 @@ struct SettingsList: View {
                 MeetingQuiet.shared.refresh()
             }
         }
+        // Back from the Shortcuts app or System Settings.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in dnd.refresh() }
     }
 
-    @ViewBuilder
-    private var mirroring: some View {
-        MirrorOptions(device: state.focusedDevice?.id)
-        Section {
-            ScrcpySettings()
-        } footer: {
-            Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
-        }
-    }
+    private var done: some View { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel(Text("Ready")) }
+    private var phoneMaySilence: Bool { state.focusedDevice?.controls.system?.canSilence != false }
+
+    private var mirroring: some View { MirrorOptions(device: state.focusedDevice?.id) }
 
     @ViewBuilder
     private var devices: some View {
@@ -717,6 +737,8 @@ private struct UpdateSettings: View {
             }
         }
 
+        Section("Screen mirroring") { ScrcpySettings() }
+
         Section {
             Toggle(isOn: $updateCheck) {
                 SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Check for updates daily"))
@@ -737,8 +759,6 @@ private struct UpdateSettings: View {
             Toggle(isOn: $updateBeta) {
                 SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
                              detail: String(localized: "Use development builds on this Mac and its paired phones."))
-        Section("Screen mirroring") { ScrcpySettings() }
-
             }
             .onChange(of: updateBeta) { _, v in
                 // Already stored: the phone moved its switch and this one followed.
@@ -954,6 +974,15 @@ extension Snooze {
         allCases.filter { ($0 != .off || active) && ($0 != .evening || Calendar.current.component(.hour, from: Date()) < 18) }
     }
 
+    /// "Notifications muted until 18:00", nil while they are not.
+    static var status: String? {
+        guard active else { return nil }
+        let end = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "muteEnd"))
+        if end > Date().addingTimeInterval(366 * 86_400) { return String(localized: "Notifications muted") }
+        let time = end.formatted(date: Calendar.current.isDateInToday(end) ? .omitted : .abbreviated, time: .shortened)
+        return String(localized: "Notifications muted until \(time)")
+    }
+
     func select() { UserDefaults.standard.set(end().timeIntervalSince1970, forKey: "muteEnd") }
 }
 
@@ -974,15 +1003,6 @@ private struct PhoneAlerts: View {
             Text("Off").tag("off")
         } label: {
             SettingLabel(symbol: "smartphone", title: AppState.displayName(phone.name) ?? String(localized: "Phone"))
-    /// "Notifications muted until 18:00", nil while they are not.
-    static var status: String? {
-        guard active else { return nil }
-        let end = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "muteEnd"))
-        if end > Date().addingTimeInterval(366 * 86_400) { return String(localized: "Notifications muted") }
-        let time = end.formatted(date: Calendar.current.isDateInToday(end) ? .omitted : .abbreviated, time: .shortened)
-        return String(localized: "Notifications muted until \(time)")
-    }
-
         }
     }
 }
@@ -1220,6 +1240,14 @@ private struct MirrorNumber: View {
             SettingLabel(symbol: symbol, title: String(localized: label))
         }
     }
+
+    private func commit() {
+        if let typed = Int(draft) {
+            let number = min(max(typed, range.lowerBound), range.upperBound)
+            if number != value { value = number }
+        }
+        draft = value > 0 ? String(value) : ""
+    }
 }
 
 /// Using AndroMac outside the home network: the steps, what Tailscale itself can get in the way
@@ -1240,14 +1268,6 @@ private struct AwaySettings: View {
         Section {
             if #available(macOS 14.5, *) {
                 Toggle(isOn: $remote) {
-
-    private func commit() {
-        if let typed = Int(draft) {
-            let number = min(max(typed, range.lowerBound), range.upperBound)
-            if number != value { value = number }
-        }
-        draft = value > 0 ? String(value) : ""
-    }
                     SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
                                  detail: String(localized: "On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home."))
                 }

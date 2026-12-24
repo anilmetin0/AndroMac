@@ -243,6 +243,8 @@ object Protocol {
         val streams: Map<String, Pair<Int, Int>> = emptyMap(),
         /** When the phone was last unlocked, in seconds since 1970; at most an hour old, null while unknown. */
         val unlocked: Long? = null,
+        /** Do Not Disturb, by whatever turned it on: the user, a schedule or a mode. */
+        val dnd: Boolean = false,
     ) {
         fun json() = JSONObject()
             .put("t", T_SYSTEM)
@@ -252,6 +254,7 @@ object Protocol {
             .put("volume_max", volumeMax)
             .put("can_silence", canSilence)
             .put("wireless_debugging", wirelessDebugging)
+            .put("dnd", dnd)
             .apply {
                 if (streams.isNotEmpty()) put("streams", JSONObject().apply {
                     streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }

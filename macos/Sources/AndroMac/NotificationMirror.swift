@@ -122,7 +122,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
         let code = redacted ? nil : VerificationCode.find(title: title, text: text)
-        let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
+        let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || DoNotDisturb.shared.isQuiet(peer) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,
             call: call, hasCode: code != nil

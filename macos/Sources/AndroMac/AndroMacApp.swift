@@ -5,6 +5,7 @@
 import AndroMacKit
 import AppKit
 import Combine
+import Intents
 import SwiftUI
 
 @main
@@ -193,6 +194,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// and shown once the alert closes.
     private var queuedPairing: AppState.PairingRequest?
 
+    /// macOS says that the Focus has changed.
+    func application(_ application: NSApplication, handlerFor intent: INIntent) -> Any? {
+        intent is INShareFocusStatusIntent ? DoNotDisturb.shared : nil
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
         AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
@@ -241,6 +247,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ShareExtension.enable()
         BluetoothCalls.shared.bootstrap()
         MeetingQuiet.shared.refresh()
+        DoNotDisturb.shared.refresh()
         StayAwake.apply()
         PhoneWidget.start()
         MacControl.shared.followPlayers()

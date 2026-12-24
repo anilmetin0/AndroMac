@@ -101,7 +101,10 @@ class SystemBridge(private val context: Context) {
         watching = true
         runCatching {
             context.registerReceiver(
-                ringerWatcher, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+                ringerWatcher,
+                IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION).apply {
+                    addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+                },
                 null, handler,
             )
             context.registerReceiver(unlockWatcher, IntentFilter(Intent.ACTION_USER_PRESENT), null, handler)
@@ -143,6 +146,8 @@ class SystemBridge(private val context: Context) {
                 runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
             },
             unlocked = unlocked,
+            dnd = runCatching { notifications.currentInterruptionFilter }.getOrDefault(NotificationManager.INTERRUPTION_FILTER_ALL)
+                .let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN },
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }
@@ -152,6 +157,7 @@ class SystemBridge(private val context: Context) {
         when (msg.optString("cmd")) {
             "ringer" -> setRinger(msg.optString("mode"))
             "volume" -> setVolume(msg.optInt("level", -1), msg.optString("stream", "music"))
+            "dnd" -> setDnd(msg.optBoolean("on"))
             "test_notification" -> testNotification()
             "open_debugging" -> openDebugging()
         }
@@ -168,6 +174,19 @@ class SystemBridge(private val context: Context) {
         // recent Android versions, so the failure is caught rather than assumed away.
         runCatching { audio.ringerMode = value }
             .onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
+        report()
+    }
+
+    /**
+     * Since Android 15 this is a mode of AndroMac's own: turning it off never ends the Do Not Disturb
+     * the user, a schedule or another app has on.
+     */
+    private fun setDnd(on: Boolean) {
+        runCatching {
+            notifications.setInterruptionFilter(
+                if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL
+            )
+        }.onFailure { Log.i(Link.TAG, "Do Not Disturb change refused: ${it.message}") }
         report()
     }
 
