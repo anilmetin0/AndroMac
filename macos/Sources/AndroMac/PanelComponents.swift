@@ -119,16 +119,26 @@ struct Glide: ViewModifier, Animatable {
         set { x = newValue }
     }
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        shown.x = x
-        let swiped = edge != nil && x < 0
+        let _ = shown.x = x
+        if let edge {
+            row(content, edge)
+        } else {
+            // Without a mask: under one, Messages' split view slid beneath the sidebar.
+            content.offset(x: x)
+        }
+    }
+
+    private func row(_ content: Content, _ edge: CGFloat) -> some View {
+        let swiped = x < 0
         return content
             // The row's own trailing controls give way to Clear while it is swiped.
             .environment(\.swiping, swiped)
             .offset(x: x)
             // The part sliding off fades out at the pane's edge instead of being cut there.
             .mask {
-                if swiped, let edge {
+                if swiped {
                     HStack(spacing: 0) {
                         LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
                             .frame(width: Theme.Space.small)

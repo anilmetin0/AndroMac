@@ -83,7 +83,8 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
             // macOS offers no way to read this grant; a listener that is up is the evidence.
             switch AppState.shared.status {
             case .listening, .connected: return .allowed
-            case .failed: return .denied
+            // No network, or no key to go on the air with, says nothing about this grant.
+            case .failed: return Store.shared.keychainDenied || Store.shared.keychainLocked || NetworkInfo.localIPv4() == nil ? .checking : .denied
             case .stopped: return DemoMode.isOn ? .allowed : .checking
             }
         case .bluetooth: return bluetooth

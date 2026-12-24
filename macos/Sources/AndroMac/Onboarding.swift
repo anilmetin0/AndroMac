@@ -238,7 +238,13 @@ struct OnboardingView: View {
             .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .padding(.horizontal, Theme.Space.medium)
         } else {
-            PairSteps()
+            VStack(alignment: .leading, spacing: Theme.Space.medium) {
+                PairSteps()
+                if case .failed(let reason) = state.status {
+                    Text(reason).font(Theme.Font.label).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Theme.Space.large)
             .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             // The same side margins as the grouped forms on the other pages.

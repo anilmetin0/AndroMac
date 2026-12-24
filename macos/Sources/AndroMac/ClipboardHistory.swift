@@ -57,7 +57,8 @@ final class ClipboardHistory: ObservableObject {
 
     func preview(for entry: Entry) -> String {
         if let preview = previews[entry.id] { return preview }
-        let preview = ClipboardPreview.oneLine(entry.text)
+        // A row shows two lines of it at most.
+        let preview = ClipboardPreview.oneLine(String(entry.text.prefix(2000)))
         previews[entry.id] = preview
         return preview
     }
@@ -71,7 +72,7 @@ final class ClipboardHistory: ObservableObject {
     private var searchTexts: [HistorySearch.Text]?
 
     func matching(_ query: String) -> [Entry] {
-        let key = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let key = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !key.isEmpty else {
             endSearch()
             return entries

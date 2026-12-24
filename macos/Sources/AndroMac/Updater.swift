@@ -125,10 +125,19 @@ final class Updater: ObservableObject {
     /// goes in as soon as that download is ready, without waiting for the Mac to be idle.
     private var requested: Release?
 
+    /// Later was pressed after Install now: the download is kept, the restart is not made.
+    private var postponed = false
+
+    func postpone() {
+        requested = nil
+        postponed = true
+    }
+
     /// Install `release` now, then relaunch: the button the user pressed. Returns when the app is
     /// about to quit or when something went wrong (the reason is in `phase`).
     func install(_ release: Release) async {
         guard !DemoMode.isOn else { return }
+        postponed = false
         if phase.busy {
             if phase != .installing { requested = release }
             return
@@ -137,7 +146,7 @@ final class Updater: ObservableObject {
         waiting = nil
         watchers = []
         if Self.usesHomebrew(release) { return upgradeWithHomebrew(release) }
-        guard !refusesLocation(release), await prepare(release) else { return }
+        guard !refusesLocation(release), await prepare(release), !postponed else { return }
         swapAndQuit(release)
     }
 

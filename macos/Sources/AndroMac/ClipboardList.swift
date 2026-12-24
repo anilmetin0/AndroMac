@@ -28,7 +28,7 @@ struct ClipboardList: View {
             CardColumn {
                 ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                     let open = !folded.contains(group.day) || !query.isEmpty
-                    DayHeading(day: group.day, open: open) {
+                    DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the clipboard history?" : nil) {
                         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
                     } onClear: {
                         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { group.entries.forEach(history.remove) }

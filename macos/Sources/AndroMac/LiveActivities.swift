@@ -61,7 +61,7 @@ final class LiveActivities {
 
     /// Called once at launch: follows the players of the connected phones.
     func followMusic() {
-        watching = AppState.shared.$devices
+        watching = AppState.shared.$devices.merge(with: AppState.shared.mediaChanged)
             .map { devices -> Music? in
                 devices.first { $0.controls.media?.playing == true }.flatMap { phone in
                     phone.controls.media.map { Music(peer: phone.id, pkg: $0.pkg, title: $0.title, art: $0.art) }
@@ -111,7 +111,7 @@ final class LiveActivities {
     /// Opens the island by itself. False where there is no capsule for it to grow from.
     @discardableResult
     func openIsland() -> Bool {
-        guard enabled, inMenuBar, !callHidden else { return false }
+        guard call != nil || shown.contains(where: { $0.activity.call != nil }) else { return false }
         menuItem.openSoon()
         return true
     }
@@ -753,6 +753,7 @@ struct LiveCard: View {
     var rolls = false
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onScreen) private var onScreen
     /// The button pressed here, until the phone answers with what became of it.
     @State private var asked: Int?
 
@@ -818,7 +819,7 @@ struct LiveCard: View {
 
     private var count: some View {
         // Redrawn on the second it changes, and only while the card is on screen.
-        TimelineView(.periodic(from: lastTick, by: activity.ticks ? 1 : 86_400)) { context in
+        TimelineView(.periodic(from: lastTick, by: activity.ticks && onScreen ? 1 : 86_400)) { context in
             Text(verbatim: activity.clock(at: context.date) ?? activity.label(at: context.date))
                 .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
                 .foregroundStyle(!island || activity.timer == nil ? .primary : activity.call == nil ? Color.liveTimer : .green)

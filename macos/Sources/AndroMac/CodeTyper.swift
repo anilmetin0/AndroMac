@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppKit
+import UserNotifications
 
 /// Types a one-time code from a notification into the field the user is in. Whatever stops it, the
 /// code is on the clipboard instead, so the click is never lost.
@@ -36,8 +37,8 @@ enum CodeTyper {
     static func fill(_ code: String) async {
         guard VerificationCode.canType(code) else { return await copy(code, because: "it is not one to type") }
         guard CGPreflightPostEventAccess() else {
-            await copy(code, because: "typing is not allowed")
-            return explainAccess()
+            await copy(code, because: "typing is not allowed", tell: false)
+            return AppState.outsideTask { explainAccess() }
         }
         guard let app = lastApp, !app.isTerminated else { return await copy(code, because: "no app was in use") }
         // The click arrives while the banner or the panel is still up, and keys sent then get lost.
@@ -67,9 +68,14 @@ enum CodeTyper {
     }
 
     /// The reason, never the code, goes to the log.
-    private static func copy(_ code: String, because reason: String) async {
+    private static func copy(_ code: String, because reason: String, tell: Bool = true) async {
         NSLog("AndroMac: Fill code copied the code instead: %@", reason)
         await ClipboardWatcher.shared.restore(code)
+        guard tell else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "The code is on the clipboard")
+        content.body = String(localized: "Press ⌘V to paste it")
+        try? await UNUserNotificationCenter.current().add(.init(identifier: "andromac.code-copied", content: content, trigger: nil))
     }
 
     /// macOS shows its own prompt once at most, and since 27.3 none that leads to the switch.
@@ -81,7 +87,7 @@ enum CodeTyper {
         alert.addButton(withTitle: String(localized: "Not Now"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        AppState.shared.showMainWindow(.setting(.calls))
+        AppState.shared.showMainWindow(.setting(.privacy))
         MacControl.shared.allow()
     }
 

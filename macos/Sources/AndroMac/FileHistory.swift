@@ -59,7 +59,7 @@ final class FileHistory: ObservableObject {
         guard !entry.sent, let file = found[entry.id] else { return }
         NSWorkspace.shared.recycle([file]) { [weak self] _, error in
             Task { @MainActor in
-                if let error { NSAlert(error: error).runModal(); return }
+                if let error { return AppState.outsideTask { NSAlert(error: error).runModal() } }
                 withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { self?.remove([entry.id]) }
             }
         }

@@ -7,7 +7,7 @@ import AppKit
 import CryptoKit
 import Foundation
 import Intents
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Shows the phone's notifications in the macOS Notification Center and sends actions back.
 @MainActor
@@ -30,7 +30,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     func bootstrap() {
         center.delegate = self
-        center.setNotificationCategories([BluetoothCalls.notificationCategory])
+        // Banners from before this launch keep their buttons only while their categories stay registered.
+        Task {
+            for old in await center.notificationCategories() where old.identifier.hasPrefix("am.") && categories[old.identifier] == nil {
+                categories[old.identifier] = old
+            }
+            center.setNotificationCategories(Set(categories.values).union([BluetoothCalls.notificationCategory]))
+        }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             if let error { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
             else if !granted { NSLog("AndroMac: notification permission was not granted") }
@@ -71,6 +77,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let title = NotificationText.tidy(clip(msg["title"], 2048))
         let text = NotificationText.tidy(clip(msg["text"], 2048))
         let silent = msg["silent"] as? Bool == true
+        let call = msg["call"] as? Bool == true
         // The TITLE_ONLY tier: the content never left the phone, and we do not invent it here either.
         let redacted = msg["redacted"] as? Bool ?? false
 
@@ -90,7 +97,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // so an app muted here still lands in the history.
         let banner = mode != "history" && AppModes.shared.showsBanner(pkg)
         // A call that was missed leaves a notification of its own.
-        let keep = msg["call"] as? Bool != true && AppModes.shared.keepsHistory(pkg)
+        let keep = !call && AppModes.shared.keepsHistory(pkg)
 
         // Every package without an icon on disk is asked for once per session, whatever this
         // notification attaches: the panel and the lists draw the icon too.
@@ -111,14 +118,14 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         guard banner else { return }
         // Shown as a call already, with Answer and Decline.
-        if msg["call"] as? Bool == true, !redacted, BluetoothCalls.shared.named(title) { return }
+        if call, !redacted, BluetoothCalls.shared.named(title) { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
         let code = redacted ? nil : VerificationCode.find(title: title, text: text)
         let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,
-            call: msg["call"] as? Bool == true, hasCode: code != nil
+            call: call, hasCode: code != nil
         )
 
         let content = UNMutableNotificationContent()
@@ -143,11 +150,13 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // As a click on an iPhone's notification opens its app in iPhone Mirroring.
         let window = !pkg.isEmpty && AppState.shared.devices.contains { $0.id == peer && $0.caps.contains("apps") }
         content.userInfo["app"] = app
+        if call { content.userInfo["call"] = true }
 
         // A category is ALWAYS registered: even with no actions we still offer "Mute".
         content.categoryIdentifier = registerCategory(
             for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil, window: window,
-            direct: !Store.shared.bannerMenu
+            // A call shows all of its buttons: the first alone is Decline.
+            direct: !Store.shared.bannerMenu && !call
         )
 
         // Where macOS lets this build put the phone app's icon in place of AndroMac's, the picture
@@ -270,7 +279,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// notification with all of them.
     private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool, direct: Bool) -> String {
         let single = direct && (code || NotificationAction.oneClick(actions) != nil)
-        let signature = ((single ? ["one"] : [])
+        // The language and the build too: a category outlives the launch that registered it.
+        let signature = ([Bundle.main.preferredLocalizations.first ?? "", String(UpdateCheck.currentBuild)] + (single ? ["one"] : [])
             + actions.map { ($0.reply ? "r" : $0.deletes ? "d" : "n") + "\($0.index):" + $0.title }
             + (code ? ["code"] : []) + (link ? ["link"] : []) + (window ? ["window"] : []) + ["mute", "mute.hour"])
             .joined(separator: "|")
@@ -413,6 +423,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             await AppModes.shared.mute(pkg, until: Date().addingTimeInterval(3600))
 
         case UNNotificationDefaultActionIdentifier:
+            // A call is not in the history: the island has its buttons, or the phone's page.
+            if userInfo["call"] as? Bool == true {
+                await MainActor.run { if !LiveActivities.shared.openIsland() { AppState.shared.showMainWindow(.phone) } }
+                return
+            }
             guard !id.isEmpty, !peer.isEmpty else { return }
             await MainActor.run {
                 NotificationHistory.shared.reveal = .init(id: id, peer: peer)
@@ -422,10 +437,18 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         case let identifier where identifier.hasPrefix("a"):
             guard let index = Int(identifier.dropFirst()) else { return }
             var msg: [String: Any] = ["t": "notification_action", "id": id, "action": index]
-            if let textResponse = response as? UNTextInputNotificationResponse {
-                msg["reply"] = textResponse.userText
-            }
-            await Server.shared.send(msg, to: peer)
+            let typed = (response as? UNTextInputNotificationResponse)?.userText
+            if let typed { msg["reply"] = typed }
+            guard await !Server.shared.send(msg, to: peer) else { return }
+            // The phone is away: the banner comes back with what was typed, and its Reply works again.
+            let request = response.notification.request
+            let again = request.content.mutableCopy() as! UNMutableNotificationContent
+            again.subtitle = String(localized: "Could not send the action. Reconnect your phone and try again.")
+            if let typed { again.body = "“\(typed)”\n" + again.body }
+            again.attachments = []
+            again.userInfo["silent"] = false
+            do { try await center.add(UNNotificationRequest(identifier: request.identifier, content: again, trigger: nil)) }
+            catch { NSLog("AndroMac: %@", error.localizedDescription) }
 
         default:
             break

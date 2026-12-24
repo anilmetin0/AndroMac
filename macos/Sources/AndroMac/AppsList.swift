@@ -17,12 +17,12 @@ struct AppsList: View {
     let query: String
 
     private func filtered(_ apps: [AppModes.App]) -> [AppModes.App] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let q = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else { return apps }
         let search = HistorySearch(q)
-        return apps.filter {
-            search.matches($0.label.lowercased()) || search.matches($0.pkg.lowercased())
-        }
+        // By name; a package name only when no app is called that.
+        let named = apps.filter { search.matches(HistorySearch.key($0.label)) }
+        return named.isEmpty ? apps.filter { search.matches(HistorySearch.key($0.pkg)) } : named
     }
 
     var body: some View {

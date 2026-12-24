@@ -160,10 +160,12 @@ struct AppLauncher: View {
     }
 
     private func matching(_ apps: [PhoneApp]) -> [PhoneApp] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let q = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else { return apps }
         let search = HistorySearch(q)
-        return apps.filter { search.matches($0.label.lowercased()) || search.matches($0.pkg.lowercased()) }
+        // By name; a package name only when no app is called that.
+        let named = apps.filter { search.matches(HistorySearch.key($0.label)) }
+        return named.isEmpty ? apps.filter { search.matches(HistorySearch.key($0.pkg)) } : named
     }
 }
 
@@ -210,7 +212,7 @@ private struct AppTile: View {
                     // On the panel as the names of the round buttons above.
                     .foregroundStyle(small ? AnyShapeStyle(Theme.detail) : AnyShapeStyle(.primary))
                     .lineLimit(1)
-                    .padding(.horizontal, Theme.Space.tight)
+                    .padding(.horizontal, small ? 1 : Theme.Space.tight)
                 // As in the Dock: a dot under an app that has a window open.
                 Circle().fill(open ? AnyShapeStyle(.secondary) : AnyShapeStyle(.clear)).frame(width: 4, height: 4)
             }
