@@ -176,7 +176,10 @@
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
     <string name="update_check_now">Şimdi denetle</string>
-    <string name="update_check_note">Günde bir kez GitHub’a bakar</string>
+    <string name="update_daily">Her gün</string>
+    <string name="update_weekly">Her hafta</string>
+    <string name="update_monthly">Her ay</string>
+    <string name="update_never">Hiçbir zaman</string>
     <string name="update_on_play">Google Play’de güncellemek için dokun</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
     <string name="update_status_checking">Denetleniyor…</string>

@@ -99,7 +99,7 @@ Help → **Setup guide**.
 ### Updates
 
 Both apps check for updates once a day and can install them on their own. **Settings → Updates**
-on either side has the check switch, **Install updates automatically** and **Nightly builds**. Moving
+on either side has **Check for updates** (every day, week or month, or never), **Install updates automatically** and **Nightly builds**. Moving
 **Nightly builds** on one side moves it on the other while they are connected. The
 Mac also has **Check now**. On the phone one button checks, downloads or installs, depending on
 what is pending. A new version is offered with **Install now**, **Later** and **Skip this
@@ -223,7 +223,7 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
 | Phone apps | Phone to Mac | A phone app in its own window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
-| Updates | Both | Each app checks once a day and installs updates itself. See [Updates](#updates). |
+| Updates | Both | Each app checks once a day, or as often as you choose, and installs updates itself. See [Updates](#updates). |
 
 The Messages feature supports SMS. Sync uses Wi-Fi or your own VPN. Bluetooth call control needs
 the phone paired with the Mac over Bluetooth.

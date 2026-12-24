@@ -57,6 +57,7 @@
 "Android Emulator" = "Android Emulator";
 "AndroMac" = "AndroMac";
 "AndroMac %@ is available" = "AndroMac %@ is available";
+"AndroMac and scrcpy come from GitHub. You choose when to install scrcpy." = "AndroMac and scrcpy come from GitHub. You choose when to install scrcpy.";
 "AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac can't update itself in this folder. Move it to Applications and try again.";
 "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window." = "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window.";
 "AndroMac Help" = "AndroMac Help";
@@ -112,11 +113,10 @@
 "Cancel" = "Cancel";
 "Charge cycles" = "Charge cycles";
 "charging" = "charging";
-"Check for updates daily" = "Check for updates daily";
+"Check for updates" = "Check for updates";
 "Check now" = "Check now";
 "Checking the download…" = "Checking the download…";
 "Checking…" = "Checking…";
-"Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.";
 "Choose Files…" = "Choose Files…";
 "Choose Override System Protections and confirm each line" = "Choose Override System Protections and confirm each line";
 "Choose up to 50 files in Finder, then share them with AndroMac." = "Choose up to 50 files in Finder, then share them with AndroMac.";
@@ -193,8 +193,11 @@
 "Enter the address by hand" = "Enter the address by hand";
 "Erases everything AndroMac keeps on this Mac, then restarts it." = "Erases everything AndroMac keeps on this Mac, then restarts it.";
 "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again." = "Erases the paired phones, the notification and clipboard histories, their pictures, the app icons and all settings. Every phone has to pair again.";
+"Every day" = "Every day";
+"Every month" = "Every month";
 "Every phone has to pair again. The notification and clipboard histories are cleared." = "Every phone has to pair again. The notification and clipboard histories are cleared.";
 "Every time" = "Every time";
+"Every week" = "Every week";
 "Expanded" = "Expanded";
 "Feedback" = "Feedback";
 "File received" = "File received";

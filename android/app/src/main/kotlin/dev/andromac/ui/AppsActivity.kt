@@ -12,14 +12,9 @@ import android.util.LruCache
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -27,10 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,20 +31,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.lifecycleScope
 import dev.andromac.R
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.feature.NotificationRelay
+import dev.andromac.ui.components.ChoiceDialog
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.components.Segment
@@ -160,32 +152,13 @@ class AppsActivity : ComponentActivity() {
                 }
             }
             picking?.let { row ->
-                val current = store.modeFor(row.pkg)
-                AlertDialog(
-                    onDismissRequest = { picking = null },
-                    title = { Text(row.label) },
-                    text = {
-                        Column(Modifier.selectableGroup()) {
-                            modeLabels.forEachIndexed { which, label ->
-                                Row(
-                                    Modifier.fillMaxWidth().selectable(selected = which == current, role = Role.RadioButton) {
-                                        store.setMode(row.pkg, which)
-                                        AppModeSync.push(store)          // keep the list on the Mac in sync too
-                                        NotificationRelay.liveChanged()
-                                        modes++
-                                        picking = null
-                                    }.minimumInteractiveComponentSize().padding(vertical = AndroMacSpacing.xs),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    RadioButton(selected = which == current, onClick = null)
-                                    Text(stringResource(label), Modifier.padding(start = AndroMacSpacing.l))
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {},
-                    dismissButton = { TextButton(onClick = { picking = null }) { Text(stringResource(android.R.string.cancel)) } },
-                )
+                ChoiceDialog(row.label, modeLabels.toList(), store.modeFor(row.pkg), onPick = {
+                    store.setMode(row.pkg, it)
+                    AppModeSync.push(store)          // keep the list on the Mac in sync too
+                    NotificationRelay.liveChanged()
+                    modes++
+                    picking = null
+                }, onDismiss = { picking = null })
             }
             if (forgetting) AlertDialog(
                 onDismissRequest = { forgetting = false },

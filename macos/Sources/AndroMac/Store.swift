@@ -520,6 +520,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "updateCheck") }
     }
 
+    /// Days between two checks: 1, 7 or 30.
+    var updateDays: Int {
+        get { defaults.object(forKey: "updateDays") as? Int ?? 1 }
+        set { write(newValue, "updateDays") }
+    }
+
     /// The release the user chose to skip, so the launch prompt asks once per release, not daily.
     var updateSkipped: String {
         get { defaults.string(forKey: "updateSkipped") ?? "" }

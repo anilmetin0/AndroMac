@@ -96,7 +96,7 @@ Ayarlar → Yardım → **Kurulum rehberi**.
 ### Güncellemeler
 
 İki uygulama da günde bir kez güncelleme denetler ve bulduğunu kendisi kurabilir. İki tarafta da
-**Ayarlar → Güncellemeler**'de denetim anahtarı, **Güncellemeleri otomatik kur** ve **Nightly
+**Ayarlar → Güncellemeler**'de **Güncellemeleri denetle** (her gün, her hafta, her ay ya da hiçbir zaman), **Güncellemeleri otomatik kur** ve **Nightly
 sürümler** var. **Nightly sürümler**'i bir tarafta değiştirmek, bağlıyken diğer taraftakini de
 değiştirir. Mac'te ayrıca **Şimdi denetle** düğmesi var. Telefonda tek bir düğme, bekleyen işe
 göre denetler, indirir ya da kurar. Yeni sürüm **Şimdi kur**, **Sonra** ve **Bu sürümü atla**
@@ -221,7 +221,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |
 | Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |
-| Güncellemeler | İki taraf | İki uygulama da günde bir kez denetler ve güncellemeyi kendisi kurar. Bkz. [Güncellemeler](#güncellemeler). |
+| Güncellemeler | İki taraf | İki uygulama da günde bir kez ya da senin seçtiğin sıklıkta denetler ve güncellemeyi kendisi kurar. Bkz. [Güncellemeler](#güncellemeler). |
 
 Mesajlar özelliği SMS’i destekler. Eşitleme Wi-Fi veya kendi VPN’in üzerinden çalışır. Arama
 denetimleri için telefonu Mac’le Bluetooth üzerinden eşleştir.

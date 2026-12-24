@@ -762,3 +762,10 @@
 
 /* TODO translate */
 "Silence the phone during calls on this Mac" = "Bu Mac’te görüşürken telefonu sessize al";
+
+/* TODO translate */
+"AndroMac and scrcpy come from GitHub. You choose when to install scrcpy." = "AndroMac ve scrcpy GitHub’dan gelir. scrcpy’yi ne zaman yükleyeceğini sen seçersin.";
+"Check for updates" = "Güncellemeleri denetle";
+"Every day" = "Her gün";
+"Every month" = "Her ay";
+"Every week" = "Her hafta";
