@@ -743,3 +743,7 @@
 "Sent to %@" = "%@ cihazına gönderildi";
 "They go out when the phone connects." = "Telefon bağlanınca gönderilir.";
 "Up to 50 files, 4 GB each." = "En fazla 50 dosya, her biri 4 GB.";
+
+"AndroMac is not allowed to type yet" = "AndroMac’in yazma izni henüz yok";
+"Not Now" = "Şimdi Değil";
+"The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac." = "Kod panoda, ⌘V ile yapıştırabilirsin. Kodların senin yerine yazılması için AndroMac’e bu Mac’i kontrol etme izni ver.";

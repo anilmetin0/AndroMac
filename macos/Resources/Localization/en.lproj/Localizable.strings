@@ -59,6 +59,7 @@
 "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window." = "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window.";
 "AndroMac Help" = "AndroMac Help";
 "AndroMac is in the menu bar" = "AndroMac is in the menu bar";
+"AndroMac is not allowed to type yet" = "AndroMac is not allowed to type yet";
 "AndroMac on GitHub" = "AndroMac on GitHub";
 "AndroMac Settings…" = "AndroMac Settings…";
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
@@ -210,8 +211,8 @@
 "Found a security problem? Report it privately" = "Found a security problem? Report it privately";
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "Full in %@" = "Full in %@";
 "General" = "General";
 "Get Tailscale…" = "Get Tailscale…";
@@ -320,6 +321,7 @@
 "Not connected" = "Not connected";
 "Not connected for calls" = "Not connected for calls";
 "Not installed" = "Not installed";
+"Not Now" = "Not Now";
 "Not paired" = "Not paired";
 "Not paired with this Mac over Bluetooth" = "Not paired with this Mac over Bluetooth";
 "Not sent" = "Not sent";
@@ -468,7 +470,6 @@
 "Security update" = "Security update";
 "See what’s new" = "See what’s new";
 "See what’s new and install" = "See what’s new and install";
-"Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
 "Send" = "Send";
 "Send a test notification from this phone" = "Send a test notification from this phone";
 "Send files to this phone" = "Send files to this phone";
@@ -529,12 +530,14 @@
 "System" = "System";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
 "Take calls and see the phone’s screen here, or control this Mac from it" = "Take calls and see the phone’s screen here, or control this Mac from it";
+"Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
 "Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Temperature" = "Temperature";
 "Text message" = "Text message";
 "Text you copy on either device appears here." = "Text you copy on either device appears here.";
 "The code did not match. Open a new code on the phone and try again." = "The code did not match. Open a new code on the phone and try again.";
+"The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac." = "The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac.";
 "The cover in the menu bar; a click opens the player. The media keys control it too." = "The cover in the menu bar; a click opens the player. The media keys control it too.";
 "The download could not be opened." = "The download could not be opened.";
 "The download could not be started." = "The download could not be started.";
