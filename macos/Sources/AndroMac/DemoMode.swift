@@ -71,9 +71,9 @@ enum DemoMode {
                 host: "192.168.1.57"
             ),
         ]
-        // ANDROMAC_DEMO_CALL=ringing or active
+        // ANDROMAC_DEMO_CALL=ready, ringing or active
         if let call = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_CALL"] {
-            BluetoothCalls.shared.showDemo(incoming: call == "ringing")
+            BluetoothCalls.shared.showDemo(incoming: call == "ready" ? nil : call == "ringing")
         }
         state.devices[0].controls.media = .init(
             playing: true, title: sample("Evening Walk", "Akşam Yürüyüşü"), artist: sample("Paper Boats", "Kâğıt Gemiler"),
