@@ -74,6 +74,7 @@ Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon 
 - Büyük bir dosya yavaş ağda bağlantıyı artık koparmıyor. Gönderilemeyen dosya sessizce kaybolmuyor, bildiriliyor.
 - Birden çok telefonda, ağa katılan telefon paneli, Mesajlar'ı ve bırakılan dosyaları kullandığın telefondan artık almıyor.
 - Mac'te temizlenen bildirimler telefon yeniden bağlanınca geri gelmiyor.
+- Bildirimler, Android onları sonradan sessize almış olsa da yeniden bağlanınca Mac'teki düğmelerini koruyor.
 - Yazıp göndermediğin mesaj kısa bir kopmada silinmiyor.
 - Bir telefonu unutmak bildirimlerini ve bekleyen dosyalarını siliyor; son telefonu unutmak iki geçmişi de temizliyor.
 - Paneldeki Tümünü Temizle, bütün geçmişi silecekse önce soruyor.
