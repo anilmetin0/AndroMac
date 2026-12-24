@@ -49,7 +49,9 @@ import dev.andromac.core.Version
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.ChoiceDialog
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
@@ -74,12 +76,13 @@ class UpdateSettingsActivity : ComponentActivity() {
 
     /** What the screen shows; [refresh] rebuilds it from the stores. */
     private data class Ui(
-        val check: Boolean, val auto: Boolean, val beta: Boolean,
+        val days: Int, val auto: Boolean, val beta: Boolean,
         val summary: String, val percent: Int?, val downloading: Boolean,
         val notes: AnnotatedString, val buttonEnabled: Boolean, val button: String,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
+    private var choosing by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,6 +105,10 @@ class UpdateSettingsActivity : ComponentActivity() {
         refresh()
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
+            if (choosing) ChoiceDialog(
+                stringResource(R.string.update_check), EVERY.values.toList(), EVERY.keys.indexOf(state.days),
+                onPick = { choosing = false; every(EVERY.keys.elementAt(it)) }, onDismiss = { choosing = false },
+            )
             AndroMacScaffold(stringResource(R.string.update_title), onBack = ::finish) {
                 item {
                     GroupCard {
@@ -128,15 +135,12 @@ class UpdateSettingsActivity : ComponentActivity() {
                 item {
                     GroupCard {
                         item {
-                            SwitchRow(stringResource(R.string.update_check), state.check, {
-                                store.updateCheck = it
-                                if (it) check() else refresh()
-                            }, subtitle = stringResource(R.string.update_check_note))
+                            NavRow(stringResource(R.string.update_check), subtitle = stringResource(EVERY.getValue(state.days))) { choosing = true }
                         }
                         // Below Android 12 an app cannot update itself without asking.
                         if (Build.VERSION.SDK_INT >= 31) item {
                             SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
-                                subtitle = stringResource(R.string.update_ready), enabled = state.check)
+                                subtitle = stringResource(R.string.update_ready), enabled = state.days > 0)
                         }
                     }
                 }
@@ -186,6 +190,12 @@ class UpdateSettingsActivity : ComponentActivity() {
             if (Updater.canInstall(this)) installWhenFound() else permissionRefused = true
         }
         refresh()
+    }
+
+    private fun every(days: Int) {
+        store.updateCheck = days > 0
+        if (days > 0) store.updateDays = days
+        if (days > 0 && UpdateCheck.due(store.updateLastCheck, System.currentTimeMillis(), days)) check() else refresh()
     }
 
     /** "Check now" works even while the automatic check is off: an explicit tap is consent. */
@@ -244,7 +254,7 @@ class UpdateSettingsActivity : ComponentActivity() {
         val action = UpdateCheck.action(checking, newer, step)
         val percent = (step as? UpdateCheck.Step.Downloading)?.percent
         ui = Ui(
-            check = store.updateCheck, auto = autoInstallUpdates, beta = betaUpdates,
+            days = if (store.updateCheck) store.updateDays else 0, auto = autoInstallUpdates, beta = betaUpdates,
             summary = when {
                 checking -> getString(R.string.update_status_checking)
                 permissionRefused && step !is UpdateCheck.Step.Downloading -> getString(R.string.update_permission)
@@ -269,6 +279,11 @@ class UpdateSettingsActivity : ComponentActivity() {
         /** Start the download and install as soon as the screen opens. */
         const val EXTRA_INSTALL = "install"
         private const val KEY_AWAITING = "awaiting_permission"
+        /** Days between two checks, 0 for none. */
+        private val EVERY = mapOf(
+            UpdateCheck.EVERY[0] to R.string.update_daily, UpdateCheck.EVERY[1] to R.string.update_weekly,
+            UpdateCheck.EVERY[2] to R.string.update_monthly, 0 to R.string.update_never,
+        )
     }
 }
 
@@ -395,16 +410,16 @@ fun Activity.runUpdateCheck(store: Store, done: () -> Unit) {
 }
 
 /**
- * The automatic check: on, and not run within the last day. Called when the main screen opens.
+ * The automatic check: on, and due. Called when the main screen opens.
  * True when a check is running afterwards: then its [done] is where the offer belongs, not now.
  */
 fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
     announceIfUpdated()
     if (!store.updateCheck) return false
     if (checksInFlight > 0) return true
-    val due = System.currentTimeMillis() - store.updateLastCheck >= UpdateCheck.INTERVAL_MS
+    val due = UpdateCheck.due(store.updateLastCheck, System.currentTimeMillis(), store.updateDays)
     // A release restored from disk carries no asset list or notes. A pending offer is worth one
-    // request even inside the daily window.
+    // request even before it is due.
     val incomplete = store.updateFound != null && !checkedThisProcess
     if (!due && !incomplete) return false
     runUpdateCheck(store, done)
@@ -412,7 +427,7 @@ fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
 }
 
 /**
- * The daily check, also when the link to the Mac comes up, so a phone whose app is rarely opened
+ * The scheduled check, also when the link to the Mac comes up, so a phone whose app is rarely opened
  * still hears of a new build. No timer of its own: the connection is the moment, and the network
  * is up. It installs only where automatic install at app open would (on, Android 12+, allowed to
  * install, not metered, not skipped); otherwise a release not skipped gets one notification per
@@ -420,7 +435,7 @@ fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
  */
 fun Context.updateInBackgroundIfDue(store: Store) {
     if (!store.updateCheck || checksInFlight > 0 || !Updater.idle) return
-    if (System.currentTimeMillis() - store.updateLastCheck < UpdateCheck.INTERVAL_MS) return
+    if (!UpdateCheck.due(store.updateLastCheck, System.currentTimeMillis(), store.updateDays)) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
     checksInFlight++

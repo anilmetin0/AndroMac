@@ -35,6 +35,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Better protected on the Mac.** Your histories have a new random key in the Keychain, and they moved to a folder that macOS 15 and later keep other apps out of.
 - **Every license in reach.** Both apps open the license texts of what they contain from their settings.
 - **How long the battery has left.** Beside the percentage: until full while the phone or the Mac charges, until empty otherwise. The phone's page also lists temperature and charge cycles.
+- **Updates as often as you like.** Both apps can look every day, every week or every month, or never.
 - **Feedback in one click.** Settings on the Mac and the phone open the form for a problem or an idea. AndroMac still collects no usage data.
 - **Updates you can follow.** A waiting update sits at the top of the panel, its window shows what changed and how far the download is, and the same notes open again after the restart, in English or Turkish.
 - **File progress as a Live Update.** On Android 16 and later a file on its way shows its percentage in the phone's status bar.

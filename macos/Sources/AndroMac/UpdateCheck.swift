@@ -9,7 +9,7 @@ import UserNotifications
 
 /// Finds the newest AndroMac release on GitHub.
 ///
-/// Scheduled checks share a daily interval with scrcpy. Each project has its own GitHub
+/// Scheduled checks share their interval with scrcpy. Each project has its own GitHub
 /// request and failure handling. Manual checks work even when the schedule is disabled.
 /// Release.isNewer in AndroMacKit decides which AndroMac builds to offer.
 @MainActor
@@ -18,7 +18,7 @@ final class UpdateCheck: ObservableObject {
     static let shared = UpdateCheck()
 
     /// Once a day is plenty, and stays far below GitHub's unauthenticated rate limit.
-    static let interval: TimeInterval = 24 * 60 * 60
+    static var interval: TimeInterval { Double(Store.shared.updateDays) * 24 * 60 * 60 }
 
     /// The version this build reports, or 0.0.0 if Info.plist is somehow unreadable.
     nonisolated static let current: AppVersion = {
@@ -49,10 +49,10 @@ final class UpdateCheck: ObservableObject {
         }
     }
 
-    /// The automatic check: on, and not run within the last day. Cheap to call often.
+    /// The automatic check: on, and due. Cheap to call often.
     ///
     /// Opening the panel is also the moment a downloaded update that was waiting for the Mac to
-    /// be idle gets another go, whatever the daily window says.
+    /// be idle gets another go, due or not.
     ///
     /// `announce`: the scheduled run, with no panel open; a release that will not install itself
     /// is then said in one notification (`announceAvailable`).
@@ -60,15 +60,15 @@ final class UpdateCheck: ObservableObject {
         guard !DemoMode.isOn else { return }
         Updater.shared.installIfWaiting()
         guard Store.shared.updateCheck else { return }
-        if let lastChecked, Date().timeIntervalSince(lastChecked) < Self.interval { return }
+        if let lastChecked, !Scrcpy.checkDue(last: lastChecked, now: Date(), interval: Self.interval) { return }
         Task {
             await checkNow()
             if announce { announceAvailable() }
         }
     }
 
-    /// A menu bar app runs for weeks and its panel may stay closed: about once an hour the daily
-    /// check gets a chance too (`checkIfDue` still asks GitHub at most once a day), and a prepared
+    /// A menu bar app runs for weeks and its panel may stay closed: about once an hour the
+    /// check gets a chance too (`checkIfDue` still asks GitHub only when it is due), and a prepared
     /// update another go at installing while idle. The system scheduler picks the moment, and
     /// holds it back on battery saver or under thermal pressure.
     func keepChecking() {
@@ -118,9 +118,9 @@ final class UpdateCheck: ObservableObject {
         guard !DemoMode.isOn else { return }
         announceIfUpdated()
         guard Store.shared.updateCheck else { return }
-        let due = lastChecked.map { Date().timeIntervalSince($0) >= Self.interval } ?? true
+        let due = lastChecked.map { Scrcpy.checkDue(last: $0, now: Date(), interval: Self.interval) } ?? true
         // A release restored from disk carries only its version, commit and page: no asset list,
-        // build or notes. A pending offer is worth one request even inside the daily window.
+        // build or notes. A pending offer is worth one request even before it is due.
         let pending = Store.shared.updateFound != nil && available?.assets.isEmpty != false
         if due || pending { await checkNow() }
         offerIfAvailable()

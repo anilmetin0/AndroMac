@@ -602,7 +602,8 @@ class Store(context: Context) {
 
     /**
      * Default ON. This is the single thing that ever leaves the local network: one request to
-     * api.github.com when the app is opened or the link to the Mac comes up, at most once a day
+     * api.github.com when the app is opened or the link to the Mac comes up, once a day
+     * unless set to less
      * (feature/UpdateCheck.kt, ui/UpdateSettingsActivity.kt `updateInBackgroundIfDue`).
      *
      * It was opt-in until 1.0. An app distributed as an APK outside any store has no other way to
@@ -613,6 +614,11 @@ class Store(context: Context) {
     var updateCheck: Boolean
         get() = !BuildConfig.FROM_PLAY && prefs.getBoolean(K_UPDATE_CHECK, true)
         set(v) = prefs.edit().putBoolean(K_UPDATE_CHECK, v).apply()
+
+    /** Days between two checks, one of [UpdateCheck.EVERY]. */
+    var updateDays: Int
+        get() = prefs.getInt(K_UPDATE_DAYS, 1)
+        set(v) = prefs.edit().putInt(K_UPDATE_DAYS, v).apply()
 
     /** The release the user chose to skip, so the launch prompt asks once per release, not daily. */
     var updateSkipped: String
@@ -746,6 +752,7 @@ class Store(context: Context) {
         const val K_CLIP_SENSITIVE = "clip_skip_sensitive"
         const val K_ALARM_VOLUME = "find_alarm_volume"
         const val K_UPDATE_CHECK = "update_check"
+        const val K_UPDATE_DAYS = "update_days"
         const val K_UPDATE_LAST = "update_last_check"
         const val K_UPDATE_FOUND_VERSION = "update_found_version"
         const val K_UPDATE_FOUND_COMMIT = "update_found_commit"

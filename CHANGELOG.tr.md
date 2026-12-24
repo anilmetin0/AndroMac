@@ -18,6 +18,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 
 ### Yeni
 - **Pilin ne kadar süresi kaldı.** Yüzdenin yanında: telefon ya da Mac şarjdayken dolmasına, değilken bitmesine kalan süre. Telefonun sayfasında sıcaklık ve şarj döngüsü de var.
+- **Güncellemeler istediğin sıklıkta.** İki uygulama da her gün, her hafta ya da her ay bakabiliyor, istersen hiç bakmıyor.
 - **Tek tıkla geri bildirim.** Mac'teki ve telefondaki Ayarlar, sorun ya da fikir formunu açıyor. AndroMac hâlâ kullanım verisi toplamıyor.
 - **Telefon uygulamaları kendi pencerelerinde.** Yeni Uygulamalar sayfasında bir uygulamaya tıkla ya da bir bildirimde Pencerede aç'ı seç; uygulama telefondaki oranlarıyla büyük bir pencerede açılır. Birden fazla uygulama yan yana durur. Telefonun ekranı açıksa açık, kapalıysa kapalı kalır.
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, ses kaydı, yol tarifi ya da teslimat başlayınca ya da şarkı çalınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor. Kendi ayar sayfasından tek tek uygulamaları kapatabilir ya da yalnızca panelde gösterebilirsin.

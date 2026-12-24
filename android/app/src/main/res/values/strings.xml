@@ -184,7 +184,10 @@
     <string name="update_section_check">Check</string>
     <string name="update_check">Check for updates</string>
     <string name="update_check_now">Check now</string>
-    <string name="update_check_note">Once a day from GitHub</string>
+    <string name="update_daily">Every day</string>
+    <string name="update_weekly">Every week</string>
+    <string name="update_monthly">Every month</string>
+    <string name="update_never">Never</string>
     <string name="update_on_play">Tap to update on Google Play</string>
     <string name="update_status_never">Never checked</string>
     <string name="update_status_checking">Checking…</string>

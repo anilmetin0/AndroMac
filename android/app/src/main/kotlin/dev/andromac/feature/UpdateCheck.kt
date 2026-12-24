@@ -36,8 +36,11 @@ object UpdateCheck {
     /** What local builds report as their commit; they cannot be compared to a release. */
     const val LOCAL_COMMIT = "local"
 
-    /** Once a day is plenty, and stays far below GitHub's unauthenticated rate limit. */
-    const val INTERVAL_MS = 24L * 60 * 60 * 1000
+    /** How often to ask, in days. Once a day is plenty and stays far below GitHub's unauthenticated rate limit. */
+    val EVERY = listOf(1, 7, 30)
+
+    /** A clock set back leaves the last check in the future; that counts as due. */
+    fun due(last: Long, now: Long, days: Int) = last > now || now - last >= days * 86_400_000L
 
     private const val API = "https://api.github.com/repos/$REPO/releases"
     private const val TIMEOUT_MS = 10_000

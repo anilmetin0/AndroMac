@@ -656,7 +656,8 @@ struct SettingsList: View {
 private struct UpdateSettings: View {
     @ObservedObject private var updates = UpdateCheck.shared
     @ObservedObject private var updater = Updater.shared
-    @State private var updateCheck = Store.shared.updateCheck
+    /// Days between two checks, 0 for none.
+    @State private var updateDays = Store.shared.updateCheck ? Store.shared.updateDays : 0
     @State private var updateAutoInstall = Store.shared.updateAutoInstall
     @State private var updateBeta = Store.shared.updateBeta
 
@@ -740,12 +741,20 @@ private struct UpdateSettings: View {
         Section("Screen mirroring") { ScrcpySettings() }
 
         Section {
-            Toggle(isOn: $updateCheck) {
-                SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Check for updates daily"))
+            Picker(selection: $updateDays) {
+                Text("Every day").tag(1)
+                Text("Every week").tag(7)
+                Text("Every month").tag(30)
+                Divider()
+                Text("Never").tag(0)
+            } label: {
+                SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Check for updates"))
             }
-            .onChange(of: updateCheck) { _, v in
-                Store.shared.updateCheck = v
-                if v { updates.checkIfDue() }
+            .onChange(of: updateDays) { _, v in
+                Store.shared.updateCheck = v > 0
+                guard v > 0 else { return }
+                Store.shared.updateDays = v
+                updates.checkIfDue()
             }
             Toggle(isOn: $updateAutoInstall) {
                 // Homebrew only ever carries stable releases.
@@ -772,7 +781,7 @@ private struct UpdateSettings: View {
         } header: {
             Text("Automatic updates")
         } footer: {
-            Text("Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy.").formNote()
+            Text("AndroMac and scrcpy come from GitHub. You choose when to install scrcpy.").formNote()
         }
     }
 

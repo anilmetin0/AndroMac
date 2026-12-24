@@ -330,4 +330,15 @@ class UpdateCheckTest {
         assertEquals(100, UpdateCheck.percent(288_062, 288_062))
         assertEquals(100, UpdateCheck.percent(300_000, 288_062))
     }
+
+    @Test
+    fun checksWhenTheIntervalIsOver() {
+        val day = 86_400_000L; val now = 100 * day
+        for (days in UpdateCheck.EVERY) {
+            assertFalse(UpdateCheck.due(now - days * day + 1, now, days))
+            assertTrue(UpdateCheck.due(now - days * day, now, days))
+        }
+        assertTrue(UpdateCheck.due(0, now, 30))
+        assertTrue(UpdateCheck.due(now + 1, now, 30))       // the clock was set back
+    }
 }
