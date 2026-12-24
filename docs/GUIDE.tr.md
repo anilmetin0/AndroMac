@@ -84,13 +84,15 @@ Her uygulama, henüz eşleşmesi yokken bir kez kısa bir kurulum açar. Mac'te 
 Mac'te ekranın ortasında bir karşılama penceresi açılır. Uygulamayı telefona indiren bir QR koduyla
 başlar, sonra sırasıyla **Erişime izin ver**
 (Bildirimler, Yerel Ağ, aramalar için Bluetooth ve Mikrofon),
-**Telefonunu bağla**, **Aramalar Mac'te** ve bir özet gelir. Bir satırdaki **İzin ver** ya izni
-ister ya da ilgili Sistem Ayarları bölmesini açar. Yeniden açmak için Ayarlar → Genel →
+**Telefonunu bağla**, **Aramalar Mac'te** ve bir özet gelir. macOS bu sayfadan önce bir şey sormaz: alttaki
+**İzin ver** soruları sırayla getirir, satırdaki yalnızca o izni ister ya da ilgili Sistem Ayarları
+bölmesini açar. Yeniden açmak için Ayarlar → Genel →
 **Karşılama ekranını yeniden göster**.
 
 Telefonda kurulum bir karşılamayla başlar, sonra **Gerekli izinler**, **Bağlantı açık kalsın** ve **İsteğe
-bağlı** (Mac'te aramalar, Rahatsız Etmeyin erişimi, Diğer uygulamaların üzerinde göster) gelir,
-en sonda **Mac'ine bağlan** var. Tüm izinleri verilmiş bir adım atlanır. Yeniden açmak için
+bağlı** (aramalar, SMS, son aramalar ve kişiler, Rahatsız Etmeyin erişimi, Diğer uygulamaların üzerinde
+göster, Erişilebilirlik) gelir, en sonda **Mac'ine bağlan** var. **İzin ver** sayfadaki izinleri sırayla ister,
+bitince sonraki sayfaya geçer; bir ayar ekranından açmadan dönersen orada durur. Tüm izinleri verilmiş bir adım atlanır. Yeniden açmak için
 Ayarlar → Yardım → **Kurulum rehberi**.
 
 ### Güncellemeler
@@ -210,9 +212,9 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
 | Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalan bölümünde de görünür; çalarken ve duraklattıktan sonra bir dakika boyunca Denetim Merkezi ve medya tuşları onu kontrol eder. Ayarlar → Canlı Etkinlikler'den kapatabilirsin. |
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
+| Aramalar | İki yönlü | Mac penceresinin Aramalar sayfasında (⌘⇧K) son aramalar, kişiler ve tuşlar. Son 200 arama, en çok 5.000 kişi. Telefonda Ayarlar → Mac'te aramalar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Telefon denetimleri | Mac'ten telefona | Panelden zil modu (zil, titreşim, sessiz) ve medya ses düzeyi, bir de test bildirimi. Sessize almak telefonda Rahatsız Etmeyin erişimi ister. |
 | Dosyalar | İki yön | Telefonda paylaşım menüsünden, Mac'te dosyaları panele bırakarak. Karşı taraf bağlı değilken gönderilen dosyalar bekler, bağlanınca gider. Dosyalar sorulmadan kabul edilir; önce sorulsun istersen otomatik kabulü kapat. Dosyalar Eşitleme ve paylaşım → Dosyalar bölümünde seçtiğin klasöre (varsayılan İndirilenler) iner, gelince denetlenir ve kendiliğinden açılmaz. |
-| Aramalar | İki yönlü | Mac penceresinin Aramalar sayfasında (⌘⇧K) son aramalar, kişiler ve tuşlar. Son 200 arama, en çok 5.000 kişi. Telefonda Ayarlar → Mac'te aramalar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Mesajlar | İki yönlü | SMS konuşmaları Mac penceresinin Mesajlar sayfasında (⌘⇧M ya da telefon kartındaki mesaj düğmesi): en son 50 konuşma, her birinin son 200 mesajı, telefon üzerinden yanıt ve yeni mesaj. Yalnızca SMS; MMS, RCS ve sohbet uygulamaları yok. Telefonda Ayarlar → Mesajlar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. |
 | Birden fazla telefon | Mac | Aynı anda birden fazla telefon bağlanabilir. Panel onları sekme olarak gösterir. Her birinin bağlantısı ayrı kesilebilir, her birinin kendi pano anahtarı var. Ayarlar → Telefonlar her telefonu IP adresi ve en son ne zaman görüldüğüyle listeler; unutma da oradan yapılır. |
 | Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar. Ağ değişince kendiliğinden, istersen Ayarlar → Bağlantı'dan geçiş yapar. |
@@ -457,9 +459,9 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 
 | Sayfa | İçinde ne var |
 |---|---|
+| Aramalar | Solda son aramalar ve kişiler, sağda tuşlar; görüşme sürerken tuşların yerini arama kartı alır. ⌘⇧K sayfayı her yerden açar. |
 | Mesajlar | Solda telefonun SMS konuşmaları, sağda açık olan. ⌘N yeni mesaj başlatır, ⌘⇧M sayfayı her yerden açar. |
 | Bildirimler | Bildirim geçmişi, arama, temizleme, **Telefon bildirimlerini göster** ve **Bildirim sesi çal**. **Bildirim sesi** hangi sesin çalacağını seçer; kendi seslerini `~/Library/Sounds` klasörüne koy. **Bildirimdeki düğme**, Yanıtla gibi en çok işine yarayacak işlemi tek tıkla yapar; ötekiler bildirime tıklayınca açılır. Silme hiçbir zaman bu düğme olmaz. Bütün işlemler bildirimin üstünde dursun istersen Seçenekler menüsünü seç. **Telefonu kullanırken bildirimleri sessize al** başlangıçta kapalıdır. Bu seçenek etkinse telefonun ekranı ve kilidi açıkken bildirimler panelde kalır, Mac’te ses çalmaz ve afiş görünmez. Aramalarda ve Kodu kopyala eylemi olan bildirimlerde ses çalar ve afiş görünür. Telefonda **Sadece telefon kilitliyken** açıksa kilit açıkken bildirimler Mac’e hiç gönderilmez. |
-| Aramalar | Solda son aramalar ve kişiler, sağda tuşlar; görüşme sürerken tuşların yerini arama kartı alır. ⌘⇧K sayfayı her yerden açar. |
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da temizler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster**, görünüm, vurgu rengi, **Uygulama simgesi** (lacivert, grafit ya da açık; çalışırken Dock'ta ve AndroMac'in kendi pencerelerinde, Finder'da lacivert kalır) ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |

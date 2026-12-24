@@ -37,11 +37,16 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             }
             center.setNotificationCategories(Set(categories.values).union([BluetoothCalls.notificationCategory]))
         }
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if let error { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
-            else if !granted { NSLog("AndroMac: notification permission was not granted") }
-            Task { @MainActor in self.refreshAuthorization() }
-        }
+    }
+
+    /// macOS asks the first time and answers from memory afterwards.
+    func askToNotify() async {
+        do {
+            if try await !center.requestAuthorization(options: [.alert, .sound, .badge]) {
+                NSLog("AndroMac: notification permission was not granted")
+            }
+        } catch { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
+        refreshAuthorization()
     }
 
     /// Re-read the system grant so the Permissions row reflects a change made in System Settings.
