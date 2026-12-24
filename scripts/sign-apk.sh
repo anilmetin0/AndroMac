@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Signs a release APK with both Android keys, so AndroMac from GitHub and from Google Play count
 # as the same app and install over each other.
 #

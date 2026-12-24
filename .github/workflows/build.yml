@@ -459,7 +459,7 @@ jobs:
               # **Install:** or <sub>, so their update windows show the notes alone.
               files="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/AndroMac-${VERSION}"
               echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew and first steps](https://github.com/${GITHUB_REPOSITORY}#install)"; echo
-              echo "<sub><img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/v${VERSION}/docs/images/macos-apps.png\" width=\"720\" alt=\"The phone's apps in the AndroMac window on the Mac\"></sub>"; echo
+              echo "<sub><img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/v${VERSION}/docs/images/macos-apps-en.webp\" width=\"720\" alt=\"The phone's apps in the AndroMac window on the Mac\"></sub>"; echo
               echo "## What's new"; echo; echo "$en"; echo
               # Folded on the page; an app in Turkish shows this block instead of the English one.
               echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo

@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Creates a permanent self-signed code-signing certificate for the Mac app and uploads it to
 # GitHub Actions secrets.
 #

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Moves the bundled scrcpy (and the adb it ships) to its latest release: the pinned version and
 # hash in macos/scripts/fetch-scrcpy.sh and the versions in THIRD-PARTY-NOTICES.md. The hash comes
 # from the release's SHA256SUMS.txt; fetch-scrcpy.sh checks it again when the app is built.

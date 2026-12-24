@@ -126,6 +126,20 @@ The setup scripts keep their keys and passwords in `~/.andromac/` on the machine
 never in the repository. Back that directory up: a lost Android key closes the upgrade path, and
 a new Mac certificate means one more Keychain prompt for every user.
 
+### Repository secrets
+
+`gh secret list` shows the names and when each was set, never the values. The workflow uses these:
+
+| Secret | What it is | Set by |
+| --- | --- | --- |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` | the APK key from before 2.0 | `scripts/setup-android-signing.sh` |
+| `ANDROID_PLAY_KEYSTORE_BASE64`, `ANDROID_PLAY_KEYSTORE_PASSWORD` | the APK key shared with Google Play | `scripts/setup-android-signing.sh` |
+| `DEVELOPER_ID_P12_BASE64`, `DEVELOPER_ID_PASSWORD`, `DEVELOPER_ID_PROFILE_BASE64` | the Developer ID certificate and its profile | `scripts/setup-notarization.sh` |
+| `NOTARY_KEY_BASE64`, `NOTARY_KEY_ID` | the App Store Connect key for notarization | `scripts/setup-notarization.sh` |
+| `MACOS_SIGNING_P12_BASE64`, `MACOS_SIGNING_PASSWORD` | the self-signed certificate for the older updater | `scripts/setup-macos-signing.sh` |
+
+`GITHUB_TOKEN` comes with each run. A pull request from a fork sees none of the table.
+
 ## Google Play
 
 `./gradlew :app:bundleRelease -Pplay` with the release's `-Pandromac…` values writes
@@ -135,12 +149,15 @@ GitHub in what Play's rules forbid (`android/app/src/play/AndroidManifest.xml`):
 - it does not update itself, and its Updates row opens the Play page;
 - it has no automatic copy from the phone (the accessibility service and the overlay). The Quick
   Settings tile, Share and the Mac's panel still send the clipboard;
-- before notification access, SMS, the call log and contacts it says what is read and where it goes.
+- it does not read the call log, so the Mac's Calls page has the keypad without the two lists;
+- before notification access, SMS and contacts it says what is read and where it goes.
 
-Play Console asks for these declarations: SMS and the call log as cross-device synchronization, contacts as
-names for those messages and as the list to call, and the `connectedDevice` foreground service. Under Data safety, what is
+`./gradlew :app:processReleaseManifest -Pplay` shows the merged result; a debug build does not remove the permissions.
+
+Play Console asks for these declarations: SMS as cross-device synchronization, contacts as
+names for those messages, and the `connectedDevice` foreground service. Under Data safety, what is
 synced needs no entry: it goes end-to-end encrypted to the user's own Mac. "Device or other IDs" is
-declared as collected, optional, for app functionality, because iroh's servers get the phone's iroh key
+declared as collected and shared, optional, for app functionality, because iroh's servers get the phone's iroh key
 while remote access is on (PROTOCOL §7). A reviewer has no
 Mac, so add a video of the two apps working together.
 

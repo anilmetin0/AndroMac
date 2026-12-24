@@ -36,7 +36,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 19 | An identical re-post of a notification is not sent. If the title, text, actions and tier match what the Mac already shows, no message goes out; only the reconnect push resends it, silently. | `NotificationRelay.send` |
 | 20 | The ongoing status notification is re-posted only when its text changes, not on every loop cycle. | `LinkService.note` |
 | 21 | The Mac says when it goes to sleep (`sleep`, PROTOCOL §5). The phone goes to the 300 s ladder ceiling. With a cached endpoint on the known LAN, mDNS runs only every fourth attempt, or at once on the first refusal from that address, so a changed Mac port cannot strand the phone. The Mac keeps its port across listener restarts, so the cached endpoint usually still works. A network or screen event resets the ladder. | `Server.installWakeObserver` / `LinkService` / `ReconnectPolicy` |
-| 22 | The clipboard request goes to one phone, and only while its screen is on. Opening the panel asks the phone the panel shows, at most every 10 s. A phone with its screen off ignores the request, so it launches no activity and posts no notification from a pocket. | `ClipboardWatcher.requestFromPhones` / `ClipboardBridge.macAskedForClipboard` |
+| 22 | The clipboard request goes to one phone, and only while its screen is on. Opening the panel asks the phone the panel shows, at most every 2 s. A phone with its screen off ignores the request, so it launches no activity and posts no notification from a pocket. | `ClipboardWatcher.requestFromPhones` / `ClipboardBridge.macAskedForClipboard` |
 | 23 | Turning the screen on triggers a dial only on the Mac’s known LAN, or anywhere with PROTOCOL §7 on. The cached address also gets tried with a VPN active. | `LinkService` screen receiver, `dial` |
 | 24 | Only a volume or Wireless debugging setting wakes `SystemBridge`, and a media update that only changes the position schedules nothing. | `SystemBridge.settingsWatcher`, `MediaBridge.callback` |
 | 25 | A replayed notification the Mac already shows is dropped on the Mac before the icon copy and the history write, so a reconnect costs the Mac almost nothing. The histories are written at most once a second. | `NotificationMirror.show`, `ClipboardHistory.record` |
@@ -44,10 +44,11 @@ Every design decision was made against the question "who wakes up, and how often
 | 27 | SMS is read only when the Mac asks. The phone watches the SMS store only while the link is up and Messages is on, and a burst of changes becomes one `sms_changed` a second later. The Mac asks again only while its Messages page is open. | `SmsBridge.changed`, `Messages.changed` |
 | 27a | Recent calls and contacts are read only when the Calls page opens. The call log is observed only while the link is up and the switch is on; contacts are not observed. | `CallBridge`, `PhoneCalls.changed` |
 | 28 | Bluetooth calls hold one hands-free link to the selected phone while the feature is on; it is idle between calls and nothing polls it. With the feature off no link is opened. | `BluetoothCalls.bootstrap` |
-| 29 | The Mac reports its internal battery at connect and when the level or power state changes. One IOKit run-loop source serves all connected phones. | `MacPowerSource.swift` / `Server.swift` |
+| 29 | The Mac reports its internal battery at connect and when its power state changes; a new level alone waits for the next ping. One IOKit run-loop source serves all connected phones. | `MacPowerSource.swift` / `Server.swift` |
 | 30 | A live activity goes out when it starts, changes or ends, at most once every 2 s for each one (at once when someone paused or changed it), and only when a whole percent, a text or the timer itself changed. A running timer is a single message: the Mac ticks, and only while its display is awake. | `NotificationRelay.scheduleLive` / `LiveActivity.kt` |
 | 31 | The Mac's volume is watched only while a phone has its control page open. A finger on the trackpad sends at most one message per frame of the phone's display, and nothing while it rests. | `MacControl.watchSound` / `TouchPad.kt` |
 | 32 | The menu bar icon moves only when something changes: it fills when the phone connects and once when it is plugged in, a second at most. While the phone charges it shows a bolt and stands still. With Reduce Motion it never moves. | `MenuBarLabel` (`AndroMacApp.swift`) |
+| 33 | macOS says when a Focus begins or ends. The check every 15 s for the times it does not runs only with Share Do Not Disturb on, and stops while the Mac's display sleeps or its screen is locked. | `DoNotDisturb.poll` |
 
 ## Costs deliberately pushed onto the Mac
 
@@ -56,7 +57,7 @@ Every design decision was made against the question "who wakes up, and how often
   exist, and its side of the contract is the same whether the Mac has one paired device or
   several.
 - The Mac polls the clipboard. macOS posts no notification for a pasteboard change, so polling
-  `NSPasteboard.changeCount` is the only way (every 150 ms for three seconds after a key press or a click, since a copy follows one, and every 500 ms otherwise, with timer tolerance so
+  `NSPasteboard.changeCount` is the only way (every 150 ms for three seconds after a key press or a click, not after scrolling or moving the pointer, since a copy follows one, and every 500 ms otherwise, with timer tolerance so
   macOS can coalesce it). The poll is a Mach call that touches no disk, network or radio. It runs
   only while at least one phone is connected, automatic sending is on, and the display is awake
   and unlocked, so a MacBook on battery is not woken for a clipboard nobody can change. One

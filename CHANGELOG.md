@@ -26,14 +26,14 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **A new icon**, an Android phone in front of a Mac. It follows the light, dark, clear or tinted icon style of macOS 26 and later, and themed icons on Android 13 and later. Choose navy, graphite or light in Settings, on the Mac and on the phone. In the menu bar the phone is as full as your phone's battery, with a bolt on it while it charges.
 - **The phone app from a QR code.** The Mac's first launch, and the panel until a phone is paired, show a code that downloads the app on the phone. If you start on the phone, its setup shows where to get the Mac app and can send you the link.
 - **Signed and notarized.** The Mac app is signed with an Apple Developer ID and notarized by Apple, so macOS opens it without the extra step, and the Keychain stops asking after updates.
-- **A new window.** The phone has its own page with its calls, and the notification, clipboard and app pages open their settings beside the list. Settings are in new groups, the menu bar has a Phone menu, and you can pick light or dark and an accent colour. New notifications are counted in the sidebar.
+- **A new window.** The phone has its own page, and calls, notifications, clipboard and files open their settings beside the list. Every setting has one place, in the same order as on the phone, the menu bar has a Phone menu, and you can pick light or dark and an accent colour. New notifications are counted in the sidebar.
 - **A battery widget** for the desktop and Notification Center, with every paired phone's level and connection. The medium size also opens Messages, Notifications, Clipboard and Apps.
 - **Two home screen widgets on the phone.** One has the Mac's battery, what it plays, and buttons for the clipboard, files and the remote. The small one shows the battery as a ring.
 - **Macs appear as they are found.** The phone's list fills in while you look at it, and a Mac it already knows is marked.
 - **About this phone.** The phone's page shows its own home screen picture while Wireless debugging is on, and its wallpaper's colors otherwise, with its model, Android version, security update and address.
 - **Encryption ready for quantum computers.** With macOS 26 or later the keys of every connection also come from ML-KEM-1024, so traffic recorded today stays closed to a future quantum computer. The two devices also share a secret of their own, so nobody can pose as one of them by working out its key.
 - **Better protected on the Mac.** Your histories have a new random key in the Keychain, and they moved to a folder that macOS 15 and later keep other apps out of.
-- **Every license in reach.** Both apps open the license texts of what they contain from their settings.
+- **Licenses in the apps.** Both apps open the license texts of what they contain from their settings.
 - **How long the battery has left.** Beside the percentage: until full while the phone or the Mac charges, until empty otherwise. The phone's page also lists temperature and charge cycles.
 - **Updates as often as you like.** Both apps can look every day, every week or every month, or never.
 - **Feedback in one click.** Settings on the Mac and the phone open the form for a problem or an idea. AndroMac still collects no usage data.
@@ -47,13 +47,13 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Permissions one after another.** On the first launch, Allow goes through a page's permissions and turns the page when they are done. macOS asks nothing before the page that explains it.
 - **Unlock the phone from the Mac.** With its PIN saved behind Touch ID, a locked phone in another room opens when you open its screen on the Mac, and locks again when you close the window. Off by default.
 - **Report a problem** in both apps saves a report without personal data and opens the form on GitHub with the versions filled in.
-- **Several Macs without a thought.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.
+- **Several Macs.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.
 - **Touch ID after a long break.** The phone's screen and apps open on the Mac only after Touch ID or the password when you have not unlocked both devices for a while. Ask every time or never, if you prefer.
 - **Disconnect when you want.** One tap on the phone, in its notification or on the phone's page on the Mac keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a sound of your choice, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
 - **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
 - **Do Not Disturb on both.** Turn on Share Do Not Disturb, and what you switch on the phone or the Mac happens on the other too, and ends there with it.
-- **A quiet phone in meetings.** Turn on Silence the phone during calls and it goes silent while an app on the Mac uses a microphone, then rings again afterwards.
+- **A quiet phone in meetings.** Turn on Silence the phone during calls and it goes silent while an app on the Mac uses a microphone, then gets its ringer back.
 - **The phone's sound on the Mac**, without its screen.
 - Right-click the menu bar icon to ring the phone, send files, mirror its screen or mute notifications without opening the panel.
 - What you copy on the Mac leaves for the phone within about 0.15 seconds instead of up to 0.65, and a copy made while the link was down for a moment is sent when it returns. On the phone a copy is read at the first sign of it, not after a second message has had its turn.
@@ -61,6 +61,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - A button pressed on a live activity dims until the phone has answered.
 - A new notification leaves the phone 0.2 seconds sooner, also while its screen is off.
 - A long notification opens whole in the panel: title, text and buttons stay in view, and only the text scrolls, fading at its edge. A quick action no longer covers the text.
+- Corners in both apps and on the icon follow the same smooth curve as macOS.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
 - The phone's clipboard history opens a long text in place, and a link in the browser.
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
@@ -100,6 +101,11 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 - An older copy on the phone no longer replaces what you sent or copied since.
 - Choosing Bluetooth in the phone's call screen keeps the call on the Mac instead of sending it straight back.
 - The phone's screen opens in front of other windows.
+- Pictures and files dragged from Photos, Mail or a browser can be dropped on AndroMac too.
+- Files still waiting for the phone are sent after AndroMac is quit and opened again.
+- A pairing code follows the one the phone shows when the phone starts over, and a phone the Mac has forgotten says so instead of asking to pair again and again.
+- A key pressed while you type elsewhere no longer answers a pairing or file question that has just opened.
+- What a password manager copies on the Mac is marked as sensitive on the phone and stays out of its clipboard history.
 - Pairing calls over Bluetooth is no longer reported as failed on Android 13 and later, and calls that dropped out of range connect again.
 - A phone silenced for a call on the Mac gets its ringer back before the Mac sleeps or quits.
 - Putting on headphones or pressing the Mac's play key no longer starts the phone's music long after you paused it.

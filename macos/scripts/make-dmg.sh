@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Packs build/AndroMac.app into build/<name>.dmg, with the Applications link people drag it to.
 # An app signed with the Developer ID also gets its image signed, notarized by Apple and stapled,
 # so macOS opens it without asking for anything. That needs, besides build.sh's CODESIGN_*:

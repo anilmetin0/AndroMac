@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 """Moves the bundled scrcpy to its latest release: the pinned version and hash in
 macos/scripts/fetch-scrcpy.sh, and the versions THIRD-PARTY-NOTICES.md names. Reads the release
 JSON on stdin and SHA256SUMS.txt from argv[1]. Prints the new version, or nothing when current."""

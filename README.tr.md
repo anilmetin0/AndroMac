@@ -20,25 +20,61 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/macos-panel-tr.png" alt="macOS'ta AndroMac menü çubuğu paneli" width="360">
-  &nbsp;&nbsp;
-  <img src="docs/images/android-home-tr.png" alt="Android'de AndroMac ana ekranı" width="276">
+  <img src="docs/images/hero-tr.webp" alt="AndroMac bir telefonda ve bir Mac’in menü çubuğunda: telefonun pili, uygulamaları, sesi, panosu ve bildirimleri">
 </p>
 
 Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/tr/) adresinde yayınlanır.
 
 ## Özellikler
 
-- **Bildirimler ve SMS** — Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder.
-- **Dosyalar ve pano** — Finder’dan veya telefonun paylaşım menüsünden dosya gönder. Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişinde ara.
-- **Ekran yansıtma** — [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
-- **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaçını. Telefonun ekranı bu sırada boşta kalır.
-- **Canlı Etkinlikler** — Telefondaki zamanlayıcı, yol tarifi ya da teslimat Mac’in menü çubuğunda kendiliğinden belirir, bitince kaybolur.
-- **Aramalar ve ses** — Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Mac üzerinden konuşmak Bluetooth ister ve sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
-- **Mac’in kumandası** — Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
-- **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/notifications-tr.webp" alt="AndroMac’in Bildirimler sayfası: çalışan bir zamanlayıcı, altında bugünün Takvim ve Sohbet bildirimleri"><br>
+<b>Bildirimler ve SMS</b><br>
+Hangi uygulamaların bildirimlerini göreceğini seç. Mesajları Mac’ten yanıtla veya telefonun üzerinden yeni SMS gönder. Doğrulama kodunu tek tıkla kopyala.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/live-tr.webp" alt="Telefondaki çay zamanlayıcısı ve yemek siparişi Mac’in menü çubuğunun altında açık"><br>
+<b>Canlı Etkinlikler</b><br>
+Telefondaki zamanlayıcı, yol tarifi ya da teslimat Mac’in menü çubuğunda kendiliğinden belirir, bitince kaybolur.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/apps-tr.webp" alt="Mac’teki Uygulamalar sayfası, telefonun Saat uygulaması kendi penceresinde açık"><br>
+<b>Telefon uygulamaları Mac’te</b><br>
+Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaçını. Telefonun ekranı bu sırada boşta kalır.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/calls-tr.webp" alt="Mac’in menü çubuğunun altında gelen arama, reddetme ve yanıtlama düğmeleriyle"><br>
+<b>Aramalar</b><br>
+Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Mac üzerinden konuşmak Bluetooth ister ve sistem desteğine bağlıdır.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/files-tr.webp" alt="Bir fotoğraf Mac’in menü çubuğundan inen telefonun üstüne sürükleniyor"><br>
+<b>Dosyalar</b><br>
+Dosyaları Mac ekranının üst kenarına sürükle ya da Finder’dan ve telefonun paylaşım menüsünden gönder. Dosyalar iki yönde de gider.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/clipboard-tr.webp" alt="Telefondaki pano geçmişi, Mac panelindeki panonun yanında"><br>
+<b>Pano</b><br>
+Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişinde ara.
+</td>
+</tr>
+</table>
 
-Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır. Ayarını açarsan evden uzaktayken de bağlanır, VPN gerekmez. Hesap veya bulut depolama gerekmez.
+Dahası da var:
+
+- **Ekran yansıtma:** [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
+- **Mac’in kumandası:** Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
+- **Müzik ve ses:** Telefonda çalanı ve ses düzeyini Mac’ten yönet.
+- **Cihazlar ve araç takımları:** Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan ya da araç takımından izle, bulamadığın telefonu çaldır.
+
+Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, aralarındaki her şey uçtan uca
+şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır, VPN gerekmez. Hesap veya bulut depolama gerekmez.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 
@@ -103,8 +139,18 @@ android/gradlew -p android :app:assembleDebug     # → APK
 ```
 
 Xcode 27 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zincirinin tamamı, testler ve
-değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de. Ağ protokolü
-[docs/PROTOCOL.md](docs/PROTOCOL.md)'de, pil kuralları [docs/ENERGY.md](docs/ENERGY.md)'de.
+değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de.
+
+| Klasör | İçinde ne var |
+| --- | --- |
+| [`macos/`](macos) | Mac uygulaması, Paylaş eklentisi ve araç takımı, Swift ile |
+| [`android/`](android) | Android uygulaması ve testleri, Kotlin ile |
+| [`docs/`](docs) | [rehber](docs/GUIDE.tr.md), [ağ protokolü](docs/PROTOCOL.md), [pil kuralları](docs/ENERGY.md) ve [yayınlama adımları](docs/RELEASING.md) |
+| [`scripts/`](scripts) | imzalama, çeviri ve iki uygulamanın aynı protokolü konuştuğunu sınayan denetimler |
+| [`Casks/`](Casks) | Homebrew paketleri |
+
+[Düzenin tamamı](CONTRIBUTING.md#repository-layout) her parçayı anlatır. Web sitesi
+[`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) dalında.
 
 ## Diller
 

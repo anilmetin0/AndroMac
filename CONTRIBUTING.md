@@ -21,7 +21,7 @@ in Turkish are fine.
 4. Drop the file into **Report**, then write the steps that lead to the problem, what you expected and
    what happened instead.
 
-From a build of your own you can also watch the logs, see [below](#making-a-change).
+From a build of your own you can also watch the logs, see [Build](#build).
 
 Do not report a security vulnerability in an issue. Follow [SECURITY.md](SECURITY.md) instead.
 
@@ -55,10 +55,10 @@ when `VERSION` is raised; [docs/RELEASING.md](docs/RELEASING.md) describes the p
 
 ## Scope
 
-AndroMac is phones and Macs on one local network. A phone talks to one Mac at a time and can
-switch between the Macs it knows.
+AndroMac connects phones and Macs, on the local network or, once the user turns it on, from anywhere.
+A phone talks to one Mac at a time and can switch between the Macs it knows.
 
-Out of scope: MMS, RCS and access over the internet. Bluetooth call control uses macOS HFP and the
+Out of scope: MMS and RCS. Bluetooth call control uses macOS HFP and the
 phone's system Bluetooth pairing. Call audio depends on whether macOS can open the SCO channel;
 do not claim microphone or speaker support without testing both directions on hardware.
 
@@ -154,8 +154,8 @@ protocol. No periodic timer on the phone, no polling, no wakelock, and filtering
 before anything is sent. Expensive work belongs on the Mac, which is on wall power. If a change
 needs a new wakeup on the phone, say why in the pull request description.
 
-No new third-party dependencies. The Mac app has none, and the Android app has only Jetpack
-Compose with Material 3 for its screens and what those bring along. Network framework,
+No new third-party dependencies. The Mac app has only iroh. The Android app has iroh,
+Bouncy Castle and Jetpack Compose with Material 3. Network framework,
 CryptoKit, AppKit, UserNotifications, `NsdManager`, `javax.crypto` and `org.json` all ship with
 the platforms. The one exception is the `vectors` module, which runs on a plain JVM where
 `org.json` is not part of the runtime, so it declares that one dependency. Screen mirroring adds
@@ -209,6 +209,7 @@ when the cask and `VERSION` disagree, and anything in `Casks/` must pass `brew s
 
 ```
 README.md, README.tr.md            the short front page
+LICENSE                            GNU GPL v3, the license of everything from 2.0.0 on
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELOG.md
 VERSION                            the released version; raising it publishes the next stable release
 CODE_OF_CONDUCT.md                 how we treat each other, and where to report
@@ -217,6 +218,7 @@ TRADEMARKS.md                      what the name and icon may be used for
 SECURITY.md                        how to report a vulnerability
 PRODUCT.md                         who AndroMac is for and how it should look and read
 THIRD-PARTY-NOTICES.md             what the Mac package and the APK bundle, and the licenses
+THIRD-PARTY-IROH.txt               the license texts of iroh's Rust crates; both apps carry it
 Casks/andromac.rb                  Homebrew cask; its version follows VERSION, CI checks it
 Casks/andromac@nightly.rb          the cask for the nightly release, with no version to follow
 
@@ -240,6 +242,7 @@ scripts/
   pin-cask.sh                      pins the stable DMG's checksum in Casks/andromac.rb
   translations.py                  how much of each language is translated; starts a new one
   bump-scrcpy.sh                   moves the bundled scrcpy and adb to the latest release
+  iroh-licenses.py                 writes THIRD-PARTY-IROH.txt
 
 .github/
   workflows/build.yml              verify, test, build both apps, publish the release
@@ -252,7 +255,7 @@ scripts/
   dependabot.yml                   weekly updates for the actions and the Gradle plugins
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
 
-android/                           minSdk 29; Compose and Material 3 are the only dependencies
+android/                           minSdk 29; Compose, Material 3, iroh and Bouncy Castle
   app/src/main/kotlin/dev/andromac/
     core/                          platform-free: Crypto, Session, Protocol, Store, Link, Version,
                                    FileNames, NetworkInfo, MacPick, NotificationImage, Sms,
@@ -267,11 +270,13 @@ android/                           minSdk 29; Compose and Material 3 are the onl
   vectors/                         runs Crypto, Session and Protocol on a plain JVM for the scripts
     src/test/                      JVM unit tests
 
-macos/                             Swift package, swift-tools 6.2, macOS 14+, no dependencies
+macos/                             Swift package, swift-tools 6.2, macOS 14+, iroh is the only dependency
   build.sh                         builds and packages the .app, sets the version, signs it
   scripts/fetch-scrcpy.sh          fetches and verifies the bundled scrcpy and adb into vendor/
   scripts/update-strings.sh        extracts the localization keys and rewrites the .strings files
   scripts/make-dmg.sh              packs the .app into the disk image
+  scripts/measure-panel.py, measure-text.swift
+                                   measure the panel's layout and the text code (docs/PERF.md)
   ShareExtension/                  Send to Android in Finder's Share menu
   WidgetExtension/                 the battery widget; only in builds signed with a Developer ID
   Resources/                       Info.plist, en.lproj and tr.lproj, make-icon.swift
@@ -281,6 +286,7 @@ macos/                             Swift package, swift-tools 6.2, macOS 14+, no
                                    NotificationHistoryEntry, SMS, WebLink, Scrcpy, PhoneApp
   Sources/AndroMac/                the app: Server (Bonjour, handshake limits, dispatch), AppState,
                                    Store, ScreenMirror, PhoneApps, FileTransfer, the updater and the SwiftUI views
+  Sources/IrohLib/                 iroh's generated Swift file, unmodified
   Sources/SelfTest/                the vector printer and handshake responder the scripts use
   Tests/AndroMacKitTests/          Swift Testing unit tests
   Tests/Fixtures/                  recorded GitHub release JSON the update tests read

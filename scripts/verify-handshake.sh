@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # End-to-end handshake test: the REAL Session.accept (Swift) talks to the REAL Session.connect
 # (Kotlin) over loopback. The crypto vectors verify the bytes; this script verifies the
 # SEQUENCE — frame order, the verification round with the nonce commitment, the pin check,

@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms under GPLv3 section 7: see NOTICE.
 # Fetches the scrcpy release the Mac app ships for screen mirroring into macos/vendor/scrcpy:
 # scrcpy, adb (thinned to arm64), scrcpy-server and the window icon, checked against the pinned SHA-256 first.
 # build.sh bundles them when the directory exists. Bump VERSION and SHA256 together; the hash is

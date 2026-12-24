@@ -17,11 +17,11 @@ People who use an Android phone with a Mac and install AndroMac themselves from 
 
 ## Product Purpose
 
-Keeps an Android phone and a Mac in sync over Wi-Fi or the user’s VPN: battery, notifications, clipboard, media, files, SMS, calls and screen mirroring. Success means the user stops noticing the two devices are separate: a copy on one is on the other, a notification on the phone is on the Mac, without opening anything.
+Keeps an Android phone and a Mac in sync over Wi-Fi, and from other networks once the user turns that on: battery, notifications, clipboard, media, files, SMS, calls and screen mirroring. Success means the user stops noticing the two devices are separate: a copy on one is on the other, a notification on the phone is on the Mac, without opening anything.
 
 ## Positioning
 
-No account or cloud service. Devices pair and sync directly with end-to-end encryption over Wi-Fi or the user’s VPN, such as Tailscale. Free and open source. Built for the lowest possible energy use on the phone (no periodic timers there; the Mac drives keep-alive).
+No account or cloud service. Devices pair and sync directly with end-to-end encryption over Wi-Fi. Away from home they use iroh once it is turned on, or the user’s own VPN. Free and open source. Built for the lowest possible energy use on the phone (no periodic timers there; the Mac drives keep-alive).
 
 ## Operating Context
 
@@ -33,7 +33,7 @@ No account or cloud service. Devices pair and sync directly with end-to-end encr
 
 - Features: see README.md Features list; docs/GUIDE.md explains each setting.
 - Several phones per Mac and several Macs per phone.
-- Pairing starts on Wi-Fi. A paired phone learns the Mac’s VPN addresses and can also use an address entered by the user.
+- Pairing starts on Wi-Fi. A paired phone learns the Mac’s VPN addresses, can use an address entered by the user, and reaches the Mac over iroh when that is on.
 - Every user-facing string exists in English and Turkish on both platforms (macOS Localizable.strings checked by `update-strings.sh --check`).
 - Updates install themselves (GitHub releases, Homebrew on Mac).
 
@@ -44,7 +44,7 @@ No account or cloud service. Devices pair and sync directly with end-to-end encr
 
 ## Evidence on Hand
 
-- Screenshots: docs/images/macos-panel.png, docs/images/android-home.png (current, pre-redesign).
+- Screenshots: docs/images, all rendered from the apps with sample data.
 - No testimonials, user counts or benchmarks beyond the GitHub badges; do not invent any.
 
 ## Product Principles
@@ -53,7 +53,7 @@ No account or cloud service. Devices pair and sync directly with end-to-end encr
 2. Native over custom: each platform looks and behaves like its own system apps.
 3. Nothing happens behind the user's back: every permission and background action is explained where it is asked for.
 4. Quiet by default: no notifications, prompts or focus changes the user did not cause.
-5. Works on Wi-Fi without internet. Away from home, paired devices use the user’s VPN.
+5. Works on Wi-Fi without internet. Away from home, paired devices use iroh, off until the user turns it on, or the user’s VPN.
 
 ## Accessibility & Inclusion
 
