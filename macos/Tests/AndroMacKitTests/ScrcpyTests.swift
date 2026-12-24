@@ -10,11 +10,6 @@ struct ScrcpyTests {
     @Test func resolutionPreferences() {
         typealias Size = Scrcpy.Resolution
         #expect([0, 1920, 1280, 1024].compactMap(Size.init(rawValue:)) == [.native, .high, .balanced, .battery])
-        #expect(Size.native.arguments(displayPixels: 1500).isEmpty)
-        #expect(Size.automatic.arguments(displayPixels: 1500) == ["--max-size=1500"])
-        #expect(Size.high.arguments(displayPixels: 1500) == ["--max-size=1920"])
-        #expect(Size.balanced.arguments(displayPixels: 1500) == ["--max-size=1280", "--video-bit-rate=4M", "--max-fps=60"])
-        #expect(Size.battery.arguments(displayPixels: 1500) == ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"])
     }
 
     @Test func qualityMigrationAndCapabilities() throws {
@@ -27,9 +22,24 @@ struct ScrcpyTests {
         #expect(phone.codecs == ["h264", "h265"])
         for profile in Scrcpy.Resolution.allCases {
             defaults.set(profile.rawValue, forKey: "mirrorMaxSize")
-            let q = Scrcpy.Quality.load(defaults)
-            #expect(q.arguments(displayPixels: 1600, capabilities: phone) == profile.arguments(displayPixels: 1600) + ["--stay-awake"])
+            let picture = switch profile {
+            case .automatic: ["--max-size=1600", "--video-bit-rate=16M", "--video-codec=h265"]
+            case .native: ["--video-bit-rate=32M", "--video-codec=h265"]      // every pixel and every frame
+            case .high: ["--max-size=1920", "--video-bit-rate=16M", "--video-codec=h265"]
+            case .balanced: ["--max-size=1280", "--video-bit-rate=4M", "--max-fps=60"]
+            case .battery: ["--max-size=1024", "--video-bit-rate=2M", "--max-fps=30"]
+            }
+            #expect(Scrcpy.Quality.load(defaults).arguments(displayPixels: 1600, capabilities: phone) == picture + ["--stay-awake"])
         }
+        // A phone without H.265 gets what it has.
+        #expect(Scrcpy.Quality(profile: .native).arguments(displayPixels: 1600, capabilities: .init(display: "", encoders: ""))
+            == ["--video-bit-rate=32M", "--stay-awake"])
+        // A preset saved by an older version means what it means today.
+        var older = Scrcpy.Quality(profile: .native)
+        (older.mbps, older.codec, older.awake) = (8, "h264", false)
+        defaults.set(try JSONEncoder().encode(older), forKey: "mirrorQuality")
+        #expect(Scrcpy.Quality.load(defaults).arguments(displayPixels: 1600, capabilities: phone) == ["--video-bit-rate=32M", "--video-codec=h265"])
+        defaults.removeObject(forKey: "mirrorQuality")
         defaults.set(false, forKey: "mirrorAudio")
         defaults.set(false, forKey: "mirrorStayAwake")
         defaults.set(true, forKey: "mirrorScreenOff")
