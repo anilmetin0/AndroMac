@@ -546,7 +546,7 @@ sorun var demektir; bir issue aç. Ayrıntılar [ENERGY.md](ENERGY.md)'de (İngi
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="images/android-setup.png" alt="Android'de kurulum, Gerekli izinler" width="230"></td>
-<td colspan="2" align="center"><img src="images/macos-welcome.png" alt="macOS'ta karşılama penceresi, Erişime izin ver" width="380"></td>
+<td colspan="2" align="center"><img src="images/macos-welcome.png" alt="macOS'ta karşılama penceresi" width="380"></td>
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="images/android-pairing.png" alt="Android'de eşleştirme kodu" width="230"></td>

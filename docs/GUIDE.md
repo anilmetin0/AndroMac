@@ -546,7 +546,7 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="images/android-setup.png" alt="The setup on Android, Required permissions" width="230"></td>
-<td colspan="2" align="center"><img src="images/macos-welcome.png" alt="The welcome window on macOS, Allow access" width="380"></td>
+<td colspan="2" align="center"><img src="images/macos-welcome.png" alt="The welcome window on macOS" width="380"></td>
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="images/android-pairing.png" alt="The pairing code on Android" width="230"></td>
