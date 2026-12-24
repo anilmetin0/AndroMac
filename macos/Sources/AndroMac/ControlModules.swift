@@ -415,7 +415,10 @@ struct SoundModule: View {
                 Button(action: toggle) {
                     HStack(spacing: Theme.Space.small) {
                         SectionTitle("Sound")
+                        // Centred over the round button below it; at the edge its plate stuck out past
+                        // that button and touched it.
                         SectionChevron(open: expanded, lit: hovered)
+                            .padding(.trailing, (IconButton.side - SectionChevron.glyph) / 2)
                     }
                     .frame(height: 20)
                     // Only the arrow lights up: a Control Center module's own title has no highlight.
@@ -423,6 +426,7 @@ struct SoundModule: View {
                 }
                 .buttonStyle(.plain)
             }
+            .padding(.bottom, Theme.Space.tight)
             .accessibilityLabel("Sound")
             .accessibilityValue(expanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             HStack(spacing: Theme.Space.small) {
@@ -440,8 +444,8 @@ struct SoundModule: View {
         .padding(.horizontal, Theme.cardInset)
         // The system's own Sound menu: the title's middle 20 points under the edge, the slider's 25
         // under that. The round button is taller than the slider, so its row needs no more below it.
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.top, Theme.Space.small)
+        .padding(.bottom, Theme.Space.small)
         // Uncovered by the card as it grows, never drawn over the list that is still moving away.
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))

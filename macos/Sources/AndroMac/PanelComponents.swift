@@ -152,6 +152,8 @@ private struct SwipeToRemove: ViewModifier {
     @State private var rest: CGFloat = DemoMode.swiped ? -Self.reveal : 0
     /// The live swipe on top of it.
     @State private var delta: CGFloat = 0
+    /// Has moved once: Clear stays behind it from then on, so it also leaves with the row's way back.
+    @State private var swiped = DemoMode.swiped
     @State private var monitor: Any?
     @State private var removing = false
     @State private var shown = Glide.Shown()
@@ -194,7 +196,8 @@ private struct SwipeToRemove: ViewModifier {
                 }
             }
             .background(alignment: .trailing) {
-                Button(action: remove) {
+                // Built with the first swipe: at rest every row of the list carried a button nobody saw.
+                if swiped { Button(action: remove) {
                     Text("Clear")
                         .font(Theme.Font.label.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -216,7 +219,7 @@ private struct SwipeToRemove: ViewModifier {
                 .padding(.top, room.top)
                 .padding(.bottom, room.bottom)
                 .opacity(min(1, -offset / Self.reveal))
-                .accessibilityHidden(rest == 0)
+                .accessibilityHidden(rest == 0) }
             }
             // The pointer: a drag that starts sideways. A vertical one is left to the list's scroll.
             .simultaneousGesture(
@@ -301,6 +304,7 @@ private struct SwipeToRemove: ViewModifier {
 
     /// Takes the row up where it is on the screen, also half way through an animation.
     private func grab() {
+        swiped = true
         if abs(shown.x - rest) > 0.5 { withAnimation(Glide.halt) { rest = shown.x } }
     }
 
@@ -340,6 +344,7 @@ private struct SwipeToRemove: ViewModifier {
 /// An icon button with its tooltip and VoiceOver label: a circle under the pointer, as the
 /// controls inside Control Center's modules.
 struct IconButton: View {
+    static let side: CGFloat = 28
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let symbol: String
     let label: String
@@ -349,7 +354,7 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             glyph
-                .frame(width: 28, height: 28)
+                .frame(width: Self.side, height: Self.side)
                 .contentShape(Circle())
                 .hoverCircle()
         }
@@ -857,6 +862,7 @@ struct NotificationRow: View {
 
     @State private var copied: String?
     @State private var hovered = false
+    @State private var visited = false
     /// The × sits half outside the card: under the pointer it keeps itself shown, or moving onto
     /// it left the card and took it away.
     @State private var cornerHovered = false
@@ -879,7 +885,7 @@ struct NotificationRow: View {
         // it; Copy text is in the card, its ⋯ menu and the right click.
         .contentShape(Rectangle())
         .gesture(TapGesture().onEnded(tapped))
-        .onHover { hovered = $0 }
+        .onHover { hovered = $0; if $0 { visited = true } }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
         // One view folded and opened, so the thumbnail itself grows into the picture.
         .overlay(alignment: .topLeading) {
@@ -998,19 +1004,24 @@ struct NotificationRow: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: open ? .top : .center)
-        // The last line fades out before the quick action instead of showing through it.
+        // The last line fades out before the quick action instead of showing through it. Only a row
+        // the pointer has been on needs it.
         .mask {
-            Color.black.padding(-Self.cardPadH)
-                .overlay(alignment: .bottomTrailing) {
-                    HStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 24)
-                        Color.black.frame(width: quickWidth + quickInset + Theme.Space.tight)
+            if visited {
+                Color.black.padding(-Self.cardPadH)
+                    .overlay(alignment: .bottomTrailing) {
+                        HStack(spacing: 0) {
+                            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+                            Color.black.frame(width: quickWidth + quickInset + Theme.Space.tight)
+                        }
+                        .frame(height: Theme.Size.quickAction)
+                        .opacity(quickShown ? 1 : 0)
+                        .blendMode(.destinationOut)
                     }
-                    .frame(height: Theme.Size.quickAction)
-                    .opacity(quickShown ? 1 : 0)
-                    .blendMode(.destinationOut)
-                }
-                .compositingGroup()
+                    .compositingGroup()
+            } else {
+                Rectangle().padding(-Self.cardPadH)
+            }
         }
         // Notification Center's quick action under the pointer: the first action, or the link, at the
         // card's bottom right. It takes the end of the last line; the title, the time and the lines

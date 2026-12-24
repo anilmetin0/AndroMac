@@ -89,7 +89,6 @@ struct RecentApps: View {
                                     SectionChevron(lit: hovered)
                                 }
                                 .contentShape(Rectangle())
-                                .hoverHighlight()
                             }
                             .buttonStyle(.plain)
                         }

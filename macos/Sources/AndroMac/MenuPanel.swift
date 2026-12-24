@@ -530,8 +530,8 @@ struct MenuPanel: View {
                 SectionTitle(title, count: count)
                 SectionChevron(open: grown.wrappedValue, lit: hovered)
             }
+            // Only its buttons light up, as over a group in Notification Center.
             .contentShape(Rectangle())
-            .hoverHighlight()
         }
         .buttonStyle(.plain)
         .contextMenu {

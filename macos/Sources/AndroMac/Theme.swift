@@ -31,11 +31,11 @@ enum Theme {
     /// The app's three motions, so that everything under the pointer answers alike.
     enum Motion {
         /// Highlights and controls that come and go with the pointer.
-        static let hover = Animation.easeInOut(duration: 0.15)
+        static let hover = Animation.easeInOut(duration: 0.12)
         /// A control that changes size or place.
-        static let move = Animation.snappy(duration: 0.28)
+        static let move = Animation.snappy(duration: 0.24)
         /// Rows and sections that open, close or leave.
-        static let unfold = Animation.spring(duration: 0.35, bounce: 0.08)
+        static let unfold = Animation.spring(duration: 0.28, bounce: 0.05)
     }
 
     /// One spacing scale, 4-point based. Control Center density: tight inside a group, one step
