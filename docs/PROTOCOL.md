@@ -120,8 +120,28 @@ dh1         = ECDH(e_A, e_B) || kem
   `AndroMac/v4`. `c_B`, the SAS, the frames and their AES-256-GCM stay the same.
 - `kem_pub_A` belongs to one connection, as `e_pub_A` does.
 
-Who the two are is still proven with P-256 keys. That is enough against a recording: forging an
-identity takes a quantum computer at the time of the connection.
+#### The shared secret
+
+The static keys are P-256, so a quantum computer that exists at the time of a connection could work out a
+private one from its public half and pose as that device. From the second connection on, both sides therefore
+also prove a secret that no public key gives away:
+
+```
+secret = HKDF-SHA384( ikm = the Mac's own 32 random bytes, info = "AndroMac pair" || s_pub_A, 32 )
+prk    = HKDF-Extract( salt = transcript, ikm = dh1 || dh2 || dh3 || secret )
+```
+
+- The Mac puts `secret` (Base64) into its `hello` in a session made with 4 whose keys did not contain it yet,
+  never in one made with 3. The phone keeps it with the pinned key, wrapped by its Keystore, and uses it with that
+  Mac from the next connection on. It is used only with a pinned Mac, so a first contact never has it.
+- The phone does not say whether it used it. The Mac tries message 3b with it and then without.
+- A phone whose message 3b opened with it is marked on the Mac. From then on its key alone is not enough: without
+  the secret the handshake ends as a first contact, with a code to compare. That is also what a phone that has
+  forgotten this Mac sees when it pairs again; approving it clears the mark.
+- The Mac works the secret out anew each time and stores nothing per phone. A Mac that has lost its random bytes
+  but not its key has to be forgotten on the phone and paired again.
+
+Pairing itself rests on the code the user compares (§3), not on the strength of P-256.
 
 The phone always dials with 4. A Mac that only knows 3 (macOS 14 and 15, AndroMac 1.x) closes the
 connection instead of sending message 2, and the phone then dials that address again with 3. A timeout

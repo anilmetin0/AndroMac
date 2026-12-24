@@ -31,7 +31,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Two home screen widgets on the phone.** One has the Mac's battery, what it plays, and buttons for the clipboard, files and the remote. The small one shows the battery as a ring.
 - **Macs appear as they are found.** The phone's list fills in while you look at it, and a Mac it already knows is marked.
 - **About this phone.** The phone's page shows its own home screen picture while Wireless debugging is on, and its wallpaper's colors otherwise, with its model, Android version, security update and address.
-- **Encryption ready for quantum computers.** With macOS 26 or later the keys of every connection also come from ML-KEM-1024, so traffic recorded today stays closed to a future quantum computer.
+- **Encryption ready for quantum computers.** With macOS 26 or later the keys of every connection also come from ML-KEM-1024, so traffic recorded today stays closed to a future quantum computer. The two devices also share a secret of their own, so nobody can pose as one of them by working out its key.
+- **Better protected on the Mac.** Your histories have a new random key in the Keychain, and they moved to a folder that macOS 15 and later keep other apps out of.
 - **Every license in reach.** Both apps open the license texts of what they contain from their settings.
 - **How long the battery has left.** Beside the percentage: until full while the phone or the Mac charges, until empty otherwise. The phone's page also lists temperature and charge cycles.
 - **Feedback in one click.** Settings on the Mac and the phone open the form for a problem or an idea. AndroMac still collects no usage data.

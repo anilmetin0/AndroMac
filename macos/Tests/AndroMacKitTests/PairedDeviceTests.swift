@@ -186,6 +186,14 @@ struct PairedDeviceTests {
 
     // MARK: remote access
 
+    /// Losing this on the way to disk would let the phone's key alone in again.
+    @Test func provenSurvivesTheDisk() throws {
+        var device = PairedDevice(key: Data(repeating: 4, count: 65), name: "Pixel")
+        #expect(!device.proven)
+        device.proven = true
+        #expect(try JSONDecoder().decode(PairedDevice.self, from: JSONEncoder().encode(device)).proven)
+    }
+
     @Test func remoteIDIsExactly64HexDigits() {
         #expect(PairedDevice.remoteID(hex: String(repeating: "0a", count: 32)) == Data(repeating: 0x0A, count: 32))
         for bad in ["", String(repeating: "0a", count: 31), String(repeating: "0a", count: 33),

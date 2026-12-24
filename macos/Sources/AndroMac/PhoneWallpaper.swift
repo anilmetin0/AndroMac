@@ -16,9 +16,7 @@ final class PhoneWallpaper: ObservableObject {
     @Published private var images: [String: NSImage] = [:]
     private var asked: Set<String> = []
 
-    private static let folder = FileManager.default
-        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("AndroMac/wallpapers", isDirectory: true)
+    private static let folder = Store.folder.appendingPathComponent("wallpapers", isDirectory: true)
 
     private static func file(_ id: String) -> URL {
         folder.appendingPathComponent(SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined())

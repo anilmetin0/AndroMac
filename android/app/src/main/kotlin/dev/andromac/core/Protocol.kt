@@ -104,6 +104,10 @@ object Protocol {
     }
 
     /** [connect]: the user tapped Connect, which lets the phone in even where the Mac paused it. */
+    /** The shared secret in the Mac's `hello`: 32 bytes, or nothing. */
+    fun readSecret(hello: JSONObject): ByteArray? =
+        runCatching { Base64.decode(hello.optString("secret")) }.getOrNull()?.takeIf { it.size == 32 }
+
     fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)

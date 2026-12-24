@@ -13,10 +13,10 @@ import Network
 private final class State: @unchecked Sendable {
     private let lock = NSLock()
     private var _round = 0
-    private var _pinned: [Data] = []
+    private var _pinned: [Session.Pin] = []
 
     func nextRound() -> Int { lock.lock(); defer { lock.unlock() }; _round += 1; return _round }
-    var pinned: [Data] {
+    var pinned: [Session.Pin] {
         get { lock.lock(); defer { lock.unlock() }; return _pinned }
         set { lock.lock(); _pinned = newValue; lock.unlock() }
     }
@@ -25,9 +25,10 @@ private final class State: @unchecked Sendable {
 /// How many data frames to pass in each direction. Must be >1 to exercise the counter logic.
 let messageCount = 12
 
-func runHandshakeResponder(port: UInt16, timeout: TimeInterval = 30) {
+func runHandshakeResponder(port: UInt16, rounds: Int, timeout: TimeInterval = 30) {
     let queue = DispatchQueue(label: "dev.andromac.selftest")
     let staticKey = try! P256.KeyAgreement.PrivateKey(rawRepresentation: Data(repeating: 0x22, count: 32))
+    let secret = Data(repeating: 0x33, count: 32)
     let state = State()
     let done = DispatchSemaphore(value: 0)
 
@@ -42,12 +43,14 @@ func runHandshakeResponder(port: UInt16, timeout: TimeInterval = 30) {
             let round = state.nextRound()
             do {
                 let session = try await Session.accept(
-                    connection: conn, queue: queue, staticKey: staticKey,
-                    peerName: "SelfTest", pinnedKeys: state.pinned
+                    connection: conn, queue: queue, staticKey: staticKey, secret: secret,
+                    peerName: "SelfTest", pins: state.pinned
                 )
-                print("round\(round)=connected sas=\(session.sas)")
+                print("round\(round)=connected sas=\(session.sas) secret=\(session.knowsSecret)")
+                if session.knowsSecret { state.pinned = [.init(key: session.peerStaticPub, proven: true)] }
                 try await session.send([
                     "t": "hello", "name": "SelfTestMac", "platform": "macos", "proto": 3,
+                    "secret": Crypto.pairSecret(secret, phone: session.peerStaticPub).base64EncodedString(),
                 ])
 
                 // Counter progression: a SINGLE message never pushes the nonce past 1. A counter
@@ -67,16 +70,16 @@ func runHandshakeResponder(port: UInt16, timeout: TimeInterval = 30) {
                 let type = last["t"] as? String ?? "?"
                 print("round\(round)_recv=\(type) text=\(last["text"] as? String ?? "")")
                 await session.close()
-                done.signal()
             } catch let WireError.untrusted(key, _, sas, isFirstDevice) {
                 print("round\(round)=untrusted sas=\(sas) first=\(isFirstDevice)")
                 print("round\(round)_peerkey=\(key.map { String(format: "%02x", $0) }.joined())")
-                state.pinned.append(key)    // simulate the user's approval
+                if state.pinned.isEmpty { state.pinned = [.init(key: key, proven: false)] }    // simulate the user's approval
             } catch {
                 // Expected on the wrong-pin round (the phone hangs up before message 3); the
-                // test ends on the connected round or on the timeout.
+                // test ends after the last round or on the timeout.
                 print("round\(round)=error \(error.localizedDescription)")
             }
+            if round >= rounds { done.signal() }
         }
     }
 

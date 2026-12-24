@@ -17,13 +17,19 @@ public actor Session {
 
     public nonisolated let peerStaticPub: Data
     public nonisolated let sas: String
+    public nonisolated let suite: Crypto.Suite
+    /// The phone has shown that it knows `Crypto.pairSecret`.
+    public nonisolated let knowsSecret: Bool
 
-    private init(wire: Wire, sendKey: SymmetricKey, recvKey: SymmetricKey, peerStaticPub: Data, sas: String) {
+    private init(wire: Wire, sendKey: SymmetricKey, recvKey: SymmetricKey, peerStaticPub: Data, sas: String,
+                 suite: Crypto.Suite, knowsSecret: Bool) {
         self.wire = wire
         self.sendKey = sendKey
         self.recvKey = recvKey
         self.peerStaticPub = peerStaticPub
         self.sas = sas
+        self.suite = suite
+        self.knowsSecret = knowsSecret
     }
 
     /// Returns the plaintext size in bytes (for the traffic counters; the content is never logged).
@@ -73,7 +79,14 @@ public actor Session {
 
     // MARK: handshake (role B)
 
-    /// docs/PROTOCOL.md §2. If the peer's static key is not among `pinnedKeys`, throws
+    /// A phone this Mac trusts. `proven`: it has shown that it knows the shared secret, so from then on its
+    /// key alone is not enough.
+    public struct Pin: Sendable {
+        let key: Data, proven: Bool
+        public init(key: Data, proven: Bool) { self.key = key; self.proven = proven }
+    }
+
+    /// docs/PROTOCOL.md §2. If the peer's static key is not among `pins`, throws
     /// `WireError.untrusted` and the connection is closed — the caller can then show the SAS to the
     /// user and pin it.
     ///
@@ -86,8 +99,9 @@ public actor Session {
         connection: NWConnection,
         queue: DispatchQueue,
         staticKey: P256.KeyAgreement.PrivateKey,
+        secret: Data,
         peerName: String,
-        pinnedKeys: [Data]
+        pins: [Pin]
     ) async throws -> Session {
         let wire = Wire(connection)
 
@@ -148,14 +162,22 @@ public actor Session {
                 + (try Crypto.ecdh(eph, peerStatic))             // dh2: A's identity
                 + dh3
 
-            let kA2B = suite.hkdf(salt: transcript, ikm: ikm, info: "AndroMac a2b")
-            let kB2A = suite.hkdf(salt: transcript, ikm: ikm, info: "AndroMac b2a")
+            func directionKeys(_ shared: Data) -> (a2b: SymmetricKey, b2a: SymmetricKey) {
+                (suite.hkdf(salt: transcript, ikm: ikm + shared, info: "AndroMac a2b"),
+                 suite.hkdf(salt: transcript, ikm: ikm + shared, info: "AndroMac b2a"))
+            }
 
-            // 3b. A -> B verification (transcript || n_A), 4. B -> A verification (transcript || n_B)
-            let theirs: Data
-            do {
-                theirs = try Crypto.open(kA2B, 0, try await wire.readFrame())
-            } catch {
+            // 3b. A -> B verification (transcript || n_A), 4. B -> A verification (transcript || n_B).
+            // Whether the phone mixed in the shared secret shows only in which keys open its message.
+            let message = try await wire.readFrame()
+            var keys = directionKeys(suite == .hybrid ? Crypto.pairSecret(secret, phone: sPubA) : Data())
+            var opened = try? Crypto.open(keys.a2b, 0, message)
+            let knowsSecret = suite == .hybrid && opened != nil
+            if opened == nil, suite == .hybrid {
+                keys = directionKeys(Data())
+                opened = try? Crypto.open(keys.a2b, 0, message)
+            }
+            guard let theirs = opened else {
                 throw WireError.protocolError("verification round failed — no key agreement, or a MITM")
             }
             guard theirs.count == transcript.count + Crypto.nonceLen,
@@ -163,7 +185,7 @@ public actor Session {
                 throw WireError.protocolError("transcript mismatch — MITM suspected")
             }
             let nA = Data(theirs.suffix(Crypto.nonceLen))
-            try await wire.writeFrame(try Crypto.seal(kB2A, 0, transcript + nB))
+            try await wire.writeFrame(try Crypto.seal(keys.b2a, 0, transcript + nB))
 
             // From here on the peer has proven that it holds the s_A private key.
             let sas = Crypto.sas(transcript: transcript, nA: nA, nB: nB)
@@ -171,14 +193,17 @@ public actor Session {
             // the match is the first entry or the last. The keys are public, so this is hygiene
             // rather than a defence, and it is cheap enough to keep.
             var trusted = false
-            for pinned in pinnedKeys where Crypto.constantTimeEquals(pinned, sPubA) { trusted = true }
+            // A phone that has proven the secret before and now comes without it has forgotten this Mac,
+            // or is somebody who worked out its key: either way the code decides again.
+            for pin in pins where Crypto.constantTimeEquals(pin.key, sPubA) { trusted = knowsSecret || !pin.proven }
             guard trusted else {
                 throw WireError.untrusted(
-                    peerKey: sPubA, peerName: peerName, sas: sas, isFirstDevice: pinnedKeys.isEmpty
+                    peerKey: sPubA, peerName: peerName, sas: sas, isFirstDevice: pins.isEmpty
                 )
             }
 
-            return Session(wire: wire, sendKey: kB2A, recvKey: kA2B, peerStaticPub: sPubA, sas: sas)
+            return Session(wire: wire, sendKey: keys.b2a, recvKey: keys.a2b, peerStaticPub: sPubA, sas: sas,
+                           suite: suite, knowsSecret: knowsSecret)
         } catch {
             await wire.close()
             throw error

@@ -40,6 +40,7 @@ class Session internal constructor(
     private val recvKey: ByteArray,
     val peerStaticPub: ByteArray,
     val sas: String,
+    val suite: Crypto.Suite = Crypto.Suite.CLASSIC,
 ) : AutoCloseable {
 
     private var sendCounter = 1L      // 0 was consumed by the confirmation round
@@ -123,6 +124,9 @@ class Session internal constructor(
          * handshake completes, the peer proves its key, and the exception carries the SAS to
          * show; the socket is closed either way.
          *
+         * [secretFor] returns what the pinned Mac shared with this phone over an earlier session, if
+         * anything: with [Crypto.Suite.HYBRID] it goes into the keys, and only that Mac can answer them.
+         *
          * [OlderPeerException] can only come with [Crypto.Suite.HYBRID]. Whether to go on without
          * ML-KEM is the caller's call: never with a Mac that has done it before.
          */
@@ -133,6 +137,7 @@ class Session internal constructor(
             staticPubBytes: ByteArray,
             peerName: String,
             suite: Crypto.Suite,
+            secretFor: (mac: ByteArray) -> ByteArray? = { null },
             pinnedKeyFor: (claimed: ByteArray) -> ByteArray?,
         ): Session {
             val input = DataInputStream(socket.getInputStream().buffered())
@@ -195,7 +200,8 @@ class Session internal constructor(
             val transcript = suite.digest(offerA, offerB, ctB, ctA)
             val ikm = dh1 +
                 Crypto.ecdh(staticPriv, peerEph) +             // dh2: identity of A
-                dh3
+                dh3 +
+                (secretFor(sPubB).takeIf { pinned != null && kem != null } ?: ByteArray(0))
             val sendKey = Crypto.hkdf(transcript, ikm, "AndroMac a2b", 32, suite.mac)
             val recvKey = Crypto.hkdf(transcript, ikm, "AndroMac b2a", 32, suite.mac)
 
@@ -228,7 +234,7 @@ class Session internal constructor(
                 throw UntrustedPeerException(sPubB, peerName, sas, pinMismatch = false)
             }
 
-            return Session(socket, input, output, sendKey, recvKey, sPubB, sas)
+            return Session(socket, input, output, sendKey, recvKey, sPubB, sas, suite)
         }
     }
 }

@@ -21,6 +21,11 @@ import java.net.Socket
  *  2. A different key pinned -> the phone must stop before sending its static key (no SAS).
  *  3. The learned key pinned -> the session must come up, hello must arrive, and a message
  *     must go out.
+ *
+ * Three more with ML-KEM, for the secret the Mac's hello carried:
+ *  4. With it -> the session must come up, and the Mac knows from then on that this phone has it.
+ *  5. Without it -> the right key alone must no longer do: the Mac asks to pair again.
+ *  6. With a wrong one -> the Mac must hang up.
  */
 fun runHandshakeClient(host: String, port: Int, suite: Crypto.Suite) {
     val priv = privateFromScalar(ByteArray(32) { 0x11 })
@@ -58,11 +63,13 @@ fun runHandshakeClient(host: String, port: Int, suite: Crypto.Suite) {
     }
 
     // Round 3 — pinned
-    connect(host, port) { socket ->
-        Session.connect(socket, priv, pub, "SelfTestMac", suite, pinnedKeyFor = { pinned }).use { session ->
-            println("round3=connected sas=${session.sas}")
+    var secret: ByteArray? = null
+    fun pinnedRound(round: Int, known: ByteArray?) = connect(host, port) { socket ->
+        Session.connect(socket, priv, pub, "SelfTestMac", suite, secretFor = { known }, pinnedKeyFor = { pinned }).use { session ->
+            println("round$round=connected sas=${session.sas}")
             val hello = session.receive()
-            println("round3_hello=${hello.optString("t")} name=${hello.optString("name")}")
+            secret = Protocol.readSecret(hello)
+            println("round${round}_hello=${hello.optString("t")} name=${hello.optString("name")}")
 
             // Counter progression: MESSAGE_COUNT frames in each direction. A single message
             // never pushes the nonce past 1; a counter bug shows up on the Nth message, not
@@ -71,15 +78,21 @@ fun runHandshakeClient(host: String, port: Int, suite: Crypto.Suite) {
             for (i in 1..MESSAGE_COUNT) {
                 received += session.receive().optInt("seq", -1)
             }
-            println("round3_seq=${received.joinToString(",")}")
+            println("round${round}_seq=${received.joinToString(",")}")
             for (i in 1..MESSAGE_COUNT) {
                 session.send(JSONObject().put("t", "pong").put("seq", i))
             }
 
             session.sendJson(Protocol.Clipboard("merhaba mac").json())
-            println("round3_sent=clipboard")
+            println("round${round}_sent=clipboard")
             Thread.sleep(300)      // give the responder time to read
         }
+    }
+    pinnedRound(3, null)
+    if (suite != Crypto.Suite.HYBRID) return
+    pinnedRound(4, secret)
+    for ((round, known) in listOf(5 to null, 6 to ByteArray(32))) {
+        println("round$round=" + runCatching { pinnedRound(round, known) }.fold({ "UNEXPECTED_SUCCESS" }, { "refused" }))
     }
 }
 

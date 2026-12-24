@@ -30,8 +30,7 @@ final class FileHistory: ObservableObject {
     /// Where each file is now; one that is missing was deleted or is on a drive that is not here.
     @Published private(set) var found: [UUID: URL] = [:]
 
-    private let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("AndroMac/files.json")
+    private let url = Store.folder.appendingPathComponent("files.json")
     private lazy var writer = HistoryWriter(url: url)
     /// Nothing is written before the file was read, or what came first would replace the stored list.
     private var loaded = false

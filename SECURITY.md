@@ -87,6 +87,14 @@ Out of scope:
   is a finding.
 - ML-KEM needs macOS 26 on the Mac. With macOS 14 and 15 the key exchange is P-256 alone. A Mac that
   has used ML-KEM once is refused without it, and getting around that is a finding.
+- With ML-KEM, the two devices also prove a shared 256-bit secret from their second connection on
+  ([PROTOCOL.md](docs/PROTOCOL.md) §2), so a static P-256 key alone no longer proves who somebody is.
+  Getting past the Mac without it, other than through a pairing the user approves, is a finding.
+- What the Mac keeps (histories, pictures, wallpapers, the list of files) is sealed with AES-256-GCM under a
+  key from 32 random bytes in the Keychain. App icons are not sealed. In a build signed by the team all of it
+  is in the app group's folder, which macOS 15 and later close to other programs until the user allows it.
+- macOS keeps its own copy of the notifications it shows, as it does for every app. Since macOS 15 a program
+  needs Full Disk Access to read that one.
 - If the Android Keystore refuses to wrap the key, which some devices do, the key is stored
   unwrapped in the app's private storage, so the phone can still pair.
 - The phone's PIN, saved only if the user turns on unlocking from the Mac, is in the data protection

@@ -13,10 +13,10 @@ import Foundation
 
 setvbuf(stdout, nil, _IONBF, 0)   // no buffering: output must survive even a crash
 
-// `andromac-selftest handshake <port>` — end-to-end handshake responder
-if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "handshake",
-   let port = UInt16(CommandLine.arguments[2]) {
-    runHandshakeResponder(port: port)
+// `andromac-selftest handshake <port> <rounds>` — end-to-end handshake responder
+if CommandLine.arguments.count > 3, CommandLine.arguments[1] == "handshake",
+   let port = UInt16(CommandLine.arguments[2]), let rounds = Int(CommandLine.arguments[3]) {
+    runHandshakeResponder(port: port, rounds: rounds)
     exit(0)
 }
 
