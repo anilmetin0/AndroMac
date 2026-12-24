@@ -69,7 +69,7 @@ enum Theme {
         /// a full-width line of text under a hairline.
         static let cardAction: CGFloat = 26
         /// The one on a folded card: a line of its text, so it covers no other.
-        static let quickAction: CGFloat = 20
+        static let quickAction: CGFloat = 22
         /// The app icon in a window row, and the picture beside it.
         static let rowIcon: CGFloat = 30
         static let rowPicture: CGFloat = 40

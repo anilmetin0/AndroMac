@@ -9,7 +9,7 @@ import SwiftUI
 // The small building blocks of the menu bar panel.
 
 extension View {
-    /// Keep mouse click counts for double-click shortcuts, and expose the single action to keyboards.
+    /// The row's one action for the keyboard and VoiceOver; the mouse has the whole row for it.
     fileprivate func rowActivation(_ action: @escaping () -> Void) -> some View {
         focusable(interactions: .activate)
             .onKeyPress(keys: [.space, .return]) { _ in
@@ -338,8 +338,44 @@ private struct SwipeToRemove: ViewModifier {
     }
 }
 
-/// True when the click being handled is the second of a double click.
-@MainActor var isDoubleClick: Bool { (NSApp.currentEvent?.clickCount ?? 1) >= 2 }
+/// Quick clicks on one spot all do the same thing. What a card brings under a pointer that has not
+/// moved, a Copy or Open link where its text was, takes no click until the pointer moves or a double
+/// click's time has passed.
+struct RestingClicks: ViewModifier {
+    let open: Bool
+    let toggle: () -> Void
+    @State private var resting: Bool
+    @State private var spot: CGPoint?
+
+    /// `arriving`: the view itself has just come under the pointer.
+    init(open: Bool, arriving: Bool = false, toggle: @escaping () -> Void) {
+        self.open = open
+        self.toggle = toggle
+        _resting = State(initialValue: arriving)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if resting {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: toggle)
+                        .onContinuousHover(coordinateSpace: .global) { phase in
+                            guard case .active(let now) = phase else { return }
+                            guard let spot else { return spot = now }
+                            if hypot(now.x - spot.x, now.y - spot.y) > 4 { resting = false }
+                        }
+                        .task(id: open) {
+                            spot = nil
+                            try? await Task.sleep(for: .seconds(NSEvent.doubleClickInterval))
+                            if !Task.isCancelled { resting = false }
+                        }
+                }
+            }
+            .onChange(of: open) { resting = true }
+    }
+}
 
 /// An icon button with its tooltip and VoiceOver label: a circle under the pointer, as the
 /// controls inside Control Center's modules.
@@ -584,6 +620,15 @@ struct PhoneAppCode: View {
 struct PairSteps: View {
     @EnvironmentObject private var state: AppState
 
+    /// Nothing while it failed: the reason stands beside these steps.
+    private var detail: String? {
+        switch state.status {
+        case .listening, .connected: String(localized: "This Mac is visible on the network")
+        case .stopped: String(localized: "Preparing to broadcast…")
+        case .failed: nil
+        }
+    }
+
     var body: some View {
         // Read once per redraw: it walks the interfaces.
         let address = NetworkInfo.localIPv4()
@@ -604,9 +649,7 @@ struct PairSteps: View {
             OnboardingStep(
                 number: 3,
                 title: String(localized: "Tap \"Pair\" on the phone"),
-                detail: state.status.isLive
-                    ? String(localized: "This Mac is visible on the network")
-                    : String(localized: "Preparing to broadcast…"),
+                detail: detail,
                 // Once it is done the phone itself takes the place of these steps.
                 done: false
             )
@@ -774,7 +817,7 @@ struct NotificationRow: View {
     /// The card sits on the panel's text column, as the phone box and the tiles above it do, and
     /// its content keeps the same inset from the card's edge as theirs.
     private static let cardPadH = Theme.cardInset
-    private static let cardPadV: CGFloat = 6
+    private static let cardPadV: CGFloat = 7
     /// Where a folded one-line card centres its icon, so opening a card does not move it.
     private static let openPadV = cardPadV + (Theme.Size.notificationRow - iconSize) / 2
     static let cardGap: CGFloat = 8
@@ -787,14 +830,16 @@ struct NotificationRow: View {
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
     /// Notification Center's own size: the app reads at a glance before its text.
-    private static let iconSize: CGFloat = 34
+    private static let iconSize: CGFloat = 32
+    /// Notification Center leaves this much between the icon and the text.
+    private static let iconGap = Theme.Space.medium
     /// None: the text lines up under the section title; the highlight bleeds past it instead.
     private static let sideInset: CGFloat = 0
     private static let cardWidth = Theme.panelWidth - 2 * Theme.panelInset
     /// The room for an opened picture: the card's width, and not so tall that the list is only it.
     private static let largePicture = CGSize(width: cardWidth - 2 * cardPadH, height: 300)
     /// The open text starts under the app name: the icon and the gap after it.
-    private static let textIndent = iconSize + Theme.Space.small
+    private static let textIndent = iconSize + iconGap
     /// The panel, less its inset on both sides, less the row's inset and the indent.
     private static let textWidth = Theme.panelWidth - 2 * Theme.panelInset - 2 * sideInset - 2 * cardPadH - textIndent
 
@@ -861,12 +906,11 @@ struct NotificationRow: View {
     private var code: String? { layout.code }
 
     @State private var copied: String?
-    @State private var hovered = false
-    @State private var visited = false
+    @State private var hovered = DemoMode.pointed
+    @State private var visited = DemoMode.pointed
     /// The × sits half outside the card: under the pointer it keeps itself shown, or moving onto
     /// it left the card and took it away.
     @State private var cornerHovered = false
-    @State private var quickWidth: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -896,6 +940,7 @@ struct NotificationRow: View {
                     .offset(x: frame.minX, y: frame.minY)
             }
         }
+        .modifier(RestingClicks(open: open, toggle: tapped))
         // The close button on the top-left corner, where Notification Center puts it.
         .overlay(alignment: .topLeading) {
             if hovered || cornerHovered {
@@ -949,12 +994,11 @@ struct NotificationRow: View {
         RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous).fill(fill)
     }
 
-    /// One click unfolds the row; a double click copies the code instead, as clicking the code does.
+    /// One click unfolds the row and the next folds it, however quick: copying has its own button.
     private func tapped() {
         // The top card of a folded stack opens the stack; a card on its own opens in place.
         if stacked > 0 { onOpenStack(); return }
         onToggle()
-        if isDoubleClick, let code { onToggle(); put(code) }
     }
 
     /// App and time on the first line, the text under it, and a trailing slot of its own for the code
@@ -964,7 +1008,7 @@ struct NotificationRow: View {
         let large = (layout.picture?.width ?? 0) > Self.pictureSize
         return VStack(alignment: .leading, spacing: Theme.Space.small) {
             HStack(alignment: open ? .top : .center, spacing: Theme.Space.small) {
-                HStack(alignment: open ? .top : .center, spacing: Theme.Space.small) {
+                HStack(alignment: open ? .top : .center, spacing: Self.iconGap) {
                     AppIcon(pkg: entry.pkg, fallback: entry.app, size: Self.iconSize)
                     VStack(alignment: .leading, spacing: open ? 2 : 1) {
                         header(lines: open ? 2 : 1).frame(height: open ? layout.titleHeight : nil, alignment: .top)
@@ -1004,17 +1048,22 @@ struct NotificationRow: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: open ? .top : .center)
-        // The last line fades out before the quick action instead of showing through it. Only a row
-        // the pointer has been on needs it.
+        // The text fades out before the quick action instead of showing through it. Only a row the
+        // pointer has been on needs it.
         .mask {
             if visited {
                 Color.black.padding(-Self.cardPadH)
                     .overlay(alignment: .bottomTrailing) {
-                        HStack(spacing: 0) {
-                            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 24)
-                            Color.black.frame(width: quickWidth + quickInset + Theme.Space.tight)
-                        }
-                        .frame(height: Theme.Size.quickAction)
+                        // The button's own size, so the fade is in place from its first frame.
+                        quick(quickButton.hidden().background {
+                            HStack(spacing: 0) {
+                                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: Self.quickFade)
+                                Color.black
+                            }
+                            .padding(.leading, -Self.quickFade)
+                            .padding(.trailing, -Self.cardPadH)
+                        })
                         .opacity(quickShown ? 1 : 0)
                         .blendMode(.destinationOut)
                     }
@@ -1023,30 +1072,35 @@ struct NotificationRow: View {
                 Rectangle().padding(-Self.cardPadH)
             }
         }
-        // Notification Center's quick action under the pointer: the first action, or the link, at the
-        // card's bottom right. It takes the end of the last line; the title, the time and the lines
-        // above it stay readable.
+        // Notification Center's quick action under the pointer: the first action, or the link, as far
+        // from the card's right edge as from its bottom. The title, the time and the lines above it
+        // stay readable.
         .overlay(alignment: .bottomTrailing) {
-            if quickShown {
-                Group {
-                    if let quickAction {
-                        NotificationActions(entry: entry, lines: [[quickAction]])
-                    } else if let link = layout.link {
-                        Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
-                    } else {
-                        // The phone no longer has it, so nothing can be done there any more.
-                        copyText
-                    }
-                }
-                .controlSize(.small)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { quickWidth = $0 }
-                // Room for "Okundu olarak işaretle"; a longer name is cut.
-                .frame(maxWidth: 150, alignment: .trailing)
-                .frame(height: Theme.Size.quickAction)
-                .padding(.trailing, quickInset)
-                .transition(.opacity)
+            if quickShown { quick(quickButton).transition(.opacity) }
+        }
+    }
+
+    /// The width the text takes to fade, measured on Notification Center.
+    private static let quickFade: CGFloat = 18
+
+    /// Room for "Okundu olarak işaretle"; a longer name is cut.
+    private func quick(_ button: some View) -> some View {
+        button.frame(maxWidth: 150, alignment: .trailing).padding(.trailing, quickInset)
+    }
+
+    private var quickButton: some View {
+        Group {
+            if let quickAction {
+                NotificationActions(entry: entry, lines: [[quickAction]])
+            } else if let link = layout.link {
+                Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
+            } else {
+                // The phone no longer has it, so nothing can be done there any more.
+                copyText
             }
         }
+        .controlSize(.small)
+        .frame(height: Theme.Size.quickAction)
     }
 
     private var quickAction: NotificationAction? {
@@ -1054,7 +1108,7 @@ struct NotificationRow: View {
     }
     private var quickShown: Bool { hovered && !open && stacked == 0 && code == nil && !Self.fullText(entry).isEmpty }
     /// Beside the picture, never over it.
-    private var quickInset: CGFloat { entry.image == nil ? 0 : Self.pictureSize + Theme.Space.small }
+    private var quickInset: CGFloat { entry.image == nil ? Self.cardPadV - Self.cardPadH : Self.pictureSize + Theme.Space.small }
 
     private var copyText: some View {
         Button { put(Self.fullText(entry)) } label: {
@@ -1224,7 +1278,7 @@ struct ClipRow: View {
                         .font(Theme.Font.label)
                         .foregroundStyle(Theme.detail)
                     } else {
-                        Text(ClipboardPreview.oneLine(trimmed)).font(Theme.Font.body).lineLimit(1).truncationMode(.tail)
+                        Text(ClipboardPreview.oneLine(String(trimmed.prefix(2000)))).font(Theme.Font.body).lineLimit(1).truncationMode(.tail)
                     }
                     Spacer(minLength: 0)
                     if !open && !hovered && !copied {
@@ -1248,26 +1302,29 @@ struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
                 } else if (hovered || copied) && !swiping {
-                    HStack(spacing: Theme.Space.tight) {
+                    // Each target is the row's height and meets the other, so a near miss does not open the row.
+                    HStack(spacing: 0) {
                         Button(action: onCopy) {
                             Image(systemName: copied ? "checkmark" : "doc.on.doc")
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundStyle(copied ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                                 .clearPill()
-                                .contentShape(Capsule())
+                                .padding(.horizontal, Theme.Space.hair).padding(.vertical, 3).contentShape(Rectangle())
                         }
                         .help(String(localized: "Copy to the Mac clipboard"))
                         .accessibilityLabel(String(localized: "Copy to the Mac clipboard"))
                         if hovered {
                             Button(action: onRemove) {
-                                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).clearPill().contentShape(Capsule())
+                                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).clearPill()
+                                    .padding(.horizontal, Theme.Space.hair).padding(.vertical, 3).contentShape(Rectangle())
                             }
                             .help(String(localized: "Clear"))
                             .accessibilityLabel(String(localized: "Clear"))
                         }
                     }
                     .buttonStyle(.plain)
+                    .padding(.horizontal, -Theme.Space.hair)
                     .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .trailing)))
                 }
             }
@@ -1282,11 +1339,8 @@ struct ClipRow: View {
         .clipped()
         // Anywhere on the row but its buttons, folded or open: the chevron and the open text too.
         .contentShape(Rectangle())
-        // A double click copies, as a double click opens elsewhere; the first click's unfolding is undone.
-        .gesture(TapGesture().onEnded {
-            onToggle()
-            if isDoubleClick { onToggle(); onCopy() }
-        })
+        .gesture(TapGesture().onEnded(onToggle))
+        .modifier(RestingClicks(open: open, toggle: onToggle))
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous)
                 .fill(hovered || open ? Theme.hover : .clear)
@@ -1536,6 +1590,8 @@ extension Color {
 extension EnvironmentValues {
     /// A row is swiped open or being swiped: Clear owns its trailing edge.
     @Entry var swiping = false
+    /// Whether the panel is open. A clock in it stands still while it is not.
+    @Entry var onScreen = true
 }
 
 /// Notification Center's ×, the one way anything is cleared: on a card's corner, in the title of an
