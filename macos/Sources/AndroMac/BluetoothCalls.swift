@@ -13,7 +13,7 @@ import UserNotifications
 /// HFP uses the system Bluetooth pairing, independently of AndroMac's encrypted LAN session.
 /// No Android polling, call-log permission or default-dialer replacement is needed.
 @MainActor
-final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDeviceDelegate {
+final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDeviceDelegate, IOBluetoothDeviceAsyncCallbacks {
     static let shared = BluetoothCalls()
     nonisolated static let notificationCategoryID = "andromac.calls"
     nonisolated static let answerAction = "andromac.call.answer"
@@ -26,6 +26,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published private(set) var incoming = false {
         didSet {
             guard incoming != oldValue else { return }
+            if incoming { forgetOldContact(); error = nil }
             LiveActivities.shared.draw()
             guard !DemoMode.isOn else { return }
             let center = UNUserNotificationCenter.current()
@@ -46,6 +47,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published private(set) var dialing = false {
         didSet {
             guard dialing != oldValue else { return }
+            if dialing { forgetOldContact() }
             dialedAt = dialing ? Date() : nil
             LiveActivities.shared.draw()
         }
@@ -61,6 +63,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published private(set) var caller = ""
     /// The contact's name, from the phone's own call notification. Bluetooth brings only the number.
     @Published private var contact: (name: String, at: Date)?
+    /// The phone's notification may come just before the ring; an older one was another call's.
+    private func forgetOldContact() { if let at = contact?.at, Date().timeIntervalSince(at) > 10 { contact = nil } }
     var who: String { contact?.name ?? (caller.isEmpty ? phoneName : caller) }
     @Published private(set) var error: String?
     @Published var selectedID = UserDefaults.standard.string(forKey: "callPhone") ?? ""
@@ -245,24 +249,48 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         guard !DemoMode.isOn, let phone = phones.first(where: { $0.id == selectedID }),
               let device = IOBluetoothDevice(addressString: phone.id), device.isPaired() else { return }
         disconnect()
-        guard let hf = IOBluetoothHandsFreeDevice(device: device, delegate: self) else {
+        guard dial(device) else {
             error = String(localized: "This phone does not support Bluetooth call control")
             return
         }
-        handsFree = hf
         phoneName = phone.name
         quiet = quietly
         error = nil
         connecting = true
-        // Caller ID and call state; do not advertise codec or conference features we do not implement.
-        hf.supportedFeatures = 1 << 2 | 1 << 5
-        hf.connect()
-        timeout = Task { [weak self, weak hf] in
-            try? await Task.sleep(for: .seconds(20))
-            guard !Task.isCancelled, let self, self.handsFree === hf, !self.connected else { return }
-            self.notConnected()
+        // macOS keeps a refused channel to itself, as when the last connection is only just closing:
+        // it answers within a second or not at all. So the phone is dialled again while it is in reach.
+        timeout = Task { [weak self] in
+            for _ in 0..<5 {
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled, let self, !connected else { return }
+                if device.isConnected() { _ = dial(device) }
+            }
+            self?.notConnected()
         }
     }
+
+    private func dial(_ device: IOBluetoothDevice) -> Bool {
+        handsFree?.delegate = nil
+        handsFree?.disconnect()
+        handsFree = IOBluetoothHandsFreeDevice(device: device, delegate: self)
+        guard let hf = handsFree else { return false }
+        // Caller ID and call state; do not advertise codec or conference features we do not implement.
+        hf.supportedFeatures = 1 << 2 | 1 << 5
+        // macOS learns a phone's call channel by asking for its services. Before that it dialled channel
+        // 0 and never answered: "Connecting…" stood there until the time ran out.
+        if device.isHandsFreeAudioGateway || device.performSDPQuery(self) != kIOReturnSuccess { hf.connect() }
+        return true
+    }
+
+    nonisolated func sdpQueryComplete(_ device: IOBluetoothDevice!, status: IOReturn) {
+        let address = device?.addressString
+        Task { @MainActor [weak self] in
+            guard let self, connecting, let hf = handsFree, address == hf.device?.addressString else { return }
+            if status == kIOReturnSuccess { hf.connect() } else { notConnected() }
+        }
+    }
+    nonisolated func remoteNameRequestComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
+    nonisolated func connectionComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
 
     private func notConnected() {
         disconnect()
@@ -303,8 +331,12 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         let answering = handsFree
         let token = callToken
         Task {
-            guard await microphoneAllowed(), connected, incoming,
-                  handsFree === answering, callToken == token else { return }
+            guard await microphoneAllowed() else {
+                // Says why it did not answer, where there is something to say it on.
+                if incoming, !LiveActivities.shared.openIsland() { AppState.shared.showMainWindow(.phone) }
+                return
+            }
+            guard connected, incoming, handsFree === answering, callToken == token else { return }
             audio.useMac()
             handsFree?.acceptCall()
             LiveActivities.shared.openIsland()
@@ -321,6 +353,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             error = nil
             audio.useMac()
             caller = number
+            contact = nil
             device?.dialNumber(number)
         }
     }
@@ -355,9 +388,11 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         handsFree?.isInputMuted = muted
     }
 
-    /// Sample calls for the demo renders.
-    func showDemo(incoming: Bool) {
-        connected = true; phoneName = "Pixel 9"; caller = "+90 555 010 20 30"; contact = ("Deniz", Date())
+    /// Sample calls for the demo renders; nil is a phone that is ready for one.
+    func showDemo(incoming: Bool?) {
+        connected = true; phoneName = "Pixel 9"
+        guard let incoming else { return }
+        caller = "+90 555 010 20 30"; contact = ("Deniz", Date())
         self.incoming = incoming; active = !incoming; audioConnected = !incoming
     }
 
@@ -531,7 +566,7 @@ struct BluetoothCallSettings: View {
                 } else {
                     phone
                 }
-                if calls.busy { CallCard() } else if calls.connected { DialRow() }
+                if calls.busy { CallCard(row: true) } else if calls.connected { DialRow() }
             }
             if let error = calls.error {
                 Text(error)
@@ -550,33 +585,34 @@ struct BluetoothCallSettings: View {
         }
     }
 
-    @ViewBuilder
+    /// The phone, how its link is, and the one thing to do about it. With several phones paired, its
+    /// name is the menu that picks one; while one is in use there is nothing to pick.
     private var phone: some View {
-        if calls.phones.count > 1 {
-            Picker(selection: $calls.selectedID) {
-                ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
-            } label: {
-                SettingLabel(symbol: "smartphone", title: String(localized: "Phone"),
-                             detail: String(localized: "Use this Bluetooth phone for calls."))
-            }
-            .disabled(calls.connected || calls.connecting || calls.pairing)
-        }
         LabeledContent {
             HStack(spacing: Theme.Space.small) {
                 if calls.connecting || calls.pairing {
                     ProgressView().controlSize(.small).accessibilityLabel(Text(status))
                 } else if calls.connected {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityHidden(true)
-                } else if let phone = pairable {
-                    Button("Connect") { calls.pair(with: phone.id) }
-                } else if !calls.phones.isEmpty {
-                    Button("Connect") { calls.connect() }
                 } else {
-                    Button("Bluetooth settings…") { SystemPermissions.openPane("com.apple.BluetoothSettings") }
+                    if calls.phones.count > 1 {
+                        Picker("Phone", selection: $calls.selectedID) {
+                            ForEach(calls.phones) { phone in Text(phone.name).tag(phone.id) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    if let phone = pairable {
+                        Button("Connect") { calls.pair(with: phone.id) }
+                    } else if !calls.phones.isEmpty {
+                        Button("Connect") { calls.connect() }
+                    } else {
+                        Button("Bluetooth settings…") { SystemPermissions.openPane("com.apple.BluetoothSettings") }
+                    }
                 }
             }
         } label: {
-            SettingLabel(symbol: "dot.radiowaves.left.and.right", title: name, detail: status)
+            SettingLabel(symbol: "smartphone", title: name, detail: status)
         }
     }
 
@@ -599,18 +635,21 @@ private struct DialRow: View {
     @ObservedObject private var calls = BluetoothCalls.shared
     @State private var number = ""
 
+    private var ready: Bool { CallNumber.dialable(number) != nil }
+
     var body: some View {
-        LabeledContent {
-            HStack(spacing: Theme.Space.small) {
-                TextField("", text: $number, prompt: Text("Number"))
-                    .labelsHidden()
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 170)
-                    .onSubmit(call)
-                Button("Call", action: call).disabled(CallNumber.dialable(number) == nil)
-            }
-        } label: {
-            SettingLabel(symbol: "circle.grid.3x3", title: String(localized: "Call a number"))
+        HStack(spacing: Theme.Space.small) {
+            // The column the other rows' symbols stand in.
+            Image(systemName: "circle.grid.3x3").font(Theme.Font.heading).foregroundStyle(.secondary)
+                .frame(width: 22).accessibilityHidden(true)
+            TextField("Call a number", text: $number, prompt: Text("Call a number"))
+                .labelsHidden()
+                .textFieldStyle(.plain)
+                .font(Theme.Font.body.monospacedDigit())
+                .onSubmit(call)
+            CallButton(ends: false, size: 28, title: Text("Call"), action: call)
+                .disabled(!ready)
+                .opacity(ready ? 1 : 0.35)
         }
     }
 
@@ -624,15 +663,16 @@ private struct DialRow: View {
 /// The red and the green round button of a call.
 struct CallButton: View {
     let ends: Bool
+    var size: CGFloat = 36
     let title: Text
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: ends ? "phone.down.fill" : "phone.fill")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: size * 0.39, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
+                .frame(width: size, height: size)
                 .background(Circle().fill(ends ? Color.red : Color.green))
                 .contentShape(Circle())
         }
@@ -646,13 +686,15 @@ struct CallButton: View {
 struct CallCard: View {
     /// On the island, which is a surface of its own.
     var island = false
+    /// In a form, whose plate it already stands on.
+    var row = false
     @ObservedObject private var calls = BluetoothCalls.shared
     @State private var keypad = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if island { content } else {
+        if island || row { content } else {
             content
                 .padding(Theme.cardInset)
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
@@ -689,6 +731,14 @@ struct CallCard: View {
                 Spacer(minLength: 0)
                 CallButton(ends: true, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
                 if calls.incoming { CallButton(ends: false, title: Text("Answer")) { calls.answer() } }
+            }
+            // The panel and Settings say it under the card.
+            if island, let error = calls.error {
+                Text(error)
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if calls.active {
                 HStack(spacing: Theme.Space.small) {
