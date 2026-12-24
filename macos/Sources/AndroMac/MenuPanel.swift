@@ -71,6 +71,7 @@ struct MenuPanel: View {
     private let recentCount = 3
     /// Beside the phone there is room for a list; the rest comes with its chevron, as below it.
     private static let wideCount = 12
+    private static let wideClips = 5
     /// The least the notifications get beside a phone with little to show.
     private static let wideList: CGFloat = 380
     /// How tall the panel may grow: well short of the screen's bottom, as Control Center's menus
@@ -134,10 +135,10 @@ struct MenuPanel: View {
             }
 
             if isPaired {
-                let pool = clipPool
-                let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text, room: clipRoom) }
                 let stacks = history.menuStacks
                 let shown = shownStacks(stacks)
+                let pool = clipPool(beside: shown)
+                let layout = pool.rows.first { $0.id == openClip }.map { ClipRow.Layout($0.text, room: clipRoom) }
                 let heights = listHeights(clipCount: pool.rows.count, open: layout, shown: shown)
                 let arrangement = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: Theme.panelInset))
                     : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.small))
@@ -445,7 +446,7 @@ struct MenuPanel: View {
         }
         .background {
             // ⌘C while the panel is open copies the unfolded row, else the phone's last clipboard.
-            Button("Copy") { clipPool.rows.first { $0.id == openClip ?? "last" }.map(copy) }
+            Button("Copy") { clipPool(beside: []).rows.first { $0.id == openClip ?? "last" }.map(copy) }
                 .keyboardShortcut("c")
                 .disabled(state.lastClipboard.isEmpty && openClip == nil)
                 .opacity(0)
@@ -457,17 +458,21 @@ struct MenuPanel: View {
     private typealias Clip = (id: String, text: String, direction: ClipboardHistory.Direction, date: Date?)
 
     /// The phone's last clipboard, then the copies before it from the history.
-    private var clipPool: (rows: [Clip], count: Int) {
+    private func clipPool(beside shown: [ShownStack]) -> (rows: [Clip], count: Int) {
         let last = state.lastClipboard
         let lastDate = last.isEmpty ? nil : clips.entries.first { $0.text == last }?.date
         var rows: [Clip] = last.isEmpty ? [] : [("last", last, .received, lastDate)]
-        // Beside a grown list the clipboard shows what its column has room for.
-        let beside = allNotifications ? max(5, Int(min(clipColumnRoom / ClipRow.foldedHeight, CGFloat(Self.clipPoolSize)))) : 5
-        let visible = allClips ? Self.clipPoolSize : wide ? beside : recentCount
+        // Beside a grown list or an opened card the clipboard fills its column down to the same line.
+        var visible = allClips ? Self.clipPoolSize : wide ? Self.wideClips : recentCount
+        if wide, !shown.isEmpty {
+            let height = listHeights(clipCount: min(clips.entries.count, Self.wideClips), open: nil, shown: shown).notifications
+            visible = max(visible, Int((height - deviceHeight - clipGap) / ClipRow.foldedHeight))
+        }
         // The header counts collapsed rows, but only visible rows need UUID strings.
         var count = rows.count
         for entry in clips.entries where entry.text != last {
-            if count < visible {
+            // The one being read stays when the column gets shorter.
+            if count < visible || entry.id.uuidString == openClip {
                 rows.append((entry.id.uuidString, entry.text, entry.direction, entry.date))
             }
             count += 1
@@ -612,12 +617,16 @@ struct MenuPanel: View {
     private var columnRoom: CGFloat { screenHeight - 2 * Theme.panelInset - Theme.Size.sectionTitle - Theme.Space.tight }
     private var clipColumnRoom: CGFloat { columnRoom - deviceHeight - 2 * Theme.Space.small - 1 }
 
+    /// Between the phone and the clipboard under it.
+    private var clipGap: CGFloat { Theme.Space.small + (deviceNeedsDivider ? Theme.Space.small + 1 : 0) }
+
     /// An opened clip's text takes what the screen has left beside one notification.
     private var clipRoom: CGFloat { min(max((wide ? clipColumnRoom : listRoom) - 2 * ClipRow.foldedHeight - (wide ? 0 : 80), 120), 320) }
 
     /// An opened notification fits its list whole, title to buttons, beside the clipboard's three
     /// rows and clear of the list's faded edges. Longer text scrolls inside the card.
-    private var cardRoom: CGFloat { min(wide ? columnRoom - ClipRow.foldedHeight : listRoom - 4 * ClipRow.foldedHeight, 420) }
+    /// Side by side it has the column to itself, down to the card after it.
+    private var cardRoom: CGFloat { wide ? columnRoom - 2 * Theme.Size.notificationRow : min(listRoom - 4 * ClipRow.foldedHeight, 420) }
 
     /// What each list needs, then shared out within the panel's height.
     private func listHeights(clipCount: Int, open: ClipRow.Layout?, shown: [ShownStack]) -> (clips: CGFloat, notifications: CGFloat) {
@@ -630,11 +639,9 @@ struct MenuPanel: View {
         if wide {
             let clipList = min(clips, clipColumnRoom)
             // Folded, both columns end together, so nothing is left empty under the clipboard.
-            // A card opened in the list has room for itself and the one after it.
-            let gap = Theme.Space.small + (deviceNeedsDivider ? Theme.Space.small + 1 : 0)
-            let beside = max(deviceHeight + gap + clipList, Self.wideList)
-            let opened = shown.flatMap(\.layouts).first { $0.entry.id == lastOpened }?.height ?? 0
-            let room = allNotifications ? columnRoom : max(beside, opened + 2 * Theme.Size.notificationRow)
+            // A card opened to be read grows both to the whole height, as the title's chevron does.
+            let beside = max(deviceHeight + clipGap + clipList, Self.wideList)
+            let room = allNotifications || !openRows.isEmpty ? columnRoom : beside
             return (clipList, min(notifications, room, columnRoom))
         }
         let budget = listRoom
