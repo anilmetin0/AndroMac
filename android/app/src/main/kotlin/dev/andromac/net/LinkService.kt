@@ -361,7 +361,7 @@ class LinkService : Service() {
                     socket.use { s ->
                         s.soTimeout = HANDSHAKE_TIMEOUT_MS
                         // Numeric addresses and DNS are only hints. Every paired dial checks the pin.
-                        val session = Session.connect(s, priv, pub, peerName, suite) { claimed ->
+                        val session = Session.connect(s, priv, pub, peerName, suite, store::secretOf) { claimed ->
                             // Someone in between could have cut the hybrid attempt short.
                             if (suite == Crypto.Suite.CLASSIC && store.isHybrid(claimed)) {
                                 classicOnly -= addressOf(s)
@@ -723,6 +723,7 @@ class LinkService : Service() {
                 picked = false
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
                 Link.macVersion = Version.find(msg.optString("app").take(40))
+                if (session.suite == Crypto.Suite.HYBRID) Protocol.readSecret(msg)?.let { store.rememberSecret(session.peerStaticPub, it) }
                 val caps = msg.optJSONArray("caps")
                 Link.macControllable = caps != null && (0 until caps.length()).any { caps.opt(it) == "mac_control" }
                 Link.setState(Link.State.Connected(store.pairedName))

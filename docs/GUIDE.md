@@ -491,7 +491,8 @@ other's key. Later connections are encrypted with these keys, and a device whose
 match is refused. If a saved key changes, AndroMac warns you instead of accepting it.
 
 Every connection gets keys of its own. With macOS 26 or later they also come from ML-KEM-1024, an exchange
-made to withstand quantum computers, so a recording of your traffic stays closed to them too.
+made to withstand quantum computers, so a recording of your traffic stays closed to them too. From the second
+connection on, the two devices also prove a secret that only they know.
 
 What goes where:
 

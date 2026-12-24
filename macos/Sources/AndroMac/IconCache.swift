@@ -37,9 +37,7 @@ final class IconCache: ObservableObject {
 
     private init() {
         images.totalCostLimit = 8 * 1024 * 1024
-        let base = FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AndroMac/icons", isDirectory: true)
+        let base = Store.folder.appendingPathComponent("icons", isDirectory: true)
         directory = base
         // Application Support ignores HOME: a demo run reads the real icons but writes nothing.
         guard !DemoMode.isOn else { return }

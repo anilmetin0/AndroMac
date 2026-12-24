@@ -101,9 +101,7 @@ final class ClipboardHistory: ObservableObject {
 
     private init() {
         // Application Support ignores HOME, so a demo run touches none of this (see `save`).
-        fileURL = FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AndroMac/clipboard.json")
+        fileURL = Store.folder.appendingPathComponent("clipboard.json")
         writer = HistoryWriter(url: fileURL)
         load()
     }

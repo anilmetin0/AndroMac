@@ -471,6 +471,7 @@ actor Server {
             Store.shared.updateDevice(id: deviceID) {
                 $0.lastSeen = Date()
                 $0.paused = false            // it dialled in, so its Disconnect is over
+                if session.knowsSecret { $0.proven = true }
                 if !remote { $0.lastAddress = address ?? String(describing: host) }
             }
             serveTasks[deviceID] = Task { await self.serve(session, id: deviceID, address: address, remote: remote, first: first) }
@@ -556,20 +557,21 @@ actor Server {
         let store = Store.shared
         let queue = self.queue
         let staticKey = store.identity()
+        guard let secret = store.secret else { throw WireError.closed }     // the Keychain does not answer
         // Every trusted phone, not just the first. A paused device is deliberately still in the
         // list: pausing is "do not talk to me", not "forget me", so the handshake still succeeds
         // and `accept` is the one that declines — otherwise a paused phone would be shown to the
         // user as an unknown device asking to pair.
-        let pinnedKeys = store.pairedDevices.map(\.key)
+        let pins = store.pairedDevices.map { Session.Pin(key: $0.key, proven: $0.proven) }
         let timeout = handshakeTimeout
 
         return try await withThrowingTaskGroup(of: Session?.self) { group in
             group.addTask {
                 try await Session.accept(
-                    connection: conn, queue: queue, staticKey: staticKey,
+                    connection: conn, queue: queue, staticKey: staticKey, secret: secret,
                     // An unknown phone has no name yet: it only says one inside the session, after
                     // pairing. Labelling the prompt with a paired phone's name would vouch for it.
-                    peerName: "", pinnedKeys: pinnedKeys
+                    peerName: "", pins: pins
                 )
             }
             group.addTask {
@@ -602,7 +604,7 @@ actor Server {
         // that shows the same 8 digits as a paired phone would borrow that phone's face, and
         // nothing legitimate produces one by chance (one in four billion), so it is never shown.
         let shown = PairedDevice.fingerprint(of: key)
-        if Store.shared.pairedDevices.contains(where: { PairedDevice.fingerprint(of: $0.key) == shown }) {
+        if Store.shared.pairedDevices.contains(where: { $0.key != key && PairedDevice.fingerprint(of: $0.key) == shown }) {
             NSLog("AndroMac: refused a pairing key whose fingerprint matches a paired phone")
             return
         }
@@ -623,11 +625,16 @@ actor Server {
             LinkStats.shared.sessionStarted(deviceID)
         }
 
-        _ = await send([
+        var hello: [String: Any] = [
             "t": "hello", "name": store.deviceName, "platform": "macos",
             "proto": 3, "handshake": Int(Crypto.Suite.best.rawValue), "app": UpdateCheck.current.description,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file", "mac_control"],
-        ], to: deviceID)
+        ]
+        // Only where ML-KEM covers it: somebody recording a session without it could read the secret one day.
+        if session.suite == .hybrid, !session.knowsSecret, let secret = store.secret {
+            hello["secret"] = Crypto.pairSecret(secret, phone: session.peerStaticPub).base64EncodedString()
+        }
+        _ = await send(hello, to: deviceID)
         guard sessions[deviceID] === session else { return }
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)

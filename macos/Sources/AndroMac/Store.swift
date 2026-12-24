@@ -17,6 +17,7 @@ final class Store: @unchecked Sendable {
     static let shared = Store()
     private let defaults = UserDefaults.standard
     private let keychainAccount = "static-key"
+    private let secretAccount = "secret"
     private let keychainService = "dev.andromac"
 
     // MARK: identity
@@ -32,6 +33,9 @@ final class Store: @unchecked Sendable {
     /// thread reads the flags and the cached key without waiting on a prompt.
     private let flagLock = NSLock()
     private var cachedKey: P256.KeyAgreement.PrivateKey?
+    /// 32 random bytes nobody else has: what is kept on this Mac is sealed with it, and what it shares with
+    /// each phone comes from it. Loaded together with the key.
+    private var cachedSecret: Data?
     private var deniedFlag = false
     private var lockedFlag = false
 
@@ -67,37 +71,42 @@ final class Store: @unchecked Sendable {
             return key
         }
 
-        switch keychainRead() {
-        case .found(let raw):
-            if let key = try? P256.KeyAgreement.PrivateKey(rawRepresentation: raw) {
-                flags { cachedKey = key; deniedFlag = false; lockedFlag = false }
-                return key
-            }
+        guard let raw = stored(keychainAccount, new: { Crypto.generateKeyPair().rawRepresentation }),
+              let secret = stored(secretAccount, new: { Crypto.randomBytes(32) }) else { return Crypto.generateKeyPair() }
+        let key: P256.KeyAgreement.PrivateKey
+        if let kept = try? P256.KeyAgreement.PrivateKey(rawRepresentation: raw) {
+            key = kept
+        } else {
             NSLog("AndroMac: the key in the Keychain is corrupt, generating a new one")
+            key = Crypto.generateKeyPair()
+            keychainWrite(key.rawRepresentation, keychainAccount)
+        }
+        flags { cachedKey = key; cachedSecret = secret; deniedFlag = false; lockedFlag = false }
+        return key
+    }
 
+    /// What the Keychain holds under `account`, made now if there has never been one; nil when it cannot say.
+    private func stored(_ account: String, new: () -> Data) -> Data? {
+        switch keychainRead(account) {
+        case .found(let data):
+            return data
+        case .missing:
+            let data = new()
+            keychainWrite(data, account)
+            return data
         case .locked:
             // At login the Keychain may not be unlocked yet. We DO NOT CACHE the ephemeral key and
             // we do not call it "denied": the next call retries, and once the Keychain unlocks the
             // real key comes back. Caching it would make the phone say "key has changed".
             NSLog("AndroMac: Keychain locked — ephemeral key for this round, will retry later")
             flags { lockedFlag = true }
-            return Crypto.generateKeyPair()
-
         case .denied:
             flags { deniedFlag = true; lockedFlag = false }
             NSLog("AndroMac: Keychain access denied — the listener will not start")
             // The ephemeral key IS NOT CACHED: after Retry the next start() asks again and, if the
             // user granted access, the real identity comes back. The Server stays off the air.
-            return Crypto.generateKeyPair()
-
-        case .missing:
-            break
         }
-
-        let key = Crypto.generateKeyPair()
-        keychainWrite(key.rawRepresentation)
-        flags { cachedKey = key; deniedFlag = false; lockedFlag = false }
-        return key
+        return nil
     }
 
     var publicKey: Data { Crypto.encodePublic(identity().publicKey) }
@@ -106,9 +115,32 @@ final class Store: @unchecked Sendable {
     /// the real key (Server.start does, off the main thread). It never reads the Keychain itself,
     /// so the main thread can call it. Sealing with a throwaway key would make the file unreadable
     /// once the real key is back, so nothing is read or written until then.
-    var historyKey: SymmetricKey? {
-        flags { cachedKey }.map { SealedFile.key(from: $0.rawRepresentation) }
+    var historyKey: HistoryKey? {
+        guard let (secret, key) = flags({ cachedSecret.flatMap { secret in cachedKey.map { (secret, $0) } } }) else { return nil }
+        return HistoryKey(secret: secret, identity: key.rawRepresentation)
     }
+
+    /// Nil until `identity()` has loaded it.
+    var secret: Data? { flags { cachedSecret } }
+
+    /// Where the histories, pictures and app icons are: in the app group's folder, which macOS 15 and later keep
+    /// other programs out of until the user lets them in. A build without the team's signature has no such folder
+    /// and stays, like 1.x, in Application Support.
+    static let folder: URL = {
+        let old = URL.applicationSupportDirectory.appending(path: "AndroMac", directoryHint: .isDirectory)
+        guard !DemoMode.isOn, let task = SecTaskCreateFromSelf(nil),
+              let groups = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil) as? [String],
+              groups.contains(PhoneSnapshot.group),
+              let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: PhoneSnapshot.group)
+        else { return old }
+        let folder = container.appending(path: "Library/Application Support/AndroMac", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        // A rename, and only where nothing is yet, so it can be cut short or come twice. scrcpy stays: it is no secret.
+        for name in ["history.json", "clipboard.json", "files.json", "images", "wallpapers", "icons"] {
+            try? FileManager.default.moveItem(at: old.appending(path: name), to: folder.appending(path: name))
+        }
+        return folder
+    }()
 
     // MARK: writing
     //
@@ -201,6 +233,7 @@ final class Store: @unchecked Sendable {
         var devices = pairedDevices
         if let index = devices.firstIndex(where: { $0.key == device.key }) {
             devices[index].name = device.name
+            devices[index].proven = false       // paired anew, so it may not have the secret any more
         } else {
             devices.append(device)
         }
@@ -578,9 +611,9 @@ final class Store: @unchecked Sendable {
         AppModes.shared.clear()
         guard !DemoMode.isOn else { return }
 
-        try? FileManager.default.removeItem(at: FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AndroMac", isDirectory: true))
+        for folder in [Self.folder, URL.applicationSupportDirectory.appending(path: "AndroMac")] {
+            try? FileManager.default.removeItem(at: folder)
+        }
         forgetIdentity()
         PhonePIN.forget(nil)
         if [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) {
@@ -597,22 +630,22 @@ final class Store: @unchecked Sendable {
     func forgetIdentity() {
         guard !DemoMode.isOn else { flags { cachedKey = nil }; return }
         keychainLock.lock(); defer { keychainLock.unlock() }
-        for query in [baseQuery(), protectedQuery()] {
+        for query in [keychainAccount, secretAccount].flatMap({ [baseQuery($0), protectedQuery($0)] }) {
             let status = SecItemDelete(query as CFDictionary)   // every matching item
             if ![errSecSuccess, errSecItemNotFound, errSecMissingEntitlement].contains(status) {
                 NSLog("AndroMac: Keychain delete failed (%d)", status)
             }
         }
-        flags { cachedKey = nil; deniedFlag = false; lockedFlag = false }
+        flags { cachedKey = nil; cachedSecret = nil; deniedFlag = false; lockedFlag = false }
     }
 
     // MARK: Keychain
 
-    private func baseQuery() -> [String: Any] {
+    private func baseQuery(_ account: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: keychainAccount,
+            kSecAttrAccount as String: account,
         ]
     }
 
@@ -620,8 +653,8 @@ final class Store: @unchecked Sendable {
     /// not even after an update. Only a build with a provisioning profile may use it (build.sh);
     /// any other gets `errSecMissingEntitlement` and stays with the login keychain, which asks
     /// again for every new build that Apple's certificate does not vouch for.
-    private func protectedQuery() -> [String: Any] {
-        baseQuery().merging([kSecUseDataProtectionKeychain as String: true]) { $1 }
+    private func protectedQuery(_ account: String) -> [String: Any] {
+        baseQuery(account).merging([kSecUseDataProtectionKeychain as String: true]) { $1 }
     }
 
     private enum KeychainResult {
@@ -631,14 +664,14 @@ final class Store: @unchecked Sendable {
         case denied             // the user refused -> warn persistently
     }
 
-    private func keychainRead() -> KeychainResult {
-        let protected = keychainRead(protectedQuery())
+    private func keychainRead(_ account: String) -> KeychainResult {
+        let protected = keychainRead(protectedQuery(account))
         // Any answer but "not there" is the answer: a new key over a failed read would unpair every phone.
         guard case .missing = protected else { return protected }
-        let login = keychainRead(baseQuery())
+        let login = keychainRead(baseQuery(account))
         // The last time it asks: from here on the key is read from the other keychain. The old
         // copy stays for a version from before the move.
-        if case .found(let data) = login { _ = keychainAdd(data, to: protectedQuery()) }
+        if case .found(let data) = login { _ = keychainAdd(data, to: protectedQuery(account)) }
         return login
     }
 
@@ -672,9 +705,9 @@ final class Store: @unchecked Sendable {
         return SecItemAdd(query as CFDictionary, nil)
     }
 
-    private func keychainWrite(_ data: Data) {
-        var status = keychainAdd(data, to: protectedQuery())
-        if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery()) }
+    private func keychainWrite(_ data: Data, _ account: String) {
+        var status = keychainAdd(data, to: protectedQuery(account))
+        if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery(account)) }
         if status != errSecSuccess {
             NSLog("AndroMac: Keychain write failed (%d)", status)
         }

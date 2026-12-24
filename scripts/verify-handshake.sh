@@ -3,7 +3,8 @@
 # (Kotlin) over loopback. The crypto vectors verify the bytes; this script verifies the
 # SEQUENCE — frame order, the verification round with the nonce commitment, the pin check,
 # that a wrong pin stops the phone before it reveals its static key, and that the SAS matches
-# on both sides (and, being per-session, differs between rounds).
+# on both sides (and, being per-session, differs between rounds), and that a phone which has once
+# shown the shared secret is not let in on its key alone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,7 +23,7 @@ fail() { echo "✗ $1" >&2; exit 1; }
 
 # Both handshakes of PROTOCOL §2. HYBRID needs macOS 26 or later on this side.
 for suite in CLASSIC HYBRID; do
-macos/.build/release/andromac-selftest handshake "$PORT" > "$TMP/mac.txt" 2>&1 &
+macos/.build/release/andromac-selftest handshake "$PORT" "$([[ $suite == HYBRID ]] && echo 6 || echo 3)" > "$TMP/mac.txt" 2>&1 &
 PID=$!
 for _ in $(seq 1 50); do grep -q "^listening=" "$TMP/mac.txt" 2>/dev/null && break; sleep 0.1; done
 grep -q "^listening=" "$TMP/mac.txt" || { echo "✗ responder did not start"; cat "$TMP/mac.txt"; exit 1; }
@@ -54,6 +55,14 @@ mac_seq=$(sed -n "s/^round3_seq=//p" "$TMP/mac.txt")
 and_seq=$(sed -n "s/^round3_seq=//p" "$TMP/android.txt")
 [[ "$and_seq" == "$expected" ]] || fail "Android counter sequence broken: '$and_seq'"
 [[ "$mac_seq" == "$expected" ]] || fail "macOS counter sequence broken: '$mac_seq'"
+
+grep -q "^round3=connected .*secret=false" "$TMP/mac.txt" || fail "round 3 should not have used the shared secret"
+if [[ $suite == HYBRID ]]; then
+    grep -q "^round4=connected .*secret=true" "$TMP/mac.txt" || fail "the shared secret did not make it into the keys"
+    grep -q "^round5=untrusted" "$TMP/mac.txt" || fail "a phone that knows the secret was let in without it"
+    grep -q "^round6=error" "$TMP/mac.txt" || fail "a wrong shared secret was accepted"
+    [[ $(grep -c "^round[56]=refused" "$TMP/android.txt") == 2 ]] || fail "the phone did not notice that it was refused"
+fi
 
 echo "✓ $suite handshake matches — SAS $mac_sas1 then $mac_sas2, 12 frames in order each way"
 done

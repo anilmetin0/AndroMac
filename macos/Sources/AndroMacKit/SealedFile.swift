@@ -5,37 +5,42 @@
 import CryptoKit
 import Foundation
 
+/// The key of everything AndroMac keeps on this Mac. It comes from a random secret in the Keychain, so another
+/// program running as the user can read the files but not what is in them.
+public struct HistoryKey: Sendable {
+    let current: SymmetricKey
+    /// Up to 1.x the key came from the identity key, whose public half every paired phone has: a quantum computer
+    /// could work it out from there. It only opens what was written then; the next save seals that anew.
+    let old: SymmetricKey
+
+    public init(secret: Data, identity: Data) {
+        current = HKDF<SHA384>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: secret), info: Data("AndroMac history v2".utf8), outputByteCount: 32)
+        old = HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: identity), info: Data("AndroMac history v1".utf8), outputByteCount: 32)
+    }
+}
+
 /// The on-disk form of the notification and clipboard histories: AES-256-GCM under a key that
 /// never touches the disk. Pure, so the one branch that can lose a user's history (reading a
 /// file written before encryption) is testable.
 public enum SealedFile {
 
-    /// The history key: derived from this Mac's identity key, which lives in the Keychain, so
-    /// another program running as the user can read the file but not what is in it.
-    public static func key(from identity: Data) -> SymmetricKey {
-        HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: SymmetricKey(data: identity),
-            info: Data("AndroMac history v1".utf8),
-            outputByteCount: 32
-        )
-    }
-
-    public static func seal(_ plaintext: Data, key: SymmetricKey) -> Data? {
-        try? AES.GCM.seal(plaintext, using: key).combined
+    public static func seal(_ plaintext: Data, key: HistoryKey) -> Data? {
+        try? AES.GCM.seal(plaintext, using: key.current).combined
     }
 
     /// The plaintext of a sealed file with no plaintext fallback (the notification pictures were
     /// never written unsealed), or nil.
-    public static func openSealed(_ data: Data, key: SymmetricKey) -> Data? {
-        (try? AES.GCM.SealedBox(combined: data)).flatMap { try? AES.GCM.open($0, using: key) }
+    public static func openSealed(_ data: Data, key: HistoryKey) -> Data? {
+        guard let box = try? AES.GCM.SealedBox(combined: data) else { return nil }
+        return (try? AES.GCM.open(box, using: key.current)) ?? (try? AES.GCM.open(box, using: key.old))
     }
 
     /// The plaintext, or nil when the file is neither ours nor a plain JSON file from before
     /// encryption (the next save rewrites that one sealed).
-    public static func open(_ data: Data, key: SymmetricKey) -> Data? {
-        if let box = try? AES.GCM.SealedBox(combined: data), let plain = try? AES.GCM.open(box, using: key) {
-            return plain
-        }
+    public static func open(_ data: Data, key: HistoryKey) -> Data? {
+        if let plain = openSealed(data, key: key) { return plain }
         // Parsed, not sniffed: a sealed file starts with a random nonce, and one in 256 of those
         // begins with "[" too.
         guard data.first == UInt8(ascii: "["), (try? JSONSerialization.jsonObject(with: data)) != nil else { return nil }
@@ -63,7 +68,7 @@ package final class HistoryWriter: Sendable {
 
     package init(url: URL) { self.url = url }
 
-    package func save<Entry: Encodable & Sendable>(_ entries: [Entry], key: SymmetricKey) {
+    package func save<Entry: Encodable & Sendable>(_ entries: [Entry], key: HistoryKey) {
         queue.async { [url] in
             guard let plain = try? JSONEncoder().encode(entries),
                   let data = SealedFile.seal(plain, key: key) else { return }

@@ -84,6 +84,14 @@ public enum Crypto {
         )
     }
 
+    /// What this Mac shares with one phone besides the two public keys (PROTOCOL §2, handshake 4). Worked out
+    /// from the Mac's own secret each time, so it cannot get lost for one phone, or differ from what it was told.
+    public static func pairSecret(_ secret: Data, phone: Data) -> Data {
+        HKDF<SHA384>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: secret), info: Data("AndroMac pair".utf8) + phone, outputByteCount: 32
+        ).withUnsafeBytes { Data($0) }
+    }
+
     // MARK: AEAD
 
     /// 12 bytes: 4 zero bytes + a big-endian 64-bit counter.

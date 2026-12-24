@@ -27,7 +27,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
 
     // Always derive the ID from the immutable key, never from a stored field.
     private enum CodingKeys: String, CodingKey {
-        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard, about, remoteID
+        case key, name, pairedAt, lastSeen, lastAddress, paused, autoConnectChanged, receivesClipboard, about, remoteID, proven
     }
     /// What the phone called itself in `hello`, or what the user renamed it to. Display only.
     public var name: String
@@ -55,6 +55,9 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     /// The phone's iroh key, sent over a paired session: the only one let in from another network
     /// (PROTOCOL §7). It opens the way, never the session, which still asks for `key`.
     public var remoteID: Data?
+
+    /// It has shown that it knows `Crypto.pairSecret`, and has to from then on (PROTOCOL §2).
+    public var proven = false
 
     public struct About: Codable, Equatable, Sendable {
         /// Maker and model, "Google Pixel 9".
@@ -123,6 +126,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         // Display only: one that cannot be read must not cost the pairing.
         about = try? c.decodeIfPresent(About.self, forKey: .about)
         remoteID = try? c.decodeIfPresent(Data.self, forKey: .remoteID)
+        proven = try c.decodeIfPresent(Bool.self, forKey: .proven) ?? false
     }
 
     /// The phone's iroh key from its message: exactly 64 hex digits.

@@ -133,9 +133,7 @@ final class NotificationHistory: ObservableObject {
 
     private init() {
         // Application Support ignores HOME, so a demo run touches none of this (see `save`).
-        fileURL = FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AndroMac/history.json")
+        fileURL = Store.folder.appendingPathComponent("history.json")
         writer = HistoryWriter(url: fileURL)
         imagesURL = fileURL.deletingLastPathComponent().appendingPathComponent("images", isDirectory: true)
         load()

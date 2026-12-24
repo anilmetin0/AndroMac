@@ -185,6 +185,8 @@ class Store(context: Context) {
         val remote: Protocol.Remote? = null,
         /** It has done the handshake with ML-KEM, so one without it is no longer good enough. */
         val hybrid: Boolean = false,
+        /** What it shares with this phone alone (PROTOCOL §2), wrapped like the static key. */
+        val secret: String? = null,
     )
 
     /**
@@ -205,6 +207,7 @@ class Store(context: Context) {
                             optString("network").ifEmpty { null },
                             optJSONObject("remote")?.let(Protocol::readRemote),
                             optBoolean("hybrid"),
+                            optString("secret").ifEmpty { null },
                         )
                     }
                 }
@@ -232,7 +235,7 @@ class Store(context: Context) {
             a.put(JSONObject().put("k", it.key).put("n", it.name).put("h", it.host).put("s", it.lastSeen)
                 .put("endpoint", it.endpoint).put("mac_addresses", it.addresses?.json())
                 .put("manual_address", it.manualAddress).put("network", it.network)
-                .put("remote", it.remote?.json()).put("hybrid", it.hybrid))
+                .put("remote", it.remote?.json()).put("hybrid", it.hybrid).put("secret", it.secret))
         }
         prefs.edit().putString(K_SAVED_MACS, a.toString()).apply()
     }
@@ -264,6 +267,16 @@ class Store(context: Context) {
         val list = savedMacs
         if (list.any { it.key == id && !it.hybrid }) writeMacs(list.map { if (it.key == id) it.copy(hybrid = true) else it })
     }
+
+    /** Not kept where the Keystore cannot wrap it; the Mac then goes on without. */
+    fun rememberSecret(key: ByteArray, secret: ByteArray) = synchronized(LOCK) {
+        val id = b64(key)
+        val wrapped = wrap(secret)?.let(::b64) ?: return@synchronized
+        writeMacs(savedMacs.map { if (it.key == id) it.copy(secret = wrapped) else it })
+    }
+
+    fun secretOf(key: ByteArray): ByteArray? =
+        b64(key).let { id -> savedMacs.firstOrNull { it.key == id }?.secret }?.let { unwrap(unb64(it)) }
 
     fun isHybrid(key: ByteArray): Boolean = b64(key).let { id -> savedMacs.any { it.key == id && it.hybrid } }
 
@@ -332,6 +345,8 @@ class Store(context: Context) {
         unpairKeepingSaved()     // the link may be back on the Mac in use before while the code was compared
         pairedKey = key
         pairedName = name
+        // Both sides start over: the Mac sends its secret again.
+        writeMacs(savedMacs.map { if (it.key == b64(key)) it.copy(secret = null) else it })
         if (hybrid) rememberHybrid(key)
     }
 
