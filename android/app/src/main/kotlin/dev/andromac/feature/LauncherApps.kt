@@ -6,27 +6,46 @@ package dev.andromac.feature
 
 import android.content.Context
 import android.content.Intent
+import android.os.LocaleList
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 
 /**
  * The apps the launcher shows, for the Mac's Apps page, where a click opens one in a window
- * (PROTOCOL §5 `apps_request`). Sent only when the Mac asks, and never stored.
+ * (PROTOCOL §5 `apps_request`). Sent only when the Mac asks, and kept in memory only.
  */
 object LauncherApps {
 
-    /** On a worker: every label is read from its app's own resources, a second or so for a full phone. */
+    private var known: List<Protocol.AppLabel>? = null
+    private var locales: LocaleList? = null
+    private var sequence = 0
+
     fun send(ctx: Context) {
         val app = ctx.applicationContext
-        Thread {
-            val pm = app.packageManager
-            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            Link.send(Protocol.launcherApps(
-                pm.queryIntentActivities(launcher, 0)
-                    .distinctBy { it.activityInfo.packageName }
-                    .filter { it.activityInfo.packageName != app.packageName }
-                    .map { Protocol.AppLabel(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
-            ))
-        }.start()
+        Thread { Link.send(Protocol.launcherApps(list(app))) }.start()
+    }
+
+    /**
+     * On a worker: every label is read from its app's own resources, which opens every APK on the phone
+     * (a second or so, and over 200 MB mapped meanwhile). So it is read again only after an app or the
+     * language has changed.
+     */
+    @Synchronized
+    private fun list(app: Context): List<Protocol.AppLabel> {
+        val pm = app.packageManager
+        // Asked before the apps are read, so a change in between is caught the next time.
+        val changed = pm.getChangedPackages(sequence)
+        val language = app.resources.configuration.locales
+        known?.let { if (changed == null && language == locales) return it }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(launcher, 0)
+            .distinctBy { it.activityInfo.packageName }
+            .filter { it.activityInfo.packageName != app.packageName }
+            .map { Protocol.AppLabel(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .also {
+                known = it
+                locales = language
+                changed?.let { c -> sequence = c.sequenceNumber }
+            }
     }
 }
