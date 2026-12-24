@@ -23,7 +23,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Canlı Etkinlikler.** Telefonda bir zamanlayıcı, ses kaydı, yol tarifi ya da teslimat başlayınca ya da şarkı çalınca Mac'in menü çubuğunda kendiliğinden beliriyor, kalan süreyi ya da ilerlemeyi gösteriyor. Tıklayınca telefondaki düğmeleri açılıyor, bitince kayboluyor. Kendi ayar sayfasından tek tek uygulamaları kapatabilir ya da yalnızca panelde gösterebilirsin.
 - **Telefonun müziği Mac'in kendi oynatıcısında.** Telefonda çalan parça Denetim Merkezi'nde görünüyor, medya tuşlarıyla kontrol ediliyor. macOS 27.3 ve sonrasında menü çubuğunda sistemin kendi yerinde duruyor. Oynat ve duraklat anında görünüyor.
 - **Telefonun Mac'in kumandası.** Sesi ayarla, sessize al, ekranı kapat, Mac'i kilitle ya da telefonu trackpad ve klavye olarak kullan. Mac'te Müzik ya da Spotify'da çalan parça da görünüyor. Trackpad ve klavye, Mac'te izin verene kadar kapalı kalır.
-- **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Son kullandığın uygulamalar tek tık uzakta. Pano öğeleri ve bildirimler yerinde açılıyor, birden fazla bildirim aynı anda açık kalabiliyor. İki liste de panelin içinde genişliyor.
+- **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosyalar, telefonun adı ve pilinin altında tek sırada. Son kullandığın uygulamalar tek tık uzakta. Pano öğeleri ve bildirimler yerinde açılıyor, birden fazla bildirim aynı anda açık kalabiliyor. Panel açtığın şeyle birlikte uzuyor, iki sütunda iki liste birlikte açılıp kapanıyor.
 - **Mac'teki gibi çalışan bildirimler.** Kartlar uygulamaya göre yığılıyor, kaydırınca siliniyor ve telefondaki düğmeleri gösteriyor. Tıklayınca metnin tamamı ve büyük görsel açılıyor. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne susturabilir, sessizce teslim ettirebilirsin. Doğrulama kodu tek tıkla kopyalanıyor, **Kodu doldur** ise kodu imlecin bulunduğu alana yazıyor. Bildirimin üstünde Yanıtla ya da Kodu doldur gibi en çok işine yarayacak işlem tek tık uzakta, Sil ise hiçbir zaman orada değil.
 - **Yeni simge**, Mac'in önünde bir Android telefon. macOS 26 ve sonrasının açık, koyu, saydam ve renkli simge stiline, Android 13 ve sonrasının temalı simgelerine uyuyor. Mac'te de telefonda da Ayarlar'dan lacivert, grafit ya da açık rengi seç. Menü çubuğundaki telefon, seninkinin pili kadar dolu, şarj olurken üzerinde şimşek var.
 - **QR kodla telefon uygulaması.** Mac'teki ilk açılış ve telefon eşleşene kadar panel, uygulamayı telefona indiren bir kod gösteriyor. Telefondan başladıysan kurulumu, Mac uygulamasını nereden alacağını gösteriyor ve bağlantıyı sana gönderebiliyor.
@@ -49,7 +49,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'te telefonun sayfasında tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, istediğin bildirim sesi, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
 - **Bağlantılar Mac'te açılıyor.** Telefondaki paylaşım menüsünden gönderdiğin sayfa Mac'in tarayıcısında açılıyor.
-- **Görüşmede sessiz telefon.** Telefonu sessize al'ı açarsan Mac'te bir uygulama mikrofonu kullanırken telefon susuyor, sonra yeniden çalıyor.
+- **İkisinde de Rahatsız Etmeyin.** Rahatsız Etmeyin'i paylaş'ı açarsan telefonda ya da Mac'te açtığın öbüründe de açılıyor, kapatınca orada da bitiyor.
+- **Görüşmede sessiz telefon.** Bu Mac'te görüşürken telefonu sessize al'ı açarsan Mac'te bir uygulama mikrofonu kullanırken telefon susuyor, sonra yeniden çalıyor.
 - **Telefonun sesi Mac'te**, ekranı olmadan.
 - Menü çubuğu simgesine sağ tıklayıp paneli açmadan telefonu çaldır, dosya gönder, ekranını yansıt ya da bildirimleri sustur.
 - Mac'te kopyaladığın en geç 0,65 saniye yerine yaklaşık 0,15 saniyede telefona çıkıyor, bağlantı bir an koptuğunda kopyaladığın da dönünce gidiyor. Telefonda kopya, ikinci bir bildirimin sırasını beklemeden ilk işarette okunuyor.
@@ -60,7 +61,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
 - Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
 - Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
-- Ekran yansıtma ekranına sığıyor, kalite ve düşük güç ayarları var, doğrulanmış scrcpy güncellemeleri sunuyor. Uygulama scrcpy 5.2 ile geliyor.
+- Ekran yansıtma telefonun ekranını her pikseli ve her karesiyle gösteriyor, telefon destekliyorsa H.265 ile. Daha hafif hazır ayarlar bir tık uzakta. Uygulama scrcpy 5.2 ile geliyor ve doğrulanmış güncellemeler sunuyor.
 - **Dosyalar sayfası** gönderdiklerini ve aldıklarını listeliyor. Bir dosyayı oradan başka bir uygulamaya sürükleyebilir, tıklayıp hızlıca bakabilir, göndermek için dosyaları sayfaya bırakabilirsin. Bildirimdeki görsel de dışarı sürüklenebiliyor.
 - Panel iki sütun olabiliyor, bildirimler telefonun yanında duruyor. Ayarlar → Genel'den seçebilirsin.
 - Alınan dosyaların klasörünü seçebilirsin. Birlikte gönderilen dosyalar tek bildirimle geliyor.
@@ -96,6 +97,8 @@ Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon 
 - Telefonun ekranı öbür pencerelerin önünde açılıyor.
 - Bluetooth ile arama eşleştirmesi Android 13 ve üstünde artık başarısız görünmüyor; kapsama alanından çıkıp kopan aramalar yeniden bağlanıyor.
 - Mac'teki görüşme için sessize alınan telefon, Mac uyumadan ya da uygulama kapanmadan önce eski zil düzenine dönüyor.
+- Kulaklık takmak ya da Mac'in oynat tuşuna basmak, telefonda çoktan duraklattığın müziği artık başlatmıyor.
+- Bluetooth aramaları, Mac ya da Bluetooth'u kapalıyken açıldıktan sonra ilk denemede bağlanıyor.
 - Mac'te unutulan telefon hemen yeni bir eşleştirme isteği göstermiyor.
 - Mac'teki karşılama penceresi telefonun henüz eşleşmediğini söylüyor; telefondaki kurulum da pil izninin neden önemli olduğunu anlatıyor.
 - Android 12 ve üstünde başka hiçbir uygulama telefondaki eşleştirme kodunun ya da “Mac’e gönder” sorusunun üstüne çizim yapamaz.
