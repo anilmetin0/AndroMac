@@ -18,13 +18,19 @@ final class SystemPlayer {
     }
     private var shown: Track?
     private var watching: AnyCancellable?
+    /// Lets go of a paused song. As long as AndroMac is the Mac's player, headphones that are put on,
+    /// the play key and Siri all start the phone's.
+    private var letGo: Task<Void, Never>?
+    private static let pausedFor: Duration = .seconds(60)
+    /// A media key pressed from a phone is for the Mac's own players and never goes back to a phone.
+    private var deafUntil = Date.distantPast
     private lazy var commands: Void = listen()
 
     /// Called once at launch. Only a change of the track or a play, pause or seek gets here: the
     /// system counts the seconds itself.
     func start() {
         guard !DemoMode.isOn else { return }
-        watching = AppState.shared.$devices.sink { devices in
+        watching = AppState.shared.$devices.merge(with: AppState.shared.mediaChanged).sink { devices in
             MainActor.assumeIsolated { SystemPlayer.shared.follow(devices) }
         }
     }
@@ -42,10 +48,15 @@ final class SystemPlayer {
         guard next != shown else { return }
         let before = shown
         shown = next
+        letGo?.cancel()
+        letGo = next.map { $0.media.playing } == false ? Task { [weak self] in
+            guard (try? await Task.sleep(for: Self.pausedFor)) != nil, let self else { return }
+            shown = nil
+            Self.clear()
+        } : nil
         let center = MPNowPlayingInfoCenter.default()
         guard let next else {
-            center.nowPlayingInfo = nil
-            center.playbackState = .stopped
+            Self.clear()
             return
         }
         _ = commands
@@ -67,6 +78,13 @@ final class SystemPlayer {
         center.playbackState = media.playing ? .playing : .paused
         MPRemoteCommandCenter.shared().changePlaybackPositionCommand.isEnabled = media.progress?.seekable == true
     }
+
+    private static func clear() {
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+    }
+
+    func ignoreKeys() { deafUntil = Date().addingTimeInterval(1) }
 
     /// The system asks for the picture on a queue of its own.
     private nonisolated static func artwork(_ data: Data) -> MPMediaItemArtwork {
@@ -90,7 +108,7 @@ final class SystemPlayer {
     private nonisolated static func handler(_ act: @escaping @MainActor @Sendable (Track) -> Void)
         -> @Sendable (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         { _ in
-            Task { @MainActor in if let track = shared.shown { act(track) } }
+            Task { @MainActor in if let track = shared.shown, Date() > shared.deafUntil { act(track) } }
             return .success
         }
     }
