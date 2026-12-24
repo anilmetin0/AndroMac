@@ -353,6 +353,16 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "remoteAccess") }
     }
 
+    /// Do Not Disturb shared with the phones, and who turned it on where. See `DoNotDisturb`.
+    var shareFocus: Bool {
+        get { flag("shareFocus", default: false) }
+        set { write(newValue, "shareFocus") }
+    }
+    var focusSync: FocusSync {
+        get { defaults.data(forKey: "focusSync").flatMap { try? JSONDecoder().decode(FocusSync.self, from: $0) } ?? FocusSync() }
+        set { write(try? JSONEncoder().encode(newValue), "focusSync") }
+    }
+
     /// Silence the phones while an app on this Mac uses a microphone. See `MeetingQuiet`.
     var quietInMeetings: Bool {
         get { flag("quietInMeetings", default: false) }

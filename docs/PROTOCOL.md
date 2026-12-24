@@ -401,7 +401,7 @@ that reads a phone's clipboard without one of them.
 
 ### `system`, Android → macOS
 ```json
-{"t":"system","ringer":"normal","volume":9,"volume_max":15,"can_silence":true,"wireless_debugging":false,
+{"t":"system","ringer":"normal","volume":9,"volume_max":15,"can_silence":true,"wireless_debugging":false,"dnd":false,
  "streams":{"ring":[5,7],"notification":[4,7],"alarm":[6,7]},"unlocked":1798000000}
 ```
 Ringer mode and media volume, sent when the link comes up and whenever either changes on the
@@ -413,7 +413,8 @@ silent ringer, so the Mac disables that button instead of sending a command that
 readable by any app). Screen mirroring needs it or a USB cable, and a Mac waiting for it continues
 once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
 as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
-names. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
+names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Disturb is on, whatever
+turned it on. With **Share Do Not Disturb** the Mac follows it. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
 at most once an hour after that. The Mac opens the phone's screen without Touch ID only when both
 were unlocked lately. The message is sent only when one of these values changes.
 
@@ -424,6 +425,7 @@ were unlocked lately. The message is sent only when one of these values changes.
 {"t":"system_control","cmd":"volume","level":3,"stream":"ring"}
 {"t":"system_control","cmd":"test_notification"}
 {"t":"system_control","cmd":"open_debugging"}
+{"t":"system_control","cmd":"dnd","on":true}
 ```
 `ringer` and `volume` apply the change and answer with a fresh `system`, so the Mac always shows
 the phone's own state instead of the last value it asked for. `volume` sets the media volume unless
@@ -433,7 +435,10 @@ notification on the phone that travels back through the listener, which tests th
 mirroring chain end to end. `open_debugging` (phones with `debugging` in `caps`)
 opens Developer options at the Wireless debugging switch, or About phone while Developer options
 are still locked. It starts the screen directly with "Display over other apps" and posts a
-notification that opens it otherwise. Screen mirroring itself does not use this protocol: the Mac
+notification that opens it otherwise. `dnd` turns the phone's Do Not Disturb on or off and is ignored without
+Do Not Disturb access. From Android 15 an app can only end what it turned on itself, so `"on":false` leaves
+the user's own Do Not Disturb and its schedules alone; the Mac sends it only to end what it started.
+Screen mirroring itself does not use this protocol: the Mac
 runs scrcpy over adb, and adb has its own pairing and encryption.
 
 ### `notification`, Android → macOS

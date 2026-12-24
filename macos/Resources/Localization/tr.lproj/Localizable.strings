@@ -567,15 +567,12 @@
 "Play the phone’s sound here" = "Telefonun sesini burada çal";
 "Send files…" = "Dosya gönder…";
 "Show them in the menu bar" = "Menü çubuğunda göster";
-"Silence the phone" = "Telefonu sessize al";
 "Stay signed in" = "Oturum açık kalsın";
 "Stop the phone’s sound" = "Telefonun sesini durdur";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale bir süre sonra cihazların oturumunu kapatır. Machines sayfasında bu Mac için “Disable Key Expiry” seç, yoksa sen dışarıdayken bağlantı kopar.";
 "Turn on a VPN on this Mac and the phone" = "Bu Mac’te ve telefonda VPN’i aç";
 "When off, they are only in the panel." = "Kapalıyken yalnızca panelde görünürler.";
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";
-"While this Mac is in a call" = "Bu Mac görüşmedeyken";
-
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "Uyuyan Mac’e ulaşılamaz. Ekran yine kapanır, kapağı kapatınca Mac yine uyur.";
 "Allow…" = "İzin Ver…";
 "Choose Override System Protections and confirm each line" = "Sistem Korumalarını Geçersiz Kıl’ı seç ve her satırı onayla";
@@ -743,3 +740,25 @@
 "AndroMac is not allowed to type yet" = "AndroMac’in yazma izni henüz yok";
 "Not Now" = "Şimdi Değil";
 "The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac." = "Kod panoda, ⌘V ile yapıştırabilirsin. Kodların senin yerine yazılması için AndroMac’e bu Mac’i kontrol etme izni ver.";
+
+/* TODO translate */
+"Add Shortcut…" = "Kestirme Ekle…";
+"Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions" = "Telefonda Rahatsız Etmeyin erişimine izin ver: AndroMac → Ayarlar → İzinler";
+"AndroMac may see whether a Focus is on, not which one" = "AndroMac yalnızca bir Odak’ın açık olduğunu görür, hangisi olduğunu değil";
+"Clear everything from %@" = "%@: tümünü temizle";
+"Do Not Disturb" = "Rahatsız Etmeyin";
+"macOS leaves this to a shortcut. Click Add Shortcut in the window that opens" = "macOS bunu yalnızca bir kestirmeye bırakıyor. Açılan pencerede Kestirme Ekle’ye tıkla";
+"Notifications muted" = "Bildirimler sessizde";
+"Notifications muted until %@" = "Bildirimler sessizde · bitiş %@";
+"Press ⌘V to paste it" = "⌘V ile yapıştır";
+"Share Do Not Disturb" = "Rahatsız Etmeyin’i paylaş";
+"Show music in the menu bar" = "Müziği menü çubuğunda göster";
+"The code is on the clipboard" = "Kod panoda";
+"The phone turns it on here" = "Telefonda açılınca burada da açılsın";
+"This Mac turns it on on the phone" = "Bu Mac’te açılınca telefonda da açılsın";
+"Turn it on on the phone or on this Mac, and the other follows" = "Telefonda ya da bu Mac’te aç, diğeri de açılsın";
+"Turn on Show the phone's battery in Phones first" = "Önce Telefonlar’da Telefonun pilini göster’i aç";
+"Turn on Show what’s playing on the phone in Sync & sharing first" = "Önce Eşitleme ve paylaşım’da Telefonda ne çaldığını göster’i aç";
+
+/* TODO translate */
+"Silence the phone during calls on this Mac" = "Bu Mac’te görüşürken telefonu sessize al";

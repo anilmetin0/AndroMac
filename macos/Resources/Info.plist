@@ -66,6 +66,10 @@
 	<string>To find your Android phone on this network and connect to it.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>To answer calls from your paired Android phone.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>To turn on Do Not Disturb on your phone when a Focus starts on this Mac.</string>
+	<key>INIntentsSupported</key>
+	<array><string>INShareFocusStatusIntent</string></array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>To use your Mac microphone for phone calls over Bluetooth.</string>
 </dict>

@@ -73,6 +73,8 @@ cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"     # over the one actool writ
 # en.lproj maps every key to itself and tr.lproj holds the Turkish translations.
 # Loaded through Bundle.main; the SwiftPM resource bundle (Bundle.module) is not used.
 cp -R Resources/Localization/*.lproj "$APP/Contents/Resources/"
+# Turns Do Not Disturb on or off (DoNotDisturb.swift). Signed with `shortcuts sign --mode anyone`.
+cp "Resources/AndroMac Focus.shortcut" "$APP/Contents/Resources/"
 
 # Share extensions are native XPC executables; Foundation supplies their entry point.
 EXTENSION="$APP/Contents/PlugIns/AndroMacShare.appex"
