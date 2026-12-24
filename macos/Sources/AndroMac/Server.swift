@@ -995,6 +995,18 @@ actor Server {
         case "sms_changed":
             await MainActor.run { Messages.shared.changed(from: deviceID) }
 
+        // PROTOCOL §5 Calls: read here, off the main thread, and kept only by an open Calls page.
+        case "call_log":
+            guard let list = CallBook.log(msg) else { break }
+            await MainActor.run { PhoneCalls.shared.logArrived(list, from: deviceID) }
+
+        case "contacts":
+            guard let list = CallBook.contacts(msg) else { break }
+            await MainActor.run { PhoneCalls.shared.contactsArrived(list, from: deviceID) }
+
+        case "calls_changed":
+            await MainActor.run { PhoneCalls.shared.changed(from: deviceID) }
+
         case _ where type.hasPrefix("file_"):
             // PROTOCOL §5 file_* — offer/accept/chunk/ack/done/result/cancel, both directions.
             await FileTransfer.shared.handle(type, msg, from: deviceID)

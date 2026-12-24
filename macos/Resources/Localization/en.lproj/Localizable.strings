@@ -101,13 +101,14 @@
 "Bluetooth settings…" = "Bluetooth settings…";
 "Button on a banner" = "Button on a banner";
 "Call" = "Call";
-"Call a number" = "Call a number";
+"Call %@" = "Call %@";
 "Calling…" = "Calling…";
 "Calls" = "Calls";
+"Calls & control" = "Calls & control";
 "Calls and verification codes still alert you." = "Calls and verification codes still alert you.";
+"Calls go through your phone over Bluetooth" = "Calls go through your phone over Bluetooth";
 "Calls on this Mac" = "Calls on this Mac";
 "Calls on your Mac" = "Calls on your Mac";
-"Calls, screen & control" = "Calls, screen & control";
 "Can't connect" = "Can't connect";
 "Can't reply to this sender" = "Can't reply to this sender";
 "Cancel" = "Cancel";
@@ -145,12 +146,14 @@
 "Connecting to %@…" = "Connecting to %@…";
 "Connecting…" = "Connecting…";
 "Connects your phone for calls" = "Connects your phone for calls";
+"Contacts" = "Contacts";
 "Content hidden" = "Content hidden";
 "Continue" = "Continue";
 "Control from the phone" = "Control from the phone";
 "Control this Mac" = "Control this Mac";
 "Copied" = "Copied";
 "Copy" = "Copy";
+"Copy %@" = "Copy %@";
 "Copy address" = "Copy address";
 "Copy code" = "Copy code";
 "Copy code %@" = "Copy code %@";
@@ -170,7 +173,9 @@
 "Custom values" = "Custom values";
 "Dark" = "Dark";
 "Decline" = "Decline";
+"Declined" = "Declined";
 "Default sound" = "Default sound";
+"Delete" = "Delete";
 "Delete old entries" = "Delete old entries";
 "Deliver Quietly" = "Deliver Quietly";
 "Device %@" = "Device %@";
@@ -199,6 +204,7 @@
 "Every time" = "Every time";
 "Every week" = "Every week";
 "Expanded" = "Expanded";
+"Favorites" = "Favorites";
 "Feedback" = "Feedback";
 "File received" = "File received";
 "Files" = "Files";
@@ -240,6 +246,7 @@
 "If the VPN does not connect" = "If the VPN does not connect";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default.";
 "in use" = "in use";
+"Incoming" = "Incoming";
 "Incoming call" = "Incoming call";
 "Incoming file" = "Incoming file";
 "Install" = "Install";
@@ -290,6 +297,7 @@
 "Metrics" = "Metrics";
 "Microphone" = "Microphone";
 "Mirror this phone's screen" = "Mirror this phone's screen";
+"Missed" = "Missed";
 "Model" = "Model";
 "More" = "More";
 "Most frequent" = "Most frequent";
@@ -315,6 +323,7 @@
 "Next" = "Next";
 "Nightly builds" = "Nightly builds";
 "No apps match your search." = "No apps match your search.";
+"No contacts" = "No contacts";
 "No conversation selected" = "No conversation selected";
 "No entries match your search." = "No entries match your search.";
 "No files match your search." = "No files match your search.";
@@ -324,6 +333,8 @@
 "No notifications match your search." = "No notifications match your search.";
 "No notifications yet" = "No notifications yet";
 "No phone paired" = "No phone paired";
+"No recent calls" = "No recent calls";
+"No results" = "No results";
 "No service" = "No service";
 "No SMS access on the phone" = "No SMS access on the phone";
 "not charging" = "not charging";
@@ -343,6 +354,7 @@
 "Notifications from your phone appear here." = "Notifications from your phone appear here.";
 "Notifications muted" = "Notifications muted";
 "Notifications muted until %@" = "Notifications muted until %@";
+"Number" = "Number";
 "Off" = "Off";
 "Offline" = "Offline";
 "OK" = "OK";
@@ -356,6 +368,8 @@
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
 "On the phone, under Settings → Advanced → Mac address. Use the VPN address." = "On the phone, under Settings → Advanced → Mac address. Use the VPN address.";
 "On this Mac" = "On this Mac";
+"On your phone, open AndroMac → Settings → Calls and allow access" = "On your phone, open AndroMac → Settings → Calls and allow access";
+"On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts" = "On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts";
 "One column" = "One column";
 "Only when I ask" = "Only when I ask";
 "Open" = "Open";
@@ -365,6 +379,7 @@
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Open AndroMac on the phone, on the same Wi‑Fi.";
 "Open AndroMac to pair a phone" = "Open AndroMac to pair a phone";
 "Open at login" = "Open at login";
+"Open calls" = "Open calls";
 "Open clipboard history" = "Open clipboard history";
 "Open in a Window" = "Open in a Window";
 "Open in window" = "Open in window";
@@ -389,6 +404,7 @@
 "Options" = "Options";
 "Options menu" = "Options menu";
 "Orange" = "Orange";
+"Outgoing" = "Outgoing";
 "Pair" = "Pair";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Pair once on Wi-Fi. The phone then reconnects by itself.";
 "Pair only if this code matches the one on the phone." = "Pair only if this code matches the one on the phone.";
@@ -425,6 +441,7 @@
 "Press ⌘V to paste it" = "Press ⌘V to paste it";
 "Previous" = "Previous";
 "Privacy & security" = "Privacy & security";
+"Private number" = "Private number";
 "Purple" = "Purple";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Quality" = "Quality";
@@ -439,6 +456,8 @@
 "Received Files" = "Received Files";
 "Received from phone" = "Received from phone";
 "Recent" = "Recent";
+"Recent calls, contacts and keypad" = "Recent calls, contacts and keypad";
+"Recents" = "Recents";
 "Reconnects" = "Reconnects";
 "Red" = "Red";
 "Reject" = "Reject";
@@ -477,6 +496,7 @@
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";
 "Search files" = "Search files";
+"Search name or number" = "Search name or number";
 "Security update" = "Security update";
 "See what’s new" = "See what’s new";
 "See what’s new and install" = "See what’s new and install";
@@ -492,6 +512,7 @@
 "Sent from phone" = "Sent from phone";
 "Sent to %@" = "Sent to %@";
 "Sent to phone" = "Sent to phone";
+"Set up calls…" = "Set up calls…";
 "Settings" = "Settings";
 "Settings…" = "Settings…";
 "Setup" = "Setup";
@@ -626,6 +647,7 @@
 "Update AndroMac on the phone" = "Update AndroMac on the phone";
 "Update AndroMac on the phone to open its apps here." = "Update AndroMac on the phone to open its apps here.";
 "Update AndroMac on this Mac" = "Update AndroMac on this Mac";
+"Update AndroMac on your phone to see this list" = "Update AndroMac on your phone to see this list";
 "Update check failed" = "Update check failed";
 "Updates through Homebrew" = "Updates through Homebrew";
 "Uptime" = "Uptime";

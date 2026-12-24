@@ -791,6 +791,46 @@ access changed on the phone. The phone listens with a content observer
 while connected and Messages is on, and coalesces bursts into one message per second at most; no
 timer or polling. The Mac asks again only if its Messages page is open.
 
+### Calls (`calls_*`)
+
+The phone's recent calls and contacts for the Mac's Calls page. The call itself goes over Bluetooth, not
+over this link. Nothing is stored on the Mac; it asks again each time the page opens. The phone advertises
+`calls` in its `caps`.
+
+#### `calls_request`, macOS → Android
+```json
+{"t":"calls_request","list":"log"}
+{"t":"calls_request","list":"contacts"}
+```
+Any other `list` gets no answer.
+
+#### `call_log`, Android → macOS
+```json
+{"t":"call_log","state":"ok","calls":[
+  {"addr":"+905551112233","name":"Ayşe","ts":1750000000000,"secs":61,"kind":"in"}]}
+```
+The 200 most recent calls, newest first. `kind` is `in`, `out`, `missed` or `declined`; voicemail and blocked
+calls are left out. `addr` is empty for a withheld number, `name` is there only when the phone's log has one.
+
+#### `contacts`, Android → macOS
+```json
+{"t":"contacts","state":"ok","contacts":[
+  {"name":"Ayşe","star":true,"numbers":[{"addr":"0555 111 22 33","label":"Mobile"}]}]}
+```
+Contacts with a number, in the phone's own order, at most 5,000 and never past the frame limit (§4). At most
+eight numbers each. `label` is in the phone's language.
+
+`state` is `ok`, `off` (Recent calls and contacts is off on the phone) or `no_permission`, for each list on its
+own; with any state other than `ok` the list is empty.
+
+#### `calls_changed`, Android → macOS
+```json
+{"t":"calls_changed"}
+```
+A call was added to the log, or the switch or a permission changed. The phone observes the call log only
+while connected and allowed, and sends this once per second at most. The Mac asks again only if its Calls
+page is open. Changes to contacts are not reported.
+
 ### File transfer, bidirectional (`file_*`)
 
 Files travel over the same authenticated session, with no second socket, key or HTTP server.
@@ -877,8 +917,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","apps","live","disconnect"]`.
-The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `apps` or `live`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","calls","apps","live","disconnect"]`.
+The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `calls`, `apps` or `live`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract

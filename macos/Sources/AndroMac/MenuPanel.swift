@@ -822,6 +822,7 @@ struct MenuPanel: View {
                     Task { await Server.shared.send(["t": "find_phone"], to: id) }
                 },
                 .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
+                .action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) },
                 .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
                 .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
                         symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !busy) {

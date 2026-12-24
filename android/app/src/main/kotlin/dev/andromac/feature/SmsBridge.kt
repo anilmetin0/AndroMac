@@ -50,7 +50,7 @@ class SmsBridge(context: Context, private val store: Store) {
 
     /** Provider queries, the observer and the coalescing post all run here, never on the main thread. */
     private val thread = HandlerThread("andromac-sms").apply { start() }
-    private val handler = Handler(thread.looper)
+    internal val handler = Handler(thread.looper)
 
     private var connected = false
     private var watching = false

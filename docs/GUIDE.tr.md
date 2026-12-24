@@ -212,6 +212,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
 | Telefon denetimleri | Mac'ten telefona | Panelden zil modu (zil, titreşim, sessiz) ve medya ses düzeyi, bir de test bildirimi. Sessize almak telefonda Rahatsız Etmeyin erişimi ister. |
 | Dosyalar | İki yön | Telefonda paylaşım menüsünden, Mac'te dosyaları panele bırakarak. Karşı taraf bağlı değilken gönderilen dosyalar bekler, bağlanınca gider. Dosyalar sorulmadan kabul edilir; önce sorulsun istersen otomatik kabulü kapat. Dosyalar Eşitleme ve paylaşım → Dosyalar bölümünde seçtiğin klasöre (varsayılan İndirilenler) iner, gelince denetlenir ve kendiliğinden açılmaz. |
+| Aramalar | İki yönlü | Mac penceresinin Aramalar sayfasında (⌘⇧K) son aramalar, kişiler ve tuşlar. Son 200 arama, en çok 5.000 kişi. Telefonda Ayarlar → Mac'te aramalar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Mesajlar | İki yönlü | SMS konuşmaları Mac penceresinin Mesajlar sayfasında (⌘⇧M ya da telefon kartındaki mesaj düğmesi): en son 50 konuşma, her birinin son 200 mesajı, telefon üzerinden yanıt ve yeni mesaj. Yalnızca SMS; MMS, RCS ve sohbet uygulamaları yok. Telefonda Ayarlar → Mesajlar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. |
 | Birden fazla telefon | Mac | Aynı anda birden fazla telefon bağlanabilir. Panel onları sekme olarak gösterir. Her birinin bağlantısı ayrı kesilebilir, her birinin kendi pano anahtarı var. Ayarlar → Telefonlar her telefonu IP adresi ve en son ne zaman görüldüğüyle listeler; unutma da oradan yapılır. |
 | Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar. Ağ değişince kendiliğinden, istersen Ayarlar → Bağlantı'dan geçiş yapar. |
@@ -254,7 +255,7 @@ eşleşmesi gerekir. AndroMac bunu senin yerine yapabilir:
 
 1. Telefonda Ayarlar → Özellikler ya da Ayarlar → İzinler'den **Mac'te aramalar**'a (Yakındaki
    cihazlar) izin ver.
-2. Mac'te **Ayarlar → Arama, ekran ve kontrol**'ü aç ve **Aramalar bu Mac’te**'yi aç. Karşılama
+2. Mac'te **Ayarlar → Arama ve kontrol**'ü aç ve **Aramalar bu Mac’te**'yi aç. Karşılama
    penceresinde de aynı anahtar var. Telefon macOS Bluetooth ayarlarında zaten eşliyse hemen bağlanır ve
    başka bir şey gerekmez.
 3. Eşli değilse telefonda Mac'inin adını taşıyan bir bildirim çıkar. Dokun: telefon, gerekirse önce
@@ -271,7 +272,10 @@ hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla konuşursun. Ka
 **Sessiz**, sesi Mac ile telefon arasında taşıyan **Bu Mac’te**, **Tuş takımı** ve **Aramayı bitir** var.
 Kişinin adı telefonun kendi arama bildiriminden gelir; bildirim erişimi yoksa numarayı görürsün.
 
-Birini aramak için aynı ayarlarda ya da telefonun sayfasında **Numara ara**'ya numarayı yaz. * ya da #
+Birini aramak için pencerede **Aramalar**'ı aç (⌘⇧K ya da menü çubuğu simgesinin sağ tık menüsü). Solda
+**Son aramalar** ve **Kişiler**, sağda tuşlar var. Satıra tıklayınca numara tuşların üstüne yazılır, yeşil
+düğme arar. İki liste, telefonda Ayarlar → Mac'te aramalar'dan **Son aramalar ve kişiler**'i açınca gelir.
+Mac onları sayfa açılınca ister ve kaydetmez. * ya da #
 içeren kodlar aranmaz, çünkü bazıları arama yönlendirme gibi hat ayarlarını değiştirir.
 
 Telefonda yanıtladığın arama telefonda kalır. Mac'e taşımak için telefonun arama ekranında **Bluetooth**'u
@@ -306,7 +310,7 @@ gerekir:
 3. Telefonun ekranı bir pencerede açılır. Durdurmak için pencereyi kapat.
 
 Kablosuz hata ayıklama kapalıyken panel bunu söyler; **Telefonda aç** o ayarı telefonda açar. Ayar
-açılınca Mac kendiliğinden devam eder. **Arama, ekran ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. Yavaş bir Wi-Fi'da görüntü takılırsa **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
+açılınca Mac kendiliğinden devam eder. **Arama ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. Yavaş bir Wi-Fi'da görüntü takılırsa **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
 
 Panelde yansıtma düğmesine sağ tıklayarak da ayarları değiştirebilirsin. Son değişiklikten sonra açık yansıtma oturumları kısa süreliğine yeniden başlar. Sol ⌘ veya ⌥ ile G gerçek boyutu gösterir, W siyah kenarları kaldırır, R telefonu döndürür, F tam ekranı açar.
 
@@ -333,7 +337,7 @@ bazıları buna izin vermez; siyah bir pencere gösterir ya da telefonda açıl�
 
 Uzun bir aradan sonra AndroMac, telefonun ekranını ya da bir uygulamasını açmadan önce Touch ID ya da
 Mac'inin parolasını ister: bu Mac'in, telefonun ya da ikisinin kilidini dört saattir açmadıysan.
-**Arama, ekran ve kontrol → Touch ID ya da parola iste** ayarıyla bunu her seferinde sorulacak ya da hiç
+**Arama ve kontrol → Touch ID ya da parola iste** ayarıyla bunu her seferinde sorulacak ya da hiç
 sorulmayacak şekilde değiştirebilirsin; daha seyrek sorulması için de Touch ID gerekir. Telefonun
 mikrofonunu burada dinlemek de aynı onayı ister. Mac'ini paylaştığın kişileri telefonunun ekranından uzak tutar,
 Kablosuz hata ayıklamayı kapatmaz.
@@ -378,7 +382,7 @@ kapatan ve onu kilitleyen düğmeler, medya tuşları, trackpad ve klavye var.
   dokunursan sağ tıklar. Bir şeyi taşımak için önce dokun, sonra yeniden dokunup sürükle.
 - Klavye düğmesi, Mac'te etkin olan yere yazar.
 
-Ses ve ekran hemen çalışır. Trackpad, klavye ve medya tuşları, Mac'te **Ayarlar → Arama, ekran ve kontrol → Trackpad ve
+Ses ve ekran hemen çalışır. Trackpad, klavye ve medya tuşları, Mac'te **Ayarlar → Arama ve kontrol → Trackpad ve
 klavye**'yi açıp AndroMac'e macOS iznini verene kadar kapalıdır. Bu izni alan telefon, Mac başında
 senin yapabildiklerini yapabilir. Yalnızca kendi kullandığın telefonlar için aç.
 
@@ -426,7 +430,7 @@ Destek → Hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
 | Dosya aktarımı | **Mac'ten dosya al** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
-| Mac'te aramalar | Yakındaki cihazlar iznini ister. İzin verilince satır Android'in Bluetooth ayarlarını açar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Mac'te aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac üzerinden konuşmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve kendi VPN'in için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
 | Uygulama simgesi | Lacivert, grafit ya da açık. AndroMac'ten çıkınca değişir. Bazı ana ekranlar kısayolu kaldırır; yeniden ekle. |
@@ -455,6 +459,7 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 |---|---|
 | Mesajlar | Solda telefonun SMS konuşmaları, sağda açık olan. ⌘N yeni mesaj başlatır, ⌘⇧M sayfayı her yerden açar. |
 | Bildirimler | Bildirim geçmişi, arama, temizleme, **Telefon bildirimlerini göster** ve **Bildirim sesi çal**. **Bildirim sesi** hangi sesin çalacağını seçer; kendi seslerini `~/Library/Sounds` klasörüne koy. **Bildirimdeki düğme**, Yanıtla gibi en çok işine yarayacak işlemi tek tıkla yapar; ötekiler bildirime tıklayınca açılır. Silme hiçbir zaman bu düğme olmaz. Bütün işlemler bildirimin üstünde dursun istersen Seçenekler menüsünü seç. **Telefonu kullanırken bildirimleri sessize al** başlangıçta kapalıdır. Bu seçenek etkinse telefonun ekranı ve kilidi açıkken bildirimler panelde kalır, Mac’te ses çalmaz ve afiş görünmez. Aramalarda ve Kodu kopyala eylemi olan bildirimlerde ses çalar ve afiş görünür. Telefonda **Sadece telefon kilitliyken** açıksa kilit açıkken bildirimler Mac’e hiç gönderilmez. |
+| Aramalar | Solda son aramalar ve kişiler, sağda tuşlar; görüşme sürerken tuşların yerini arama kartı alır. ⌘⇧K sayfayı her yerden açar. |
 | Pano | Pano geçmişi. Tıklayınca kopyalar, sağ tıkla geri gönderir ya da temizler. Ayarları: **Panoyu eşitle**, Mac'in panosunun otomatik mi elle mi gönderileceği, **Gizli işaretli panoyu asla gönderme** ve panel açılınca telefonun panosunun istenip istenmeyeceği. |
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, **Pil yüzdesini menü çubuğunda göster**, görünüm, vurgu rengi, **Uygulama simgesi** (lacivert, grafit ya da açık; çalışırken Dock'ta ve AndroMac'in kendi pencerelerinde, Finder'da lacivert kalır) ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). Uygulama sürümü ve **Karşılama ekranını yeniden göster**. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
@@ -464,9 +469,9 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 | Eşitleme ve paylaşım | Bildirim ve pano ayarları bir arada, **Dosya al**, **Dosyaları otomatik kabul et** (varsayılan açık) ve klasör, **Telefonda ne çaldığını göster**. |
 | Eşitleme ve paylaşım, Rahatsız Etmeyin | **Rahatsız Etmeyin’i paylaş** (varsayılan kapalı), bkz. [Rahatsız Etmeyin](#rahatsız-etmeyin). **Bu Mac’te görüşürken telefonu sessize al** (varsayılan kapalı), burada bir uygulama mikrofonu kullanırken telefonu sessize alır, sonra zili eski hâline getirir. Telefonda Rahatsız Etmeyin erişimi yoksa titreşime alır. |
 | Canlı Etkinlikler | Görünüp görünmeyecekleri, menü çubuğunda gösterilip gösterilmeyecekleri ve canlı etkinlik göndermiş her uygulama için bir anahtar. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
-| Arama, ekran ve kontrol, aramalar | **Aramalar bu Mac’te**, telefon ve bağlantısı, bağlanınca **Numara ara**. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
-| Arama, ekran ve kontrol, yansıtma | Kalite, çözünürlük, kare hızı ve kodek; ardından ses, telefon ekranı ve pencere, klavye düzeni. |
-| Arama, ekran ve kontrol, telefondan kontrol | **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı). Bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |
+| Arama ve kontrol, aramalar | **Aramalar bu Mac’te**, telefon ve bağlantısı, Aramalar sayfasını açan düğme. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Arama ve kontrol, yansıtma | Kalite, çözünürlük, kare hızı ve kodek; ardından ses, telefon ekranı ve pencere, klavye düzeni. |
+| Arama ve kontrol, telefondan kontrol | **Ses ve ekran** (açık) ve **Trackpad ve klavye** (kapalı). Bkz. [Mac'i telefondan kontrol etme](#maci-telefondan-kontrol-etme). |
 | Gizlilik ve güvenlik | Bildirimler, Yerel Ağ, Bluetooth, Mikrofon ve Anahtar Zinciri erişimi; her biri ilgili Sistem Ayarları bölmesini açan bir düğmeyle. |
 | Yazılım güncelleme | Bkz. [Güncellemeler](#güncellemeler). |
 | Gelişmiş | Gizlilik notu, eşitlemenin Wi-Fi veya kendi VPN’in üzerinden uçtan uca şifrelendiğini açıklar. **Ağ**'da Mac'in adresi, Bonjour hizmeti ve Yerel Ağ iznine bir kestirme var. **Ölçümler**'de her telefon için saatlik mesaj, trafik ve yeniden bağlanma. |
@@ -558,7 +563,7 @@ sorun var demektir; bir issue aç. Ayrıntılar [ENERGY.md](ENERGY.md)'de (İngi
 <td colspan="4" align="center"><img src="images/macos-settings.png" alt="macOS'ta Ayarlar, Genel" width="640"></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="macOS'ta Ayarlar, Arama, ekran ve kontrol" width="640"></td>
+<td colspan="4" align="center"><img src="images/macos-settings-calls.png" alt="macOS'ta Ayarlar, Arama ve kontrol" width="640"></td>
 </tr>
 </table>
 

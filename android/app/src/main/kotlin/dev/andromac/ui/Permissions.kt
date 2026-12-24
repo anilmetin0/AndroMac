@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
+import dev.andromac.feature.CallBridge
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SmsBridge
@@ -135,6 +136,15 @@ enum class Permission(
         "android.permission.READ_CONTACTS", listed = false,
     ) {
         override val disclosure = R.string.disclosure_sms
+        override fun settingsIntent(ctx: Context): Intent = appDetails(ctx)
+    },
+
+    /** The Mac's Calls page (feature/CallBridge.kt): the log and the names to call, one Android dialog each. */
+    CALL_LOG(
+        R.string.calls_enable, R.string.setup_call_log_note, Kind.OPTIONAL, "android.permission.READ_CALL_LOG",
+    ) {
+        override val runtimes = listOf("android.permission.READ_CALL_LOG", "android.permission.READ_CONTACTS")
+        override val disclosure = R.string.disclosure_calls
         override fun settingsIntent(ctx: Context): Intent = appDetails(ctx)
     },
 
@@ -280,7 +290,11 @@ fun Activity.onPermissionsResult(permissions: Array<out String>, grantResults: I
     // Granting SMS access, wherever it was asked, is the opt-in: Messages turns on with it.
     val sms = permissions.indexOf(Permission.SMS.runtime)
     if (sms >= 0 && grantResults.getOrNull(sms) == PackageManager.PERMISSION_GRANTED) Store(this).sms = true
-    if (sms >= 0 || Permission.CONTACTS.runtime in permissions) SmsBridge.settingChanged()
+    val log = permissions.indexOf(Permission.CALL_LOG.runtime)
+    if (log >= 0 && grantResults.getOrNull(log) == PackageManager.PERMISSION_GRANTED) Store(this).calls = true
+    val contacts = Permission.CONTACTS.runtime in permissions
+    if (sms >= 0 || contacts) SmsBridge.settingChanged()
+    if (log >= 0 || contacts) CallBridge.settingChanged()
 }
 
 /**

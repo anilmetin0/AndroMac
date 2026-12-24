@@ -36,6 +36,7 @@ import dev.andromac.core.Store
 import dev.andromac.core.OlderPeerException
 import dev.andromac.core.UntrustedPeerException
 import dev.andromac.feature.BatteryReporter
+import dev.andromac.feature.CallBridge
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.FileTransfer
@@ -85,6 +86,7 @@ class LinkService : Service() {
     private lateinit var media: MediaBridge
     private lateinit var system: SystemBridge
     private lateinit var sms: SmsBridge
+    private lateinit var calls: CallBridge
 
     /**
      * Wake-up signal for the link thread. A permit released by [wake] before the thread
@@ -139,6 +141,7 @@ class LinkService : Service() {
         media = MediaBridge(this, store)
         system = SystemBridge(this)
         sms = SmsBridge(this, store)
+        calls = CallBridge(this, store, sms.handler)
         createChannels()
         stopObservingShowMacBattery = store.observeShowMacBattery { noteConnected(); MacWidget.update(this) }
         // Android restarts the service after killing the process (memory, a permission taken back), and
@@ -242,6 +245,7 @@ class LinkService : Service() {
         battery.stop()
         system.close()
         media.close()
+        calls.close()        // before Messages, whose thread it runs on
         sms.close()
         val cm = getSystemService(ConnectivityManager::class.java)
         netCallbacks.forEach { val _ = runCatching { cm.unregisterNetworkCallback(it) } }
@@ -618,6 +622,7 @@ class LinkService : Service() {
         media.start()
         system.start()
         sms.start()
+        calls.start()
         NotificationRelay.pushExisting()
         FileTransfer.onSessionStarted(this)
 
@@ -642,6 +647,7 @@ class LinkService : Service() {
             media.stop()
             system.stop()
             sms.stop()
+            calls.stop()
             // If the link dropped, no second message will ever arrive to silence the alarm.
             FindPhone.stop(this)
             // Nothing is resumed: temporary files go; files not started wait for the next session.
@@ -713,6 +719,7 @@ class LinkService : Service() {
                 else -> Unit
             }
             Protocol.T_SMS_SEND -> sms.send(this, msg.optString("id"), msg.optString("to"), msg.optString("body"))
+            Protocol.T_CALLS_REQUEST -> calls.request(msg.optString("list"))
             Protocol.T_MEDIA_CONTROL -> media.control(
                 msg.optString("cmd"), msg.optString("action").ifEmpty { null }, msg.optLong("position", -1),
             )

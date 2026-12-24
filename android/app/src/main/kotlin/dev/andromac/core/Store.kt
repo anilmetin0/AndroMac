@@ -590,6 +590,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SMS, false)
         set(v) = prefs.edit().putBoolean(K_SMS, v).apply()
 
+    /** Recent calls and contacts on the Mac (feature/CallBridge.kt). Default OFF, as [sms] and for the same reason. */
+    var calls: Boolean
+        get() = prefs.getBoolean(K_CALLS, false)
+        set(v) = prefs.edit().putBoolean(K_CALLS, v).apply()
+
     /**
      * The next PendingIntent request code for a sent-text result. Kept across restarts: a part
      * still with the radio from before must never share a code, and so the result, with a new one.
@@ -769,6 +774,7 @@ class Store(context: Context) {
         const val K_FILE_TRANSFER = "file_transfer"
         const val K_FILE_AUTO_ACCEPT = "file_auto_accept"
         const val K_SMS = "sms"
+        const val K_CALLS = "calls"
         const val K_SMS_REQUEST = "sms_request_code"
 
         // --- static key wrapping ---
