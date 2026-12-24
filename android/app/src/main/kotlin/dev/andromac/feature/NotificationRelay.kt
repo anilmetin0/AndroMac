@@ -145,8 +145,11 @@ class NotificationRelay : NotificationListenerService() {
 
         val mode = store.modeFor(sbn.packageName)
         if (mode == Store.MODE_OFF) return
+        // One the Mac already shows and that was turned silent since is still sent on a reconnect:
+        // without it the Mac takes the notification for gone and drops its buttons.
         if (!store.syncSilentNotifications &&
-            importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT
+            importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT &&
+            !(forceSilent && sbn.key in lastSent)
         ) {
             return
         }

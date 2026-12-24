@@ -692,7 +692,8 @@ actor Server {
         // Only for a session that existed, so pausing an offline phone does not stamp it.
         if session != nil { Store.shared.updateDevice(id: deviceID) { $0.lastSeen = Date() } }
         cycles[deviceID] = nil
-        await session?.close()
+        // Before the first `await` that lets the phone's next session in: what is cleared below would
+        // otherwise be what that session has just sent, and its notifications lost their buttons.
         // The phone may be back already; its row is the new session's then.
         let updateUI = updateUI && sessions[deviceID] == nil
 
@@ -711,6 +712,7 @@ actor Server {
             AppState.shared.removeDevice(id: deviceID)
             if !stillConnected { AppState.shared.status = .listening }
         }
+        await session?.close()
         // The poller exists to feed phones; with none left it is just a timer burning cycles.
         // A Disconnect, on either side, has paused the phone; anything else is a drop.
         if sessions.isEmpty {

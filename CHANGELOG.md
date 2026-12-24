@@ -74,6 +74,7 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 - A large file no longer drops the connection on a slow network, and a file that could not be sent is reported instead of vanishing.
 - With several phones, one that joins the network no longer takes the panel, Messages and dropped files away from the phone in use.
 - Notifications cleared on the Mac do not come back when the phone reconnects.
+- A notification keeps its buttons on the Mac after a reconnect, also when Android has turned it silent since.
 - An unsent text message survives a short disconnection.
 - Forgetting a phone removes its notifications and waiting files; forgetting the last one clears both histories.
 - Clear All in the panel asks first when it would clear the whole history.
