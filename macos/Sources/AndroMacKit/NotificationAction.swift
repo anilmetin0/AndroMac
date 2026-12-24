@@ -15,24 +15,29 @@ public struct NotificationAction: Hashable, Codable, Sendable {
     public let reply: Bool
     /// It deletes what the notification is about, such as a mail.
     public let deletes: Bool
+    /// What it does to a call; nil for every other button.
+    public let call: Call?
+    public enum Call: String, Codable, Sendable { case end, answer }
 
     public static let maxCount = 3
     public static let maxTitle = 64
 
-    public init(index: Int, title: String, reply: Bool, deletes: Bool = false) {
+    public init(index: Int, title: String, reply: Bool, deletes: Bool = false, call: Call? = nil) {
         self.index = index
         self.title = title
         self.reply = reply
         self.deletes = deletes
+        self.call = call
     }
 
-    /// A history written before `deletes` has none.
+    /// A history written before `deletes` and `call` has neither.
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(index: try values.decode(Int.self, forKey: .index),
                   title: try values.decode(String.self, forKey: .title),
                   reply: try values.decode(Bool.self, forKey: .reply),
-                  deletes: try values.decodeIfPresent(Bool.self, forKey: .deletes) ?? false)
+                  deletes: try values.decodeIfPresent(Bool.self, forKey: .deletes) ?? false,
+                  call: try values.decodeIfPresent(Call.self, forKey: .call))
     }
 
     /// The first `maxCount` actions with a title, clipped; anything malformed is skipped. In Mail's
@@ -46,7 +51,8 @@ public struct NotificationAction: Hashable, Codable, Sendable {
             guard let title = item["title"] as? String, !title.isEmpty else { continue }
             actions.append(NotificationAction(index: index, title: title.limited(to: maxTitle),
                                               reply: item["reply"] as? Bool ?? false,
-                                              deletes: item["deletes"] as? Bool ?? false))
+                                              deletes: item["deletes"] as? Bool ?? false,
+                                              call: (item["call"] as? String).flatMap(Call.init)))
             if actions.count == maxCount { break }
         }
         return actions.filter(\.reply) + actions.filter { !$0.reply && !$0.deletes } + actions.filter { !$0.reply && $0.deletes }

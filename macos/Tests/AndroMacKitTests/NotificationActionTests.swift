@@ -31,6 +31,12 @@ struct NotificationActionTests {
         #expect(NotificationAction.parse(malformed).isEmpty)
     }
 
+    /// The red and the green button of a call; a value of a later version is an ordinary button.
+    @Test func knowsTheButtonsOfACall() {
+        let raw: [[String: Any]] = [["title": "Decline", "call": "end"], ["title": "Text", "call": "text"], ["title": "Answer", "call": "answer"]]
+        #expect(NotificationAction.parse(raw).map(\.call) == [.end, nil, .answer])
+    }
+
     /// `notification_action` sends the index into the phone's list, so a skipped entry must not
     /// shift the ones after it.
     @Test func keepsThePhonesIndexPastSkippedEntries() {

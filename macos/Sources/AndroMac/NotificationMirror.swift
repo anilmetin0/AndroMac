@@ -89,7 +89,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.
         let banner = mode != "history" && AppModes.shared.showsBanner(pkg)
-        let keep = AppModes.shared.keepsHistory(pkg)
+        // A call that was missed leaves a notification of its own.
+        let keep = msg["call"] as? Bool != true && AppModes.shared.keepsHistory(pkg)
 
         // Every package without an icon on disk is asked for once per session, whatever this
         // notification attaches: the panel and the lists draw the icon too.

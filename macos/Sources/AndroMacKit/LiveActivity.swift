@@ -24,6 +24,8 @@ public struct LiveActivity: Equatable, Sendable {
     public let indeterminate: Bool
     public let timer: Timer?
     public let actions: [NotificationAction]
+    public let call: Call?
+    public enum Call: String, Sendable { case ringing, ongoing }
 
     /// Untrusted: nil without an id and an app, every text clipped, numbers out of range dropped.
     public init?(_ msg: [String: Any], now: Date = Date()) {
@@ -40,6 +42,7 @@ public struct LiveActivity: Equatable, Sendable {
         progress = percent.flatMap { (0...100).contains($0) ? Double($0) / 100 : nil }
         indeterminate = percent == -1
         actions = NotificationAction.parse(msg["actions"])
+        call = (msg["call"] as? String).flatMap(Call.init)
 
         let raw = msg["timer"] as? [String: Any]
         let down = raw?["down"] as? Bool ?? false
@@ -66,20 +69,28 @@ public struct LiveActivity: Equatable, Sendable {
         return part > 0.01 ? part : 1
     }
 
+    public var countsDown: Bool {
+        switch timer {
+        case .running(_, let down), .paused(_, let down): down
+        case nil: false
+        }
+    }
+
     /// What the timer reads: "4:09", "1:02:03", and "0:00" once a countdown is over, as macOS's own timers stop.
     public func clock(at now: Date) -> String? {
         switch timer {
         case .none: nil
-        case .paused(let seconds, let down): Self.clock(seconds, down: down)
+        case .paused(let seconds, _): Self.clock(seconds)
+        // The small margin keeps a redraw that lands a hair early from repeating the last second.
         case .running(let zero, let down):
-            Self.clock(down ? zero.timeIntervalSince(now) : now.timeIntervalSince(zero), down: down)
+            Self.clock(down ? zero.timeIntervalSince(now) - 0.05 : now.timeIntervalSince(zero) + 0.05)
         }
     }
 
-    private static func clock(_ seconds: TimeInterval, down: Bool) -> String {
-        // A countdown shows the second it is in until that second is over, as the phone does.
-        // The small margin keeps a redraw that lands a hair early from repeating the last second.
-        let n = max(Int(down ? (seconds - 0.05).rounded(.up) : (seconds + 0.05).rounded(.down)), 0)
+    /// Rounded down in both directions, as Android's own chronometer: rounded up, a countdown
+    /// was always a second behind the phone's.
+    private static func clock(_ seconds: TimeInterval) -> String {
+        let n = max(Int(seconds.rounded(.down)), 0)
         return n >= 3600
             ? String(format: "%d:%02d:%02d", n / 3600, n / 60 % 60, n % 60)
             : String(format: "%d:%02d", n / 60, n % 60)

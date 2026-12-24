@@ -88,7 +88,7 @@
     <string name="setup_overlay_title">Diğer uygulamaların üzerinde göster</string>
     <string name="setup_overlay_note">Mac, telefona dokunmadan panoyu okuyabilir</string>
     <string name="setup_bt_title">Mac’te aramalar</string>
-    <string name="setup_bt_note">Aramaları Bluetooth ile Mac’ten yanıtla</string>
+    <string name="setup_bt_note">Aramalarda Mac üzerinden konuş</string>
     <string name="setup_sms_title">SMS</string>
     <string name="setup_sms_note">Mac’ten SMS oku ve gönder</string>
     <string name="setup_contacts_title">Kişiler</string>

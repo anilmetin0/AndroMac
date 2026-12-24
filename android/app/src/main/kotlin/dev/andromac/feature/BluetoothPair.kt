@@ -49,6 +49,7 @@ object BluetoothPair {
             ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     /** Called from LinkService's read thread. [macName] is the paired Mac, shown on the notification. */
+    @SuppressLint("MissingPermission")      // asked first, in [granted]
     fun request(ctx: Context, address: String, macName: String) {
         val app = ctx.applicationContext
         val addr = address.uppercase()
@@ -56,8 +57,17 @@ object BluetoothPair {
         handler.post {
             val now = SystemClock.elapsedRealtime()
             if (now < busyUntil) return@post
-            busyUntil = now + TIMEOUT_MS
-            confirm(app, addr, macName)
+            val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
+            when {
+                adapter == null || !adapter.isEnabled -> report(STATE_BLUETOOTH_OFF)
+                // Paired before: nothing to ask the person at the phone.
+                granted(app) && runCatching { adapter.getRemoteDevice(addr).bondState }.getOrNull() == BluetoothDevice.BOND_BONDED ->
+                    report(STATE_BONDED, runCatching { adapter.name }.getOrNull().orEmpty())
+                else -> {
+                    busyUntil = now + TIMEOUT_MS
+                    confirm(app, addr, macName)
+                }
+            }
         }
     }
 

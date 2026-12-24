@@ -246,8 +246,11 @@ diğerleri için sağ tıkla. Göndermek için dosyaları sayfaya ya da kenar ç
 
 ### Bluetooth aramaları
 
-Mac aramaları Bluetooth üzerinden yönetir, bu yüzden telefonun onunla bir kez eşleşmesi gerekir.
-AndroMac bunu senin yerine yapabilir:
+Telefon bağlıysa ve bildirim erişimi varsa kimin aradığını Mac'te hemen görürsün. **Yanıtla**,
+**Reddet** ve **Kapat** Wi-Fi üzerinden buradan çalışır, telefonla konuşursun.
+
+Mac üzerinden konuşmak için mikrofon ve hoparlör Bluetooth ister, bu yüzden telefonun Mac'le bir kez
+eşleşmesi gerekir. AndroMac bunu senin yerine yapabilir:
 
 1. Telefonda Ayarlar → Özellikler ya da Ayarlar → İzinler'den **Mac'te aramalar**'a (Yakındaki
    cihazlar) izin ver.
@@ -262,7 +265,7 @@ Bu bildirime dokunmadan hiçbir şey eşleşmez; böylece bir Mac telefonu başk
 eşleştiremez. Eşleştirme iki dakika sonra vazgeçer, **Bağlan** yeniden başlatır. Telefonu macOS Bluetooth
 ayarlarında elle de eşleştirebilirsin; AndroMac onu orada bulur.
 
-Gelen arama Bildirim Merkezi'nde **Yanıtla** ve **Reddet** ile, menü çubuğunda
+Telefonun Bluetooth'u açık olmalı. Gelen arama o zaman Bildirim Merkezi'nde **Yanıtla** ve **Reddet** ile, menü çubuğunda
 [canlı etkinlik](#canlı-etkinlikler) olarak ve panelde görünür. Mac'te yanıtlarsan Mac'in mikrofonu ve
 hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla konuşursun. Kartta arayan ve süre, yanında da
 **Sessiz**, sesi Mac ile telefon arasında taşıyan **Bu Mac’te**, **Tuş takımı** ve **Aramayı bitir** var.

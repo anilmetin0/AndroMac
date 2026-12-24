@@ -91,13 +91,17 @@ enum DemoMode {
                       "notification": .init(value: 4, max: 7),
                       "alarm": .init(value: 6, max: 7)]
         )
-        // ANDROMAC_DEMO_LIVE=1 has a delivery and a timer under way; "card" draws only their cards.
-        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LIVE"] != nil {
-            for live in [
+        // ANDROMAC_DEMO_LIVE=1 has a delivery and a timer under way; "card" draws only their cards, "call" one of a call.
+        if let demo = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LIVE"] {
+            for live in demo == "call" ? [
+                ["id": "call", "app": sample("Phone", "Telefon"), "pkg": "com.google.android.dialer", "call": "ringing",
+                 "title": sample("Alex", "Deniz"), "actions": [["title": sample("Decline", "Reddet"), "call": "end"],
+                                                               ["title": sample("Answer", "Yanıtla"), "call": "answer"]]],
+            ] : [
                 ["id": "food", "app": sample("Fork & Bowl", "Çatal Kaşık"), "pkg": "com.example.food",
                  "title": sample("Your order is on its way", "Siparişin yolda"),
-                 "text": sample("Arrives around 13:05", "13.05 gibi kapında"),
-                 "short": sample("12 min", "12 dk"), "progress": 65],
+                 "text": sample("Arrives around 12:15", "12.15 gibi kapında"),
+                 "short": sample("15 min", "15 dk"), "progress": 65],
                 ["id": "tea", "app": sample("Clock", "Saat"), "pkg": "com.google.android.deskclock",
                  "title": sample("Tea", "Çay"), "timer": ["ms": 249_000.0, "down": true],
                  "actions": [["title": sample("Pause", "Duraklat")], ["title": sample("Add 1 min", "1 dk ekle")]]],
@@ -399,7 +403,7 @@ enum DemoMode {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
             PairingView(request: request) { _ in }
-        } else if env["ANDROMAC_DEMO_LIVE"] == "card" {
+        } else if env["ANDROMAC_DEMO_LIVE"].map { ["card", "call"].contains($0) } == true {
             LiveCards(island: { let s = IslandState(); s.open = true; return s }())
                 .frame(width: 394, height: env["ANDROMAC_DEMO_CALL"] == nil ? 200 : 420)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
