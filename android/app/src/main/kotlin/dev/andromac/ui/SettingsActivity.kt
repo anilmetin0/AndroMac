@@ -170,11 +170,11 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             NavRow(
                                 stringResource(R.string.settings_idea), subtitle = stringResource(R.string.settings_idea_note),
-                                icon = R.drawable.ic_sms, chevron = false,
+                                icon = R.drawable.ic_sms, outside = true,
                             ) { openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new?template=feature_request.yml") }
                         }
                         item {
-                            NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_lock, chevron = false) {
+                            NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_lock, outside = true) {
                                 val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
                                 val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
                             }

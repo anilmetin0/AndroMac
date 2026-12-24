@@ -177,6 +177,8 @@ fun NavRow(
     icon: Int? = null,
     titleColor: Color = Color.Unspecified,
     chevron: Boolean = true,
+    /** Leaves the app, for the browser. */
+    outside: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
@@ -184,7 +186,7 @@ fun NavRow(
         supportingContent = subtitle?.let { { Text(it, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis) } },
         leadingContent = if (compactTextLayout()) null else icon?.let { { IconBox(it) } },
         trailingContent = if (chevron && !compactTextLayout()) {
-            { Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            { Icon(painterResource(if (outside) R.drawable.ic_open else R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else null,
         modifier = modifier
             .alpha(if (enabled) 1f else 0.4f)
