@@ -140,42 +140,11 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         return bytes.count == 32 ? Data(bytes) : nil
     }
 
-    /// What to do with the phone's auto-connect switch against this Mac's (PROTOCOL §3).
-    public enum AutoConnectSync: Equatable, Sendable {
-        /// The phone's change is newer: take its value.
-        case adopt
-        /// Ours is newer and they differ: tell the phone.
-        case tell
-        case keep
-    }
-
-    /// Last writer wins, and with neither change newer, off wins: both sides start on, so an off
-    /// nobody dated (a phone's switch from before it was dated) was still turned off on purpose.
-    /// The phone applies the same rule to the Mac's switch, so the two cannot settle apart.
-    // Known limit: wall clocks of two devices, both set from the network; seconds of skew only matter
-    // for two flips seconds apart on both sides. A clock set by hand minutes off widens that window
-    // as far; a shared change counter instead of times would close it.
-    public func syncAutoConnect(phoneOn: Bool, changed phoneChanged: Date?) -> AutoConnectSync {
-        guard phoneOn == paused else { return .keep }       // the same value on both sides
-        let phone = phoneChanged ?? .distantPast, mac = autoConnectChanged ?? .distantPast
-        if phone != mac { return phone > mac ? .adopt : .tell }
-        return phoneOn ? .tell : .adopt
-    }
-
     /// Auto-connect was turned on here after the phone was last seen. A phone parked with its own
     /// switch off hears of it from the knock; if that missed it, only a tap there brings it back.
     public var awaitsConnectOnPhone: Bool {
         guard !paused, let changed = autoConnectChanged else { return false }
         return changed > (lastSeen ?? .distantPast)
-    }
-
-    /// Whether a phone whose `hello` carries this switch is let in (PROTOCOL §3): a tap on Connect
-    /// there, or the switch both sides end up with once the newer change has won. A `hello` without
-    /// a switch is judged by this Mac's alone.
-    public func admits(phoneOn: Bool?, changed: Date?, connect: Bool) -> Bool {
-        if connect { return true }
-        guard let phoneOn else { return !paused }
-        return syncAutoConnect(phoneOn: phoneOn, changed: changed) == .adopt ? phoneOn : !paused
     }
 
     public static func id(of key: Data) -> String {

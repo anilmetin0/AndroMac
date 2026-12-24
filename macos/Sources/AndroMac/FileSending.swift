@@ -4,6 +4,7 @@
 
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// All Mac entry points use the same destination and file validation rules.
 @MainActor
@@ -53,11 +54,49 @@ enum FileSending {
             var urls: [URL] = []
             for provider in providers {
                 let url: URL? = await withCheckedContinuation { done in
-                    _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
+                    if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                        _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
+                    } else if let type = dropTypes.first(where: { provider.hasItemConformingToTypeIdentifier($0.identifier) }) {
+                        _ = provider.loadFileRepresentation(for: type) { url, _, _ in
+                            done.resume(returning: url.flatMap { file in
+                                guard let copy = dropFolder()?.appending(path: file.lastPathComponent),
+                                      (try? FileManager.default.copyItem(at: file, to: copy)) != nil else { return nil }
+                                return copy
+                            })
+                        }
+                    } else { done.resume(returning: nil) }
                 }
                 if let url { urls.append(url) }
             }
             if !urls.isEmpty { send(urls, to: peer) }
+        }
+        return true
+    }
+
+    /// Files, and what Photos, Mail or a browser drags without a file of its own.
+    nonisolated static let dropTypes: [UTType] = [.fileURL, .image, .movie, .pdf]
+    static let dragTypes = [NSPasteboard.PasteboardType.fileURL]
+        + NSFilePromiseReceiver.readableDraggedTypes.map(NSPasteboard.PasteboardType.init(rawValue:))
+
+    /// Where such a drag is written, so that a transfer can read it. macOS empties the place by itself.
+    private nonisolated static func dropFolder() -> URL? {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "AndroMac-drop-\(UUID().uuidString)")
+        return (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) == nil ? nil : folder
+    }
+
+    /// A drop on the menu bar icon or the shelf under it. Promised files are sent as each is written.
+    static func receive(_ pasteboard: NSPasteboard, for peer: String) -> Bool {
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
+            return send(urls, to: peer)
+        }
+        guard let promises = pasteboard.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver],
+              !promises.isEmpty, let folder = dropFolder() else { return false }
+        for promise in promises {
+            promise.receivePromisedFiles(atDestination: folder, operationQueue: .main) { url, error in
+                MainActor.assumeIsolated {
+                    if error == nil { _ = send([url], to: peer) } else { showError(url.lastPathComponent) }
+                }
+            }
         }
         return true
     }
@@ -146,8 +185,10 @@ final class ShareFilesWindow: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
         // The window follows the content's height: a phone may connect while it is open.
-        window.contentViewController = NSHostingController(rootView: ShareFilesView(urls: urls) { [weak self] in self?.close() }
+        let host = NSHostingController(rootView: ShareFilesView(urls: urls) { [weak self] in self?.close() }
             .environmentObject(AppState.shared).themed())
+        window.contentViewController = host
+        window.setContentSize(host.view.fittingSize)
         window.center()
     }
 
@@ -166,8 +207,9 @@ struct ShareFilesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
-            Text(urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"))
-                .font(Theme.Font.heading).lineLimit(2).truncationMode(.middle)
+            FileCard(name: urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files"),
+                     size: urls.reduce(0) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) },
+                     type: urls[0].lastPathComponent)
             // Every name is listed: the window can be opened by any app, so nothing goes unseen.
             if urls.count > 1 {
                 ScrollView {
@@ -181,23 +223,27 @@ struct ShareFilesView: View {
                 .font(Theme.Font.label).foregroundStyle(.secondary)
                 .frame(maxHeight: 96)
             }
-            if phones.isEmpty {
+            if !Store.shared.isPaired {
+                Text("No phone is paired with this Mac yet.").font(Theme.Font.body)
+                Button("Pair a phone…") {
+                    close()
+                    OnboardingWindow.show(at: .pair)
+                }
+            } else if phones.isEmpty {
                 HStack(spacing: Theme.Space.small) {
                     ProgressView().controlSize(.small).accessibilityHidden(true)
                     Text("Waiting for phone").font(Theme.Font.body)
                 }
                 Text("Open AndroMac on the phone, on the same Wi‑Fi.")
                     .font(Theme.Font.label).foregroundStyle(.secondary)
-            } else if phones.count == 1 {
-                Label(phones[0].name, systemImage: "smartphone")
-                    .font(Theme.Font.body).foregroundStyle(.secondary)
             } else {
-                Picker("Phone", selection: $selected) {
-                    ForEach(phones) { phone in Text(phone.name).tag(phone.id) }
+                VStack(spacing: Theme.Space.hair) {
+                    ForEach(phones) { phone in
+                        Button { selected = phone.id } label: { PhoneChoice(phone: phone, on: phones.count > 1 && phone.id == selected) }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(phone.id == selected ? .isSelected : [])
+                    }
                 }
-            }
-            if phones.first(where: { $0.id == selected })?.connected == false {
-                Text("Sends when it connects").font(Theme.Font.label).foregroundStyle(.secondary)
             }
             HStack {
                 Spacer()
@@ -223,6 +269,34 @@ struct ShareFilesView: View {
     }
 }
 
+/// A phone files can go to, in the share window and on the drop shelf.
+struct PhoneChoice: View {
+    let phone: DropShelf.Model.Phone
+    let on: Bool
+    /// Files are held over it.
+    var dropping = false
+
+    var body: some View {
+        HStack(spacing: Theme.Space.small) {
+            PhoneBadge(id: phone.id, connected: phone.connected)
+            VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                Text(phone.name).font(Theme.Font.body.weight(.medium)).lineLimit(1)
+                Text(!phone.connected ? String(localized: "Sends when it connects")
+                    : dropping && on ? String(localized: "Drop to send") : String(localized: "Connected"))
+                    .font(Theme.Font.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Theme.Space.small)
+        .frame(height: DropShelf.rowHeight)
+        .contentShape(Rectangle())
+        // Concentric with the shelf: its corner less the padding between them.
+        .background(on ? AnyShapeStyle(.tint.opacity(0.28)) : AnyShapeStyle(.clear),
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.panel - DropShelf.padding, style: .continuous))
+    }
+}
+
 /// The drop destination over the menu bar icon; unlike a SwiftUI label on MenuBarExtra it
 /// receives Finder drags. A drag that reaches it unfolds the phones underneath (`DropShelf`);
 /// files dropped on the icon itself go to the phone selected in the panel.
@@ -230,7 +304,7 @@ struct ShareFilesView: View {
 final class FileDropView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes(FileSending.dragTypes)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -241,12 +315,15 @@ final class FileDropView: NSView {
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
         DropShelf.show(below: self)
-        return FileSending.destination == nil ? [] : .copy
+        return draggingUpdated(sender)
     }
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        FileSending.destination == nil ? [] : .copy
+        DropShelf.aim(at: FileSending.destination)
+        return FileSending.destination == nil ? [] : .copy
     }
+
+    override func draggingExited(_ sender: (any NSDraggingInfo)?) { DropShelf.aim(at: nil) }
 
     override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         FileSending.destination != nil
@@ -254,10 +331,8 @@ final class FileDropView: NSView {
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         DropShelf.hide()
-        guard let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self],
-            options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty,
-              let peer = FileSending.destination else { return false }
         // The recipient is captured at the drop, before any asynchronous UI update.
-        return FileSending.send(urls, to: peer)
+        guard let peer = FileSending.destination else { return false }
+        return FileSending.receive(sender.draggingPasteboard, for: peer)
     }
 }

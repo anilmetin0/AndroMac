@@ -383,7 +383,7 @@ final class ScreenMirror: ObservableObject {
         }
         guard said.contains(proof) else {
             dark[deviceID]?.unlocked = false
-            notes[deviceID] = String(localized: "AndroMac could not make sure that this is your phone, so it did not send the PIN. Unlock the phone in its window.")
+            notes[deviceID] = String(localized: "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself.")
             return
         }
         guard said.last == "locked" else { return }
@@ -680,6 +680,8 @@ final class ScreenMirror: ObservableObject {
         guard let deviceID = launching.first(where: { $0.value == key })?.key else { return }
         launching[deviceID] = nil
         if phase(deviceID) == .starting { phases[deviceID] = notes.removeValue(forKey: deviceID).map(Phase.failed) }
+        // Only a start that failed opens the window; what ends hours later must not take the keyboard.
+        if processes[key] != nil { requests[deviceID]?.fromMenu = false }
     }
 
     /// 0 is the window being closed, 2 the phone going away mid-session; neither is worth a message.

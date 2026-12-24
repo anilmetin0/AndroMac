@@ -8,10 +8,13 @@ package struct ClipboardMessage: Encodable, Sendable {
     private let t = "clipboard"
     package let text: String
     private let ts: Int
+    /// A password manager's copy, which the phone keeps out of its history too. Left out when it is not.
+    package let sensitive: Bool?
 
-    package init(_ raw: String, timestamp: Int = Int(Date().timeIntervalSince1970 * 1000)) {
+    package init(_ raw: String, sensitive: Bool = false, timestamp: Int = Int(Date().timeIntervalSince1970 * 1000)) {
         text = Self.clipped(raw)
         ts = timestamp
+        self.sensitive = sensitive ? true : nil
     }
 
     package static func clipped(_ raw: String) -> String {

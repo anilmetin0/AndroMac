@@ -95,13 +95,16 @@ public actor Session {
     /// A key we do not know is simply a device we have not met, whether it is a new phone or a
     /// phone that was wiped and reinstalled — and either way the only safe answer is the same, a
     /// fresh SAS comparison. What protects the user is the approval, never the label on it.
+    ///
+    /// `asking` are the phones whose pairing window is open here.
     public static func accept(
         connection: NWConnection,
         queue: DispatchQueue,
         staticKey: P256.KeyAgreement.PrivateKey,
         secret: Data,
         peerName: String,
-        pins: [Pin]
+        pins: [Pin],
+        asking: [Data] = []
     ) async throws -> Session {
         let wire = Wire(connection)
 
@@ -197,8 +200,21 @@ public actor Session {
             // or is somebody who worked out its key: either way the code decides again.
             for pin in pins where Crypto.constantTimeEquals(pin.key, sPubA) { trusted = knowsSecret || !pin.proven }
             guard trusted else {
+                // An unpaired phone hangs up now and shows this attempt's code. One that has the Mac
+                // paired goes on and says hello; it shows no code.
+                let at = Date()
+                let limit = Task { try await Task.sleep(for: .seconds(1)); await wire.close() }
+                let hello = try? await wire.readFrame()
+                limit.cancel()
+                let tooLate = (try? await limit.value) != nil
+                if hello != nil, !asking.contains(where: { Crypto.constantTimeEquals($0, sPubA) }) {
+                    let session = Session(wire: wire, sendKey: keys.b2a, recvKey: keys.a2b, peerStaticPub: sPubA,
+                                          sas: sas, suite: suite, knowsSecret: knowsSecret)
+                    _ = try? await session.send(["t": "unpaired"])
+                }
                 throw WireError.untrusted(
-                    peerKey: sPubA, peerName: peerName, sas: sas, isFirstDevice: pins.isEmpty
+                    peerKey: sPubA, peerName: peerName, sas: sas, isFirstDevice: pins.isEmpty,
+                    showing: hello != nil ? (knowsSecret ? .paired : .nothing) : tooLate ? .unknown : .code, at: at
                 )
             }
 

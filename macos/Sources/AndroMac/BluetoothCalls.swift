@@ -39,7 +39,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published private(set) var active = false {
         didSet {
             guard active != oldValue else { return }
-            startedAt = active ? Date() : nil
+            startedAt = active ? LiveActivities.shared.callStart ?? Date() : nil
             LiveActivities.shared.draw()
         }
     }
@@ -54,15 +54,21 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
     private var dialedAt: Date?
     var busy: Bool { incoming || active || dialing }
-    /// When this call was picked up, as far as this Mac saw it.
+    /// When this call was picked up: the phone's own count, else as far as this Mac saw it.
     @Published private(set) var startedAt: Date?
+    /// The phone's count of a call that was already under way when this Mac joined it.
+    func began(_ date: Date) {
+        guard active, let own = startedAt, date < own.addingTimeInterval(-1) else { return }
+        startedAt = date
+        LiveActivities.shared.draw()
+    }
     /// The Mac's microphone in this call; the next call starts with it on.
     @Published private(set) var muted = false
     @Published private(set) var audioConnected = false
     @Published private(set) var phoneName = ""
     @Published private(set) var caller = ""
     /// The contact's name, from the phone's own call notification. Bluetooth brings only the number.
-    @Published private var contact: (name: String, at: Date)?
+    @Published private var contact: (name: String, pkg: String, at: Date)?
     /// The phone's notification may come just before the ring; an older one was another call's.
     private func forgetOldContact() { if let at = contact?.at, Date().timeIntervalSince(at) > 10 { contact = nil } }
     var who: String { contact?.name ?? (caller.isEmpty ? phoneName : caller) }
@@ -70,6 +76,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published var selectedID = UserDefaults.standard.string(forKey: "callPhone") ?? ""
     private var handsFree: IOBluetoothHandsFreeDevice?
     private var timeout: Task<Void, Never>?
+    /// The last call's clean-up, a moment after it.
+    private var ending: Task<Void, Never>?
     private var audioTimeout: Task<Void, Never>?
     private var audio = CallAudio()
     private var quiet = false
@@ -109,13 +117,24 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 
     /// The phone's notification of a call. True when the call is already shown here, so that one
     /// call does not bring two banners.
-    func named(_ name: String) -> Bool {
-        guard connected, !name.isEmpty else { return false }
+    func named(_ name: String, by pkg: String, on deviceID: String) -> Bool {
+        guard connected, !name.isEmpty, isPhone(deviceID), !busy || shows(pkg, on: deviceID) else { return false }
         let news = contact?.name != name
-        contact = (name, Date())
+        contact = (name, pkg, Date())
         if busy { LiveActivities.shared.draw() }
         if incoming, news { announce(sound: nil) }
         return busy
+    }
+
+    /// Bluetooth knows its phone by name only; with a single phone connected it is that one.
+    private func isPhone(_ deviceID: String) -> Bool {
+        let devices = AppState.shared.devices
+        return devices.count < 2 || devices.first { $0.id == deviceID }?.name == phoneName
+    }
+
+    /// Whether a call the phone tells of is the one shown here, not another phone's or another app's.
+    func shows(_ pkg: String, on deviceID: String) -> Bool {
+        busy && isPhone(deviceID) && (contact == nil || contact?.pkg == pkg)
     }
 
     /// The switch in Settings, and the Bluetooth permission once it is given: finds the phone, or
@@ -139,8 +158,10 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 
     /// A phone's AndroMac link came up or spoke, or the panel was opened: calls that dropped out of
     /// range connect again by themselves.
-    func phoneArrived() {
-        guard handsFree == nil, !DemoMode.isOn, UserDefaults.standard.bool(forKey: "bluetoothCallsEnabled"), CBManager.authorization == .allowedAlways,
+    /// [reporting]: only a battery report. After a try that failed those wait a quarter of an hour: the
+    /// phone's Bluetooth is off, and every percent would search for it again.
+    func phoneArrived(reporting: Bool = false) {
+        guard !reporting || Date() >= retryAfter, handsFree == nil, !DemoMode.isOn, UserDefaults.standard.bool(forKey: "bluetoothCallsEnabled"), CBManager.authorization == .allowedAlways,
               IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else { return }
         bootstrap()
     }
@@ -240,6 +261,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         error = message ?? String(localized: "Pairing did not finish. Try again, or pair in Bluetooth settings.")
     }
 
+    private var retryAfter = Date.distantPast
+
     private func pairedAddresses() -> [String] {
         (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).compactMap(\.addressString)
     }
@@ -294,7 +317,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 
     private func notConnected() {
         disconnect()
-        guard !quiet else { return }
+        guard !quiet else { return retryAfter = Date().addingTimeInterval(15 * 60) }
         // macOS remembers the phone, but the phone may have forgotten this Mac.
         if let fallback, AppState.shared.devices.contains(where: { $0.id == fallback && $0.caps.contains("bt_pair") }) {
             return pair(with: fallback)
@@ -350,6 +373,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         let device = handsFree
         Task {
             guard await microphoneAllowed(), connected, !busy, handsFree === device else { return }
+            ending?.cancel()
             error = nil
             audio.useMac()
             caller = number
@@ -392,7 +416,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     func showDemo(incoming: Bool?) {
         connected = true; phoneName = "Pixel 9"
         guard let incoming else { return }
-        caller = "+90 555 010 20 30"; contact = ("Deniz", Date())
+        caller = "+90 555 010 20 30"; contact = ("Deniz", "", Date())
         self.incoming = incoming; active = !incoming; audioConnected = !incoming
     }
 
@@ -471,14 +495,17 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 if !busy { callOver() }
             }
         case .setup(let mode):
+            // A number dialed here that the phone never called is not who is ringing now.
+            if mode == 1, !busy { audio.callEnded(); caller = "" }
             incoming = mode == 1
             dialing = mode > 1 && !active
             // Setup can clear before the call-active indicator arrives after Answer. Keep the user's
             // audio request and the caller for that gap; without a call there is nothing to keep.
             if !busy {
-                Task { [weak self] in
+                ending?.cancel()
+                ending = Task { [weak self] in
                     try? await Task.sleep(for: .seconds(1))
-                    guard let self, !busy else { return }
+                    guard let self, !Task.isCancelled, !busy else { return }
                     device.disconnectSCO()
                     audioConnected = false
                     callOver()
@@ -533,8 +560,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 }
 
 struct BluetoothCallSettings: View {
-    /// Not in the welcome window, which the page would cover.
-    var linksToPage = true
+    /// In the welcome window. The Calls page shows a call itself, in the keypad's place.
+    var showsCall = false
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var state = AppState.shared
     @ObservedObject private var permissions = SystemPermissions.shared
@@ -547,7 +574,7 @@ struct BluetoothCallSettings: View {
 
     private var on: Bool { enabled || DemoMode.isOn }
 
-    /// Sections for a grouped `Form`: Settings → Calls, and the calls page of the welcome window.
+    /// Sections for a grouped `Form`: beside the Calls page, and the calls page of the welcome window.
     var body: some View {
         Section {
             Toggle(isOn: Binding { on } set: { value in
@@ -568,13 +595,7 @@ struct BluetoothCallSettings: View {
                 } else {
                     phone
                 }
-                if calls.busy { CallCard(row: true) } else if calls.connected, linksToPage {
-                    LabeledContent {
-                        Button("Open") { state.showMainWindow(.calls) }
-                    } label: {
-                        SettingLabel(symbol: "circle.grid.3x3", title: String(localized: "Recent calls, contacts and keypad"))
-                    }
-                }
+                if showsCall, calls.busy { CallCard(row: true) }
             }
             if let error = calls.error {
                 Text(error)
@@ -582,8 +603,6 @@ struct BluetoothCallSettings: View {
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        } header: {
-            Text("Calls")
         } footer: {
             if on { Text("If macOS can't open the call audio, the call stays on the phone").formNote() }
         }

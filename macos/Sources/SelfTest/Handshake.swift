@@ -70,7 +70,7 @@ func runHandshakeResponder(port: UInt16, rounds: Int, timeout: TimeInterval = 30
                 let type = last["t"] as? String ?? "?"
                 print("round\(round)_recv=\(type) text=\(last["text"] as? String ?? "")")
                 await session.close()
-            } catch let WireError.untrusted(key, _, sas, isFirstDevice) {
+            } catch let WireError.untrusted(key, _, sas, isFirstDevice, _, _) {
                 print("round\(round)=untrusted sas=\(sas) first=\(isFirstDevice)")
                 print("round\(round)_peerkey=\(key.map { String(format: "%02x", $0) }.joined())")
                 if state.pinned.isEmpty { state.pinned = [.init(key: key, proven: false)] }    // simulate the user's approval

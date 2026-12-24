@@ -5,6 +5,7 @@
 import AppKit
 import Foundation
 import Observation
+import SwiftUI
 
 /// Keeps the icons of the phone's apps on disk.
 ///
@@ -99,7 +100,7 @@ final class IconCache: ObservableObject {
         let rect = NSRect(x: 0, y: 0, width: side, height: side).insetBy(dx: inset, dy: inset)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-        NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225).addClip()
+        NSBezierPath(cgPath: RoundedRectangle(cornerRadius: rect.width * 0.225, style: .continuous).path(in: rect).cgPath).addClip()
         icon.draw(in: rect)
         NSGraphicsContext.restoreGraphicsState()
         let folder = FileManager.default.temporaryDirectory

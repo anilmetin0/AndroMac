@@ -34,7 +34,6 @@ struct SettingsList: View {
     @State private var syncBattery = Store.shared.syncBattery
     @State private var syncClipboard = Store.shared.syncClipboard
     @State private var syncNotifications = Store.shared.syncNotifications
-    @State private var syncMedia = Store.shared.syncMedia
     @State private var openSharedLinks = Store.shared.openSharedLinks
     @State private var quietInMeetings = Store.shared.quietInMeetings
     @State private var shareFocus = Store.shared.shareFocus
@@ -58,18 +57,18 @@ struct SettingsList: View {
             case .general: general
             case .devices: devices
             case .live: LiveSettings()
-            case .notifications: notifications
-            case .clipboard: clipboard
-            case .sharing:
-                notifications
-                focus
-                clipboard
-                files
-                media
-            case .calls:
-                BluetoothCallSettings()
+            case .control:
                 remote
                 mirroring
+                Section { ScrcpySettings() } footer: {
+                    Text("scrcpy comes from GitHub. You choose when to install it.").formNote()
+                }
+            case .calls: BluetoothCallSettings()
+            case .notifications:
+                notifications
+                focus
+            case .clipboard: clipboard
+            case .files: files
             case .updates: UpdateSettings()
             case .privacy:
                 encryption
@@ -105,14 +104,6 @@ struct SettingsList: View {
                     .font(Theme.Font.label)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            Toggle(isOn: $showBatteryInMenuBar) {
-                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"),
-                             detail: Store.shared.syncBattery ? nil : String(localized: "Turn on Show the phone's battery in Phones first"))
-            }
-            .disabled(!Store.shared.syncBattery)
-            .onChange(of: showBatteryInMenuBar) { _, v in
-                state.showBatteryInMenuBar = v
             }
         }
 
@@ -153,9 +144,50 @@ struct SettingsList: View {
                 SettingLabel(symbol: "paintpalette", title: String(localized: "Use colored icons"))
             }
         }
+
+        Section("Help & about") {
+            LabeledContent {
+                Button("Open") { OnboardingWindow.show() }
+            } label: {
+                SettingLabel(symbol: "hand.wave", title: String(localized: "Setup guide"))
+            }
+            LabeledContent {
+                HStack(spacing: Theme.Space.medium) {
+                    QuietButton(String(localized: "Suggest an idea")) { NSWorkspace.shared.open(Release.ideaURL) }
+                    QuietButton(String(localized: "Report a problem")) { ReportWindow.show() }
+                }
+                .fixedSize()
+            } label: {
+                SettingLabel(symbol: "bubble.left", title: String(localized: "Feedback"),
+                             detail: String(localized: "On GitHub, with a report that holds no personal data"))
+            }
+            LabeledContent {
+                HStack(spacing: Theme.Space.medium) {
+                    QuietButton(String(localized: "What’s new")) {
+                        if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
+                        else { NSWorkspace.shared.open(Release.pageURL(UpdateCheck.current)) }
+                    }
+                    QuietButton(String(localized: "Licenses")) {
+                        if let resources = Bundle.main.resourceURL {
+                            NSWorkspace.shared.open(resources.appendingPathComponent("Licenses"))
+                        }
+                    }
+                    Link(destination: Release.repositoryURL) {
+                        Image("GitHubMark").resizable().frame(width: 14, height: 14)
+                    }
+                    .foregroundStyle(.secondary)
+                    .help("AndroMac on GitHub")
+                    .accessibilityLabel("AndroMac on GitHub")
+                }
+                .fixedSize()
+            } label: {
+                SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"),
+                             detail: "© 2026 Anıl Metin · GPLv3")
+                    .textSelection(.enabled)
+            }
+        }
     }
 
-    // These controls are also available beside their history lists.
     private var clipboard: some View {
         Section {
             Toggle(isOn: $syncClipboard) {
@@ -165,12 +197,8 @@ struct SettingsList: View {
                 Store.shared.syncClipboard = v
                 Task { await ClipboardWatcher.shared.refresh() }
             }
-            let layout = section == .clipboard
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.tight))
-                : AnyLayout(HStackLayout())
-            layout {
+            VStack(alignment: .leading, spacing: Theme.Space.tight) {
                 SettingLabel(symbol: "paperplane", title: String(localized: "Send to phone"))
-                if section != .clipboard { Spacer() }
                 Picker("Send to phone", selection: $clipboardAutoSend) {
                     Text("When I copy").tag(true)
                     Text("Only when I ask").tag(false)
@@ -185,7 +213,7 @@ struct SettingsList: View {
             }
 
             Toggle(isOn: $clipboardSkipSensitive) {
-                SettingLabel(symbol: "eye.slash", title: String(localized: "Keep private copies on this Mac"))
+                SettingLabel(symbol: "eye.slash", title: String(localized: "Never send sensitive content"))
             }
             .disabled(!syncClipboard)
             .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
@@ -212,8 +240,6 @@ struct SettingsList: View {
                 SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
             }
             .onChange(of: clipboardDays) { ClipboardHistory.shared.prune() }
-        } header: {
-            if section == .sharing { Text("Clipboard") }
         } footer: {
             // Being straight about the asymmetry is better than a symmetric-looking setting that
             // silently does nothing in one direction.
@@ -235,6 +261,16 @@ struct SettingsList: View {
                                  detail: String(localized: "Allow AndroMac in System Settings"))
                 }
             }
+            Button { state.follow(.appNotifications) } label: {
+                HStack {
+                    SettingLabel(symbol: "app.badge", title: String(localized: "App notifications"),
+                                 detail: String(localized: "Which apps, and how much of each"))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             LabeledContent {
                 Menu {
                     ForEach(Snooze.options, id: \.self) { option in
@@ -307,8 +343,6 @@ struct SettingsList: View {
                 SettingLabel(symbol: "calendar.badge.clock", title: String(localized: "Delete old entries"))
             }
             .onChange(of: notificationDays) { NotificationHistory.shared.prune() }
-        } header: {
-            if section == .sharing { Text("Notifications") }
         }
     }
 
@@ -319,13 +353,12 @@ struct SettingsList: View {
             }
             .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
             Toggle(isOn: $fileAutoAccept) {
-                SettingLabel(symbol: "checkmark.circle", title: String(localized: "Accept files from all paired phones without asking"))
+                SettingLabel(symbol: "checkmark.circle", title: String(localized: "Accept files automatically"),
+                             detail: String(localized: "From every paired phone, without asking"))
             }
             .disabled(!fileTransfer)
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
             ReceiveFolderRow()
-        } header: {
-            Text("Files")
         }
     }
 
@@ -346,26 +379,14 @@ struct SettingsList: View {
         }
     }
 
-    private var media: some View {
-        Section("Media") {
-            Toggle(isOn: $syncMedia) {
-                SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
-            }
-            .onChange(of: syncMedia) { _, v in
-                Store.shared.syncMedia = v
-                // What was playing is not kept: turned on again, the card waits for the phone's word.
-                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.controls.media = nil } } }
-            }
-        }
-    }
-
     private var focus: some View {
         Section("Do Not Disturb") {
             Toggle(isOn: $shareFocus) {
                 SettingLabel(symbol: "moon", title: String(localized: "Share Do Not Disturb"),
-                             detail: String(localized: "Turn it on on the phone or on this Mac, and the other follows"))
+                             detail: String(localized: "Turn it on here or on the phone, and the other follows"))
             }
             .onChange(of: shareFocus) { _, v in dnd.turn(v) }
+            .task(id: shareFocus) { await dnd.findShortcut() }
             if shareFocus {
                 LabeledContent {
                     if dnd.hasShortcut == false { Button("Add Shortcut…") { dnd.addShortcut() } } else if dnd.hasShortcut == true { done }
@@ -376,7 +397,7 @@ struct SettingsList: View {
                 LabeledContent {
                     if !dnd.canRead { Button("Allow…") { dnd.askToRead() } } else if phoneMaySilence { done }
                 } label: {
-                    SettingLabel(symbol: "smartphone", title: String(localized: "This Mac turns it on on the phone"),
+                    SettingLabel(symbol: "smartphone", title: String(localized: "This Mac turns it on there"),
                                  detail: !dnd.canRead ? String(localized: "AndroMac may see whether a Focus is on, not which one")
                                     : phoneMaySilence ? nil : String(localized: "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions"))
                 }
@@ -391,7 +412,10 @@ struct SettingsList: View {
             }
         }
         // Back from the Shortcuts app or System Settings.
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in dnd.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            dnd.refresh()
+            Task { await dnd.findShortcut() }
+        }
     }
 
     private var done: some View { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel(Text("Ready")) }
@@ -424,16 +448,6 @@ struct SettingsList: View {
                     // What tells two phones of the same model apart, for whoever needs it.
                     .help([device.lastAddress, device.shortFingerprint].compactMap { $0 }.joined(separator: " · "))
                 }
-                // Messages follows the panel's phone, so opening it here selects this one.
-                if state.devices.first(where: { $0.id == device.id })?.caps.contains("sms") == true {
-                    LabeledContent {
-                        Button("Open") {
-                            state.showMessages(for: device.id)
-                        }
-                    } label: {
-                        SettingLabel(symbol: "message", title: String(localized: "Messages"))
-                    }
-                }
             }
         }
 
@@ -455,13 +469,6 @@ struct SettingsList: View {
             }
         }
 
-        Section {
-            LabeledContent {
-                Text(Store.shared.deviceName)
-            } label: {
-                SettingLabel(symbol: "laptopcomputer", title: String(localized: "This Mac"))
-            }
-        }
         Section("Battery") {
             Toggle(isOn: $syncBattery) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
@@ -470,6 +477,13 @@ struct SettingsList: View {
                 Store.shared.syncBattery = v
                 // No reading arrives to replace the last one, which would stay in the menu bar.
                 if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.battery = nil } } }
+            }
+            Toggle(isOn: $showBatteryInMenuBar) {
+                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"))
+            }
+            .disabled(!syncBattery)
+            .onChange(of: showBatteryInMenuBar) { _, v in
+                state.showBatteryInMenuBar = v
             }
             Toggle(isOn: $fullAlert) {
                 SettingLabel(symbol: "battery.100percent.bolt", title: String(localized: "Alert me when fully charged"))
@@ -540,15 +554,25 @@ struct SettingsList: View {
 
     /// The macOS grants, the same live list as the welcome window's. Android's own grants are not
     /// repeated here: the phone is where they are changed.
+    @ViewBuilder
     private var permissions: some View {
         Section {
             PermissionList()
         } header: {
             Text("Permissions")
         } footer: {
-            Text("On the phone, open AndroMac → Permissions.").formNote()
+            Text("On the phone, open AndroMac → Settings → Permissions.").formNote()
         }
         .onAppear { SystemPermissions.shared.refresh() }
+        Section {
+            LabeledContent {
+                Button("Open") {
+                    NSWorkspace.shared.open(Release.privacyURL(turkish: Bundle.main.preferredLocalizations.first == "tr"))
+                }
+            } label: {
+                SettingLabel(symbol: "hand.raised", title: String(localized: "Privacy policy"))
+            }
+        }
     }
 
     /// Said once, here, at the top of Privacy: it used to appear on the panel, in the footer and
@@ -568,6 +592,11 @@ struct SettingsList: View {
     private var advanced: some View {
         Section {
             LabeledContent {
+                Text(Store.shared.deviceName).textSelection(.enabled)
+            } label: {
+                SettingLabel(symbol: "laptopcomputer", title: String(localized: "This Mac"))
+            }
+            LabeledContent {
                 Text(NetworkInfo.localIPv4() ?? String(localized: "no local network")).textSelection(.enabled)
             } label: {
                 SettingLabel(symbol: "wifi", title: String(localized: "This Mac's address"))
@@ -586,11 +615,6 @@ struct SettingsList: View {
         MetricsSection()
 
         Section {
-            LabeledContent {
-                Button("Show welcome again") { OnboardingWindow.show() }
-            } label: {
-                SettingLabel(symbol: "hand.wave", title: String(localized: "Setup"))
-            }
             LabeledContent {
                 Button("Reset AndroMac…", role: .destructive) { confirmReset = true }
                 .confirmationDialog("Reset AndroMac?", isPresented: $confirmReset) {
@@ -667,40 +691,6 @@ private struct UpdateSettings: View {
         Section {
             LabeledContent {
                 HStack(spacing: Theme.Space.medium) {
-                    QuietButton(String(localized: "What’s new")) {
-                        if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
-                        else { NSWorkspace.shared.open(Release.pageURL(UpdateCheck.current)) }
-                    }
-                    QuietButton(String(localized: "Licenses")) {
-                        if let resources = Bundle.main.resourceURL {
-                            NSWorkspace.shared.open(resources.appendingPathComponent("Licenses"))
-                        }
-                    }
-                    Link(destination: Release.repositoryURL) {
-                        Image("GitHubMark").resizable().frame(width: 14, height: 14)
-                    }
-                    .foregroundStyle(.secondary)
-                    .help("AndroMac on GitHub")
-                    .accessibilityLabel("AndroMac on GitHub")
-                }
-                .fixedSize()
-            } label: {
-                SettingLabel(symbol: "info.circle", title: String(localized: "Version \(UpdateCheck.currentLabel)"),
-                             detail: "© 2026 Anıl Metin · GPLv3")
-                    .textSelection(.enabled)
-            }
-            LabeledContent {
-                HStack(spacing: Theme.Space.medium) {
-                    QuietButton(String(localized: "Suggest an idea")) { NSWorkspace.shared.open(Release.ideaURL) }
-                    QuietButton(String(localized: "Report a problem")) { ReportWindow.show() }
-                }
-                .fixedSize()
-            } label: {
-                SettingLabel(symbol: "bubble.left", title: String(localized: "Feedback"),
-                             detail: String(localized: "On GitHub, with a report that holds no personal data"))
-            }
-            LabeledContent {
-                HStack(spacing: Theme.Space.medium) {
                     QuietButton(String(localized: "Check now")) { Task { await updates.checkNow(manual: true) } }
                         .disabled(updates.checking || updater.phase.busy)
                     if let release = updates.available {
@@ -738,8 +728,6 @@ private struct UpdateSettings: View {
             }
         }
 
-        Section("Screen mirroring") { ScrcpySettings() }
-
         Section {
             Picker(selection: $updateDays) {
                 Text("Every day").tag(1)
@@ -758,7 +746,7 @@ private struct UpdateSettings: View {
             }
             Toggle(isOn: $updateAutoInstall) {
                 // Homebrew only ever carries stable releases.
-                SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install AndroMac updates automatically"),
+                SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install updates automatically"),
                              detail: Updater.homebrew != nil && !updateBeta ? String(localized: "Updates through Homebrew") : nil)
             }
             .onChange(of: updateAutoInstall) { _, v in
@@ -780,8 +768,6 @@ private struct UpdateSettings: View {
             .onReceive(updates.$followedChannel) { _ in updateBeta = Store.shared.updateBeta }
         } header: {
             Text("Automatic updates")
-        } footer: {
-            Text("AndroMac and scrcpy come from GitHub. You choose when to install scrcpy.").formNote()
         }
     }
 
@@ -826,27 +812,30 @@ extension View {
     }
 }
 
-/// Sidebar pages and the two settings inspectors attached to history pages.
+/// A topic has one place: what belongs to a list (calls, notifications, clipboard, files) opens beside
+/// it, the rest are pages of the sidebar, in the phone app's order.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, devices, sharing, live, calls, updates, privacy, advanced, notifications, clipboard
+    case devices, control, live, general, updates, privacy, advanced
+    case calls, notifications, clipboard, files
 
     var id: String { rawValue }
 
-    /// The sidebar's groups: this Mac and its phones, what the two do together, then the app itself.
-    static let sidebar: [[Self]] = [[.general, .devices], [.sharing, .live, .calls], [.updates, .privacy, .advanced]]
+    /// The sidebar's groups: the phones and what is done with them, then the app itself.
+    static let sidebar: [[Self]] = [[.devices, .control, .live], [.general, .updates, .privacy, .advanced]]
 
     var title: LocalizedStringKey {
         switch self {
         case .general: return "General"
         case .devices: return "Phones"
-        case .sharing: return "Sync & sharing"
+        case .control: return "Screen & control"
         case .live: return "Live Activities"
-        case .calls: return "Calls & control"
-        case .updates: return "Software Update"
-        case .privacy: return "Privacy & security"
+        case .calls: return "Calls"
+        case .updates: return "Updates"
+        case .privacy: return "Privacy & permissions"
         case .advanced: return "Advanced"
         case .notifications: return "Notifications"
         case .clipboard: return "Clipboard"
+        case .files: return "Files"
         }
     }
 
@@ -854,14 +843,15 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "How AndroMac looks and starts on this Mac"
         case .devices: return "The phones paired with this Mac, at home and away"
-        case .sharing: return "What the phone and this Mac share with each other"
+        case .control: return "See the phone’s screen here, or control this Mac from it"
         case .live: return "What is under way on the phone, shown on this Mac"
-        case .calls: return "Take calls and see the phone’s screen here, or control this Mac from it"
-        case .updates: return "Keep AndroMac and screen mirroring up to date"
+        case .calls: return "Talk on the phone’s calls through this Mac"
+        case .updates: return "Keep AndroMac up to date"
         case .privacy: return "How the connection is protected and what macOS allows"
         case .advanced: return "For testing, and for when something goes wrong"
         case .notifications: return "Which notifications come here, and how"
         case .clipboard: return "What is copied between the phone and this Mac"
+        case .files: return "How files from the phone arrive here"
         }
     }
 
@@ -869,7 +859,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .devices: return "smartphone"
-        case .sharing: return "arrow.left.arrow.right"
+        case .control: return "rectangle.on.rectangle"
         case .live: return "timer"
         case .calls: return "phone"
         case .updates: return "arrow.down.circle"
@@ -877,6 +867,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .advanced: return "slider.horizontal.3"
         case .notifications: return "bell.badge"
         case .clipboard: return "clipboard"
+        case .files: return "folder"
         }
     }
 }
@@ -913,7 +904,7 @@ private struct MetricsSection: View {
     var body: some View {
         Section {
             row("clock", String(localized: "Uptime"), stats.formattedUptime())
-            row("bubble.left.and.bubble.right", String(localized: "Messages"),
+            row("bubble.left.and.bubble.right", String(localized: "Link messages"),
                 String(localized: "\(stats.sent) sent · \(stats.received) received"))
             row("speedometer", String(localized: "Messages / hour"), String(format: "%.1f", stats.messagesPerHour))
             row("arrow.up.arrow.down", String(localized: "Traffic"), stats.formattedBytes())
@@ -1332,7 +1323,7 @@ private struct AwaySettings: View {
                 }
                 if !state.macEndpoints.isEmpty {
                     SettingLabel(symbol: "keyboard", title: String(localized: "Enter the address by hand"),
-                                 detail: String(localized: "On the phone, under Settings → Advanced → Mac address. Use the VPN address."))
+                                 detail: String(localized: "On the phone, under Settings → Advanced → Mac’s address. Use the VPN address."))
                     ForEach(state.macEndpoints, id: \.self) { endpoint in
                         LabeledContent {
                             Button {
@@ -1368,6 +1359,8 @@ private struct AwaySettings: View {
 /// The phone's timers, routes and deliveries: whether they show, where, and from which apps.
 private struct LiveSettings: View {
     private let live = LiveActivities.shared
+    @EnvironmentObject private var state: AppState
+    @State private var syncMedia = Store.shared.syncMedia
 
     var body: some View {
         @Bindable var live = live
@@ -1381,14 +1374,23 @@ private struct LiveSettings: View {
                              detail: String(localized: "When off, they are only in the panel."))
             }
             .disabled(!live.enabled)
-            Toggle(isOn: $live.musicOn) {
-                SettingLabel(symbol: "music.note", title: String(localized: "Show music in the menu bar"),
-                             detail: Store.shared.syncMedia ? String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too.")
-                                 : String(localized: "Turn on Show what’s playing on the phone in Sync & sharing first"))
-            }
-            .disabled(!live.enabled || !live.inMenuBar || !Store.shared.syncMedia)
         } footer: {
             Text("Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities.").formNote()
+        }
+        Section("Media") {
+            Toggle(isOn: $syncMedia) {
+                SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
+            }
+            .onChange(of: syncMedia) { _, v in
+                Store.shared.syncMedia = v
+                // What was playing is not kept: turned on again, the card waits for the phone's word.
+                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.controls.media = nil } } }
+            }
+            Toggle(isOn: $live.musicOn) {
+                SettingLabel(symbol: "music.note.list", title: String(localized: "Show music in the menu bar"),
+                             detail: String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too."))
+            }
+            .disabled(!live.enabled || !live.inMenuBar || !syncMedia)
         }
         Section("Apps") {
             if live.apps.isEmpty {

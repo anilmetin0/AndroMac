@@ -27,7 +27,11 @@ final class FileTransfer: ObservableObject {
         let percent: Int
         /// Queued for a phone that is not connected yet; it goes out when the phone comes.
         var waiting = false
+        /// Offered; the phone's owner has not answered yet.
+        var asking = false
     }
+    /// Files that have arrived, on either side, since the app started.
+    @Published private(set) var delivered = 0
 
     /// The one row the panel shows; nil when nothing is running. Assigned only when it changes,
     /// so a 4 GB transfer redraws the panel a hundred times, not eight thousand.
@@ -140,6 +144,7 @@ final class FileTransfer: ObservableObject {
             Task { await offerNext() }       // another phone's file may be waiting behind it
         }
         if incoming?.peer == peer { discardIncoming() }
+        if approval?.peer == peer { approval = nil }
     }
 
     /// The phone was forgotten: nothing waits for it any more.
@@ -218,6 +223,23 @@ final class FileTransfer: ObservableObject {
     }
 
     private var queue: [(url: URL, peer: String)] = []
+
+    /// The app quits: files still waiting for their phone go out after the next launch.
+    // shortcut: plain paths, which a sandboxed build could not open again; it would need bookmarks.
+    func flush() {
+        let offered = outgoing.flatMap { $0.phase == .offered ? [($0.url, $0.peer)] : nil } ?? []
+        UserDefaults.standard.set((offered + queue).map { [$0.0.path, $0.1] }, forKey: "waitingFiles")
+    }
+
+    func restore() {
+        let waiting = UserDefaults.standard.array(forKey: "waitingFiles") as? [[String]] ?? []
+        UserDefaults.standard.removeObject(forKey: "waitingFiles")
+        let files = waiting.filter { $0.count == 2 && Store.shared.device(id: $0[1]) != nil }.map { (url: URL(filePath: $0[0]), peer: $0[1]) }
+        let gone = files.filter { !FileManager.default.isReadableFile(atPath: $0.url.path) }
+        if !gone.isEmpty { reportFailure(gone.map(\.url)) }
+        for file in files where !gone.contains(where: { $0 == file }) { send(urls: [file.url], to: file.peer) }
+    }
+
     private var outgoing: Outgoing?
 
     private func offerNext() async {
@@ -248,6 +270,7 @@ final class FileTransfer: ObservableObject {
     private func accepted(_ id: String) async {
         guard let out = outgoing, out.id == id, out.phase == .offered else { return }
         out.phase = .streaming
+        refreshProgress()
         await pump()
     }
 
@@ -307,6 +330,7 @@ final class FileTransfer: ObservableObject {
             if msg["reason"] as? String != "declined" { reportFailure([out.url] + rest) }
         } else {
             FileHistory.shared.record(out.url, sent: true, phone: Self.phoneName(out.peer))
+            delivered += 1
         }
         finishOutgoing()
         Task { await offerNext() }
@@ -348,6 +372,8 @@ final class FileTransfer: ObservableObject {
     }
 
     private var incoming: Incoming?
+    /// Ends with a file that did not arrive whole.
+    private var approval: ShareApproval?
 
     private func offered(_ id: String, _ msg: [String: Any], from peer: String) async {
         guard let size = (msg["size"] as? NSNumber)?.int64Value, size >= 0 else { return }
@@ -367,9 +393,10 @@ final class FileTransfer: ObservableObject {
         incoming = inc
 
         // Auto-accept applies only to paired phones: nothing else can reach this code.
-        if Store.shared.fileAutoAccept {
+        if Store.shared.fileAutoAccept || approval?.covers(fileFrom: peer) == true {
             await accept(inc)
         } else {
+            approval = nil
             FileConsentWindow.show(phone: AppState.displayName(Store.shared.device(id: peer)?.name ?? ""), name: name, size: size) {
                 [weak self] approved in
                 Task { await self?.decide(inc, approved: approved) }
@@ -379,6 +406,7 @@ final class FileTransfer: ObservableObject {
 
     private func decide(_ inc: Incoming, approved: Bool) async {
         guard incoming === inc else { return }         // the session ended while the window was up
+        approval = approved ? ShareApproval(peer: inc.peer) : nil
         if approved {
             await accept(inc)
         } else {
@@ -391,6 +419,7 @@ final class FileTransfer: ObservableObject {
         let fd = open(inc.part.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
         guard fd >= 0 else {
             incoming = nil
+            approval = nil
             await reject(inc.id, "write_error", to: inc.peer)
             return
         }
@@ -437,7 +466,9 @@ final class FileTransfer: ObservableObject {
         }
         do {
             let final = try place(inc)
+            delivered += 1
             incoming = nil
+            if approval?.peer == inc.peer { approval?.arrived() }
             refreshProgress()
             notify(id: id, file: final)
             FileHistory.shared.record(final, sent: false, phone: Self.phoneName(inc.peer))
@@ -484,6 +515,7 @@ final class FileTransfer: ObservableObject {
 
     private func discardIncoming() {
         FileConsentWindow.close()
+        approval = nil
         if let inc = incoming, inc.handle != nil {
             if !inc.writing { try? inc.handle?.close() }
             try? FileManager.default.removeItem(at: inc.part)
@@ -553,7 +585,7 @@ final class FileTransfer: ObservableObject {
 
     /// A Quick Look thumbnail of the received file, as a PNG in a temporary directory, or nil when
     /// the type has no preview (an archive, a binary). The original file is only read, never moved.
-    private static func preview(of file: URL) async -> URL? {
+    @concurrent private nonisolated static func preview(of file: URL) async -> URL? {
         let request = QLThumbnailGenerator.Request(
             fileAt: file, size: CGSize(width: 512, height: 512), scale: 2,
             representationTypes: .thumbnail
@@ -574,7 +606,7 @@ final class FileTransfer: ObservableObject {
 
     /// A stable, path-free name for the temporary preview: the file name itself may contain
     /// anything, and it does not belong in a path we build.
-    private static func id(from file: URL) -> String {
+    private nonisolated static func id(from file: URL) -> String {
         SHA256.hash(data: Data(file.path.utf8)).prefix(8).lowercaseHex
     }
 
@@ -583,7 +615,8 @@ final class FileTransfer: ObservableObject {
     private func refreshProgress() {
         let next: Progress?
         if let out = outgoing {
-            next = Progress(name: out.name, outgoing: true, percent: Self.percent(out.sent, of: out.size))
+            next = Progress(name: out.name, outgoing: true, percent: Self.percent(out.sent, of: out.size),
+                            asking: out.phase == .offered)
         } else if let inc = incoming, inc.handle != nil {
             next = Progress(name: inc.name, outgoing: false, percent: Self.percent(inc.received, of: inc.size))
         } else if let first = queue.first {
@@ -616,19 +649,21 @@ enum FileConsentWindow {
     static func show(phone: String?, name: String, size: Int64,
                      decide: @MainActor @escaping (Bool) -> Void) {
         close()
-        let window = NSWindow(
+        let window = PromptWindow(
             contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false
         )
         window.title = "AndroMac"
         window.level = .floating
         window.isReleasedWhenClosed = false
-        window.contentViewController = NSHostingController(
+        let host = NSHostingController(
             rootView: FileConsentView(phone: phone, name: name, size: size) { approved in
                 close()
                 decide(approved)
             }
             .themed()
         )
+        window.contentViewController = host
+        window.setContentSize(host.view.fittingSize)
         window.center()
         self.window = window
         AppState.bringForward(window)
@@ -637,6 +672,39 @@ enum FileConsentWindow {
     static func close() {
         window?.close()
         window = nil
+    }
+}
+
+/// A file that is on its way: its type's icon, its name and its size.
+struct FileCard: View {
+    let name: String
+    let size: Int64
+    /// Of the file whose icon stands for several.
+    var type: String?
+
+    var body: some View {
+        HStack(spacing: Theme.Space.small) {
+            // The type's own Finder icon, looked up by extension only: a file offered is not on disk yet.
+            Image(nsImage: NSWorkspace.shared.icon(
+                for: UTType(filenameExtension: ((type ?? name) as NSString).pathExtension) ?? .data))
+                .resizable()
+                .frame(width: Theme.Size.headerIcon, height: Theme.Size.headerIcon)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .font(Theme.Font.body.weight(.medium))
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+                    .font(Theme.Font.label)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(Theme.Space.medium)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
+            .fill(Color.secondary.opacity(0.10)))
     }
 }
 
@@ -659,28 +727,12 @@ struct FileConsentView: View {
                     .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: Theme.Space.small) {
-                // The type's own Finder icon, looked up by extension only: nothing is on disk yet.
-                Image(nsImage: NSWorkspace.shared.icon(
-                    for: UTType(filenameExtension: (name as NSString).pathExtension) ?? .data))
-                    .resizable()
-                    .frame(width: Theme.Size.headerIcon, height: Theme.Size.headerIcon)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(Theme.Font.body.weight(.medium))
-                        .lineLimit(2)
-                        .truncationMode(.middle)
-                    Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(Theme.Space.medium)
-            .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
-                .fill(Color.secondary.opacity(0.10)))
+            FileCard(name: name, size: size)
+
+            Text("Files sent together with it come without another question.")
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: Theme.Space.small) {
                 Spacer(minLength: 0)

@@ -53,6 +53,19 @@ struct LiveActivityTests {
         #expect(activity([:])?.compact(at: now) == "")
     }
 
+    @Test func cardLeavesOutWhatItAlreadySays() throws {
+        func repeats(_ short: String, _ title: String, _ text: String = "") -> Bool? {
+            activity(["short": short, "title": title, "text": text])?.shortRepeats
+        }
+        #expect(repeats("2 live", "2 working") == true)
+        #expect(repeats("Working", "1 working") == true)
+        #expect(repeats("5 min", "Your ride", "Arrives in 5 minutes") == true)
+        #expect(repeats("15 min", "Your order", "Arrives around 12:15") == false)
+        #expect(repeats("5 min", "Your ride", "15 min to go") == false)
+        #expect(repeats("Arriving", "Your order") == false)
+        #expect(repeats("", "Tea") == false)
+    }
+
     @Test func malformedFieldsAreDropped() throws {
         #expect(LiveActivity(["app": "Clock"]) == nil)
         #expect(LiveActivity(["id": "", "app": "Clock"]) == nil)

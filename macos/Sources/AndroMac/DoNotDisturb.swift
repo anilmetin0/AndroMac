@@ -21,6 +21,7 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
     /// Whether macOS tells AndroMac about the Mac's own Focus.
     @Published private(set) var canRead = INFocusStatusCenter.default.authorizationStatus == .authorized
     private var watching: Task<Void, Never>?
+    private var awake = true
 
     var on: Bool { Store.shared.shareFocus }
 
@@ -28,22 +29,41 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
     func refresh() {
         watching?.cancel(); watching = nil
         guard on, !DemoMode.isOn else { return }
+        Task { await ClipboardWatcher.shared.observeScreen() }
         canRead = INFocusStatusCenter.default.authorizationStatus == .authorized
-        Task { hasShortcut = await Self.shortcuts(["list"]).output.split(separator: "\n").contains { $0 == Self.shortcut } }
-        guard canRead else { return }
+        poll(true)
+    }
+
+    /// For its settings: the list comes from a program of its own, so it is not run at every start.
+    func findShortcut() async {
+        guard on, !DemoMode.isOn else { return }
+        hasShortcut = await Self.shortcuts(["list"]).output.split(separator: "\n").contains { $0 == Self.shortcut }
+    }
+
+    /// Off while nobody is at the Mac: its screen is asleep or locked.
+    func poll(_ on: Bool) {
+        watching?.cancel(); watching = nil
+        awake = on
+        guard on, self.on, canRead, !DemoMode.isOn else { return }
         read()
-        // macOS tells an app at once (`handle`); this is for the times it does not.
+        watch()
+    }
+
+    /// macOS tells an app at once (`handle`); this is for the times it does not, while a phone is here.
+    private func watch() {
+        guard awake, on, canRead, watching == nil, !DemoMode.isOn else { return }
         watching = Task { [weak self] in
             while (try? await Task.sleep(for: .seconds(15), tolerance: .seconds(10))) != nil {
                 guard let self else { return }
-                if !AppState.shared.devices.isEmpty { read() }
+                guard !AppState.shared.devices.isEmpty else { return watching = nil }
+                read()
             }
         }
     }
 
     func turn(_ on: Bool) {
+        follow { $0.stop(connected: AppState.shared.devices.map(\.id)) }
         Store.shared.shareFocus = on
-        Store.shared.focusSync = FocusSync()
         refresh()
         guard on else { return }
         for device in AppState.shared.devices { phoneReported(device.id) }
@@ -70,6 +90,20 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
     func phoneReported(_ deviceID: String) {
         guard on, let dnd = AppState.shared.devices.first(where: { $0.id == deviceID })?.controls.system?.dnd else { return }
         follow { $0.phone(deviceID, dnd) }
+        watch()
+    }
+
+    func sessionEnded(_ deviceID: String) {
+        follow { sync in sync.left(deviceID); return [] }
+    }
+
+    /// This Mac quits: the phones here whose Do Not Disturb it turned on.
+    func handBack() -> [String] {
+        AppState.shared.devices.map(\.id).filter { id in
+            var turnedOn = false
+            follow { sync in turnedOn = sync.left(id); return [] }
+            return turnedOn
+        }
     }
 
     nonisolated func handle(intent: INShareFocusStatusIntent, completion: @escaping (INShareFocusStatusIntentResponse) -> Void) {

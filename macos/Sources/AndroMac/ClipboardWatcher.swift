@@ -70,7 +70,7 @@ actor ClipboardWatcher {
             if !keepingCopies { lastChangeCount = NSPasteboard.general.changeCount }
             task = Task { [weak self] in
                 while !Task.isCancelled {
-                    let inUse = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: Self.anyInput) < 3
+                    let inUse = Self.copying.contains { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) < 3 }
                     try? await Task.sleep(for: .milliseconds(inUse ? 150 : 500), tolerance: .milliseconds(inUse ? 30 : 150))
                     await self?.poll()
                 }
@@ -81,8 +81,8 @@ actor ClipboardWatcher {
         }
     }
 
-    /// kCGAnyInputEventType, which Swift does not import.
-    private static let anyInput = CGEventType(rawValue: ~0)!
+    /// What a copy ends in. Scrolling and moving the pointer copy nothing.
+    private static let copying: [CGEventType] = [.keyDown, .leftMouseUp, .rightMouseUp]
 
     private var wanted = false
     private var displayAsleep = false
@@ -93,10 +93,12 @@ actor ClipboardWatcher {
         if let asleep { displayAsleep = asleep }
         if let locked { self.locked = locked }
         refresh()
+        let awake = !displayAsleep && !self.locked
+        Task { @MainActor in DoNotDisturb.shared.poll(awake) }
     }
 
     /// Display sleep comes from NSWorkspace, the lock screen only as a distributed notification.
-    private func observeScreen() {
+    func observeScreen() {
         guard !observingScreen else { return }
         observingScreen = true
         let workspace = NSWorkspace.shared.notificationCenter
@@ -185,8 +187,7 @@ actor ClipboardWatcher {
     /// This is the Mac-side twin of the phone's `EXTRA_IS_SENSITIVE` check. It was missing, so
     /// PROTOCOL §5's "sensitive content is never sent" only held in the phone → Mac direction.
     static func isConcealed(_ types: [NSPasteboard.PasteboardType]) -> Bool {
-        guard Store.shared.clipboardSkipSensitive else { return false }
-        return types.contains(concealed) || types.contains(transient)
+        types.contains(concealed) || types.contains(transient)
     }
 
     private static let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
@@ -204,12 +205,14 @@ actor ClipboardWatcher {
         guard let types = pb.types, !types.isEmpty else { return }
         lastChangeCount = current
 
-        guard !Self.isConcealed(types) else { return }
+        let sensitive = Self.isConcealed(types)
+        guard !sensitive || !Store.shared.clipboardSkipSensitive else { return }
         guard let text = pb.string(forType: .string), !text.isEmpty else { return }
         guard !recentlyWritten.contains(where: { $0.text == text && -$0.at.timeIntervalSinceNow < echoSeconds }) else { return }
 
-        let message = ClipboardMessage(text)
+        let message = ClipboardMessage(text, sensitive: sensitive)
         await Server.shared.sendToClipboardTargets(message)
+        guard !sensitive else { return }
         await MainActor.run {
             ClipboardHistory.shared.record(message.text, direction: .sent)
         }

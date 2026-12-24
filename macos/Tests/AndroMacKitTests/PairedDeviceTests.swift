@@ -63,26 +63,7 @@ struct PairedDeviceTests {
         #expect(back == [device])
     }
 
-    // MARK: auto-connect, one switch on both sides
-
-    @Test func theNewerAutoConnectChangeWins() {
-        let t1 = Date(timeIntervalSince1970: 1_750_000_000), t2 = t1.addingTimeInterval(60)
-        var mac = PairedDevice(key: keyA, name: "Pixel 9", paused: true)
-        mac.autoConnectChanged = t1
-        #expect(mac.syncAutoConnect(phoneOn: true, changed: t2) == .adopt)    // turned on there later
-        #expect(mac.syncAutoConnect(phoneOn: true, changed: t1.addingTimeInterval(-60)) == .tell)
-        #expect(mac.syncAutoConnect(phoneOn: true, changed: nil) == .tell)    // never touched there
-        #expect(mac.syncAutoConnect(phoneOn: false, changed: t2) == .keep)    // already agree
-    }
-
-    @Test func withNeitherChangeNewerOffWins() {
-        // A phone's switch turned off before it was dated, against a Mac never touched: the two
-        // must settle on one value rather than stay apart for good.
-        let mac = PairedDevice(key: keyA, name: "Pixel 9")
-        #expect(mac.syncAutoConnect(phoneOn: false, changed: nil) == .adopt)
-        let paused = PairedDevice(key: keyA, name: "Pixel 9", paused: true)
-        #expect(paused.syncAutoConnect(phoneOn: true, changed: nil) == .tell)
-    }
+    // MARK: auto-connect
 
     @Test func turnedOnHereWhileThePhoneWasAwayTheHintPointsAtThePhone() {
         let seen = Date(timeIntervalSince1970: 1_750_000_000)
@@ -95,23 +76,6 @@ struct PairedDeviceTests {
         mac.paused = true
         mac.autoConnectChanged = seen.addingTimeInterval(180)
         #expect(!mac.awaitsConnectOnPhone)                                   // off: nothing to wait for
-    }
-
-    @Test func theHelloIsLetInByTheSwitchThatWins() {
-        let t1 = Date(timeIntervalSince1970: 1_750_000_000), t2 = t1.addingTimeInterval(60)
-        var mac = PairedDevice(key: keyA, name: "Pixel 9")
-        mac.autoConnectChanged = t2
-        // Turned on here while the phone sat parked: the knocked phone comes in and is told.
-        #expect(mac.admits(phoneOn: false, changed: t1, connect: false))
-        // Turned off on the phone after that: it stays out, unless someone tapped Connect there.
-        #expect(!mac.admits(phoneOn: false, changed: t2.addingTimeInterval(60), connect: false))
-        #expect(mac.admits(phoneOn: false, changed: t2.addingTimeInterval(60), connect: true))
-        #expect(mac.admits(phoneOn: nil, changed: nil, connect: false))       // a hello without a switch
-        mac.paused = true
-        #expect(!mac.admits(phoneOn: false, changed: t1, connect: false))
-        #expect(!mac.admits(phoneOn: true, changed: t1, connect: false))      // on there, but earlier
-        #expect(mac.admits(phoneOn: true, changed: t2.addingTimeInterval(60), connect: false))
-        #expect(!mac.admits(phoneOn: nil, changed: nil, connect: false))
     }
 
     // MARK: the migration that can lose a pairing

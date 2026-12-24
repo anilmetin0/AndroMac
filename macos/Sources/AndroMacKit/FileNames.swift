@@ -20,9 +20,10 @@ public enum FileNames {
     /// U+202E, `Invoice\u{202E}fdp.command` is displayed as `Invoicednammoc.pdf`, so the extension
     /// the user reads is not the one Finder runs the file by.
     public static func sanitize(_ raw: String) -> String {
-        let last = raw.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? ""
+        // By scalar: a "/" followed by a joiner or an accent is one Character, and not equal to "/".
+        let last = raw.unicodeScalars.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last ?? .init()
         var scalars = String.UnicodeScalarView()
-        scalars.append(contentsOf: last.unicodeScalars.filter {
+        scalars.append(contentsOf: last.filter {
             $0.value >= 0x20 && $0.value != 0x7F && $0.properties.generalCategory != .format
         })
         var name = String(scalars)

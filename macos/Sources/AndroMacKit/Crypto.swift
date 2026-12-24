@@ -150,17 +150,22 @@ public enum Crypto {
 }
 
 public enum WireError: LocalizedError {
+    /// What an unknown phone has on its screen: this attempt's code, or none, because it has this Mac paired.
+    /// `paired` has proven that with the shared secret; `nothing` only says so.
+    public enum Showing: Sendable { case code, nothing, paired, unknown }
+
     case protocolError(String)
     /// The peer authenticated itself, but its static key is not one we have pinned.
     /// `isFirstDevice` is true when nothing is paired yet — the difference between "set this up"
     /// and "add another phone", which is wording, not security. The SAS is what the user checks.
-    case untrusted(peerKey: Data, peerName: String, sas: String, isFirstDevice: Bool)
+    /// `at` is when the peer could work the code out, which is before it hung up or said more.
+    case untrusted(peerKey: Data, peerName: String, sas: String, isFirstDevice: Bool, showing: Showing, at: Date)
     case closed
 
     public var errorDescription: String? {
         switch self {
         case .protocolError(let m): return m
-        case .untrusted(_, _, let sas, _):
+        case .untrusted(_, _, let sas, _, _, _):
             return "device is not paired (code \(sas))"
         case .closed: return "connection closed"
         }

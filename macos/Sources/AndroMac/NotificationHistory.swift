@@ -32,11 +32,11 @@ final class NotificationHistory: ObservableObject {
         didSet {
             cachedStacks = nil
             endSearch()
+            if entries.count < oldValue.count { NotificationRow.Words.forget() }
         }
     }
 
-    /// The panel's cards: the last day's notifications, newest first, those that came one after
-    /// another from the same app in one stack.
+    /// Notifications that came one after another from the same app, newest first: one stack of cards.
     struct Stack: Identifiable {
         var entries: [Entry]
         /// The oldest one's, so a stack stays open while newer ones arrive on top or are cleared.
@@ -68,23 +68,28 @@ final class NotificationHistory: ObservableObject {
 
     var menuStacks: [Stack] {
         if let cachedStacks, Date().timeIntervalSince(stacksAt) < 600 { return cachedStacks }
-        // The panel is for what is new: the last day, older ones stay in the window's history.
+        // The panel's cards. It is for what is new: the last day, older ones stay in the window's history.
         // Only notifications that came one after another from the same app stack, as a burst
         // of messages does; the same app hours apart is a separate card.
         let since = Date().addingTimeInterval(-24 * 3600)
+        let out = Self.stacks(entries.prefix(50).filter { $0.date >= since })
+        cachedStacks = out
+        stacksAt = Date()
+        return out
+    }
+
+    static func stacks(_ entries: [Entry]) -> [Stack] {
         var out: [Stack] = []
         var lastKey: String?
-        for entry in entries.prefix(50) where entry.date >= since {
+        for entry in entries {
             let key = entry.pkg.isEmpty ? entry.app : entry.pkg
-            if key == lastKey, !out.isEmpty {
+            if key == lastKey {
                 out[out.count - 1].entries.append(entry)
             } else {
                 out.append(Stack(entries: [entry]))
             }
             lastKey = key
         }
-        cachedStacks = out
-        stacksAt = Date()
         return out
     }
 

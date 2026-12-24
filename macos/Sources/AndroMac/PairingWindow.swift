@@ -13,41 +13,49 @@ import SwiftUI
 @MainActor
 enum PairingWindow {
 
-    // Escape must reject even when no SwiftUI control has focus.
-    private final class Prompt: NSWindow {
-        var reject: (() -> Void)?
-
-        override func sendEvent(_ event: NSEvent) {
-            if event.type == .keyDown, event.keyCode == 53 {
-                reject?()
-                return
-            }
-            super.sendEvent(event)
-        }
-    }
+    /// The code of the phone's latest attempt, when it has started over since the window opened.
+    final class Code: ObservableObject { @Published var newer: String? }
+    static let code = Code()
 
     private static var window: NSWindow?
+    /// Whose window is open.
+    private(set) static var key: Data?
+
+    static func show(code: String, of key: Data) {
+        guard self.key == key else { return }
+        self.code.newer = code
+    }
 
     static func show(_ request: AppState.PairingRequest,
                      decide: @MainActor @escaping (Bool) -> Void) {
         close()
-        let window = Prompt(
-            contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false
+        code.newer = nil
+        key = request.peerKey
+        let window = PromptWindow(
+            contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false
         )
         window.reject = {
             close()
             decide(false)
         }
         window.title = "AndroMac"
+        // Drawn as the system draws its own questions: no bar, the content from edge to edge.
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
         window.level = .floating
         window.isReleasedWhenClosed = false
-        window.contentViewController = NSHostingController(
+        let content = NSHostingController(
             rootView: PairingView(request: request) { approved in
                 close()
                 decide(approved)
             }
             .themed()
         )
+        // The hidden bar would still count as 32 points of height.
+        content.safeAreaRegions = []
+        window.contentViewController = content
+        window.setContentSize(content.view.fittingSize)
         window.center()
         self.window = window
         AppState.bringForward(window)
@@ -56,37 +64,55 @@ enum PairingWindow {
     static func close() {
         window?.close()
         window = nil
+        key = nil
     }
+}
+
+/// A question that comes up by itself, over whatever is being typed in another app: for its first
+/// second Return and Escape are not answers to it.
+final class PromptWindow: NSWindow {
+    /// Escape, also while no SwiftUI control has the focus.
+    var reject: (() -> Void)?
+    private let opened = Date()
+
+    override func sendEvent(_ event: NSEvent) {
+        let isEscape = event.keyCodeIfDown == 53
+        if isEscape || event.keyCodeIfDown == 36 || event.keyCodeIfDown == 76 {
+            guard Date().timeIntervalSince(opened) > 1 else { return }
+            if isEscape, let reject { return reject() }
+        }
+        super.sendEvent(event)
+    }
+}
+
+private extension NSEvent {
+    var keyCodeIfDown: UInt16? { type == .keyDown ? keyCode : nil }
 }
 
 struct PairingView: View {
 
     let request: AppState.PairingRequest
     let decide: @MainActor (Bool) -> Void
+    @ObservedObject private var code = PairingWindow.code
     /// A queued request opens under the pointer that just answered the one before it, and the
     /// second half of a double click must not approve it.
     @State private var ready = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.medium) {
-            HStack(spacing: Theme.Space.small) {
-                if !request.isFirstDevice {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(Theme.Font.heading)
-                        .foregroundStyle(.orange)
-                }
-                // Both branches are literals: Text takes them as LocalizedStringKey, so they are translated.
-                Text(request.isFirstDevice ? "Pairing code" : "Another phone wants to pair")
-                    .font(Theme.Font.heading)
-            }
-
-            if let name = AppState.displayName(request.peerName) {
-                Text(name)
-                    .font(Theme.Font.body)
+        VStack(spacing: Theme.Space.large) {
+            devices
+            VStack(spacing: Theme.Space.small) {
+                title
+                    .font(Theme.Font.pageTitle)
+                    .accessibilityAddTraits(.isHeader)
+                Text(request.isFirstDevice
+                     ? "Pair only if the phone shows the same code."
+                     : "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.")
                     .foregroundStyle(.secondary)
             }
+            .fixedSize(horizontal: false, vertical: true)
 
-            code
+            digits
 
             // The fingerprint is the name this device will carry in Settings. Showing it here is
             // what lets the user connect the prompt they approved to the entry they see later.
@@ -98,56 +124,76 @@ struct PairingView: View {
                     Text("Device \(request.fingerprint)")
                 }
             }
-                .font(Theme.Font.label.monospaced())
-                .foregroundStyle(.secondary)
-
-            Text(request.isFirstDevice
-                 ? "Pair only if this code matches the one on the phone."
-                 : "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.")
-                .font(Theme.Font.label)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .font(Theme.Font.label.monospacedDigit())
+            .foregroundStyle(.secondary)
 
             HStack(spacing: Theme.Space.small) {
-                Spacer(minLength: 0)
                 // Return always rejects. The window comes up on its own, from a network
                 // event, and anyone on the Wi-Fi can cause one with a fresh key every time, even
                 // before the first phone is paired. A Return typed into another app must never pin
                 // a stranger, so pairing is always a deliberate click, even though Pair is the
                 // primary, glass-prominent action.
-                Button("Reject") { decide(false) }
+                Button { decide(false) } label: { Text("Reject").frame(maxWidth: .infinity) }
                     .secondaryAction()
                     .keyboardShortcut(.defaultAction)
-                Button("Pair") { decide(true) }
+                Button { decide(true) } label: { Text("Pair").frame(maxWidth: .infinity) }
                     .prominentAction()
                     .disabled(!ready)
             }
-            .controlSize(.regular)
+            .controlSize(.large)
         }
-        .padding(Theme.Space.large)
+        .font(Theme.Font.body)
+        .multilineTextAlignment(.center)
+        .padding(Theme.Space.xxlarge)
         .frame(width: Theme.promptWidth)
-        .task {
-            try? await Task.sleep(for: .seconds(1))
+        // Again when the code changes under a pointer on its way to Pair.
+        .task(id: code.newer) {
+            ready = false
+            guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
             ready = true
         }
     }
 
-    /// The six digits are read as three plus three: this grouping speeds up comparing them by eye
-    /// with the code on the phone.
-    private var code: some View {
-        Text(grouped)
-            .accessibilityLabel(Text(verbatim: request.sas.map(String.init).joined(separator: " ")))
-            .font(Theme.Font.pageTitle.monospacedDigit())
-            .tracking(6)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Theme.Space.medium)
-            .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-            .textSelection(.enabled)
+    /// Both branches are literals: Text takes them as LocalizedStringKey, so they are translated.
+    private var title: Text {
+        guard let name = AppState.displayName(request.peerName) else {
+            return Text(request.isFirstDevice ? "Pair with this phone?" : "Another phone wants to pair")
+        }
+        return request.isFirstDevice ? Text("Pair with \(name)?") : Text("\(name) wants to pair too")
     }
 
-    private var grouped: String {
-        let sas = request.sas
-        guard sas.count == 6 else { return sas }
-        return "\(sas.prefix(3)) \(sas.suffix(3))"
+    /// The phone, the line and the Mac, as the phone's own pairing screen draws them.
+    private var devices: some View {
+        HStack(spacing: Theme.Space.medium) {
+            AppIconSquare(systemImage: "smartphone", tint: request.isFirstDevice ? .accentColor : .orange, size: 48)
+            HStack(spacing: Theme.Space.tight) {
+                ForEach(0..<4, id: \.self) { _ in Circle().fill(.tertiary).frame(width: 4, height: 4) }
+            }
+            .accessibilityHidden(true)
+            AppIconSquare(systemImage: "laptopcomputer", tint: .accentColor, size: 48)
+        }
+    }
+
+    /// The six digits are read as three plus three, on two plates as on the phone: this grouping
+    /// speeds up comparing them by eye.
+    private var digits: some View {
+        HStack(spacing: Theme.Space.small) {
+            ForEach(groups, id: \.offset) { group in
+                Text(group.element)
+                    .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                    .tracking(2)
+                    .padding(.vertical, Theme.Space.medium)
+                    .frame(width: 112)
+                    .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: sas.map(String.init).joined(separator: " ")))
+    }
+
+    private var sas: String { code.newer ?? request.sas }
+
+    private var groups: [(offset: Int, element: String)] {
+        Array([String(sas.prefix(3)), String(sas.dropFirst(3))].enumerated())
     }
 }

@@ -225,6 +225,15 @@ struct DeviceCard: View {
                 offline
             }
         }
+        // What stands under a card makes room for it in the same movement.
+        .animation(reduceMotion ? nil : Theme.Motion.unfold, value: cards)
+    }
+
+    /// The cards that come and go by themselves, and the player's line, which changes its height.
+    private var cards: [String] {
+        let media = Store.shared.syncMedia ? live?.controls.media : nil
+        return LiveActivities.shared.items.filter { $0.peer == device.id }.prefix(3).map(\.id)
+            + (media == nil ? [] : [media?.progress == nil ? "player" : "player with a line"])
     }
 
     /// Paired but not here: almost every connection problem is one of these two things. The Mac
@@ -238,7 +247,9 @@ struct DeviceCard: View {
                     }
                 }
                 Group {
-                    if device.paused {
+                    if device.name.isEmpty {
+                        Text("Now tap Pair on the phone.")
+                    } else if device.paused {
                         Text("Disconnected. It connects again by itself within an hour.")
                     } else if device.awaitsConnectOnPhone {
                         Text("If it does not connect, tap Connect on the phone.")
@@ -399,7 +410,7 @@ struct DeviceCard: View {
             .contextMenu {
                 Button(String(localized: "Send files to this phone"), systemImage: "folder") { FileSending.choose(for: device.id) }
                 Divider()
-                Button(String(localized: "Sharing Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.sharing)) }
+                Button(String(localized: "File Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.files)) }
             }
         }
     }
@@ -425,7 +436,7 @@ struct DeviceCard: View {
                 MirrorOptions(device: device.id, compact: true)
                 Divider()
             }
-            Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.calls)) }
+            Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.control)) }
         }
     }
 
@@ -490,7 +501,7 @@ struct DeviceCard: View {
 
     /// The Mac only listens (PROTOCOL §1), so this knocks: the phone ends its Disconnect and dials in.
     private func connect() {
-        Task { await Server.shared.setAutoConnect(true, for: device.id) }
+        Task { await Server.shared.connect(device.id) }
     }
 }
 
@@ -606,8 +617,10 @@ struct PhoneControls: View {
     /// The bar's live value while dragging. Committed on release: sending on every frame would
     /// put a hundred messages on the wire for one gesture.
     @State private var dragging: Double?
-    /// The level sent on release, shown until the phone reports it back: without it the knob went
-    /// back to the old level for the round trip, then jumped to the new one.
+    /// Where the knob was let go. It stays there while the phone's level is the one it stands for:
+    /// a phone has 15 to 30 steps, and moving on to the nearest one showed as a jump.
+    @State private var place: Double?
+    /// The level sent on release and not reported back yet: until then the phone's old one is not shown.
     @State private var sent: Int?
     /// The level the speaker silenced, which it brings back.
     @State private var beforeMute: Int?
@@ -630,25 +643,27 @@ struct PhoneControls: View {
             .help(level == 0 ? "Unmute" : "Mute")
             .accessibilityLabel(level == 0 ? Text("Unmute") : Text("Mute"))
             // The system's own slider: its knob turns to glass while it is held.
-            Slider(value: Binding(get: { dragging ?? Double(sent ?? current) }, set: { move($0) }),
+            Slider(value: Binding(get: { shown }, set: { move($0) }),
                    in: 0...Double(max(maximum, 1))) { editing in
                 held = editing
-                if !editing, let dragging { set(Int(dragging.rounded())) }
+                if !editing { letGo() }
             }
             .labelsHidden()
             .controlSize(.small)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
             .modifier(WheelControl(vertical: !inWindow) { step in
                 held = true
-                dragging = min(max((dragging ?? Double(sent ?? current)) + step / width * Double(max(maximum, 1)), 0), Double(max(maximum, 1)))
+                dragging = min(max(shown + step / width * Double(max(maximum, 1)), 0), Double(max(maximum, 1)))
             } ended: {
                 held = false
-                if let dragging { set(Int(dragging.rounded())) }
+                letGo()
             })
             // The trackpad's tick at either end.
             .sensoryFeedback(.alignment, trigger: level == 0 || level == maximum) { _, end in end && held }
-            .animation(reduceMotion || held ? nil : Theme.Motion.move, value: sent ?? current)
-            .onChange(of: current) { _, volume in if volume == sent { sent = nil } }
+            .animation(reduceMotion || held ? nil : Theme.Motion.move, value: shown)
+            .onChange(of: current) { _, volume in
+                if volume == sent { sent = nil } else if sent == nil { place = nil }
+            }
             .accessibilityLabel(Self.title(stream))
             .accessibilityValue("\(percent)%")
             speaker("speaker.wave.3.fill")
@@ -663,6 +678,13 @@ struct PhoneControls: View {
         if level > 0 { beforeMute = level; set(0) } else { set(beforeMute ?? max(1, maximum / 3)) }
     }
 
+    private var shown: Double { dragging ?? place ?? Double(current) }
+
+    private func letGo() {
+        guard let dragging else { return }
+        set(Int(dragging.rounded()), at: dragging)
+    }
+
     private var current: Int { stream == "music" ? system.volume : system.streams[stream]?.value ?? 0 }
     private var maximum: Int { stream == "music" ? system.volumeMax : system.streams[stream]?.max ?? 0 }
 
@@ -671,18 +693,19 @@ struct PhoneControls: View {
         if held { dragging = value } else { set(Int(value.rounded())) }
     }
 
-    private func set(_ level: Int) {
+    private func set(_ level: Int, at place: Double? = nil) {
         sent = level
+        self.place = place ?? Double(level)
         dragging = nil
         Self.send("volume", level: level, stream: stream, to: deviceID)
         // A phone that clamps the level, or never answers, still lets the bar go.
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
-            if sent == level { sent = nil }
+            if sent == level { sent = nil; if current != level { self.place = nil } }
         }
     }
 
-    private var level: Int { Int((dragging ?? Double(sent ?? current)).rounded()) }
+    private var level: Int { Int(shown.rounded()) }
 
     private var percent: Int {
         maximum > 0 ? level * 100 / maximum : 0
@@ -725,12 +748,13 @@ struct PhoneControls: View {
     /// The message is built inside the task: a dictionary of `Any` cannot cross an actor boundary,
     /// and the two values it carries are plain.
     static func send(_ cmd: String, mode: String? = nil, level: Int? = nil, stream: String = "music",
-                             to deviceID: String) {
+                     temporary: Bool = false, to deviceID: String) {
         Task {
             var msg: [String: Any] = ["t": "system_control", "cmd": cmd]
             if let mode { msg["mode"] = mode }
             if let level { msg["level"] = level }
             if stream != "music" { msg["stream"] = stream }
+            if temporary { msg["temporary"] = true }
             await Server.shared.send(msg, to: deviceID)
         }
     }
@@ -781,7 +805,7 @@ struct PhonePage: View {
         .textSelection(.enabled)
     }
 
-    /// The phone, then its calls, in the grouped form every settings page uses, so edges and
+    /// The phone, then what it is, in the grouped form every settings page uses, so edges and
     /// widths line up with the rest of the window.
     var body: some View {
         let _ = state.pairedDevicesChanged
@@ -819,7 +843,6 @@ struct PhonePage: View {
                         BatterySection(battery: battery)
                     }
                     about(device, state.devices.first { $0.id == device.id })
-                    BluetoothCallSettings()
                 }
                 .formStyle(.grouped)
                 .softScrollEdges()

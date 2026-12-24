@@ -11,9 +11,11 @@
 // are 5 thick and everything that does not touch is 3 apart. The mark is 0.72 of the square wide,
 // in its exact middle.
 //
-// Resources/AppIcon.icon (macOS 26 and later), docs/images/icon.svg and the Android launcher icon (android/app/src/main/res/drawable/
-// ic_launcher_foreground.xml) draw the same outlines from the same coordinates.
+// The outlines are read from Resources/AppIcon.icon, the icon of macOS 26 and later. docs/images/icon.svg and the Android
+// launcher icon (android/app/src/main/res/drawable/ic_launcher_foreground.xml) have the same paths. Every corner is
+// Apple's continuous one, not a quarter circle.
 import AppKit
+import SwiftUI
 
 let out = CommandLine.arguments.dropFirst().first ?? "AppIcon.iconset"
 
@@ -46,34 +48,17 @@ func bitmap(_ px: Int, draw: (NSRect) -> Void) -> NSBitmapImageRep {
     return rep
 }
 
-/// The space the mark is drawn in, y down.
-let markSize = NSSize(width: 67.7, height: 46)
-let phone = NSBezierPath(roundedRect: NSRect(x: 52.5, y: 14.4, width: 15.2, height: 31.6), xRadius: 4.2, yRadius: 4.2)
-
-/// The Mac: its faintly lit screen, its frame and its base. The lines end round, 3 away from
-/// the phone in front.
-func drawMac() {
-    NSGraphicsContext.saveGraphicsState()
-    let clear = NSBezierPath(rect: NSRect(x: -5, y: -5, width: 90, height: 70))
-    clear.append(NSBezierPath(roundedRect: NSRect(x: 49.5, y: 11.4, width: 40, height: 50), xRadius: 7.2, yRadius: 7.2))
-    clear.windingRule = .evenOdd
-    clear.addClip()
-    colour(style.mac, 0.12).setFill()
-    NSBezierPath(roundedRect: NSRect(x: 10, y: 5, width: 44, height: 28), xRadius: 3, yRadius: 3).fill()
-    NSGraphicsContext.restoreGraphicsState()
-
-    let lines = NSBezierPath()
-    lines.move(to: NSPoint(x: 47, y: 35.5))
-    lines.appendArc(from: NSPoint(x: 7.5, y: 35.5), to: NSPoint(x: 7.5, y: 2.5), radius: 5.5)
-    lines.appendArc(from: NSPoint(x: 7.5, y: 2.5), to: NSPoint(x: 56.5, y: 2.5), radius: 5.5)
-    lines.appendArc(from: NSPoint(x: 56.5, y: 2.5), to: NSPoint(x: 56.5, y: 8.9), radius: 5.5)
-    lines.line(to: NSPoint(x: 56.5, y: 8.9))
-    lines.move(to: NSPoint(x: 2.5, y: 43.5))
-    lines.line(to: NSPoint(x: 47, y: 43.5))
-    lines.lineWidth = 5
-    lines.lineCapStyle = .round
-    colour(style.mac).setStroke()
-    lines.stroke()
+/// One layer of the mark, painted by `fill`. The drawings are Icon Composer's own, on a canvas the
+/// size of the square.
+func layer(_ name: String, in rect: NSRect, fill: () -> Void) {
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("AppIcon.icon/Assets/\(name).svg")
+    guard let drawing = NSImage(contentsOf: file) else { fatalError("could not read \(file.path)") }
+    let context = NSGraphicsContext.current!.cgContext
+    context.beginTransparencyLayer(auxiliaryInfo: nil)
+    drawing.draw(in: rect)
+    context.setBlendMode(.sourceIn)
+    fill()
+    context.endTransparencyLayer()
 }
 
 func render(_ px: Int) -> Data {
@@ -82,7 +67,7 @@ func render(_ px: Int) -> Data {
         // macOS icons cover ~80% of the canvas; the remaining margin is the system's standard padding.
         let inset = size * 0.1
         let rect = bounds.insetBy(dx: inset, dy: inset)
-        let square = NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225)
+        let square = NSBezierPath(cgPath: RoundedRectangle(cornerRadius: rect.width * 0.225, style: .continuous).path(in: rect).cgPath)
 
         NSGradient(colors: [colour(style.top), colour(style.bottom)])!.draw(in: square, angle: -90)
 
@@ -91,13 +76,15 @@ func render(_ px: Int) -> Data {
         square.lineWidth = max(1, size * 0.008)
         square.stroke()
 
-        // The mark's own space onto the middle of the square (flip y).
-        let scale = rect.width * 0.72 / markSize.width
-        let context = NSGraphicsContext.current!.cgContext
-        context.translateBy(x: rect.midX - markSize.width * scale / 2, y: rect.midY + markSize.height * scale / 2)
-        context.scaleBy(x: scale, y: -scale)
-        drawMac()
-        NSGradient(colors: [colour(style.phoneTop), colour(style.phoneBottom)])!.draw(in: phone, angle: 90)
+        for (name, alpha) in [("screen", 0.12), ("mac", 1)] {
+            layer(name, in: rect) { colour(style.mac, alpha).setFill(); rect.fill(using: .sourceIn) }
+        }
+        // The phone stands from 0.409 to 0.745 of the square's height, from the top.
+        layer("phone", in: rect) {
+            let ends = NSRect(x: rect.minX, y: rect.maxY - rect.height * 0.745, width: rect.width, height: rect.height * 0.336)
+            NSGradient(colors: [colour(style.phoneTop), colour(style.phoneBottom)])!
+                .draw(from: NSPoint(x: 0, y: ends.maxY), to: NSPoint(x: 0, y: ends.minY), options: [.drawsBeforeStartingLocation, .drawsAfterEndingLocation])
+        }
     }
     guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("could not produce PNG") }
     return png

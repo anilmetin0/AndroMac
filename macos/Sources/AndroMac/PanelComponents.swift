@@ -634,7 +634,7 @@ struct PairSteps: View {
     private var detail: String? {
         switch state.status {
         case .listening, .connected: String(localized: "This Mac is visible on the network")
-        case .stopped: String(localized: "Preparing to broadcast…")
+        case .stopped: String(localized: "Getting ready…")
         case .failed: nil
         }
     }
@@ -664,6 +664,8 @@ struct PairSteps: View {
                 done: false
             )
         }
+        // Pairing needs the network, whatever the welcome window has not asked yet.
+        .onAppear { if SystemPermissions.shared.held { SystemPermissions.shared.goOnAir() } }
     }
 }
 
@@ -755,8 +757,9 @@ struct NotificationRow: View {
             self.entry = entry
             self.open = open
             self.stacked = stacked
-            code = NotificationRow.code(entry)
-            link = open || code == nil ? NotificationHistory.link(entry) : nil
+            let words = Words.of(entry)
+            code = words.code
+            link = open || code == nil ? words.link : nil
             // Only while the phone still has it: a button that can do nothing is just grey.
             actions = open && NotificationActions.available(entry)
                 ? NotificationActions.lines(entry, width: textIndent + textWidth - Theme.Size.capsule - Theme.Space.tight) : []
@@ -780,7 +783,7 @@ struct NotificationRow: View {
             } else {
                 titleHeight = 0
                 bodyHeight = 0
-                cardHeight = foldedHeight(entry, hasButton: code != nil)
+                cardHeight = foldedHeight(words)
                 picture = entry.image == nil ? nil : Self.thumbnail(centre: cardHeight / 2)
             }
         }
@@ -789,15 +792,40 @@ struct NotificationRow: View {
             CGRect(x: cardWidth - cardPadH - pictureSize, y: centre - pictureSize / 2, width: pictureSize, height: pictureSize)
         }
 
-        var height: CGFloat { cardHeight + peekHeight(stacked) + cardGap }
+        var height: CGFloat { cardHeight + StackEdges.height(stacked) + cardGap }
 
         var transitionHeight: CGFloat {
-            (open ? foldedHeight(entry, hasButton: code != nil) : cardHeight) + cardGap
+            (open ? foldedHeight(.of(entry)) : cardHeight) + cardGap
         }
     }
 
-    private static func foldedHeight(_ entry: NotificationHistory.Entry, hasButton: Bool) -> CGFloat {
-        Theme.Size.notificationRow + (foldedWraps(entry, hasButton: hasButton) ? bodyLine : 0) + 2 * cardPadV
+    /// What only the text decides, kept: the panel lays its cards out again at every step of a height
+    /// animation, and finding and measuring this each time was a seventh of Sound's opening.
+    @MainActor
+    struct Words {
+        let code: String?
+        let link: URL?
+        /// The folded text takes a second line.
+        let wraps: Bool
+
+        private struct Key: Hashable { let title, text: String, image: Bool }
+        private static var known: [Key: Words] = [:]
+        /// A cleared notification leaves nothing behind, its code least of all.
+        static func forget() { known = [:] }
+
+        static func of(_ entry: NotificationHistory.Entry) -> Words {
+            let key = Key(title: entry.title, text: entry.text, image: entry.image != nil)
+            if let words = known[key] { return words }
+            if known.count > 200 { known.removeAll() }
+            let code = NotificationRow.code(entry)
+            let words = Words(code: code, link: NotificationHistory.link(entry), wraps: foldedWraps(entry, hasButton: code != nil))
+            known[key] = words
+            return words
+        }
+    }
+
+    private static func foldedHeight(_ words: Words) -> CGFloat {
+        Theme.Size.notificationRow + (words.wraps ? bodyLine : 0) + 2 * cardPadV
     }
 
     /// One line of the folded text, in the font it is drawn in.
@@ -833,9 +861,6 @@ struct NotificationRow: View {
     static let cardGap: CGFloat = 8
     /// The radius of every card in the app.
     static let cardRadius = Theme.Radius.large
-    /// How far each card of a closed stack shows under the one on top; two at most, as on macOS.
-    private static let peek: CGFloat = 6
-    private static func peekHeight(_ stacked: Int) -> CGFloat { CGFloat(min(stacked, 2)) * peek }
 
     /// Fits the folded row's height: a bigger picture made rows with one taller than the rest.
     static let pictureSize: CGFloat = 32
@@ -974,27 +999,14 @@ struct NotificationRow: View {
         // A click on them opens the stack, as on macOS.
         .background(alignment: .bottom) {
             if stacked > 0 && !open {
-                ZStack(alignment: .bottom) {
-                    ForEach((1...min(stacked, 2)).reversed(), id: \.self) { depth in
-                        card(Color(nsColor: .quaternarySystemFill).opacity(depth == 1 ? 1 : 0.6))
-                            // Each card under is narrower, as Notification Center draws the stack.
-                            .padding(.horizontal, CGFloat(depth) * 12)
-                            .frame(height: layout.cardHeight)
-                            // Only the edge that shows below the card in front: the cards are
-                            // translucent, and the whole of one showed through the other.
-                            .mask(alignment: .bottom) {
-                                Rectangle().frame(height: Self.peek)
-                            }
-                            .offset(y: CGFloat(depth) * Self.peek)
-                    }
-                }
+                StackEdges(count: stacked, radius: Self.cardRadius)
                 .onTapGesture(perform: onOpenStack)
                 .transition(.opacity)
             }
         }
         // After the stack's edges, so a swipe takes them along with the card on top.
         .swipeToRemove(pointer: !open, onRemove)
-        .padding(.bottom, Self.peekHeight(open ? 0 : stacked) + Self.cardGap)
+        .padding(.bottom, StackEdges.height(open ? 0 : stacked) + Self.cardGap)
         .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
     }
 
@@ -1650,10 +1662,88 @@ struct ClearCorner: View {
     static let reach: CGFloat = 4
 }
 
-/// The two buttons at the end of a stack's or a day's title, as in Notification Center: Show Less and
+/// The rest of a closed stack, set behind its top card: the edges of the cards under it, narrower
+/// each time, as Notification Center draws them.
+struct StackEdges: View {
+    private static let peek: CGFloat = 6
+    static func height(_ count: Int) -> CGFloat { CGFloat(min(count, 2)) * peek }
+    let count: Int
+    let radius: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ForEach((1...min(count, 2)).reversed(), id: \.self) { depth in
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(Color(nsColor: .quaternarySystemFill).opacity(depth == 1 ? 1 : 0.6))
+                    .padding(.horizontal, CGFloat(depth) * 12)
+                    // Only the edge that shows below the card in front: the cards are translucent,
+                    // and the whole of one showed through the other. A point short of it, or the
+                    // stack read as one card with cut corners.
+                    .mask(alignment: .bottom) { Rectangle().frame(height: Self.peek - 1) }
+                    .offset(y: CGFloat(depth) * Self.peek)
+            }
+        }
+    }
+}
+
+/// Rows cleared by hand slide away, one after another, and then the list closes the gap. Not a
+/// transition: SwiftUI keeps the one a row came with, and most rows that go were only covered by
+/// a newer one or folded away.
+struct Leaving: ViewModifier {
+    static let step = 0.04
+    let on: Bool
+    var delay = 0.0
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: on ? 110 : 0)
+            .opacity(on ? 0 : 1)
+            .animation(on ? .easeIn(duration: 0.22).delay(delay) : nil, value: on)
+    }
+}
+
+extension Binding<Set<String>> {
+    /// Marks the rows as `Leaving`, and makes the change once they are gone.
+    @MainActor
+    func leave(_ ids: Set<String>, rows: Int = 1, still: Bool, _ change: @escaping () -> Void) {
+        guard !still else { return change() }
+        wrappedValue.formUnion(ids)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + Leaving.step * Double(Swift.min(rows - 1, 8))) {
+            withAnimation(Theme.Motion.unfold) { change() } completion: { wrappedValue.subtract(ids) }
+        }
+    }
+}
+
+/// An opened stack's title, as Notification Center heads one: the app's name, Show Less and ×. While ×
+/// is open to Clear, Show Less makes room for it and folds to its chevron.
+struct StackTitle: View {
+    let app: String
+    let onFold: () -> Void
+    let onClear: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.Space.small) {
+            // The name and the room after it fold the stack too, as on macOS.
+            HStack(spacing: 0) {
+                Text(app)
+                    .font(Theme.Font.heading)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onFold)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Show less"))
+            FoldAndClear(clearLabel: String(localized: "Clear all from \(app)"), onFold: onFold, onClear: onClear)
+        }
+        // It comes in where the stack's top card was, its Clear All under a pointer still clicking.
+        .modifier(RestingClicks(open: true, arriving: true, toggle: onFold))
+    }
+}
+
+/// The two buttons at the end of an opened stack's title, as in Notification Center: Show Less and
 /// ×. While × is open to Clear, Show Less makes room for it and folds to its chevron.
 struct FoldAndClear: View {
-    let open: Bool
     let clearLabel: String
     let onFold: () -> Void
     let onClear: () -> Void
@@ -1661,13 +1751,12 @@ struct FoldAndClear: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let title = open ? String(localized: "Show less") : String(localized: "Show more")
+        let title = String(localized: "Show less")
         HStack(spacing: Theme.Space.small - ClearCorner.reach) {
             Button(action: onFold) {
                 ZStack(alignment: .trailing) {
                     Text(title).fixedSize().padding(.horizontal, 9).takingTurns(!clearing)
                     Image(systemName: "chevron.up").font(.system(size: 9, weight: .semibold))
-                        .rotationEffect(.degrees(open ? 0 : 180))
                         .frame(width: 20, height: 20).takingTurns(clearing)
                 }
                 .frame(width: clearing ? 20 : nil, alignment: .trailing)

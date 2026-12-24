@@ -28,11 +28,11 @@ public struct MacBattery: Codable, Equatable, Sendable {
     /// A usable estimate in minutes: systems report -1 or 0 while they are still working it out, and two weeks is the most a phone lasts.
     public static func estimate(_ minutes: Int) -> Int? { (1...20160).contains(minutes) ? minutes : nil }
 
-    /// Whether the phone has to hear about it. The estimate moves every minute; it goes along with
-    /// the next percent, except when it first becomes known.
-    public func isNews(after last: MacBattery?) -> Bool {
+    /// Whether the phone has to hear about it: the cable at once, a new percent along with the next
+    /// ping. The estimate moves every minute; it goes with the percent, except when it first becomes known.
+    public func isNews(after last: MacBattery?, withPing: Bool) -> Bool {
         guard let last else { return true }
-        return level != last.level || charging != last.charging || onAC != last.onAC || (minutesLeft == nil) != (last.minutesLeft == nil)
+        return withPing && level != last.level || charging != last.charging || onAC != last.onAC || (minutesLeft == nil) != (last.minutesLeft == nil)
     }
 
     public init(from decoder: Decoder) throws {

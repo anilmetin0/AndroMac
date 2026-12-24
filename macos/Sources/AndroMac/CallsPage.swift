@@ -80,6 +80,8 @@ final class PhoneCalls: ObservableObject {
 
     func logArrived(_ list: (state: SMS.State, recents: [CallBook.Recent]), from device: String) {
         guard pages > 0, device == deviceID else { return }
+        // The phone's one switch covers both lists.
+        if list.state == .off { return clear(.off) }
         logPhase = Self.phase(list.state)
         if recents != list.recents { recents = list.recents }
     }
@@ -123,8 +125,11 @@ struct CallsPage: View {
     @ObservedObject private var calls = BluetoothCalls.shared
     @AppStorage("callsShowContacts") private var showsContacts = false
     @State private var number = ""
+    @State private var width: CGFloat = 0
 
     static let keypadWidth: CGFloat = 256
+    /// With the settings open on a small screen the list needs the room more; a call always shows.
+    private var showsKeypad: Bool { width == 0 || width >= Self.keypadWidth + 240 || calls.busy }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -140,11 +145,14 @@ struct CallsPage: View {
                 if showsContacts { contacts } else { recents }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Divider()
-            Dialer(number: $number)
-                .frame(width: Self.keypadWidth)
-                .frame(maxHeight: .infinity)
+            if showsKeypad {
+                Divider()
+                Dialer(number: $number)
+                    .frame(width: Self.keypadWidth)
+                    .frame(maxHeight: .infinity)
+            }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onAppear { model.open() }
         .onDisappear { model.close() }
     }
@@ -153,14 +161,14 @@ struct CallsPage: View {
         // The phone's log has no name for a contact added after the call.
         let shown = model.recents.map { (call: $0, name: $0.name ?? model.name(of: $0.number)) }
             .filter { CallBook.matches(query, name: $0.name, numbers: [$0.call.number]) }
-        return List {
+        return CardColumn {
             ForEach(shown, id: \.call.id) { call, name in
                 CallRow(title: name ?? (call.number.isEmpty ? String(localized: "Private number") : call.number),
                         count: call.count, missed: call.kind == .missed, detail: Self.detail(call), symbol: Self.symbol(call.kind),
                         date: call.date, numbers: call.number.isEmpty ? [] : [.init(number: call.number, label: nil)], number: $number)
             }
         }
-        .modifier(CallList())
+        .softScrollEdges()
         .overlay { note(model.logPhase, empty: shown.isEmpty, symbol: "clock", none: String(localized: "No recent calls")) }
     }
 
@@ -169,17 +177,18 @@ struct CallsPage: View {
             CallBook.matches(query, name: contact.name, numbers: contact.numbers.map(\.number))
         })
         let starred = query.isEmpty ? model.contacts.filter(\.starred) : []
-        return List {
+        return CardColumn {
             if !starred.isEmpty {
                 heading(String(localized: "Favorites"))
-                ForEach(starred) { row($0) }
+                // The same contact is under its letter too, and a lazy column draws an identity only once.
+                ForEach(starred, id: \.favoriteID) { row($0) }
             }
             ForEach(sections) { section in
                 heading(section.id)
                 ForEach(section.contacts) { row($0) }
             }
         }
-        .modifier(CallList())
+        .softScrollEdges()
         .overlay { note(model.contactsPhase, empty: sections.isEmpty, symbol: "person.crop.circle", none: String(localized: "No contacts")) }
     }
 
@@ -188,8 +197,7 @@ struct CallsPage: View {
         Text(verbatim: title)
             .font(Theme.Font.label.weight(.semibold))
             .foregroundStyle(.secondary)
-            .padding(.top, Theme.Space.small)
-            .listRowSeparator(.hidden)
+            .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.Space.large, bottom: Theme.Space.tight, trailing: Theme.Space.large))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -202,7 +210,7 @@ struct CallsPage: View {
     private func note(_ phase: PhoneCalls.Phase, empty: Bool, symbol: String, none: String) -> some View {
         switch phase {
         case .disconnected: EmptyState(symbol: "smartphone", message: String(localized: "Phone not connected"))
-        case .unsupported: EmptyState(symbol: "arrow.down.circle", message: String(localized: "Update AndroMac on your phone to see this list"))
+        case .unsupported: EmptyState(symbol: "arrow.down.circle", message: String(localized: "This phone’s version of AndroMac does not share this list"))
         case .loading: ProgressView().controlSize(.small).accessibilityLabel(Text("Calls"))
         case .off: EmptyState(symbol: symbol, message: String(localized: "On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts"))
         case .noPermission: EmptyState(symbol: "lock", message: String(localized: "On your phone, open AndroMac → Settings → Calls and allow access"))
@@ -227,16 +235,6 @@ struct CallsPage: View {
         }
         guard call.seconds > 0 else { return what }
         return "\(what) · \(Duration.seconds(call.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)))"
-    }
-}
-
-/// Both lists stand on the page itself, with the rows' own highlight.
-private struct CallList: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .softScrollEdges()
     }
 }
 
@@ -277,18 +275,19 @@ private struct CallRow: View {
             ZStack(alignment: .trailing) {
                 if let date {
                     RelativeTime(date: date).font(Theme.Font.label).foregroundStyle(.secondary).fixedSize()
-                        .opacity(hovering && canCall && !numbers.isEmpty ? 0 : 1)
+                        .opacity(hovering && canCall && numbers.contains(where: dialable) ? 0 : 1)
                 }
-                if hovering, canCall { call.transition(.opacity) }
+                if hovering, canCall, numbers.contains(where: dialable) { call.transition(.opacity) }
             }
         }
-        .padding(.vertical, Theme.Space.tight)
+        .padding(.vertical, Theme.Space.small)
+        .padding(.horizontal, Theme.Space.large)
         .contentShape(Rectangle())
         .onTapGesture { if let first = numbers.first { number = first.number } }
         .onHover { inside in withAnimation(reduceMotion ? nil : Theme.Motion.hover) { hovering = inside } }
         .contextMenu {
             ForEach(numbers, id: \.self) { n in
-                Button(String(localized: "Call \(label(n))"), systemImage: "phone") { calls.dial(n.number) }.disabled(!canCall)
+                Button(String(localized: "Call \(label(n))"), systemImage: "phone") { dial(n) }.disabled(!canCall || !dialable(n))
             }
             Divider()
             ForEach(numbers, id: \.self) { n in
@@ -298,19 +297,18 @@ private struct CallRow: View {
                 }
             }
         }
-        .listRowSeparator(.hidden)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: Text("Call")) { if canCall, let first = numbers.first { calls.dial(first.number) } }
+        .accessibilityAction(named: Text("Call")) { if canCall, let first = numbers.first { dial(first) } }
     }
 
     @ViewBuilder
     private var call: some View {
         if numbers.count == 1 {
-            CallButton(ends: false, size: 28, title: Text("Call \(title)")) { calls.dial(numbers[0].number) }
+            CallButton(ends: false, size: 28, title: Text("Call \(title)")) { dial(numbers[0]) }
         } else if numbers.count > 1 {
             Menu {
-                ForEach(numbers, id: \.self) { n in Button(label(n)) { calls.dial(n.number) } }
+                ForEach(numbers, id: \.self) { n in Button(label(n)) { dial(n) }.disabled(!dialable(n)) }
             } label: {
                 CallButton.face(ends: false, size: 28)
             }
@@ -322,6 +320,8 @@ private struct CallRow: View {
         }
     }
 
+    private func dialable(_ n: CallBook.Number) -> Bool { CallNumber.dialable(String(n.number.beforeExtension)) != nil }
+    private func dial(_ n: CallBook.Number) { calls.dial(String(n.number.beforeExtension)) }
     private func label(_ n: CallBook.Number) -> String { n.label.map { "\($0): \(n.number)" } ?? n.number }
 }
 
@@ -330,8 +330,10 @@ private struct Dialer: View {
     @Binding var number: String
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var model = PhoneCalls.shared
+    @EnvironmentObject private var state: AppState
     @AppStorage("bluetoothCallsEnabled") private var enabled = false
     @FocusState private var typing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let keys = [("1", ""), ("2", "ABC"), ("3", "DEF"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"),
                                ("7", "PQRS"), ("8", "TUV"), ("9", "WXYZ"), ("+", ""), ("0", ""), ("⌫", "")]
@@ -372,12 +374,14 @@ private struct Dialer: View {
                 .multilineTextAlignment(.center)
                 .focused($typing)
                 .onSubmit(call)
+                // Not on the click: a refused microphone leaves the number to try again.
+                .onChange(of: calls.dialing) { _, dialing in if dialing { number = "" } }
                 .onChange(of: number) { _, typed in
-                    let clean = String(typed.filter { "0123456789+ ()-.".contains($0) }.prefix(32))
+                    let clean = String(typed.beforeExtension.filter { "0123456789+*# ()-.".contains($0) }.prefix(32))
                     if clean != typed { number = clean }
                 }
             // Keeps its line when empty, so the keys stay where they are.
-            Text(verbatim: model.name(of: number) ?? " ")
+            Text(verbatim: model.name(of: number) ?? (state.devices.count > 1 && calls.connected ? calls.phoneName : " "))
                 .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
         }
     }
@@ -411,8 +415,9 @@ private struct Dialer: View {
                 ProgressView().controlSize(.small).accessibilityLabel(Text("Connecting…"))
             } else {
                 Button(enabled ? "Connect" : "Set up calls…") {
-                    if enabled, !calls.phones.isEmpty { calls.connect() } else { AppState.shared.showMainWindow(.setting(.calls)) }
+                    if enabled, !calls.phones.isEmpty { calls.connect() } else { MainWindow.toggleSettings(state, animate: !reduceMotion) }
                 }
+                .disabled(state.pageSettingsShown && (!enabled || calls.phones.isEmpty))
             }
         }
     }
@@ -424,8 +429,12 @@ private struct Dialer: View {
     private func call() {
         guard ready else { return }
         calls.dial(number)
-        number = ""
     }
+}
+
+private extension String {
+    /// `0212 123 45 67,105`: what follows the comma is keyed in once the call is answered.
+    var beforeExtension: Substring { prefix { $0 != "," && $0 != ";" } }
 }
 
 /// White initials on a grey circle, as Messages and Phone draw a contact without a photo; a number
@@ -448,4 +457,8 @@ struct Initial: View {
         .background(Color(white: 0.42), in: Circle())
         .accessibilityHidden(true)
     }
+}
+
+private extension CallBook.Contact {
+    var favoriteID: String { "favorite \(id)" }
 }

@@ -58,6 +58,35 @@ import Testing
         #expect(s.phone("a", false) == [])
     }
 
+    @Test func aReportOnItsWayChangesNothing() {
+        var s = FocusSync()
+        _ = s.phone("a", false); _ = s.mac(true, connected: ["a"])
+        #expect(s.phone("a", false) == [])
+        #expect(s.phone("a", true) == [])
+        #expect(s.mac(false, connected: ["a"]) == [.phone("a", false)])
+    }
+
+    @Test func aPhoneThatEndedItWhileAwayFollowsAgain() {
+        var s = FocusSync()
+        _ = s.phone("a", false); _ = s.mac(true, connected: ["a"]); _ = s.phone("a", true)
+        #expect(s.left("a") == true)
+        #expect(s.phone("a", false) == [.phone("a", true)])
+        // One the owner turned on is left as it was: coming back is no news.
+        var t = FocusSync()
+        _ = t.phone("a", true); _ = t.mac(true, connected: ["a"]); _ = t.mac(false, connected: ["a"])
+        #expect(t.left("a") == false)
+        #expect(t.phone("a", true) == [])
+    }
+
+    @Test func endingItTurnsBothBack() {
+        var s = FocusSync()
+        _ = s.phone("a", false); _ = s.mac(true, connected: ["a"]); _ = s.phone("a", true)
+        #expect(s.stop(connected: ["a"]) == [.phone("a", false)])
+        #expect(s.stop(connected: ["a"]) == [])
+        #expect(s.phone("b", true) == [.mac(true)])
+        #expect(s.stop(connected: ["b"]) == [.mac(false)])
+    }
+
     @Test func onePhoneTakesTheOthersAlong() {
         var s = FocusSync()
         _ = s.phone("a", false); _ = s.phone("b", false)

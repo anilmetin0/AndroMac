@@ -29,12 +29,14 @@ public struct FocusSync: Codable, Equatable, Sendable {
             macFollows = id
             return [.mac(true)]
         }
-        let followed = following.remove(id) != nil
+        // Said again, perhaps while the phone was still being told to turn it on.
+        if before == false { return [] }
+        following.remove(id)
         if macFollows == id {
             macFollows = nil
             return [.mac(false)]
         }
-        guard before == nil, mac, !followed else { return [] }
+        guard before == nil, mac else { return [] }
         following.insert(id)
         return [.phone(id, true)]
     }
@@ -52,5 +54,21 @@ public struct FocusSync: Codable, Equatable, Sendable {
         let new = connected.filter { phones[$0] == false }
         following.formUnion(new)
         return new.map { .phone($0, true) }
+    }
+
+    /// The link is gone. A phone this Mac turned on ends it by itself then, and follows again when it is back.
+    /// Whether it was one of those.
+    @discardableResult
+    public mutating func left(_ id: String) -> Bool {
+        guard following.contains(id) else { return false }
+        phones[id] = nil
+        return true
+    }
+
+    /// Sharing ends, or this Mac quits: what was turned on for the other side goes off again.
+    public mutating func stop(connected: [String]) -> [Action] {
+        let actions = connected.filter(following.contains).map { Action.phone($0, false) } + (macFollows == nil ? [] : [.mac(false)])
+        self = FocusSync()
+        return actions
     }
 }
