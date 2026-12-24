@@ -4,6 +4,9 @@
 
 package dev.andromac.ui.main
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -19,6 +22,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Protocol
@@ -49,6 +58,7 @@ import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
+import kotlinx.coroutines.delay
 
 /** What the home screen shows; [dev.andromac.ui.HomeActivity] rebuilds it whenever something changes. */
 data class MainUiState(
@@ -98,6 +108,12 @@ class MainActions(
 
 @Composable
 fun MainScreen(ui: MainUiState, actions: MainActions) {
+    // A card that comes or goes moves the rows below it. The connection card animates its own height
+    // instead: the rows then keep to its edge, where a spring of their own came after it.
+    val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.versionMismatch, ui.track != null, ui.recent.size)
+    var settled by remember { mutableStateOf(cards) }
+    LaunchedEffect(cards) { delay(600); settled = cards }
+    val placement = if (cards == settled) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
     AndroMacScaffold(
         title = stringResource(R.string.app_name),
         onBack = null,
@@ -108,7 +124,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
     ) {
         item(key = "connection", contentType = "connection") {
             ConnectionCard(
-                ui.card, onPrimary = actions.onPrimary,
+                ui.card, onPrimary = actions.onPrimary, modifier = Modifier.animateItem(placementSpec = placement),
                 buttons = listOfNotNull(
                     CardButton(stringResource(R.string.control_title), R.drawable.ic_laptop, main = true, actions.onControl).takeIf { ui.canControl },
                     CardButton(stringResource(R.string.disconnect), R.drawable.ic_close, onClick = actions.onDisconnect).takeIf { ui.connected },
@@ -116,22 +132,25 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
         }
-        if (ui.missingPermissions.isNotEmpty()) item(key = "permissions", contentType = "permissions") { PermissionCard(ui.missingPermissions, actions) }
-        if (ui.guide != null) item(key = "guide", contentType = "guide") { ConnectionGuide(ui.guide, onHelp = actions.onHelp) }
+        if (ui.missingPermissions.isNotEmpty()) item(key = "permissions", contentType = "permissions") { PermissionCard(ui.missingPermissions, actions, Modifier.animateItem(placementSpec = placement)) }
+        if (ui.guide != null) item(key = "guide", contentType = "guide") { ConnectionGuide(ui.guide, onHelp = actions.onHelp, Modifier.animateItem(placementSpec = placement)) }
         if (ui.updateBody != null) item(key = "update", contentType = "update") {
-            GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+            GroupCard(Modifier.animateItem(placementSpec = placement), container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate) }
             }
         }
         if (ui.versionMismatch != null) item(key = "mismatch", contentType = "mismatch") {
-            GroupCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+            GroupCard(Modifier.animateItem(placementSpec = placement), container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
-        if (ui.track != null) item(key = "player", contentType = "player") { GroupCard { item { PlayerRow(ui.track, ui.canPlay, actions.onPlayer) } } }
-        item(key = "actions-heading", contentType = "heading") { SectionHeader(stringResource(R.string.home_section_actions)) }
+        if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { item { PlayerRow(ui.track, ui.canPlay, actions.onPlayer) } } }
+        item(key = "actions-heading", contentType = "heading") { SectionHeader(stringResource(R.string.home_section_actions), Modifier.animateItem(placementSpec = placement)) }
         item(key = "actions", contentType = "actions") {
-            FlowRow(maxItemsInEachRow = if (compactTextLayout()) 1 else 2, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            FlowRow(
+                Modifier.animateItem(placementSpec = placement), maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
+                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+            ) {
                 ActionTile(
                     stringResource(R.string.sync_clipboard), R.drawable.ic_send, actions.onSendClip,
                     Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
@@ -142,9 +161,9 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 )
             }
         }
-        item(key = "history-heading", contentType = "heading") { SectionHeader(stringResource(R.string.history_title)) }
+        item(key = "history-heading", contentType = "heading") { SectionHeader(stringResource(R.string.history_title), Modifier.animateItem(placementSpec = placement)) }
         item(key = "history", contentType = "history") {
-            GroupCard {
+            GroupCard(Modifier.animateItem(placementSpec = placement)) {
                 for (entry in ui.recent) item { ClipRow(entry) { actions.onCopy(entry) } }
                 item {
                     if (ui.recent.isEmpty()) NavRow(stringResource(R.string.history_empty), subtitle = stringResource(R.string.history_empty_hint), icon = R.drawable.ic_clipboard, onClick = actions.onHistory)
@@ -152,9 +171,9 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 }
             }
         }
-        item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync)) }
+        item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync), Modifier.animateItem(placementSpec = placement)) }
         item(key = "sync", contentType = "sync") {
-            GroupCard {
+            GroupCard(Modifier.animateItem(placementSpec = placement)) {
                 item {
                     SwitchRow(
                         stringResource(R.string.sync_notifications), ui.notifications, actions.onNotifications,
@@ -206,8 +225,8 @@ private fun ClipRow(entry: ClipHistory.Entry, onCopy: () -> Unit) {
 }
 
 @Composable
-private fun PermissionCard(missing: List<Permission>, actions: MainActions) {
-    GroupCard() {
+private fun PermissionCard(missing: List<Permission>, actions: MainActions, modifier: Modifier) {
+    GroupCard(modifier) {
         block {
             Row(Modifier.padding(start = AndroMacSpacing.l, end = AndroMacSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.primary)

@@ -62,6 +62,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - A new notification leaves the phone 0.2 seconds sooner, also while its screen is off.
 - A long notification opens whole in the panel: title, text and buttons stay in view, and only the text scrolls, fading at its edge. A quick action no longer covers the text.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
+- The phone's clipboard history opens a long text in place, and a link in the browser.
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
 - App icons and notification pictures are ready when the panel opens, instead of appearing a moment later.
 - Screen mirroring shows every pixel and every frame of the phone's display, in H.265 where the phone has it. Lighter presets are a click away. The app comes with scrcpy 5.2 and offers verified updates.

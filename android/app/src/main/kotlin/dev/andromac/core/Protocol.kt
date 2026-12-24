@@ -24,6 +24,8 @@ object Protocol {
     const val T_MAC_ADDRESSES = "mac_addresses"
     const val T_REMOTE = "remote"
     const val T_DISCONNECT = "disconnect"
+    /** This Mac does not know this phone, or no longer (PROTOCOL §3). */
+    const val T_UNPAIRED = "unpaired"
     const val T_MAC_SYSTEM = "mac_system"
     const val T_MAC_CONTROL = "mac_control"
     const val T_MAC_BATTERY = "mac_battery"
@@ -112,7 +114,7 @@ object Protocol {
     fun readSecret(hello: JSONObject): ByteArray? =
         runCatching { Base64.decode(hello.optString("secret")) }.getOrNull()?.takeIf { it.size == 32 }
 
-    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean) = JSONObject()
+    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean, calls: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)
         .put("platform", "android")
@@ -124,9 +126,9 @@ object Protocol {
         .put(
             "caps",
             JSONArray(
-                listOf(
+                listOfNotNull(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms", "calls", "apps", "live", "disconnect",
+                    "debugging", "bt_pair", "sms", "calls".takeIf { calls }, "apps", "live", "disconnect",
                 )
             ),
         )
@@ -384,6 +386,8 @@ object Protocol {
         val pkg: String = "",
         val actions: List<MediaAction> = emptyList(),
         val progress: Progress? = null,
+        /** The player has a cover for this track; many hand it over a moment after the title. */
+        val cover: Boolean = false,
     ) {
         /** Where the track was at [at], on the monotonic clock. The Mac counts on from there. */
         data class Progress(val position: Long, val duration: Long, val speed: Float, val seekable: Boolean, val at: Long) {
@@ -414,7 +418,7 @@ object Protocol {
             if (actions.isNotEmpty()) msg.put("actions", JSONArray(actions.map { a ->
                 JSONObject().put("id", a.id).put("name", a.name).apply { if (a.icon != null) put("icon", a.icon) }
             }))
-            return MediaUpdate(msg, if (changedTrack) artwork() else null)
+            return MediaUpdate(msg, if (changedTrack || cover && !previous.cover) artwork() else null)
         }
     }
 

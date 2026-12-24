@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -75,7 +77,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
 
 /** Where a row sits in its group: material3's segmented shape for its place, and the group's colour. */
 @Immutable
-class Segment(val shapes: ListItemShapes, val container: Color)
+data class Segment(val shapes: ListItemShapes, val container: Color)
 
 private val LocalSegment = staticCompositionLocalOf<Segment?> { null }
 
@@ -125,18 +127,19 @@ fun SegmentRow(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     supportingContent: (@Composable () -> Unit)? = null,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     content: @Composable () -> Unit,
 ) {
     val colors = ListItemDefaults.segmentedColors(containerColor = segment.container, disabledContainerColor = segment.container)
     if (onClick == null) SegmentedListItem(
         shapes = segment.shapes, colors = colors, modifier = modifier.minimumInteractiveComponentSize(),
         leadingContent = leadingContent, trailingContent = trailingContent, supportingContent = supportingContent,
-        verticalAlignment = Alignment.CenterVertically, content = content,
+        verticalAlignment = verticalAlignment, content = content,
     ) else SegmentedListItem(
         onClick = onClick, enabled = enabled, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel,
         shapes = segment.shapes, colors = colors, modifier = modifier,
         leadingContent = leadingContent, trailingContent = trailingContent, supportingContent = supportingContent,
-        verticalAlignment = Alignment.CenterVertically, content = content,
+        verticalAlignment = verticalAlignment, content = content,
     )
 }
 
@@ -285,7 +288,7 @@ fun ChoiceDialog(title: String, choices: List<Int>, selected: Int, onPick: (Int)
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 choices.forEachIndexed { index, label ->
                     Row(
                         Modifier.fillMaxWidth().selectable(selected = index == selected, role = Role.RadioButton) { onPick(index) }

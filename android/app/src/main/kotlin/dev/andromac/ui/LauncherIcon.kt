@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -80,7 +82,7 @@ fun LauncherIconDialog(current: LauncherIcon, onPick: (LauncherIcon) -> Unit, on
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_icon)) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 for (icon in LauncherIcon.entries) {
                     Row(
                         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)

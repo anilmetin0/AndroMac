@@ -26,6 +26,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Android 12+: no other app can draw over a screen that asks for approval (ui/Approval.kt) -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- Without it Android's Do Not Disturb access list leaves the app out (feature/SystemBridge.kt). -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- "Find phone": vibration alongside the alarm sound (FindPhone.kt) -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Half a second per notification with the screen off, so it leaves before the phone sleeps again. -->
@@ -244,7 +246,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:label="@string/share_target"
-            android:theme="@style/TransparentTheme"
+            android:theme="@style/ShareTheme"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:taskAffinity="">

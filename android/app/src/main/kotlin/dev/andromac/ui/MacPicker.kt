@@ -104,6 +104,9 @@ class MacSearch(private val activity: Activity) {
     }
 }
 
+/** In the saved state of a screen that turned with its Mac list open. */
+internal const val KEY_PICKING = "picking"
+
 @Composable
 fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
     val peers = search.peers

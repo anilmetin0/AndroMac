@@ -44,13 +44,13 @@ import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.setAndroMacContent
 
-/** Settings grouped by device, sync, app, support and advanced options. */
+/** Settings, in the order and under the names the Mac's use where both have them. */
 class SettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
 
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
-    private class Ui(
+    private data class Ui(
         val connection: String, val away: String, val notifications: String, val clipboard: String,
         val media: Boolean, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
@@ -80,20 +80,30 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         item {
-                            NavRow(stringResource(R.string.help_away), subtitle = state.away, icon = R.drawable.ic_language) {
+                            NavRow(stringResource(R.string.help_away), subtitle = state.away, icon = R.drawable.ic_wifi) {
                                 open(AwayActivity::class.java)
                             }
                         }
                         item {
-                            NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
-                                open(CallSettingsActivity::class.java)
-                            }
+                            SwitchRow(
+                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; BatteryReporter.settingChanged(); ui = ui?.copy(battery = it) },
+                                subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                            )
+                        }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
+                                { store.showMacBattery = it; ui = ui?.copy(showMacBattery = it) }, icon = R.drawable.ic_battery,
+                            )
                         }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_sync_sharing)) }
                 item {
                     GroupCard {
+                        // Before Android 12 Google Play's build has nothing to set there.
+                        if (!BuildConfig.FROM_PLAY || Permission.BLUETOOTH_CONNECT.applies) item { NavRow(stringResource(R.string.calls_title), subtitle = state.calls, icon = R.drawable.ic_call) { open(CallSettingsActivity::class.java) } }
+                        item { NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) } }
                         item {
                             NavRow(stringResource(R.string.settings_notifications), subtitle = state.notifications, icon = R.drawable.ic_bell) {
                                 open(NotificationSettingsActivity::class.java)
@@ -104,8 +114,14 @@ class SettingsActivity : ComponentActivity() {
                                 open(ClipboardSettingsActivity::class.java)
                             }
                         }
-                        item { NavRow(stringResource(R.string.sms_title), subtitle = state.sms, icon = R.drawable.ic_sms) { open(SmsSettingsActivity::class.java) } }
                         item { NavRow(stringResource(R.string.settings_files), subtitle = state.files, icon = R.drawable.ic_folder) { open(FileSettingsActivity::class.java) } }
+                        item {
+                            SwitchRow(
+                                stringResource(R.string.settings_live), state.live,
+                                { store.syncLive = it; NotificationRelay.liveChanged(); ui = ui?.copy(live = it) },
+                                subtitle = stringResource(R.string.settings_live_note), icon = R.drawable.ic_timer,
+                            )
+                        }
                         item {
                             SwitchRow(stringResource(R.string.sync_media), state.media, {
                                 // refresh() moving the switch to a value set on the other screen is no change made here.
@@ -113,35 +129,9 @@ class SettingsActivity : ComponentActivity() {
                                     store.syncMedia = it
                                     MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
                                 }
-                                refresh()
+                                ui = ui?.copy(media = it)
                             }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
                         }
-                        item {
-                            SwitchRow(
-                                stringResource(R.string.settings_live), state.live,
-                                { store.syncLive = it; NotificationRelay.liveChanged(); refresh() },
-                                subtitle = stringResource(R.string.settings_live_note), icon = R.drawable.ic_timer,
-                            )
-                        }
-                        item {
-                            SwitchRow(
-                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; BatteryReporter.settingChanged(); refresh() },
-                                subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
-                            )
-                        }
-                        item {
-                            SwitchRow(
-                                stringResource(R.string.settings_show_mac_battery), state.showMacBattery,
-                                { store.showMacBattery = it; refresh() }, icon = R.drawable.ic_laptop,
-                            )
-                        }
-                    }
-                }
-                item { SectionHeader(stringResource(R.string.section_app)) }
-                item {
-                    GroupCard {
-                        item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
-                        item { NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) } }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.settings_general)) }
@@ -156,30 +146,47 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             NavRow(stringResource(R.string.settings_icon), subtitle = stringResource(icon.title), icon = R.drawable.ic_palette) { pickIcon = true }
                         }
+                        item { NavRow(stringResource(R.string.settings_updates), subtitle = state.updates, icon = R.drawable.ic_update) { open(UpdateSettingsActivity::class.java) } }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.section_app)) }
+                item {
+                    GroupCard {
+                        item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
+                        item {
+                            NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_info, outside = true) {
+                                val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
+                                val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
+                            }
+                        }
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.settings_help_about)) }
+                item {
+                    GroupCard {
                         item {
                             NavRow(stringResource(R.string.help_title), icon = R.drawable.ic_help) {
                                 open(HelpActivity::class.java)
                             }
                         }
                         item {
-                            NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_send) {
+                            NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
+                                open(OnboardingActivity::class.java)
+                            }
+                        }
+                        item {
+                            NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_warning) {
                                 open(ReportActivity::class.java)
                             }
                         }
                         item {
                             NavRow(
                                 stringResource(R.string.settings_idea), subtitle = stringResource(R.string.settings_idea_note),
-                                icon = R.drawable.ic_sms, outside = true,
+                                icon = R.drawable.ic_add, outside = true,
                             ) { openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new?template=feature_request.yml") }
                         }
                         item {
-                            NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_lock, outside = true) {
-                                val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
-                                val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
-                            }
-                        }
-                        item {
-                            NavRow(stringResource(R.string.licenses_title), icon = R.drawable.ic_folder) { open(LicensesActivity::class.java) }
+                            NavRow(stringResource(R.string.licenses_title), icon = R.drawable.ic_copy) { open(LicensesActivity::class.java) }
                         }
                         item {
                             SegmentRow(
@@ -204,14 +211,9 @@ class SettingsActivity : ComponentActivity() {
                                 subtitle = mac?.manualAddress ?: stringResource(
                                     if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
                                 ),
-                                icon = R.drawable.ic_wifi,
+                                icon = R.drawable.ic_keyboard,
                                 enabled = mac != null,
                             ) { editMacAddress = true }
-                        }
-                        item {
-                            NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
-                                open(OnboardingActivity::class.java)
-                            }
                         }
                         item {
                             NavRow(
@@ -317,9 +319,13 @@ class SettingsActivity : ComponentActivity() {
                 !Permission.SMS.granted(this) -> R.string.sms_summary_allow
                 else -> R.string.sms_summary_on
             }),
-            calls = getString(
-                if (Permission.BLUETOOTH_CONNECT.granted(this) || store.calls) R.string.sms_summary_on else R.string.summary_off
-            ),
+            calls = if (BuildConfig.FROM_PLAY) Permission.BLUETOOTH_CONNECT.let {
+                if (it.granted(this)) getString(R.string.sms_summary_on) else resources.getQuantityString(R.plurals.permissions_missing, 1, 1)
+            } else getString(when {
+                !store.calls -> R.string.summary_off
+                !Permission.CALL_LOG.granted(this) -> R.string.calls_summary_allow
+                else -> R.string.sms_summary_on
+            }),
             permissions = Permission.summary(this),
             updates = if (BuildConfig.FROM_PLAY) "Google Play" else if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store),
             language = if (Build.VERSION.SDK_INT >= 33) {

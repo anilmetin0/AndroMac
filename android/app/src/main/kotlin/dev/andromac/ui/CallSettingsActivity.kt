@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CallBridge
@@ -37,8 +38,9 @@ class CallSettingsActivity : ComponentActivity() {
         enabled = store.calls
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.calls_title), onBack = ::finish) {
-                item { NoteText(stringResource(R.string.calls_intro)) }
-                item {
+                // Google Play's build has no call log: what is left is Bluetooth, for talking.
+                if (!BuildConfig.FROM_PLAY) item { NoteText(stringResource(R.string.calls_intro)) }
+                if (!BuildConfig.FROM_PLAY) item {
                     GroupCard {
                         item {
                             SwitchRow(stringResource(R.string.calls_enable), enabled, {
@@ -53,7 +55,7 @@ class CallSettingsActivity : ComponentActivity() {
                     }
                 }
                 item { SectionHeader(stringResource(R.string.sms_access)) }
-                item { GroupCard { permissionRows(listOf(Permission.CALL_LOG, Permission.BLUETOOTH_CONNECT).filter { it.applies }, tick) } }
+                item { GroupCard { permissionRows(Permission.current().filter { it == Permission.CALL_LOG || it == Permission.BLUETOOTH_CONNECT }, tick) } }
             }
         }
     }

@@ -4,16 +4,25 @@
 
 package dev.andromac.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.URLSpan
+import android.text.util.Linkify
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,9 +33,12 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +66,8 @@ import dev.andromac.ui.theme.setAndroMacContent
 /**
  * The recent clipboard entries in both directions, from the in-memory [ClipHistory].
  * Tap copies an entry back to this phone; the send button (or a long press) sends it to the Mac, and
- * a swipe clears it.
- * Refreshes only when an entry arrives or leaves: no timer, the relative times are as of opening.
+ * a swipe clears it. A cut text opens in place, and a link opens in the browser.
+ * Refreshes only when an entry arrives or leaves: no timer, the relative times are as of then.
  */
 class ClipboardHistoryActivity : ComponentActivity() {
 
@@ -72,6 +84,9 @@ class ClipboardHistoryActivity : ComponentActivity() {
         bridge = ClipboardBridge(this, Store(this))
         setAndroMacContent {
             val history = entries
+            // A list keeps its first row in place, so a copy that arrives would land above the screen's edge.
+            val list = rememberLazyListState()
+            SideEffect { if (!list.canScrollBackward) list.requestScrollToItem(0) }
             var confirmClear by remember { mutableStateOf(false) }
             if (confirmClear) AlertDialog(
                 onDismissRequest = { confirmClear = false },
@@ -93,6 +108,7 @@ class ClipboardHistoryActivity : ComponentActivity() {
                     }
                 },
                 spacing = ListItemDefaults.SegmentedGap,
+                state = list,
             ) {
                 if (history.isEmpty()) {
                     item { EmptyState(R.drawable.ic_clipboard, stringResource(R.string.history_empty), stringResource(R.string.history_empty_hint)) }
@@ -115,18 +131,26 @@ class ClipboardHistoryActivity : ComponentActivity() {
                             modifier = Modifier.animateItem(),
                             onDismiss = { ClipHistory.remove(entry.id) },
                         ) {
+                            var open by rememberSaveable { mutableStateOf(false) }
+                            var cut by remember { mutableStateOf(false) }
+                            val link = remember(entry.id) { webLink(entry.text) }
                             SegmentRow(
                                 segment = Segment(shapes, MaterialTheme.colorScheme.surfaceContainer),
-                                supportingContent = { Text(meta) },
-                                leadingContent = {
-                                    Icon(
-                                        painterResource(if (entry.fromMac) R.drawable.ic_arrow_down else R.drawable.ic_arrow_up), null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
+                                supportingContent = {
+                                    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                                        Text(meta)
+                                        if (link != null) RowAction(R.string.history_open_link) { browse(link) }
+                                        if (cut || open) RowAction(if (open) R.string.update_notes_less else R.string.recent_all) { open = !open }
+                                    }
                                 },
+                                verticalAlignment = if (open) Alignment.Top else Alignment.CenterVertically,
                                 trailingContent = {
-                                    IconButton(onClick = { send(entry.text) }) {
-                                        Icon(painterResource(R.drawable.ic_send), stringResource(R.string.history_send))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        // As on the home screen: the whole row is what copies.
+                                        Icon(painterResource(R.drawable.ic_copy), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        IconButton(onClick = { send(entry.text) }) {
+                                            Icon(painterResource(R.drawable.ic_send), stringResource(R.string.history_send))
+                                        }
                                     }
                                 },
                                 modifier = Modifier.semantics {
@@ -134,7 +158,15 @@ class ClipboardHistoryActivity : ComponentActivity() {
                                     customActions = listOf(CustomAccessibilityAction(clear) { ClipHistory.remove(entry.id); true })
                                 },
                                 onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { bridge.copyHere(entry.text) },
-                            ) { Text(entry.text, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                            ) {
+                                val room = if (open) OPENED else SHOWN
+                                Text(
+                                    if (entry.text.length > room) entry.text.take(room) + "…" else entry.text,
+                                    Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                                    maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                                    onTextLayout = { if (!open) cut = it.hasVisualOverflow },
+                                )
+                            }
                         }
                     }
                 }
@@ -145,7 +177,6 @@ class ClipboardHistoryActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         ClipHistory.addListener(changed)
-        opened = System.currentTimeMillis()
         load()
     }
 
@@ -155,10 +186,39 @@ class ClipboardHistoryActivity : ComponentActivity() {
     }
 
     private fun load() {
+        opened = System.currentTimeMillis()
         entries = ClipHistory.list()
+    }
+
+    private fun browse(link: String) {
+        val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link).normalizeScheme())) }
     }
 
     private fun send(text: String) {
         Toast.makeText(this, bridge.sendText(text), Toast.LENGTH_SHORT).show()
     }
+}
+
+/** More than three lines hold on any screen; a whole 64 KB clip was measured to show them. */
+private const val SHOWN = 1000
+
+/** What an opened entry shows; copying and sending always take all of it. */
+private const val OPENED = 10_000
+
+/**
+ * The first web address in [text], as the Mac finds one. Only http and https: a text from the Mac never
+ * opens anything but the browser. One that runs on past the part searched is not the whole address.
+ */
+private fun webLink(text: String): String? {
+    val part = SpannableString(text.take(OPENED))
+    Linkify.addLinks(part, Linkify.WEB_URLS)
+    return part.getSpans(0, part.length, URLSpan::class.java)
+        .filter { it.url.startsWith("http", ignoreCase = true) && part.getSpanEnd(it) < OPENED }
+        .minByOrNull(part::getSpanStart)?.url
+}
+
+/** A quiet action beside an entry's time. */
+@Composable
+private fun RowAction(label: Int, onClick: () -> Unit) {
+    TextButton(onClick) { Text(stringResource(label)) }
 }

@@ -84,24 +84,35 @@ object FileTransfer {
      * the Mac is away waits in the queue and goes out once it connects. Opening can mean a download
      * from a cloud provider, so it happens outside the lock. Returns how many found
      * no room in the queue and how many are too large or could not be opened. Nothing is queued once [stopped] says so.
+     * [files] carry the names the user was shown: their provider may give another one when asked again.
      */
-    fun enqueue(ctx: Context, uris: List<Uri>, stopped: () -> Boolean): Pair<Int, Int> {
+    fun enqueue(ctx: Context, files: List<Pair<Uri, String>>, stopped: () -> Boolean): Pair<Int, Int> {
         val app = ctx.applicationContext
         val mac = Store(app).activeMacKey
         val room = synchronized(this) { MAX_QUEUE - queue.size }
         val opened = mutableListOf<Outgoing>()
         var tried = 0
-        for (uri in uris) {
+        for ((uri, name) in files) {
             if (stopped() || opened.size >= room) break
             tried++
-            open(app, uri, mac)?.let { opened += it }
+            open(app, uri, name, mac)?.let { opened += it }
         }
         synchronized(this) {
             if (stopped()) { opened.forEach(::close); return 0 to 0 }
             queue.addAll(opened)
             if (out == null) startNext(app)
         }
-        return Pair(uris.size - tried, tried - opened.size)
+        return Pair(files.size - tried, tried - opened.size)
+    }
+
+    /** What a shared file will be called on the Mac. Asks the app it comes from, so not on the main thread. */
+    fun nameOf(ctx: Context, uri: Uri): String {
+        val name = runCatching {
+            ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull()
+        return FileNames.sanitize(name ?: uri.lastPathSegment.orEmpty())
     }
 
     /** The next file for the Mac that has proven this key; those shared for another one wait for that one. */
@@ -112,19 +123,19 @@ object FileTransfer {
 
     private fun close(o: Outgoing) { val _ = runCatching { o.input.close() } }
 
-    private fun open(ctx: Context, uri: Uri, mac: String?): Outgoing? {
+    /** Takes what waits for this Mac out of the queue, and returns it. */
+    private fun dropQueued(mac: String?): List<Outgoing> =
+        queue.filter { it.mac == mac }.onEach { close(it); queue.remove(it) }
+
+    private fun open(ctx: Context, uri: Uri, name: String, mac: String?): Outgoing? {
         // Only content:// — a file:// pointing into our own data directory would let any app
         // ship our prefs to the Mac through the exported share target.
         if (uri.scheme != "content") return null
         val r = ctx.contentResolver
-        var name: String? = null
         var size = -1L
         val _ = runCatching {
-            r.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-                if (c.moveToFirst()) {
-                    name = c.getString(0)
-                    if (!c.isNull(1)) size = c.getLong(1)
-                }
+            r.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0)) size = c.getLong(0)
             }
         }
         if (size < 0) size = runCatching { r.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
@@ -135,7 +146,7 @@ object FileTransfer {
         val input = runCatching { r.openInputStream(uri) }.getOrNull() ?: return null
         return Outgoing(
             id = ByteArray(16).also(SecureRandom()::nextBytes).toHexString(),
-            name = FileNames.sanitize(name ?: uri.lastPathSegment.orEmpty()),
+            name = name,
             size = size,
             mime = r.getType(uri),
             input = input,
@@ -473,7 +484,13 @@ object FileTransfer {
             Protocol.T_FILE_RESULT -> onResult(app, id, msg.optBoolean("ok", false))
             Protocol.T_FILE_REJECT -> if (out?.id == id) {
                 Log.i(Link.TAG, "file rejected by the Mac: ${msg.optString("reason")}")
-                endOut(app, if (msg.optString("reason") == "declined") R.string.file_declined else R.string.file_failed_send)
+                if (msg.optString("reason") == "declined") {
+                    val mac = out?.mac
+                    closeOut(R.string.file_declined)
+                    // A No there is meant for all of them, not to be asked again for each.
+                    results += dropQueued(mac).map { it.name to R.string.file_declined }
+                    endOut(app, null)
+                } else endOut(app, R.string.file_failed_send)
             }
             Protocol.T_FILE_CANCEL -> when (id) {
                 out?.id -> endOut(app, R.string.file_failed_send)
@@ -503,9 +520,13 @@ object FileTransfer {
                 discardIn(app)
             }
             ACTION_CANCEL_QUEUE -> {
-                queue.forEach(::close)
-                queue.clear()
-                out?.let { Link.send(Protocol.fileCancel(it.id, "user")) }
+                // Beside a file on its way it stands for what goes to that Mac; the rest waits for its own.
+                val now = out
+                if (now != null) dropQueued(now.mac) else {
+                    queue.forEach(::close)
+                    queue.clear()
+                }
+                now?.let { Link.send(Protocol.fileCancel(it.id, "user")) }
                 app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
                 endOut(app, null)
             }
@@ -602,7 +623,7 @@ object FileTransfer {
         progress(ctx, NOTIF_IN, ctx.getString(R.string.file_receiving, i.name), i.received, i.size, ACTION_CANCEL_IN, i.id)
 
     private fun showOutProgress(ctx: Context, o: Outgoing) =
-        progress(ctx, NOTIF_OUT, ctx.getString(R.string.file_sending, o.name), o.sent, o.size, ACTION_CANCEL_OUT, o.id, more = queue.isNotEmpty())
+        progress(ctx, NOTIF_OUT, ctx.getString(R.string.file_sending, o.name), o.sent, o.size, ACTION_CANCEL_OUT, o.id, more = queue.any { it.mac == o.mac })
 
     private fun progress(ctx: Context, notifId: Int, title: String, done: Long, total: Long, cancel: String, id: String, more: Boolean = false) {
         val pct = if (total == 0L) 100 else (done * 100 / total).toInt()

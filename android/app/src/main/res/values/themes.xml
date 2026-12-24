@@ -44,4 +44,9 @@
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
+
+    <!-- Its dialogs dim the app behind them; its own window must not (ui/ShareActivity.kt). -->
+    <style name="ShareTheme" parent="TransparentTheme">
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
 </resources>

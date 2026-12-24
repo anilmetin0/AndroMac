@@ -47,12 +47,6 @@ object Link {
     var isRemote: Boolean = false
         internal set
 
-    /**
-     * The Macs the last mDNS browse saw, in the order found: Bonjour instance name to the Mac's
-     * own TXT `n` (the instance name until it resolves). The screen says which Mac a pairing goes
-     * to when there is more than one. Written by [dev.andromac.net.Discovery]
-     * only while it browses; no extra scan exists for it.
-     */
     /** The AndroMac version the connected Mac runs, from its hello; null before one, or from an old Mac. */
     @Volatile
     var macVersion: Version? = null

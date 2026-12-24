@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
+import dev.andromac.ui.theme.ContinuousCornerShape
 
 /**
  * A one-tap action on the home screen: an icon and a one-word label in a tonal tile. Disabled it
@@ -57,7 +57,7 @@ fun ActionTile(
         enabled = enabled,
         color = if (enabled) colors.secondaryContainer else colors.surfaceContainerHigh,
         contentColor = if (enabled) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
+        shape = ContinuousCornerShape(corner.coerceAtLeast(0.dp)),
         interactionSource = touch,
         modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description; role = Role.Button },
     ) {

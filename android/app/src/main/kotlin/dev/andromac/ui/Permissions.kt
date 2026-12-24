@@ -141,7 +141,7 @@ enum class Permission(
 
     /** The Mac's Calls page (feature/CallBridge.kt): the log and the names to call, one Android dialog each. */
     CALL_LOG(
-        R.string.calls_enable, R.string.setup_call_log_note, Kind.OPTIONAL, "android.permission.READ_CALL_LOG",
+        R.string.setup_call_log_title, R.string.setup_call_log_note, Kind.OPTIONAL, "android.permission.READ_CALL_LOG",
     ) {
         override val runtimes = listOf("android.permission.READ_CALL_LOG", "android.permission.READ_CONTACTS")
         override val disclosure = R.string.disclosure_calls
@@ -203,8 +203,8 @@ enum class Permission(
 
     companion object {
         // SDK membership is fixed for the process. Grant checks must stay live.
-        // Google Play's build has neither (src/play/AndroidManifest.xml).
-        private val offPlay = if (BuildConfig.FROM_PLAY) setOf(OVERLAY, COPY_WATCHER) else emptySet()
+        // Google Play's build has none of these (src/play/AndroidManifest.xml).
+        private val offPlay = if (BuildConfig.FROM_PLAY) setOf(CALL_LOG, OVERLAY, COPY_WATCHER) else emptySet()
         private val listedPermissions = entries.filter { it.listed && it.applies && it !in offPlay }
         private val byKind = listedPermissions.groupBy { it.kind }
 
@@ -253,17 +253,23 @@ fun Activity.grant(permissions: List<Permission>, disclosed: Boolean = false) {
     }
     Updater.holdForResult()
     val store = Store(this)
+    // Each on its own: the call log may be allowed and the contacts asked with it denied.
     val askable = missing.filter { p ->
-        val runtime = p.runtime
-        runtime != null && (runtime !in store.permissionsAsked || shouldShowRequestPermissionRationale(runtime))
+        p.runtimes.any {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED &&
+                (it !in store.permissionsAsked || shouldShowRequestPermissionRationale(it))
+        }
     }
     if (askable.isNotEmpty()) {
-        store.permissionsAsked += askable.mapNotNull { it.runtime }
+        store.permissionsAsked += askable.flatMap { it.runtimes }
         requestPermissions(askable.flatMap { it.runtimes }.toTypedArray(), Permission.REQ_GRANT)
         return
     }
     // Some builds drop one of these screens (the battery exemption most often); the app's own page is always there.
     val first = missing.first()
+    // No result comes back from there, and the tap is the opt-in, as in [onPermissionsResult].
+    if (first == Permission.SMS) store.sms = true
+    if (first == Permission.CALL_LOG) store.calls = true
     runCatching { startActivity(first.settingsIntent(this)) }
         .onFailure { startActivity(Permission.appDetails(this)) }
 }

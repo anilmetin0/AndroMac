@@ -12,6 +12,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.PersistableBundle
 import android.provider.Settings
 import android.util.Log
 import dev.andromac.R
@@ -43,18 +44,18 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
 
     private val cm = context.getSystemService(ClipboardManager::class.java)
 
-    /** Clipboard content arriving from the Mac. Called from the service thread. */
-    fun receiveFromMac(raw: String) {
+    /** Clipboard content arriving from the Mac; [sensitive] when a password manager made the copy there. Called from the service thread. */
+    fun receiveFromMac(raw: String, sensitive: Boolean) {
         // PROTOCOL §5 (limits on incoming data) forbids assuming the sender truncated. Unclamped, a frame up to the
         // 1 MiB limit would cross Binder into system_server and throw, dropping the session.
         val text = raw.take(Protocol.MAX_CLIPBOARD)
         if (text.isEmpty() || !store.syncClipboard) return
         lastFromMac = text
         lastFromMacAt = android.os.SystemClock.elapsedRealtime()
-        ClipHistory.add(text, fromMac = true)
+        if (!sensitive) ClipHistory.add(text, fromMac = true)
 
         val written = store.clipboardAutoPaste &&
-            runCatching { cm.setPrimaryClip(ClipData.newPlainText("AndroMac", text)) }
+            runCatching { cm.setPrimaryClip(clipFromMac(text, sensitive)) }
                 .onFailure { Log.i(Link.TAG, "direct clipboard write denied: ${it.message}") }
                 .isSuccess
         // Copying the earlier text again must send it again; not while it is still this clipboard's.
@@ -62,7 +63,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         // The notification is opt-in; it still comes when the text did not reach the clipboard,
         // since then it is the only way to paste it.
         if (store.clipboardNotify || !written) {
-            notifyPastable(text)
+            notifyPastable(text, sensitive)
         }
     }
 
@@ -119,7 +120,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (!store.syncClipboard) return R.string.clip_off
         val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return R.string.clip_nothing_to_send
         if (sensitiveBlocked(clip.description)) return R.string.clip_sensitive_blocked
-        val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
+        val text = clip.text()
         if (text.isEmpty() || text == lastFromMac) return R.string.clip_nothing_to_send   // echo breaker
         val result = sendText(text, clip.description)
         if (result != R.string.clip_sent) return result
@@ -136,10 +137,17 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (!Link.isConnected || !store.syncClipboard) return false
         val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return false
         if (sensitiveBlocked(clip.description)) return false
-        val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
+        val text = clip.text()
         if (text.isEmpty() || text == lastFromMac || text == lastSent) return false
         if (sendText(text, clip.description) == R.string.clip_sent) clipSent(text)
         return true
+    }
+
+    /** A copied picture has no text, and asking for it opens its app's provider on this thread. */
+    private fun ClipData.text(): String {
+        val item = getItemAt(0)
+        if (item.text == null && item.uri?.scheme == "content" && !description.hasMimeType("text/*")) return ""
+        return item.coerceToText(context)?.toString().orEmpty()
     }
 
     /** This phone's own clipboard is what the Mac holds now, so what the Mac sent before is not. */
@@ -185,10 +193,10 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         return sensitive
     }
 
-    private fun notifyPastable(text: String) {
+    private fun notifyPastable(text: String, sensitive: Boolean) {
         val paste = PendingIntent.getActivity(
             context, 2,
-            ClipHelperActivity.putIntent(context, text),
+            ClipHelperActivity.putIntent(context, text, sensitive),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val title = context.getString(R.string.clip_incoming_title)
@@ -201,8 +209,11 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         val n = Notification.Builder(context, LinkService.CHANNEL_CLIP)
             .setSmallIcon(R.drawable.ic_clipboard)
             .setContentTitle(title)
-            .setContentText(text.take(120).lineSequence().first())
-            .setStyle(Notification.BigTextStyle().bigText(text.take(400)))
+            .apply {
+                if (sensitive) return@apply
+                setContentText(text.take(120).lineSequence().first())
+                setStyle(Notification.BigTextStyle().bigText(text.take(400)))
+            }
             .setContentIntent(paste)
             .addAction(
                 Notification.Action.Builder(
@@ -220,6 +231,11 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     companion object {
         /** `ClipDescription.EXTRA_IS_SENSITIVE`, spelled out so it can be read below API 33. */
         private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+
+        /** The Mac's text as a clip; with the mark, Android's own preview of a copy hides the text. */
+        fun clipFromMac(text: String, sensitive: Boolean): ClipData = ClipData.newPlainText("AndroMac", text).apply {
+            if (sensitive) description.extras = PersistableBundle().apply { putBoolean(EXTRA_IS_SENSITIVE, true) }
+        }
 
         /** The clip is marked as a password or a code; the share confirmation hides its text. */
         fun isSensitive(description: ClipDescription?): Boolean =

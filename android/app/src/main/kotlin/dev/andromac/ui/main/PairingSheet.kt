@@ -4,6 +4,7 @@
 
 package dev.andromac.ui.main
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -72,14 +74,16 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
         ),
     ) {
         GuardApproval()
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.safeDrawingPadding().padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.l)) {
+            Column(Modifier.safeDrawingPadding().padding(AndroMacSpacing.l), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.l, Alignment.CenterVertically),
                 ) {
-                    DevicesPair()
+                    // On its side the phone has room for the title and the code, which must be seen without scrolling.
+                    if (!landscape) DevicesPair(ui.isWarning)
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                         Text(
                             ui.title,
@@ -87,7 +91,8 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
                             color = if (ui.isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                         )
-                        Text(ui.peer, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        if (ui.isWarning) Text(ui.peer, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        if (ui.sas.isNotEmpty()) CodeBoxes(ui.sas, Modifier.padding(vertical = AndroMacSpacing.s))
                         ui.others?.let {
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         }
@@ -96,19 +101,23 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
                             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         )
                     }
-                    if (ui.sas.isNotEmpty()) CodeBoxes(ui.sas)
                     if (!ui.isWarning) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.pairing_secure), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                    Button(shapes = ButtonDefaults.shapes(), onClick = onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = AndroMacSize.bottomAction)) {
+                val confirm = @Composable { modifier: Modifier ->
+                    Button(shapes = ButtonDefaults.shapes(), onClick = onConfirm, modifier = modifier.heightIn(min = AndroMacSize.bottomAction)) {
                         Text(ui.confirm)
                     }
-                    TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                        Text(ui.dismiss)
-                    }
+                }
+                val dismiss = @Composable { modifier: Modifier -> TextButton(onClick = onDismiss, modifier = modifier) { Text(ui.dismiss) } }
+                if (landscape) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+                    dismiss(Modifier.weight(1f))
+                    confirm(Modifier.weight(1f))
+                } else Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+                    confirm(Modifier.fillMaxWidth())
+                    dismiss(Modifier.fillMaxWidth())
                 }
             }
         }
@@ -116,17 +125,17 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
 }
 
 @Composable
-private fun DevicesPair() {
+private fun DevicesPair(warning: Boolean) {
     val colors = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
         for (icon in listOf(R.drawable.ic_phone, null, R.drawable.ic_laptop)) {
             if (icon == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
-                    repeat(4) { Box(Modifier.size(AndroMacSpacing.xs).clip(CircleShape).background(colors.outline)) }
+                    repeat(4) { Box(Modifier.size(AndroMacSpacing.xs).clip(CircleShape).background(if (warning) colors.error else colors.outline)) }
                 }
             } else {
-                Box(Modifier.size(AndroMacSize.cardIcon).clip(MaterialTheme.shapes.medium).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon), tint = colors.primary)
+                Box(Modifier.size(AndroMacSize.bottomAction).clip(MaterialTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon), tint = colors.onPrimaryContainer)
                 }
             }
         }
@@ -135,20 +144,21 @@ private fun DevicesPair() {
 
 /** "482915" as two boxes of three: the eye compares three digits at a time. */
 @Composable
-private fun CodeBoxes(sas: String) {
+private fun CodeBoxes(sas: String, modifier: Modifier) {
     FlowRow(
-        Modifier.clearAndSetSemantics { contentDescription = sas.chunked(3).joinToString(" ") },
+        // Digit by digit, as the Mac reads it.
+        modifier.clearAndSetSemantics { contentDescription = sas.toList().joinToString(" ") },
         horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
     ) {
         for (group in sas.chunked(3)) {
             Box(
                 Modifier.widthIn(min = AndroMacSize.bottomAction).clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainer).padding(AndroMacSpacing.m),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.m),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    group, style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"), maxLines = 1,
+                    group, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
                 )
             }
         }

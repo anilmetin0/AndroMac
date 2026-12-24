@@ -62,6 +62,7 @@ class NotificationRelay : NotificationListenerService() {
         LinkService.startIfPaired(this)
         pushExisting()
         MediaBridge.settingChanged()      // this access opens the media sessions too, also on a live link
+        LauncherApps.allowed(this)
     }
 
     override fun onDestroy() {
@@ -179,7 +180,8 @@ class NotificationRelay : NotificationListenerService() {
 
         // "Only when locked": there is no point seeing the same notification again on the Mac
         // while looking at the phone. With the screen off, the keyguard counts as locked.
-        if (store.onlyWhenLocked && !keyguard.isKeyguardLocked) return
+        // One the Mac already shows goes again on a reconnect, for the same reason as above.
+        if (store.onlyWhenLocked && !keyguard.isKeyguardLocked && !(forceSilent && sbn.key in lastSent)) return
 
         val n = sbn.notification
         val extras = n.extras
@@ -231,10 +233,10 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     /** Android's own word for "Delete" in the phone's language: not every app says what its button means. */
-    @SuppressLint("DiscouragedApi")   // the text has no public constant
-    private fun systemDelete(): String? = Resources.getSystem().run {
-        getIdentifier("delete", "string", "android").takeIf { it != 0 }?.let(::getString)
-    }
+    private fun systemDelete(): String? = deleteId.takeIf { it != 0 }?.let(Resources.getSystem()::getString)
+
+    @get:SuppressLint("DiscouragedApi")   // the text has no public constant
+    private val deleteId by lazy { Resources.getSystem().getIdentifier("delete", "string", "android") }
 
     // --- live activities (PROTOCOL §5 `live`) ---
 
@@ -280,8 +282,8 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     /** What is under way now, after a switch or an app's tier changed. */
-    private fun refreshLive() {
-        val now = runCatching { activeNotifications }.getOrNull().orEmpty().filter(::isLive)
+    private fun refreshLive(posted: Array<out StatusBarNotification> = posted()) {
+        val now = posted.filter(::isLive)
         (live.keys - now.map { it.key }.toSet()).forEach(::endLive)
         now.forEach(::sendLive)
     }
@@ -461,11 +463,12 @@ class NotificationRelay : NotificationListenerService() {
             self.handler.post {
                 if (!Link.isConnected) return@post
                 self.live.clear()            // the Mac dropped its own with the last session
-                self.refreshLive()
+                if (Link.macKey?.let(self.sentImages::changedMac) == true) self.lastSent.clear()
+                val posted = self.posted()
+                self.refreshLive(posted)
                 if (!self.store.syncNotifications) return@post
                 AppModeSync.push(self.store)
-                runCatching { self.activeNotifications }.getOrNull()
-                    ?.forEach { self.send(it, forceSilent = true) }
+                posted.forEach { self.send(it, forceSilent = true) }
             }
         }
 
@@ -478,8 +481,9 @@ class NotificationRelay : NotificationListenerService() {
             liveChanged()
         }
 
-        /** The live activity switch or an app's tier moved: show or take away what is under way. */
+        /** The live activity switch or an app's tier moved: show or take away what is under way and what plays. */
         fun liveChanged() {
+            MediaBridge.settingChanged()
             val self = instance ?: return
             self.handler.post { self.refreshLive() }
         }
@@ -547,5 +551,7 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     private fun find(key: String): StatusBarNotification? =
-        runCatching { activeNotifications }.getOrNull()?.firstOrNull { it.key == key }
+        runCatching { getActiveNotifications(arrayOf(key)) }.getOrNull()?.firstOrNull()
+
+    private fun posted(): Array<out StatusBarNotification> = runCatching { activeNotifications }.getOrNull().orEmpty()
 }

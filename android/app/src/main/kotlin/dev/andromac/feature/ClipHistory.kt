@@ -10,8 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * The last [MAX] texts sent to and received from the Mac, newest first, for the history screen.
  *
  * Memory only: nothing is written to disk and it is gone with the process. Clips marked
- * sensitive on the phone never enter it ([ClipboardBridge.sendText]). The wire carries no such mark
- * for incoming text; the Mac holds back concealed clips by default.
+ * sensitive, on the phone or by the Mac, never enter it ([ClipboardBridge]).
  */
 object ClipHistory {
 

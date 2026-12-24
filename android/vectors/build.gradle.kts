@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 // Proof of crypto compatibility: compiles the app module's Crypto.kt on a plain JVM and
 // prints the same vectors. Crypto.kt deliberately uses no Android API, which is what makes
 // this possible. The same trick gives the app's Android-free logic a plain JVM test suite
@@ -21,6 +25,8 @@ kotlin {
         "dev/andromac/core/Protocol.kt",
         // Live activities: what counts as a change, and how often one is sent.
         "dev/andromac/core/LiveActivity.kt",
+        // The corner of cards and buttons.
+        "dev/andromac/core/ContinuousCorner.kt",
         // Which signs of a copy are worth reading the clipboard for.
         "dev/andromac/core/CopySignals.kt",
         // The trackpad's gesture rules.
@@ -40,6 +46,8 @@ kotlin {
         // Which discovered Mac to dial, and "key changed" versus "somebody else's Mac".
         "dev/andromac/core/MacPick.kt",
         "dev/andromac/core/ReconnectPolicy.kt",
+        // What the ringer goes back to after a call on the Mac.
+        "dev/andromac/core/RingerLoan.kt",
         // Messages: what the Mac may send, and the limits on what goes back.
         "dev/andromac/core/CallBook.kt",
         "dev/andromac/core/Sms.kt",

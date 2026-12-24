@@ -74,6 +74,15 @@ object NotificationImage {
      */
     class Sent {
         private val last = HashMap<String, String>()
+        private var mac: ByteArray? = null
+
+        /** True when the link is to another Mac than before, which has none of these pictures. */
+        fun changedMac(key: ByteArray): Boolean {
+            if (key.contentEquals(mac)) return false
+            last.clear()
+            mac = key
+            return true
+        }
 
         /** True when [fingerprint] differs from what [key] last sent; records it either way. */
         fun isNew(key: String, fingerprint: String): Boolean = last.put(key, fingerprint) != fingerprint

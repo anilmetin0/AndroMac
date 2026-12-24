@@ -78,7 +78,7 @@ class HomeActivity : ComponentActivity() {
             ui?.let { MainScreen(it, actions) }
             when (val d = dialog) {
                 is MainDialog.Pairing -> PairingSheet(
-                    pairingUi(R.string.pairing_title, false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
+                    pairingUi(getString(R.string.pairing_title, d.peer), false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
                     onConfirm = {
                         dialog = null
                         store.pair(d.key, d.peer, d.hybrid)
@@ -91,7 +91,7 @@ class HomeActivity : ComponentActivity() {
                     onBack = {},
                 )
                 is MainDialog.KeyChanged -> PairingSheet(
-                    pairingUi(R.string.key_changed_title, true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true),
+                    pairingUi(getString(R.string.key_changed_title), true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true),
                     onConfirm = {
                         dialog = null
                         // The old entry stays: it may be another Mac of the same name.
@@ -125,8 +125,9 @@ class HomeActivity : ComponentActivity() {
         }
         // Local network access is not asked for here: on Android 17 its dialog is a device picker,
         // which only makes sense once the user asks to pair or connect (needsLocalNetwork).
-        pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false)
-        LinkService.start(this)
+        pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false) || savedInstanceState?.getBoolean(KEY_PICKING) == true
+        // Any start ends the wait for an answer to the pairing code, and a rotation is no answer.
+        if (Link.state !is Link.State.NeedsPairing) LinkService.start(this)
     }
 
     private val actions by lazy {
@@ -252,9 +253,18 @@ class HomeActivity : ComponentActivity() {
         if (dialog is MainDialog.Update && isChangingConfigurations) updateOffered = false
         // The dialogs go with the screen; render() brings back the ones the state still asks for.
         dialog = null
+        reopenPicker = search != null && isChangingConfigurations
         search?.close()
         search = null
         super.onStop()
+    }
+
+    /** The Mac list is open while the phone turns: the new screen opens it again. */
+    private var reopenPicker = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PICKING, reopenPicker)
     }
 
     // ---------------------------------------------------------------- rendering
@@ -278,11 +288,13 @@ class HomeActivity : ComponentActivity() {
             is Link.State.KeyChanged -> R.color.am_state_alert
             Link.State.Stopped -> R.color.am_state_idle
         }))
-        val macName = if (state is Link.State.Connected) state.peerName else mac.ifEmpty { null }
+        val forgottenBy = store.forgottenBy.takeIf { state == Link.State.Stopped }
+        val macName = if (state is Link.State.Connected) state.peerName else mac.ifEmpty { forgottenBy?.ifEmpty { null } }
         val status = getString(when (state) {
             is Link.State.Connected -> R.string.state_connected
             is Link.State.Searching -> when {
-                !paired -> R.string.state_searching
+                // Unpaired, only the Mac just picked is dialled.
+                !paired -> if (hasNetwork()) R.string.state_connecting else R.string.state_searching
                 Link.waiting -> R.string.state_waiting_mac
                 mac.isNotEmpty() -> R.string.state_connecting
                 else -> R.string.state_waiting_mac
@@ -301,11 +313,8 @@ class HomeActivity : ComponentActivity() {
             is Link.State.Connected -> ""
             is Link.State.NeedsPairing -> getString(R.string.pair_code_with, state.peerName, state.sas.chunked(3).joinToString(" "))
             is Link.State.KeyChanged -> getString(R.string.key_changed_tap)
-            // While pairing, every Mac the browse saw, so it is clear which one answers.
             is Link.State.Searching -> when {
                 !hasNetwork() -> getString(R.string.onboarding_step2_none)
-                !paired && Link.discoveredMacs.isNotEmpty() ->
-                    getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
                 paired -> lastSeen()
                 else -> ""
             }
@@ -313,6 +322,7 @@ class HomeActivity : ComponentActivity() {
             Link.State.Stopped -> when {
                 Link.restLeft > 0 -> getString(R.string.disconnected_note)
                 paired -> lastSeen()
+                forgottenBy != null -> getString(R.string.mac_forgot_phone)
                 Link.discoveredMacs.isNotEmpty() ->
                     getString(R.string.macs_found, Link.discoveredMacs.keys.joinToString(", "))
                 else -> ""
@@ -322,7 +332,7 @@ class HomeActivity : ComponentActivity() {
         // The primary action only when there is something to do: while connected or connecting, none.
         val showPrimary = when (state) {
             is Link.State.Connected -> false
-            is Link.State.Searching -> !paired || Link.waiting && hasNetwork()
+            is Link.State.Searching -> if (paired) Link.waiting && hasNetwork() else !hasNetwork()
             else -> true
         }
         val primary = getString(when {
@@ -342,7 +352,10 @@ class HomeActivity : ComponentActivity() {
             watchingMac = controllable
             if (controllable) Link.watchMac(this, true)
         }
-        val player = if (controllable) Link.macSystem?.takeIf { it.allowed } else null
+        val system = if (controllable) Link.macSystem else null
+        val player = system?.takeIf { it.allowed }
+        // Back on this screen, what played before stays until the Mac has answered.
+        val asked = controllable && system == null
 
         ui = MainUiState(
             card = CardState(
@@ -367,8 +380,8 @@ class HomeActivity : ComponentActivity() {
             notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),
             clipboard = store.syncClipboard,
             recent = ClipHistory.list().take(3),
-            track = player?.track,
-            canPlay = player?.pointer == true,
+            track = if (asked) ui?.track else player?.track,
+            canPlay = if (asked) ui?.canPlay == true else player?.pointer == true,
             canSendClip = Link.isConnected,
             canSendFiles = paired && store.fileTransfer,
         )
@@ -409,6 +422,7 @@ class HomeActivity : ComponentActivity() {
     /** Picked files go through the share target, so they queue exactly as a share from another app does. */
     private val pickFiles = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris.isEmpty()) return@registerForActivityResult
+        ShareActivity.picked = uris
         startActivity(
             Intent(this, ShareActivity::class.java)
                 .setAction(Intent.ACTION_SEND_MULTIPLE)
@@ -466,14 +480,14 @@ class HomeActivity : ComponentActivity() {
 
     /** Both screens share the body; only the title text and colour differ. */
     private fun pairingUi(
-        titleRes: Int, warning: Boolean, peer: String, sas: String, note: String,
+        title: String, warning: Boolean, peer: String, sas: String, note: String,
         confirm: String, dismiss: String, cancelable: Boolean,
     ): PairingUi {
         // Several Macs on this network: name the others, so it is clear which one this is. The
         // peer is named by its advertised `n`, the list by service name: either may match.
         val others = Link.discoveredMacs.filter { (service, name) -> service != peer && name != peer }.keys
         return PairingUi(
-            title = getString(titleRes), isWarning = warning, peer = peer,
+            title = title, isWarning = warning, peer = peer,
             others = if (others.isEmpty()) null else getString(R.string.pairing_others, others.joinToString(", ")),
             // "123456" is shown as "123 456": the eye reads three digits at a time, so comparing goes faster.
             // A key-changed warning has no code (the attempt stops before one exists, PROTOCOL §3).

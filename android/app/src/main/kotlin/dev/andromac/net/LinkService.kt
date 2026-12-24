@@ -24,6 +24,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import android.util.Log
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Crypto
 import dev.andromac.core.Link
@@ -139,7 +140,7 @@ class LinkService : Service() {
         clipboard = ClipboardBridge(this, store)
         icons = IconProvider(this)
         media = MediaBridge(this, store)
-        system = SystemBridge(this)
+        system = SystemBridge(this, store)
         sms = SmsBridge(this, store)
         calls = CallBridge(this, store, sms.handler)
         createChannels()
@@ -216,7 +217,7 @@ class LinkService : Service() {
             }
             ACTION_RESUME -> {
                 Link.endRest()
-                store.autoConnect = true
+                store.autoConnectChanged = System.currentTimeMillis()
                 Link.send(Protocol.autoConnect(true, store.autoConnectChanged))  // a Connect-now link
                 restartLadder()
             }
@@ -283,15 +284,10 @@ class LinkService : Service() {
      * has answered or the network changes.
      */
     @Volatile private var picked = false
-    /** "Connect now" with auto-connect off: one full attempt, then park again. */
+    /** A tap on "Connect now" that no dial has used yet. */
     @Volatile private var connectRequested = false
     /** The dial in hand was a "Connect now"; its hello says so (PROTOCOL §3). */
     @Volatile private var dialRequested = false
-    /**
-     * The Mac knocked while auto-connect is off here: one attempt, then park again. Its hello is
-     * not a Connect, so the Mac lets it in only if its own switch was turned on later (PROTOCOL §1).
-     */
-    @Volatile private var knocked = false
     private var lastProbeKnock = 0L
     private var screenReceiver: BroadcastReceiver? = null
 
@@ -335,7 +331,8 @@ class LinkService : Service() {
             // A pairing that came to nothing goes back to the Mac it was to replace.
             if (!store.isPaired && !pairingRequested && !store.restorePreviousMac()) {
                 Link.setState(Link.State.Stopped)
-                note(getString(R.string.fgs_no_pair))
+                note(getString(if (store.forgottenBy != null) R.string.mac_forgot_phone else R.string.fgs_no_pair))
+                SystemBridge.endDnd(this)
                 await(0)                     // indefinite: wakes when the user starts pairing
                 continue
             }
@@ -343,6 +340,7 @@ class LinkService : Service() {
             if (rest > 0 && store.isPaired) {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.state_disconnected))
+                SystemBridge.endDnd(this)
                 await(rest)                  // or until Connect, here or on the Mac
                 continue
             }
@@ -350,18 +348,18 @@ class LinkService : Service() {
                 Link.setState(Link.State.Searching)
                 note(getString(R.string.onboarding_step2_none))
                 Link.waiting = true
+                SystemBridge.endDnd(this)
                 await(0)                     // indefinite: the network callback wakes it
                 continue
             }
             followNetwork()
             dialRequested = connectRequested
             connectRequested = false         // one attempt per request
-            knocked = false
 
             // A fresh start; a later rung of the ladder tries without saying so.
             if (backoffIndex == 0) Link.waiting = false
             Link.setState(Link.State.Searching)
-            note(getString(if (store.isPaired) R.string.state_waiting_mac else R.string.state_searching))
+            note(getString(if (store.isPaired) R.string.state_waiting_mac else R.string.state_connecting))
 
             val expectedKey = store.pairedKey
             for (dialed in dial(discovery)) {
@@ -396,10 +394,12 @@ class LinkService : Service() {
                         store.seenMac(session.peerStaticPub, host, endpoint, if (onLan) networkKey() else null)
                         if (suite == Crypto.Suite.HYBRID) store.rememberHybrid(session.peerStaticPub)
                         serve(session, peerName, s, suite)
+                        // An asleep Mac, or one left for another, sends no "off" any more. A short drop waits for it.
+                        if (macAsleep || !session.peerStaticPub.contentEquals(store.pairedKey)) SystemBridge.endDnd(this)
                         store.seenMac(session.peerStaticPub, host)
                     }
                     // Restart the ladder only once the Mac's hello admitted the link.
-                    if ((store.autoConnect || connectRequested) && Link.restLeft == 0L) {
+                    if (Link.restLeft == 0L) {
                         if (macAsleep) backoffIndex = backoff.lastIndex
                         sleepBackoff()
                     }
@@ -524,6 +524,8 @@ class LinkService : Service() {
             else found.any { it.id !in notOurs && (name.isEmpty() || it.name == name || it.name in others) }
         }
         Link.macSeenOnNetwork = peers.isNotEmpty()
+        // Another Mac was picked while this one was looked for: that request is not this one's to end.
+        if (target != null && pairTarget != target) return@sequence
         if (target != null && peers.none { it.service == target }) {
             pairingFailed()
             Link.setState(Link.State.Stopped)
@@ -573,7 +575,6 @@ class LinkService : Service() {
         }
     }
 
-    /** The session is up: process messages. Blocks and does not return until the link drops. */
     /**
      * The Mac's first message in a session without ML-KEM, for which this phone has said no more than its
      * hello. Null when that was all: the Mac knows ML-KEM after all, so somebody dropped the first
@@ -609,7 +610,7 @@ class LinkService : Service() {
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
         // at the same moment would never be read (both sides stuck on a full socket buffer).
-        val hello = Protocol.hello(store.deviceName, currentVersion().toString(), phone, store.autoConnect, store.autoConnectChanged, connect)
+        val hello = Protocol.hello(store.deviceName, currentVersion().toString(), phone, true, store.autoConnectChanged, connect, calls = !BuildConfig.FROM_PLAY)
         val classic = suite == Crypto.Suite.CLASSIC
         val first = if (classic) firstWithoutKem(session, socket, hello) else null
         if (classic && first == null) { current = null; return }
@@ -673,12 +674,19 @@ class LinkService : Service() {
             Protocol.T_REMOTE -> Protocol.readRemote(msg)?.let {
                 store.rememberRemote(session.peerStaticPub, it)
                 // Answered only while it is on there, so a Mac that never offers it never loads iroh here.
-                if (it.id != null) Remote.id(store.identity().first)?.let { id -> Link.send(Protocol.Remote(id, null).json()) }
+                if (it.id != null) Remote.id(store)?.let { id -> Link.send(Protocol.Remote(id, null).json()) }
             }
             // Disconnect clicked on the Mac: it stays down here just as after a tap here.
             Protocol.T_DISCONNECT -> {
                 Link.rest()
                 session.close()
+            }
+            // Forgotten on the Mac. Not a Disconnect: another saved Mac is dialled at once.
+            Protocol.T_UNPAIRED -> {
+                store.forgottenBy(session.peerStaticPub)
+                session.close()
+                restartLadder()
+                MacWidget.update(this)
             }
             Protocol.T_SLEEP -> {
                 macAsleep = true
@@ -697,7 +705,7 @@ class LinkService : Service() {
                 battery.flush()
                 Link.send(Protocol.pong())
             }
-            Protocol.T_CLIPBOARD -> clipboard.receiveFromMac(msg.optString("text"))
+            Protocol.T_CLIPBOARD -> clipboard.receiveFromMac(msg.optString("text"), msg.optBoolean("sensitive"))
             Protocol.T_NOTIFICATION_ACTION -> NotificationRelay.runAction(
                 msg.optString("id"), msg.optInt("action", -1), msg.optString("reply").ifEmpty { null },
             )
@@ -725,9 +733,6 @@ class LinkService : Service() {
             )
             Protocol.T_SYSTEM_CONTROL -> system.control(msg)
             Protocol.T_CLIPBOARD_REQUEST -> clipboard.macAskedForClipboard()
-            // The Mac's switch changed, or it is newer than ours: it is one setting on both sides.
-            // Off from a Mac that refused us, the loop parks once this link ends.
-            Protocol.T_AUTO_CONNECT -> (msg.opt("on") as? Boolean)?.let { store.syncAutoConnect(it, msg.optLong("ts")) }
             // The Mac's user asked to update this phone: check now and install as the daily check
             // would, confirming through the notification when the system asks.
             Protocol.T_UPDATE_NOW -> mainExecutor.execute { updateNow(store) }
@@ -766,6 +771,7 @@ class LinkService : Service() {
         if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork() && !remoteReady()) {
             Log.i(Link.TAG, "not on the Mac's network; waiting for a change")
             Link.waiting = true
+            SystemBridge.endDnd(this)
             await(0)
             return
         }
@@ -868,7 +874,7 @@ class LinkService : Service() {
                 if (current != null) battery.flush()
                 // Only where the Mac was last seen: at the office every unlock would otherwise
                 // cost a SYN and an 8 s browse.
-                else if (store.isPaired && store.autoConnect && (lanNetworks.isNotEmpty() && onMacNetwork() || remoteReady())) onEvent()
+                else if (store.isPaired && (lanNetworks.isNotEmpty() && onMacNetwork() || remoteReady())) onEvent()
             }
         }
         screenReceiver = screen
@@ -879,8 +885,6 @@ class LinkService : Service() {
     }
 
     private var knockSocket: DatagramSocket? = null
-    /** When a knock last made a parked phone dial; a forged one costs at most one dial per 10 s. */
-    private var lastParkedKnock = -FLAP_GUARD_MS
 
     /**
      * PROTOCOL §1 knock: the Mac sends one UDP datagram to the phone's last address when its
@@ -915,16 +919,7 @@ class LinkService : Service() {
                 lastProbeKnock = SystemClock.elapsedRealtime()
                 Link.probeLink()
             }
-            if (knock && NetworkInfo.isKnockSource(packet.address) && current == null && store.isPaired) {
-                // Parked: the Mac may have turned auto-connect back on, and only a dial can ask it.
-                // Its own 10 s limit, not the flap guard: that one would swallow the wake.
-                if (store.autoConnect) onEvent()
-                else if (SystemClock.elapsedRealtime() - lastParkedKnock >= FLAP_GUARD_MS) {
-                    lastParkedKnock = SystemClock.elapsedRealtime()
-                    knocked = true
-                    wake()
-                }
-            }
+            if (knock && NetworkInfo.isKnockSource(packet.address) && current == null && store.isPaired) onEvent()
         }
     }
 
