@@ -170,6 +170,9 @@ enum DemoMode {
             }), from: phone.id)
         }
 
+        for extra in 0..<(rounds > 1 ? 14 : 0) {
+            ClipboardHistory.shared.record("https://example.com/\(extra + 1)", direction: extra.isMultiple(of: 2) ? .sent : .received)
+        }
         ClipboardHistory.shared.record("https://github.com/anilmetin0/AndroMac", direction: .sent)
         ClipboardHistory.shared.record(sample("Meeting room B, 14:30", "B toplantı odası, 14.30"), direction: .received)
         ClipboardHistory.shared.record("brew install --cask andromac", direction: .sent)
