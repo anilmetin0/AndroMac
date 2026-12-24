@@ -8,21 +8,6 @@ import Foundation
 public enum Scrcpy {
     public enum Resolution: Int, Codable, CaseIterable, Sendable {
         case automatic = -1, native = 0, high = 1920, balanced = 1280, battery = 1024
-
-        public func limit(displayPixels: Int) -> Int {
-            self == .automatic ? displayPixels : rawValue
-        }
-
-        public func arguments(displayPixels: Int) -> [String] {
-            let size = limit(displayPixels: displayPixels)
-            var args = size > 0 ? ["--max-size=\(size)"] : []
-            switch self {
-            case .battery: args += ["--video-bit-rate=2M", "--max-fps=30"]
-            case .balanced: args += ["--video-bit-rate=4M", "--max-fps=60"]
-            default: break
-            }
-            return args
-        }
     }
 
     public struct Capabilities: Equatable, Sendable {
@@ -59,13 +44,22 @@ public enum Scrcpy {
         public init(profile: Resolution) {
             self.profile = profile
             size = profile.rawValue
+            // 0 is no limit: every frame the phone's display draws.
             fps = profile == .battery ? 30 : profile == .balanced ? 60 : 0
-            mbps = profile == .battery ? 2 : profile == .balanced ? 4 : 8
+            mbps = profile == .battery ? 2 : profile == .balanced ? 4 : profile == .native ? 32 : 16
+            if profile != .battery, profile != .balanced { codec = "h265" }
         }
 
         public static func load(_ defaults: UserDefaults) -> Self {
             if let data = defaults.data(forKey: "mirrorQuality"),
-               let saved = try? JSONDecoder().decode(Self.self, from: data) { return saved }
+               var saved = try? JSONDecoder().decode(Self.self, from: data) {
+                // A preset means what it means today; numbers the owner chose stay.
+                if let profile = saved.profile {
+                    let today = Self(profile: profile)
+                    (saved.size, saved.fps, saved.mbps, saved.codec) = (today.size, today.fps, today.mbps, today.codec)
+                }
+                return saved
+            }
             var q = Self(profile: Resolution(rawValue: defaults.integer(forKey: "mirrorMaxSize")) ?? .native)
             q.audio = defaults.object(forKey: "mirrorAudio") as? Bool ?? true
             q.awake = defaults.object(forKey: "mirrorStayAwake") as? Bool ?? true
