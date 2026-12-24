@@ -15,7 +15,6 @@ import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NoteText
-import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -33,7 +32,6 @@ class FileSettingsActivity : ComponentActivity() {
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.file_title), onBack = ::finish) {
                 item { NoteText(stringResource(R.string.file_intro)) }
-                item { SectionHeader(stringResource(R.string.file_section)) }
                 item {
                     GroupCard {
                         item { SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; store.fileTransfer = it }, subtitle = stringResource(R.string.file_enable_note)) }

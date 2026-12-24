@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
+import dev.andromac.feature.CallBridge
+import dev.andromac.feature.SmsBridge
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.SectionHeader
@@ -45,6 +47,8 @@ class PermissionsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         tick++
+        CallBridge.settingChanged()
+        SmsBridge.settingChanged()
     }
 
     @Deprecated("Deprecated in Java")

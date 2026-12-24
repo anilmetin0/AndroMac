@@ -66,21 +66,19 @@ class CopyWatcher : AccessibilityService() {
         // The app writes the clip right after the tap; a toast already follows the write. A burst
         // of events is one read. An app that writes later than this is read at its toast.
         handler.removeCallbacks(read)
-        handler.postDelayed(read, if (click) 100 else 0)
+        handler.postDelayed(read, if (click) 200 else 0)
     }
 
     private fun looksLikeCopy(event: AccessibilityEvent): Boolean {
+        val click = event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
+        // Not Android 13+'s "Copied" overlay: it reports only a bare FrameLayout, and on a Galaxy
+        // S24 other SystemUI windows did too, several times an hour, each read taking focus.
+        if (!click && event.className?.contains("Toast") != true) return false
         // Chrome's toolbar sends the label twice, as text and as description: each is checked alone.
         val words = (event.text.filterNotNull() + listOfNotNull(event.contentDescription)).map { it.toString().lowercase().trim() }
+        if (!click) return words.any { copied.containsMatchIn(it) }
         val copyLabel = getString(android.R.string.copy).lowercase()
-        return when (event.eventType) {
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> words.any { isCopyLabel(it) || it == copyLabel }
-            // Not Android 13+'s "Copied" overlay: it reports only a bare FrameLayout, and on a Galaxy
-            // S24 other SystemUI windows did too, several times an hour, each read taking focus.
-            AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED ->
-                event.className?.contains("Toast") == true && words.any { copied.containsMatchIn(it) }
-            else -> false
-        }
+        return words.any { isCopyLabel(it) || it == copyLabel }
     }
 
     private val onLink: (Link.State) -> Unit = { state ->

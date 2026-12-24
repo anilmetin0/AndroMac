@@ -7,6 +7,7 @@ package dev.andromac.ui
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,11 +43,11 @@ class ConnectionActivity : ComponentActivity() {
     private var search by mutableStateOf<MacSearch?>(null)
     private var forgetting by mutableStateOf<Store.SavedMac?>(null)
 
-    private class MacItem(val mac: Store.SavedMac, val name: String, val detail: String, val active: Boolean)
+    private data class MacItem(val mac: Store.SavedMac, val name: String, val detail: String, val active: Boolean)
 
-    private class Ui(
+    private data class Ui(
         val state: String, val lastSeen: String?,
-        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean, val keyChanged: Boolean,
+        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean, val keyChanged: Boolean, val pairing: Boolean,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
@@ -70,7 +71,11 @@ class ConnectionActivity : ComponentActivity() {
             AndroMacScaffold(stringResource(R.string.connection_title), onBack = ::finish) {
                 item { SectionHeader(stringResource(R.string.connection_section_macs)) }
                 item {
-                    GroupCard {
+                    GroupCard(Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
+                        // The Mac just picked, until it shows its code or does not answer.
+                        if (state.pairing) item {
+                            SegmentRow(leadingContent = { IconBox(R.drawable.ic_laptop) }) { Text(stringResource(R.string.state_connecting)) }
+                        }
                         for (row in state.macs) item {
                             // The Mac in use says the link's state under its name: one place, no separate Status.
                             val detail = if (row.active) listOfNotNull(state.state, state.lastSeen, row.detail.ifEmpty { null }).joinToString(" · ") else row.detail
@@ -144,6 +149,7 @@ class ConnectionActivity : ComponentActivity() {
                 )
             }
         }
+        if (savedInstanceState?.getBoolean(KEY_PICKING) == true) openPicker()
     }
 
     override fun onStart() {
@@ -181,9 +187,18 @@ class ConnectionActivity : ComponentActivity() {
 
     override fun onStop() {
         Link.removeListener(listener)
+        reopenPicker = search != null && isChangingConfigurations
         search?.close()
         search = null
         super.onStop()
+    }
+
+    /** As on the main screen: the list comes back after the phone turned. */
+    private var reopenPicker = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PICKING, reopenPicker)
     }
 
     private fun render() {
@@ -217,6 +232,7 @@ class ConnectionActivity : ComponentActivity() {
                 MacItem(mac, mac.name.ifEmpty { none }, listOfNotNull(host, lastSeen).joinToString(" · "), isActive)
             },
             connected = connected, paired = paired, keyChanged = state is Link.State.KeyChanged,
+            pairing = state is Link.State.Searching && !paired,
         )
     }
 }

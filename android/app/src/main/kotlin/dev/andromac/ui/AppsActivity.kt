@@ -169,6 +169,7 @@ class AppsActivity : ComponentActivity() {
                         forgetting = false
                         store.forgetApps()
                         AppModeSync.push(store)
+                        NotificationRelay.liveChanged()
                         load(emptyList())
                     }) { Text(stringResource(R.string.apps_forget)) }
                 },

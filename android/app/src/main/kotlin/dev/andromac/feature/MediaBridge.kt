@@ -187,8 +187,10 @@ class MediaBridge(context: Context, private val store: Store) {
         controller?.let { val _ = runCatching { it.unregisterCallback(callback) } }
         // A playing session wins; otherwise the first one carrying metadata. A single paused
         // session must show up too, so the user can resume it from the Mac.
-        controller = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: sessions.firstOrNull { it.metadata != null }
+        // An app on Off or Title only shows no more of what it plays than of its notifications.
+        val shown = sessions.filter { store.modeFor(it.packageName) == Store.MODE_FULL }
+        controller = shown.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: shown.firstOrNull { it.metadata != null }
         controller?.registerCallback(callback, handler)
         lastShape = null                 // a new session's first state always counts
         schedule()
@@ -244,6 +246,7 @@ class MediaBridge(context: Context, private val store: Store) {
             // A live stream has no length.
             progress = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 && playback != null && playback.position >= 0 }
                 ?.let { duration -> progress(playback!!, duration) },
+            cover = COVERS.any { meta?.containsKey(it) == true },
         )
         publish(media, meta)
     }
@@ -313,11 +316,7 @@ class MediaBridge(context: Context, private val store: Store) {
 
     /** The track's cover, a small JPEG; null when there is none or it will not fit. */
     private fun artwork(meta: MediaMetadata?): ByteArray? {
-        val source = listOf(
-            MediaMetadata.METADATA_KEY_ART,
-            MediaMetadata.METADATA_KEY_ALBUM_ART,
-            MediaMetadata.METADATA_KEY_DISPLAY_ICON,
-        ).firstNotNullOfOrNull { key -> runCatching { meta?.getBitmap(key) }.getOrNull() } ?: return null
+        val source = COVERS.firstNotNullOfOrNull { key -> runCatching { meta?.getBitmap(key) }.getOrNull() } ?: return null
         return runCatching {
             if (source.isRecycled) return null
             val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
@@ -349,10 +348,10 @@ class MediaBridge(context: Context, private val store: Store) {
     private fun MediaMetadata?.text(vararg keys: String): String =
         keys.firstNotNullOfOrNull { this?.getString(it)?.takeIf(String::isNotEmpty) }.orEmpty()
 
-    /** The user turned the "Media" toggle off: tell the Mac there is nothing and stop listening. */
+    /** The "Media" toggle or an app's tier moved. Off: tell the Mac there is nothing and stop listening. */
     private fun applySetting() {
         if (store.syncMedia) {
-            register()
+            if (registered) runCatching { manager.getActiveSessions(component) }.onSuccess(::onSessions) else register()
         } else if (registered) {
             unregister()
             publish(Protocol.Media(active = false))
@@ -360,6 +359,9 @@ class MediaBridge(context: Context, private val store: Store) {
     }
 
     companion object {
+        private val COVERS = listOf(
+            MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON,
+        )
         private const val COALESCE_MS = 100L
         private const val PRESSED_MS = 40L
         private val BETWEEN = setOf(

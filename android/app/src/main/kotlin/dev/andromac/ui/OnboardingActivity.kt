@@ -54,6 +54,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
+import dev.andromac.feature.CallBridge
+import dev.andromac.feature.SmsBridge
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -242,6 +244,8 @@ class OnboardingActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         tick++
+        CallBridge.settingChanged()
+        SmsBridge.settingChanged()
         if (step == Step.CONNECT) guide = guideState()
         val complete = isComplete(step)
         val last = asking

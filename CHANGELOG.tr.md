@@ -62,6 +62,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Yeni bildirim telefondan 0,2 saniye daha erken çıkıyor, ekranı kapalıyken de.
 - Uzun bildirim panelde bütün açılıyor: başlık, metin ve düğmeler hep görünüyor, yalnız metin kayıyor ve kenarında silikleşiyor. Hızlı eylem düğmesi artık metnin üstüne binmiyor.
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
+- Telefonun pano geçmişi uzun metni yerinde, bağlantıyı tarayıcıda açıyor.
 - Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
 - Uygulama simgeleri ve bildirim görselleri sonradan belirmek yerine panel açıldığında hazır oluyor.
 - Ekran yansıtma telefonun ekranını her pikseli ve her karesiyle gösteriyor, telefon destekliyorsa H.265 ile. Daha hafif hazır ayarlar bir tık uzakta. Uygulama scrcpy 5.2 ile geliyor ve doğrulanmış güncellemeler sunuyor.

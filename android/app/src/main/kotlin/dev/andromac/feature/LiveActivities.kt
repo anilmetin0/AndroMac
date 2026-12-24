@@ -14,6 +14,7 @@ import android.os.Parcelable
 import android.os.SystemClock
 import android.service.notification.StatusBarNotification
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.RemoteViews
@@ -60,14 +61,18 @@ object LiveActivities {
      */
     fun shape(n: Notification): Any = Pair(
         n.actions.orEmpty().map { it.title?.toString() },
-        n.`when`.takeIf { n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) },
+        n.`when`.takeIf { n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || n.category == Notification.CATEGORY_CALL },
     )
 
     /** Null when there is nothing to show. Without [full] (Title only) no text leaves the phone. */
     fun read(context: Context, sbn: StatusBarNotification, label: String, full: Boolean): LiveActivity? {
         val n = sbn.notification
         val extras = n.extras
-        val style = runCatching { Notification.Builder.recoverBuilder(context, n).style }.getOrNull()
+        // Rebuilding the notification inflates its style: only for the two whose numbers are nowhere else.
+        val template = extras.getString(Notification.EXTRA_TEMPLATE).orEmpty()
+        val style = if (template.endsWith("ProgressStyle") || template.endsWith("MetricStyle")) {
+            runCatching { Notification.Builder.recoverBuilder(context, n).style }.getOrNull()
+        } else null
         val metric = if (Build.VERSION.SDK_INT >= 37) metric(style) else null
         val progress = if (Build.VERSION.SDK_INT >= 36 && style is Notification.ProgressStyle) {
             LiveActivity.percent(style.progress, style.progressMax, style.isProgressIndeterminate)
@@ -79,7 +84,7 @@ object LiveActivities {
         }
         val timer = metric?.timer ?: if (extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)) {
             LiveActivity.Timer(extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN), n.`when`)
-        } else samsungTimer(context, sbn)
+        } else samsungTimer(context, sbn) ?: callTimer(context, sbn)
         val activity = LiveActivity(
             id = sbn.key, app = label, pkg = sbn.packageName, progress = progress, timer = timer, call = call(context, n),
         )
@@ -131,6 +136,30 @@ object LiveActivities {
             return LiveActivity.millis(clock.text.toString())?.let { LiveActivity.Timer(clock.isCountDown, paused = it) }
         }
         return LiveActivity.Timer(clock.isCountDown, System.currentTimeMillis() + clock.base - now)
+    }
+
+    /**
+     * One UI's dialer says how long a call has been going on only in the clock of its own layout,
+     * which stays hidden until somebody picks up.
+     */
+    private fun callTimer(context: Context, sbn: StatusBarNotification): LiveActivity.Timer? {
+        val n = sbn.notification
+        if (n.extras.getInt(CALL_TYPE) != CALL_ONGOING || !cameWithPhone(context, sbn.packageName)) return null
+        val before = SystemClock.elapsedRealtime()
+        val clock = runCatching {
+            @Suppress("DEPRECATION")        // read, not set: a dialer with its own layout still puts it here
+            (n.contentView ?: n.bigContentView)?.apply(context, FrameLayout(context))?.let(::visibleClock)
+        }.getOrNull() ?: return null
+        // One without a base stands at the moment it was made.
+        return LiveActivity.Timer(false, System.currentTimeMillis() + clock.base - SystemClock.elapsedRealtime())
+            .takeIf { clock.base in 1 until before }
+    }
+
+    private fun visibleClock(view: View): Chronometer? = when {
+        view.visibility != View.VISIBLE -> null
+        view is Chronometer -> view
+        view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { visibleClock(view.getChildAt(it)) }
+        else -> null
     }
 
     fun cameWithPhone(context: Context, pkg: String): Boolean = runCatching {

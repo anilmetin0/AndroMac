@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +58,7 @@ fun AndroMacScaffold(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     spacing: Dp = AndroMacSpacing.s,
+    state: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
     val stacked = compactTextLayout()
@@ -73,19 +79,24 @@ fun AndroMacScaffold(
             else TopAppBar(title = name, navigationIcon = back, actions = actions)
         },
     ) { inner ->
-        Box(Modifier.padding(inner).consumeWindowInsets(inner).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        // The list runs on under the navigation bar; only its last row stops above it.
+        val direction = LocalLayoutDirection.current
+        val edges = PaddingValues(start = inner.calculateStartPadding(direction), end = inner.calculateEndPadding(direction), top = inner.calculateTopPadding())
+        Box(Modifier.padding(edges).consumeWindowInsets(inner).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                state = state,
                 contentPadding = PaddingValues(
                     start = AndroMacSpacing.screen,
                     end = AndroMacSpacing.screen,
                     top = AndroMacSpacing.s,
-                    bottom = AndroMacSpacing.xl,
+                    bottom = inner.calculateBottomPadding() + AndroMacSpacing.xl,
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 if (stacked) item(key = "screen-title", contentType = "heading") {
-                    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                    // Lists of joined rows sit closer together than a title may to them.
+                    Text(title, Modifier.padding(bottom = (AndroMacSpacing.s - spacing).coerceAtLeast(0.dp)).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 }
                 content()
             }

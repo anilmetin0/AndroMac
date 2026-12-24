@@ -53,6 +53,13 @@ class MediaTest {
         assertTrue(changed.updateAfter(buttons) { error("same track") }!!.parsed().has("actions"))
     }
 
+    @Test fun aCoverThatArrivesAfterTheTitleIsStillSent() {
+        val covered = song.copy(cover = true)
+        assertEquals("//8=", covered.updateAfter(song) { byteArrayOf(-1, -1) }!!.parsed().getString("art"))
+        assertNull(covered.copy().updateAfter(covered) { error("already sent") })
+        assertFalse(covered.copy(playing = false).updateAfter(covered) { error("already sent") }!!.parsed().has("art"))
+    }
+
     @Test fun stopReconnectAndEveryTrackFieldResetTheCover() {
         val inactive = stopped.updateAfter(song) { error("stopped") }!!.parsed()
         assertEquals(2, inactive.length())

@@ -23,6 +23,8 @@ import android.util.Log
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.core.RingerLoan
+import dev.andromac.core.Store
 import org.json.JSONObject
 
 /**
@@ -40,7 +42,7 @@ import org.json.JSONObject
  * already asks for. Without it `setRingerMode(SILENT)` throws, so `can_silence` travels with the
  * state and the Mac disables the button instead of sending a command that can only fail.
  */
-class SystemBridge(private val context: Context) {
+class SystemBridge(private val context: Context, private val store: Store) {
 
     private val audio = context.getSystemService(AudioManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
@@ -53,11 +55,25 @@ class SystemBridge(private val context: Context) {
     private val handler = Handler(thread.looper)
 
     /**
-     * Ringer changes arrive as a broadcast; volume and Wireless debugging changes only through
-     * settings observers.
+     * Ringer, Do Not Disturb and its access change with a broadcast; volume and Wireless debugging
+     * only through settings observers.
      */
     private val ringerWatcher = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = report()
+        override fun onReceive(context: Context?, intent: Intent?) {
+            forgetEndedDnd()
+            if (store.ringerLoan?.let { it.set != ringer() } == true) store.ringerLoan = null
+            report()
+        }
+    }
+
+    /**
+     * The Mac left in the middle of the call it silenced the phone for, and nobody else gives the
+     * ringer back. Time asleep does not count towards the wait, as with the link's own (ENERGY).
+     */
+    private val returnRinger = Runnable { giveBackRinger(context) }
+
+    private fun returnRingerLater() {
+        if (store.ringerLoan != null) handler.postDelayed(returnRinger, RINGER_RETURN_MS)
     }
 
     /**
@@ -92,21 +108,30 @@ class SystemBridge(private val context: Context) {
     // Compare the values before building JSON. A failed enqueue must remain retryable.
     @Volatile private var lastSent: Protocol.SystemState? = null
 
-    /** Called when the link comes up: the Mac gets the current state and every change after it. */
-    fun start() {
-        lastSent = null
-        if (!context.getSystemService(KeyguardManager::class.java).isDeviceLocked) unlocked = System.currentTimeMillis() / 1000
-        report()
-        if (watching) return
-        watching = true
+    /** Also without a link: what the owner turns on or off meanwhile is no longer the Mac's to undo. */
+    init {
         runCatching {
             context.registerReceiver(
                 ringerWatcher,
                 IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION).apply {
                     addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+                    addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)
                 },
                 null, handler,
             )
+        }.onFailure { Log.i(Link.TAG, "ringer watcher not registered: ${it.message}") }
+        returnRingerLater()      // the process ended while it was owed
+    }
+
+    /** Called when the link comes up: the Mac gets the current state and every change after it. */
+    fun start() {
+        lastSent = null
+        handler.removeCallbacks(returnRinger)
+        if (!context.getSystemService(KeyguardManager::class.java).isDeviceLocked) unlocked = System.currentTimeMillis() / 1000
+        report()
+        if (watching) return
+        watching = true
+        runCatching {
             context.registerReceiver(unlockWatcher, IntentFilter(Intent.ACTION_USER_PRESENT), null, handler)
             // No public broadcast carries a volume change, but the value lives in Settings.System
             // and the observer fires on every step of the hardware keys.
@@ -122,22 +147,25 @@ class SystemBridge(private val context: Context) {
     /** The service is going away for good; the watcher thread goes with it. */
     fun close() {
         stop()
+        val _ = runCatching { context.unregisterReceiver(ringerWatcher) }
         thread.quitSafely()
     }
 
     fun stop() {
         if (!watching) return
         watching = false
-        val _ = runCatching { context.unregisterReceiver(ringerWatcher) }
         val _ = runCatching { context.unregisterReceiver(unlockWatcher) }
         val _ = runCatching { context.contentResolver.unregisterContentObserver(settingsWatcher) }
+        returnRingerLater()
     }
 
     /** Send the current ringer and volume. Cheap: one small message, only on connect or a change. */
     fun report() {
+        val ringer = ringerName()
+        if (ringer != "silent" && store.silentFromMac) store.silentFromMac = false
         if (!Link.isConnected) return
         val state = Protocol.SystemState(
-            ringer = ringerName(),
+            ringer = ringer,
             volume = runCatching { audio.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             volumeMax = runCatching { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             canSilence = canSilence(),
@@ -146,8 +174,7 @@ class SystemBridge(private val context: Context) {
                 runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
             },
             unlocked = unlocked,
-            dnd = runCatching { notifications.currentInterruptionFilter }.getOrDefault(NotificationManager.INTERRUPTION_FILTER_ALL)
-                .let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN },
+            dnd = doNotDisturb() && !store.silentFromMac,
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }
@@ -155,7 +182,7 @@ class SystemBridge(private val context: Context) {
     /** One `system_control` from the Mac. Ringer and volume report back, so the Mac sees the result. */
     fun control(msg: JSONObject) {
         when (msg.optString("cmd")) {
-            "ringer" -> setRinger(msg.optString("mode"))
+            "ringer" -> setRinger(msg.optString("mode"), msg.optBoolean("temporary"))
             "volume" -> setVolume(msg.optInt("level", -1), msg.optString("stream", "music"))
             "dnd" -> setDnd(msg.optBoolean("on"))
             "test_notification" -> testNotification()
@@ -163,29 +190,39 @@ class SystemBridge(private val context: Context) {
         }
     }
 
-    private fun setRinger(mode: String) {
+    private fun setRinger(mode: String, temporary: Boolean) {
         val value = when (mode) {
             "normal" -> AudioManager.RINGER_MODE_NORMAL
             "vibrate" -> AudioManager.RINGER_MODE_VIBRATE
             "silent" -> AudioManager.RINGER_MODE_SILENT
             else -> return
         }
+        // Android turns Do Not Disturb on along with silence. Reported, it would turn the Mac's own on.
+        // Noted first: the filter changes a moment after the ringer, and [report] forgets it if refused.
+        if (mode == "silent" && !doNotDisturb()) store.silentFromMac = true
         // Both silencing and coming back out of silence go through the Do Not Disturb policy on
         // recent Android versions, so the failure is caught rather than assumed away.
-        runCatching { audio.ringerMode = value }
-            .onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
+        runCatching {
+            val now = audio.ringerMode
+            audio.ringerMode = value
+            store.ringerLoan = RingerLoan.after(store.ringerLoan, now, value, temporary)
+        }.onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
         report()
     }
 
     /**
      * Since Android 15 this is a mode of AndroMac's own: turning it off never ends the Do Not Disturb
-     * the user, a schedule or another app has on.
+     * the user, a schedule or another app has on. One that is on already is left alone, or AndroMac's
+     * would go on behind it after the user turns theirs off.
      */
     private fun setDnd(on: Boolean) {
+        if (on && doNotDisturb() && !store.silentFromMac) return
         runCatching {
             notifications.setInterruptionFilter(
                 if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL
             )
+            store.dndFromMac = on
+            if (on) store.silentFromMac = false
         }.onFailure { Log.i(Link.TAG, "Do Not Disturb change refused: ${it.message}") }
         report()
     }
@@ -274,12 +311,23 @@ class SystemBridge(private val context: Context) {
         )
     }
 
+    private fun doNotDisturb(): Boolean =
+        runCatching { notifications.currentInterruptionFilter }.getOrDefault(NotificationManager.INTERRUPTION_FILTER_ALL)
+            .let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN }
+
+    /** Ended on the phone: one turned on there later is the owner's own, not for [endDnd]. */
+    private fun forgetEndedDnd() {
+        if (store.dndFromMac && !doNotDisturb()) store.dndFromMac = false
+    }
+
     /** `Settings.Global.ADB_WIFI_ENABLED` is hidden but marked readable, so any app may read it. */
     private fun wirelessDebugging(): Boolean = runCatching {
         Settings.Global.getInt(context.contentResolver, ADB_WIFI_ENABLED, 0) == 1
     }.getOrDefault(false)
 
-    private fun ringerName(): String = when (runCatching { audio.ringerMode }.getOrNull()) {
+    private fun ringer(): Int? = runCatching { audio.ringerMode }.getOrNull()
+
+    private fun ringerName(): String = when (ringer()) {
         AudioManager.RINGER_MODE_SILENT -> "silent"
         AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
         else -> "normal"
@@ -294,6 +342,32 @@ class SystemBridge(private val context: Context) {
         private const val NOTIF_TEST = 7
         /** It has done its job the moment it reaches the Mac; it should not linger in the shade. */
         private const val TEST_TIMEOUT_MS = 30_000L
+
+        /**
+         * Ends the Do Not Disturb the Mac turned on here. Called without a link, once no "off" can
+         * come over it: a report on it would read as the owner's choice and end the Mac's Focus too.
+         */
+        fun endDnd(context: Context) {
+            val store = Store(context)
+            if (!store.dndFromMac) return
+            store.dndFromMac = false
+            runCatching {
+                context.getSystemService(NotificationManager::class.java)
+                    .setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+            }.onFailure { Log.i(Link.TAG, "Do Not Disturb change refused: ${it.message}") }
+        }
+
+        /** Puts the ringer back to what it was before the Mac silenced it for a call, if nobody moved it since. */
+        fun giveBackRinger(context: Context) {
+            val store = Store(context)
+            val loan = store.ringerLoan ?: return
+            store.ringerLoan = null
+            val audio = context.getSystemService(AudioManager::class.java)
+            runCatching { if (audio.ringerMode == loan.set) audio.ringerMode = loan.before }
+                .onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
+        }
+
+        private const val RINGER_RETURN_MS = 5 * 60_000L
 
         /** Survives a reconnect made while the phone is locked. */
         @Volatile private var unlocked: Long? = null

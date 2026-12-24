@@ -12,6 +12,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 /** Seed #00658B, used where dynamic colour does not exist (before Android 12) and as the light/dark base. */
 private val LightScheme = lightColorScheme(
@@ -63,6 +65,13 @@ private val DarkScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF303539),
 )
 
+/** Material's own radii with a smoother corner; pills and circles stay as they are. */
+private val Rounded = Shapes(
+    extraSmall = ContinuousCornerShape(4.dp), small = ContinuousCornerShape(8.dp), medium = ContinuousCornerShape(12.dp),
+    large = ContinuousCornerShape(16.dp), largeIncreased = ContinuousCornerShape(20.dp), extraLarge = ContinuousCornerShape(28.dp),
+    extraLargeIncreased = ContinuousCornerShape(32.dp), extraExtraLarge = ContinuousCornerShape(48.dp),
+)
+
 /** Link state colours: they mean something, so they do not follow the wallpaper. */
 @Immutable
 class StatusColors(val ok: Color, val pending: Color, val idle: Color)
@@ -81,6 +90,6 @@ fun AndroMacTheme(content: @Composable () -> Unit) {
     val status = if (dark) StatusColors(Color(0xFF6DD58C), Color(0xFFFFB95A), Color(0xFF8A9298))
     else StatusColors(Color(0xFF1E7A3C), Color(0xFF8B5000), Color(0xFF6F7980))
     androidx.compose.runtime.CompositionLocalProvider(LocalStatusColors provides status) {
-        MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), content = content)
+        MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), shapes = Rounded, content = content)
     }
 }

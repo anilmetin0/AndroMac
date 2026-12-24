@@ -10,20 +10,28 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -73,6 +81,7 @@ import dev.andromac.core.Protocol
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
+import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 import kotlin.math.roundToInt
@@ -174,8 +183,11 @@ class MacControlActivity : ComponentActivity() {
                 )
             },
         ) { inner ->
+            // A swipe that starts at the very edge is Android's Back, not the trackpad's.
+            val sides = WindowInsets.systemGestures.exclude(WindowInsets.safeDrawing)
+                .union(WindowInsets(left = AndroMacSpacing.screen, right = AndroMacSpacing.screen)).only(WindowInsetsSides.Horizontal)
             Column(
-                Modifier.padding(inner).fillMaxSize().padding(horizontal = AndroMacSpacing.screen).padding(bottom = AndroMacSpacing.l),
+                Modifier.padding(inner).fillMaxSize().padding(sides.asPaddingValues()).padding(bottom = AndroMacSpacing.l),
                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
             ) {
                 when {
@@ -322,24 +334,37 @@ class MacControlActivity : ComponentActivity() {
             val volume = state.volume
             if (volume == null) Text(stringResource(R.string.control_no_volume), style = MaterialTheme.typography.bodyMedium)
             else {
-                // The finger leads while it is down; the Mac's answers would pull the thumb back.
+                // The finger leads while it is down, and a moment longer: the Mac's answers to the values
+                // it passed are still on their way, and would pull the thumb back.
                 var dragged by remember { mutableStateOf<Float?>(null) }
+                var released by remember { mutableStateOf(false) }
+                LaunchedEffect(released) {
+                    if (!released) return@LaunchedEffect
+                    delay(500)
+                    dragged = null
+                    released = false
+                }
                 val label = stringResource(R.string.control_volume)
+                val shown by animateFloatAsState(volume.toFloat(), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "volume")
                 Slider(
-                    value = dragged ?: volume.toFloat(), valueRange = 0f..100f,
+                    value = dragged ?: shown, valueRange = 0f..100f,
                     onValueChange = { value ->
                         if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
                         dragged = value
+                        released = false
                     },
                     onValueChangeFinished = {
                         dragged?.let { expect { copy(volume = it.roundToInt()) } }
-                        dragged = null
+                        released = true
                     },
                     modifier = Modifier.weight(1f).semantics { contentDescription = label },
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+        FlowRow(
+            maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+        ) {
             for ((cmd, icon, label) in listOf(
                 Triple("display_off", R.drawable.ic_bedtime, R.string.control_display_off),
                 Triple("lock", R.drawable.ic_lock, R.string.control_lock),

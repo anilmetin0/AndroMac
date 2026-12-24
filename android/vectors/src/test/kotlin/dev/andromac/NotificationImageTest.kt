@@ -71,6 +71,17 @@ class NotificationImageTest {
     }
 
     @Test
+    fun anotherMacHasNoneOfThePictures() {
+        val sent = NotificationImage.Sent()
+        assertTrue(sent.changedMac(byteArrayOf(1)))
+        assertTrue(sent.isNew("k", "a"))
+        assertFalse(sent.changedMac(byteArrayOf(1)))    // a reconnect does not send them all again
+        assertFalse(sent.isNew("k", "a"))
+        assertTrue(sent.changedMac(byteArrayOf(2)))
+        assertTrue(sent.isNew("k", "a"))
+    }
+
+    @Test
     fun notificationIncludesPhoneUseAndIdentifiesCalls() {
         for (active in listOf(false, true)) {
             val packet = Protocol.notification(

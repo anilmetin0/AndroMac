@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -108,7 +109,7 @@ private fun Context.shareMacApp() = startActivity(
 private const val SEARCH_PAUSE_MS = 5_000L
 
 @Composable
-fun ConnectionGuide(initial: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
+fun ConnectionGuide(initial: GuideState, onHelp: () -> Unit, modifier: Modifier = Modifier, showHeader: Boolean = true) {
     val context = LocalContext.current
     var state by remember(initial) { mutableStateOf(initial) }
     // Looks for the Mac while the guide is in front, so that its first step tells the truth before
@@ -131,7 +132,7 @@ fun ConnectionGuide(initial: GuideState, onHelp: () -> Unit, showHeader: Boolean
             delay(SEARCH_PAUSE_MS)
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
         if (showHeader) SectionHeader(stringResource(R.string.onboarding_title))
         GroupCard {
             // Whoever started on the phone has nothing on the Mac to open yet.

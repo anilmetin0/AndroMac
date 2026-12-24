@@ -5,7 +5,6 @@
 package dev.andromac.ui
 
 import android.app.Activity
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -79,7 +78,7 @@ class ClipHelperActivity : Activity() {
                 val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
                 val ok = runCatching {
                     getSystemService(ClipboardManager::class.java)
-                        .setPrimaryClip(ClipData.newPlainText("AndroMac", text))
+                        .setPrimaryClip(ClipboardBridge.clipFromMac(text, intent.getBooleanExtra(EXTRA_SENSITIVE, false)))
                 }.isSuccess
                 ClipboardBridge.lastFromMac = text
                 finishQuietly(if (ok) R.string.clip_pasted else R.string.clip_offline)
@@ -95,13 +94,14 @@ class ClipHelperActivity : Activity() {
         fun getIntent(ctx: Context, quiet: Boolean = false): Intent =
             base(ctx).putExtra(EXTRA_MODE, MODE_GET).putExtra(EXTRA_QUIET, quiet)
 
-        fun putIntent(ctx: Context, text: String): Intent =
-            base(ctx).putExtra(EXTRA_MODE, MODE_PUT).putExtra(EXTRA_TEXT, text)
+        fun putIntent(ctx: Context, text: String, sensitive: Boolean): Intent =
+            base(ctx).putExtra(EXTRA_MODE, MODE_PUT).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_SENSITIVE, sensitive)
     }
 }
 
 private const val EXTRA_MODE = "mode"
 private const val EXTRA_TEXT = "text"
+private const val EXTRA_SENSITIVE = "sensitive"
 private const val EXTRA_QUIET = "quiet"
 private const val MODE_GET = "get"
 private const val MODE_PUT = "put"

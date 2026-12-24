@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,10 +30,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -73,7 +72,8 @@ fun ConnectionCard(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dot by animateColorAsState(state.dot, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "dot")
+    // Read while drawing: the card is not composed again for every frame of the colour.
+    val dot = animateColorAsState(state.dot, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "dot")
     val body: @Composable () -> Unit = {
         Column(
             Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(
@@ -93,7 +93,7 @@ fun ConnectionCard(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
                         if (state.busy) LoadingIndicator(Modifier.size(20.dp).clearAndSetSemantics {}, color = colors.primary)
-                        else Box(Modifier.size(AndroMacSpacing.s).clip(CircleShape).background(dot))
+                        else Box(Modifier.size(AndroMacSpacing.s).drawBehind { drawCircle(dot.value) })
                         Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer)
                     }
                     state.detail?.let {

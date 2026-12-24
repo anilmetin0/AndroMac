@@ -12,6 +12,8 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.text.format.DateUtils
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -142,11 +144,6 @@ class UpdateSettingsActivity : ComponentActivity() {
                             SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
                                 subtitle = stringResource(R.string.update_ready), enabled = state.days > 0)
                         }
-                    }
-                }
-                item { SectionHeader(stringResource(R.string.settings_advanced)) }
-                item {
-                    GroupCard {
                         item {
                             SwitchRow(stringResource(R.string.update_beta), state.beta, {
                                 betaUpdates = it
@@ -436,6 +433,7 @@ fun Activity.runUpdateCheckIfDue(store: Store, done: () -> Unit): Boolean {
 fun Context.updateInBackgroundIfDue(store: Store) {
     if (!store.updateCheck || checksInFlight > 0 || !Updater.idle) return
     if (!UpdateCheck.due(store.updateLastCheck, System.currentTimeMillis(), store.updateDays)) return
+    if (failedAt != 0L && SystemClock.elapsedRealtime() - failedAt < DateUtils.HOUR_IN_MILLIS) return
     val beta = betaUpdates
     val version = currentVersion(); val build = currentBuild(); val commit = currentCommit()
     checksInFlight++
@@ -443,6 +441,7 @@ fun Context.updateInBackgroundIfDue(store: Store) {
         android.os.Handler(mainLooper).post {
             checksInFlight--
             // Up to date (null) is an answer too: without it every reconnect would ask GitHub again.
+            failedAt = if (result.isFailure) SystemClock.elapsedRealtime() else 0
             if (result.isFailure || beta != betaUpdates) return@post
             val release = result.getOrNull()
             lastFound = release
@@ -460,6 +459,9 @@ fun Context.updateInBackgroundIfDue(store: Store) {
         }
     }
 }
+
+/** When [updateInBackgroundIfDue] last got no answer: a link that drops often must not ask on each return. */
+private var failedAt = 0L
 
 /** The release [updateInBackgroundIfDue] last put in a notification, so a day later it is not said again. */
 private var announcedLabel: String? = null

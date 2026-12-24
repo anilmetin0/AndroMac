@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
 package dev.andromac.net
 
 import android.content.Context
@@ -13,6 +17,7 @@ import computer.iroh.presetN0
 import dev.andromac.core.Crypto
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.core.Store
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -37,8 +42,9 @@ internal object Remote {
     private fun secret(identity: PrivateKey) = Crypto.hkdf(ByteArray(32), identity.encoded, "AndroMac iroh", 32)
 
     /** This phone's iroh key as hex, which the Mac lets in. */
-    fun id(identity: PrivateKey): String? = runCatching {
-        SecretKey.fromBytes(secret(identity)).use { key -> key.public().use { it.toBytes().toHexString() } }
+    fun id(store: Store): String? = store.remoteId ?: runCatching {
+        SecretKey.fromBytes(secret(store.identity().first)).use { key -> key.public().use { it.toBytes().toHexString() } }
+            .also { store.remoteId = it }
     }.getOrElse { Log.w(Link.TAG, "iroh is not available", it); null }
 
     fun dial(context: Context, mac: Protocol.Remote, identity: PrivateKey): Socket? {

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -29,20 +30,27 @@ class NotificationSettingsActivity : ComponentActivity() {
     private var on by mutableStateOf(false)
     private var silent by mutableStateOf(false)
     private var onlyLocked by mutableStateOf(false)
+    private var tick by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        on = store.syncNotifications
+        on = mirrored()
         silent = store.syncSilentNotifications
         onlyLocked = store.onlyWhenLocked
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.sync_notifications), on, { on = it; store.syncNotifications = it }, subtitle = stringResource(R.string.home_notifications_note)) }
+                        item { SwitchRow(stringResource(R.string.sync_notifications), on, {
+                            store.syncNotifications = it
+                            if (it) grant(Permission.NOTIFICATION_ACCESS)
+                            on = mirrored()
+                        }, subtitle = stringResource(R.string.home_notifications_note)) }
                     }
                 }
+                item { SectionHeader(stringResource(R.string.sms_access)) }
+                item { GroupCard { permissionRows(listOf(Permission.NOTIFICATION_ACCESS), tick) } }
                 item { SectionHeader(stringResource(R.string.notif_section_apps)) }
                 item {
                     GroupCard {
@@ -61,8 +69,13 @@ class NotificationSettingsActivity : ComponentActivity() {
         }
     }
 
+    /** As on the main screen: without the access nothing is sent, so the switch is off. */
+    private fun mirrored() = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this)
+
     override fun onResume() {
         super.onResume()
+        on = mirrored()
+        tick++
         appFilter = store.appFilterSummary(this)
     }
 }

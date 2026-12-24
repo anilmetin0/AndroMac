@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.LocaleList
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.ui.Permission
 
 /**
  * The apps the launcher shows, for the Mac's Apps page, where a click opens one in a window
@@ -20,9 +21,21 @@ object LauncherApps {
     private var locales: LocaleList? = null
     private var sequence = 0
 
+    /** The Mac that asked before the list may be read. */
+    @Volatile private var owedTo: ByteArray? = null
+
+    /** Answers the Mac once notification access is granted: its disclosure is where the user is told of this list. */
     fun send(ctx: Context) {
         val app = ctx.applicationContext
+        val allowed = Permission.NOTIFICATION_ACCESS.granted(app)
+        owedTo = if (allowed) null else Link.macKey
+        if (!allowed) return
         Thread { Link.send(Protocol.launcherApps(list(app))) }.start()
+    }
+
+    /** Notification access was just granted, or the listener came back. */
+    fun allowed(ctx: Context) {
+        if (owedTo?.contentEquals(Link.macKey) == true) send(ctx)
     }
 
     /**

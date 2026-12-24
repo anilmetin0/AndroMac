@@ -20,6 +20,7 @@ import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.FindPhone
+import dev.andromac.feature.SystemBridge
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
@@ -29,7 +30,6 @@ import org.json.JSONObject
 import java.io.File
 import java.security.KeyStore
 import java.security.PrivateKey
-import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -86,7 +86,7 @@ class Store(context: Context) {
         val kp = Crypto.generateKeyPair()
         val pubBytes = Crypto.encodePublic(kp.public)
         val privBytes = Crypto.encodePrivate(kp.private)
-        val edit = prefs.edit().putString(K_PUB, b64(pubBytes))
+        val edit = prefs.edit().putString(K_PUB, b64(pubBytes)).remove(K_REMOTE_ID)
         val sealed = wrap(privBytes)
         // Some devices have a broken Keystore; there we fall back to plaintext rather than lose the identity.
         if (sealed != null) edit.putString(K_PRIV_WRAPPED, b64(sealed)).remove(K_PRIV)
@@ -142,6 +142,7 @@ class Store(context: Context) {
         set(v) = prefs.edit().apply {
             if (v == null) remove(K_PEER_KEY) else putString(K_PEER_KEY, b64(v))
             remove(K_PREVIOUS_MAC)
+            remove(K_FORGOTTEN_BY)
         }.apply()
 
     var pairedName: String
@@ -331,6 +332,19 @@ class Store(context: Context) {
     fun forget(mac: SavedMac) = synchronized(LOCK) {
         writeMacs(savedMacs.filter { it.key != mac.key })
         if (mac.key == prefs.getString(K_PEER_KEY, null)) unpair()
+    }
+
+    /** The Mac that said it no longer knows this phone, until another one is in use. */
+    val forgottenBy: String? get() = prefs.getString(K_FORGOTTEN_BY, null)
+
+    /** The Mac with [key] no longer knows this phone: as if it was removed here. On to the one seen last, if there is another. */
+    fun forgottenBy(key: ByteArray) = synchronized(LOCK) {
+        val id = b64(key)
+        val mac = savedMacs.firstOrNull { it.key == id } ?: return@synchronized
+        forget(mac)
+        if (isPaired) return@synchronized
+        val next = savedMacs.maxByOrNull { it.lastSeen }
+        if (next != null) activate(next) else prefs.edit().putString(K_FORGOTTEN_BY, mac.name).apply()
     }
 
     /** Clears the active slot for a new pairing, keeping the current Mac saved and in mind. */
@@ -535,35 +549,35 @@ class Store(context: Context) {
             if (v < 0) remove(K_ALARM_VOLUME) else putInt(K_ALARM_VOLUME, v)
         }.apply()
 
+    /** The Mac turned Do Not Disturb on here and has not turned it off. Kept, for the same reason. */
+    var dndFromMac: Boolean
+        get() = prefs.getBoolean(K_DND_FROM_MAC, false)
+        set(v) = prefs.edit().putBoolean(K_DND_FROM_MAC, v).apply()
+
+    /** The ringer to put back after a call on the Mac, null when nothing is owed. Kept, for the same reason. */
+    var ringerLoan: RingerLoan?
+        get() = prefs.getString(K_RINGER_LOAN, null)?.split(SEP)?.map(String::toInt)?.let { (before, set) -> RingerLoan(before, set) }
+        set(v) = prefs.edit().putString(K_RINGER_LOAN, v?.run { "$before$SEP$set" }).apply()
+
+    /** The Mac set the ringer to silent, with which Android turns Do Not Disturb on by itself. */
+    var silentFromMac: Boolean
+        get() = prefs.getBoolean(K_SILENT_FROM_MAC, false)
+        set(v) = prefs.edit().putBoolean(K_SILENT_FROM_MAC, v).apply()
+
     // --- connection ---
 
     /**
-     * Reconnect on its own whenever the Mac is reachable. Default ON. Off, the link waits for
-     * "Connect now": the phone-side twin of the Mac's Disconnect.
+     * When Connect was last tapped here; 0 if never. A Mac from before 1.13 still has an auto-connect
+     * switch and lets the newer side win (PROTOCOL §3); on this side it is always on.
      */
-    var autoConnect: Boolean
-        // Always on since 1.13: a phone kept away was the usual reason copies stopped arriving.
-        get() = true
-        set(@Suppress("UNUSED_PARAMETER") v) = adoptAutoConnect(true, System.currentTimeMillis())
+    var autoConnectChanged: Long
+        get() = prefs.getLong(K_AUTO_CONNECT_CHANGED, 0)
+        set(v) = prefs.edit().putLong(K_AUTO_CONNECT_CHANGED, v).apply()
 
-    /** When the switch last changed, here or on the Mac; 0 if never. The newer side wins (PROTOCOL §3). */
-    val autoConnectChanged: Long get() = prefs.getLong(K_AUTO_CONNECT_CHANGED, 0)
-
-    /**
-     * The Mac's switch against ours, by the rule the Mac applies too (PROTOCOL §3): the newer change
-     * wins, and with neither newer, off does. Taken with the Mac's time, so both sides agree on when
-     * it happened. A time past tomorrow is a broken clock and counts as tomorrow; kept as it came,
-     * it would win every sync after it.
-     */
-    fun syncAutoConnect(on: Boolean, changed: Long) {
-        if (on == autoConnect) return
-        val theirs = changed.coerceIn(0, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
-        val mine = autoConnectChanged
-        if (on && (theirs > mine)) adoptAutoConnect(true, theirs)
-    }
-
-    private fun adoptAutoConnect(on: Boolean, changed: Long) =
-        prefs.edit().putBoolean(K_AUTO_CONNECT, on).putLong(K_AUTO_CONNECT_CHANGED, changed).apply()
+    /** This phone's iroh key as hex, kept so that a link at home does not load iroh to say it. */
+    var remoteId: String?
+        get() = prefs.getString(K_REMOTE_ID, null)
+        set(v) = prefs.edit().putString(K_REMOTE_ID, v).apply()
 
     // --- file transfer ---
 
@@ -756,6 +770,10 @@ class Store(context: Context) {
         const val K_CLIP_NOTIFY = "clip_notify"
         const val K_CLIP_SENSITIVE = "clip_skip_sensitive"
         const val K_ALARM_VOLUME = "find_alarm_volume"
+        const val K_DND_FROM_MAC = "dnd_from_mac"
+        const val K_SILENT_FROM_MAC = "silent_from_mac"
+        const val K_RINGER_LOAN = "ringer_loan"
+        const val K_FORGOTTEN_BY = "forgotten_by"
         const val K_UPDATE_CHECK = "update_check"
         const val K_UPDATE_DAYS = "update_days"
         const val K_UPDATE_LAST = "update_last_check"
@@ -769,7 +787,7 @@ class Store(context: Context) {
         const val K_PERM_DISMISSED = "permissions_dismissed"
         const val K_PERM_ASKED = "permissions_asked"
         const val K_ONBOARDING_DONE = "onboarding_done"
-        const val K_AUTO_CONNECT = "auto_connect"
+        const val K_REMOTE_ID = "remote_id"
         const val K_AUTO_CONNECT_CHANGED = "auto_connect_changed"
         const val K_FILE_TRANSFER = "file_transfer"
         const val K_FILE_AUTO_ACCEPT = "file_auto_accept"
@@ -823,6 +841,8 @@ class Store(context: Context) {
             val app = activity.applicationContext
             app.stopService(Intent(app, LinkService::class.java))
             FindPhone.restoreAlarmVolume(app)    // before its record goes with the prefs
+            SystemBridge.endDnd(app)             // likewise
+            SystemBridge.giveBackRinger(app)
             ClipHistory.clear()
             Updater.cancel(app)
             runCatching { KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(WRAP_ALIAS) }
