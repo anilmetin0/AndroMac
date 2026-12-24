@@ -248,8 +248,11 @@ leaves the files where they are.
 
 ### Bluetooth calls
 
-The Mac handles calls over Bluetooth, so the phone has to be paired with it once. AndroMac can do
-that for you:
+You see who is calling on the Mac as soon as the phone is connected and has notification access.
+**Answer**, **Decline** and **Hang up** work from there over Wi-Fi, and you talk on the phone.
+
+To talk through the Mac, its microphone and speakers need Bluetooth, so the phone has to be paired with
+it once. AndroMac can do that for you:
 
 1. On the phone, allow **Calls on your Mac** (Nearby devices) in Settings → Features or Settings →
    Permissions.
@@ -264,7 +267,7 @@ Nothing pairs until you tap that notification, so a Mac cannot pair the phone wi
 Pairing gives up after two minutes; **Connect** starts it again. You can also pair the phone by hand in
 macOS Bluetooth settings, and AndroMac finds it there.
 
-An incoming call appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
+The phone's Bluetooth has to be on. An incoming call then appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
 [live activity](#live-activities), and in the panel. Answer on the Mac and you talk through its microphone
 and speakers, or the headset chosen in the Mac's Sound settings. The card shows who it is and how long the
 call has lasted, with **Mute**, **On this Mac** to move the sound between the Mac and the phone, a

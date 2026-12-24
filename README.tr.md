@@ -34,7 +34,7 @@ Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https:/
 - **Ekran yansıtma** — [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
 - **Telefon uygulamaları Mac’te** — Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaçını. Telefonun ekranı bu sırada boşta kalır.
 - **Canlı Etkinlikler** — Telefondaki zamanlayıcı, yol tarifi ya da teslimat Mac’in menü çubuğunda kendiliğinden belirir, bitince kaybolur.
-- **Aramalar ve ses** — Bluetooth ile aramaları yanıtla veya reddet. Görüşme sesinin Mac’e aktarılması sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
+- **Aramalar ve ses** — Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Mac üzerinden konuşmak Bluetooth ister ve sistem desteğine bağlıdır. Müzik ve ses düzeyini de Mac’ten yönet.
 - **Mac’in kumandası** — Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
 - **Cihazlar** — Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan izle ve bulamadığın telefonu çaldır.
 

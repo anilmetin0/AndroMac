@@ -507,13 +507,14 @@ actions without removing the history entry.
  "actions":[{"title":"Pause","reply":false}]}
 {"t":"live_remove","id":"0|com.google.android.deskclock|1|null|10166"}
 ```
-Something under way on the phone: a timer, a route, a delivery. The Mac shows it in the
+Something under way on the phone: a timer, a route, a delivery, a call. The Mac shows it in the
 menu bar until `live_remove` or the end of the session. After a reconnect the phone sends
 everything still under way again. Empty fields are left out.
 
 - **What qualifies.** An ongoing notification that Android promoted to a Live Update
   (`FLAG_PROMOTED_ONGOING`, Android 16 and later), or one with a chronometer, the category `navigation`, `stopwatch` or `workout`, or One UI's own live extras
-  (`android.ongoingActivityNoti.style`, which Samsung's clock uses instead of a chronometer). Group summaries, calls, media players,
+  (`android.ongoingActivityNoti.style`, which Samsung's clock uses instead of a chronometer). A call (category `call`)
+  qualifies too. Group summaries, media players,
   AndroMac's own notifications, app stores, the system's download manager and `service` notifications
   that were not promoted never qualify. A progress bar alone does not either.
   `FLAG_LOCAL_ONLY` is not looked at here: clocks set it on timers with a watch in mind.
@@ -521,9 +522,14 @@ everything still under way again. Empty fields are left out.
 - `timer.ms` is what the timer reads at the moment of sending, so the two clocks need not agree.
   `down` marks a countdown, which goes below zero once it is over. The Mac counts on by itself;
   with `"paused":true` it does not.
+- `call` is `ringing` or `ongoing`, and missing for anything else. A ringing call is also sent as a
+  `notification` with `"call":true`, taken back with `notification_remove` when somebody picks up.
+  `actions[i].call` is `end` or `answer` for the two buttons Android's `CallStyle` adds, which the Mac
+  draws in red and green. Answering, declining and hanging up need no Bluetooth. While
+  the phone is connected for calls over Bluetooth the Mac shows that one instead, which brings the sound.
 - `short` is the text of Android's own status bar chip, at most 24 characters.
 - `actions` work as in `notification`: the index goes back in `notification_action`.
-- **Title only** sends `app`, `pkg`, `progress` and `timer`, and nothing else. **Off** sends nothing.
+- **Title only** sends `app`, `pkg`, `progress`, `timer` and `call`, and nothing else. **Off** sends nothing.
   The silent and lock filters do not apply: this is a state, not an alert.
 
 ### `app_modes`, Android → macOS
@@ -653,7 +659,7 @@ the one it asked.
 ```
 The active media session on the phone (`MediaSessionManager`, which comes with the notification
 access permission). It is sent only when the track, title, artist or playback state changes,
-with a 300 ms coalescing window (40 ms for play and pause within 2 s of a `media_control`), and
+with a 100 ms coalescing window (40 ms for play and pause within 2 s of a `media_control`), and
 identical content is not sent twice. If media sync is switched off
 (`sync_media`), nothing is sent at all.
 
@@ -886,7 +892,8 @@ These rules are part of the protocol, and both implementations must follow them:
    phone is on the Mac's network, the ceiling is 60s.
 6. The notification filter and content redaction run on the phone. A notification from an app the
    user switched off is dropped there and never sent, because filtering it on macOS would wake
-   the radio for nothing. Filter order on the phone: structural (group summary, ongoing,
+   the radio for nothing. Filter order on the phone: structural (group summary, ongoing unless it
+   is a ringing call,
    foreground service, `LOCAL_ONLY`, non-dismissible, our own notifications, the default-off
    package list), then app tier, then channel importance < DEFAULT (if the silent switch is off),
    then whether there is a connection, then "only while the phone is locked", then empty title
@@ -895,9 +902,10 @@ These rules are part of the protocol, and both implementations must follow them:
 7. App icons are sent once per package for their lifetime (`icon_request` / `app_icon`). A
    notification's picture (`img`) goes only for the full tier, only when it changed for that
    notification, and never above 96 KiB.
-8. Sending a new notification is delayed by 100 ms and an updated one by 300 ms. Apps can update a notification several times per
-   second (download percentage, a "typing" indicator). Repeats inside the window collapse into a
-   single send, and anything deleted before the window closes is never sent.
+8. Sending a notification is delayed by 100 ms, and by 300 ms while it is being updated faster than
+   that. Apps can update a notification several times per second (download percentage, a "typing"
+   indicator). Repeats inside the window collapse into a single send, and anything deleted before the
+   window closes is never sent.
 9. Existing notifications sent when the connection comes up are marked `silent=true`, so a
    connect does not flood the Mac with banners. Notifications re-posted with identical content
    are sent `silent` as well.
@@ -915,8 +923,8 @@ These rules are part of the protocol, and both implementations must follow them:
     when the phone's own ringer or volume changes (a broadcast and a settings observer). The Mac
     never asks for it, and `clipboard_request` is sent only when the user opens the panel or
     presses the button.
-14. A live activity is sent when it starts, changes or ends, 300 ms after the change and at most once
-    every 2 s for each one, except 40 ms after one of its buttons was pressed on the Mac. A running
+14. A live activity is sent when it starts, changes or ends, 100 ms after the change and at most once
+    every 2 s for each one, except 40 ms after someone paused, resumed or changed it, on either side. A running
     timer is one message: the Mac counts on by itself.
 
 ## 7. From another network

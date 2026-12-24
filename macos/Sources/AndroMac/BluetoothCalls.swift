@@ -518,7 +518,7 @@ struct BluetoothCallSettings: View {
                 if value { calls.setUp() } else { calls.disable() }
             }) {
                 SettingLabel(symbol: "phone", title: String(localized: "Calls on this Mac"),
-                             detail: String(localized: "See, answer and make your phone’s calls here, over Bluetooth"))
+                             detail: String(localized: "Talk on your phone’s calls through this Mac. Answering works without it"))
             }
             if on {
                 if permissions.bluetooth == .denied {
@@ -621,6 +621,27 @@ private struct DialRow: View {
     }
 }
 
+/// The red and the green round button of a call.
+struct CallButton: View {
+    let ends: Bool
+    let title: Text
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: ends ? "phone.down.fill" : "phone.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(ends ? Color.red : Color.green))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressDown())
+        .help(title)
+        .accessibilityLabel(title)
+    }
+}
+
 /// A call in progress or coming in: who it is, how long, and its controls.
 struct CallCard: View {
     /// On the island, which is a surface of its own.
@@ -666,8 +687,8 @@ struct CallCard: View {
                     .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                round("phone.down.fill", calls.incoming ? "Decline" : "End call", .red) { calls.endCall() }
-                if calls.incoming { round("phone.fill", "Answer", .green) { calls.answer() } }
+                CallButton(ends: true, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
+                if calls.incoming { CallButton(ends: false, title: Text("Answer")) { calls.answer() } }
             }
             if calls.active {
                 HStack(spacing: Theme.Space.small) {
@@ -703,20 +724,6 @@ struct CallCard: View {
                 }
             }
         }
-    }
-
-    private func round(_ symbol: String, _ title: LocalizedStringKey, _ fill: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(fill))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressDown())
-        .help(Text(title))
-        .accessibilityLabel(Text(title))
     }
 
     private func control(_ symbol: String, _ title: LocalizedStringKey, on: Bool, help: LocalizedStringKey,

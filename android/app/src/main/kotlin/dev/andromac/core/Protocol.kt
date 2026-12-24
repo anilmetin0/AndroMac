@@ -310,12 +310,17 @@ object Protocol {
 
     /**
      * One notification action. When [reply] is true the Mac may show a text field; one that
-     * [deletes] what the notification is about never becomes its first choice.
+     * [deletes] what the notification is about never becomes its first choice. [call] says what it
+     * does to a call, so the Mac can draw it as the red or the green button.
      */
-    data class Action(val title: String, val reply: Boolean, val deletes: Boolean = false) {
-        fun json(): JSONObject = JSONObject().put("title", title).put("reply", reply)
-            .apply { if (deletes) put("deletes", true) }
+    data class Action(val title: String, val reply: Boolean, val deletes: Boolean = false, val call: CallButton? = null) {
+        fun json(): JSONObject = JSONObject().put("title", title).put("reply", reply).apply {
+            if (deletes) put("deletes", true)
+            if (call != null) put("call", call.name.lowercase(Locale.ROOT))
+        }
     }
+
+    enum class CallButton { END, ANSWER }
 
     /** The notification's picture or avatar, already encoded (PROTOCOL §5 `img`, `img_kind`). */
     class Image(val bytes: ByteArray, val kind: String) {

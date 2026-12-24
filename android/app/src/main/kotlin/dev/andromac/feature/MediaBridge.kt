@@ -191,7 +191,7 @@ class MediaBridge(context: Context, private val store: Store) {
     // ---------------------------------------------------------------- sending
 
     /**
-     * 300 ms coalescing: on a track change, metadata and state fire as separate callbacks. Play and
+     * 100 ms coalescing: on a track change, metadata and state fire as separate callbacks. Play and
      * pause of the same track, asked for on the Mac, go out almost at once.
      */
     private fun schedule() {
@@ -227,7 +227,8 @@ class MediaBridge(context: Context, private val store: Store) {
         val album = meta.text(MediaMetadata.METADATA_KEY_ALBUM)
         val media = Protocol.Media(
             active = true,
-            playing = state == PlaybackState.STATE_PLAYING,
+            // Between two songs a player buffers for a moment: that is not a pause.
+            playing = state == PlaybackState.STATE_PLAYING || state in BETWEEN && lastSent?.playing == true,
             title = title,
             artist = artist,
             album = album,
@@ -353,8 +354,12 @@ class MediaBridge(context: Context, private val store: Store) {
     }
 
     companion object {
-        private const val COALESCE_MS = 300L
+        private const val COALESCE_MS = 100L
         private const val PRESSED_MS = 40L
+        private val BETWEEN = setOf(
+            PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING, PlaybackState.STATE_SKIPPING_TO_NEXT,
+            PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM,
+        )
         /** Big enough for the panel's 2x thumbnail and its blurred backdrop. */
         private const val ART_EDGE = 256
         private const val ART_MAX_BYTES = 32 * 1024

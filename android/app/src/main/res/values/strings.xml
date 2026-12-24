@@ -96,7 +96,7 @@
     <string name="setup_overlay_title">Display over other apps</string>
     <string name="setup_overlay_note">Lets the Mac read the clipboard without a tap on the phone</string>
     <string name="setup_bt_title">Calls on your Mac</string>
-    <string name="setup_bt_note">Answer calls from your Mac over Bluetooth</string>
+    <string name="setup_bt_note">Talk on calls through your Mac</string>
     <string name="setup_sms_title">SMS</string>
     <string name="setup_sms_note">Read and send texts from your Mac</string>
     <string name="setup_contacts_title">Contacts</string>

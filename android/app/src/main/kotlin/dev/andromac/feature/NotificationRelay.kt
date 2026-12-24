@@ -5,9 +5,9 @@
 package dev.andromac.feature
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
-import android.app.KeyguardManager
 import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Intent
@@ -18,6 +18,7 @@ import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Icon
+import android.media.session.MediaSessionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +29,7 @@ import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import android.view.KeyEvent
 import dev.andromac.core.Link
 import dev.andromac.core.LiveActivity
 import dev.andromac.core.NotificationImage
@@ -77,8 +79,26 @@ class NotificationRelay : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!store.syncNotifications && !store.syncLive) return
-        handler.post { if (isLive(sbn)) scheduleLive(sbn) else schedule(sbn) }
+        handler.post {
+            if (isLive(sbn)) {
+                scheduleLive(sbn)
+                if (sbn.notification.category == Notification.CATEGORY_CALL) ring(sbn)
+            } else {
+                endLive(sbn.key)             // a finished download turns into an ordinary notification
+                schedule(sbn)
+            }
+        }
     }
+
+    /** A ringing call is an alert too, until somebody picks up here or there. */
+    private fun ring(sbn: StatusBarNotification) {
+        if (isRinging(sbn)) return schedule(sbn)
+        cancelPending(sbn.key)
+        if (lastSent.remove(sbn.key) != null) Link.send(Protocol.notificationRemove(sbn.key))
+    }
+
+    private fun isRinging(sbn: StatusBarNotification) =
+        LiveActivities.call(this, sbn.notification) == LiveActivity.Call.RINGING
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (!store.syncNotifications && !store.syncLive) return
@@ -86,6 +106,7 @@ class NotificationRelay : NotificationListenerService() {
             endLive(sbn.key)
             cancelPending(sbn.key)
             sentImages.forget(sbn.key)
+            postedAt.remove(sbn.key)
             // Do not send a removal for a notification we never sent (app turned off, silent,
             // lock filter): the Mac has no counterpart for it and it would wake the radio for nothing.
             if (lastSent.remove(sbn.key) == null) return@post
@@ -94,15 +115,16 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     /**
-     * Delays the send by [COALESCE_MS], a new one by [FIRST_MS]. Apps can update one notification
+     * Delays the send by [FIRST_MS], and by [COALESCE_MS] while an app updates one notification
      * several times per second (download percentage, typing indicator); repeats that land inside
      * this window collapse into a single send, and ones removed inside it are never sent. Saves
      * both noise and radio time.
      */
     private fun schedule(sbn: StatusBarNotification) {
-        endLive(sbn.key)             // a finished download turns into an ordinary notification
         if (!store.syncNotifications) return
-        val wait = if (sbn.key in pending || sbn.key in lastSent) COALESCE_MS else FIRST_MS
+        val now = SystemClock.elapsedRealtime()
+        val before = postedAt.put(sbn.key, now)
+        val wait = if (before != null && now - before < COALESCE_MS) COALESCE_MS else FIRST_MS
         cancelPending(sbn.key)
         stayAwake(sbn, wait)
         val task = Runnable {
@@ -221,6 +243,8 @@ class NotificationRelay : NotificationListenerService() {
      */
     private fun scheduleLive(sbn: StatusBarNotification) {
         if (!store.syncLive) return
+        val shape = LiveActivities.shape(sbn.notification)
+        if (liveShapes.put(sbn.key, shape).let { it != null && it != shape }) hurryLive(sbn.key)
         liveWaiting[sbn.key]?.let { it.newest = sbn; return }
         val waiting = Waiting(sbn).also { liveWaiting[sbn.key] = it }
         val wait = LiveActivity.wait(live[sbn.key]?.second, SystemClock.elapsedRealtime())
@@ -228,7 +252,7 @@ class NotificationRelay : NotificationListenerService() {
         handler.postDelayed({ if (liveWaiting.remove(sbn.key, waiting)) sendLive(waiting.newest) }, wait)
     }
 
-    /** A button was pressed on the Mac: what it changes goes out at once, not after [LiveActivity.MIN_GAP_MS]. */
+    /** A person did something, here or on the Mac: what it changes goes out at once, not after [LiveActivity.MIN_GAP_MS]. */
     private fun hurryLive(key: String) {
         live.computeIfPresent(key) { _, (activity, _) -> activity to 0L }
         liveWaiting.remove(key)?.let { scheduleLive(it.newest) }
@@ -250,6 +274,7 @@ class NotificationRelay : NotificationListenerService() {
 
     private fun endLive(key: String) {
         liveWaiting.remove(key)
+        liveShapes.remove(key)
         if (live.remove(key) != null) Link.send(Protocol.liveRemove(key))
     }
 
@@ -356,6 +381,8 @@ class NotificationRelay : NotificationListenerService() {
         if (sbn.packageName == packageName && sbn.notification.channelId != SystemBridge.CHANNEL_TEST) {
             return false
         }
+        // A call that rings is marked as ongoing and often as this phone's own.
+        if (isRinging(sbn)) return true
         val flags = sbn.notification.flags
         // FLAG_LOCAL_ONLY: an app sets it to say "do not carry this to another device".
         val noisy = Notification.FLAG_GROUP_SUMMARY or
@@ -394,6 +421,9 @@ class NotificationRelay : NotificationListenerService() {
     private val live = HashMap<String, Pair<LiveActivity, Long>>()
     private class Waiting(var newest: StatusBarNotification)
     private val liveWaiting = HashMap<String, Waiting>()
+    private val liveShapes = HashMap<String, Any>()
+    /** When each notification was last posted, to tell a second message from a redraw. */
+    private val postedAt = HashMap<String, Long>()
 
     companion object {
         private const val COALESCE_MS = 300L
@@ -485,13 +515,34 @@ class NotificationRelay : NotificationListenerService() {
                 val bundle = Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, reply) } }
                 RemoteInput.addResultsToIntent(inputs, intent, bundle)
                 action.actionIntent.send(this, 0, intent)
-            } else {
+            } else if (!(answersCall(sbn, index) && pickUp())) {
                 action.actionIntent.send()
             }
             hurryLive(key)
         } catch (e: Exception) {
             Log.w(Link.TAG, "notification action failed", e)
         }
+    }
+
+    /**
+     * Only the phone's own Answer: a button beside it, such as a text instead, must not pick the
+     * call up, and another app's call is not the one the system's call service holds.
+     */
+    private fun answersCall(sbn: StatusBarNotification, index: Int) = Build.VERSION.SDK_INT >= 31 &&
+        LiveActivities.callButton(sbn.notification, index) == Protocol.CallButton.ANSWER &&
+        sbn.notification.actions[index].actionIntent.isActivity &&
+        LiveActivities.cameWithPhone(this, sbn.packageName)
+
+    /**
+     * A dialer's Answer opens its own screen, which Android does not let an app do from the
+     * background. The system's call service takes the button of a wired headset instead.
+     */
+    private fun pickUp(): Boolean {
+        val calls = getSystemService(MediaSessionManager::class.java)
+            .getActiveSessions(ComponentName(this, NotificationRelay::class.java))
+            .firstOrNull { it.packageName == "com.android.server.telecom" } ?: return false
+        return listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)
+            .all { calls.dispatchMediaButtonEvent(KeyEvent(it, KeyEvent.KEYCODE_HEADSETHOOK)) }
     }
 
     private fun find(key: String): StatusBarNotification? =

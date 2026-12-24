@@ -5,6 +5,7 @@
 package dev.andromac
 
 import dev.andromac.core.LiveActivity
+import dev.andromac.core.Protocol
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,11 +66,22 @@ class LiveActivityTest {
 
     @Test
     fun updatesAreAtLeastTwoSecondsApart() {
-        assertEquals(300, LiveActivity.wait(lastSent = null, now = 5_000))
+        assertEquals(100, LiveActivity.wait(lastSent = null, now = 5_000))
         assertEquals(1_500, LiveActivity.wait(lastSent = 4_500, now = 5_000))
-        assertEquals(300, LiveActivity.wait(lastSent = 1_000, now = 5_000))
-        assertEquals(40, LiveActivity.wait(lastSent = 0, now = 5_000))           // its button was just pressed
+        assertEquals(100, LiveActivity.wait(lastSent = 1_000, now = 5_000))
+        assertEquals(40, LiveActivity.wait(lastSent = 0, now = 5_000))           // someone paused it
         assertEquals(2_000, LiveActivity.wait(lastSent = 9_000, now = 5_000))      // the clock was set back
+    }
+
+    @Test
+    fun aCallSaysWhichButtonIsWhich() {
+        val json = LiveActivity(
+            "id", "Phone", "dialer", call = LiveActivity.Call.RINGING,
+            actions = listOf(Protocol.Action("Decline", false, call = Protocol.CallButton.END), Protocol.Action("Text", false)),
+        ).json(0)
+        assertEquals("ringing", json.getString("call"))
+        assertEquals("end", json.getJSONArray("actions").getJSONObject(0).getString("call"))
+        assertFalse(json.getJSONArray("actions").getJSONObject(1).has("call"))
     }
 
     @Test

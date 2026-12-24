@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.Parcelable
 import android.os.SystemClock
@@ -29,10 +30,9 @@ object LiveActivities {
     fun isLive(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
         if (n.flags and Notification.FLAG_ONGOING_EVENT == 0 || n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
-        // The player and calls have their own place on the Mac.
-        if (n.category == Notification.CATEGORY_CALL || n.category == Notification.CATEGORY_TRANSPORT ||
-            n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)
-        ) return false
+        if (n.category == Notification.CATEGORY_CALL) return true
+        // The player has its own place on the Mac.
+        if (n.category == Notification.CATEGORY_TRANSPORT || n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
         // Installing apps is the phone's own housekeeping, even where the store makes it a Live Update.
         if (sbn.packageName in STORES) return false
         // FLAG_LOCAL_ONLY is not looked at: clocks set it on timers because a watch has its own.
@@ -43,6 +43,25 @@ object LiveActivities {
         // A bare progress bar is not enough: downloads, backups and syncs all have one.
         return n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || n.category in FOLLOWED
     }
+
+    /** Null when it is not a call. Dialers with a layout of their own do not say which one it is. */
+    fun call(context: Context, n: Notification): LiveActivity.Call? {
+        if (n.category != Notification.CATEGORY_CALL) return null
+        val ringing = when (n.extras.getInt(CALL_TYPE)) {
+            0 -> n.fullScreenIntent != null || context.getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE
+            else -> n.extras.getInt(CALL_TYPE) == CALL_INCOMING
+        }
+        return if (ringing) LiveActivity.Call.RINGING else LiveActivity.Call.ONGOING
+    }
+
+    /**
+     * What only a person changes, on the phone or from the Mac: the buttons (Pause becomes Resume)
+     * and the moment a timer counts to. Cheap enough for every post, unlike [read].
+     */
+    fun shape(n: Notification): Any = Pair(
+        n.actions.orEmpty().map { it.title?.toString() },
+        n.`when`.takeIf { n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) },
+    )
 
     /** Null when there is nothing to show. Without [full] (Title only) no text leaves the phone. */
     fun read(context: Context, sbn: StatusBarNotification, label: String, full: Boolean): LiveActivity? {
@@ -61,8 +80,10 @@ object LiveActivities {
         val timer = metric?.timer ?: if (extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)) {
             LiveActivity.Timer(extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN), n.`when`)
         } else samsungTimer(context, sbn)
-        val activity = LiveActivity(id = sbn.key, app = label, pkg = sbn.packageName, progress = progress, timer = timer)
-        if (!full) return activity.takeIf { progress != null || timer != null }
+        val activity = LiveActivity(
+            id = sbn.key, app = label, pkg = sbn.packageName, progress = progress, timer = timer, call = call(context, n),
+        )
+        if (!full) return activity.takeIf { progress != null || timer != null || it.call != null }
 
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
         val title = text(Notification.EXTRA_TITLE).ifEmpty { metric?.label.orEmpty() }.ifEmpty { text(SAMSUNG + "primaryInfo") }
@@ -75,10 +96,18 @@ object LiveActivities {
         if (title.isEmpty() && text.isEmpty() && progress == null && timer == null) return null
         return activity.copy(
             title = title, text = text, short = short.orEmpty(),
-            actions = n.actions.orEmpty().map {
-                Protocol.Action(it.title?.toString().orEmpty(), it.remoteInputs?.isNotEmpty() == true)
+            actions = n.actions.orEmpty().mapIndexed { index, it ->
+                Protocol.Action(it.title?.toString().orEmpty(), it.remoteInputs?.isNotEmpty() == true, call = callButton(n, index))
             },
         )
+    }
+
+    /** `CallStyle` itself puts hanging up first and, until the call is picked up, answering last. */
+    fun callButton(n: Notification, index: Int): Protocol.CallButton? = when {
+        n.extras.getInt(CALL_TYPE) == 0 -> null
+        index == 0 -> Protocol.CallButton.END
+        index == n.actions.lastIndex && n.extras.getInt(CALL_TYPE) != CALL_ONGOING -> Protocol.CallButton.ANSWER
+        else -> null
     }
 
     /**
@@ -89,10 +118,7 @@ object LiveActivities {
     private fun samsungTimer(context: Context, sbn: StatusBarNotification): LiveActivity.Timer? {
         val extras = sbn.notification.extras
         val tag = extras.getString(SAMSUNG + "chronometerRemoteViewTag") ?: return null
-        val trusted = sbn.packageName in ONE_UI || runCatching {
-            context.packageManager.getApplicationInfo(sbn.packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
-        }.getOrDefault(false)
-        if (!trusted) return null
+        if (sbn.packageName !in ONE_UI && !cameWithPhone(context, sbn.packageName)) return null
         val before = SystemClock.elapsedRealtime()
         val clock = runCatching {
             @Suppress("DEPRECATION")        // the typed getter is above minSdk
@@ -106,6 +132,15 @@ object LiveActivities {
         }
         return LiveActivity.Timer(clock.isCountDown, System.currentTimeMillis() + clock.base - now)
     }
+
+    fun cameWithPhone(context: Context, pkg: String): Boolean = runCatching {
+        context.packageManager.getApplicationInfo(pkg, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
+    }.getOrDefault(false)
+
+    /** `Notification.CallStyle`, by name: it is above minSdk. */
+    private const val CALL_TYPE = "android.callType"
+    private const val CALL_INCOMING = 1
+    private const val CALL_ONGOING = 2
 
     /** The extras of One UI's live notifications (Now Bar), which its own apps use instead of Android's. */
     private const val SAMSUNG = "android.ongoingActivityNoti."

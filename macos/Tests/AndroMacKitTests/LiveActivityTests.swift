@@ -15,8 +15,9 @@ struct LiveActivityTests {
 
     @Test func countdownRunsOnThisMacsClock() throws {
         let tea = try #require(activity(["timer": ["ms": 249_000.0, "down": true]]))
-        #expect(tea.clock(at: now) == "4:09")
-        #expect(tea.clock(at: now.addingTimeInterval(9.5)) == "4:00")
+        // Android rounds its own chronometer down.
+        #expect(tea.clock(at: now.addingTimeInterval(0.5)) == "4:08")
+        #expect(tea.clock(at: now.addingTimeInterval(8.5)) == "4:00")
         #expect(tea.clock(at: now.addingTimeInterval(254)) == "0:00")
         #expect(tea.nextTick(after: now.addingTimeInterval(254)) == nil)
         #expect(tea.ticks)
@@ -32,7 +33,7 @@ struct LiveActivityTests {
         let tea = try #require(activity(["timer": ["ms": 9_400.0, "down": true]]))
         let tick = try #require(tea.nextTick(after: now))
         #expect(abs(tick - 0.4) < 0.001)
-        #expect(tea.clock(at: now) == "0:10" && tea.clock(at: now.addingTimeInterval(tick)) == "0:09")
+        #expect(tea.clock(at: now) == "0:09" && tea.clock(at: now.addingTimeInterval(tick)) == "0:08")
         let run = try #require(activity(["timer": ["ms": 3_400.0, "down": false]]))
         #expect(abs(try #require(run.nextTick(after: now)) - 0.6) < 0.001)
         #expect(activity(["progress": 5])?.nextTick(after: now) == nil)
@@ -47,7 +48,7 @@ struct LiveActivityTests {
     @Test func menuBarTextPrefersThePhonesOwn() throws {
         let all: [String: Any] = ["short": "5 min", "progress": 40, "timer": ["ms": 1000.0, "down": true]]
         #expect(activity(all)?.compact(at: now) == "5 min")
-        #expect(activity(["progress": 40, "timer": ["ms": 1000.0, "down": true]])?.compact(at: now) == "0:01")
+        #expect(activity(["progress": 40, "timer": ["ms": 1500.0, "down": true]])?.compact(at: now) == "0:01")
         #expect(activity(["progress": 29])?.compact(at: now) == "29%")
         #expect(activity([:])?.compact(at: now) == "")
     }

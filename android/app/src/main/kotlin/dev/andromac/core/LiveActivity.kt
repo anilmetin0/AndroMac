@@ -6,6 +6,7 @@ package dev.andromac.core
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import kotlin.math.abs
 
 /**
@@ -24,7 +25,11 @@ data class LiveActivity(
     val progress: Int? = null,
     val timer: Timer? = null,
     val actions: List<Protocol.Action> = emptyList(),
+    val call: Call? = null,
 ) {
+    /** On the wire in lower case. */
+    enum class Call { RINGING, ONGOING }
+
     /** [zero] is the wall-clock moment the count passes 0; [paused] is the value a stopped one shows. */
     data class Timer(val down: Boolean, val zero: Long = 0, val paused: Long? = null) {
         /** What it reads at [now]. The Mac counts on from there, so the two clocks need not agree. */
@@ -53,6 +58,7 @@ data class LiveActivity(
                 put("timer", JSONObject().put("ms", timer.value(now)).put("down", timer.down)
                     .apply { if (timer.paused != null) put("paused", true) })
             }
+            if (call != null) put("call", call.name.lowercase(Locale.ROOT))
             if (actions.isNotEmpty()) put("actions", JSONArray(actions.map { it.json() }))
         }
 
@@ -61,9 +67,9 @@ data class LiveActivity(
         const val MAX_TEXT = 200
         const val MAX_SHORT = 24
 
-        /** An app may redraw its progress many times a second; the radio wakes this often at most. */
+        /** An app may redraw its progress many times a second; the radio wakes this often at most for that. */
         const val MIN_GAP_MS = 2000L
-        const val COALESCE_MS = 300L
+        const val COALESCE_MS = 100L
         const val PRESSED_MS = 40L
 
         fun percent(value: Int, max: Int, indeterminate: Boolean): Int? = when {
@@ -80,7 +86,7 @@ data class LiveActivity(
             return parts.fold(0L) { total, part -> total * 60 + part } * 1000
         }
 
-        /** How long an update waits, given when this activity was last sent; 0 after a press on the Mac. */
+        /** How long an update waits, given when this activity was last sent; 0 once someone paused, resumed or changed it. */
         fun wait(lastSent: Long?, now: Long): Long = when (lastSent) {
             null -> COALESCE_MS
             0L -> PRESSED_MS

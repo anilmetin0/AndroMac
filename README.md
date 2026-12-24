@@ -34,7 +34,7 @@ Official builds come only from this repository and [anilmetin0.github.io/AndroMa
 - **Screen mirroring** — View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
 - **Phone apps on your Mac** — Open an app from your phone in a window of its own, or several at once. The phone’s own screen stays free.
 - **Live Activities** — A timer, route or delivery on your phone appears in the Mac’s menu bar by itself and leaves when it is over.
-- **Calls and audio** — Answer or decline calls over Bluetooth. Call audio on the Mac depends on system support. You can also control playback and volume.
+- **Calls and audio** — See who is calling and answer, decline or hang up from the Mac. Talking through the Mac uses Bluetooth and depends on system support. You can also control playback and volume.
 - **Remote for the Mac** — Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
 - **Devices** — Pair multiple phones or Macs, check battery levels in the menu bar and ring a misplaced phone.
 

@@ -32,7 +32,12 @@ final class LiveActivities {
     var off = Store.shared.liveOff { didSet { Store.shared.liveOff = off; draw() } }
     /// The newest first; an update keeps its place.
     private var all: [Item] = []
-    var items: [Item] { enabled ? all.filter { !off.contains($0.activity.pkg) } : [] }
+    /// A call comes twice while the phone is also a Bluetooth headset's phone: that one brings its sound.
+    var items: [Item] {
+        guard enabled else { return [] }
+        let bluetooth = BluetoothCalls.shared.busy
+        return all.filter { !off.contains($0.activity.pkg) && !(bluetooth && $0.activity.call != nil) }
+    }
     /// Hidden from the menu bar until they are over. The panel still lists them.
     private var hidden = Set<String>()
     var shown: [Item] { inMenuBar ? items.filter { !hidden.contains($0.id) } : [] }
@@ -131,7 +136,8 @@ final class LiveActivities {
         if let index = all.firstIndex(where: { $0.id == item.id }) {
             all[index] = item
         } else {
-            all.insert(item, at: 0)
+            // Newest first, a call before everything else.
+            all.insert(item, at: activity.call == nil ? all.firstIndex { $0.activity.call == nil } ?? all.count : 0)
             if all.count(where: { $0.peer == peer }) > Self.perPhone,
                let last = all.lastIndex(where: { $0.peer == peer }) { hidden.remove(all.remove(at: last).id) }
             if !DemoMode.isOn { _ = IconCache.shared.cachedURLOrRequest(activity.pkg, from: peer) }
@@ -193,7 +199,10 @@ final class LiveActivities {
 }
 
 private extension LiveActivity {
-    func label(at now: Date) -> String { compact(at: now) { String(localized: "\($0)%") } }
+    func label(at now: Date) -> String {
+        if call == .ringing { return String(localized: "Incoming call") }
+        return compact(at: now) { String(localized: "\($0)%") }
+    }
 }
 
 /// The Mac's own live activity in the menu bar: a dark capsule with the app's icon and the few
@@ -271,8 +280,14 @@ private struct LiveCapsule {
             }
             layer(visible, scale: 0.4 + 0.6 * visible, about: CGPoint(x: rect.midX, y: rect.midY)) {
                 if extra > 0 {
-                    let bubble = NSRect(x: main + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height)
-                    layer(joined, scale: 0.6 + 0.4 * joined, about: CGPoint(x: bubble.midX, y: bubble.midY)) { self.bubble(in: bubble) }
+                    // A drop leaving the main capsule: whole all the way, hidden only where that one covers it.
+                    context.saveGState()
+                    let outside = NSBezierPath(rect: rect)
+                    outside.append(NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: main, height: height), xRadius: height / 2, yRadius: height / 2))
+                    outside.windingRule = .evenOdd
+                    outside.addClip()
+                    self.bubble(in: NSRect(x: main + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height))
+                    context.restoreGState()
                 }
                 let box = NSRect(x: 0, y: 0, width: main, height: height)
                 NSColor.black.withAlphaComponent(0.75 * (1 - open)).setFill()
@@ -280,8 +295,9 @@ private struct LiveCapsule {
                 NSColor.labelColor.withAlphaComponent(0.14 * open).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
                 let middle = CGPoint(x: box.midX, y: box.midY)
-                layer(1 - open, scale: 1 - 0.3 * open, about: middle) { content(in: box) }
-                layer(open, scale: 0.7 + 0.3 * open, about: middle) {
+                // One after the other: the arrow never lies over the text.
+                layer(1 - 2 * open, scale: 1 - 0.3 * open, about: middle) { content(in: box) }
+                layer(2 * open - 1, scale: 0.7 + 0.3 * open, about: middle) {
                     Self.symbol("chevron.up", .labelColor, centeredIn: box)
                 }
             }
@@ -400,9 +416,10 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         }
         var next = LiveCapsule()
         next.text = activity.label(at: Date())
-        next.timed = activity.timer != nil
+        next.call = activity.call != nil
+        next.timed = activity.timer != nil && !next.call
         next.progress = activity.timer == nil && activity.short.isEmpty ? activity.progress : nil
-        next.icon = IconCache.shared.image(for: activity.pkg)
+        next.icon = next.call ? nil : IconCache.shared.image(for: activity.pkg)
         let others = shown.count - 1 + (music == nil ? 0 : 1)
         // A timer of the same app has the same icon: a number says more there.
         next.second = others != 1 ? nil : music != nil ? cover
@@ -556,7 +573,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             // A frame later: opened in the same update as the measuring, it took that one's animation.
             try? await Task.sleep(for: .milliseconds(16))
             guard self.panel === panel else { return }
-            withAnimation(Self.still ? nil : .spring(duration: 0.42, bounce: 0.2)) { island.open = true }
+            withAnimation(Self.still ? nil : .spring(duration: 0.34, bounce: 0.18)) { island.open = true }
             try? await Task.sleep(for: .milliseconds(500))
             if self.panel === panel { island.settled = true }
         }
@@ -571,7 +588,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         panel.ignoresMouseEvents = true
         move(\.open, to: 0)
         island.settled = false
-        withAnimation(Self.still ? nil : .smooth(duration: 0.28)) { island.open = false }
+        withAnimation(Self.still ? nil : .smooth(duration: 0.24)) { island.open = false }
         closing = panel
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             guard let self, closing === panel else { return }
@@ -632,17 +649,18 @@ struct LiveCards: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             .blur(radius: island.open ? 0 : 10)
             .opacity(island.open ? 1 : 0)
-            .scaleEffect(island.open ? 1 : 0.6, anchor: .top)
+            // As wide as the shape around it at every moment, so nothing is cut off while it grows.
+            .scaleEffect(island.open ? 1 : island.start.width / Theme.panelWidth, anchor: .top)
             .frame(width: island.open ? Theme.panelWidth : island.start.width,
                    height: island.open ? height : island.start.height, alignment: .top)
             .clipShape(shape)
             .modifier(DarkGlass(shape: shape))
             // The glass is there before it grows and until it has shrunk; the content fades in it.
-            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.18)) {
+            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.14)) {
                 $0.opacity(island.open ? 1 : 0)
             }
             .offset(x: island.open ? 0 : island.offset)
-            .animation(island.open ? .smooth(duration: 0.3) : nil, value: height)
+            .animation(island.open ? .smooth(duration: 0.26) : nil, value: height)
             .padding(.top, Theme.Space.hair)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .environment(\.colorScheme, .dark)
@@ -735,11 +753,13 @@ struct LiveCard: View {
     var rolls = false
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The button pressed here, until the phone answers with what became of it.
+    @State private var asked: Int?
 
     private var activity: LiveActivity { item.activity }
     private var title: String { activity.title.isEmpty ? activity.app : activity.title }
     private var detail: String {
-        !activity.text.isEmpty ? activity.text : activity.title.isEmpty ? "" : activity.app
+        activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty ? activity.text : activity.title.isEmpty ? "" : activity.app
     }
 
     /// The phone and the app, when a click can open it in a window of its own.
@@ -751,19 +771,25 @@ struct LiveCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
-            if let window {
-                Button { PhoneApps.open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
-                    .buttonStyle(PressDown())
-                    .help("Open \(activity.app) in a window")
-            } else {
-                header
+            HStack(spacing: Theme.Space.small) {
+                if let window {
+                    Button { PhoneApps.open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
+                        .buttonStyle(PressDown())
+                        .help("Open \(activity.app) in a window")
+                } else {
+                    header
+                }
+                ForEach(activity.actions.filter { $0.call != nil }, id: \.index) { action in
+                    CallButton(ends: action.call == .end, title: Text(verbatim: action.title)) { press(action) }
+                        .opacity(asked == action.index ? 0.5 : 1)
+                }
             }
             if let progress = activity.progress {
                 ActivityProgress(value: progress, height: island ? 8 : 4)
             } else if activity.indeterminate {
                 ProgressView().progressViewStyle(.linear)
             }
-            let buttons = activity.actions.filter { !$0.reply }
+            let buttons = activity.actions.filter { !$0.reply && $0.call == nil }
             if !buttons.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Theme.Space.small) { actions(buttons) }
@@ -771,6 +797,7 @@ struct LiveCard: View {
                 }
             }
         }
+        .onChange(of: activity) { asked = nil }
     }
 
     private var header: some View {
@@ -784,18 +811,22 @@ struct LiveCard: View {
                 }
             }
             Spacer(minLength: Theme.Space.tight)
-            // Redrawn on the second it changes, and only while the card is on screen.
-            TimelineView(.periodic(from: lastTick, by: activity.ticks ? 1 : 86_400)) { context in
-                Text(verbatim: activity.clock(at: context.date) ?? activity.label(at: context.date))
-                    .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
-                    .foregroundStyle(island && activity.timer != nil ? Color.liveTimer : .primary)
-                    .lineLimit(1)
-                    .contentTransition(rolls ? .numericText(countsDown: true) : .identity)
-                    .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)
-            }
-            .fixedSize()
+            if activity.call != .ringing { count }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var count: some View {
+        // Redrawn on the second it changes, and only while the card is on screen.
+        TimelineView(.periodic(from: lastTick, by: activity.ticks ? 1 : 86_400)) { context in
+            Text(verbatim: activity.clock(at: context.date) ?? activity.label(at: context.date))
+                .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
+                .foregroundStyle(!island || activity.timer == nil ? .primary : activity.call == nil ? Color.liveTimer : .green)
+                .lineLimit(1)
+                .contentTransition(rolls ? .numericText(countsDown: activity.countsDown) : .identity)
+                .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)
+        }
+        .fixedSize()
     }
 
     private var lastTick: Date {
@@ -805,13 +836,21 @@ struct LiveCard: View {
 
     private func actions(_ buttons: [NotificationAction]) -> some View {
         ForEach(buttons, id: \.index) { action in
-            Button { [item] in
-                Task {
-                    await Server.shared.send(
-                        ["t": "notification_action", "id": item.activity.id, "action": action.index], to: item.peer)
-                }
-            } label: { Text(verbatim: action.title).frame(maxWidth: .infinity) }
+            Button { press(action) } label: {
+                Text(verbatim: action.title).opacity(asked == action.index ? 0.5 : 1).frame(maxWidth: .infinity)
+            }
             .modifier(ActionLook(island: island))
+        }
+    }
+
+    private func press(_ action: NotificationAction) {
+        guard asked == nil else { return }
+        asked = action.index
+        Task { [item] in
+            await Server.shared.send(["t": "notification_action", "id": item.activity.id, "action": action.index], to: item.peer)
+            // "Lap" changes nothing here, and a phone that is out of reach never answers.
+            try? await Task.sleep(for: .seconds(1))
+            asked = nil
         }
     }
 
