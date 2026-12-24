@@ -81,12 +81,14 @@ enum FileSending {
     }
 
     private static func showError(_ message: String) {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Could not send files")
-        alert.informativeText = message
-        alert.addButton(withTitle: String(localized: "OK"))
-        NSApp.activate(ignoringOtherApps: true)
-        alert.runModal()
+        AppState.outsideTask {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Could not send files")
+            alert.informativeText = message
+            alert.addButton(withTitle: String(localized: "OK"))
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
     }
 }
 
@@ -159,7 +161,8 @@ struct ShareFilesView: View {
     let close: () -> Void
     @EnvironmentObject private var state: AppState
     @State private var selected = ""
-    private var phones: [AppState.DeviceState] { state.devices.filter { $0.caps.contains("file") } }
+    /// Those away too: what is sent to one waits for it, as from everywhere else.
+    private var phones: [DropShelf.Model.Phone] { DropShelf.phones() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
@@ -193,6 +196,9 @@ struct ShareFilesView: View {
                     ForEach(phones) { phone in Text(phone.name).tag(phone.id) }
                 }
             }
+            if phones.first(where: { $0.id == selected })?.connected == false {
+                Text("Sends when it connects").font(Theme.Font.label).foregroundStyle(.secondary)
+            }
             HStack {
                 Spacer()
                 Button("Cancel", action: close).keyboardShortcut(.cancelAction)
@@ -212,7 +218,7 @@ struct ShareFilesView: View {
 
     private func selectPhone() {
         if !phones.contains(where: { $0.id == selected }) {
-            selected = phones.first(where: { $0.id == state.focusedDevice?.id })?.id ?? phones.first?.id ?? ""
+            selected = phones.first(where: { $0.id == FileSending.destination })?.id ?? phones.first?.id ?? ""
         }
     }
 }

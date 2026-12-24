@@ -474,10 +474,10 @@ struct DeviceCard: View {
         alert.informativeText = Store.shared.pairedDevices.count > 1
             ? String(localized: "Its notifications are removed from this Mac. To use it again, pair it again.")
             : String(localized: "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.")
-        alert.addButton(withTitle: String(localized: "Forget")).hasDestructiveAction = true
         alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Forget")).hasDestructiveAction = true
         NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
         AppState.forget(device.id)
     }
 

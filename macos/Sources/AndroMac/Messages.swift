@@ -69,6 +69,13 @@ final class Messages: ObservableObject {
         @Published var text = ""
     }
 
+    /// Replies left unsent, by phone and conversation. Memory only, like the rest.
+    private var drafts: [String: String] = [:]
+
+    private func keepDraft() {
+        if let deviceID, let selection, !draft.text.isEmpty { drafts["\(deviceID)/\(selection)"] = draft.text }
+    }
+
     /// How many Messages pages are on screen. Changing to it from another page, SwiftUI shows a
     /// second one before the first leaves: a yes or no was closed by the one that left, and the
     /// page said "Phone not connected".
@@ -96,6 +103,7 @@ final class Messages: ObservableObject {
         pages -= 1
         guard pages == 0 else { return }
         watch = nil
+        keepDraft()
         deviceID = nil
         reset()
         phase = .disconnected
@@ -130,6 +138,7 @@ final class Messages: ObservableObject {
         // The phone dropped off and no other can take its place: what was typed and what is still
         // being sent wait for it.
         if target == nil, let deviceID, Store.shared.device(id: deviceID) != nil { phase = .disconnected; return }
+        keepDraft()
         deviceID = target?.id
         reset()
         guard let target else { phase = .disconnected; return }
@@ -142,16 +151,19 @@ final class Messages: ObservableObject {
 
     func select(_ thread: Int64?) {
         guard thread != selection || composingNew else { return }
+        keepDraft()
         selection = thread
         composingNew = false
         newNumber = ""
-        draft.text = ""         // a reply typed for one conversation must not go to the next
+        // A reply typed for one conversation waits there and must not go to the next.
+        draft.text = thread.flatMap { id in deviceID.flatMap { drafts.removeValue(forKey: "\($0)/\(id)") } } ?? ""
         messages = []
         conversationLoading = thread != nil
         if let thread { request(thread: thread) }
     }
 
     func startNew() {
+        keepDraft()
         selection = nil
         messages = []
         conversationLoading = false
@@ -209,6 +221,7 @@ final class Messages: ObservableObject {
     func send() {
         guard canSend, let body = SMS.sendable(draft.text) else { return }
         let to = address
+        draft.text = ""
         if composingNew {
             if let known = threads.first(where: { SMS.sameNumber($0.address, to) }) {
                 select(known.id)
@@ -218,7 +231,6 @@ final class Messages: ObservableObject {
         }
         let item = Outgoing(id: SMS.newID(), to: to, body: body, date: Date(), thread: selection, state: .pending)
         outgoing.append(item)
-        draft.text = ""
         transmit(item)
     }
 
@@ -266,7 +278,11 @@ final class Messages: ObservableObject {
         for index in outgoing.indices where outgoing[index].thread == nil && SMS.sameNumber(outgoing[index].to, wanted) {
             outgoing[index].thread = match.id
         }
-        if composingNew && SMS.sameNumber(address, wanted) { select(match.id) }
+        if composingNew && SMS.sameNumber(address, wanted) {
+            let typed = draft.text
+            select(match.id)
+            if !typed.isEmpty { draft.text = typed }
+        }
     }
 
     func messagesArrived(_ list: SMS.Messages, from device: String) {
@@ -752,7 +768,12 @@ private struct ComposeField: NSViewRepresentable {
         }
         if focusNow, coordinator.focusedKey != focusKey {
             coordinator.focusedKey = focusKey
-            DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
+            let byKeyboard = NSApp.currentEvent.map { $0.type == .keyDown || $0.type == .keyUp } ?? false
+            DispatchQueue.main.async {
+                // Arrow keys walk through the conversations: the list keeps the focus.
+                if byKeyboard, view.window?.firstResponder is NSTableView { return }
+                view.window?.makeFirstResponder(view)
+            }
         }
     }
 

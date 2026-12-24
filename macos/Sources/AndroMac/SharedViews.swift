@@ -17,15 +17,21 @@ import SwiftUI
 struct QRCode: View {
     private let image: CGImage?
     private let size: CGFloat
+    /// Drawn once per address and size: the page around it is built again for every report of the phone.
+    @MainActor private static var drawn: [String: CGImage] = [:]
 
-    /// Rendered once per view identity — the URL never changes while the view is on screen.
-    ///
     /// `maxSize` is a ceiling, not a target. The code is drawn at the largest whole number of
     /// pixels per module that fits and then shown at exactly that size, so one module is always the
     /// same number of pixels as every other. Stretching to fill the ceiling instead would leave
     /// some modules a pixel wider than their neighbours, which is what makes a small QR fail to
     /// scan on a phone held at an angle.
     init(_ url: URL, maxSize: CGFloat = 116) {
+        let key = "\(url.absoluteString)@\(maxSize)"
+        if let hit = Self.drawn[key] {
+            image = hit
+            size = CGFloat(hit.width)
+            return
+        }
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(url.absoluteString.utf8)
         filter.correctionLevel = "M"          // 15% recovery: enough for a screen, keeps modules big
@@ -33,6 +39,7 @@ struct QRCode: View {
             let scale = max((maxSize / output.extent.width).rounded(.down), 1)
             let scaled = output.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
             let rendered = CIContext().createCGImage(scaled, from: scaled.extent)
+            Self.drawn[key] = rendered
             image = rendered
             size = rendered.map { CGFloat($0.width) } ?? maxSize
         } else {

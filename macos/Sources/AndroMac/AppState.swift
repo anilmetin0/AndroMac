@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppKit
+import Combine
 import Foundation
 import Observation
 import SwiftUI
@@ -135,8 +136,14 @@ final class AppState: ObservableObject {
 
     // Only the card reading this phone's controls should refresh on sound or playback changes.
     @MainActor @Observable final class Controls: Equatable {
-        var system: PhoneSystem?
-        var media: Media?
+        var system: PhoneSystem? { didSet { note() } }
+        var media: Media? { didSet { note() } }
+        /// Neither is there. Read by the panel, which a volume step must not draw again.
+        private(set) var bare = true
+        private func note() {
+            let now = system == nil && media == nil
+            if now != bare { bare = now }
+        }
         nonisolated init() {}
         nonisolated static func == (lhs: Controls, rhs: Controls) -> Bool { lhs === rhs }
     }
@@ -255,13 +262,19 @@ final class AppState: ObservableObject {
 
     func update(deviceID: String, name: String, _ change: (inout DeviceState) -> Void) {
         if let index = devices.firstIndex(where: { $0.id == deviceID }) {
+    /// A new song, or a play or pause, on a phone that is otherwise as it was. The player belongs to
+    /// `Controls`, so that it redraws one card only, and `devices` says nothing about it.
+    let mediaChanged = PassthroughSubject<[DeviceState], Never>()
+
             // Changed in a copy: writing an element of a `@Published` array notifies even when it
             // comes out equal, and the menu bar label would redraw for every message.
             var device = devices[index]
             change(&device)
             if device != devices[index] { devices[index] = device }
+            let media = device.controls.media
         } else {
             var fresh = DeviceState(id: deviceID, name: name)
+            else if device.controls.media != media { mediaChanged.send(devices) }
             change(&fresh)
             devices.append(fresh)
         }
@@ -477,6 +490,12 @@ final class AppState: ObservableObject {
     }
     /// Published separately so the menu bar label is redrawn.
     @Published var showBatteryInMenuBar: Bool = Store.shared.showBatteryInMenuBar {
+    /// A modal alert run from a Task holds up every other main-actor task until it is answered: no
+    /// notification came in meanwhile. From the run loop it does not.
+    static func outsideTask(_ body: @escaping @MainActor () -> Void) {
+        RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { body() } }
+    }
+
         didSet { Store.shared.showBatteryInMenuBar = showBatteryInMenuBar }
     }
 

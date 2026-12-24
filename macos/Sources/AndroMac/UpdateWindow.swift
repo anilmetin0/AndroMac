@@ -169,7 +169,10 @@ struct UpdateView: View {
 
     @ViewBuilder
     private var buttons: some View {
-        Button("Later") { dismiss() }
+        Button("Later") {
+            if asked { Updater.shared.postpone() }
+            dismiss()
+        }
             .secondaryAction()
             .keyboardShortcut(.cancelAction)
         if Updater.canInstall(release) {

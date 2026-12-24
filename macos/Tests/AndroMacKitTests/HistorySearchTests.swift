@@ -24,8 +24,16 @@ struct HistorySearchTests {
             let text = prefix + suffix
             let cached = HistorySearch.Text(lowercasing: text)
             for query in [text.lowercased(), "son", "istanbul", "i\u{307}stanbul", "ος", "οσ", "ş"] {
-                #expect(HistorySearch(query).matches(cached) == text.lowercased().contains(query))
+                #expect(HistorySearch(HistorySearch.key(query)).matches(cached) == HistorySearch.key(text).contains(HistorySearch.key(query)))
             }
+        }
+    }
+
+    @Test func dottedAndDotlessIAreOneLetter() {
+        let long = String(repeating: "Örnek satır ", count: 16) + "İSTANBUL"
+        for (query, text) in [("iş", "İşCep"), ("istanbul", "İstanbulkart"), ("ışık", "IŞIK"), ("işcep", "İŞCEP"), ("IŞIK", "Işık"), ("istanbul", "I\u{307}STANBUL"), ("istanbul", long)] {
+            #expect(HistorySearch(HistorySearch.key(query)).matches(HistorySearch.key(text)), "\(query) in \(text)")
+            #expect(HistorySearch(HistorySearch.key(query)).matches(HistorySearch.Text(lowercasing: text)))
         }
     }
 

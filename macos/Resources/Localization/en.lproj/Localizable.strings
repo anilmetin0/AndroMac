@@ -124,6 +124,7 @@
 "Clear notification history" = "Clear notification history";
 "Clear the clipboard history?" = "Clear the clipboard history?";
 "Clear the list of files? The files stay where they are." = "Clear the list of files? The files stay where they are.";
+"Clear everything from %@" = "Clear everything from %@";
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
@@ -260,12 +261,12 @@
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Keypad" = "Keypad";
 "Language" = "Language";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
 "Level" = "Level";
+"last seen %@" = "last seen %@";
 "Licenses" = "Licenses";
 "Light" = "Light";
 "Live Activities" = "Live Activities";
@@ -332,7 +333,8 @@
 "Notifications" = "Notifications";
 "Notifications are off for AndroMac" = "Notifications are off for AndroMac";
 "Notifications from your phone appear here." = "Notifications from your phone appear here.";
-"Number" = "Number";
+"Notifications muted" = "Notifications muted";
+"Notifications muted until %@" = "Notifications muted until %@";
 "Off" = "Off";
 "Offline" = "Offline";
 "OK" = "OK";
@@ -417,6 +419,7 @@
 "Purple" = "Purple";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Quality" = "Quality";
+"Press ⌘V to paste it" = "Press ⌘V to paste it";
 "Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
 "Reach this Mac from anywhere" = "Reach this Mac from anywhere";
@@ -454,7 +457,6 @@
 "Save the report" = "Save the report";
 "Scan with the phone's camera to download it" = "Scan with the phone's camera to download it";
 "Scan with the phone's camera, then open the downloaded file" = "Scan with the phone's camera, then open the downloaded file";
-"scrcpy" = "scrcpy";
 "scrcpy %@ available" = "scrcpy %@ available";
 "Screen" = "Screen";
 "Screen mirroring" = "Screen mirroring";
@@ -497,9 +499,9 @@
 "Show the phone's battery" = "Show the phone's battery";
 "Show the phone’s Live Activities" = "Show the phone’s Live Activities";
 "Show the picture" = "Show the picture";
+"Show music in the menu bar" = "Show music in the menu bar";
 "Show them in the menu bar" = "Show them in the menu bar";
 "Show welcome again" = "Show welcome again";
-"Show what the phone plays" = "Show what the phone plays";
 "Show what’s playing on the phone" = "Show what’s playing on the phone";
 "Shows the whole notification" = "Shows the whole notification";
 "Shows the whole text" = "Shows the whole text";
@@ -543,6 +545,7 @@
 "The download could not be started." = "The download could not be started.";
 "The download does not contain AndroMac." = "The download does not contain AndroMac.";
 "The download does not match the checksum published with the release." = "The download does not match the checksum published with the release.";
+"The code is on the clipboard" = "The code is on the clipboard";
 "The download is larger than expected." = "The download is larger than expected.";
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
@@ -599,6 +602,8 @@
 "Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
 "Unlock the phone when its screen opens here" = "Unlock the phone when its screen opens here";
+"Turn on Show the phone's battery in Phones first" = "Turn on Show the phone's battery in Phones first";
+"Turn on Show what’s playing on the phone in Sync & sharing first" = "Turn on Show what’s playing on the phone in Sync & sharing first";
 "unlock your phone" = "unlock your phone";
 "Unmute" = "Unmute";
 "Unmute microphone" = "Unmute microphone";
@@ -618,7 +623,6 @@
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
 "Use shared settings" = "Use shared settings";
-"Use this Bluetooth phone for calls." = "Use this Bluetooth phone for calls.";
 "Use your own VPN instead" = "Use your own VPN instead";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";

@@ -151,7 +151,7 @@ struct MainWindow: View {
             Group {
                 if state.requestedTab == .messages {
                     // Names its own title: the open conversation, with the number or phone under it.
-                    MessagesView()
+                    MessagesView().modifier(PageSwipe(state: state))
                 } else {
                     Filling { content }
                         .modifier(PageArrival())
@@ -295,6 +295,7 @@ struct MainWindow: View {
         let paired = Store.shared.pairedDevices.first { $0.id == (live?.id ?? state.focusedDeviceID) }
             ?? Store.shared.pairedDevices.first
         if let name = AppState.displayName(live?.name ?? paired?.name ?? "") {
+            TimelineView(.everyMinute) { context in
                 HStack(spacing: Theme.Space.medium) {
                     PhoneBadge(id: live?.id ?? paired?.id, connected: live != nil)
                     VStack(alignment: .leading, spacing: Theme.Space.hair) {
@@ -302,7 +303,7 @@ struct MainWindow: View {
                         Text(name).font(Theme.Font.heading).lineLimit(2)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
-                            Text(cardStatus(live, lastSeen: paired?.lastSeen)).fixedSize()
+                            Text(cardStatus(live, lastSeen: paired?.lastSeen, now: context.date)).fixedSize()
                             Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
                         }
                         .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
@@ -310,18 +311,19 @@ struct MainWindow: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, Theme.Space.tight)
-                // A row like the others: the system selects and highlights it.
-                .tag(Tab.phone)
-                .help("Open this phone")
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen))"))
+                .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen, now: context.date))"))
+            }
+            // A row like the others: the system selects and highlights it.
+            .tag(Tab.phone)
+            .help("Open this phone")
         }
     }
 
-    private func cardStatus(_ live: AppState.DeviceState?, lastSeen: Date?) -> String {
+    private func cardStatus(_ live: AppState.DeviceState?, lastSeen: Date?, now: Date) -> String {
         guard let live else {
             guard let lastSeen else { return String(localized: "Offline") }
-            return String(localized: "Last seen \(RelativeTime.string(lastSeen, now: Date()))")
+            return String(localized: "Last seen \(RelativeTime.string(lastSeen, now: now))")
         }
         let connected = String(localized: "Connected")
         guard let battery = live.battery, Store.shared.syncBattery else { return connected }

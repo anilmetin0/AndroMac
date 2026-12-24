@@ -31,7 +31,7 @@ enum DropShelf {
     private static let model = Model()
 
     /// Phones a file can go to now or later: connected ones that take files, and paired ones away.
-    private static func phones() -> [Model.Phone] {
+    static func phones() -> [Model.Phone] {
         let live = AppState.shared.devices
         return Store.shared.pairedDevices.compactMap { device in
             if let session = live.first(where: { $0.id == device.id }) {

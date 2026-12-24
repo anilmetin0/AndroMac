@@ -13,6 +13,15 @@ package struct HistorySearch {
         literal = !query.isEmpty && query.utf8.allSatisfy { $0 < 0xC6 && $0 != 0x0D && $0 != 0x0A }
     }
 
+    /// A typed search or a name as it is compared: lowercase, and the Turkish İ, I and ı one letter, whatever
+    /// the Mac's language.
+    package static func key(_ text: String) -> String { fold(text.lowercased()) }
+
+    fileprivate static func fold(_ lower: String) -> String {
+        guard lower.utf8.contains(where: { $0 == 0xCC || $0 == 0xC4 }) else { return lower }
+        return lower.replacingOccurrences(of: "i\u{307}", with: "i").replacingOccurrences(of: "ı", with: "i")
+    }
+
     // In valid UTF-8, bytes below C6 restrict scalars to U+0000...U+017F.
     // These are distinct whole characters except CRLF, excluded from literal queries.
     package struct Text {
@@ -33,9 +42,9 @@ package struct HistorySearch {
             var source = text
             if text.utf8.count >= 128, !Self.isASCII(text),
                source.withUTF8({ $0.allSatisfy { $0 > 0 && $0 < 0xC6 } }) {
-                self.init(text.lowercased(with: nil))
+                self.init(HistorySearch.fold(text.lowercased(with: nil)))
             } else {
-                self.init(text.lowercased())
+                self.init(HistorySearch.key(text))
             }
         }
 

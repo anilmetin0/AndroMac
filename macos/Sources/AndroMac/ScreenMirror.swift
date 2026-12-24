@@ -46,7 +46,15 @@ final class ScreenMirror: ObservableObject {
         var busy: Bool { self == .starting }
     }
 
-    @Published private(set) var phases: [String: Phase] = [:]
+    @Published private(set) var phases: [String: Phase] = [:] {
+        didSet {
+            // A start from a menu has nothing on screen to say why it failed: the phone's page opens and does.
+            for (id, phase) in phases where phase != oldValue[id] && phase != .idle && !phase.busy && requests[id]?.fromMenu == true {
+                requests[id]?.fromMenu = false
+                Task { AppState.shared.showPhone(id) }
+            }
+        }
+    }
 
     /// The windows on screen, by `key`: the mirror of a phone's screen, and each app opened from it.
     @Published private(set) var open = Set<String>()
@@ -121,7 +129,7 @@ final class ScreenMirror: ObservableObject {
     }
     /// The last start request per phone, so a retry, a successful pairing, or the phone reporting
     /// that Wireless debugging came on can pick up where the user left off.
-    private var requests: [String: (host: String?, title: String, app: PhoneApp?, sound: Bool)] = [:]
+    private var requests: [String: (host: String?, title: String, app: PhoneApp?, sound: Bool, fromMenu: Bool)] = [:]
     /// The window each phone is starting, by `key`. The next start waits for it: two scrcpy starts at
     /// once on one phone replace each other's server file, and both end with an error.
     private var launching: [String: String] = [:]
@@ -208,25 +216,25 @@ final class ScreenMirror: ObservableObject {
 
     // MARK: entry points
 
-    func toggle(deviceID: String, host: String?, title: String) {
-        if processes[deviceID] != nil { stop(deviceID) } else { start(deviceID: deviceID, host: host, title: title) }
+    func toggle(deviceID: String, host: String?, title: String, fromMenu: Bool = false) {
+        if processes[deviceID] != nil { stop(deviceID) } else { start(deviceID: deviceID, host: host, title: title, fromMenu: fromMenu) }
     }
 
     /// The phone's sound on this Mac's speakers, without its screen.
-    func toggleSound(of deviceID: String, host: String?, title: String) {
+    func toggleSound(of deviceID: String, host: String?, title: String, fromMenu: Bool = false) {
         if let process = processes[Self.key(deviceID, nil, sound: true)] { process.terminate() }
-        else { start(deviceID: deviceID, host: host, title: title, sound: true) }
+        else { start(deviceID: deviceID, host: host, title: title, sound: true, fromMenu: fromMenu) }
     }
 
     /// The phone's whole screen, or with `app` that app in a window of its own. An app that is
     /// open already comes to the front instead.
-    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false) {
+    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false, fromMenu: Bool = false) {
         if app != nil, let process = processes[Self.key(deviceID, app)] {
             Task { await Self.bringForward(process.processIdentifier) }
             return
         }
         guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
-        requests[deviceID] = (host, title, app, sound)
+        requests[deviceID] = (host, title, app, sound, fromMenu)
         // Without its address `resolve` would take the one phone adb has, which cannot be this one.
         if AppState.shared.devices.first(where: { $0.id == deviceID })?.remote == true {
             phases[deviceID] = .away

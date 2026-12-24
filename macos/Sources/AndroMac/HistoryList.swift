@@ -13,8 +13,11 @@ import SwiftUI
 struct DayHeading: View {
     let day: Date
     let open: Bool
+    /// Asked first when the day is all there is, as the toolbar's Clear does.
+    var question: LocalizedStringKey?
     let onFold: () -> Void
     let onClear: () -> Void
+    @State private var asking = false
 
     var body: some View {
         let title = HistoryList.heading(day)
@@ -24,10 +27,13 @@ struct DayHeading: View {
                 .foregroundStyle(Theme.detail)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            FoldAndClear(open: open, clearLabel: String(localized: "Clear all from \(title)"), onFold: onFold, onClear: onClear)
+            FoldAndClear(open: open, clearLabel: String(localized: "Clear everything from \(title)"), onFold: onFold) {
+                if question == nil { onClear() } else { asking = true }
+            }
         }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset + Theme.Space.tight,
                                 bottom: Theme.Space.tight, trailing: Theme.pageInset))
+            .confirmationDialog(question ?? "", isPresented: $asking) { Button("Clear", role: .destructive, action: onClear) }
     }
 }
 
@@ -64,6 +70,8 @@ struct HistoryList: View {
             seen.append(entry.app)
             if seen.count == 6 { break }
         }
+        // The chosen one keeps its chip when newer apps push it out of the six.
+        if let app, !seen.contains(app), history.entries.contains(where: { $0.app == app }) { seen.append(app) }
         return seen
     }
 
@@ -76,7 +84,7 @@ struct HistoryList: View {
                 CardColumn {
                     ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                         let open = !folded.contains(group.day) || !query.isEmpty || history.reveal != nil
-                        DayHeading(day: group.day, open: open) {
+                        DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the notification history?" : nil) {
                             withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
                         } onClear: {
                             withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { history.remove(ids: Set(group.entries.map(\.id))) }
@@ -123,6 +131,8 @@ struct HistoryList: View {
             }
         }
         // Seen while the window is in front; behind another app the sidebar goes on counting.
+        // Its last notification is gone: All is the marked chip again.
+        .onChange(of: options) { _, now in if let app, !now.contains(app) { self.app = nil } }
         .onChange(of: activeState == .inactive ? -1 : history.unseen, initial: true) {
             if activeState != .inactive { history.markSeen() }
         }

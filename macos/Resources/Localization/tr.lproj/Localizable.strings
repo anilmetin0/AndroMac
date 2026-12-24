@@ -454,7 +454,6 @@
 "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "“Sadece başlık” iletiyi gizler. “Sessizce” bildirimleri ses ve afiş olmadan Bildirim Merkezi’ne gönderir.";
 "To skip confirmation, allow AndroMac to display over other apps on the phone." = "Telefonda “Diğer uygulamaların üzerinde göster” izni varsa onay gerekmez.";
 "Use colored icons" = "Renkli simgeler kullan";
-"Use this Bluetooth phone for calls." = "Aramalarda bu Bluetooth telefonunu kullan.";
 "Uses the Mac’s microphone for calls" = "Aramalarda Mac’in mikrofonunu kullanır";
 "When I copy" = "Kopyaladığımda";
 
@@ -500,7 +499,6 @@
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Sol ⌘ veya ⌥ tuşuyla birlikte gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R, tam ekran için F tuşuna basın.";
 "Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
 
-"scrcpy" = "scrcpy";
 "No new notifications" = "Yeni bildirim yok";
 
 "Options" = "Seçenekler";
@@ -631,7 +629,6 @@
 
 "All the phone’s apps" = "Telefonun bütün uygulamaları";
 "Pairing, battery and alerts" = "Eşleştirme, pil ve uyarılar";
-"Show what the phone plays" = "Telefonda çalanı göster";
 "The cover in the menu bar; a click opens the player. The media keys control it too." = "Kapağı menü çubuğunda durur, tıklayınca oynatıcı açılır. Medya tuşları da onu kontrol eder.";
 "Timers, recordings, directions, workouts and deliveries, for as long as they last" = "Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimatlar, sürdükleri sürece";
 "Recent" = "Son kullanılanlar";
@@ -708,7 +705,6 @@
 "Mute" = "Sessiz";
 "Not connected for calls" = "Aramalar için bağlı değil";
 "Not paired with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşmemiş";
-"Number" = "Numara";
 "Talk on your phone’s calls through this Mac. Answering works without it" = "Telefonunun aramalarında bu Mac üzerinden konuş. Yanıtlamak için gerekmez";
 
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden AndroMac PIN’i göndermedi. Kapatmak için telefonu yeniden başlat ya da kabloyla bağla.";

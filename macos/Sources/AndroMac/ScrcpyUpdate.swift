@@ -145,8 +145,7 @@ struct ScrcpySettings: View {
                     }
                 }
             } label: {
-                Text("scrcpy")
-                if update.checkFailed { Text("Update check failed") }
+                SettingLabel(symbol: "rectangle.on.rectangle", title: "scrcpy", detail: update.checkFailed ? String(localized: "Update check failed") : nil)
             }
             .task {
                 await update.refresh()
@@ -157,10 +156,10 @@ struct ScrcpySettings: View {
                     Button("Install") { update.install(offer) }
                         .disabled(mirror.inUse || update.installation != nil)
                 } label: {
-                    Text("scrcpy \(offer.version) available")
-                    if update.installation != nil { Text("Installing…") }
-                    else if mirror.inUse { Text("Stop mirroring to install.") }
-                    else if update.failed { Text("Installation failed. Check for updates and try again.") }
+                    SettingLabel(symbol: "arrow.down.circle", title: String(localized: "scrcpy \(offer.version) available"),
+                                 detail: update.installation != nil ? String(localized: "Installing…")
+                                     : mirror.inUse ? String(localized: "Stop mirroring to install.")
+                                     : update.failed ? String(localized: "Installation failed. Check for updates and try again.") : nil)
                 }
                 if !offer.notes.isEmpty {
                     TitleDisclosure("Release notes") {
@@ -178,7 +177,11 @@ struct ScrcpySettings: View {
                 }
             }
         } else {
-            LabeledContent("scrcpy", value: ScreenMirror.Tools.find()?.scrcpy.path ?? String(localized: "Not installed"))
+            LabeledContent {
+                Text(verbatim: ScreenMirror.Tools.find()?.scrcpy.path ?? String(localized: "Not installed"))
+            } label: {
+                SettingLabel(symbol: "rectangle.on.rectangle", title: "scrcpy")
+            }
         }
     }
 }

@@ -21,10 +21,10 @@ struct FileList: View {
     @State private var folded: Set<Date> = []
 
     private var matches: [FileHistory.Entry] {
-        let key = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let key = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !key.isEmpty else { return history.entries }
         let search = HistorySearch(key)
-        return history.entries.filter { search.matches($0.name.lowercased()) }
+        return history.entries.filter { search.matches(HistorySearch.key($0.name)) }
     }
 
     var body: some View {
@@ -37,7 +37,7 @@ struct FileList: View {
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
             ForEach(historyDays(matches, date: \.date), id: \.day) { group in
                 let open = !folded.contains(group.day) || !query.isEmpty
-                DayHeading(day: group.day, open: open) {
+                DayHeading(day: group.day, open: open, question: group.entries.count == history.entries.count ? "Clear the list of files? The files stay where they are." : nil) {
                     withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { folded.formSymmetricDifference([group.day]) }
                 } onClear: { remove(group.entries) }
                 if open {

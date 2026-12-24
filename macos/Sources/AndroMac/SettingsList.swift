@@ -44,7 +44,8 @@ struct SettingsList: View {
     @State private var clipboardSkipSensitive = Store.shared.clipboardSkipSensitive
     @State private var clipboardPull = Store.shared.clipboardPull
     @State private var language = SettingsList.selectedLanguage
-    private let initialLanguage = SettingsList.selectedLanguage
+    /// The language this launch started with.
+    private static let initialLanguage = selectedLanguage
     @State private var confirmForgetAll = false
     @State private var confirmReset = false
 
@@ -64,12 +65,11 @@ struct SettingsList: View {
                 media
             case .calls:
                 BluetoothCallSettings()
-                meeting
-                mirroring
                 remote
             case .updates: UpdateSettings()
             case .privacy:
                 encryption
+                mirroring
                 permissions
             case .advanced: advanced
             }
@@ -104,11 +104,13 @@ struct SettingsList: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle(isOn: $showBatteryInMenuBar) {
-                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"))
+                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"),
+                             detail: Store.shared.syncBattery ? nil : String(localized: "Turn on Show the phone's battery in Phones first"))
             }
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
+            .disabled(!Store.shared.syncBattery)
         }
 
         Section {
@@ -133,7 +135,7 @@ struct SettingsList: View {
                     UserDefaults.standard.set([code], forKey: "AppleLanguages")
                 }
             }
-            if language != initialLanguage {
+            if language != Self.initialLanguage {
                 Button("Restart") { SettingsList.relaunch() }
             }
         }
@@ -225,6 +227,14 @@ struct SettingsList: View {
             LabeledContent {
                 Menu {
                     ForEach(Snooze.options, id: \.self) { option in
+            if syncNotifications, state.notificationsAuthorized == false {
+                LabeledContent {
+                    Button("Open Settings") { SystemPermissions.openSettings(.notifications) }
+                } label: {
+                    SettingLabel(symbol: "hand.raised", title: String(localized: "Notifications are off for AndroMac"),
+                                 detail: String(localized: "Allow AndroMac in System Settings"))
+                }
+            }
                         Button(option.label) { option.select() }
                     }
                 } label: {
@@ -341,7 +351,7 @@ struct SettingsList: View {
             .onChange(of: syncMedia) { _, v in
                 Store.shared.syncMedia = v
                 // What was playing is not kept: turned on again, the card waits for the phone's word.
-                if !v { for device in state.devices { device.controls.media = nil } }
+                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.controls.media = nil } } }
             }
         }
     }
@@ -727,6 +737,8 @@ private struct UpdateSettings: View {
             Toggle(isOn: $updateBeta) {
                 SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
                              detail: String(localized: "Use development builds on this Mac and its paired phones."))
+        Section("Screen mirroring") { ScrcpySettings() }
+
             }
             .onChange(of: updateBeta) { _, v in
                 // Already stored: the phone moved its switch and this one followed.
@@ -962,6 +974,15 @@ private struct PhoneAlerts: View {
             Text("Off").tag("off")
         } label: {
             SettingLabel(symbol: "smartphone", title: AppState.displayName(phone.name) ?? String(localized: "Phone"))
+    /// "Notifications muted until 18:00", nil while they are not.
+    static var status: String? {
+        guard active else { return nil }
+        let end = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "muteEnd"))
+        if end > Date().addingTimeInterval(366 * 86_400) { return String(localized: "Notifications muted") }
+        let time = end.formatted(date: Calendar.current.isDateInToday(end) ? .omitted : .abbreviated, time: .shortened)
+        return String(localized: "Notifications muted until \(time)")
+    }
+
         }
     }
 }
@@ -1016,8 +1037,11 @@ struct MirrorOptions: View {
             } header: {
                 Text("Screen mirroring")
             } footer: {
-                if device.flatMap({ mirror.capabilities[$0] }) == nil {
-                    Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
+                VStack(alignment: .leading, spacing: Theme.Space.tight) {
+                    if device.flatMap({ mirror.capabilities[$0] }) == nil {
+                        Text("Start mirroring to see the phone’s frame rates and codecs.").formNote()
+                    }
+                    Text("Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.").formNote()
                 }
             }
             Section("Sound") { sound }
@@ -1188,12 +1212,10 @@ private struct MirrorNumber: View {
                 .onChange(of: value, initial: true) { _, number in
                     if !editing { draft = number > 0 ? String(number) : "" }
                 }
-                .onChange(of: draft) { _, text in
-                    if editing, let number = Int(text), range.contains(number), number != value { value = number }
-                }
-                .onChange(of: editing) { _, active in
-                    if !active { draft = value > 0 ? String(value) : "" }
-                }
+                // Once it is typed: each digit on the way restarted the mirroring window.
+                .onSubmit(commit)
+                .onChange(of: editing) { _, active in if !active { commit() } }
+                .onDisappear(perform: commit)
         } label: {
             SettingLabel(symbol: symbol, title: String(localized: label))
         }
@@ -1218,6 +1240,14 @@ private struct AwaySettings: View {
         Section {
             if #available(macOS 14.5, *) {
                 Toggle(isOn: $remote) {
+
+    private func commit() {
+        if let typed = Int(draft) {
+            let number = min(max(typed, range.lowerBound), range.upperBound)
+            if number != value { value = number }
+        }
+        draft = value > 0 ? String(value) : ""
+    }
                     SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
                                  detail: String(localized: "On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home."))
                 }
@@ -1323,10 +1353,11 @@ private struct LiveSettings: View {
             }
             .disabled(!live.enabled)
             Toggle(isOn: $live.musicOn) {
-                SettingLabel(symbol: "music.note", title: String(localized: "Show what the phone plays"),
-                             detail: String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too."))
+                SettingLabel(symbol: "music.note", title: String(localized: "Show music in the menu bar"),
+                             detail: Store.shared.syncMedia ? String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too.")
+                                 : String(localized: "Turn on Show what’s playing on the phone in Sync & sharing first"))
             }
-            .disabled(!live.enabled || !live.inMenuBar)
+            .disabled(!live.enabled || !live.inMenuBar || !Store.shared.syncMedia)
         } footer: {
             Text("Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities.").formNote()
         }

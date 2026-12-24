@@ -94,7 +94,7 @@ final class NotificationHistory: ObservableObject {
     func endSearch() { searchTexts.removeAll() }
 
     func matching(_ query: String, app: String?) -> [Entry] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let q = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else {
             endSearch()
             guard let app else { return entries }
@@ -103,7 +103,7 @@ final class NotificationHistory: ObservableObject {
         let search = HistorySearch(q)
         return entries.enumerated().compactMap { index, entry in
             if let app, entry.app != app { return nil }
-            if entry.app.lowercased().contains(q) || entry.title.lowercased().contains(q) { return entry }
+            if HistorySearch.key(entry.app).contains(q) || HistorySearch.key(entry.title).contains(q) { return entry }
             if let text = searchTexts[index] { return search.matches(text) ? entry : nil }
             let text = HistorySearch.Text(lowercasing: entry.text)
             searchTexts[index] = text
