@@ -17,7 +17,14 @@ import dev.andromac.net.LinkService
  */
 class ConnectionTile : TileService() {
 
-    override fun onStartListening() {
+    private val changed: (Link.State) -> Unit = { mainExecutor.execute(::show) }
+
+    /** The current state comes at once, a change while the shade is open as it happens. */
+    override fun onStartListening() = Link.addListener(changed)
+
+    override fun onStopListening() = Link.removeListener(changed)
+
+    private fun show() {
         val store = Store(this)
         qsTile?.apply {
             state = when {
@@ -41,6 +48,5 @@ class ConnectionTile : TileService() {
         val store = Store(this)
         if (!store.isPaired) return
         LinkService.start(this, if (Link.isConnected) LinkService.ACTION_DISCONNECT else LinkService.ACTION_CONNECT)
-        onStartListening()
     }
 }

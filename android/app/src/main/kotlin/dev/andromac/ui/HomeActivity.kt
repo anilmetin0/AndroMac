@@ -6,6 +6,7 @@ package dev.andromac.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -137,6 +138,7 @@ class HomeActivity : ComponentActivity() {
             onCardClick = {
                 when {
                     !hasMacs() -> Unit
+                    Link.state is Link.State.KeyChanged -> onPairTapped()
                     // The one in use was forgotten: which of the others is chosen there.
                     Link.state is Link.State.Connected || !store.isPaired -> open(ConnectionActivity::class.java)
                     needsLocalNetwork() -> Unit
@@ -161,7 +163,11 @@ class HomeActivity : ComponentActivity() {
                     Toast.makeText(this, R.string.version_mismatch_sent, Toast.LENGTH_SHORT).show()
                 } else open(UpdateSettingsActivity::class.java)
             },
-            onNotifications = { store.syncNotifications = it; render(Link.state) },
+            onNotifications = {
+                store.syncNotifications = it
+                if (it) grant(Permission.NOTIFICATION_ACCESS)
+                render(Link.state)
+            },
             onClipboard = { store.syncClipboard = it; render(Link.state) },
             onPlayer = { key ->
                 Link.send(Protocol.macControl("media").put("key", key))
@@ -261,7 +267,9 @@ class HomeActivity : ComponentActivity() {
             if (it.lastSeen > 0) getString(R.string.mac_last_seen, ago(it.lastSeen)) else getString(R.string.pair_finish_on_mac)
         }.orEmpty()
         val guide = if (paired) null else guideState()
-        fun hasNetwork() = guide?.wifiOk ?: (lanIpv4() != null || hasVpn())
+        // Mobile data too, when the Mac has a way in from elsewhere, as the service dials it then.
+        fun hasNetwork() = guide?.wifiOk ?: (lanIpv4() != null || hasVpn() ||
+            store.activeMac?.remote != null && getSystemService(ConnectivityManager::class.java).activeNetwork != null)
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
         val dot = Color(getColor(when (state) {
@@ -275,6 +283,7 @@ class HomeActivity : ComponentActivity() {
             is Link.State.Connected -> R.string.state_connected
             is Link.State.Searching -> when {
                 !paired -> R.string.state_searching
+                Link.waiting -> R.string.state_waiting_mac
                 mac.isNotEmpty() -> R.string.state_connecting
                 else -> R.string.state_waiting_mac
             }
@@ -313,7 +322,7 @@ class HomeActivity : ComponentActivity() {
         // The primary action only when there is something to do: while connected or connecting, none.
         val showPrimary = when (state) {
             is Link.State.Connected -> false
-            is Link.State.Searching -> !paired
+            is Link.State.Searching -> !paired || Link.waiting && hasNetwork()
             else -> true
         }
         val primary = getString(when {
@@ -346,7 +355,7 @@ class HomeActivity : ComponentActivity() {
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
                 primaryLabel = if (showPrimary) primary else null,
                 connected = state is Link.State.Connected,
-                busy = state is Link.State.Searching && hasNetwork(),
+                busy = state is Link.State.Searching && hasNetwork() && !Link.waiting,
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             connected = state is Link.State.Connected,
@@ -355,7 +364,7 @@ class HomeActivity : ComponentActivity() {
             updateBody = newer?.let { updateCardBody(it) },
             versionMismatch = versionMismatch(state),
             guide = guide,
-            notifications = store.syncNotifications,
+            notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),
             clipboard = store.syncClipboard,
             recent = ClipHistory.list().take(3),
             track = player?.track,

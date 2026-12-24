@@ -141,6 +141,7 @@ class NotificationRelay : NotificationListenerService() {
      */
     private fun stayAwake(sbn: StatusBarNotification, wait: Long) {
         if (power.isInteractive || !Link.isConnected || !isRelayable(sbn) || store.modeFor(sbn.packageName) == Store.MODE_OFF) return
+        if (!store.syncSilentNotifications && importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT) return   // send() drops it
         awake.acquire(wait + SEND_MS)
     }
 

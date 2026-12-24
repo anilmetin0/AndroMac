@@ -66,6 +66,18 @@ class HelpActivity : ComponentActivity() {
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.l))
     }
 
+    private val listener: (Link.State) -> Unit = { runOnUiThread { diagnostics = diagnostics() } }
+
+    override fun onStart() {
+        super.onStart()
+        Link.addListener(listener)
+    }
+
+    override fun onStop() {
+        Link.removeListener(listener)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         diagnostics = diagnostics()

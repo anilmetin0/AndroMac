@@ -24,8 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.andromac.ui.theme.AndroMacSize
@@ -57,7 +59,7 @@ fun ActionTile(
         contentColor = if (enabled) colors.onSecondaryContainer else colors.onSurfaceVariant,
         shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
         interactionSource = touch,
-        modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description },
+        modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description; role = Role.Button },
     ) {
         Row(
             Modifier.padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.m).clearAndSetSemantics {},

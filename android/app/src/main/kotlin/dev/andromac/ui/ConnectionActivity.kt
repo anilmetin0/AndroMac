@@ -7,7 +7,6 @@ package dev.andromac.ui
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,7 +62,6 @@ class ConnectionActivity : ComponentActivity() {
         }
     }
 
-    @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
@@ -76,22 +74,22 @@ class ConnectionActivity : ComponentActivity() {
                         for (row in state.macs) item {
                             // The Mac in use says the link's state under its name: one place, no separate Status.
                             val detail = if (row.active) listOfNotNull(state.state, state.lastSeen, row.detail.ifEmpty { null }).joinToString(" · ") else row.detail
+                            // The Mac on the line has nothing to tap for.
+                            val idle = row.active && state.connected
                             SegmentRow(
                                 supportingContent = detail.ifEmpty { null }?.let { { Text(it) } },
                                 leadingContent = { IconBox(R.drawable.ic_laptop) },
                                 trailingContent = if (row.active && state.macs.size > 1) {
                                     { Text(stringResource(R.string.mac_in_use), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
                                 } else null,
-                                modifier = Modifier.semantics { role = Role.Button },
-                                onLongClickLabel = stringResource(R.string.unpair),
-                                onLongClick = { forgetting = row.mac },
-                                onClick = {
-                                    if (row.active) {
-                                        if (!state.connected) connectNow()
-                                    } else {
-                                        store.activate(row.mac)
-                                        LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
-                                        render()
+                                modifier = if (idle) Modifier else Modifier.semantics { role = Role.Button },
+                                onClick = if (idle) null else {
+                                    {
+                                        if (row.active) connectNow() else {
+                                            store.activate(row.mac)
+                                            LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
+                                            render()
+                                        }
                                     }
                                 },
                             ) { Text(row.name) }
@@ -112,13 +110,14 @@ class ConnectionActivity : ComponentActivity() {
                         }
                     }
                 }
-                if (state.paired) item {
+                if (state.macs.isNotEmpty()) item {
                     GroupCard {
-                        item {
+                        for (row in state.macs) item {
                             NavRow(
                                 stringResource(R.string.unpair), chevron = false,
+                                subtitle = if (state.macs.size > 1) listOf(row.name, row.detail).filter { it.isNotEmpty() }.joinToString(" · ") else null,
                                 titleColor = MaterialTheme.colorScheme.error,
-                            ) { store.activeMac?.let { forgetting = it } }
+                            ) { forgetting = row.mac }
                         }
                     }
                 }
@@ -130,7 +129,7 @@ class ConnectionActivity : ComponentActivity() {
                     onDismissRequest = { forgetting = null },
                     title = { Text(stringResource(R.string.unpair)) },
                     text = {
-                        Text(if (active) stringResource(R.string.unpair_confirm) else stringResource(R.string.mac_forget_confirm, mac.name))
+                        Text(if (store.savedMacs.size == 1) stringResource(R.string.unpair_confirm) else stringResource(R.string.mac_forget_confirm, mac.name))
                     },
                     confirmButton = {
                         TextButton(onClick = {

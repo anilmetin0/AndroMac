@@ -82,24 +82,26 @@ object FileTransfer {
      * From the share sheet, on a worker. The streams are opened HERE, while the share grant is
      * valid — the grant dies with the activity, an open descriptor does not, so a file shared while
      * the Mac is away waits in the queue and goes out once it connects. Opening can mean a download
-     * from a cloud provider, so it happens outside the lock. Returns how many were dropped because
-     * the queue was full or the Uri could not be opened. Nothing is queued once [stopped] says so.
+     * from a cloud provider, so it happens outside the lock. Returns how many found
+     * no room in the queue and how many are too large or could not be opened. Nothing is queued once [stopped] says so.
      */
-    fun enqueue(ctx: Context, uris: List<Uri>, stopped: () -> Boolean): Int {
+    fun enqueue(ctx: Context, uris: List<Uri>, stopped: () -> Boolean): Pair<Int, Int> {
         val app = ctx.applicationContext
         val mac = Store(app).activeMacKey
         val room = synchronized(this) { MAX_QUEUE - queue.size }
         val opened = mutableListOf<Outgoing>()
+        var tried = 0
         for (uri in uris) {
             if (stopped() || opened.size >= room) break
+            tried++
             open(app, uri, mac)?.let { opened += it }
         }
         synchronized(this) {
-            if (stopped()) { opened.forEach(::close); return 0 }
+            if (stopped()) { opened.forEach(::close); return 0 to 0 }
             queue.addAll(opened)
             if (out == null) startNext(app)
         }
-        return uris.size - opened.size
+        return Pair(uris.size - tried, tried - opened.size)
     }
 
     /** The next file for the Mac that has proven this key; those shared for another one wait for that one. */
@@ -156,6 +158,9 @@ object FileTransfer {
             return
         }
         out = next
+        // A new run does not write over the result of the last one.
+        if (results.isEmpty()) ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT_DONE)
+        next.lastUi = SystemClock.elapsedRealtime()
         Log.d(Link.TAG, "file offer sent (${next.size} B)")
         showOutProgress(ctx, next)
     }
@@ -228,10 +233,13 @@ object FileTransfer {
     /** Nothing more for this Mac: one notification for all of it, so thirty photos do not alert thirty times. */
     private fun showResults(ctx: Context) {
         Updater.transferEnded()
+        // The result has a number of its own: Android drops updates of one notification that come too
+        // fast, and the last of many small files left "Sending…" behind.
+        ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
         val all = results.toList()
         results.clear()
         if (all.size < 2) {
-            all.firstOrNull()?.let { (name, titleRes) -> notify(ctx, NOTIF_OUT, titleRes, name, ongoing = false) }
+            all.firstOrNull()?.let { (name, titleRes) -> notify(ctx, NOTIF_OUT_DONE, titleRes, name, ongoing = false) }
             return
         }
         val failed = all.filter { it.second != R.string.file_sent }
@@ -240,7 +248,7 @@ object FileTransfer {
         val names = failed.ifEmpty { all }.joinToString(", ") { it.first }
         val text = if (failed.isEmpty()) names else ctx.getString(R.string.files_not_sent, names)
         ctx.getSystemService(NotificationManager::class.java).notify(
-            NOTIF_OUT,
+            NOTIF_OUT_DONE,
             builder(ctx).setContentTitle(title).setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build()
         )
@@ -321,6 +329,7 @@ object FileTransfer {
         offer.output = output
         inc = offer
         Link.send(Protocol.fileAccept(offer.id))
+        offer.lastUi = SystemClock.elapsedRealtime()
         showInProgress(ctx, offer)
     }
 
@@ -496,10 +505,9 @@ object FileTransfer {
             ACTION_CANCEL_QUEUE -> {
                 queue.forEach(::close)
                 queue.clear()
-                if (out == null) {
-                    app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
-                    showResults(app)
-                }
+                out?.let { Link.send(Protocol.fileCancel(it.id, "user")) }
+                app.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
+                endOut(app, null)
             }
             ACTION_CANCEL_OUT -> if (out?.id == id) {
                 Link.send(Protocol.fileCancel(id, "user"))
@@ -594,9 +602,9 @@ object FileTransfer {
         progress(ctx, NOTIF_IN, ctx.getString(R.string.file_receiving, i.name), i.received, i.size, ACTION_CANCEL_IN, i.id)
 
     private fun showOutProgress(ctx: Context, o: Outgoing) =
-        progress(ctx, NOTIF_OUT, ctx.getString(R.string.file_sending, o.name), o.sent, o.size, ACTION_CANCEL_OUT, o.id)
+        progress(ctx, NOTIF_OUT, ctx.getString(R.string.file_sending, o.name), o.sent, o.size, ACTION_CANCEL_OUT, o.id, more = queue.isNotEmpty())
 
-    private fun progress(ctx: Context, notifId: Int, title: String, done: Long, total: Long, cancel: String, id: String) {
+    private fun progress(ctx: Context, notifId: Int, title: String, done: Long, total: Long, cancel: String, id: String, more: Boolean = false) {
         val pct = if (total == 0L) 100 else (done * 100 / total).toInt()
         ctx.getSystemService(NotificationManager::class.java).notify(
             notifId,
@@ -608,6 +616,7 @@ object FileTransfer {
                 .setOnlyAlertOnce(true)
                 .asLiveUpdate(NumberFormat.getPercentInstance().format(pct / 100.0))
                 .addAction(actionButton(ctx, R.string.file_cancel, cancel, id))
+                .apply { if (more) addAction(actionButton(ctx, R.string.file_cancel_all, ACTION_CANCEL_QUEUE, "")) }
                 .build()
         )
     }
@@ -639,6 +648,7 @@ object FileTransfer {
     const val EXTRA_ID = "id"
     private const val NOTIF_IN = 10
     private const val NOTIF_OUT = 11
+    private const val NOTIF_OUT_DONE = 13
     private const val NOTIF_RECEIVED_BASE = 1000
     private const val BATCH_MS = 60_000L
     private const val REQ_VIEW = 6

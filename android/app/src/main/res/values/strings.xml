@@ -11,6 +11,7 @@
 
     <!-- status -->
     <string name="pair">Pair</string>
+    <string name="pair_failed">%1$s did not answer. Open AndroMac on it and try again</string>
     <string name="unpair">Forget this Mac</string>
     <string name="unpair_confirm">To use this Mac again, you will have to pair again.</string>
     <string name="state_connected">Connected</string>
@@ -46,7 +47,7 @@
     <string name="onboarding_welcome_title">Your phone, on your Mac</string>
     <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, at home and away</string>
     <string name="onboarding_required_title">Required permissions</string>
-    <string name="onboarding_required_body">AndroMac can\'t connect or mirror notifications without these</string>
+    <string name="onboarding_required_body">Without these, notifications don\'t reach your Mac</string>
     <string name="onboarding_recommended_title">Stay connected</string>
     <string name="onboarding_recommended_body">Android can close AndroMac in the background to save power</string>
     <string name="onboarding_optional_title">Optional</string>
@@ -182,6 +183,7 @@
     <string name="update_title">Updates</string>
     <string name="update_section_check">Check</string>
     <string name="update_check">Check for updates</string>
+    <string name="update_check_now">Check now</string>
     <string name="update_check_note">Once a day from GitHub</string>
     <string name="update_on_play">Tap to update on Google Play</string>
     <string name="update_status_never">Never checked</string>
@@ -229,6 +231,7 @@
     <string name="sms_access">Access</string>
     <string name="sms_summary_on">On</string>
     <string name="sms_summary_allow">Allow SMS access</string>
+    <string name="notif_summary_allow">Allow notification access</string>
     <string name="file_summary_ask">Ask before saving</string>
     <string name="file_summary_auto">Accept automatically</string>
 
@@ -248,6 +251,7 @@
     <string name="file_accept">Accept</string>
     <string name="file_decline">Decline</string>
     <string name="file_cancel">Cancel</string>
+    <string name="file_cancel_all">Cancel all</string>
     <string name="file_receiving">Receiving %1$s</string>
     <string name="file_sending">Sending %1$s</string>
     <string name="file_received">File received</string>
@@ -282,6 +286,7 @@
     <string name="file_waiting_note">Sends when it connects</string>
     <!-- "skipped" does not change with the count in English or Turkish. -->
     <string name="file_dropped" tools:ignore="PluralsCandidate">Up to 50 files at a time; %1$d skipped</string>
+    <string name="file_unusable" tools:ignore="PluralsCandidate">%1$d skipped: over 4 GB or could not be opened</string>
 
 
     <!-- notification settings screen -->

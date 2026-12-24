@@ -26,16 +26,23 @@ class NotificationSettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
     private var appFilter by mutableStateOf("")
+    private var on by mutableStateOf(false)
     private var silent by mutableStateOf(false)
     private var onlyLocked by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        on = store.syncNotifications
         silent = store.syncSilentNotifications
         onlyLocked = store.onlyWhenLocked
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
+                item {
+                    GroupCard {
+                        item { SwitchRow(stringResource(R.string.sync_notifications), on, { on = it; store.syncNotifications = it }, subtitle = stringResource(R.string.home_notifications_note)) }
+                    }
+                }
                 item { SectionHeader(stringResource(R.string.notif_section_apps)) }
                 item {
                     GroupCard {
@@ -45,8 +52,8 @@ class NotificationSettingsActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.notif_section_which)) }
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.sync_silent), silent, { silent = it; store.syncSilentNotifications = it }, subtitle = stringResource(R.string.silent_note)) }
-                        item { SwitchRow(stringResource(R.string.only_when_locked), onlyLocked, { onlyLocked = it; store.onlyWhenLocked = it }, subtitle = stringResource(R.string.only_when_locked_note)) }
+                        item { SwitchRow(stringResource(R.string.sync_silent), silent, { silent = it; store.syncSilentNotifications = it }, subtitle = stringResource(R.string.silent_note), enabled = on) }
+                        item { SwitchRow(stringResource(R.string.only_when_locked), onlyLocked, { onlyLocked = it; store.onlyWhenLocked = it }, subtitle = stringResource(R.string.only_when_locked_note), enabled = on) }
                     }
                 }
                 item { NoteText(stringResource(R.string.notif_always_filtered)) }

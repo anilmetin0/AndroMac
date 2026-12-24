@@ -133,9 +133,10 @@ class UpdateSettingsActivity : ComponentActivity() {
                                 if (it) check() else refresh()
                             }, subtitle = stringResource(R.string.update_check_note))
                         }
-                        item {
+                        // Below Android 12 an app cannot update itself without asking.
+                        if (Build.VERSION.SDK_INT >= 31) item {
                             SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
-                                subtitle = stringResource(R.string.update_ready))
+                                subtitle = stringResource(R.string.update_ready), enabled = state.check)
                         }
                     }
                 }
@@ -254,7 +255,7 @@ class UpdateSettingsActivity : ComponentActivity() {
             buttonEnabled = action != UpdateCheck.Action.WAIT,
             button = when (action) {
                 UpdateCheck.Action.CHECK ->
-                    getString(if (lastUpdateError != null) R.string.update_retry else R.string.update_check)
+                    getString(if (lastUpdateError != null) R.string.update_retry else R.string.update_check_now)
                 UpdateCheck.Action.WAIT -> if (checking) getString(R.string.update_status_checking) else installLine() ?: ""
                 UpdateCheck.Action.OPEN_PAGE -> getString(R.string.update_open_page)
                 UpdateCheck.Action.DOWNLOAD -> getString(R.string.update_download_install)

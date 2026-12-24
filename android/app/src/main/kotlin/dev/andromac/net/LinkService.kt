@@ -11,7 +11,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.app.WallpaperManager
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,7 +22,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
-import android.service.quicksettings.TileService
+import android.widget.Toast
 import android.util.Log
 import dev.andromac.R
 import dev.andromac.core.Crypto
@@ -39,7 +38,6 @@ import dev.andromac.core.UntrustedPeerException
 import dev.andromac.feature.BatteryReporter
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.CopyWatcher
-import dev.andromac.feature.ConnectionTile
 import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.BluetoothPair
 import dev.andromac.feature.FindPhone
@@ -142,7 +140,7 @@ class LinkService : Service() {
         system = SystemBridge(this)
         sms = SmsBridge(this, store)
         createChannels()
-        stopObservingShowMacBattery = store.observeShowMacBattery(::noteConnected)
+        stopObservingShowMacBattery = store.observeShowMacBattery { noteConnected(); MacWidget.update(this) }
         // Android restarts the service after killing the process (memory, a permission taken back), and
         // from the background refuses it the foreground unless battery use is unrestricted. That was
         // a crash with a dialog; now it stops, and the next start brings the link back.
@@ -158,14 +156,17 @@ class LinkService : Service() {
         FindPhone.restoreAlarmVolume(this)
         registerNetworkCallback()
         listenForKnock()
-        Link.addListener(tileRefresh)
+        Link.addListener(widgetRefresh)
     }
 
-    /** The connection tile reads [Link] state; it is told to re-read whenever that changes. */
-    private val tileRefresh: (Link.State) -> Unit = {
-        TileService.requestListeningState(this, ComponentName(this, ConnectionTile::class.java))
-        MacWidget.update(this)
+    /** The widgets show the name, the battery and whether it is connected; the Mac's volume and track call this too. */
+    private val widgetRefresh: (Link.State) -> Unit = {
+        if (it !is Link.State.Connected || it != drawn) {
+            drawn = it
+            MacWidget.update(this)
+        }
     }
+    @Volatile private var drawn: Link.State? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (refused) {
@@ -199,6 +200,7 @@ class LinkService : Service() {
                 connectRequested = true
                 current?.close()
                 val _ = runCatching { connection?.socket?.close() }
+                MacWidget.update(this)       // its name may be all that changes
                 restartLadder()
             }
             // The home screen, the notification and the QS tile. Tells the Mac, then hangs up.
@@ -239,6 +241,7 @@ class LinkService : Service() {
         wake()
         battery.stop()
         system.close()
+        media.close()
         sms.close()
         val cm = getSystemService(ConnectivityManager::class.java)
         netCallbacks.forEach { val _ = runCatching { cm.unregisterNetworkCallback(it) } }
@@ -246,7 +249,7 @@ class LinkService : Service() {
         knockSocket?.close()
         Link.detach()
         Link.setState(Link.State.Stopped)
-        Link.removeListener(tileRefresh)
+        Link.removeListener(widgetRefresh)
         super.onDestroy()
     }
 
@@ -342,6 +345,7 @@ class LinkService : Service() {
             if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty() && !remoteReady()) {
                 Link.setState(Link.State.Searching)
                 note(getString(R.string.onboarding_step2_none))
+                Link.waiting = true
                 await(0)                     // indefinite: the network callback wakes it
                 continue
             }
@@ -350,6 +354,8 @@ class LinkService : Service() {
             connectRequested = false         // one attempt per request
             knocked = false
 
+            // A fresh start; a later rung of the ladder tries without saying so.
+            if (backoffIndex == 0) Link.waiting = false
             Link.setState(Link.State.Searching)
             note(getString(if (store.isPaired) R.string.state_waiting_mac else R.string.state_searching))
 
@@ -432,13 +438,19 @@ class LinkService : Service() {
                 }
                 if (!running || !expectedKey.contentEquals(store.pairedKey) || connectRequested) continue@reconnect
             }
-            if (pairingRequested && attempt >= PAIR_ATTEMPTS && store.restorePreviousMac()) {
-                pairingRequested = false
-                pairTarget = null
+            if (pairingRequested && attempt >= PAIR_ATTEMPTS) {
+                pairingFailed()
                 continue
             }
             if (store.isPaired || pairingRequested) sleepBackoff()
         }
+    }
+
+    private fun pairingFailed() {
+        val mac = pairTarget
+        pairingRequested = false
+        pairTarget = null
+        if (mac != null) mainExecutor.execute { Toast.makeText(this, getString(R.string.pair_failed, mac), Toast.LENGTH_LONG).show() }
     }
 
     /** Every way in through [Remote] ends on this phone, so those share one entry. */
@@ -509,8 +521,7 @@ class LinkService : Service() {
         }
         Link.macSeenOnNetwork = peers.isNotEmpty()
         if (target != null && peers.none { it.service == target }) {
-            pairingRequested = false
-            pairTarget = null
+            pairingFailed()
             Link.setState(Link.State.Stopped)
             return@sequence
         }
@@ -599,6 +610,7 @@ class LinkService : Service() {
         val first = if (classic) firstWithoutKem(session, socket, hello) else null
         if (classic && first == null) { current = null; return }
         Link.attach(session, if (classic) null else hello)
+        Link.waiting = false
         Link.setState(Link.State.Connected(peerName))
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
@@ -746,6 +758,7 @@ class LinkService : Service() {
         // for a network change, the Mac's knock or the app being opened instead (PROTOCOL §6.4).
         if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork() && !remoteReady()) {
             Log.i(Link.TAG, "not on the Mac's network; waiting for a change")
+            Link.waiting = true
             await(0)
             return
         }
@@ -756,6 +769,7 @@ class LinkService : Service() {
         if (lanNetworks.isNotEmpty() && onMacNetwork() && getSystemService(PowerManager::class.java).isInteractive) {
             ms = ms.coerceAtMost(SCREEN_ON_CEILING_MS)
         }
+        if (ms >= 15_000) Link.waiting = true
         await(ms)
     }
 
@@ -1064,7 +1078,7 @@ class LinkService : Service() {
         private const val READ_TIMEOUT_MS = 300_000
         /** The handshake budget both sides enforce (PROTOCOL §3). */
         private const val HANDSHAKE_TIMEOUT_MS = 10_000
-        /** A new Mac that does not answer this many rounds is given up for the one in use before, if any. */
+        /** A new Mac that does not answer this many rounds is given up; the one in use before returns, if any. */
         private const val PAIR_ATTEMPTS = 3
         /** Paired: how long to keep listening after the first Mac with our Mac's name answers. */
         private const val PAIRED_SETTLE_MS = 1_000L
