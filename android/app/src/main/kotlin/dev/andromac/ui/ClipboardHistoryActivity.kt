@@ -4,6 +4,7 @@
 
 package dev.andromac.ui
 
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -66,6 +67,8 @@ class ClipboardHistoryActivity : ComponentActivity() {
     @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Copied texts stay out of the picture Android keeps for the recent apps.
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         bridge = ClipboardBridge(this, Store(this))
         setAndroMacContent {
             val history = entries
