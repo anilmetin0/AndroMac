@@ -119,7 +119,7 @@ final class MacControl: NSObject, ObservableObject {
         case .mute(let on): setMuted(on)
         case .displayOff: turnDisplayOff()
         case .lock: lock()
-        case .media(let key): press(key)
+        case .media(let key): SystemPlayer.shared.ignoreKeys(); press(key)
         case .move(let x, let y): move(x, y)
         case .scroll(let x, let y): scroll(x, y)
         case .click(let right): click(right)
