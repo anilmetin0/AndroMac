@@ -65,8 +65,9 @@ import dev.andromac.ui.theme.setAndroMacContent
  *
  * Every step can be passed over with Next, and Skip leaves the whole flow; the main screen's
  * permission card and Settings, Permissions catch whatever was left. A step whose permissions are
- * all granted is passed over, and one the user completes moves on by itself. Nothing here runs
- * on a timer: the states are re-read when the user comes back from a dialog or a settings screen.
+ * all granted is passed over, and one the user completes moves on by itself. Allow asks for a
+ * step's permissions one after another. Nothing here runs on a timer: the states are re-read when
+ * the user comes back from a dialog or a settings screen.
  */
 class OnboardingActivity : ComponentActivity() {
 
@@ -97,6 +98,13 @@ class OnboardingActivity : ComponentActivity() {
     /** Whether the step was complete when last drawn: only a change since then moves on by itself. */
     private var wasComplete = false
 
+    /** What Allow has asked for, each once; the rows ask again. */
+    private val asked = mutableSetOf<Permission>()
+    /** The one Allow is asking for now, and whether its Android dialog was answered. */
+    private var asking: Permission? = null
+    private var answered = false
+    private val askOn = Runnable { askNext() }
+
     /** A pairing request belongs on the main screen, which confirms the code. */
     private val listener: (Link.State) -> Unit = { s ->
         runOnUiThread {
@@ -124,6 +132,7 @@ class OnboardingActivity : ComponentActivity() {
                 when {
                     step == Step.WELCOME -> R.string.onboarding_start
                     step == Step.CONNECT -> R.string.pair
+                    toAsk().isNotEmpty() -> if (step == Step.OPTIONAL) R.string.onboarding_ask_each else R.string.permission_allow
                     // Steps already complete are passed over, so this may be the last one shown.
                     (index + 1 until steps.size).all { isComplete(steps[it]) } -> R.string.onboarding_done
                     else -> R.string.onboarding_next
@@ -141,10 +150,26 @@ class OnboardingActivity : ComponentActivity() {
                     HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = false, beyondViewportPageCount = 0) { page ->
                         StepPage(steps[page])
                     }
-                    Button(
-                        onClick = { if (step == Step.CONNECT) openMain(pair = true) else next() },
-                        modifier = Modifier.fillMaxWidth().padding(start = AndroMacSpacing.l, end = AndroMacSpacing.l, top = AndroMacSpacing.s, bottom = AndroMacSpacing.l).heightIn(min = AndroMacSize.bottomAction),
-                    ) { Text(stringResource(label)) }
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = AndroMacSpacing.l, end = AndroMacSpacing.l, top = AndroMacSpacing.s, bottom = AndroMacSpacing.l),
+                        horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+                    ) {
+                        val height = Modifier.heightIn(min = AndroMacSize.bottomAction)
+                        val asks = label == R.string.permission_allow || label == R.string.onboarding_ask_each
+                        if (asks) {
+                            TextButton(onClick = ::next, height) { Text(stringResource(R.string.onboarding_not_now)) }
+                        }
+                        Button(
+                            onClick = {
+                                when {
+                                    asks -> askNext()
+                                    label == R.string.pair -> openMain(pair = true)
+                                    else -> next()
+                                }
+                            },
+                            modifier = height.weight(1f),
+                        ) { Text(stringResource(label)) }
+                    }
                 }
             }
         }
@@ -219,12 +244,18 @@ class OnboardingActivity : ComponentActivity() {
         tick++
         if (step == Step.CONNECT) guide = guideState()
         val complete = isComplete(step)
+        val last = asking
+        asking = null
         if (complete && !wasComplete) handler.postDelayed(advance, ADVANCE_DELAY_MS)
+        // Back from a settings screen with nothing turned on: the user wants to stop here.
+        else if (last != null && (answered || last.granted(this))) handler.postDelayed(askOn, ADVANCE_DELAY_MS)
+        answered = false
         wasComplete = complete
     }
 
     override fun onPause() {
         handler.removeCallbacks(advance)
+        handler.removeCallbacks(askOn)
         super.onPause()
     }
 
@@ -238,6 +269,7 @@ class OnboardingActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         onPermissionsResult(permissions, grantResults)
+        answered = true
         tick++
     }
 
@@ -247,8 +279,18 @@ class OnboardingActivity : ComponentActivity() {
     private fun isComplete(s: Step): Boolean =
         s.kind != null && s.permissions.all { it.granted(this) }
 
+    private fun toAsk(): List<Permission> = step.permissions.filter { it !in asked && !it.granted(this) }
+
+    /** One at a time, so each comes with its own explanation where Google Play wants one. */
+    private fun askNext() {
+        asking = toAsk().firstOrNull()?.also { asked += it; grant(it) }
+        tick++
+    }
+
     private fun next() {
         handler.removeCallbacks(advance)
+        handler.removeCallbacks(askOn)
+        asking = null
         var i = index + 1
         while (i < steps.size && isComplete(steps[i])) i++
         if (i < steps.size) show(i) else finish()

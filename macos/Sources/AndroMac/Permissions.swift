@@ -37,6 +37,42 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     /// It never scans.
     private var central: CBCentralManager?
 
+    /// True on the very first launch until the welcome window's page asks, or is passed over.
+    @Published private(set) var held = false
+    @Published private(set) var asking = false
+
+    /// Something macOS has not asked about yet.
+    var canAsk: Bool { !asking && Kind.allCases.contains { grant($0) == .notAsked } }
+
+    func hold() { held = true }
+
+    /// Shows notifications and looks for the phone, which is when macOS asks about both.
+    func goOnAir() {
+        held = false
+        Task { await NotificationMirror.shared.askToNotify() }
+        Task { await Server.shared.start() }
+    }
+
+    /// Every question macOS still has, each after the last was answered. The local network comes
+    /// last: macOS tells no app what was answered there.
+    func askAll() {
+        guard canAsk, !DemoMode.isOn else { return }
+        asking = true
+        Task {
+            await NotificationMirror.shared.askToNotify()
+            if bluetooth == .notAsked {
+                request(.bluetooth)
+                for await grant in $bluetooth.values where grant != .notAsked { break }
+            }
+            if microphone == .notAsked {
+                _ = await AVCaptureDevice.requestAccess(for: .audio)
+                refresh()
+            }
+            asking = false
+            goOnAir()
+        }
+    }
+
     override private init() {
         super.init()
         _ = NotificationCenter.default.addObserver(
@@ -73,6 +109,8 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
 
     func grant(_ kind: Kind) -> Grant {
         switch kind {
+        case .notifications where held: return .notAsked
+        case .localNetwork where held: return .notAsked
         case .notifications:
             switch AppState.shared.notificationsAuthorized {
             case true?: return .allowed
@@ -96,6 +134,7 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     func request(_ kind: Kind) {
         guard !DemoMode.isOn else { return }
         switch (kind, grant(kind)) {
+        case (.notifications, .notAsked), (.localNetwork, .notAsked): goOnAir()
         case (.microphone, .notAsked):
             Task {
                 _ = await AVCaptureDevice.requestAccess(for: .audio)

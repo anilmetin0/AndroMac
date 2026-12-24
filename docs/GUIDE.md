@@ -87,13 +87,15 @@ the permissions you skipped stay in Settings.
 On the Mac, a welcome window opens in the middle of the screen. It starts with a QR code
 that downloads the app on the phone, then goes through **Allow access**
 (Notifications, Local Network, and Bluetooth and Microphone for calls),
-**Connect your phone**, **Calls on your Mac** and a summary. **Allow** on a row either asks
-for the permission or opens the matching System Settings pane. Open it again with Settings →
+**Connect your phone**, **Calls on your Mac** and a summary. macOS asks nothing before that page: **Allow**
+at the bottom goes through its questions one after another, and the one on a row asks for that row or
+opens the matching System Settings pane. Open it again with Settings →
 General → **Show welcome again**.
 
 On the phone, the setup goes through a welcome, **Required permissions**, **Stay connected** and
-**Optional** (Calls on your Mac, Do Not Disturb access, Display over other apps), then **Connect to
-your Mac**. A step whose permissions are all granted is skipped. Open it again with Settings →
+**Optional** (calls, SMS, recent calls and contacts, Do Not Disturb access, Display over other apps,
+Accessibility), then **Connect to your Mac**. **Allow** asks for a page's permissions one after another and
+turns the page when they are done; come back from a settings screen without turning it on and it stops there. A step whose permissions are all granted is skipped. Open it again with Settings →
 Help → **Setup guide**.
 
 ### Updates
@@ -212,9 +214,9 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
 | Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays and for a minute after a pause. Turn that off under Settings → Live Activities. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
+| Calls | Both ways | Recent calls, contacts and a keypad on the Calls page of the Mac's window (⌘⇧K). The last 200 calls and up to 5,000 contacts. Off until you turn it on in the phone's Settings → Calls on your Mac. Nothing is stored on the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Phone controls | Mac to phone | Ringer (ring, vibrate, silent) and media volume from the panel, plus a test notification. Silencing needs Do Not Disturb access on the phone. |
 | Files | Both ways | Share from the phone's share sheet, or drop files onto the Mac panel. Files sent while the other side is away wait and go out once it connects. Files are accepted without asking; turn auto-accept off to be asked first. Files go to Downloads by default (change this under Sync & sharing → Files), are checked when they arrive, and are never opened for you. |
-| Calls | Both ways | Recent calls, contacts and a keypad on the Calls page of the Mac's window (⌘⇧K). The last 200 calls and up to 5,000 contacts. Off until you turn it on in the phone's Settings → Calls on your Mac. Nothing is stored on the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Messages | Both ways | SMS conversations on the Messages page of the Mac's window (⌘⇧M, or the message button on the phone's card): the 50 most recent conversations, the last 200 texts of each, replies and new texts sent through the phone. SMS only, no MMS, RCS or chat apps. Off until you turn it on in the phone's Settings → Messages. Nothing is stored on the Mac. |
 | Several phones | Mac | More than one phone can be connected at once. The panel shows them as tabs. Each one can be disconnected on its own and has its own clipboard switch. Settings → Phones lists every phone with its IP address and when it was last seen, and is where you forget one. |
 | Several Macs | Phone | A phone can remember more than one Mac. It switches by itself between networks, or in Settings → Connection. |
@@ -457,9 +459,9 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 
 | Page | What is on it |
 |---|---|
+| Calls | Recent calls and contacts on the left, the keypad on the right, which a call in progress takes the place of. ⌘⇧K opens the page from anywhere. |
 | Messages | The phone's SMS conversations on the left, the open one on the right. ⌘N starts a new text, ⌘⇧M opens the page from anywhere. |
 | Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery, and **Notification sound** picks which one; your own go in `~/Library/Sounds`. **Button on a banner** is the action you most likely want, such as Reply, in one click; a click on the banner shows the rest. Deleting is never that button. Choose the Options menu to have every action on the banner. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. |
-| Calls | Recent calls and contacts on the left, the keypad on the right, which a call in progress takes the place of. ⌘⇧K opens the page from anywhere. |
 | Clipboard | Clipboard history. Click to copy, right-click to send back or clear. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send a concealed clipboard**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, **Show battery percentage in the menu bar**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). The app version, and **Show welcome again**. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |

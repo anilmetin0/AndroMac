@@ -19,6 +19,8 @@ enum OnboardingWindow {
     private static let delegate = Delegate()
 
     /// The first launch: once, ever. Settings → General calls `show` directly.
+    static var isDue: Bool { !Store.shared.onboardingDone && !Store.shared.isPaired && !DemoMode.isOn }
+
     static func showOnFirstLaunch() {
         guard !Store.shared.onboardingDone else { return }
         Store.shared.onboardingDone = true
@@ -76,6 +78,7 @@ enum OnboardingWindow {
     fileprivate static func closed(_ closing: NSWindow?) {
         Store.shared.onboardingDone = true
         window = nil
+        SystemPermissions.shared.goOnAir()
     }
 
     private final class Delegate: NSObject, NSWindowDelegate {
@@ -131,7 +134,7 @@ struct OnboardingView: View {
             case .install: install
             case .permissions: form { Section { PermissionList(showsKeychain: false) } }
             case .pair: pair
-            case .calls: form { BluetoothCallSettings() }
+            case .calls: form { BluetoothCallSettings(linksToPage: false) }
             case .done: form { summary }
             }
         }
@@ -295,8 +298,8 @@ struct OnboardingView: View {
                     Button("Back") { go(-1) }
                         .secondaryAction()
                 }
-                Button(step == .done ? "Done" : "Continue") {
-                    if step == .done { finish() } else { go(1) }
+                Button(step == .done ? "Done" : asks ? "Allow" : "Continue") {
+                    if step == .done { finish() } else if asks { permissions.askAll() } else { go(1) }
                 }
                 .prominentAction()
                 .keyboardShortcut(.defaultAction)
@@ -318,12 +321,17 @@ struct OnboardingView: View {
         .accessibilityLabel(Text("Step \(index + 1) of \(Step.allCases.count)"))
     }
 
+    /// The permissions page first asks for what macOS has not asked yet, one after another.
+    private var asks: Bool { step == .permissions && permissions.canAsk }
+
     private var index: Int { Step.allCases.firstIndex(of: step) ?? 0 }
 
     private func go(_ delta: Int) {
         let steps = Step.allCases
         let next = steps[min(max(index + delta, 0), steps.count - 1)]
         forward = delta > 0
+        // Pairing needs the network, whatever was passed over before it.
+        if next == .pair { permissions.goOnAir() }
         withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3)) { step = next }
     }
 

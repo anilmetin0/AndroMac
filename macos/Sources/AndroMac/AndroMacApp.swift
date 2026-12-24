@@ -246,7 +246,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        Task { await Server.shared.start() }
+        // The very first launch waits for the welcome window's page about them: macOS asks for
+        // notifications and the local network the moment they are used.
+        if OnboardingWindow.isDue { SystemPermissions.shared.hold() } else { SystemPermissions.shared.goOnAir() }
         ShareExtension.enable()
         BluetoothCalls.shared.bootstrap()
         MeetingQuiet.shared.refresh()

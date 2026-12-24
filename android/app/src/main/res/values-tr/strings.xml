@@ -36,6 +36,8 @@
     <string name="onboarding_skip">Geç</string>
     <string name="onboarding_start">Başla</string>
     <string name="onboarding_next">İleri</string>
+    <string name="onboarding_ask_each">Sırayla sor</string>
+    <string name="onboarding_not_now">Şimdi değil</string>
     <string name="onboarding_done">Bitti</string>
     <string name="onboarding_progress">Adım %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Telefonun, Mac’inde</string>
@@ -93,9 +95,9 @@
     <string name="setup_bt_note">Aramalarda Mac üzerinden konuş</string>
     <string name="setup_sms_title">SMS</string>
     <string name="setup_sms_note">Mac’ten SMS oku ve gönder</string>
+    <string name="setup_call_log_note">Mac’ten gör ve ara</string>
     <string name="setup_contacts_title">Kişiler</string>
     <string name="setup_contacts_note">Numara yerine isim göster</string>
-    <string name="setup_call_log_note">Mac’ten gör ve ara</string>
 
     <!-- izinler -->
     <string name="permissions_title">İzinler</string>
@@ -108,9 +110,9 @@
     <string name="permission_granted">Verildi</string>
     <string name="permission_allow">İzin ver</string>
     <string name="disclosure_notifications">AndroMac bildirimlerini, metin ve görselleriyle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
+    <string name="disclosure_calls">AndroMac son aramalarını ve kişilerini okur, eşleştirdiğin Mac’te Aramalar sayfasını açtığında ona gönderir. Bunu uygulama kapalıyken de yapar. Mac bunları kaydetmez. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="disclosure_sms">AndroMac SMS’lerini kişilerindeki isimlerle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Yalnızca Mac’te yazdığın mesajı gönderir. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="permission_required">Zorunlu</string>
-    <string name="disclosure_calls">AndroMac son aramalarını ve kişilerini okur, eşleştirdiğin Mac’te Aramalar sayfasını açtığında ona gönderir. Bunu uygulama kapalıyken de yapar. Mac bunları kaydetmez. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="permission_recommended">Önerilir</string>
     <string name="permission_optional">İsteğe bağlı</string>
 
