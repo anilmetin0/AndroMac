@@ -58,7 +58,7 @@ enum DemoMode {
                 name: phone.name,
                 battery: AppState.Battery(level: 78, charging: true, status: "charging",
                                           temperature: 29.4, minutesLeft: 31, cycles: 214, updated: Date()),
-                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "apps", "disconnect"],
+                caps: ["clipboard", "media", "find_phone", "file", "system", "bt_pair", "sms", "calls", "apps", "disconnect"],
                 lastClipboard: "https://github.com/anilmetin0/AndroMac",
                 host: "192.168.1.42"
             ),
@@ -212,6 +212,7 @@ enum DemoMode {
         case "apps": state.requestedTab = .apps
         case "appNotifications": state.requestedTab = .appNotifications
         case "messages": state.requestedTab = .messages
+        case "calls": state.requestedTab = .calls
         case "phone": state.requestedTab = .phone
         default: break
         }
@@ -247,13 +248,42 @@ enum DemoMode {
         Bundle.main.preferredLocalizations.first == "tr" ? tr : en
     }
 
+    /// Invented calls and people for the Calls page.
+    static var callLog: (state: SMS.State, recents: [CallBook.Recent]) {
+        let now = Date()
+        let rows: [(String?, String, TimeInterval, Int, CallBook.Kind, Int)] = [
+            ("Deniz", "+90 555 111 22 33", -1200, 252, .incoming, 1), ("Ece", "+90 555 010 30 40", -5400, 0, .missed, 2),
+            (sample("Dentist", "Diş hekimi"), "+90 312 555 01 10", -4 * 3600, 95, .outgoing, 1), (nil, "+44 20 7946 0958", -26 * 3600, 0, .missed, 1),
+            ("Mert", "+90 555 010 20 30", -27 * 3600, 1830, .outgoing, 1), ("Deniz", "+90 555 111 22 33", -50 * 3600, 0, .declined, 1),
+            (nil, "", -3 * 86400, 0, .missed, 1), (sample("Mum", "Annem"), "+90 555 010 40 50", -4 * 86400, 744, .incoming, 3),
+        ]
+        return (.ok, rows.enumerated().map { i, r in
+            CallBook.Recent(id: i, number: r.1, name: r.0, date: now.addingTimeInterval(r.2), seconds: r.3, kind: r.4, count: r.5)
+        })
+    }
+
+    static var contacts: (state: SMS.State, contacts: [CallBook.Contact]) {
+        let mobile = sample("Mobile", "Cep"), work = sample("Work", "İş")
+        let people: [(String, Bool, [CallBook.Number])] = [
+            (sample("Mum", "Annem"), true, [.init(number: "+90 555 010 40 50", label: mobile)]),
+            ("Aylin", false, [.init(number: "+90 555 010 11 12", label: mobile)]),
+            ("Deniz", true, [.init(number: "+90 555 111 22 33", label: mobile), .init(number: "+90 212 555 01 20", label: work)]),
+            (sample("Dentist", "Diş hekimi"), false, [.init(number: "+90 312 555 01 10", label: work)]),
+            ("Ece", false, [.init(number: "+90 555 010 30 40", label: mobile)]),
+            ("Mert", false, [.init(number: "+90 555 010 20 30", label: mobile)]),
+        ]
+        // In the order of the names shown, as the phone sends them.
+        let sorted = people.sorted { $0.0.localizedStandardCompare($1.0) == .orderedAscending }
+        return (.ok, sorted.enumerated().map { i, p in CallBook.Contact(id: i, name: p.0, starred: p.1, numbers: p.2) })
+    }
+
     /// Invented conversations for the Messages page, newest first, as the phone sends them.
     static var smsThreads: [SMS.Thread] {
         let now = Date()
         return [
             SMS.Thread(id: 42, address: "+90 555 111 22 33", name: "Deniz", snippet: smsMessages(42).last!.body,
                        date: now.addingTimeInterval(-240), unread: 1),
-            SMS.Thread(id: 17, address: "+90 532 444 55 66", name: "Ece", snippet: smsMessages(17).last!.body,
+            SMS.Thread(id: 17, address: "+90 555 010 30 40", name: "Ece", snippet: smsMessages(17).last!.body,
                        date: now.addingTimeInterval(-3 * 3600), unread: 0),
             SMS.Thread(id: 8, address: "+44 20 7946 0958", name: nil, snippet: smsMessages(8).last!.body,
                        date: now.addingTimeInterval(-26 * 3600), unread: 0),

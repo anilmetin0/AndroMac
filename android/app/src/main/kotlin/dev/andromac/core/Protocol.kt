@@ -75,6 +75,10 @@ object Protocol {
     const val T_SMS_SEND = "sms_send"
     const val T_SMS_SENT = "sms_sent"
     const val T_SMS_CHANGED = "sms_changed"
+    const val T_CALLS_REQUEST = "calls_request"
+    const val T_CALL_LOG = "call_log"
+    const val T_CONTACTS = "contacts"
+    const val T_CALLS_CHANGED = "calls_changed"
 
     /** File transfer (PROTOCOL §5): one chunk per frame, 512 KiB raw is ~683 KiB as base64, under the 1 MiB frame cap. */
     const val FILE_CHUNK = 512 * 1024
@@ -122,7 +126,7 @@ object Protocol {
             JSONArray(
                 listOf(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms", "apps", "live", "disconnect",
+                    "debugging", "bt_pair", "sms", "calls", "apps", "live", "disconnect",
                 )
             ),
         )
@@ -481,6 +485,40 @@ object Protocol {
         .apply { if (!ok) put("reason", reason ?: Sms.REASON_FAILED) }
 
     fun smsChanged() = JSONObject().put("t", T_SMS_CHANGED)
+
+    // --- recent calls and contacts, PROTOCOL §5 `calls_*`; the limits live in [CallBook] ---
+
+    /** Newest first. A withheld number is an empty `addr`. */
+    fun callLog(state: String, calls: List<CallBook.Call> = emptyList()) = JSONObject()
+        .put("t", T_CALL_LOG)
+        .put("state", state)
+        .put("calls", JSONArray(
+            calls.takeIf { state == Sms.STATE_OK }.orEmpty().map {
+                JSONObject()
+                    .put("addr", it.number)
+                    .apply { if (it.name != null) put("name", it.name) }
+                    .put("ts", it.ts)
+                    .put("secs", it.seconds)
+                    .put("kind", it.kind)
+            }
+        ))
+
+    /** In the phone's own order. */
+    fun contacts(state: String, contacts: List<CallBook.Contact> = emptyList()) = JSONObject()
+        .put("t", T_CONTACTS)
+        .put("state", state)
+        .put("contacts", JSONArray(
+            contacts.takeIf { state == Sms.STATE_OK }.orEmpty().map { contact ->
+                JSONObject()
+                    .put("name", contact.name)
+                    .apply { if (contact.starred) put("star", true) }
+                    .put("numbers", JSONArray(contact.numbers.map { n ->
+                        JSONObject().put("addr", n.number).apply { if (n.label != null) put("label", n.label) }
+                    }))
+            }
+        ))
+
+    fun callsChanged() = JSONObject().put("t", T_CALLS_CHANGED)
 
     // --- file transfer, PROTOCOL §5 `file_*` ---
 

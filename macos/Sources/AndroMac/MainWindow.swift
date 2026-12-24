@@ -16,14 +16,14 @@ struct MainWindow: View {
     enum Tab: Hashable {
         /// The phone on top of the sidebar: the panel's card at window size.
         case phone
-        case messages, notifications, clipboard, files, apps
+        case calls, messages, notifications, clipboard, files, apps
         /// Each app's notification rules, among the settings.
         case appNotifications
         case setting(SettingsSection)
 
         /// "Open Settings" from the panel, the status menu and ⌘,.
         static let settings = Tab.setting(.general)
-        static let pages: [Tab] = [.messages, .notifications, .clipboard, .files, .apps]
+        static let pages: [Tab] = [.calls, .messages, .notifications, .clipboard, .files, .apps]
 
         /// The settings shown beside the page, in an inspector, instead of a page of their own.
         var settings: SettingsSection? {
@@ -46,6 +46,7 @@ struct MainWindow: View {
         var title: LocalizedStringKey {
             switch self {
             case .phone: return "Phone"
+            case .calls: return "Calls"
             case .messages: return "Messages"
             case .notifications: return "Notifications"
             case .clipboard: return "Clipboard"
@@ -59,6 +60,7 @@ struct MainWindow: View {
         /// The prompt of the window's search field on this page; nil for a page without one.
         var searchPrompt: LocalizedStringKey? {
             switch self {
+            case .calls: return "Search name or number"
             case .notifications: return "Search app, title or text"
             case .clipboard: return "Search clipboard history"
             case .files: return "Search files"
@@ -70,6 +72,7 @@ struct MainWindow: View {
         var symbol: String {
             switch self {
             case .phone: return "smartphone"
+            case .calls: return "phone"
             case .messages: return "message"
             case .notifications: return "bell"
             case .clipboard: return "doc.on.clipboard"
@@ -84,6 +87,7 @@ struct MainWindow: View {
         var tileSymbol: String {
             switch self {
             case .phone: return "smartphone"
+            case .calls: return "phone.fill"
             case .messages: return "message.fill"
             case .notifications, .setting(.notifications): return "bell.fill"
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
@@ -94,7 +98,7 @@ struct MainWindow: View {
             case .setting(.devices): return "smartphone"
             case .setting(.sharing): return "arrow.left.arrow.right"
             case .setting(.live): return "timer"
-            case .setting(.calls): return "phone.fill"
+            case .setting(.calls): return "laptopcomputer"
             case .setting(.updates): return "arrow.down.circle.fill"
             case .setting(.privacy): return "hand.raised.fill"
             case .setting(.advanced): return "slider.horizontal.3"
@@ -103,7 +107,7 @@ struct MainWindow: View {
 
         var tint: Color {
             switch self {
-            case .messages: return .green
+            case .calls, .messages: return .green
             case .phone: return .teal
             case .notifications, .setting(.notifications), .appNotifications: return .red
             case .clipboard, .setting(.clipboard): return .blue
@@ -112,7 +116,7 @@ struct MainWindow: View {
             case .setting(.devices): return .teal
             case .setting(.sharing): return .cyan
             case .setting(.live): return .orange
-            case .setting(.calls): return .green
+            case .setting(.calls): return .mint
             case .setting(.updates): return .purple
             case .setting(.privacy): return .blue
             case .setting: return .gray
@@ -369,6 +373,7 @@ struct MainWindow: View {
     private var content: some View {
         switch state.requestedTab {
         case .phone: PhonePage()
+        case .calls: CallsPage(query: query)
         case .messages: MessagesView()
         case .notifications: HistoryList(query: $query)
         case .clipboard: ClipboardList(query: query)

@@ -173,12 +173,12 @@ public enum SMS {
 
     // MARK: helpers
 
-    private static func state(_ value: Any?) -> State? {
+    static func state(_ value: Any?) -> State? {
         (value as? String).flatMap(State.init(rawValue:))
     }
 
     /// A JSON integer. A boolean is not one, although Foundation bridges it as a number.
-    private static func integer(_ value: Any?) -> Int64? {
+    static func integer(_ value: Any?) -> Int64? {
         guard let number = value as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
         let double = number.doubleValue
@@ -186,15 +186,15 @@ public enum SMS {
         return number.int64Value
     }
 
-    private static func text(_ value: Any?, _ limit: Int) -> String? {
+    static func text(_ value: Any?, _ limit: Int) -> String? {
         (value as? String).map { $0.limited(to: limit) }
     }
 
-    private static func oneLine(_ text: String) -> String {
+    static func oneLine(_ text: String) -> String {
         text.split(whereSeparator: \.isNewline).joined(separator: " ")
     }
 
-    private static func date(ms: Int64) -> Date {
+    static func date(ms: Int64) -> Date {
         Date(timeIntervalSince1970: Double(ms) / 1000)
     }
 }

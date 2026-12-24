@@ -103,6 +103,9 @@ private struct PhoneCommands: View {
         Button("Open messages", systemImage: "message") { if let id { state.showMessages(for: id) } }
             .keyboardShortcut("m", modifiers: [.command, .shift])
             .disabled(!caps.contains("sms"))
+        Button("Open calls", systemImage: "phone") { if let id { state.showCalls(for: id) } }
+            .keyboardShortcut("k", modifiers: [.command, .shift])
+            .disabled(live == nil)
         Button("Send files…", systemImage: "folder") { if let id { FileSending.choose(for: id) } }
             .keyboardShortcut("o", modifiers: .command)
             .disabled(!caps.contains("file"))

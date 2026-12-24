@@ -533,6 +533,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 }
 
 struct BluetoothCallSettings: View {
+    /// Not in the welcome window, which the page would cover.
+    var linksToPage = true
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var state = AppState.shared
     @ObservedObject private var permissions = SystemPermissions.shared
@@ -566,7 +568,13 @@ struct BluetoothCallSettings: View {
                 } else {
                     phone
                 }
-                if calls.busy { CallCard(row: true) } else if calls.connected { DialRow() }
+                if calls.busy { CallCard(row: true) } else if calls.connected, linksToPage {
+                    LabeledContent {
+                        Button("Open") { state.showMainWindow(.calls) }
+                    } label: {
+                        SettingLabel(symbol: "circle.grid.3x3", title: String(localized: "Recent calls, contacts and keypad"))
+                    }
+                }
             }
             if let error = calls.error {
                 Text(error)
@@ -630,36 +638,6 @@ struct BluetoothCallSettings: View {
     }
 }
 
-/// A number to call through the phone.
-private struct DialRow: View {
-    @ObservedObject private var calls = BluetoothCalls.shared
-    @State private var number = ""
-
-    private var ready: Bool { CallNumber.dialable(number) != nil }
-
-    var body: some View {
-        HStack(spacing: Theme.Space.small) {
-            // The column the other rows' symbols stand in.
-            Image(systemName: "circle.grid.3x3").font(Theme.Font.heading).foregroundStyle(.secondary)
-                .frame(width: 22).accessibilityHidden(true)
-            TextField("Call a number", text: $number, prompt: Text("Call a number"))
-                .labelsHidden()
-                .textFieldStyle(.plain)
-                .font(Theme.Font.body.monospacedDigit())
-                .onSubmit(call)
-            CallButton(ends: false, size: 28, title: Text("Call"), action: call)
-                .disabled(!ready)
-                .opacity(ready ? 1 : 0.35)
-        }
-    }
-
-    private func call() {
-        guard CallNumber.dialable(number) != nil else { return }
-        calls.dial(number)
-        number = ""
-    }
-}
-
 /// The red and the green round button of a call.
 struct CallButton: View {
     let ends: Bool
@@ -668,17 +646,19 @@ struct CallButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: ends ? "phone.down.fill" : "phone.fill")
-                .font(.system(size: size * 0.39, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
-                .background(Circle().fill(ends ? Color.red : Color.green))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressDown())
-        .help(title)
-        .accessibilityLabel(title)
+        Button(action: action) { Self.face(ends: ends, size: size) }
+            .buttonStyle(PressDown())
+            .help(title)
+            .accessibilityLabel(title)
+    }
+
+    static func face(ends: Bool, size: CGFloat) -> some View {
+        Image(systemName: ends ? "phone.down.fill" : "phone.fill")
+            .font(.system(size: size * 0.39, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(ends ? Color.red : Color.green))
+            .contentShape(Circle())
     }
 }
 

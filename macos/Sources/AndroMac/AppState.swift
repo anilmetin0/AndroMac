@@ -388,6 +388,12 @@ final class AppState: ObservableObject {
         showMessages()
     }
 
+    func showCalls(for deviceID: String) {
+        focusedDeviceID = deviceID
+        refocus()
+        showMainWindow(.calls)
+    }
+
     /// The main window's Messages page, on the phone the panel has open (`Messages.follow`).
     func showMessages() { showMainWindow(.messages) }
 

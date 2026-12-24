@@ -480,20 +480,8 @@ private struct ThreadRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: Theme.Space.medium) {
-            // The sender's initial on a round plate; the accent dot beside the time marks unread.
-            // As Messages draws a contact without a photo: white initials on a grey circle.
-            Group {
-                // A number with no name gets the person, as Messages draws an unknown sender.
-                if let letter = thread.title.first(where: { $0.isLetter }) {
-                    Text(verbatim: String(letter).uppercased())
-                } else {
-                    Image(systemName: "person.fill")
-                }
-            }
-                .font(Theme.Font.pageTitle)
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Color(white: 0.42), in: Circle())
+            // The accent dot beside the time marks unread.
+            Initial(title: thread.title)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.tight) {
                     Text(thread.title)

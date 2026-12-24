@@ -42,6 +42,8 @@
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Recent calls on the Mac's Calls page (feature/CallBridge.kt), off until the user turns it on. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <!-- SMS permissions imply a radio; without this a Wi-Fi tablet could not install the app. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
@@ -212,6 +214,11 @@
             android:name=".ui.SmsSettingsActivity"
             android:exported="false"
             android:label="@string/sms_title" />
+
+        <activity
+            android:name=".ui.CallSettingsActivity"
+            android:exported="false"
+            android:label="@string/calls_title" />
 
         <activity
             android:name=".ui.PermissionsActivity"

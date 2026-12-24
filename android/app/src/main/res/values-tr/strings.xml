@@ -95,6 +95,7 @@
     <string name="setup_sms_note">Mac’ten SMS oku ve gönder</string>
     <string name="setup_contacts_title">Kişiler</string>
     <string name="setup_contacts_note">Numara yerine isim göster</string>
+    <string name="setup_call_log_note">Mac’ten gör ve ara</string>
 
     <!-- izinler -->
     <string name="permissions_title">İzinler</string>
@@ -109,6 +110,7 @@
     <string name="disclosure_notifications">AndroMac bildirimlerini, metin ve görselleriyle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="disclosure_sms">AndroMac SMS’lerini kişilerindeki isimlerle birlikte okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Yalnızca Mac’te yazdığın mesajı gönderir. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="permission_required">Zorunlu</string>
+    <string name="disclosure_calls">AndroMac son aramalarını ve kişilerini okur, eşleştirdiğin Mac’te Aramalar sayfasını açtığında ona gönderir. Bunu uygulama kapalıyken de yapar. Mac bunları kaydetmez. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
     <string name="permission_recommended">Önerilir</string>
     <string name="permission_optional">İsteğe bağlı</string>
 
@@ -162,8 +164,10 @@
     <string name="settings_battery_note">Telefon pili Mac’te</string>
     <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
     <string name="summary_off">Kapalı</string>
-    <string name="calls_summary_ready">Yakındaki cihazlar izni verildi</string>
-    <string name="calls_summary_allow">Yakındaki cihazlar iznini ver</string>
+    <string name="calls_title">Aramalar</string>
+    <string name="calls_intro">Mac’ten yanıtlamak için bunlar gerekmez.</string>
+    <string name="calls_enable">Son aramalar ve kişiler</string>
+    <string name="calls_enable_note">Mac’teki Aramalar sayfasında</string>
     <string name="version_mismatch_title">Sürümler farklı</string>
     <string name="version_mismatch_mac_older">%1$s AndroMac %2$s kullanıyor. Mac’te güncellemek için dokun</string>
     <string name="version_mismatch_phone_older">Mac daha yeni bir AndroMac kullanıyor. Bu telefonu güncellemek için dokun</string>
@@ -480,7 +484,7 @@
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">İmleç için sürükle, tıklamak için dokun. İki parmakla kaydır ya da sağ tıkla. Basılı sürüklemek için önce dokun, sonra sürükle.</string>
     <string name="control_trackpad_off">Trackpad ve klavye kapalı</string>
-    <string name="control_trackpad_off_note">Mac’te AndroMac’in Arama, ekran ve kontrol ayarlarından bir kez aç</string>
+    <string name="control_trackpad_off_note">Mac’te AndroMac’in Arama ve kontrol ayarlarından bir kez aç</string>
     <string name="control_open_mac">Mac’te göster</string>
     <string name="control_off">Bu Mac telefondan kontrole izin vermiyor</string>
     <string name="control_volume">Mac ses düzeyi</string>

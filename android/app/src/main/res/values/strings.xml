@@ -103,6 +103,7 @@
     <string name="setup_sms_note">Read and send texts from your Mac</string>
     <string name="setup_contacts_title">Contacts</string>
     <string name="setup_contacts_note">Show names instead of numbers</string>
+    <string name="setup_call_log_note">See and call them from your Mac</string>
 
     <!-- permissions -->
     <string name="permissions_title">Permissions</string>
@@ -117,6 +118,7 @@
     <string name="disclosure_notifications">AndroMac reads your notifications, with their text and pictures, and sends them to the Mac you paired, also while the app is closed. They travel encrypted, and only that Mac can read them.</string>
     <string name="disclosure_sms">AndroMac reads your texts, with names from your contacts, and sends them to the Mac you paired, also while the app is closed. It sends a text only when you write one on the Mac. They travel encrypted, and only that Mac can read them.</string>
     <string name="permission_required">Required</string>
+    <string name="disclosure_calls">AndroMac reads your recent calls and your contacts and sends them to the Mac you paired when you open its Calls page, also while the app is closed. The Mac does not save them. They travel encrypted, and only that Mac can read them.</string>
     <string name="permission_recommended">Recommended</string>
     <string name="permission_optional">Optional</string>
 
@@ -170,8 +172,10 @@
     <string name="settings_battery_note">Phone battery on the Mac</string>
     <string name="settings_setup_note">Review setup and permissions</string>
     <string name="summary_off">Off</string>
-    <string name="calls_summary_ready">Nearby devices allowed</string>
-    <string name="calls_summary_allow">Allow Nearby devices</string>
+    <string name="calls_title">Calls</string>
+    <string name="calls_intro">Answering from the Mac works without these.</string>
+    <string name="calls_enable">Recent calls and contacts</string>
+    <string name="calls_enable_note">On the Mac\'s Calls page</string>
     <string name="version_mismatch_title">Versions differ</string>
     <string name="version_mismatch_mac_older">%1$s runs AndroMac %2$s. Tap to update it on the Mac</string>
     <string name="version_mismatch_phone_older">The Mac runs a newer AndroMac. Tap to update this phone</string>

@@ -86,8 +86,7 @@ class SettingsActivity : ComponentActivity() {
                         }
                         item {
                             NavRow(stringResource(R.string.setup_bt_title), subtitle = state.calls, icon = R.drawable.ic_call) {
-                                if (!Permission.BLUETOOTH_CONNECT.granted(this@SettingsActivity)) grant(Permission.BLUETOOTH_CONNECT)
-                                else { val _ = runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
+                                open(CallSettingsActivity::class.java)
                             }
                         }
                     }
@@ -319,7 +318,7 @@ class SettingsActivity : ComponentActivity() {
                 else -> R.string.sms_summary_on
             }),
             calls = getString(
-                if (Permission.BLUETOOTH_CONNECT.granted(this)) R.string.calls_summary_ready else R.string.calls_summary_allow
+                if (Permission.BLUETOOTH_CONNECT.granted(this) || store.calls) R.string.sms_summary_on else R.string.summary_off
             ),
             permissions = Permission.summary(this),
             updates = if (BuildConfig.FROM_PLAY) "Google Play" else if (!store.updateCheck) getString(R.string.summary_off) else updateStatus(store),

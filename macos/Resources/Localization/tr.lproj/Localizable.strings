@@ -424,7 +424,6 @@
 "Privacy & security" = "Gizlilik ve güvenlik";
 "Software Update" = "Yazılım güncelleme";
 
-"Checks GitHub daily for AndroMac and scrcpy. You choose when to install scrcpy." = "AndroMac ve scrcpy güncellemeleri her gün GitHub’da denetlenir. scrcpy’yi ne zaman yükleyeceğini sen seçersin.";
 "Install" = "Yükle";
 "Install AndroMac updates automatically" = "AndroMac güncellemelerini otomatik yükle";
 "Installation failed. Check for updates and try again." = "Yükleme başarısız oldu. Güncellemeleri denetleyip yeniden dene.";
@@ -630,7 +629,7 @@
 "Timers, recordings, directions, workouts and deliveries, for as long as they last" = "Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimatlar, sürdükleri sürece";
 "Recent" = "Son kullanılanlar";
 "All apps" = "Tüm uygulamalar";
-"Calls, screen & control" = "Arama, ekran ve kontrol";
+"Calls & control" = "Arama ve kontrol";
 "For VPN addresses, see Settings → Phones → Away from home." = "VPN adresleri için Ayarlar → Telefonlar → Evden uzaktayken bölümüne bak.";
 "Take calls and see the phone’s screen here, or control this Mac from it" = "Aramaları buradan cevapla, telefonun ekranını gör ya da bu Mac’i telefondan kontrol et";
 "The phones paired with this Mac, at home and away" = "Bu Mac ile eşleşmiş telefonlar, evde ve uzaktayken";
@@ -769,3 +768,28 @@
 "Every day" = "Her gün";
 "Every month" = "Her ay";
 "Every week" = "Her hafta";
+
+/* TODO translate */
+"Call %@" = "%@ aransın";
+"Calls go through your phone over Bluetooth" = "Aramalar Bluetooth ile telefonun üzerinden yapılır";
+"Contacts" = "Kişiler";
+"Copy %@" = "%@ kopyala";
+"Declined" = "Reddedildi";
+"Delete" = "Sil";
+"Favorites" = "Favoriler";
+"Incoming" = "Gelen";
+"Missed" = "Cevapsız";
+"No contacts" = "Kişi yok";
+"No recent calls" = "Son arama yok";
+"No results" = "Sonuç yok";
+"Number" = "Numara";
+"On your phone, open AndroMac → Settings → Calls and allow access" = "Telefonda AndroMac → Ayarlar → Aramalar’ı açıp izin ver";
+"On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts" = "Telefonda AndroMac → Ayarlar → Aramalar’ı aç, Son aramalar ve kişiler’i etkinleştir";
+"Open calls" = "Aramaları aç";
+"Outgoing" = "Giden";
+"Private number" = "Gizli numara";
+"Recent calls, contacts and keypad" = "Son aramalar, kişiler ve tuşlar";
+"Recents" = "Son aramalar";
+"Search name or number" = "Ad ya da numara ara";
+"Set up calls…" = "Aramaları ayarla…";
+"Update AndroMac on your phone to see this list" = "Bu listeyi görmek için telefondaki AndroMac’i güncelle";

@@ -135,10 +135,10 @@ GitHub in what Play's rules forbid (`android/app/src/play/AndroidManifest.xml`):
 - it does not update itself, and its Updates row opens the Play page;
 - it has no automatic copy from the phone (the accessibility service and the overlay). The Quick
   Settings tile, Share and the Mac's panel still send the clipboard;
-- before notification access, SMS and contacts it says what is read and where it goes.
+- before notification access, SMS, the call log and contacts it says what is read and where it goes.
 
-Play Console asks for these declarations: SMS as cross-device synchronization, contacts as names
-for those messages, and the `connectedDevice` foreground service. Under Data safety, what is
+Play Console asks for these declarations: SMS and the call log as cross-device synchronization, contacts as
+names for those messages and as the list to call, and the `connectedDevice` foreground service. Under Data safety, what is
 synced needs no entry: it goes end-to-end encrypted to the user's own Mac. "Device or other IDs" is
 declared as collected, optional, for app functionality, because iroh's servers get the phone's iroh key
 while remote access is on (PROTOCOL §7). A reviewer has no

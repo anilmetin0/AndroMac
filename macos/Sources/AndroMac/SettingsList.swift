@@ -841,7 +841,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .devices: return "Phones"
         case .sharing: return "Sync & sharing"
         case .live: return "Live Activities"
-        case .calls: return "Calls, screen & control"
+        case .calls: return "Calls & control"
         case .updates: return "Software Update"
         case .privacy: return "Privacy & security"
         case .advanced: return "Advanced"
