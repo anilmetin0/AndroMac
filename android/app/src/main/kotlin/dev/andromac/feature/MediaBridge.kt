@@ -15,7 +15,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
@@ -40,7 +40,9 @@ import java.io.ByteArrayOutputStream
  */
 class MediaBridge(context: Context, private val store: Store) {
 
-    private val handler = Handler(Looper.getMainLooper())
+    /** Its own thread: covers and icons are scaled and compressed here. */
+    private val thread = HandlerThread("andromac-media").apply { start() }
+    private val handler = Handler(thread.looper)
     private val manager = context.getSystemService(MediaSessionManager::class.java)
     private val component = ComponentName(context, NotificationRelay::class.java)
 
@@ -123,6 +125,12 @@ class MediaBridge(context: Context, private val store: Store) {
         }
     }
 
+    /** The service is going away for good; the thread goes with it, after what is posted already. */
+    fun close() {
+        stop()
+        val _ = thread.quitSafely()
+    }
+
     /** A `media_control` from the Mac. Unknown commands are ignored. */
     fun control(cmd: String, action: String? = null, position: Long = -1) {
         handler.post {
@@ -151,9 +159,7 @@ class MediaBridge(context: Context, private val store: Store) {
     private fun register() {
         if (registered || !store.syncMedia) return
         val sessions = try {
-            // The 2-argument overload uses the calling thread's looper, and we always arrive
-            // here via the main handler. The Executor overload is API 30+, minSdk is 29.
-            manager.addOnActiveSessionsChangedListener(sessionsListener, component)
+            manager.addOnActiveSessionsChangedListener(sessionsListener, component, handler)
             manager.getActiveSessions(component)
         } catch (e: SecurityException) {
             val _ = runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }

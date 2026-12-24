@@ -67,6 +67,15 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
+    /** The connection loop waits a while for its next try, or for a network: nothing is being dialled. */
+    @Volatile
+    var waiting = false
+        internal set(value) {
+            if (value == field) return
+            field = value
+            listeners.forEach { val _ = runCatching { it(state) } }
+        }
+
     /** The screens showing what the Mac plays and how loud. It reports that only while one is open. */
     private val macWatchers = mutableSetOf<Any>()
 

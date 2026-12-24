@@ -295,7 +295,11 @@ class SettingsActivity : ComponentActivity() {
             connection = if (store.isPaired) store.pairedName else getString(R.string.state_unpaired),
             away = getString(if (awayState(store).ready) R.string.away_ready else R.string.away_set_up),
             // The main switch off says so first: the details below it do nothing then.
-            notifications = if (!store.syncNotifications) getString(R.string.summary_off) else store.appFilterSummary(this),
+            notifications = when {
+                !store.syncNotifications -> getString(R.string.summary_off)
+                !Permission.NOTIFICATION_ACCESS.granted(this) -> getString(R.string.notif_summary_allow)
+                else -> store.appFilterSummary(this)
+            },
             clipboard = if (!store.syncClipboard) getString(R.string.summary_off) else buildList {
                 add(getString(if (store.clipboardAutoPaste) R.string.clip_summary_auto else R.string.clip_summary_notify_only))
                 if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))

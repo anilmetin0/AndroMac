@@ -5,6 +5,7 @@
 
     <!-- status -->
     <string name="pair">Eşleştir</string>
+    <string name="pair_failed">%1$s yanıt vermedi. Mac’te AndroMac’i açıp yeniden dene</string>
     <string name="unpair">Bu Mac’i unut</string>
     <string name="unpair_confirm">Bu Mac’i yeniden kullanmak için eşleştirmen gerekir.</string>
     <string name="state_connected">Bağlı</string>
@@ -40,7 +41,7 @@
     <string name="onboarding_welcome_title">Telefonun, Mac’inde</string>
     <string name="onboarding_welcome_body">Bildirimler, pano, dosyalar ve aramalar evde de dışarıda da Mac’inde</string>
     <string name="onboarding_required_title">Gerekli izinler</string>
-    <string name="onboarding_required_body">Bunlar olmadan AndroMac bağlanamaz, bildirimleri de aktaramaz</string>
+    <string name="onboarding_required_body">Bunlar olmadan bildirimlerin Mac’ine ulaşmaz</string>
     <string name="onboarding_recommended_title">Bağlantı açık kalsın</string>
     <string name="onboarding_recommended_body">Android, pil tasarrufu için AndroMac’i arka planda kapatabilir</string>
     <string name="onboarding_optional_title">İsteğe bağlı</string>
@@ -174,6 +175,7 @@
     <string name="update_title">Güncellemeler</string>
     <string name="update_section_check">Kontrol</string>
     <string name="update_check">Güncellemeleri denetle</string>
+    <string name="update_check_now">Şimdi denetle</string>
     <string name="update_check_note">Günde bir kez GitHub’a bakar</string>
     <string name="update_on_play">Google Play’de güncellemek için dokun</string>
     <string name="update_status_never">Hiç denetlenmedi</string>
@@ -220,6 +222,7 @@
     <string name="sms_access">Erişim</string>
     <string name="sms_summary_on">Açık</string>
     <string name="sms_summary_allow">SMS iznini ver</string>
+    <string name="notif_summary_allow">Bildirim erişimi ver</string>
     <string name="file_summary_ask">Kaydetmeden önce sor</string>
     <string name="file_summary_auto">Otomatik kabul et</string>
 
@@ -239,6 +242,7 @@
     <string name="file_accept">Kabul et</string>
     <string name="file_decline">Reddet</string>
     <string name="file_cancel">İptal</string>
+    <string name="file_cancel_all">Tümünü iptal et</string>
     <string name="file_receiving">%1$s alınıyor</string>
     <string name="file_sending">%1$s gönderiliyor</string>
     <string name="file_received">Dosya alındı</string>
@@ -271,6 +275,7 @@
     <string name="file_opening">Dosyalar açılıyor…</string>
     <string name="file_waiting_note">Bağlanınca gönderilecek</string>
     <string name="file_dropped">Tek seferde en fazla 50 dosya; %1$d tanesi atlandı</string>
+    <string name="file_unusable">%1$d dosya atlandı: 4 GB’tan büyük ya da açılamadı</string>
 
 
     <!-- notification settings screen -->

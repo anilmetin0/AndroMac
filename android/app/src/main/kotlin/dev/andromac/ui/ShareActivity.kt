@@ -103,15 +103,19 @@ class ShareActivity : ComponentActivity() {
             }
         }
         Thread {
-            val dropped = FileTransfer.enqueue(this, streams) { isFinishing || isDestroyed }
-            val queued = streams.size - dropped
+            val (noRoom, unusable) = FileTransfer.enqueue(this, streams) { isFinishing || isDestroyed }
+            val queued = streams.size - noRoom - unusable
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 done(
-                    if (queued == 0) getString(R.string.file_none_queued)
-                    else (if (Link.isConnected) resources.getQuantityString(R.plurals.file_queued, queued, queued)
-                          else resources.getQuantityString(R.plurals.file_waiting, queued, queued, mac)) +
-                        if (dropped > 0) "\n" + getString(R.string.file_dropped, dropped) else ""
+                    listOfNotNull(
+                        if (queued == 0) null
+                        else if (Link.isConnected) resources.getQuantityString(R.plurals.file_queued, queued, queued)
+                        else resources.getQuantityString(R.plurals.file_waiting, queued, queued, mac),
+                        if (noRoom > 0) getString(R.string.file_dropped, noRoom) else null,
+                        if (unusable > 0) getString(R.string.file_unusable, unusable) else null,
+                    ).joinToString("\n"),
+                    if (queued < streams.size) Toast.LENGTH_LONG else Toast.LENGTH_SHORT,
                 )
             }
         }.start()
@@ -144,8 +148,8 @@ class ShareActivity : ComponentActivity() {
     }
 
     @Suppress("DEPRECATION")        // overridePendingTransition: the replacement is above minSdk
-    private fun done(message: String?) {
-        if (message != null) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun done(message: String?, length: Int = Toast.LENGTH_SHORT) {
+        if (message != null) Toast.makeText(this, message, length).show()
         if (isFinishing) return
         finish()
         overridePendingTransition(0, 0)

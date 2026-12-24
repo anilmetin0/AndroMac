@@ -29,6 +29,7 @@ import dev.andromac.ui.theme.setAndroMacContent
 class ClipboardSettingsActivity : ComponentActivity() {
 
     private lateinit var store: Store
+    private var on by mutableStateOf(false)
     private var autoPaste by mutableStateOf(false)
     private var notify by mutableStateOf(false)
     private var sensitive by mutableStateOf(false)
@@ -38,18 +39,24 @@ class ClipboardSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        on = store.syncClipboard
         autoPaste = store.clipboardAutoPaste
         notify = store.clipboardNotify
         sensitive = store.clipboardSkipSensitive
         setAndroMacContent {
             val autoSend = tick.let { autoSendSummary() }
             AndroMacScaffold(stringResource(R.string.clip_title), onBack = ::finish) {
+                item {
+                    GroupCard {
+                        item { SwitchRow(stringResource(R.string.sync_clipboard), on, { on = it; store.syncClipboard = it }, subtitle = stringResource(R.string.home_clipboard_note)) }
+                    }
+                }
                 item { SectionHeader(stringResource(R.string.clip_section_incoming)) }
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.clip_auto_paste), autoPaste, { autoPaste = it; store.clipboardAutoPaste = it }, subtitle = stringResource(R.string.clip_auto_paste_note)) }
+                        item { SwitchRow(stringResource(R.string.clip_auto_paste), autoPaste, { autoPaste = it; store.clipboardAutoPaste = it }, subtitle = stringResource(R.string.clip_auto_paste_note), enabled = on) }
                         // With auto-paste off, the notification is the only way in: it must not be turned off.
-                        item { SwitchRow(stringResource(R.string.clip_notify), notify, { notify = it; store.clipboardNotify = it }, subtitle = stringResource(R.string.clip_notify_note), enabled = autoPaste) }
+                        item { SwitchRow(stringResource(R.string.clip_notify), notify || !autoPaste, { notify = it; store.clipboardNotify = it }, subtitle = stringResource(R.string.clip_notify_note), enabled = on && autoPaste) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.clip_section_outgoing)) }
@@ -60,7 +67,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
                                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                             }
                         }
-                        item { SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note)) }
+                        item { SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note), enabled = on) }
                     }
                 }
                 item { NoteText(stringResource(R.string.clip_limitation)) }

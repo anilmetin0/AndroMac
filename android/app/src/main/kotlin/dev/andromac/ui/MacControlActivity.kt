@@ -4,6 +4,7 @@
 
 package dev.andromac.ui
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +56,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,6 +76,7 @@ import dev.andromac.core.typed
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /**
@@ -149,7 +155,7 @@ class MacControlActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun ControlScreen() {
-        var typing by remember { mutableStateOf(false) }
+        var typing by rememberSaveable { mutableStateOf(false) }
         val state = mac
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -175,17 +181,31 @@ class MacControlActivity : ComponentActivity() {
                 when {
                     state == null -> Notice(stringResource(R.string.control_waiting), Modifier.weight(1f))
                     !state.allowed -> Notice(stringResource(R.string.control_off), Modifier.weight(1f), openOnMac = true)
+                    // On its side the phone has no height for both: the trackpad beside the controls.
+                    LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE ->
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                            PadOrNotice(state, Modifier.weight(1f).fillMaxHeight())
+                            Column(
+                                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterVertically),
+                            ) { if (typing && state.pointer) Keyboard() else Controls(state) }
+                        }
                     else -> {
-                        if (state.pointer) Pad(Modifier.weight(1f))
-                        else Notice(
-                            stringResource(R.string.control_trackpad_off), Modifier.weight(1f),
-                            note = stringResource(R.string.control_trackpad_off_note), openOnMac = true,
-                        )
+                        PadOrNotice(state, Modifier.weight(1f))
                         if (typing && state.pointer) Keyboard() else Controls(state)
                     }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun PadOrNotice(state: Protocol.MacSystem, modifier: Modifier) {
+        if (state.pointer) Pad(modifier)
+        else Notice(
+            stringResource(R.string.control_trackpad_off), modifier,
+            note = stringResource(R.string.control_trackpad_off_note), openOnMac = true,
+        )
     }
 
     @Composable
@@ -209,12 +229,16 @@ class MacControlActivity : ComponentActivity() {
     private fun Pad(modifier: Modifier) {
         val label = stringResource(R.string.control_trackpad)
         val view = LocalView.current
-        // A page someone points with is in use, however long the finger rests.
-        DisposableEffect(view) {
-            view.keepScreenOn = true
-            onDispose { view.keepScreenOn = false }
-        }
         var touched by remember { mutableStateOf(false) }
+        // A page someone points with is in use, however long the finger rests; one left alone for five minutes is not.
+        DisposableEffect(view) { onDispose { view.keepScreenOn = false } }
+        LaunchedEffect(touched) {
+            view.keepScreenOn = true
+            if (!touched) {
+                delay(5 * 60_000L)
+                view.keepScreenOn = false
+            }
+        }
         val surface by animateColorAsState(
             MaterialTheme.colorScheme.run { if (touched) surfaceContainerHighest else surfaceContainerHigh },
             MaterialTheme.motionScheme.fastEffectsSpec(), label = "pad",

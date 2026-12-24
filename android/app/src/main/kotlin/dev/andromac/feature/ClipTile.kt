@@ -19,7 +19,13 @@ import dev.andromac.ui.ClipHelperActivity
  */
 class ClipTile : TileService() {
 
-    override fun onStartListening() {
+    private val changed: (Link.State) -> Unit = { mainExecutor.execute(::show) }
+
+    override fun onStartListening() = Link.addListener(changed)
+
+    override fun onStopListening() = Link.removeListener(changed)
+
+    private fun show() {
         qsTile?.apply {
             state = if (Link.isConnected) Tile.STATE_ACTIVE else Tile.STATE_UNAVAILABLE
             subtitle = getString(if (Link.isConnected) R.string.tile_sub_ready else R.string.state_offline)

@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -37,7 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.andromac.ui.theme.AndroMacSize
@@ -122,7 +125,8 @@ fun ConnectionCard(
         }
     }
     if (onClick != null) {
-        Surface(onClick = onClick, color = colors.secondaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth(), content = body)
+        Surface(onClick = onClick, color = colors.secondaryContainer, shape = MaterialTheme.shapes.extraLarge,
+            modifier = modifier.fillMaxWidth().semantics { role = Role.Button }, content = body)
     } else {
         Surface(color = colors.secondaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth(), content = body)
     }

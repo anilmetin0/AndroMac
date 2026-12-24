@@ -148,7 +148,7 @@ class ReportActivity : ComponentActivity() {
     private fun sendToMac(uri: Uri) {
         Thread {
             val dropped = FileTransfer.enqueue(this, listOf(uri)) { isFinishing || isDestroyed }
-            runOnUiThread { toast(if (dropped == 0) R.string.report_sent else R.string.file_none_queued) }
+            runOnUiThread { toast(if (dropped == 0 to 0) R.string.report_sent else R.string.file_none_queued) }
         }.start()
     }
 
