@@ -244,6 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         StayAwake.apply()
         PhoneWidget.start()
         MacControl.shared.followPlayers()
+        CodeTyper.followApps()
         LiveActivities.shared.followMusic()
         SystemPlayer.shared.start()
         // Every launch offers what it finds — once per release, and never for one that was skipped.

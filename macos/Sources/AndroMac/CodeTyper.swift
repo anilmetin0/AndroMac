@@ -9,6 +9,24 @@ import AppKit
 /// code is on the clipboard instead, so the click is never lost.
 @MainActor
 enum CodeTyper {
+    /// The app the user was last in, AndroMac aside: with AndroMac's own window in front, the field
+    /// waiting for the code is there.
+    private static var lastApp: NSRunningApplication?
+
+    static func followApps() {
+        NSLog("AndroMac: typing is %@", CGPreflightPostEventAccess() ? "allowed" : "not allowed")
+        remember()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { _ in MainActor.assumeIsolated { remember() } }
+    }
+
+    private static func remember() {
+        guard let app = NSWorkspace.shared.frontmostApplication, app != .current,
+              app.bundleIdentifier != "com.apple.notificationcenterui" else { return }
+        lastApp = app
+    }
+
     /// The panel closes first: until then the keyboard belongs to it.
     static func fillFromPanel(_ code: String) {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
@@ -16,30 +34,27 @@ enum CodeTyper {
     }
 
     static func fill(_ code: String) async {
-        guard VerificationCode.canType(code), CGPreflightPostEventAccess() else {
-            await ClipboardWatcher.shared.restore(code)
-            MacControl.shared.askForAccess()
-            return
+        guard VerificationCode.canType(code) else { return await copy(code, because: "it is not one to type") }
+        guard CGPreflightPostEventAccess() else {
+            await copy(code, because: "typing is not allowed")
+            return explainAccess()
         }
-        // The click arrives while the banner or the panel is still up, and keys sent then get lost. Wait
-        // for it to leave, then type into the app the user was in, and only if that has not changed.
-        // From the panel that app may come to the front only now.
-        let before = NSWorkspace.shared.frontmostApplication
+        guard let app = lastApp, !app.isTerminated else { return await copy(code, because: "no app was in use") }
+        // The click arrives while the banner or the panel is still up, and keys sent then get lost.
         try? await Task.sleep(for: .milliseconds(400))
-        guard let app = NSWorkspace.shared.frontmostApplication, before == .current || app == before,
-              canTypeInto(app) else {
-            await ClipboardWatcher.shared.restore(code)
-            return
+        if NSWorkspace.shared.frontmostApplication == .current {
+            NSApp.yieldActivation(to: app)
+            app.activate(from: .current)
+            for _ in 0..<20 where NSWorkspace.shared.frontmostApplication != app { try? await Task.sleep(for: .milliseconds(50)) }
+            // Its window takes the keyboard a moment after the app comes forward.
+            try? await Task.sleep(for: .milliseconds(150))
         }
         // Its own source and no flags: a ⌘ still held on the keyboard would make shortcuts of the keys.
         let source = CGEventSource(stateID: .privateState)
         for character in code {
             // Pages with a box for each digit move on to the next one between two keys, and lose what
             // comes sooner. They also tell a digit by its key, not only by its text.
-            guard NSWorkspace.shared.frontmostApplication == app else {
-                await ClipboardWatcher.shared.restore(code)
-                return
-            }
+            guard NSWorkspace.shared.frontmostApplication == app else { return await copy(code, because: "another app came forward") }
             let units = Array(String(character).utf16)
             for down in [true, false] {
                 let key = CGEvent(keyboardEventSource: source, virtualKey: digitKeys[character] ?? 0, keyDown: down)
@@ -47,12 +62,27 @@ enum CodeTyper {
                 key?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                 key?.postToPid(app.processIdentifier)
             }
-            try? await Task.sleep(for: .milliseconds(40))
+            try? await Task.sleep(for: .milliseconds(70))
         }
     }
 
-    private static func canTypeInto(_ app: NSRunningApplication) -> Bool {
-        app != .current && !app.isTerminated && app.bundleIdentifier != "com.apple.notificationcenterui"
+    /// The reason, never the code, goes to the log.
+    private static func copy(_ code: String, because reason: String) async {
+        NSLog("AndroMac: Fill code copied the code instead: %@", reason)
+        await ClipboardWatcher.shared.restore(code)
+    }
+
+    /// macOS shows its own prompt once at most, and since 27.3 none that leads to the switch.
+    private static func explainAccess() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "AndroMac is not allowed to type yet")
+        alert.informativeText = String(localized: "The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac.")
+        alert.addButton(withTitle: String(localized: "Allow…"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        AppState.shared.showMainWindow(.setting(.calls))
+        MacControl.shared.allow()
     }
 
     /// The digit row's key codes, the same on every Mac keyboard.
