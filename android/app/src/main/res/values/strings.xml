@@ -27,6 +27,7 @@
     <string name="get_mac_app_note">Open %1$s on the Mac, or tap to send yourself the link</string>
     <string name="onboarding_step1">Open AndroMac on your Mac</string>
     <string name="onboarding_step1_found">Mac seen on the network</string>
+    <string name="onboarding_step1_later">Tap Pair to look for it</string>
     <string name="onboarding_step1_missing">Mac not found on the network</string>
     <string name="onboarding_step2">Be on the same Wi-Fi network</string>
     <string name="onboarding_step2_ok">Phone: %1$s</string>

@@ -89,8 +89,13 @@ enum class Permission(
             ctx.getSystemService(NotificationManager::class.java)
                 .isNotificationListenerAccessGranted(ComponentName(ctx, NotificationRelay::class.java))
 
+        /** AndroMac's own page with the switch; before Android 11 only the list of every app exists. */
         override fun settingsIntent(ctx: Context): Intent =
-            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            if (Build.VERSION.SDK_INT < 30) Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            else Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                ComponentName(ctx, NotificationRelay::class.java).flattenToString(),
+            )
 
         override val disclosure = R.string.disclosure_notifications
     },

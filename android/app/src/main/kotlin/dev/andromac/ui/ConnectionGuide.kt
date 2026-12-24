@@ -15,16 +15,26 @@ import android.net.NetworkCapabilities.TRANSPORT_WIFI
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.net.Discovery
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
 import dev.andromac.ui.theme.AndroMacSpacing
 import java.net.Inet4Address
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runInterruptible
 
 /**
  * The connection guide, on the main screen while unpaired and as the last step of the setup
@@ -39,19 +49,27 @@ data class GuideState(
     val readyText: String,
 )
 
-fun Context.guideState(): GuideState {
+fun Context.guideState(searching: Boolean = false): GuideState {
     val macSeen = Link.macSeenOnNetwork
     val ip = lanIpv4()
-    val ready = macSeen && ip != null
+    val ready = (macSeen || !mayLook()) && ip != null
     return GuideState(
         macSeen = macSeen,
-        macText = getString(if (macSeen) R.string.onboarding_step1_found else R.string.onboarding_step1_missing),
+        macText = getString(when {
+            macSeen -> R.string.onboarding_step1_found
+            !mayLook() -> R.string.onboarding_step1_later
+            searching -> R.string.pair_searching
+            else -> R.string.onboarding_step1_missing
+        }),
         wifiOk = ip != null,
         wifiText = if (ip != null) getString(R.string.onboarding_step2_ok, ip) else getString(R.string.onboarding_step2_none),
         ready = false,
         readyText = getString(if (ready) R.string.onboarding_step3_ready else R.string.onboarding_step3_waiting),
     )
 }
+
+/** Without local network access a search finds nothing; Android 17 asks for it when the user pairs. */
+private fun Context.mayLook() = Permission.LOCAL_NETWORK.let { !it.applies || it.granted(this) }
 
 /**
  * This phone's IPv4 address on Wi-Fi or Ethernet, for example "192.168.1.42", or null on neither:
@@ -87,9 +105,32 @@ private fun Context.shareMacApp() = startActivity(
     Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://$MAC_APP_PAGE/"), null),
 )
 
+private const val SEARCH_PAUSE_MS = 5_000L
+
 @Composable
-fun ConnectionGuide(state: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
+fun ConnectionGuide(initial: GuideState, onHelp: () -> Unit, showHeader: Boolean = true) {
     val context = LocalContext.current
+    var state by remember(initial) { mutableStateOf(initial) }
+    // Looks for the Mac while the guide is in front, so that its first step tells the truth before
+    // anyone taps Pair. The pairing dialog takes the focus and searches for itself.
+    val inFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(initial, inFront) {
+        if (!inFront) return@LaunchedEffect
+        var first = true
+        while (!Link.macSeenOnNetwork && context.mayLook()) {
+            if (first) state = context.guideState(searching = true)
+            first = false
+            val discovery = Discovery(context)
+            val found = try {
+                runInterruptible(Dispatchers.IO) { discovery.browse { it.isNotEmpty() } }
+            } finally {
+                discovery.cancel()
+            }
+            if (found.isNotEmpty()) Link.macSeenOnNetwork = true
+            state = context.guideState()
+            delay(SEARCH_PAUSE_MS)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
         if (showHeader) SectionHeader(stringResource(R.string.onboarding_title))
         GroupCard {
