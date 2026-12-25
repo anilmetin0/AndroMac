@@ -263,10 +263,14 @@ account needs no role in the Google Cloud project itself.
 
 ## Dependencies
 
-Dependabot opens weekly pull requests for the workflow actions and the Gradle setup.
-`.github/workflows/dependabot.yml` merges one by itself when it is a minor or patch update of the Android
-build and every check passed. A major version, and any update of the workflow actions, waits for you: the
-actions run in the jobs that hold the signing keys. Read the release notes, then `gh pr merge <number> --squash`.
+Dependabot opens weekly pull requests for the workflow actions and the Gradle setup. None is merged without
+you. Read the release notes, then:
+
+- **A minor or patch update of the Android build:** approve it (`gh pr review <number> --approve`).
+  `.github/workflows/dependabot.yml` merges it within half an hour if every check passed. A new commit in the
+  pull request needs a new approval.
+- **A major version, or an update of the workflow actions:** `gh pr merge <number> --squash`. The actions
+  run in the jobs that hold the signing keys.
 
 GitHub cannot read the APK's libraries from Gradle files, so `.github/workflows/dependencies.yml` sends it
 the list whenever they change. A published vulnerability in one of them then raises an alert, and

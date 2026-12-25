@@ -35,6 +35,9 @@ def commit(*updates, login='dependabot[bot]'):
             'messageBody': f'Bumps something.\n\n---\nupdated-dependencies:\n{lines}...\n\nSigned-off-by: x'}
 
 
+APPROVAL = {'id': 2, 'user': {'login': REPO.split('/')[0], 'type': 'User'}, 'commit_id': SHA, 'state': 'APPROVED'}
+
+
 def eligible():
     return {
         'pr': {'author': {'login': 'app/dependabot'},
@@ -46,7 +49,7 @@ def eligible():
         'checks': [{'name': name, 'bucket': 'pass'} for name in
                    ['version', 'lint', 'Android · APK', 'macOS · crypto', 'macOS · verify + .app', 'CodeRabbit']],
         'reviews': [[{'id': 1, 'user': {'login': 'coderabbitai[bot]', 'type': 'Bot'},
-                      'commit_id': SHA, 'state': 'APPROVED'}]],
+                      'commit_id': SHA, 'state': 'APPROVED'}, dict(APPROVAL)]],
         'threads': {'data': {'repository': {'pullRequest': {'headRefOid': SHA,
                     'reviewThreads': {'nodes': [], 'pageInfo': {'hasNextPage': False}}}}}},
     }
@@ -165,20 +168,32 @@ class Workflows(unittest.TestCase):
                 item['reviews'][0][0]['state'] = state
                 self.assert_merge(item, merges)
         item = eligible()
-        item['reviews'] = [[]]
+        item['reviews'] = [[dict(APPROVAL)]]
         item['checks'] = [c if c['name'] != 'CodeRabbit' else dict(c, bucket='skipping') for c in item['checks']]
         self.assert_merge(item, True)
         item = eligible()
         comment = copy.deepcopy(item['reviews'][0][0])
-        comment.update(id=2, state='COMMENTED')
+        comment.update(id=3, state='COMMENTED')
         item['reviews'][0].append(comment)
         self.assert_merge(item, True)
         for reviewer_type in ['User', 'Bot']:
             item = eligible()
             login = 'reviewer' if reviewer_type == 'User' else 'coderabbitai[bot]'
-            item['reviews'][0].append({'id': 2, 'user': {'login': login, 'type': reviewer_type},
+            item['reviews'][0].append({'id': 3, 'user': {'login': login, 'type': reviewer_type},
                                        'state': 'CHANGES_REQUESTED', 'commit_id': SHA})
             self.assert_merge(item, False)
+
+    def test_owner_approves_this_commit(self):
+        for case, reviews in {
+            'nobody': [], 'an older commit': [dict(APPROVAL, commit_id='b' * 40)],
+            'somebody else': [dict(APPROVAL, user={'login': 'reviewer', 'type': 'User'})],
+            'taken back': [dict(APPROVAL), dict(APPROVAL, id=3, state='DISMISSED')],
+            'changes asked for': [dict(APPROVAL), dict(APPROVAL, id=3, state='CHANGES_REQUESTED')],
+        }.items():
+            with self.subTest(case=case):
+                item = eligible()
+                item['reviews'] = [reviews]
+                self.assert_merge(item, False)
 
     def test_threads_and_head_race(self):
         for case in ['unresolved', 'pagination', 'changed-head', 'graphql-error']:
