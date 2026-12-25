@@ -320,7 +320,7 @@ phone yourself:
 3. The phone's screen opens in a window. Close the window to stop.
 
 While Wireless debugging is off the panel says so, and **Open on phone** opens that setting on
-the phone. Once it is on, the Mac continues by itself. It starts in **Full**: the phone's own resolution, every frame its display draws (up to 120 per second), 32 Mb/s and H.265 where the phone has it. If the picture stutters on a slow Wi-Fi, choose **Automatic** or a lighter preset, or enter a long edge and bit rate under **Custom values**, in **Settings → Screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
+the phone. Once it is on, the Mac continues by itself. It starts in **Full**: the phone's own resolution, every frame its display draws (up to 120 per second), 32 Mb/s and H.265 where the phone has it. AndroMac measures the Wi-Fi first and sends less when it cannot carry that. If the picture still stutters, use a 5 GHz network or a USB cable, choose **Automatic** or a lighter preset, or enter a long edge and bit rate under **Custom values**, in **Settings → Screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
 
 Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
 
@@ -356,7 +356,8 @@ to debug the phone a display of its own, without the lock screen. The phone's ow
 stays locked. If others use your Mac, choose **Every time**.
 
 **Unlock the phone when its screen opens here** (off by default) saves you the walk to a phone that is
-locked and charging in another room. Enter the phone's PIN or password once. It is kept in this Mac's
+locked and charging in another room. AndroMac offers it the first time you open the screen of a locked
+phone. Enter the phone's PIN or password once. It is kept in this Mac's
 keychain behind Touch ID, and each time you open the phone's screen AndroMac asks for Touch ID and enters
 it for you. The phone's own display stays dark, and the phone locks again when you close the window or
 somebody touches it. AndroMac first makes sure that it is talking to your phone, sends the PIN only over

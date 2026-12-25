@@ -546,6 +546,7 @@ final class AppState: ObservableObject {
         FileTransfer.shared.forget(id)
         ScreenMirror.shared.stopAll(of: id)
         PhonePIN.forget(id)
+        Store.shared.unlockDeclined.removeAll { $0 == id }
         PhoneApps.shared.forget(id)
         PhoneWallpaper.shared.forget(id)
         LiveActivities.shared.sessionEnded(id)

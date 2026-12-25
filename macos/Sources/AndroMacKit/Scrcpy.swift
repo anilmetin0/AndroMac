@@ -67,6 +67,20 @@ public enum Scrcpy {
             return q
         }
 
+        /// A picture larger than the Wi-Fi carries piles up on its way and comes later and later. `link` is
+        /// what it carried a moment ago, in megabits a second; part of that stays free, for it varies.
+        /// Numbers the owner chose stay.
+        public func fitted(to link: Double?, displayPixels: Int) -> Self {
+            guard profile != nil, let link, link * 0.6 < Double(mbps) else { return self }
+            var fitted = self
+            fitted.mbps = max(4, Int(link * 0.6))
+            guard fitted.mbps < 16 else { return fitted }
+            // Too little for every pixel and frame of the phone: none that the window cannot show.
+            if displayPixels > 0, size == 0 || size > displayPixels { fitted.size = displayPixels }
+            if fps == 0 || fps > 60 { fitted.fps = 60 }
+            return fitted
+        }
+
         /// Sound alone: no window, no picture and no control. Nobody watches lips, so a longer buffer
         /// takes the crackle out of a busy Wi-Fi network.
         public var soundArguments: [String] {

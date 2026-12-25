@@ -104,6 +104,7 @@ struct RecentApps: View {
     @EnvironmentObject private var state: AppState
     @ObservedObject private var phoneApps = PhoneApps.shared
     @ObservedObject private var history = NotificationHistory.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if phone.caps.contains("apps") {
@@ -124,10 +125,14 @@ struct RecentApps: View {
                         }
                         .help("All the phone’s apps")
                         HStack(spacing: 0) {
-                            ForEach(apps) { AppTile(app: $0, phone: phone, small: true) }
+                            // On its way to the front it passes over the others.
+                            ForEach(apps) { AppTile(app: $0, phone: phone, small: true).zIndex($0 == apps.first ? 1 : 0) }
                             // A short row keeps the full one's columns.
                             ForEach(apps.count..<PhoneApps.recentCount, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                         }
+                        // The app just opened glides to the front; another phone's row is simply another row.
+                        .animation(reduceMotion ? nil : Theme.Motion.unfold, value: apps.map(\.pkg))
+                        .id(phone.id)
                         // The room for the dot of an open app belongs to the gap under the row.
                         .padding(.bottom, -Theme.Space.tight)
                     }
@@ -212,6 +217,7 @@ private struct RecentGrid: View {
     let phone: AppState.DeviceState
     @ObservedObject private var phoneApps = PhoneApps.shared
     @ObservedObject private var history = NotificationHistory.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let recent = phoneApps.recent(on: phone.id)
@@ -219,8 +225,10 @@ private struct RecentGrid: View {
             VStack(alignment: .leading, spacing: Theme.Space.small) {
                 SectionTitle("Recent")
                 LazyVGrid(columns: AppLauncher.columns, spacing: Theme.Space.tight) {
-                    ForEach(recent) { AppTile(app: $0, phone: phone) }
+                    ForEach(recent) { AppTile(app: $0, phone: phone).zIndex($0 == recent.first ? 1 : 0) }
                 }
+                .animation(reduceMotion ? nil : Theme.Motion.unfold, value: recent.map(\.pkg))
+                .id(phone.id)
                 Divider().padding(.bottom, Theme.Space.small)
                 SectionTitle("All apps")
             }

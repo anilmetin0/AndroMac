@@ -315,7 +315,7 @@ gerekir:
 3. Telefonun ekranı bir pencerede açılır. Durdurmak için pencereyi kapat.
 
 Kablosuz hata ayıklama kapalıyken panel bunu söyler; **Telefonda aç** o ayarı telefonda açar. Ayar
-açılınca Mac kendiliğinden devam eder. **Ayarlar → Ekran ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. Yavaş bir Wi-Fi'da görüntü takılırsa **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
+açılınca Mac kendiliğinden devam eder. **Ayarlar → Ekran ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. AndroMac önce Wi-Fi'ı ölçer, ağ bunu taşıyamıyorsa daha azını gönderir. Görüntü yine takılırsa 5 GHz ağa ya da USB kabloya geç, **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
 
 Panelde yansıtma düğmesine sağ tıklayarak da ayarları değiştirebilirsin. Son değişiklikten sonra açık yansıtma oturumları kısa süreliğine yeniden başlar. Sol ⌥ ile G gerçek boyutu gösterir, W siyah kenarları kaldırır, R telefonu döndürür, F tam ekranı açar.
 
@@ -352,7 +352,7 @@ bilgisayara kilit ekranı olmayan ayrı bir ekran verir. Telefonun kendi ekranı
 Mac'ini başkaları da kullanıyorsa **Her seferinde** seçeneğini seç.
 
 **Ekranı burada açılınca telefonun kilidini aç** (başta kapalı), kilitli ve başka odada şarj olan telefonun
-yanına gitmekten kurtarır. Telefonun PIN'ini ya da parolasını bir kez gir. Bu Mac'in anahtar zincirinde
+yanına gitmekten kurtarır. Kilitli telefonun ekranını ilk açtığında AndroMac bunu önerir. Telefonun PIN'ini ya da parolasını bir kez gir. Bu Mac'in anahtar zincirinde
 Touch ID arkasında durur. Telefonun ekranını her açtığında AndroMac Touch ID ister ve PIN'i senin yerine
 girer. Telefonun kendi ekranı karanlık kalır; pencereyi kapattığında ya da biri telefona dokunduğunda
 telefon yeniden kilitlenir. AndroMac önce karşısındakinin senin telefonun olduğundan emin olur, PIN'i

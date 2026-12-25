@@ -214,4 +214,18 @@ struct ScrcpyTests {
         #expect(AdbOutput.refusesPlain("", serial: "R5CY12"))
         #expect(AdbOutput.isWireless(wifi) && AdbOutput.isWireless("10.0.0.5:41000") && !AdbOutput.isWireless("R5CY12"))
     }
+
+    @Test func pictureFitsTheWiFi() {
+        let full = Scrcpy.Quality(profile: .native)
+        #expect(full.fitted(to: nil, displayPixels: 1900) == full)          // a cable
+        #expect(full.fitted(to: 200, displayPixels: 1900) == full)
+        let fair = full.fitted(to: 40, displayPixels: 1900)
+        #expect((fair.mbps, fair.size, fair.fps) == (24, 0, 0))
+        let slow = full.fitted(to: 13, displayPixels: 1900)
+        #expect((slow.mbps, slow.size, slow.fps) == (7, 1900, 60))
+        #expect(full.fitted(to: 0.5, displayPixels: 1900).mbps == 4)
+        var own = full
+        own.profile = nil
+        #expect(own.fitted(to: 5, displayPixels: 1900) == own)
+    }
 }
