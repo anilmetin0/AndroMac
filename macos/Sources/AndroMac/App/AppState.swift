@@ -257,14 +257,24 @@ final class AppState: ObservableObject {
     /// nothing did not do it.
     func setPlaying(_ playing: Bool, on deviceID: String) {
         media(playing ? "play" : "pause", on: deviceID)
-        guard let device = devices.first(where: { $0.id == deviceID }), let before = device.controls.media,
-              before.playing != playing else { return }
+        guard let media = devices.first(where: { $0.id == deviceID })?.controls.media, media.playing != playing else { return }
+        show(on: deviceID) { $0.playing = playing }
+    }
+
+    /// Shown at once in the same way: until the phone answered, the Mac's own player jumped back.
+    func seek(to position: TimeInterval, on deviceID: String) {
+        media("seek", on: deviceID, position: position)
+        show(on: deviceID) { $0.progress?.position = position }
+    }
+
+    private func show(on deviceID: String, _ change: (inout Media) -> Void) {
+        guard let device = devices.first(where: { $0.id == deviceID }), let before = device.controls.media else { return }
         let now = Date()
         var media = before
-        media.playing = playing
         media.asked = now
         media.progress?.position = before.progress?.position(playing: before.playing, now: now) ?? 0
         media.progress?.at = now
+        change(&media)
         update(deviceID: deviceID, name: device.name) { $0.controls.media = media }
         Task {
             try? await Task.sleep(for: .seconds(3))

@@ -47,6 +47,10 @@ struct AndroMacApp: App {
         .defaultSize(width: 900, height: 720)
         .windowResizability(.contentMinSize)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…", systemImage: "arrow.down.circle") { Task { await UpdateCheck.shared.checkNow(manual: true) } }
+                Button("What’s New", systemImage: "sparkles") { WhatsNewWindow.show() }
+            }
             // ⌘, goes to Settings inside the main window; this app has no separate Settings scene.
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…", systemImage: "gearshape") { state.showSettings() }
@@ -109,8 +113,41 @@ private struct PhoneCommands: View {
         Button("Send files…", systemImage: "folder") { if let id { FileSending.choose(for: id) } }
             .keyboardShortcut("o", modifiers: .command)
             .disabled(!caps.contains("file"))
-        Divider()
+        Button("Send my clipboard", systemImage: "doc.on.clipboard") {
+            Task { await ClipboardWatcher.shared.sendCurrent() }
+        }
+        .keyboardShortcut("c", modifiers: [.command, .shift])
+        .disabled(!caps.contains("clipboard") || !Store.shared.syncClipboard)
         if let live {
+            Divider()
+            if let media = live.controls.media {
+                Menu("Music", systemImage: "music.note") {
+                    Section(media.title) {
+                        Button(media.playing ? "Pause" : "Play", systemImage: media.playing ? "pause.fill" : "play.fill") {
+                            state.setPlaying(!media.playing, on: live.id)
+                        }
+                        Button("Next", systemImage: "forward.fill") { state.media("next", on: live.id) }
+                        Button("Previous", systemImage: "backward.fill") { state.media("previous", on: live.id) }
+                    }
+                }
+            }
+            if let system = live.controls.system {
+                Picker("Ringer", systemImage: "bell", selection: Binding(get: { system.ringer }, set: { state.setRinger($0, on: live.id) })) {
+                    ForEach(PhoneControls.modes.filter { $0.mode != "silent" || system.canSilence }, id: \.mode) {
+                        Label(String(localized: $0.label), systemImage: $0.symbol).tag($0.mode)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+            let recent = PhoneApps.shared.recent(on: live.id)
+            if !recent.isEmpty, !live.remote {
+                Menu("Open App", systemImage: "square.grid.2x2") {
+                    ForEach(recent) { app in Button(app.label) { PhoneApps.open(app, on: live, fromMenu: true) } }
+                    Divider()
+                    Button("All Apps") { state.showMainWindow(.apps) }
+                }
+            }
+            Divider()
             let mirroring = mirror.isMirroring(live.id), sound = mirror.isPlayingSound(of: live.id)
             Button(mirroring ? "Stop mirroring" : "Mirror this phone's screen",
                    systemImage: mirroring ? "stop.circle" : "rectangle.on.rectangle") {
@@ -126,11 +163,13 @@ private struct PhoneCommands: View {
             Button("Disconnect", systemImage: "xmark.circle") { Task { await Server.shared.hangUp(live.id) } }
                 .disabled(!caps.contains("disconnect"))
         } else {
+            Divider()
             Button("Connect", systemImage: "arrow.clockwise") {
                 if let id { state.connect(id) }
             }
             .disabled(id.map(state.connecting.contains) != false)
         }
+        Button("Phone Settings…", systemImage: "gearshape") { state.showMainWindow(.setting(.devices)) }
     }
 }
 

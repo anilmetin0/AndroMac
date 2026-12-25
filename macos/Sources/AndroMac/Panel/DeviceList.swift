@@ -272,7 +272,7 @@ struct DeviceCard: View {
                     if device.name.isEmpty {
                         Text("Now tap Pair on the phone.")
                     } else if device.paused {
-                        Text("Disconnected. It connects again by itself within an hour.")
+                        Text("Disconnected until you click Connect or restart AndroMac.")
                     } else if device.awaitsConnectOnPhone {
                         Text("If it does not connect, tap Connect on the phone.")
                     } else {
@@ -371,7 +371,7 @@ struct DeviceCard: View {
                     HStack(spacing: Theme.Space.small) {
                         if canDisconnect {
                             Button("Disconnect", action: disconnect).controlSize(.large).fixedSize()
-                                .help("It connects again by itself within an hour")
+                                .help("Stays off until you connect or restart AndroMac")
                         }
                         more
                     }

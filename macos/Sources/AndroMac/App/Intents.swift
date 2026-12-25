@@ -98,6 +98,89 @@ struct OpenPhoneApp: OpenIntent {
     }
 }
 
+struct SendFilesToPhone: AppIntent {
+    static let title: LocalizedStringResource = "Send Files to Phone"
+    static let description = IntentDescription(
+        "Sends files or photos from this Mac to the Android phone.", searchKeywords: ["share", "photo", "document"])
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+    @Parameter(title: "Files", description: "The files or photos to send")
+    var files: [IntentFile]
+
+    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$files) to the phone", table: "AppShortcuts") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phone(with: "file")
+        // One made by an earlier action has no place on disk yet.
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let urls = try files.map { file in
+            if let url = file.fileURL { return url }
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let url = folder.appending(path: (file.filename as NSString).lastPathComponent)
+            try file.data.write(to: url)
+            return url
+        }
+        guard FileSending.send(urls, to: phone.id) else { throw IntentError.away }
+        return .result()
+    }
+}
+
+enum PhoneRinger: String, AppEnum {
+    case normal, vibrate, silent
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Phone Ringer"
+    static let caseDisplayRepresentations: [PhoneRinger: DisplayRepresentation] = [
+        .normal: "Ring", .vibrate: "Vibrate", .silent: "Silent",
+    ]
+}
+
+struct SetPhoneRinger: AppIntent {
+    static let title: LocalizedStringResource = "Set Phone Ringer"
+    static let description = IntentDescription(
+        "Makes the Android phone ring, vibrate or stay silent for calls and notifications.", searchKeywords: ["mute", "quiet", "sound"])
+
+    @Parameter(title: "Mode", description: "Whether the phone rings, vibrates or stays silent")
+    var mode: PhoneRinger
+
+    static var parameterSummary: some ParameterSummary { Summary("Set the phone to \(\.$mode)", table: "AppShortcuts") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phone(with: "system")
+        // Android refuses a silent ringer without Do Not Disturb access.
+        guard mode != .silent || phone.controls.system?.canSilence != false else { throw IntentError.cannotSilence }
+        AppState.shared.setRinger(mode.rawValue, on: phone.id)
+        return .result()
+    }
+}
+
+enum PhonePlayerAction: String, AppEnum {
+    case play, pause, next, previous
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Player Action"
+    static let caseDisplayRepresentations: [PhonePlayerAction: DisplayRepresentation] = [
+        .play: "Play", .pause: "Pause", .next: "Next", .previous: "Previous",
+    ]
+}
+
+struct ControlPhoneMusic: AppIntent {
+    static let title: LocalizedStringResource = "Control Phone Music"
+    static let description = IntentDescription(
+        "Plays, pauses or skips what the Android phone plays.", searchKeywords: ["song", "media", "track", "podcast"])
+
+    @Parameter(title: "Action", description: "What the phone’s player should do")
+    var action: PhonePlayerAction
+
+    static var parameterSummary: some ParameterSummary { Summary("\(\.$action) on the phone", table: "AppShortcuts") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phone(with: "media")
+        guard phone.controls.media != nil else { throw IntentError.nothingPlays }
+        switch action {
+        case .play, .pause: AppState.shared.setPlaying(action == .play, on: phone.id)
+        case .next, .previous: AppState.shared.media(action.rawValue, on: phone.id)
+        }
+        return .result()
+    }
+}
+
 struct PhoneAppEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Android App"
     static let defaultQuery = PhoneAppQuery()
@@ -135,7 +218,7 @@ struct PhoneAppQuery: EnumerableEntityQuery {
 }
 
 enum IntentError: Error, CustomLocalizedStringResourceConvertible {
-    case away, elsewhere, noBattery, clipboardOff
+    case away, elsewhere, noBattery, clipboardOff, cannotSilence, nothingPlays
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -143,6 +226,8 @@ enum IntentError: Error, CustomLocalizedStringResourceConvertible {
         case .elsewhere: "The phone is on another network. Its screen opens only on the same Wi-Fi."
         case .noBattery: "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings."
         case .clipboardOff: "Clipboard sync is off in AndroMac’s settings."
+        case .cannotSilence: "Allow Do Not Disturb access on the phone to silence it"
+        case .nothingPlays: "Nothing is playing on the phone. Start something there first."
         }
     }
 
@@ -181,6 +266,15 @@ struct PhoneShortcuts: AppShortcutsProvider {
         AppShortcut(intent: OpenPhoneApp(), phrases: [
             "Open \(\.$target) with \(.applicationName)",
         ], shortTitle: "Phone App", systemImageName: "square.grid.2x2")
+        AppShortcut(intent: SetPhoneRinger(), phrases: [
+            "Set my phone to \(\.$mode) with \(.applicationName)",
+        ], shortTitle: "Phone Ringer", systemImageName: "bell")
+        AppShortcut(intent: ControlPhoneMusic(), phrases: [
+            "\(\.$action) my phone’s music with \(.applicationName)",
+        ], shortTitle: "Phone Music", systemImageName: "music.note")
+        AppShortcut(intent: SendFilesToPhone(), phrases: [
+            "Send files to my phone with \(.applicationName)",
+        ], shortTitle: "Send Files to Phone", systemImageName: "folder")
     }
 }
 
@@ -190,3 +284,6 @@ struct PhoneShortcuts: AppShortcutsProvider {
 @available(macOS 27.3, *) extension SendTextToPhone: ToolIntent {}
 @available(macOS 27.3, *) extension ShowPhoneScreen: ToolIntent {}
 @available(macOS 27.3, *) extension OpenPhoneApp: ToolIntent {}
+@available(macOS 27.3, *) extension SendFilesToPhone: ToolIntent {}
+@available(macOS 27.3, *) extension SetPhoneRinger: ToolIntent {}
+@available(macOS 27.3, *) extension ControlPhoneMusic: ToolIntent {}

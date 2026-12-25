@@ -116,7 +116,7 @@ final class SystemPlayer {
     private nonisolated static let seek: @Sendable (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus = { event in
         guard let position = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else { return .commandFailed }
         Task { @MainActor in
-            if let track = shared.shown { AppState.shared.media("seek", on: track.peer, position: position) }
+            if let track = shared.shown { AppState.shared.seek(to: position, on: track.peer) }
         }
         return .success
     }

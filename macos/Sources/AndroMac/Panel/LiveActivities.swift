@@ -438,7 +438,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var parting = false
     private let island = IslandState()
     private var panel: NSPanel?
-    /// On its way out, for 0.3 s.
+    /// On its way out, for 0.36 s.
     private var closing: NSPanel?
     /// What is left to do of the last opening or closing; the next click takes over from it.
     private var turn: Task<Void, Never>?
@@ -446,7 +446,11 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var leaving = false
     /// The island opened by itself for an alarm. Nobody asked for it, so it leaves the keyboard where it is.
     private var forAlarm = false
+    /// The mouse presses that opened and closed the island, by the system's own count. A press on the capsule
+    /// closes it at once, and the menu bar then asks for it again for that same press.
+    private var openedBy: UInt32?, closedBy: UInt32?
 
+    private static var presses: UInt32 { CGEventSource.counterForEventType(.combinedSessionState, eventType: .leftMouseDown) }
     private static var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     override init() {
@@ -638,6 +642,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     }
 
     @objc private func clicked() {
+        defer { closedBy = nil }
+        if closedBy == Self.presses { return }
+        openedBy = Self.presses
         if panel != nil { close() } else { open() }
     }
 
@@ -717,7 +724,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             // A frame later: opened in the same update as the measuring, it took that one's animation.
             if new { try? await Task.sleep(for: .milliseconds(16)) }
             if Task.isCancelled { return }
-            withAnimation(Self.still ? nil : .snappy(duration: 0.34)) { island.open = true }
+            // Past its size and back once, as the island on an iPhone.
+            withAnimation(Self.still ? nil : .spring(duration: 0.42, bounce: 0.26)) { island.open = true }
             try? await Task.sleep(for: .milliseconds(500))
             if !Task.isCancelled { island.settled = true }
         }
@@ -734,11 +742,11 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         if #available(macOS 27, *) { item?.expandedInterfaceSession?.cancel() }
         move(\.open, to: 0)
         island.settled = false
-        withAnimation(Self.still ? nil : .smooth(duration: 0.24)) { island.open = false }
+        withAnimation(Self.still ? nil : .spring(duration: 0.3, bounce: 0.08)) { island.open = false }
         closing = panel
         turn?.cancel()
         turn = Task {
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(for: .milliseconds(360))
             if Task.isCancelled { return }
             closing = nil
             panel.orderOut(nil)
@@ -753,10 +761,13 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     func windowDidResignKey(_ notification: Notification) { clickedOutside() }
 
-    /// A press on the capsule is [clicked]'s when it is let go: closing here made it open again.
-    /// The menu bar belongs to another process, so that press reaches the global monitor too.
+    /// The menu bar belongs to another process, so a press on the capsule comes here too.
     private func clickedOutside() {
-        if capsule?.contains(NSEvent.mouseLocation) == true { return }
+        if capsule?.contains(NSEvent.mouseLocation) == true {
+            // The one that opened it may only arrive now.
+            if openedBy == Self.presses { return }
+            closedBy = Self.presses
+        }
         close()
     }
 
@@ -775,12 +786,18 @@ extension LiveMenuItem: @MainActor NSStatusItemExpandedInterfaceDelegate {
         if panel == nil { session.cancel() }
     }
 
-    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) { close() }
+    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
+        if panel != nil, capsule?.contains(NSEvent.mouseLocation) == true { closedBy = Self.presses }
+        close()
+    }
 }
 
 private extension Color {
-    /// The orange of the Mac's own timer in the menu bar.
-    static let liveTimer = Color(.sRGB, red: 1, green: 0.624, blue: 0.039)
+    /// The orange of the Mac's own timer in the menu bar, and a darker one that reads on a light card.
+    static let liveTimer = Color(nsColor: NSColor(name: nil) {
+        $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 1, green: 0.624, blue: 0.039, alpha: 1)
+            : NSColor(srgbRed: 0.76, green: 0.34, blue: 0, alpha: 1)
+    })
 }
 
 /// Where the island grows from: the capsule's size, and how far it is from the open card's place.
@@ -806,19 +823,21 @@ struct LiveCards: View {
 
     /// Room for the shadow and for the spring to swing.
     static let margin: CGFloat = 32
-    /// The rest is measured on the Mac's own open island: the inset, the rows of 32 points, the corners.
+    /// The Mac's own player has these: the inset, a picture of 38 points, a grey second line, the corners.
     static let width: CGFloat = 300
-    static let inset: CGFloat = 14
-    static let row: CGFloat = 32
-    static let detail = Color.white.opacity(0.85)
+    static let inset: CGFloat = 16
+    static let row: CGFloat = 38
+    static let detail = Color.white.opacity(0.7)
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: island.open ? 26 : island.start.height / 2, style: .continuous) }
 
     var body: some View {
         content
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-            .blur(radius: island.open ? 0 : 10)
-            .opacity(island.open ? 1 : 0)
+            // It comes into focus once the shape is on its way, and is gone before the shape is small.
+            .animation(island.open ? .smooth(duration: 0.3).delay(0.07) : .easeIn(duration: 0.11)) {
+                $0.blur(radius: island.open ? 0 : 12).opacity(island.open ? 1 : 0)
+            }
             // As wide as the shape around it at every moment, so nothing is cut off while it grows.
             .scaleEffect(island.open ? 1 : island.start.width / LiveCards.width, anchor: .top)
             .frame(width: island.open ? LiveCards.width : island.start.width,
@@ -826,7 +845,7 @@ struct LiveCards: View {
             .clipShape(shape)
             .modifier(DarkGlass(shape: shape, dim: height < 90 ? 0.48 : 0.34))
             // The glass is there before it grows and until it has shrunk; the content fades in it.
-            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.14)) {
+            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.12).delay(0.17)) {
                 $0.opacity(island.open ? 1 : 0)
             }
             .offset(island.open ? .zero : island.offset)
@@ -922,7 +941,7 @@ private struct IslandActionStyle: ButtonStyle {
 /// phone's own buttons under them.
 struct LiveCard: View {
     let item: LiveActivities.Item
-    /// In the open island the number is larger, and a timer has the Mac's own colour for one.
+    /// In the open island everything is a little larger, on black.
     var island = false
     /// Rolling digits only in the open island: the panel keeps drawing while it is hidden.
     var rolls = false
@@ -988,7 +1007,7 @@ struct LiveCard: View {
             AppIcon(pkg: activity.pkg, fallback: activity.app, size: island ? LiveCards.row : 34)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(island ? Theme.Font.body : Theme.Font.heading).lineLimit(activity.starts == nil ? 1 : 2)
+                Text(verbatim: title).font(Theme.Font.heading).lineLimit(activity.starts == nil ? 1 : 2)
                 if inCall {
                     // Under the name, as on the card of a call over Bluetooth: the red button has the right side.
                     clock { Text(verbatim: activity.clock(at: $0) ?? "") }
@@ -1017,8 +1036,8 @@ struct LiveCard: View {
         clock { now in
             Text(verbatim: activity.minutesLeft(at: now).map { String(localized: "in \($0) min") } ?? activity.clock(at: now) ?? activity.label(at: now))
                 // Words beside the phone's own title, which needs the room: smaller than a number alone.
-                .font((activity.starts != nil ? Font.system(size: 15) : island ? Font.system(size: activity.timer == nil ? 20 : 28, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
-                .foregroundStyle(!island ? .primary : activity.timer == nil ? .white : Color.liveTimer)
+                .font(Font.system(size: activity.starts != nil ? 15 : activity.timer == nil ? (island ? 20 : 17) : island ? 28 : 24).monospacedDigit())
+                .foregroundStyle(activity.timer != nil ? Color.liveTimer : island ? .white : .primary)
         }
     }
 

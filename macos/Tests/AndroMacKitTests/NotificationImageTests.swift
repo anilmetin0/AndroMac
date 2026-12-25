@@ -130,10 +130,10 @@ struct NotificationImageTests {
 
     @Test func aCoverIsMadeSmallForThePhone() throws {
         let cover = try #require(NotificationImage.cover(try encoded(.png, width: 1400, height: 1400, gps: true)))
-        #expect(cover.count <= 32 * 1024)
+        #expect(cover.count <= NotificationImage.maxBytes)
         let source = try #require(CGImageSourceCreateWithData(cover as CFData, nil))
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
-        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 256)
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 640)
         #expect(properties[kCGImagePropertyGPSDictionary] == nil)
         #expect(NotificationImage.cover(Data("not a picture".utf8)) == nil)
     }

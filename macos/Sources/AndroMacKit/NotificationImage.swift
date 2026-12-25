@@ -14,9 +14,9 @@ import UniformTypeIdentifiers
 /// the image data never reach the disk.
 public enum NotificationImage {
 
-    public static let maxBytes = 96 * 1024
+    public static let maxBytes = 256 * 1024
     public static let maxBase64 = (maxBytes + 2) / 3 * 4
-    /// The phone sends at most 512 px; anything past this is not ours and is not decoded.
+    /// The phone sends at most 1024 px; anything past this is not ours and is not decoded.
     public static let maxEdge = 1024
 
     public enum Kind: String, Sendable { case picture, avatar }
@@ -44,17 +44,17 @@ public enum NotificationImage {
         return reencoded(data, maxEdge: 4096)?.data
     }
 
-    /// A song's cover from a player on this Mac, small enough for `mac_system` (PROTOCOL §5): 256 px, 32 KiB.
+    /// A song's cover from a player on this Mac, for `mac_system` (PROTOCOL §5): 640 px, in the best quality that stays under `maxBytes`.
     public static func cover(_ data: Data) -> Data? {
         guard data.count <= 20_000_000, signature(of: data) != nil, let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 256] as CFDictionary)
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 640] as CFDictionary)
         else { return nil }
-        return [0.7, 0.4].lazy.compactMap { quality -> Data? in
+        return [0.9, 0.8, 0.65, 0.45].lazy.compactMap { quality -> Data? in
             let buffer = NSMutableData()
             guard let out = CGImageDestinationCreateWithData(buffer, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
             CGImageDestinationAddImage(out, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-            return CGImageDestinationFinalize(out) && buffer.length <= 32 * 1024 ? buffer as Data : nil
+            return CGImageDestinationFinalize(out) && buffer.length <= maxBytes ? buffer as Data : nil
         }.first
     }
 

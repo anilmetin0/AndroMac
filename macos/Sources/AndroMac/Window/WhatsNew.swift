@@ -61,7 +61,7 @@ struct WhatsNewView: View {
                 Text("What’s new in AndroMac \(WhatsNewWindow.version)").font(Theme.Font.pageTitle)
             }
             FeatureTour(features: [
-                Feature(symbol: "macwindow.on.rectangle", tint: .indigo, title: "Phone apps in windows", text: "Open several side by side. The phone's own screen stays free.", scene: .window),
+                Feature(symbol: "macwindow.on.rectangle", tint: .indigo, title: "Phone apps on this Mac", text: "Use them with your mouse and keyboard, several side by side.", scene: .window),
                 Feature(symbol: "timer", tint: .orange, title: "Live Activities", text: "Timers, routes, deliveries and music appear in the menu bar by themselves", scene: .live),
                 Feature(symbol: "phone.fill", tint: .green, title: "Calls", text: "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth", scene: .call),
                 Feature(symbol: "cursorarrow.motionlines", tint: .blue, title: "The phone as a remote", text: "A trackpad and keyboard for your Mac, once you allow it", scene: .pointer),

@@ -92,6 +92,14 @@ public enum Crypto {
         ).withUnsafeBytes { Data($0) }
     }
 
+    /// PROTOCOL §1: the call that ends a Disconnect on the phone, which only this Mac can make for it.
+    /// `secret` is the pair's, `time` in ms.
+    public static func connectCall(_ secret: Data, time: UInt64) -> Data {
+        let at = withUnsafeBytes(of: time.bigEndian) { Data($0) }
+        return Data("andromac-connect".utf8) + at
+            + hkdf(salt: at, ikm: secret, info: "AndroMac connect", count: 32).withUnsafeBytes { Data($0) }
+    }
+
     // MARK: AEAD
 
     /// 12 bytes: 4 zero bytes + a big-endian 64-bit counter.

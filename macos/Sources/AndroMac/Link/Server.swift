@@ -232,6 +232,9 @@ actor Server {
             if let port = source.port { preferredPort = port }
             await MainActor.run { AppState.shared.listener(.listening) }
             await refreshAddresses()
+            // A phone that was told to stay away hears that this Mac started again.
+            let back = Store.shared.takePausedBefore()
+            if await SharedSettings.shared[.autoConnect] { back.forEach { knockPhones(only: $0, connect: true) } }
             knockPhones()
             await applyRemoteAccess()
         case .failed(let e):
@@ -366,10 +369,12 @@ actor Server {
 
     /// `connect`: someone clicked Connect, which also ends a Disconnect made on the phone.
     private func knockPhones(only deviceID: String? = nil, connect: Bool = false) {
-        let payloads = (connect ? ["andromac-connect", "andromac-knock"] : ["andromac-knock"]).map { Data($0.utf8) }
+        let secret = connect ? Store.shared.secret : nil, now = UInt64(Date().timeIntervalSince1970 * 1000)
         for device in Store.shared.pairedDevices
         where sessions[device.id] == nil && !device.paused && (deviceID == nil || device.id == deviceID) {
             guard let address = device.lastAddress else { continue }
+            let call = secret.map { Crypto.connectCall(Crypto.pairSecret($0, phone: device.key), time: now) }
+            let payloads = [call, Data("andromac-knock".utf8)].compactMap { $0 }
             let conn = NWConnection(host: .init(address), port: 47391, using: .udp)
             conn.stateUpdateHandler = { state in
                 switch state {
@@ -535,7 +540,7 @@ actor Server {
         knockPhones(only: deviceID, connect: true)
     }
 
-    /// Disconnect: the phone is told to stay away, an hour at most, then the link is hung up. A link
+    /// Disconnect: the phone is told to stay away, then the link is hung up. A link
     /// too clogged to take that within a second is closed anyway: the panel must not keep showing
     /// it connected for as long as a stalled write takes to fail.
     func hangUp(_ deviceID: String, forgotten: Bool = false) async {
@@ -824,7 +829,7 @@ actor Server {
             }
             await syncAutoConnect(msg["auto_connect"], from: deviceID)
 
-        // Disconnect tapped on the phone: it stays away until Connect there or here, or for an hour.
+        // Disconnect tapped on the phone: it stays away until Connect there or here, or a restart.
         case "disconnect":
             Store.shared.updateDevice(id: deviceID) { $0.paused = true }
             await session.close()

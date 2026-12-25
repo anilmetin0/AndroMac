@@ -7,6 +7,8 @@ import Foundation
 /// The switches the phone and the Mac both have (PROTOCOL §5 `settings`). The raw value is the name on the wire.
 public enum SharedSetting: String, CaseIterable, Sendable {
     case notifications, clipboard, media, live, battery, files, remote
+    /// The phone dials by itself. Off: only after Connect, on either side.
+    case autoConnect = "auto_connect"
 
     /// Until somebody moves it. The way in from other networks (§7) is the one that has to be asked for.
     public var byDefault: Bool { self != .remote }

@@ -467,6 +467,16 @@ struct SettingsList: View {
             }
         }
 
+        if Store.shared.sharesSettings {
+            Section {
+                Toggle(isOn: shared.binding(.autoConnect)) {
+                    SettingLabel(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Connect automatically"),
+                                 detail: shared[.autoConnect] ? String(localized: "The phone connects whenever this Mac is in reach")
+                                    : String(localized: "The phone connects only when you click Connect"))
+                }
+            }
+        }
+
         Section("Battery") {
             Toggle(isOn: shared.binding(.battery)) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))

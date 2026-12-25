@@ -5,7 +5,8 @@
 import SwiftUI
 
 /// The phone and the Mac, with what goes between them: it leaves the phone and turns up on the Mac's screen as
-/// it does there, and something that goes both ways comes back. Once, then it stands still.
+/// it does there, and something that goes both ways comes back. The phone's screen and the pointer are on both
+/// at the same time. Once, then it stands still.
 struct FeatureArt: View {
     enum Way { case toMac, both }
     /// What becomes of it on the Mac: something to paste or save, a notification, a Live Activity, a call, an
@@ -21,11 +22,16 @@ struct FeatureArt: View {
 
     var body: some View {
         Picture(symbol: symbol, tint: tint, scene: scene, both: way == .both, trip: DemoMode.isOn || reduceMotion ? 1 : trip)
-            .onAppear { withAnimation(.linear(duration: Self.duration(way))) { trip = 1 } }
+            .onAppear { withAnimation(.linear(duration: Self.duration(scene, way))) { trip = 1 } }
             .accessibilityHidden(true)
     }
 
-    static func duration(_ way: Way) -> Double { way == .both ? 2 : 1.7 }
+    static func duration(_ scene: Scene, _ way: Way) -> Double {
+        switch scene {
+        case .window, .pointer, .live: 2.6
+        default: way == .both ? 2 : 1.7
+        }
+    }
 
     private struct Picture: View, @MainActor Animatable {
         let symbol: String
@@ -44,7 +50,12 @@ struct FeatureArt: View {
         private func mix(_ from: Double, _ to: Double, _ part: Double) -> Double { from + (to - from) * part }
 
         var body: some View {
-            Canvas { context, _ in draw(context) }.frame(width: 250, height: 84)
+            Canvas { context, _ in
+                var context = context
+                context.scaleBy(x: 1.25, y: 1.25)
+                draw(context)
+            }
+            .frame(width: 312, height: 105)
         }
 
         private func draw(_ context: GraphicsContext) {
@@ -79,10 +90,45 @@ struct FeatureArt: View {
             line.move(to: CGPoint(x: 59, y: 42)); line.addLine(to: CGPoint(x: 123, y: 42))
             for side in [-5.0, 5] {
                 line.move(to: CGPoint(x: 123, y: 42)); line.addLine(to: CGPoint(x: 118, y: 42 + side))
-                if both { line.move(to: CGPoint(x: 59, y: 42)); line.addLine(to: CGPoint(x: 64, y: 42 + side)) }
+                if both || scene == .window { line.move(to: CGPoint(x: 59, y: 42)); line.addLine(to: CGPoint(x: 64, y: 42 + side)) }
             }
             context.stroke(line, with: .style(.tertiary), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-            icon(25, 42, 18, tint)
+            // A timer runs on through the picture, the same on both.
+            let left = "4:5\(9 - Int(trip * 2.99))"
+            func words(_ text: String, _ x: Double, _ y: Double, _ size: Double, _ fill: Color, _ alpha: Double = 1) {
+                var context = context
+                context.opacity = alpha
+                context.draw(Text(verbatim: text).font(.system(size: size, weight: .medium).monospacedDigit()).foregroundStyle(fill), at: CGPoint(x: x, y: y))
+            }
+            func arrow(_ x: Double, _ y: Double, _ alpha: Double) {
+                var path = Path()
+                path.move(to: CGPoint(x: x, y: y))
+                for (dx, dy) in [(0.0, 15.0), (4, 11.5), (9.5, 11)] { path.addLine(to: CGPoint(x: x + dx, y: y + dy)) }
+                path.closeSubpath()
+                var context = context
+                context.opacity = alpha
+                context.fill(path, with: .color(.black))
+                context.stroke(path, with: .color(.white), style: StrokeStyle(lineWidth: 1.2, lineJoin: .round))
+            }
+            /// A phone's screen, 40 by 74: its apps, and the middle one opened over them.
+            func screen(_ x: Double, _ y: Double, _ s: Double, _ opened: Double, _ click: Double, _ alpha: Double) {
+                func part(_ px: Double, _ py: Double, _ w: Double, _ h: Double, _ r: Double, _ fill: Color, _ a: Double) {
+                    box(x + px * s, y + py * s, w * s, h * s, r * s, fill, a * alpha)
+                }
+                let apps: [Color] = [.green, .orange, .red, .purple, .blue, .pink, .yellow, .teal, .indigo]
+                for (index, app) in apps.enumerated() { part(5.5 + 10 * Double(index % 3), 14 + 11 * Double(index / 3), 9, 9, 2.5, app, 1) }
+                part(mix(15.5, 2, opened), mix(25, 2, opened), mix(9, 36, opened), mix(9, 70, opened), mix(2.5, 8, opened), .blue, opened > 0 ? 1 : 0)
+                for (row, width) in [22.0, 26, 16].enumerated() { part(7, 16 + 7 * Double(row), width, 3, 1.5, .white, opened) }
+                if click > 0, click < 1 {
+                    let r = mix(3, 11, click)
+                    part(20 - r, 29.5 - r, 2 * r, 2 * r, r, .white, 0.6 * (1 - click))
+                }
+            }
+            switch scene {
+            case .live: icon(25, 32, 18, tint); words(left, 25, 52, 10, .orange)
+            case .window, .pointer: break
+            default: icon(25, 42, 18, tint)
+            }
 
             let island = Color(white: 0.11)
             switch scene {
@@ -96,13 +142,14 @@ struct FeatureArt: View {
                 box(198 + x, 23, 20, 3, 1.5, .secondary, here)
             case .live:
                 // First a capsule in the menu bar, then the card it opens to.
-                let w = mix(26, 80, then), h = mix(9, 32, then)
-                box(189 - w / 2, 9, w, h, mix(4.5, 9, then), island, here)
-                icon(mix(182, 161, then), mix(13.5, 21, then), mix(7, 12, then), tint, here)
-                box(mix(187, 172, then), mix(12, 17, then), mix(11, 24, then), 3, 1.5, .white, here)
-                box(172, 23, 16, 3, 1.5, .white, 0.5 * then)
-                box(154, 33, 70, 3, 1.5, .white, 0.25 * then)
-                box(154, 33, mix(3, 44, then), 3, 1.5, .white, then)
+                let w = mix(33, 84, then), h = mix(9, 42, then)
+                box(141, 6, 96, 10, 5, .tertiary)
+                box(189 - w / 2, mix(6.5, 18, then), w, h, mix(4.5, 9, then), island, here)
+                icon(mix(178, 157, then), mix(11, 29.5, then), mix(6, 12, then), tint, here)
+                words(left, mix(191.5, 215, then), mix(11, 29.5, then), mix(6.5, 14, then), .orange, here)
+                box(167, 25.5, 20, 3, 1.5, .white, then)
+                box(167, 31.5, 13, 3, 1.5, .white, 0.5 * then)
+                for x in [152.0, 190.5] { box(x, 43, 35.5, 11, 5.5, .white, 0.18 * then) }
             case .call:
                 let y = -6 * (1 - here)
                 box(149, 10 + y, 80, 24, 9, island, here)
@@ -110,25 +157,23 @@ struct FeatureArt: View {
                 box(172, 17.5 + y, 22, 3, 1.5, .white, here); box(172, 24 + y, 14, 3, 1.5, .white, 0.5 * here)
                 dot(205, 22 + y, 5.5, .red, then); dot(219, 22 + y, 5.5, .green, then)
             case .window:
-                let s = mix(0.6, 1, here)
-                func at(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ r: Double, _ fill: some ShapeStyle, _ alpha: Double) {
-                    box(189 + (x - 189) * s, 64 + (y - 64) * s, w * s, h * s, r * s, fill, alpha)
-                }
-                at(173, 13, 32, 48, 5, Color(nsColor: .controlBackgroundColor), here)
-                icon(189, 64 - 36 * s, 13 * s, tint, here)
-                for y in [41.0, 47, 53] { at(179, y, y == 53 ? 13 : 20, 3, 1.5, .secondary, here * 0.8) }
+                // The phone's own screen, in a window. A click there opens the app on both.
+                let seen = ease(span(0.05, 0.25)), click = span(0.58, 0.72), app = ease(span(0.66, 0.86)), size = 0.74 * mix(0.7, 1, seen)
+                screen(5, 5, 1, app, click, 1)
+                box(189 - 21 * size, 36 - 38 * size, 42 * size, 76 * size, 10.5 * size, Color(nsColor: .controlBackgroundColor), seen)
+                screen(189 - 20 * size, 36 - 37 * size, size, app, click, seen)
+                let way = ease(span(0.25, 0.56))
+                arrow(mix(226, 189, way), mix(54, 31, way), span(0.2, 0.3))
             case .pointer:
-                let x = mix(161, 207, then), y = 44 - 20 * sin(then * .pi * 0.6)
-                var arrow = Path()
-                arrow.move(to: CGPoint(x: x, y: y))
-                for (dx, dy) in [(0.0, 15.0), (4, 11.5), (9.5, 11)] { arrow.addLine(to: CGPoint(x: x + dx, y: y + dy)) }
-                arrow.closeSubpath()
-                var context = context
-                context.opacity = here
-                context.fill(arrow, with: .color(.black))
-                context.stroke(arrow, with: .color(.white), style: StrokeStyle(lineWidth: 1.2, lineJoin: .round))
+                // The finger on the phone and the pointer on the Mac make the same way.
+                let along = ease(span(0.08, 0.9)), bend = sin(along * .pi)
+                box(10, 14, 30, 50, 6, tint, 0.2)
+                dot(mix(18, 32, along), mix(52, 27, along) - 5 * bend, 5, tint, 1)
+                arrow(mix(160, 212, along), mix(48, 20, along) - 8 * bend, 1)
             }
 
+            // The screen and the pointer are on both at once: nothing travels.
+            guard scene != .window, scene != .pointer else { return }
             let back = both ? span(0.6, 0.97) : 0
             let part = back > 0 ? back : span(0.04, there)
             guard part > 0, part < 1 else { return }
@@ -169,7 +214,7 @@ struct FeatureTour: View {
         .task(id: clicks) {
             guard clicks == 0, !reduceMotion, !DemoMode.isOn else { return }
             while at < features.count - 1 {
-                do { try await Task.sleep(for: .seconds(FeatureArt.duration(features[at].way) + 0.8)) } catch { return }
+                do { try await Task.sleep(for: .seconds(FeatureArt.duration(features[at].scene, features[at].way) + 0.8)) } catch { return }
                 withAnimation(Theme.Motion.move) { at += 1 }
             }
         }

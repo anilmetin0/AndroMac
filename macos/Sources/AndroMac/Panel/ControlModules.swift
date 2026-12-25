@@ -182,7 +182,7 @@ struct NowPlaying: View {
 
                 if let progress = media.progress {
                     TrackProgress(progress: progress, playing: media.playing) { position in
-                        AppState.shared.media("seek", on: deviceID, position: position)
+                        AppState.shared.seek(to: position, on: deviceID)
                     }
                     .id(media.title + media.artist)
                 }

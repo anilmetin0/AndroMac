@@ -52,19 +52,38 @@ enum CodeTyper {
         }
         // Its own source and no flags: a ⌘ still held on the keyboard would make shortcuts of the keys.
         let source = CGEventSource(stateID: .privateState)
-        for character in code {
-            // Pages with a box for each digit move on to the next one between two keys, and lose what
-            // comes sooner. They also tell a digit by its key, not only by its text.
+        // All of it as one key press. Only pages with a box for each digit get one after another: they move
+        // on to the next box between two keys and lose what comes sooner.
+        let presses = takesWholeCode(app) ? [code] : code.map(String.init)
+        for press in presses {
             guard NSWorkspace.shared.frontmostApplication == app else { return await copy(code, because: "another app came forward") }
-            let units = Array(String(character).utf16)
+            let units = Array(press.utf16)
             for down in [true, false] {
-                let key = CGEvent(keyboardEventSource: source, virtualKey: digitKeys[character] ?? 0, keyDown: down)
+                // Pages also tell a digit by its key, not only by its text.
+                let key = CGEvent(keyboardEventSource: source, virtualKey: press.first.flatMap { digitKeys[$0] } ?? 0, keyDown: down)
                 key?.flags = []
                 key?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                 key?.postToPid(app.processIdentifier)
             }
-            try? await Task.sleep(for: .milliseconds(70))
+            if presses.count > 1 { try? await Task.sleep(for: .milliseconds(40)) }
         }
+    }
+
+    /// Whether the field in use is wider than a box for one digit. One that cannot be told counts as a box.
+    private static func takesWholeCode(_ app: NSRunningApplication) -> Bool {
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(element, 0.3)
+        func value(_ name: String, of element: AXUIElement) -> CFTypeRef? {
+            var found: CFTypeRef?
+            return AXUIElementCopyAttributeValue(element, name as CFString, &found) == .success ? found : nil
+        }
+        guard let focused = value(kAXFocusedUIElementAttribute, of: element), CFGetTypeID(focused) == AXUIElementGetTypeID() else { return false }
+        let field = focused as! AXUIElement
+        guard let role = value(kAXRoleAttribute, of: field) as? String, [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role),
+              let measured = value(kAXSizeAttribute, of: field), CFGetTypeID(measured) == AXValueGetTypeID() else { return false }
+        var size = CGSize.zero
+        guard AXValueGetValue(measured as! AXValue, .cgSize, &size) else { return false }
+        return size.width > max(100, size.height * 1.8)
     }
 
     /// The reason, never the code, goes to the log.

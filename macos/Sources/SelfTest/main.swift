@@ -50,6 +50,8 @@ line("hkdf_b2a", Crypto.hkdf(salt: salt, ikm: ikm, info: "AndroMac b2a", count: 
 
 line("hkdf_384", Crypto.Suite.hybrid.hkdf(salt: salt, ikm: ikm, info: "AndroMac a2b").withUnsafeBytes { Data($0) })
 
+line("connect_call", Crypto.connectCall(ikm, time: 1_798_218_000_123))
+
 // Nonce layout: 4 zero bytes + BE64
 line("nonce0", try! Crypto.nonce(0).withUnsafeBytes { Data($0) })
 line("nonce_big", try! Crypto.nonce(1_234_567_890).withUnsafeBytes { Data($0) })

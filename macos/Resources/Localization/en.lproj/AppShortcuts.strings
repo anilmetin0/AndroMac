@@ -10,3 +10,9 @@
 /* The actions in Shortcuts. */
 "Send ${text} to the phone" = "Send ${text} to the phone";
 "Open ${target} from the phone" = "Open ${target} from the phone";
+"Set my phone to ${mode} with ${applicationName}" = "Set my phone to ${mode} with ${applicationName}";
+"${action} my phone’s music with ${applicationName}" = "${action} my phone’s music with ${applicationName}";
+"Send files to my phone with ${applicationName}" = "Send files to my phone with ${applicationName}";
+"Send ${files} to the phone" = "Send ${files} to the phone";
+"Set the phone to ${mode}" = "Set the phone to ${mode}";
+"${action} on the phone" = "${action} on the phone";
