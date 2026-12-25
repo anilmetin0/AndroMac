@@ -44,8 +44,8 @@ class WhatsNewActivity : ComponentActivity() {
                         item { FeatureRow(R.drawable.ic_open, R.string.whats_new_windows, R.string.whats_new_windows_body) }
                         item { FeatureRow(R.drawable.ic_timer, R.string.whats_new_live, R.string.whats_new_live_body) }
                         item { FeatureRow(R.drawable.ic_call, R.string.whats_new_calls, R.string.whats_new_calls_body) }
-                        item { FeatureRow(R.drawable.ic_keyboard, R.string.whats_new_remote, R.string.whats_new_remote_body) }
-                        item { FeatureRow(R.drawable.ic_wifi, R.string.whats_new_away, R.string.whats_new_away_body) }
+                        item { FeatureRow(R.drawable.ic_mouse, R.string.whats_new_remote, R.string.whats_new_remote_body) }
+                        item { FeatureRow(R.drawable.ic_away, R.string.whats_new_away, R.string.whats_new_away_body) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.support_title)) }

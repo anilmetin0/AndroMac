@@ -72,6 +72,9 @@ The APK contains these libraries, unmodified apart from the build removing unuse
 [`Apache-2.0.txt`](Apache-2.0.txt) and in the APK as
 `assets/licenses/Apache-2.0.txt`, next to this file, AndroMac's own `LICENSE.txt` and `NOTICE.txt`.
 
+Most icons are Google's Material Icons, https://github.com/google/material-design-icons, also under the
+Apache License 2.0.
+
 AndroidX, Copyright (C) The Android Open Source Project, https://github.com/androidx/androidx:
 
 | Library | Version |

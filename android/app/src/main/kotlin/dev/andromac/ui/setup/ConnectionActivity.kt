@@ -106,7 +106,7 @@ class ConnectionActivity : ComponentActivity() {
                         ),
                         onPrimary = ::connectNow,
                         buttons = listOfNotNull(
-                            CardButton(stringResource(R.string.disconnect), R.drawable.ic_close) {
+                            CardButton(stringResource(R.string.disconnect), R.drawable.ic_disconnect) {
                                 LinkService.start(this@ConnectionActivity, LinkService.ACTION_DISCONNECT)
                             }.takeIf { state.connected },
                         ),
