@@ -7,6 +7,7 @@ package dev.andromac
 import dev.andromac.core.Version
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.UpdateCheck.Release
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,6 +28,17 @@ class UpdateCheckTest {
         assertEquals(v101, r?.version)
         assertEquals("fd7d47a", r?.commit)
         assertEquals("1.0.1 (fd7d47a)", r?.label)
+    }
+
+    @Test
+    fun gitHubsRefusalSaysHowLongToWait() {
+        val now = 1_000_000_000L
+        assertEquals(900_000L, UpdateCheck.pause("0", "1000900", null, now))
+        assertEquals(120_000L, UpdateCheck.pause("0", "1000900", "120", now))
+        assertEquals(60_000L, UpdateCheck.pause("12", "1000900", null, now))    // the second limit, without a time
+        assertEquals(60_000L, UpdateCheck.pause("0", "999000", null, now))      // this clock is ahead
+        assertEquals(3_600_000L, UpdateCheck.pause("0", "9000000", null, now))  // or behind
+        assertEquals(60_000L, UpdateCheck.pause(null, null, "soon", now))
     }
 
     @Test
@@ -181,7 +193,7 @@ class UpdateCheckTest {
         assertEquals(
             "## What's new\n\n- Faster pairing, **bold** and [a link](https://example.com)\n\n" +
                 "## Changes in this build\n\n- fix(macos): run one copy at a time (d6125ce)",
-            UpdateCheck.notes(body, turkish = false),
+            UpdateCheck.notes(body, Locale.ENGLISH),
         )
     }
 
@@ -190,9 +202,15 @@ class UpdateCheckTest {
         assertEquals(
             "## Yenilikler\n\n- Daha hızlı eşleşme\n\n" +
                 "## Changes in this build\n\n- fix(macos): run one copy at a time (d6125ce)",
-            UpdateCheck.notes(body, turkish = true),
+            UpdateCheck.notes(body, Locale.forLanguageTag("tr")),
         )
-        assertEquals("- one", UpdateCheck.notes("- one\n", turkish = true))
+        // A language takes only its own block, and English when it has none.
+        val two = "- one\n<details><summary>Türkçe</summary>\n- bir\n</details>\n<details><summary>Deutsch</summary>\n- eins\n</details>\n- end"
+        fun notes(language: String) = UpdateCheck.notes(two, Locale.forLanguageTag(language))
+        assertEquals("- bir\n- end", notes("tr-TR"))
+        assertEquals("- eins\n- end", notes("de"))
+        assertEquals("- one\n- end", notes("pt-BR"))
+        assertEquals("- one", UpdateCheck.notes("- one\n", Locale.forLanguageTag("tr")))
     }
 
     @Test

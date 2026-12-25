@@ -1,0 +1,43 @@
+# GitHub is short of Mac runners: a job that gets none within 15 minutes is cancelled without having
+# run, and the build, or the release, fails with it. This starts such a run's failed jobs again, up to
+# three times. On main only while the run is still the newest commit's, so an older build never
+# replaces a newer one. A job that ran and failed is left alone; Google Play's do not count, they never
+# fail the run.
+name: Retry
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  rerun:
+    name: Run again without a runner
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 4 &&
+      (github.event.workflow_run.head_branch != 'main' ||
+       github.event.workflow_run.head_sha == github.sha)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Start the jobs that found no runner
+        run: |
+          jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs")"
+          if jq -e '
+            ([.jobs[] | select(.conclusion == "cancelled" and .runner_id == 0)] | length) > 0 and
+            all(.jobs[]; .conclusion != "failure" or (.name | startswith("Google Play")))
+          ' <<< "$jobs" >/dev/null; then
+            gh run rerun "$RUN" --failed
+          else
+            echo "Every job had a runner, or one failed on its own; nothing to start again."
+          fi

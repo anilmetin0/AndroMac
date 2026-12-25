@@ -26,15 +26,25 @@ def workflow_script(name):
     return textwrap.dedent(script)
 
 
+def commit(*updates, login='dependabot[bot]'):
+    """A Dependabot commit as `gh pr view --json commits` gives it, one (name, level) per update."""
+    lines = ''.join(f'- dependency-name: {name}\n  dependency-type: direct:production\n'
+                    + (f'  update-type: version-update:semver-{level}\n' if level else '')
+                    for name, level in updates)
+    return {'authors': [{'login': login}],
+            'messageBody': f'Bumps something.\n\n---\nupdated-dependencies:\n{lines}...\n\nSigned-off-by: x'}
+
+
 def eligible():
     return {
         'pr': {'author': {'login': 'app/dependabot'},
                'headRepository': {'nameWithOwner': REPO},
-               'headRefName': 'dependabot/actions/example', 'headRefOid': SHA,
+               'headRefName': 'dependabot/gradle/android/example', 'headRefOid': SHA,
+               'commits': [commit(('com.android.application', 'patch'))],
                'baseRefName': 'main', 'isDraft': False, 'mergeStateStatus': 'CLEAN'},
-        'files': '.github/workflows/build.yml',
+        'files': 'android/build.gradle.kts\nandroid/app/build.gradle.kts',
         'checks': [{'name': name, 'bucket': 'pass'} for name in
-                   ['version', 'Android · APK', 'macOS · verify + .app', 'CodeRabbit', 'analyze']],
+                   ['version', 'lint', 'Android · APK', 'macOS · crypto', 'macOS · verify + .app', 'CodeRabbit']],
         'reviews': [[{'id': 1, 'user': {'login': 'coderabbitai[bot]', 'type': 'Bot'},
                       'commit_id': SHA, 'state': 'APPROVED'}]],
         'threads': {'data': {'repository': {'pullRequest': {'headRefOid': SHA,
@@ -100,8 +110,29 @@ class Workflows(unittest.TestCase):
 
     def test_eligible_and_skipped_release(self):
         item = eligible()
-        item['checks'].append({'name': 'GitHub Release', 'bucket': 'skipping'})
+        item['checks'] += [{'name': name, 'bucket': 'skipping'}
+                           for name in ['Android · signature', 'GitHub Release', 'Website']]
         self.assert_merge(item, True)
+
+    def test_only_minor_and_patch_updates_of_the_android_build(self):
+        for commits, merges in [
+            ([commit(('a', 'minor'), ('b', 'patch'))], True),
+            ([commit(('a', 'major'))], False),
+            ([commit(('a', 'patch'), ('b', 'major'))], False),
+            ([commit(('a', 'patch'), ('b', None))], False),
+            ([commit()], False),
+            ([commit(('a', 'patch')), commit(('b', 'patch'), login='someone')], False),
+        ]:
+            with self.subTest(commits=commits):
+                item = eligible()
+                item['pr']['commits'] = commits
+                self.assert_merge(item, merges)
+        for files in ['.github/workflows/build.yml', 'android/build.gradle.kts\n.github/workflows/build.yml',
+                      'scripts/sign-apk.sh', 'docs/android/x', '']:
+            with self.subTest(files=files):
+                item = eligible()
+                item['files'] = files
+                self.assert_merge(item, False)
 
     def test_metadata_rejections(self):
         for field, value in [('author', {'login': 'someone'}),
@@ -119,15 +150,11 @@ class Workflows(unittest.TestCase):
                 item = eligible()
                 item['checks'][0]['bucket'] = bucket
                 self.assert_merge(item, False)
-        for name in ['version', 'Android · APK', 'macOS · verify + .app', 'analyze']:
+        for name in ['version', 'lint', 'Android · APK', 'macOS · crypto', 'macOS · verify + .app']:
             with self.subTest(missing=name):
                 item = eligible()
                 item['checks'] = [c for c in item['checks'] if c['name'] != name]
                 self.assert_merge(item, False)
-        item = eligible()
-        item['files'] = 'android/build.gradle.kts'
-        item['checks'] = [c for c in item['checks'] if c['name'] != 'analyze']
-        self.assert_merge(item, True)
 
     def test_review_decisions(self):
         # CodeRabbit ignores the review request a bot posts: its approval is not awaited,
@@ -189,11 +216,7 @@ class Workflows(unittest.TestCase):
 
     def test_dispatches_only_after_successful_merge(self):
         calls, _ = self.run_workflow('dependabot.yml', {'1': eligible()})
-        self.assertIn(['workflow', 'run', 'codeql.yml', '--ref', 'main'], calls)
-        item = eligible()
-        item['files'] = 'android/build.gradle.kts'
-        calls, _ = self.run_workflow('dependabot.yml', {'1': item})
-        self.assertNotIn(['workflow', 'run', 'codeql.yml', '--ref', 'main'], calls)
+        self.assertIn(['workflow', 'run', 'dependencies.yml', '--ref', 'main'], calls)
         calls, _ = self.run_workflow('dependabot.yml', {'1': eligible()}, merge_fail=True)
         self.assertFalse(any(c[:2] == ['workflow', 'run'] for c in calls))
 

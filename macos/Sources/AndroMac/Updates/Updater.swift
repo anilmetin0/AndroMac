@@ -109,13 +109,14 @@ final class Updater: ObservableObject {
 
     /// Homebrew only sees stable releases with a new version: a new build of the same version,
     /// or a beta, keeps the cask's version and is swapped in by the app itself, which the cask
-    /// allows with `auto_updates true`.
-    nonisolated static func usesHomebrew(_ release: Release) -> Bool {
-        homebrew != nil && !release.prerelease && release.version > UpdateCheck.current
+    /// allows with `auto_updates true`. So is a release `brew upgrade` was already run for in vain
+    /// (an untrusted tap, no App Management permission): pressing Install again would only repeat that.
+    static func usesHomebrew(_ release: Release) -> Bool {
+        homebrew != nil && !release.prerelease && release.version > UpdateCheck.current && !triedBefore(release)
     }
 
     /// Something this app can put in place: through Homebrew, or a DMG with its checksum file.
-    nonisolated static func canInstall(_ release: Release) -> Bool {
+    static func canInstall(_ release: Release) -> Bool {
         usesHomebrew(release) || (release.macImage != nil && release.checksums != nil)
     }
 
@@ -287,7 +288,7 @@ final class Updater: ObservableObject {
     private nonisolated static func verifyAndUnpack(_ archive: URL, sha256 expected: String,
                                                     release: Release) async throws -> URL {
         guard try sha256(of: archive) == expected else {
-            throw UpdateError.message(String(localized: "The download does not match the checksum published with the release."))
+            throw UpdateError.message(String(localized: "The downloaded file is not the same as the published one."))
         }
         return try validate(try unpack(archive), expecting: release)
     }
@@ -418,10 +419,10 @@ final class Updater: ObservableObject {
         let (data, response) = try await URLSession.shared.data(from: asset.url)
         guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 64 * 1024,
               let text = String(data: data, encoding: .utf8) else {
-            throw UpdateError.message(String(localized: "The release's checksum file could not be read."))
+            throw UpdateError.message(String(localized: "This update could not be checked, so it was not installed. Try again later."))
         }
         guard let hash = Release.checksum(for: name, in: text) else {
-            throw UpdateError.message(String(localized: "The release publishes no checksum for this download."))
+            throw UpdateError.message(String(localized: "This update could not be checked, so it was not installed. Try again later."))
         }
         return hash
     }
@@ -533,7 +534,8 @@ final class Updater: ObservableObject {
     ///
     /// The copy goes next to the app under a name that is not a bundle, and a rename puts it in
     /// place: a half-copied bundle at the app's own path was registered as an app without an
-    /// icon, and Notification Center kept showing that blank icon after the update.
+    /// icon, and Notification Center kept showing that blank icon after the update. Its signature is
+    /// checked there once more, because `ditto` exits 0 on a full disk with files missing.
     private nonisolated static func swap(into current: URL, from new: URL, staging: URL) throws {
         // Every path is passed as an argument and quoted; the script interpolates nothing.
         let script = """
@@ -547,7 +549,7 @@ final class Updater: ObservableObject {
         incoming="$current.incoming"
         while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
         /bin/rm -r -f "$incoming"
-        if ditto "$new" "$incoming" && mv "$current" "$backup"; then
+        if ditto "$new" "$incoming" && codesign --verify --deep --strict "$incoming" && mv "$current" "$backup"; then
             if mv "$incoming" "$current"; then
                 /bin/rm -r -f "$backup"
             else

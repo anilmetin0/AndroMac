@@ -4,6 +4,22 @@
 
 import Foundation
 
+/// GitHub answers 60 unsigned requests an hour for one address, which everybody behind the same
+/// router or mobile carrier shares.
+public enum GitHubLimit {
+
+    /// How long to ask nothing more after an answer, or nil when it was no refusal. GitHub names the
+    /// moment in `Retry-After` or `X-RateLimit-Reset`, else a minute is the least it asks for. Never
+    /// past the hour the limit counts in, which a wrong clock here could make of the second one.
+    public static func pause(status: Int, remaining: String?, reset: String?, retryAfter: String?,
+                             now: Date) -> TimeInterval? {
+        guard status == 403 || status == 429 else { return nil }
+        let seconds = retryAfter.flatMap { Int($0) }.map(TimeInterval.init)
+            ?? (remaining == "0" ? reset.flatMap { Int($0) }.map { TimeInterval($0) - now.timeIntervalSince1970 } : nil)
+        return min(max(seconds ?? 60, 60), 3600)
+    }
+}
+
 /// One GitHub release of AndroMac and the rules that decide whether it beats the running build.
 ///
 /// Two kinds of release. A stable one per version (tag `v1.0.0`, title `AndroMac 1.0.0`), marked
@@ -37,7 +53,7 @@ public struct Release: Equatable, Sendable {
     public let build: Int?
     /// A beta: published on every push, never marked latest.
     public let prerelease: Bool
-    /// The release body as published, cut at `maxNotes` characters. `notes(turkish:)` cleans it.
+    /// The release body as published, cut at `maxNotes` characters. `notes(language:)` cleans it.
     public let body: String
 
     public init(version: AppVersion, commit: String?, url: URL, assets: [Asset] = [],
@@ -97,12 +113,14 @@ public struct Release: Equatable, Sendable {
     /// The page that always points at the current stable build, whatever the version is.
     public static let latestURL = URL(string: "https://github.com/\(repo)/releases/latest")!
     public static let ideaURL = URL(string: "https://github.com/\(repo)/issues/new?template=feature_request.yml")!
-    public static func privacyURL(turkish: Bool) -> URL {
-        URL(string: "https://anilmetin0.github.io/AndroMac/\(turkish ? "gizlilik" : "privacy")/")!
+    /// The site's page and the changelog in the app's language, or in English when that language has none.
+    /// One that gets a page or a CHANGELOG.<code>.md is added here.
+    public static func privacyURL(language: String) -> URL {
+        URL(string: "https://anilmetin0.github.io/AndroMac/\(["tr": "gizlilik"][language] ?? "privacy")/")!
     }
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
-    public static func changelogURL(turkish: Bool) -> URL {
-        repositoryURL.appending(path: "blob/main/CHANGELOG\(turkish ? ".tr" : "").md")
+    public static func changelogURL(language: String) -> URL {
+        repositoryURL.appending(path: "blob/main/CHANGELOG\(["tr"].contains(language) ? ".\(language)" : "").md")
     }
     /// A stable version's own page, with its notes.
     public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }
@@ -220,27 +238,29 @@ public struct Release: Equatable, Sendable {
     /// The body as the update window shows it: Markdown, without the HTML the release page uses
     /// (`<details>`, `<summary>`, the `<sub>` footer) or the install links.
     ///
-    /// The body has the English notes, the Turkish ones folded in `<details>`, then "Changes in
-    /// this build". English drops the folded block; Turkish drops what comes before it, and falls
-    /// back to English when there is no folded block.
-    public func notes(turkish: Bool) -> String {
+    /// The body has the English notes, those of another language folded in `<details>` under its own
+    /// name ("Türkçe"), then "Changes in this build". English drops the folded blocks; a language
+    /// drops what comes before its own, and falls back to English when it has none.
+    public func notes(language: String) -> String {
+        let name = Locale(identifier: language).localizedString(forLanguageCode: language) ?? language
         var english: [String] = [], folded: [String] = []
-        var inside = false, seen = false
+        var inside = false, own = false, seen = false
         for raw in body.split(separator: "\n", omittingEmptySubsequences: false) {
             let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            if t.hasPrefix("<details") { inside = true; seen = true; continue }
+            if t.hasPrefix("<details") { inside = true; own = false }
+            if inside, t.contains("<summary"), t.range(of: name, options: .caseInsensitive) != nil { own = true; seen = true }
             if t.hasPrefix("</details") { inside = false; continue }
-            if t.hasPrefix("<summary") || t.hasPrefix("<sub>") || t.hasPrefix("**Install:**")
+            if t.hasPrefix("<details") || t.hasPrefix("<summary") || t.hasPrefix("<sub>") || t.hasPrefix("**Install:**")
                 || t.hasPrefix("**Kurulum:**") { continue }
             let line = t.isEmpty ? "" : String(raw).trimmingCharacters(in: .newlines)
                 .replacing(/<\/?[a-zA-Z][^<>]{0,40}>/, with: "")
             if !inside { english.append(line) }
-            if seen { folded.append(line) }
+            if seen && (own || !inside) { folded.append(line) }
         }
         // Defer headings so an Android-only section leaves no empty title.
         var out: [String] = [], headings: [String] = []
         var blank = false
-        for line in (turkish && seen ? folded : english) {
+        for line in (seen ? folded : english) {
             if line.isEmpty { blank = true; continue }
             if line.hasPrefix("#") {
                 let level = line.prefix { $0 == "#" }.count

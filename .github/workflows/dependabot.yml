@@ -1,5 +1,7 @@
-# Merge only a same-repository Dependabot PR whose checks all pass, with no
-# reviewer asking for changes and no open review thread. CodeRabbit still
+# Merge only a same-repository Dependabot PR that is a minor or patch update of the
+# Android build and whose checks all pass, with no reviewer asking for changes and no
+# open review thread. A major version waits for a person, and so does anything under
+# .github: the actions run in the jobs that hold the signing keys. CodeRabbit still
 # comments, but its approval is not awaited: it ignores the review request a
 # bot posts, so no Dependabot PR could ever qualify. No PR code is checked out
 # or executed.
@@ -7,7 +9,7 @@ name: dependabot
 
 on:
   workflow_run:
-    workflows: [build, codeql]
+    workflows: [build]
     types: [completed]
   schedule:
     - cron: "23,53 * * * *"
@@ -51,28 +53,33 @@ jobs:
           prs="$(gh pr list --state open --base main --author 'app/dependabot' \
             --limit 50 --json number --jq '.[].number')"
           for number in $prs; do
-            pr="$(gh pr view "$number" --json author,headRepository,headRepositoryOwner,headRefName,headRefOid,baseRefName,isDraft,mergeStateStatus)" || continue
+            pr="$(gh pr view "$number" --json author,commits,headRepository,headRepositoryOwner,headRefName,headRefOid,baseRefName,isDraft,mergeStateStatus)" || continue
             if ! jq -e --arg repo "$GH_REPO" '
               .author.login == "app/dependabot" and
               .headRepository.nameWithOwner == $repo and
               (.headRefName | startswith("dependabot/")) and
               .baseRefName == "main" and (.isDraft | not) and
-              .mergeStateStatus == "CLEAN"
+              .mergeStateStatus == "CLEAN" and
+              # Dependabot lists what it updated, and by how much, in its commit message.
+              all(.commits[].authors[]; .login == "dependabot[bot]") and
+              ([.commits[].messageBody | scan("update-type: *version-update:semver-([a-z]+)")[]] as $updates |
+                ([.commits[].messageBody | scan("- dependency-name:")] | length) == ($updates | length) and
+                ($updates | length) > 0 and all($updates[]; . == "minor" or . == "patch"))
             ' <<< "$pr" >/dev/null; then
               continue
             fi
             sha="$(jq -r .headRefOid <<< "$pr")"
-            # All published checks must pass; only the intentionally absent PR release
-            # job and CodeRabbit's skipped bot check may be skipped.
             files="$(gh pr diff "$number" --name-only)" || continue
-            required='["version", "Android · APK", "macOS · verify + .app"]'
-            if [[ "$files" == *".github/workflows/"* ]]; then
-              required="$(jq '. + ["analyze"]' <<< "$required")"
+            if [[ -z "$files" ]] || grep -qv '^android/' <<< "$files"; then
+              continue
             fi
+            # These must have passed. Any other check may be skipped, as the publishing jobs are on a
+            # pull request, but not fail.
+            required='["version", "lint", "Android · APK", "macOS · crypto", "macOS · verify + .app"]'
             checks="$(gh pr checks "$number" --json name,bucket || true)"
             if ! jq -e --argjson required "$required" '
               length > 0 and
-              all(.[]; .bucket == "pass" or ((.name == "GitHub Release" or .name == "CodeRabbit") and .bucket == "skipping")) and
+              all(.[]; .bucket == "pass" or .bucket == "skipping") and
               ([.[] | select(.bucket == "pass") | .name] as $names |
                 $required |
                 all(.[]; . as $required | $names | index($required) != null))
@@ -115,9 +122,7 @@ jobs:
               # GITHUB_TOKEN merges do not emit another push workflow run. Dispatch
               # the normal verified build explicitly; signing stays in build.yml.
               gh workflow run build.yml --ref main --field channel=nightly
-              if [[ "$files" == *".github/workflows/"* ]]; then
-                gh workflow run codeql.yml --ref main
-              fi
+              gh workflow run dependencies.yml --ref main
             fi
             # Re-evaluate the remaining PRs against the updated base on the next run.
             break

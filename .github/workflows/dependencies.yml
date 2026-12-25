@@ -1,0 +1,49 @@
+# Tells GitHub which libraries the APK ships. GitHub cannot read them from Gradle files by itself, so
+# without this a vulnerability in one, Bouncy Castle for example, would raise no alert and Dependabot
+# would open no pull request for it. Only what ships is listed, not the build's own tools.
+#
+# Two jobs, because sending the list needs a token that can write: Gradle and its plugins never run
+# next to it.
+name: Dependencies
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**/*.gradle.kts", "android/gradle/**", ".github/workflows/dependencies.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: List what the APK ships
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          build-root-directory: android
+          dependency-graph: generate-and-upload
+          dependency-graph-include-projects: ":app"
+          dependency-graph-include-configurations: "releaseRuntimeClasspath"
+          artifact-retention-days: 1
+
+  submit:
+    name: Send the list to GitHub
+    needs: list
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          dependency-graph: download-and-submit

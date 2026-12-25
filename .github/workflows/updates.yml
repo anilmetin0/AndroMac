@@ -1,7 +1,7 @@
 # Weekly: looks for new releases of the two things Dependabot cannot follow, scrcpy (which also brings
 # its adb) and iroh, and opens a pull request for each, made by scripts/bump-scrcpy.sh's and
-# scripts/bump-iroh.sh's own steps. A pull request opened with GITHUB_TOKEN starts no workflow until
-# somebody closes and reopens it; merging it is a push to main, which runs the build and the nightly.
+# scripts/bump-iroh.sh's own steps. The checks of a pull request opened with GITHUB_TOKEN wait for
+# "Approve workflows to run" on its page; merging it is a push to main, which runs the build and the nightly.
 name: Updates
 
 on:
@@ -90,4 +90,4 @@ jobs:
           git push --force-with-lease origin "$branch"
           gh pr create --head "$branch" --title "build: iroh $VERSION in both apps" --body "iroh $VERSION is out: https://github.com/n0-computer/iroh-ffi/releases/tag/v$VERSION
 
-          The Mac's library with its checksum and Swift file, the phone's library and the license texts are updated together. Close and reopen this pull request to run the build and the tests on it before you merge."
+          The Mac's library with its checksum and Swift file, the phone's library and the license texts are updated together. Press \"Approve workflows to run\" below to build and test it before you merge."
