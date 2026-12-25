@@ -21,7 +21,10 @@ final class PhoneApps: ObservableObject {
     }
 
     func replace(with apps: [PhoneApp], from deviceID: String) {
-        if byDevice[deviceID] != apps { byDevice[deviceID] = apps }
+        if byDevice[deviceID] != apps {
+            byDevice[deviceID] = apps
+            if !DemoMode.isOn { PhoneShortcuts.updateAppShortcutParameters() }     // the names Siri listens for
+        }
         loadIcons(of: recent(on: deviceID), from: deviceID)
     }
 

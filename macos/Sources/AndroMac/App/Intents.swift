@@ -1,0 +1,185 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+import AndroMacKit
+import AppIntents
+
+// What Siri, Shortcuts and Spotlight can do with the phone. `build.sh` extracts the metadata that Xcode
+// would; the phrases and the two summaries are translated in Resources/Localization/*.lproj/AppShortcuts.strings.
+
+struct RingPhone: AppIntent {
+    static let title: LocalizedStringResource = "Ring Phone"
+    static let description = IntentDescription(
+        "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.",
+        searchKeywords: ["find", "lost", "locate"])
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phone(with: "find_phone")
+        guard await Server.shared.send(["t": "find_phone"], to: phone.id) else { throw IntentError.away }
+        return .result()
+    }
+}
+
+struct PhoneBattery: AppIntent {
+    static let title: LocalizedStringResource = "Get Phone Battery"
+    static let description = IntentDescription(
+        "Gets the Android phone's battery level in percent, and whether it is charging.", searchKeywords: ["charge", "power"])
+
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
+        var phone = try await IntentError.phone(with: "battery")
+        // It follows the connection within a moment.
+        for _ in 0..<8 where phone.battery == nil {
+            try await Task.sleep(for: .milliseconds(250))
+            phone = AppState.shared.focusedDevice ?? phone
+        }
+        guard let battery = phone.battery else { throw IntentError.noBattery }
+        let name = AppState.displayName(phone.name) ?? phone.name
+        return .result(value: battery.level, dialog: battery.charging
+            ? "\(name) is at \(battery.level)% and charging."
+            : "\(name) is at \(battery.level)%.")
+    }
+}
+
+struct SendTextToPhone: AppIntent {
+    static let title: LocalizedStringResource = "Send Text to Phone"
+    static let description = IntentDescription(
+        "Puts a text or a link on the Android phone's clipboard, ready to paste there.", searchKeywords: ["copy", "clipboard", "link"])
+    /// It leaves the Mac, and Siri also listens on the lock screen.
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+    @Parameter(title: "Text", description: "The text or link to send, exactly as it should be pasted",
+               inputOptions: String.IntentInputOptions(multiline: true))
+    var text: String
+
+    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$text) to the phone", table: "AppShortcuts") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        _ = try await IntentError.phone(with: "clipboard")
+        guard Store.shared.syncClipboard else { throw IntentError.clipboardOff }
+        guard await ClipboardWatcher.shared.sendManually(text) else { throw IntentError.away }
+        return .result()
+    }
+}
+
+struct ShowPhoneScreen: AppIntent {
+    static let title: LocalizedStringResource = "Show Phone Screen"
+    static let description = IntentDescription(
+        "Opens the Android phone's screen in a window on this Mac, to see and control it.", searchKeywords: ["mirror", "display"])
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresLocalDeviceAuthentication
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phoneNearby()
+        ScreenMirror.shared.start(deviceID: phone.id, host: phone.host, title: phone.name, fromMenu: true)
+        return .result()
+    }
+}
+
+struct OpenPhoneApp: AppIntent {
+    static let title: LocalizedStringResource = "Open Phone App"
+    static let description = IntentDescription(
+        "Opens an app that is installed on the Android phone in its own window on this Mac.", searchKeywords: ["launch", "mirror"])
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresLocalDeviceAuthentication
+
+    @Parameter(title: "App", description: "The app on the phone")
+    var app: PhoneAppEntity
+
+    static var parameterSummary: some ParameterSummary { Summary("Open \(\.$app) from the phone", table: "AppShortcuts") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        let phone = try await IntentError.phoneNearby()
+        guard let app = PhoneApp(pkg: app.id, label: app.name) else { throw IntentError.away }
+        PhoneApps.open(app, on: phone)
+        return .result()
+    }
+}
+
+struct PhoneAppEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Android App"
+    static let defaultQuery = PhoneAppQuery()
+
+    /// The package name, the same on every phone.
+    let id: String
+    @Property(title: "App Name") var name: String
+
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+
+    init(_ app: PhoneApp) {
+        id = app.pkg
+        name = app.label
+    }
+}
+
+struct PhoneAppQuery: EnumerableEntityQuery {
+    @MainActor func allEntities() async throws -> [PhoneAppEntity] {
+        guard let phone = AppState.shared.focusedDevice else { return [] }
+        return (PhoneApps.shared.apps(on: phone.id) ?? []).map(PhoneAppEntity.init)
+    }
+
+    @MainActor func entities(for ids: [String]) async throws -> [PhoneAppEntity] {
+        // A saved shortcut may be what started the app: the phone and its list need a few seconds.
+        var apps = try await allEntities()
+        for _ in 0..<24 where apps.isEmpty {
+            try await Task.sleep(for: .milliseconds(250))
+            apps = try await allEntities()
+        }
+        return apps.filter { ids.contains($0.id) }
+    }
+}
+
+enum IntentError: Error, CustomLocalizedStringResourceConvertible {
+    case away, elsewhere, noBattery, clipboardOff
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .away: "The phone is not connected to this Mac. Open AndroMac on the phone and try again."
+        case .elsewhere: "The phone is on another network. Its screen opens only on the same Wi-Fi."
+        case .noBattery: "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings."
+        case .clipboardOff: "Clipboard sync is off in AndroMac’s settings."
+        }
+    }
+
+    /// The phone in use. Siri may have just started the app, and the phone needs a few seconds to be back.
+    @MainActor static func phone(with capability: String? = nil) async throws -> AppState.DeviceState {
+        for _ in 0..<24 {
+            if let phone = AppState.shared.focusedDevice, capability.map(phone.caps.contains) ?? true { return phone }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        throw IntentError.away
+    }
+
+    @MainActor static func phoneNearby() async throws -> AppState.DeviceState {
+        let phone = try await phone()
+        guard !phone.remote else { throw IntentError.elsewhere }
+        return phone
+    }
+}
+
+struct PhoneShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: RingPhone(), phrases: [
+            "Ring my phone with \(.applicationName)",
+            "Find my phone with \(.applicationName)",
+        ], shortTitle: "Ring Phone", systemImageName: "bell.and.waves.left.and.right")
+        AppShortcut(intent: PhoneBattery(), phrases: [
+            "Get my phone’s battery from \(.applicationName)",
+            "How full is my phone in \(.applicationName)",
+        ], shortTitle: "Phone Battery", systemImageName: "battery.75percent")
+        AppShortcut(intent: SendTextToPhone(), phrases: [
+            "Send text to my phone with \(.applicationName)",
+        ], shortTitle: "Send Text to Phone", systemImageName: "doc.on.clipboard")
+        AppShortcut(intent: ShowPhoneScreen(), phrases: [
+            "Show my phone’s screen with \(.applicationName)",
+        ], shortTitle: "Phone Screen", systemImageName: "macbook.and.iphone")
+        AppShortcut(intent: OpenPhoneApp(), phrases: [
+            "Open \(\.$app) with \(.applicationName)",
+        ], shortTitle: "Phone App", systemImageName: "square.grid.2x2")
+    }
+}
+
+// Siri’s own model may choose these by itself when a request names AndroMac.
+@available(macOS 27.3, *) extension RingPhone: ToolIntent {}
+@available(macOS 27.3, *) extension PhoneBattery: ToolIntent {}
+@available(macOS 27.3, *) extension SendTextToPhone: ToolIntent {}
+@available(macOS 27.3, *) extension ShowPhoneScreen: ToolIntent {}
+@available(macOS 27.3, *) extension OpenPhoneApp: ToolIntent {}

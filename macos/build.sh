@@ -12,7 +12,11 @@ APP="build/AndroMac.app"
 # The native build system, because the newer default one links through clang with --sysroot, which
 # stamps the deployment target (14.0) as the binary's SDK version. AppKit then runs the app in its
 # pre-26 compatibility mode: no Liquid Glass window chrome, old sidebar, small panel corners.
-BUILD=(swift build -c "$CONFIG" --build-system native)
+# The constant values are what Siri and Shortcuts are told about the app, see Metadata.appintents below.
+mkdir -p build/intent-phrases
+echo '["AppIntent","AppEntity","AppEnum","EntityQuery","TransientEntity","DynamicOptionsProvider","AppShortcutsProvider","AppIntentsPackage"]' > build/intent-protocols.json
+BUILD=(swift build -c "$CONFIG" --build-system native -Xswiftc -emit-const-values
+    -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file -Xswiftc -Xfrontend -Xswiftc "$PWD/build/intent-protocols.json")
 "${BUILD[@]}"
 BIN="$("${BUILD[@]}" --show-bin-path)/AndroMac"
 
@@ -23,7 +27,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources/Licenses"
 cp ../LICENSE "$APP/Contents/Resources/Licenses/AndroMac-LICENSE.txt"
 cp ../NOTICE "$APP/Contents/Resources/Licenses/AndroMac-NOTICE.txt"
-cp ../THIRD-PARTY-IROH.txt "$APP/Contents/Resources/Licenses/"
+cp ../licenses/THIRD-PARTY-IROH.txt "$APP/Contents/Resources/Licenses/"
 
 # Screen mirroring: scrcpy and adb, fetched and checksum-verified by scripts/fetch-scrcpy.sh.
 # Without them the app looks for a Homebrew scrcpy instead, so a plain source build still works.
@@ -32,7 +36,8 @@ if [[ -d vendor/scrcpy ]]; then
     cp vendor/scrcpy/scrcpy-server vendor/scrcpy/scrcpy.png "$APP/Contents/Resources/"
     cp vendor/scrcpy/.version "$APP/Contents/Resources/scrcpy-version.txt"
     cp vendor/scrcpy/LICENSE "$APP/Contents/Resources/Licenses/scrcpy-LICENSE.txt"
-    cp ../THIRD-PARTY-NOTICES.md licenses/*.txt "$APP/Contents/Resources/Licenses/"
+    cp ../licenses/{THIRD-PARTY-NOTICES.md,LGPL-2.1.txt,SDL-LICENSE.txt,dav1d-LICENSE.txt,platform-tools-NOTICE.txt} \
+        "$APP/Contents/Resources/Licenses/"
 fi
 
 # Shows a phone app's notifications under that app's own name (AppBanners.swift).
@@ -79,7 +84,24 @@ cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"     # over the one actool writ
 # Languages: English is the base language — the literals in the source code are the keys, so
 # en.lproj maps every key to itself and tr.lproj holds the Turkish translations.
 # Loaded through Bundle.main; the SwiftPM resource bundle (Bundle.module) is not used.
-cp -R Resources/Localization/*.lproj "$APP/Contents/Resources/"
+for lang in Resources/Localization/*.lproj; do
+    mkdir -p "$APP/Contents/Resources/$(basename "$lang")"
+    cp "$lang"/*.strings "$APP/Contents/Resources/$(basename "$lang")/"
+done
+# Intents.swift as Siri, Shortcuts and Spotlight read it. Xcode does this step by itself.
+find "$PWD/Sources/AndroMac" -name '*.swift' > build/intent-sources.txt
+find "$(dirname "$BIN")/AndroMac.build" -name '*.swiftconstvalues' > build/intent-values.txt
+xcrun appintentsmetadataprocessor --output "$APP/Contents/Resources" --module-name AndroMac \
+    --toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" --sdk-root "$(xcrun --show-sdk-path)" \
+    --xcode-version "$(xcodebuild -version | awk 'END { print $NF }')" --platform-family macOS \
+    --deployment-target 14.0 --target-triple "$(uname -m)-apple-macos14.0" --deployment-aware-processing \
+    --source-file-list build/intent-sources.txt --swift-const-vals-list build/intent-values.txt \
+    > build/intents.log 2>&1 || { cat build/intents.log >&2; exit 1; }
+[[ -s "$APP/Contents/Resources/Metadata.appintents/extract.actionsdata" ]] || { echo "No App Intents metadata"; exit 1; }
+# The spoken phrases in each language, so that Siri also understands them said a little differently.
+xcrun appintentsnltrainingprocessor --infoplist-path "$PLIST" --temp-dir-path build/intent-phrases --bundle-id dev.andromac \
+    --product-path "$APP/Contents/Resources" --extracted-metadata-path "$APP/Contents/Resources/Metadata.appintents" \
+    --archive-ssu-assets > build/intents.log 2>&1 || { cat build/intents.log >&2; exit 1; }
 # Turns Do Not Disturb on or off (DoNotDisturb.swift). Signed with `shortcuts sign --mode anyone`.
 cp "Resources/AndroMac Focus.shortcut" "$APP/Contents/Resources/"
 
