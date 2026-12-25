@@ -202,9 +202,19 @@ it updates the pinned version and hash in `macos/scripts/fetch-scrcpy.sh` and th
 `THIRD-PARTY-NOTICES.md`. Merging either is a push to `main`, so the nightly carries it; a stable
 release with it still takes a raised `VERSION`.
 
-iroh is in both apps. Dependabot raises it on the phone (`iroh-android` in `android/app/build.gradle.kts`). On the
-Mac, take the same version by hand: the archive's address and checksum in `macos/Package.swift`, and iroh-ffi's
-`IrohLib.swift` from that tag into `macos/Sources/IrohLib/`. Then run `scripts/iroh-licenses.py` and correct the version
-in `THIRD-PARTY-NOTICES.md`. Only iroh's latest minor version gets security fixes.
+`.github/workflows/updates.yml` follows the two that Dependabot cannot. Every Tuesday it looks for a new
+release of each and opens a pull request:
+
+| | What the pull request changes | By hand |
+|---|---|---|
+| scrcpy, with its adb | the pinned version and hash in `macos/scripts/fetch-scrcpy.sh`, the versions in `licenses/THIRD-PARTY-NOTICES.md` | `scripts/bump-scrcpy.sh` |
+| iroh, in both apps at once | the library, checksum and Swift file on the Mac, `iroh-android` on the phone, the license texts | `scripts/bump-iroh.sh` |
+
+GitHub runs no checks on a pull request that a workflow opened. Close and reopen it to start them. For
+iroh do that before you merge, as a new version can change its functions. Only iroh's latest minor version
+gets security fixes.
+
+Merging any of these is a push to `main`, so the nightly carries it; a stable release with it still takes
+a raised `VERSION`.
 
 `main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.

@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additional terms under GPLv3 section 7: see NOTICE.
 # Moves the bundled scrcpy (and the adb it ships) to its latest release: the pinned version and
-# hash in macos/scripts/fetch-scrcpy.sh and the versions in THIRD-PARTY-NOTICES.md. The hash comes
+# hash in macos/scripts/fetch-scrcpy.sh and the versions in licenses/THIRD-PARTY-NOTICES.md. The hash comes
 # from the release's SHA256SUMS.txt; fetch-scrcpy.sh checks it again when the app is built.
 # Commit the change as "fix(macos): bundle scrcpy <version>".
 #
-# The scrcpy workflow opens a pull request with this change when a new release is out; this script
+# The updates workflow opens a pull request with this change when a new release is out; this script
 # is for doing it by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
