@@ -553,7 +553,7 @@
 "While an app on this Mac uses a microphone. The ringer goes back afterwards." = "Bu Mac’te bir uygulama mikrofonu kullanırken. Sonra zil eski hâline döner.";
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "Uyuyan Mac’e ulaşılamaz. Ekran yine kapanır, kapağı kapatınca Mac yine uyur.";
 "Allow…" = "İzin ver…";
-"Choose Override System Protections and confirm each line" = "Sistem Korumalarını Geçersiz Kıl’ı seç ve her satırı onayla";
+"Choose Override System Protections and confirm each line" = "Sistem Korumalarını Geçersiz Kıl’ı seç ve her satırda Tamam’a tıkla";
 "Click + under the list and choose AndroMac under Recently Requested" = "Listenin altındaki + düğmesine tıkla, Son İsteyenler’den AndroMac’i seç";
 "Click Allow System & App Protection Override and enter your password" = "Sistem ve Uygulama Korumasını Geçersiz Kılma’ya İzin Ver’e tıkla ve parolanı gir";
 "Control this Mac" = "Bu Mac’i kontrol et";

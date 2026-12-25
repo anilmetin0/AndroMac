@@ -703,25 +703,27 @@ struct CallCard: View {
     }
 
     private var content: some View {
-        VStack(spacing: Theme.Space.medium) {
+        let button = island ? LiveCards.row : 36
+        return VStack(spacing: island ? 0 : Theme.Space.medium) {
             HStack(spacing: Theme.Space.small) {
                 Image(systemName: "person.fill")
-                    .font(.system(size: 18))
+                    .font(.system(size: island ? 15 : 18))
                     .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
+                    .frame(width: island ? LiveCards.row : 40, height: island ? LiveCards.row : 40)
                     .background(Circle().fill(Color(nsColor: .tertiarySystemFill)))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: calls.who)
-                        .font(Theme.Font.heading)
+                        .font(island ? Theme.Font.body : Theme.Font.heading)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     status.font(Theme.Font.label).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                CallButton(ends: true, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
-                if calls.incoming { CallButton(ends: false, title: Text("Answer")) { calls.answer() } }
+                CallButton(ends: true, size: button, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
+                if calls.incoming { CallButton(ends: false, size: button, title: Text("Answer")) { calls.answer() } }
             }
+            .padding(island ? LiveCards.inset : 0)
             // The panel and Settings say it under the card.
             if island, let error = calls.error {
                 Text(error)
@@ -729,8 +731,11 @@ struct CallCard: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding([.horizontal, .bottom], LiveCards.inset)
             }
-            controls
+            if island, calls.active { IslandLine() }
+            VStack(spacing: Theme.Space.medium) { controls }
+                .padding(island && calls.active ? LiveCards.inset : 0)
         }
     }
 
@@ -744,7 +749,7 @@ struct CallCard: View {
                 Text("Calling…")
             }
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(island ? LiveCards.detail : .secondary)
     }
 
     private var screen: some View {

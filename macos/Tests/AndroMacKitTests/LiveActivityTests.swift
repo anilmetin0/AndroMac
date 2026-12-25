@@ -64,6 +64,9 @@ struct LiveActivityTests {
         #expect(repeats("5 min", "Your ride", "15 min to go") == false)
         #expect(repeats("Arriving", "Your order") == false)
         #expect(repeats("", "Tea") == false)
+        #expect(activity(["app": "Torch", "short": "Torch", "title": "Light is on"])?.shortRepeats == true)
+        #expect(activity(["title": "Fener açık", "text": "Açık"])?.textRepeats == true)
+        #expect(activity(["title": "Your order", "text": "On its way"])?.textRepeats == false)
     }
 
     @Test func malformedFieldsAreDropped() throws {
