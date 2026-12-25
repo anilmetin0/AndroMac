@@ -11,18 +11,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     android:background="@drawable/widget_background"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="12dp"
+    android:paddingHorizontal="8dp"
     android:theme="@style/AppTheme">
 
     <include
         layout="@layout/widget_ring_box"
-        android:layout_width="44dp"
-        android:layout_height="44dp" />
+        android:layout_width="40dp"
+        android:layout_height="40dp" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -36,6 +36,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
             style="@style/WidgetStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/state_connected" />
+            android:text="@string/widget_preview_level" />
     </LinearLayout>
 </LinearLayout>

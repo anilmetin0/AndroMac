@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:theme="@style/AppTheme">
+
+    <include
+        layout="@layout/widget_ring_box_large"
+        android:layout_width="104dp"
+        android:layout_height="104dp" />
+
+    <LinearLayout
+        android:id="@+id/widget_texts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp">
+
+        <TextView
+            android:id="@+id/widget_status"
+            style="@style/WidgetName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/state_connected" />
+
+        <TextView
+            android:id="@+id/widget_name"
+            style="@style/WidgetStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/widget_title" />
+    </LinearLayout>
+</LinearLayout>

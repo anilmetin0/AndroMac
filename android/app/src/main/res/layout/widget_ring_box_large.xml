@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- widget_ring_box for a large ring, which always has its text beside or under it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_ring_box"
+    android:layout_width="96dp"
+    android:layout_height="96dp"
+    android:theme="@style/AppTheme">
+
+    <ProgressBar
+        android:id="@+id/widget_ring"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:max="100"
+        android:progress="80"
+        android:progressDrawable="@drawable/widget_ring" />
+
+    <ProgressBar
+        android:id="@+id/widget_ring_low"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:max="100"
+        android:progressDrawable="@drawable/widget_ring_low"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_laptop"
+        android:tint="@color/am_primary"
+        tools:ignore="UseAppTint" />
+</FrameLayout>

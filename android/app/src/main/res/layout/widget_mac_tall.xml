@@ -22,14 +22,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:paddingHorizontal="8dp">
 
         <include
-            layout="@layout/widget_ring_box"
-            android:layout_width="64dp"
-            android:layout_height="64dp" />
+            layout="@layout/widget_ring_box_large"
+            android:layout_width="96dp"
+            android:layout_height="96dp" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -39,7 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_title"
-                android:textSize="20sp" />
+                android:textSize="24sp" />
 
             <TextView
                 android:id="@+id/widget_status"
@@ -47,7 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/state_connected"
-                android:textSize="15sp" />
+                android:textSize="17sp" />
         </LinearLayout>
     </LinearLayout>
 

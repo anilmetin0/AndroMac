@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <flag name="colorful" value="0x1" />
         <flag name="monotone" value="0x2" />
     </attr>
+    <!-- 1x1, 2x1, 4x1, 2x2, 4x2, and 4x3 or more -->
     <attr name="widgetSize">
         <flag name="tiny" value="0x1" />
         <flag name="small" value="0x2" />
@@ -22,4 +23,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <attr name="previewLayoutWideSmall" format="reference" />
     <attr name="previewLayoutMedium" format="reference" />
     <attr name="previewLayoutLarge" format="reference" />
+    <attr name="previewLayoutExtraLarge" format="reference" />
 </resources>

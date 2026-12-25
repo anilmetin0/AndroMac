@@ -601,6 +601,7 @@
 
     <!-- Home screen widget -->
     <string name="widget_title">Mac</string>
+    <string name="widget_preview_level" formatted="false">%80</string>
     <string name="widget_note">Mac’inin pili, pano, dosyalar ve ses</string>
     <string name="widget_control">Kontrol</string>
     <string name="pair_known">Daha önce eşleşti</string>

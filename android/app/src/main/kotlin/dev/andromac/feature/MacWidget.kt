@@ -211,7 +211,10 @@ class MacWidget : AppWidgetProvider() {
                 }
             }
 
-            ring(context, content, size)
+            val song = content.song?.takeIf { size.song }
+            // Without a song the tall one gives its room to the Mac.
+            val roomy = size == WidgetSize.LARGE && song == null
+            ring(context, content, size, if (roomy) 96 else size.ring)
             // A narrow one has room for the name or for why there is no level.
             val narrow = size.narrow && (content.paired || size != WidgetSize.BAR)      // unpaired, it has no buttons
             val alone = narrow && !content.connected
@@ -223,15 +226,14 @@ class MacWidget : AppWidgetProvider() {
             setTextViewText(R.id.widget_name, if (level) content.short else content.name)
             setTextViewText(R.id.widget_status, if (narrow) content.short else content.status)
             if (size == WidgetSize.LARGE) {
-                setTextViewTextSize(R.id.widget_name, TypedValue.COMPLEX_UNIT_SP, 20f)
-                setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_SP, 15f)
+                setTextViewTextSize(R.id.widget_name, TypedValue.COMPLEX_UNIT_SP, if (roomy) 24f else 20f)
+                setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_SP, if (roomy) 17f else 15f)
                 setTextViewTextSize(R.id.widget_song_title, TypedValue.COMPLEX_UNIT_SP, 16f)
                 setTextViewTextSize(R.id.widget_song_artist, TypedValue.COMPLEX_UNIT_SP, 13f)
             } else if (size in LEVEL_FIRST && content.battery != null && content.connected) {
                 setTextViewTextSize(if (level) R.id.widget_name else R.id.widget_status, TypedValue.COMPLEX_UNIT_SP, if (level) 20f else 22f)
             }
 
-            val song = content.song?.takeIf { size.song }
             show(R.id.widget_song, song != null)
             if (song != null) {
                 setTextViewText(R.id.widget_song_title, song.title)
@@ -270,7 +272,7 @@ class MacWidget : AppWidgetProvider() {
             }
         }
 
-        private fun RemoteViews.ring(context: Context, content: Content, size: WidgetSize) {
+        private fun RemoteViews.ring(context: Context, content: Content, size: WidgetSize, ring: Int) {
             fun show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
             val battery = content.battery
             val charging = content.connected && battery?.charging == true
@@ -297,11 +299,11 @@ class MacWidget : AppWidgetProvider() {
                 setViewLayoutWidth(id, dp, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(id, dp, TypedValue.COMPLEX_UNIT_DIP)
             }
-            square(R.id.widget_ring_box, size.ring.toFloat())
-            square(R.id.widget_icon, minOf(size.ring * 0.46f, 40f))
-            square(R.id.widget_bolt, size.ring * 0.22f)
+            square(R.id.widget_ring_box, ring.toFloat())
+            square(R.id.widget_icon, minOf(ring * 0.46f, 40f))
+            square(R.id.widget_bolt, ring * 0.22f)
             // A picture of a battery, so in dp: the system's text size does not make the ring larger either.
-            setTextViewTextSize(R.id.widget_level, TypedValue.COMPLEX_UNIT_DIP, size.ring * 0.25f)
+            setTextViewTextSize(R.id.widget_level, TypedValue.COMPLEX_UNIT_DIP, ring * 0.25f)
         }
     }
 }
