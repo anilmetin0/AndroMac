@@ -106,7 +106,8 @@
 
         <activity
             android:name=".ui.HomeActivity"
-            android:exported="true" />
+            android:exported="true"
+            android:theme="@style/HomeTheme" />
 
         <!--
             One entry per launcher icon, exactly one of them enabled (ui/LauncherIcon.kt). The first
@@ -162,6 +163,12 @@
             android:name=".ui.settings.HelpActivity"
             android:exported="false"
             android:label="@string/help_title" />
+
+        <activity
+            android:name=".ui.main.TrackpadActivity"
+            android:exported="false"
+            android:label="@string/control_trackpad"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.settings.ReportActivity"

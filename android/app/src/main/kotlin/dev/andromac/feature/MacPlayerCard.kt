@@ -228,10 +228,10 @@ internal object MacPlayerCard {
     private fun press(key: String) { Link.send(Protocol.macControl("media").put("key", key)) }
 }
 
-/** The Mac sends 256 px at most; anything larger is not drawn. */
+/** The Mac sends 640 px at most; anything past 1024 is not drawn. */
 internal fun ByteArray.macCover(): Bitmap? {
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(this, 0, size, options)
-    if (options.outWidth !in 1..512 || options.outHeight !in 1..512) return null
+    if (options.outWidth !in 1..1024 || options.outHeight !in 1..1024) return null
     return BitmapFactory.decodeByteArray(this, 0, size)
 }

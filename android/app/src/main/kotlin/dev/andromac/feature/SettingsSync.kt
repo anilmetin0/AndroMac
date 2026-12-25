@@ -46,6 +46,7 @@ object SettingsSync {
     private fun apply(setting: SharedSetting, on: Boolean) = when (setting) {
         SharedSetting.NOTIFICATIONS -> if (on) NotificationRelay.pushExisting() else Unit
         SharedSetting.CLIPBOARD, SharedSetting.FILES -> Unit        // read at every copy and every file
+        SharedSetting.AUTO_CONNECT -> Unit     // read before every dial; a link that is up stays
         SharedSetting.REMOTE -> Unit           // the Mac opens the way and says where it is
         SharedSetting.MEDIA -> {
             MediaBridge.settingChanged()

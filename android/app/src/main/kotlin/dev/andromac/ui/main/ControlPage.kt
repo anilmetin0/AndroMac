@@ -4,6 +4,7 @@
 
 package dev.andromac.ui.main
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
@@ -22,18 +23,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,6 +47,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +71,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
@@ -183,8 +190,13 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                 TopAppBar(
                     title = { Text(name.ifEmpty { stringResource(R.string.control_title) }, Modifier.semantics { heading() }, maxLines = 1) },
                     actions = {
-                        if (state?.allowed == true && state.pointer) IconButton(onClick = { typing = !typing }) {
-                            Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
+                        if (state?.allowed == true && state.pointer) {
+                            IconButton(onClick = { typing = !typing }) {
+                                Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
+                            }
+                            IconButton(onClick = { activity.startActivity(Intent(activity, TrackpadActivity::class.java)) }) {
+                                Icon(painterResource(R.drawable.ic_fullscreen), stringResource(R.string.control_full_screen))
+                            }
                         }
                     },
                 )
@@ -236,6 +248,41 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         }
     }
 
+    /** Nothing but the trackpad, from edge to edge, with the keyboard when it is asked for ([TrackpadActivity]). */
+    @Composable
+    fun Full(onClose: () -> Unit) {
+        var typing by rememberSaveable { mutableStateOf(false) }
+        val state = mac
+        val ready = connected && state?.allowed == true && state.pointer
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    if (ready) Pad(Modifier.fillMaxSize(), RectangleShape)
+                    else Notice(
+                        stringResource(if (connected) R.string.control_waiting else R.string.state_waiting_mac),
+                        Modifier.align(Alignment.Center).padding(AndroMacSpacing.screen),
+                    )
+                    Row(
+                        Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(AndroMacSpacing.m),
+                        horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+                    ) {
+                        if (ready) FilledTonalIconButton(onClick = { typing = !typing }) {
+                            Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
+                        }
+                        FilledTonalIconButton(onClick = onClose) {
+                            Icon(painterResource(R.drawable.ic_fullscreen_exit), stringResource(R.string.control_full_screen_exit))
+                        }
+                    }
+                }
+                if (typing && ready) Column(
+                    Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                        .padding(horizontal = AndroMacSpacing.m).padding(bottom = AndroMacSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+                ) { Keyboard() }
+            }
+        }
+    }
+
     @Composable
     private fun PadOrNotice(state: Protocol.MacSystem, modifier: Modifier) {
         if (state.pointer) Pad(modifier)
@@ -263,7 +310,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     }
 
     @Composable
-    private fun Pad(modifier: Modifier) {
+    private fun Pad(modifier: Modifier, shape: Shape = MaterialTheme.shapes.extraLarge) {
         val label = stringResource(R.string.control_trackpad)
         val view = LocalView.current
         var touched by remember { mutableStateOf(false) }
@@ -306,7 +353,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                     }
                 }
             },
-            shape = MaterialTheme.shapes.extraLarge, color = surface,
+            shape = shape, color = surface,
         ) {
             Box(contentAlignment = Alignment.BottomCenter) {
                 Text(

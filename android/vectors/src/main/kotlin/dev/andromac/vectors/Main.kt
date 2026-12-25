@@ -70,6 +70,8 @@ fun main(args: Array<String>) {
 
     line("hkdf_384", Crypto.hkdf(salt, ikm, "AndroMac a2b", 32, Crypto.Suite.HYBRID.mac))
 
+    line("connect_call", Crypto.connectCall(ikm, 1_798_218_000_123))
+
     line("nonce0", Crypto.nonce(0))
     line("nonce_big", Crypto.nonce(1_234_567_890))
 

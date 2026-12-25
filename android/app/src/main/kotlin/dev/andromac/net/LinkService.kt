@@ -220,8 +220,9 @@ class LinkService : Service() {
                 }
                 wake()
             }
-            ACTION_RESUME -> {
+            ACTION_RESUME -> if (!Link.isConnected) {
                 Link.endRest()
+                connectRequested = true
                 store.autoConnectChanged = System.currentTimeMillis()
                 Link.send(Protocol.autoConnect(true, store.autoConnectChanged))  // a Connect-now link
                 restartLadder()
@@ -342,12 +343,12 @@ class LinkService : Service() {
                 await(0)                     // indefinite: wakes when the user starts pairing
                 continue
             }
-            val rest = Link.restLeft
-            if (rest > 0 && store.isPaired) {
+            if (store.isPaired && !store.autoConnect && !connectRequested && !pairingRequested) Link.rest()
+            if (Link.resting && store.isPaired) {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.state_disconnected))
                 SystemBridge.endDnd(this)
-                await(rest)                  // or until Connect, here or on the Mac
+                await(0)                     // until Connect, here or on the Mac
                 continue
             }
             if (watchingNetworks && lanNetworks.isEmpty() && vpnNetworks.isEmpty() && !remoteReady()) {
@@ -405,7 +406,7 @@ class LinkService : Service() {
                         store.seenMac(session.peerStaticPub, host)
                     }
                     // Restart the ladder only once the Mac's hello admitted the link.
-                    if (Link.restLeft == 0L) {
+                    if (!Link.resting) {
                         if (macAsleep) backoffIndex = backoff.lastIndex
                         sleepBackoff()
                     }
@@ -918,14 +919,22 @@ class LinkService : Service() {
     }
 
     private fun knockLoop(socket: DatagramSocket) {
-        val buf = ByteArray(32)
+        val buf = ByteArray(64)
+        var lastCall = 0L
         val packet = DatagramPacket(buf, buf.size)
         while (true) {
             packet.length = buf.size
             try { socket.receive(packet) } catch (_: IOException) { return }   // closed in onDestroy
             val text = String(buf, 0, packet.length)
-            if (text == Protocol.KNOCK_CONNECT && NetworkInfo.isKnockSource(packet.address) && Link.restLeft > 0) {
+            // Only the paired Mac can end a Disconnect, and each of its calls counts once.
+            val call = if (packet.length > Protocol.KNOCK.length && NetworkInfo.isKnockSource(packet.address) && Link.resting)
+                store.pairedKey?.let(store::secretOf)?.let {
+                    Crypto.connectCallTime(buf.copyOf(packet.length), it, System.currentTimeMillis(), lastCall)
+                } else null
+            if (call != null) {
+                lastCall = call
                 Link.endRest()
+                connectRequested = true
                 restartLadder()
             }
             val knock = text == Protocol.KNOCK
@@ -1003,7 +1012,7 @@ class LinkService : Service() {
                 ).build()
             )
             builder.addAction(serviceAction(REQ_LINK, ACTION_DISCONNECT, R.string.disconnect))
-        } else if (Link.restLeft > 0) {
+        } else if (Link.resting) {
             builder.addAction(serviceAction(REQ_LINK, ACTION_CONNECT, R.string.connection_now))
         }
         return builder.build()

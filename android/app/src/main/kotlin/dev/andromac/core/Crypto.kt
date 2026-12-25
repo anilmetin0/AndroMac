@@ -120,6 +120,21 @@ object Crypto {
         return out
     }
 
+    /** PROTOCOL §1: the call that ends a Disconnect, which only the paired Mac can make. [secret] is the pair's. */
+    fun connectCall(secret: ByteArray, time: Long): ByteArray {
+        val at = ByteArray(8) { (time ushr (56 - 8 * it)).toByte() }
+        return CONNECT_CALL + at + hkdf(at, secret, "AndroMac connect", 32)
+    }
+
+    /** When [call] was made, if it is [secret]'s, made within ten minutes of [now] and later than [last]. */
+    fun connectCallTime(call: ByteArray, secret: ByteArray, now: Long, last: Long): Long? {
+        if (call.size != CONNECT_CALL.size + 40) return null
+        val time = (0 until 8).fold(0L) { t, i -> (t shl 8) or (call[CONNECT_CALL.size + i].toLong() and 0xff) }
+        return time.takeIf { it > last && it in now - 600_000..now + 600_000 && constantTimeEquals(call, connectCall(secret, it)) }
+    }
+
+    private val CONNECT_CALL = "andromac-connect".toByteArray(Charsets.UTF_8)
+
     fun nonce(counter: Long): ByteArray {
         val n = ByteArray(12)
         for (i in 0 until 8) n[11 - i] = (counter ushr (8 * i)).toByte()    // 4 zero bytes + BE64 counter

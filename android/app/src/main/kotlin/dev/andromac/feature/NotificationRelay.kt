@@ -356,7 +356,7 @@ class NotificationRelay : NotificationListenerService() {
         if (!sentImages.isNew(sbn.key, NotificationImage.fingerprint(kind, bitmap.width, pixels))) return null
         val flat by lazy { bitmap.onWhite() }
         val bytes = NotificationImage.encode(
-            bitmap.hasAlpha(),
+            bitmap.hasAlpha(), Link.pictureLimit,
             png = { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) },
             jpeg = { quality, out -> flat.compress(Bitmap.CompressFormat.JPEG, quality, out) },
         ) ?: return null

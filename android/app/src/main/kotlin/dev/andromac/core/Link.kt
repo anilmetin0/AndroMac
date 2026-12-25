@@ -95,6 +95,9 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
+    /** How large a picture this Mac takes. */
+    val pictureLimit: Int get() = if ((macVersion?.major ?: 0) >= 2) NotificationImage.MAX_BYTES else NotificationImage.OLD_MAX_BYTES
+
     /** The song whose cover came last: it stays for as long as it is that song. */
     private var covered: Protocol.MacTrack? = null
 
@@ -123,18 +126,15 @@ object Link {
         if (changed) listeners.forEach { val _ = runCatching { it(state) } }
     }
 
-    /** Until when the user's Disconnect holds, on the monotonic clock; 0 when there is none. */
-    @Volatile private var restUntil = 0L
-
-    /** How long the link still stays down because the user disconnected it; 0 when it need not. */
-    val restLeft: Long get() = (restUntil - SystemClock.elapsedRealtime()).coerceAtLeast(0)
-
     /**
-     * Disconnect, here or on the Mac. For an hour, not for good: a link left off and forgotten was
-     * the usual reason copies stopped arriving. In memory only, so a restart ends it too.
+     * The link stays down until someone connects: after Disconnect, here or on the Mac, or with auto-connect
+     * off. In memory only, so a restart of the phone or of the app ends it too.
      */
-    internal fun rest() { restUntil = SystemClock.elapsedRealtime() + REST_MS }
-    internal fun endRest() { restUntil = 0 }
+    @Volatile var resting = false
+        private set
+
+    internal fun rest() { resting = true }
+    internal fun endRest() { resting = false }
 
     private val listeners = CopyOnWriteArrayList<(State) -> Unit>()
 
@@ -315,7 +315,6 @@ object Link {
     }
 
     private const val HANG_UP_GRACE_MS = 1_000L
-    private val REST_MS = TimeUnit.HOURS.toMillis(1)
     /** A Mac on the same Wi-Fi answers in milliseconds; a phone waking its radio, well under this. */
     private const val PROBE_MS = 4_000L
     /** A copy older than this is not sent again after a reconnect (CopyWatcher uses the same window). */

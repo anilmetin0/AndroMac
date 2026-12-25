@@ -43,8 +43,14 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.andromac.ui.theme.AndroMacSpacing
 import kotlin.math.PI
 import kotlin.math.sin
@@ -62,30 +68,39 @@ class Feature(val icon: Int, val title: Int, val text: Int, val scene: Scene = S
 
 private const val WIDTH = 248
 private const val HEIGHT = 84
-private const val HERE = 1200
-private const val THERE_AND_BACK = 2000
 
 private val ISLAND = Color(0xFF1C1C1E)
 private val ANSWER = Color(0xFF34C759)
 private val DECLINE = Color(0xFFFF3B30)
+private val TIMER = Color(0xFFFF9F0A)
+private val APPS = listOf(0xFF34C759, 0xFFFF9500, 0xFFFF3B30, 0xFFAF52DE, 0xFF007AFF, 0xFFFF2D55, 0xFFFFCC00, 0xFF30B0C7, 0xFF5856D6).map(::Color)
+
+private fun time(scene: Scene, way: Way) = when {
+    scene == Scene.WINDOW || scene == Scene.POINTER || scene == Scene.LIVE -> 2600
+    way == Way.BOTH -> 2000
+    else -> 1700
+}
+private fun ease(part: Float) = FastOutSlowInEasing.transform(part)
 
 private fun span(at: Float, from: Float, to: Float) = ((at - from) / (to - from)).coerceIn(0f, 1f)
 private fun mix(from: Float, to: Float, part: Float) = from + (to - from) * part
 
 /**
  * The phone and the Mac, with what goes between them: it leaves the phone and turns up on the Mac's screen as
- * it does there, and something that goes both ways comes back. Once, then it stands still.
+ * it does there, and something that goes both ways comes back. The phone's screen and the pointer are on both
+ * at the same time. Once, then it stands still.
  */
 @Composable
 fun FeatureArt(icon: Int, modifier: Modifier = Modifier, scene: Scene = Scene.THING, way: Way = Way.TO_MAC, again: Int = 0) {
     val both = way == Way.BOTH
     val trip = remember(icon, scene, again) { Animatable(0f) }
-    LaunchedEffect(trip) { trip.animateTo(1f, tween(if (both) THERE_AND_BACK else HERE + 500, easing = LinearEasing)) }
+    LaunchedEffect(trip) { trip.animateTo(1f, tween(time(scene, way), easing = LinearEasing)) }
     // A picture each: one painter drawn in several sizes keeps only the last of them.
     val onPhone = painterResource(icon)
     val onMac = painterResource(icon)
     val moving = painterResource(icon)
     val colors = MaterialTheme.colorScheme
+    val measurer = rememberTextMeasurer()
     Canvas(modifier.size(WIDTH.dp, HEIGHT.dp).clearAndSetSemantics {}) {
         // Every measure below is in dp from the picture's top left corner.
         scale(density, Offset.Zero) {
@@ -112,9 +127,33 @@ fun FeatureArt(icon: Int, modifier: Modifier = Modifier, scene: Scene = Scene.TH
             drawLine(colors.outline, Offset(58f, 42f), Offset(122f, 42f), 1.5f, StrokeCap.Round)
             for (side in listOf(-5f, 5f)) {
                 drawLine(colors.outline, Offset(122f, 42f), Offset(117f, 42f + side), 1.5f, StrokeCap.Round)
-                if (both) drawLine(colors.outline, Offset(58f, 42f), Offset(63f, 42f + side), 1.5f, StrokeCap.Round)
+                if (both || scene == Scene.WINDOW) drawLine(colors.outline, Offset(58f, 42f), Offset(63f, 42f + side), 1.5f, StrokeCap.Round)
             }
-            icon(onPhone, 22f, 24f, 42f, colors.onSecondaryContainer)
+            val at = trip.value
+            // A timer runs on through the picture, the same on both.
+            val left = "4:5${9 - (at * 2.99f).toInt()}"
+            fun words(text: String, x: Float, y: Float, size: Float, color: Color, alpha: Float = 1f) {
+                val laid = measurer.measure(text, TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"), density = Density(1f))
+                scale(size / 14f, Offset(x, y)) { drawText(laid, color, Offset(x - laid.size.width / 2f, y - laid.size.height / 2f), alpha) }
+            }
+            fun arrow(x: Float, y: Float, alpha: Float) {
+                val path = Path().apply { moveTo(x, y); lineTo(x, y + 15f); lineTo(x + 4f, y + 11.5f); lineTo(x + 9.5f, y + 11f); close() }
+                drawPath(path, Color.Black, alpha)
+                drawPath(path, Color.White, alpha, Stroke(1.2f, join = StrokeJoin.Round))
+            }
+            /** A phone's screen, 40 by 74: its apps, and the middle one opened over them. */
+            fun screen(x: Float, y: Float, s: Float, opened: Float, click: Float, alpha: Float) {
+                fun part(px: Float, py: Float, w: Float, h: Float, r: Float, color: Color, a: Float) = box(x + px * s, y + py * s, w * s, h * s, r * s, color, a * alpha)
+                APPS.forEachIndexed { i, color -> part(5.5f + 10 * (i % 3), 14f + 11 * (i / 3), 9f, 9f, 2.5f, color, 1f) }
+                if (opened > 0) part(mix(15.5f, 2f, opened), mix(25f, 2f, opened), mix(9f, 36f, opened), mix(9f, 70f, opened), mix(2.5f, 8f, opened), APPS[4], 1f)
+                listOf(22f, 26f, 16f).forEachIndexed { row, w -> part(7f, 16f + 7 * row, w, 3f, 1.5f, Color.White, opened) }
+                if (click > 0 && click < 1) mix(3f, 11f, click).let { r -> part(20 - r, 29.5f - r, 2 * r, 2 * r, r, Color.White, .6f * (1 - click)) }
+            }
+            when (scene) {
+                Scene.LIVE -> { icon(onPhone, 20f, 24f, 32f, colors.onSecondaryContainer); words(left, 24f, 53f, 10f, colors.onSecondaryContainer) }
+                Scene.WINDOW, Scene.POINTER -> Unit
+                else -> icon(onPhone, 22f, 24f, 42f, colors.onSecondaryContainer)
+            }
 
             // The way there ends at .42 or .55; what comes back leaves a little later.
             val there = if (both) .42f else .55f
@@ -131,13 +170,14 @@ fun FeatureArt(icon: Int, modifier: Modifier = Modifier, scene: Scene = Scene.TH
                 }
                 Scene.LIVE -> {
                     // First a capsule in the menu bar, then the card it opens to.
-                    val w = mix(26f, 80f, then); val h = mix(9f, 32f, then)
-                    box(188f - w / 2, 9f, w, h, mix(4.5f, 9f, then), ISLAND, here)
-                    icon(onMac, 13f, mix(181f, 160f, then), mix(13.5f, 21f, then), Color.White, here, mix(7f, 13f, then))
-                    box(mix(186f, 171f, then), mix(12f, 17f, then), mix(11f, 24f, then), 3f, 1.5f, Color.White, here)
-                    box(171f, 23f, 16f, 3f, 1.5f, Color.White, .5f * then)
-                    box(153f, 33f, 70f, 3f, 1.5f, Color.White, .25f * then)
-                    box(153f, 33f, mix(3f, 44f, then), 3f, 1.5f, Color.White, then)
+                    val w = mix(33f, 84f, then); val h = mix(9f, 42f, then)
+                    box(140f, 6f, 96f, 10f, 5f, colors.outlineVariant)
+                    box(188f - w / 2, mix(6.5f, 18f, then), w, h, mix(4.5f, 9f, then), ISLAND, here)
+                    icon(onMac, 12f, mix(177f, 156f, then), mix(11f, 29.5f, then), Color.White, here, mix(6f, 12f, then))
+                    words(left, mix(190.5f, 214f, then), mix(11f, 29.5f, then), mix(6.5f, 14f, then), TIMER, here)
+                    box(166f, 25.5f, 20f, 3f, 1.5f, Color.White, then)
+                    box(166f, 31.5f, 13f, 3f, 1.5f, Color.White, .5f * then)
+                    for (x in listOf(151f, 189.5f)) box(x, 43f, 35.5f, 11f, 5.5f, Color.White, .18f * then)
                 }
                 Scene.CALL -> translate(0f, -6f * (1 - here)) {
                     box(148f, 10f, 80f, 24f, 9f, ISLAND, here)
@@ -145,19 +185,27 @@ fun FeatureArt(icon: Int, modifier: Modifier = Modifier, scene: Scene = Scene.TH
                     box(171f, 17.5f, 22f, 3f, 1.5f, Color.White, here); box(171f, 24f, 14f, 3f, 1.5f, Color.White, .5f * here)
                     drawCircle(DECLINE, 5.5f, Offset(204f, 22f), then); drawCircle(ANSWER, 5.5f, Offset(218f, 22f), then)
                 }
-                Scene.WINDOW -> scale(mix(.6f, 1f, here), Offset(188f, 64f)) {
-                    box(172f, 13f, 32f, 48f, 5f, colors.surface, here)
-                    icon(onMac, 14f, 188f, 28f, colors.primary, here)
-                    for (y in listOf(41f, 47f, 53f)) box(178f, y, if (y == 53f) 13f else 20f, 3f, 1.5f, colors.outline, here * .8f)
+                Scene.WINDOW -> {
+                    // The phone's own screen, in a window. A click there opens the app on both.
+                    val seen = ease(span(at, .05f, .25f)); val click = span(at, .58f, .72f); val app = ease(span(at, .66f, .86f))
+                    val size = .74f * mix(.7f, 1f, seen)
+                    screen(4f, 5f, 1f, app, click, 1f)
+                    box(188f - 21 * size, 36f - 38 * size, 42 * size, 76 * size, 10.5f * size, colors.surface, seen)
+                    screen(188f - 20 * size, 36f - 37 * size, size, app, click, seen)
+                    val way = ease(span(at, .25f, .56f))
+                    arrow(mix(225f, 188f, way), mix(54f, 31f, way), span(at, .2f, .3f))
                 }
                 Scene.POINTER -> {
-                    val x = mix(160f, 206f, then); val y = 44f - 20f * sin(then * PI.toFloat() * .6f)
-                    val arrow = Path().apply { moveTo(x, y); lineTo(x, y + 15f); lineTo(x + 4f, y + 11.5f); lineTo(x + 9.5f, y + 11f); close() }
-                    drawPath(arrow, colors.onSecondaryContainer, here)
-                    drawPath(arrow, colors.surface, here, Stroke(1f, join = StrokeJoin.Round))
+                    // The finger on the phone and the pointer on the Mac make the same way.
+                    val along = ease(span(at, .08f, .9f)); val bend = sin(along * PI.toFloat())
+                    box(9f, 14f, 30f, 50f, 6f, colors.primary, .2f)
+                    drawCircle(colors.primary, 5f, Offset(mix(17f, 31f, along), mix(52f, 27f, along) - 5 * bend))
+                    arrow(mix(159f, 211f, along), mix(48f, 20f, along) - 8 * bend, 1f)
                 }
             }
 
+            // The screen and the pointer are on both at once: nothing travels.
+            if (scene == Scene.WINDOW || scene == Scene.POINTER) return@scale
             val back = if (both) span(trip.value, .6f, .97f) else 0f
             val part = if (back > 0) back else span(trip.value, .04f, there)
             if (part > 0f && part < 1f) {
@@ -194,7 +242,7 @@ fun FeatureTour(features: List<Feature>) {
         // With animations off in Android the first one stays.
         if (taps > 0 || currentCoroutineContext()[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
         while (at < features.lastIndex) {
-            delay(if (features[at].way == Way.BOTH) 2700 else 2600)
+            delay(time(features[at].scene, features[at].way) + 800L)
             at++
         }
     }

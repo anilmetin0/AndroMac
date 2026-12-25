@@ -91,7 +91,7 @@ class MacBatteryTest {
         fun art(value: String) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight","playing":true,"art":"$value"}}""")).track!!.art
         assertEquals(listOf<Byte>(1, 2, 3), art("AQID")?.toList())
         assertNull(art("not base64!"))
-        assertNull(art("A".repeat(44_004)))
+        assertNull(art("A".repeat(349_532)))
     }
 
     @Test fun `a song that only goes on has nothing new to show`() {

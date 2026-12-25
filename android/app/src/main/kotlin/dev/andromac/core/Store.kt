@@ -626,6 +626,7 @@ class Store(context: Context) {
     // --- file transfer ---
 
     /** Accept `file_offer` from the Mac and show the share-sheet target. Default ON. */
+    val autoConnect: Boolean get() = shared(SharedSetting.AUTO_CONNECT).on
     val fileTransfer: Boolean get() = shared(SharedSetting.FILES).on
 
     /**

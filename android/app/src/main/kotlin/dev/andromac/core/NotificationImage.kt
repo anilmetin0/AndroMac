@@ -17,15 +17,17 @@ object NotificationImage {
     const val AVATAR = "avatar"
 
     /** Encoded size cap. The Mac drops anything larger, so it is never put on the radio. */
-    const val MAX_BYTES = 96 * 1024
+    const val MAX_BYTES = 256 * 1024
+    /** What a Mac before 2.0 takes. */
+    const val OLD_MAX_BYTES = 96 * 1024
     const val MAX_BASE64 = (MAX_BYTES + 2) / 3 * 4
-    const val PICTURE_EDGE = 512
-    const val AVATAR_EDGE = 128
-    const val QUALITY = 70
-    const val RETRY_QUALITY = 40
+    const val PICTURE_EDGE = 1024
+    const val AVATAR_EDGE = 192
+    /** The first one that fits is sent. */
+    val QUALITIES = intArrayOf(90, 80, 65, 45)
 
     /** PNG only to keep transparency, and only this small; everything else goes as JPEG. */
-    const val SMALL_PNG = 32 * 1024
+    const val SMALL_PNG = 96 * 1024
 
     /** [width]×[height] shrunk to [edge] on the long side, aspect kept; never enlarged, never 0. */
     fun fit(width: Int, height: Int, edge: Int): Pair<Int, Int> {
@@ -38,11 +40,12 @@ object NotificationImage {
     }
 
     /**
-     * A small transparent image as PNG; otherwise JPEG at [QUALITY], once more at [RETRY_QUALITY]
-     * when that is over [MAX_BYTES], and nothing when the retry is still over.
+     * A small transparent image as PNG; otherwise JPEG at the best of [QUALITIES] that stays under [limit],
+     * and nothing when none does.
      */
     fun encode(
         hasAlpha: Boolean,
+        limit: Int = MAX_BYTES,
         png: (ByteArrayOutputStream) -> Unit,
         jpeg: (quality: Int, out: ByteArrayOutputStream) -> Unit,
     ): ByteArray? {
@@ -53,12 +56,12 @@ object NotificationImage {
             if (out.size() <= SMALL_PNG) return out.toByteArray()
             out.reset()
         }
-        jpeg(QUALITY, out)
-        if (out.size() > MAX_BYTES) {
+        for (quality in QUALITIES) {
+            jpeg(quality, out)
+            if (out.size() <= limit) return out.toByteArray()
             out.reset()
-            jpeg(RETRY_QUALITY, out)
         }
-        return if (out.size() <= MAX_BYTES) out.toByteArray() else null
+        return null
     }
 
     /** Tells a new picture from the same one posted again: a digest of the scaled pixels. */

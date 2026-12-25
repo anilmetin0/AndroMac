@@ -18,8 +18,6 @@ object Protocol {
     /** PROTOCOL §1: the UDP port the phone listens on for the Mac's "I am up" knock. */
     const val KNOCK_PORT = 47391
     const val KNOCK = "andromac-knock"
-    /** The same, from someone who clicked Connect on the Mac: it also ends a Disconnect. */
-    const val KNOCK_CONNECT = "andromac-connect"
 
     const val T_MAC_ADDRESSES = "mac_addresses"
     const val T_REMOTE = "remote"
@@ -256,7 +254,7 @@ object Protocol {
     private fun clock() = System.nanoTime() / 1_000_000
 
     /** 32 KiB as base64 (PROTOCOL §5 `mac_system`). */
-    private const val MAC_ART_MAX = 44_000
+    private const val MAC_ART_MAX = NotificationImage.MAX_BASE64
 
     fun readMacSystem(message: JSONObject, now: Long = clock()) = MacSystem(
         allowed = message.optBoolean("allowed"),

@@ -32,24 +32,28 @@ class NotificationImageTest {
         val big = ByteArray(NotificationImage.MAX_BYTES + 1)
         val qualities = mutableListOf<Int>()
 
-        assertContentEquals(small, NotificationImage.encode(true, { it.write(small) }, { _, _ -> error("no jpeg") }))
+        assertContentEquals(small, NotificationImage.encode(true, png = { it.write(small) }, jpeg = { _, _ -> error("no jpeg") }))
 
         val jpeg = ByteArray(5000)
-        assertContentEquals(jpeg, NotificationImage.encode(true, { it.write(big) }) { quality, out ->
+        assertContentEquals(jpeg, NotificationImage.encode(true, png = { it.write(big) }) { quality, out ->
             qualities += quality
             out.write(jpeg)
         })
-        assertEquals(listOf(NotificationImage.QUALITY), qualities)
+        assertEquals(listOf(90), qualities)
 
         qualities.clear()
-        val retried = NotificationImage.encode(false, { error("no png") }) { quality, out ->
+        val retried = NotificationImage.encode(false, png = { error("no png") }) { quality, out ->
             qualities += quality
-            out.write(if (quality == NotificationImage.QUALITY) big else jpeg)
+            out.write(if (quality > 65) big else jpeg)
         }
         assertContentEquals(jpeg, retried)
-        assertEquals(listOf(NotificationImage.QUALITY, NotificationImage.RETRY_QUALITY), qualities)
+        assertEquals(listOf(90, 80, 65), qualities)
 
-        assertNull(NotificationImage.encode(false, { error("no png") }) { _, out -> out.write(big) })
+        assertNull(NotificationImage.encode(false, png = { error("no png") }) { _, out -> out.write(big) })
+
+        // A Mac before 2.0 takes less.
+        val medium = ByteArray(NotificationImage.OLD_MAX_BYTES + 1)
+        assertNull(NotificationImage.encode(false, NotificationImage.OLD_MAX_BYTES, { error("no png") }) { _, out -> out.write(medium) })
     }
 
     @Test
