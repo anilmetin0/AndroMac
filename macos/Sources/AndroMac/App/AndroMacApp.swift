@@ -421,6 +421,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         BluetoothCalls.shared.disconnect()
+        Store.shared.savePairedDevices()
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
         FileHistory.shared.flush()

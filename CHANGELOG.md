@@ -88,6 +88,7 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - Turning away three unknown phones keeps new ones from asking for ten minutes.
 - Pairing a new phone asks for Touch ID or the Mac's password, so nobody else at your Mac can add theirs.
 - The phone's screen runs smoothly over Wi-Fi: its pictures no longer wait for each other on the way, and the quality follows what the network carries, also while the window is open. It opens about two seconds sooner.
+- The Mac app could freeze for good while a phone's details were being saved, with no copies or notifications until it was restarted. It no longer does.
 - Opening the phone's screen asks for Touch ID once at most, and Disconnect closes it.
 - AndroMac's notification settings also open from System Settings on the Mac and from Android's notification page on the phone.
 - Reaching the Mac from another network uses about half the data while nothing happens.
