@@ -155,7 +155,7 @@ class UpdateSettingsActivity : ComponentActivity() {
                                 // switching back is never a downgrade. A check still running for the old channel
                                 // re-runs by itself ([runUpdateCheck]).
                                 if (it || store.updateCheck) check() else refresh()
-                            })
+                            }, subtitle = stringResource(R.string.update_beta_hint))
                         }
                     }
                 }

@@ -375,9 +375,17 @@ class Store(context: Context) {
 
     // --- user toggles ---
 
-    var syncBattery: Boolean
-        get() = prefs.getBoolean(K_SYNC_BATTERY, true)
-        set(v) = prefs.edit().putBoolean(K_SYNC_BATTERY, v).apply()
+    /** With a second Mac paired each keeps its own switches: one must not silence the phone for the other. */
+    val sharesSettings: Boolean get() = savedMacs.size == 1
+
+    fun shared(setting: SharedSetting) =
+        SettingState(prefs.getBoolean(setting.pref, true), prefs.getLong(setting.pref + CHANGED, 0))
+
+    /** Through `SettingsSync`, which also applies the change and tells the Mac. */
+    fun setShared(setting: SharedSetting, state: SettingState) =
+        prefs.edit().putBoolean(setting.pref, state.on).putLong(setting.pref + CHANGED, state.changed).apply()
+
+    val syncBattery: Boolean get() = shared(SharedSetting.BATTERY).on
 
     var showMacBattery: Boolean
         get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
@@ -395,27 +403,24 @@ class Store(context: Context) {
         return if (time != null && !battery.onAC) "$label · ${app.getString(R.string.mac_battery_left, time)}" else label
     }
 
-    fun observeShowMacBattery(onChange: () -> Unit): () -> Unit {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == K_SHOW_MAC_BATTERY) onChange()
-        }
+    fun observeShowMacBattery(onChange: () -> Unit) = observe(setOf(K_SHOW_MAC_BATTERY), onChange)
+
+    /** What the Mac can change too: the shared switches and each app's tier. */
+    fun observeShared(onChange: () -> Unit) = observe(SharedSetting.entries.map { it.pref }.toSet() + K_MODES, onChange)
+
+    private fun observe(keys: Set<String>, onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key in keys) onChange() }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    var syncClipboard: Boolean
-        get() = prefs.getBoolean(K_SYNC_CLIPBOARD, true)
-        set(v) = prefs.edit().putBoolean(K_SYNC_CLIPBOARD, v).apply()
+    val syncClipboard: Boolean get() = shared(SharedSetting.CLIPBOARD).on
 
     /** Report the playing track to the Mac and accept transport commands from it. Requires notification access. */
-    var syncMedia: Boolean
-        get() = prefs.getBoolean(K_SYNC_MEDIA, true)
-        set(v) = prefs.edit().putBoolean(K_SYNC_MEDIA, v).apply()
+    val syncMedia: Boolean get() = shared(SharedSetting.MEDIA).on
 
     /** Show timers, routes, deliveries and downloads under way on the Mac. Requires notification access. */
-    var syncLive: Boolean
-        get() = prefs.getBoolean(K_SYNC_LIVE, true)
-        set(v) = prefs.edit().putBoolean(K_SYNC_LIVE, v).apply()
+    val syncLive: Boolean get() = shared(SharedSetting.LIVE).on
 
     // --- clipboard details ---
 
@@ -443,9 +448,7 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_CLIP_SENSITIVE, false)
         set(v) = prefs.edit().putBoolean(K_CLIP_SENSITIVE, v).apply()
 
-    var syncNotifications: Boolean
-        get() = prefs.getBoolean(K_SYNC_NOTIF, true)
-        set(v) = prefs.edit().putBoolean(K_SYNC_NOTIF, v).apply()
+    val syncNotifications: Boolean get() = shared(SharedSetting.NOTIFICATIONS).on
 
     // --- notification app filter ---
     //
@@ -760,15 +763,11 @@ class Store(context: Context) {
         const val K_MAC_NETWORK = "mac_network"
         const val K_SAVED_MACS = "saved_macs"
         const val K_PREVIOUS_MAC = "previous_mac"
-        const val K_SYNC_BATTERY = "sync_battery"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
-        const val K_SYNC_CLIPBOARD = "sync_clipboard"
-        const val K_SYNC_MEDIA = "sync_media"
-        const val K_SYNC_LIVE = "sync_live"
-        const val K_SYNC_NOTIF = "sync_notifications"
         const val K_BLOCKED = "blocked_apps"
         const val K_SEEN = "seen_apps"
         const val K_SYNC_SILENT = "sync_silent"
+        const val CHANGED = "_changed"
         const val K_MODES = "app_modes"
         const val K_ONLY_LOCKED = "only_when_locked"
         const val K_CLIP_AUTO = "clip_auto_paste"

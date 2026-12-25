@@ -71,11 +71,14 @@ class AppsActivity : ComponentActivity() {
     private companion object {
         const val INITIAL_ICONS = 32
         const val ICON_BATCH = 8
+        const val LATEST = 4
     }
 
     private lateinit var store: Store
 
     private var rows by mutableStateOf<List<Protocol.AppLabel>>(emptyList())
+    /** Heard from last: these are the ones being looked for. */
+    private var latest by mutableStateOf<List<Protocol.AppLabel>>(emptyList())
     /** Bumped when a tier changes, so the list reads the stored tiers again. */
     private var modes by mutableIntStateOf(0)
     private val iconLoader = Dispatchers.IO.limitedParallelism(1)
@@ -83,15 +86,21 @@ class AppsActivity : ComponentActivity() {
     private var picking by mutableStateOf<Protocol.AppLabel?>(null)
     private var forgetting by mutableStateOf(false)
 
-    private val modeLabels by lazy {
-        listOf(R.string.mode_off, R.string.mode_title_only, R.string.mode_full)
-    }
+    /** By tier, as the store counts them; the dialog offers the most first. */
+    private val modeLabels = listOf(R.string.mode_off, R.string.mode_title_only, R.string.mode_full)
+    private val modeDetails = listOf(R.string.mode_off_detail, R.string.mode_title_only_detail, R.string.mode_full_detail)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        onSharedChange(store) { modes++ }
         lifecycleScope.launch {
-            load(withContext(Dispatchers.Default) { store.appsByLabel })
+            val (apps, posting) = withContext(Dispatchers.Default) {
+                val all = store.appsByLabel
+                all to NotificationRelay.heardLast().mapNotNull { pkg -> all.find { it.pkg == pkg } }.take(LATEST)
+            }
+            latest = posting
+            load(apps)
         }
         setAndroMacContent {
             val apps = rows
@@ -123,6 +132,13 @@ class AppsActivity : ComponentActivity() {
                             modifier = Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.s),
                         )
                     }
+                    if (latest.isNotEmpty()) {
+                        item { SectionHeader(stringResource(R.string.apps_latest)) }
+                        itemsIndexed(latest, key = { _, row -> "latest " + row.pkg }, contentType = { _, _ -> "app" }) { index, row ->
+                            AppRow(row, index, latest.size, cache, Modifier.animateItem())
+                        }
+                        item { SectionHeader(stringResource(R.string.apps_all)) }
+                    }
                     itemsIndexed(apps, key = { _, row -> row.pkg }, contentType = { _, _ -> "app" }) { index, row ->
                         // Keep one block ahead during a scroll without walking the rest of the list.
                         val nextIndex = index + ICON_BATCH
@@ -132,34 +148,15 @@ class AppsActivity : ComponentActivity() {
                                 withContext(iconLoader) { warmIcons(cache, next) }
                             }
                         }
-                        val mode = modes.let { store.modeFor(row.pkg) }
-                        SegmentRow(
-                            segment = Segment(ListItemDefaults.segmentedShapes(index, apps.size), MaterialTheme.colorScheme.surfaceContainer),
-                            leadingContent = {
-                                val icon = cache.get(row.pkg) ?: produceState<ImageBitmap?>(null, row.pkg) {
-                                    value = withContext(iconLoader) { loadIcon(cache, row) }
-                                }.value
-                                if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
-                            },
-                            // The default (Full) reads quietly; restricted apps stand out in the accent colour.
-                            supportingContent = {
-                                Text(
-                                    stringResource(modeLabels[mode]), style = MaterialTheme.typography.labelLarge,
-                                    color = if (mode == Store.MODE_FULL) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                            modifier = Modifier.animateItem(),
-                            onClick = { picking = row },
-                        ) { Text(row.label) }
+                        AppRow(row, index, apps.size, cache, Modifier.animateItem())
                     }
                 }
             }
             picking?.let { row ->
-                ChoiceDialog(row.label, modeLabels.toList(), store.modeFor(row.pkg), onPick = {
-                    store.setMode(row.pkg, it)
+                ChoiceDialog(row.label, modeLabels.reversed(), Store.MODE_FULL - store.modeFor(row.pkg), details = modeDetails.reversed(), onPick = {
+                    store.setMode(row.pkg, Store.MODE_FULL - it)
                     AppModeSync.push(store)          // keep the list on the Mac in sync too
                     NotificationRelay.liveChanged()
-                    modes++
                     picking = null
                 }, onDismiss = { picking = null })
             }
@@ -173,12 +170,36 @@ class AppsActivity : ComponentActivity() {
                         store.forgetApps()
                         AppModeSync.push(store)
                         NotificationRelay.liveChanged()
+                        latest = emptyList()
                         load(emptyList())
                     }) { Text(stringResource(R.string.apps_forget)) }
                 },
                 dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(android.R.string.cancel)) } },
             )
         }
+    }
+
+    @Composable
+    private fun AppRow(row: Protocol.AppLabel, index: Int, count: Int, cache: LruCache<String, ImageBitmap>, modifier: Modifier) {
+        val mode = modes.let { store.modeFor(row.pkg) }
+        SegmentRow(
+            segment = Segment(ListItemDefaults.segmentedShapes(index, count), MaterialTheme.colorScheme.surfaceContainer),
+            leadingContent = {
+                val icon = cache.get(row.pkg) ?: produceState<ImageBitmap?>(null, row.pkg) {
+                    value = withContext(iconLoader) { loadIcon(cache, row) }
+                }.value
+                if (icon != null) Image(icon, null, Modifier.size(AndroMacSize.rowIcon)) else Box(Modifier.size(AndroMacSize.rowIcon))
+            },
+            // The default (Everything) reads quietly; restricted apps stand out in the accent colour.
+            supportingContent = {
+                Text(
+                    stringResource(modeLabels[mode]), style = MaterialTheme.typography.labelLarge,
+                    color = if (mode == Store.MODE_FULL) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                )
+            },
+            modifier = modifier,
+            onClick = { picking = row },
+        ) { Text(row.label) }
     }
 
     private fun load(entries: List<Protocol.AppLabel>) {
@@ -188,7 +209,7 @@ class AppsActivity : ComponentActivity() {
         val cache = LruCache<String, ImageBitmap>(48)
         icons = cache
         val first = rows.take(INITIAL_ICONS)
-        lifecycleScope.launch(iconLoader) { warmIcons(cache, first) }
+        lifecycleScope.launch(iconLoader) { warmIcons(cache, latest + first) }
     }
 
     private fun CoroutineScope.warmIcons(cache: LruCache<String, ImageBitmap>, batch: List<Protocol.AppLabel>) {

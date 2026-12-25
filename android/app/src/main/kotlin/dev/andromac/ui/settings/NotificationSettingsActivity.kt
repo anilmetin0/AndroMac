@@ -44,12 +44,13 @@ class NotificationSettingsActivity : ComponentActivity() {
         on = mirrored()
         silent = store.syncSilentNotifications
         onlyLocked = store.onlyWhenLocked
+        onSharedChange(store) { on = mirrored() }
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
                 item {
                     GroupCard {
                         item { SwitchRow(stringResource(R.string.sync_notifications), on, {
-                            store.syncNotifications = it
+                            SettingsSync.set(store, SharedSetting.NOTIFICATIONS, it)
                             if (it) grant(Permission.NOTIFICATION_ACCESS)
                             on = mirrored()
                         }, subtitle = stringResource(R.string.home_notifications_note)) }

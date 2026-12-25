@@ -7,6 +7,7 @@ import CryptoKit
 import Foundation
 import Security
 import ServiceManagement
+import SystemConfiguration
 
 /// Persistent identity + the paired phones + the user's toggles.
 /// The static private key lives in the Keychain; the settings live in UserDefaults.
@@ -271,14 +272,33 @@ final class Store: @unchecked Sendable {
         defaults.object(forKey: key) as? Bool ?? def
     }
 
-    var syncBattery: Bool {
-        get { flag("syncBattery", default: true) }
-        set { write(newValue, "syncBattery") }
+    /// With a second phone paired each keeps its own switches: one must not silence the other here.
+    var sharesSettings: Bool { pairedDevices.count == 1 }
+
+    var sharedSettings: [SharedSetting: SettingState] {
+        Dictionary(uniqueKeysWithValues: SharedSetting.allCases.map { ($0, state(of: $0)) })
     }
-    var syncClipboard: Bool {
-        get { flag("syncClipboard", default: true) }
-        set { write(newValue, "syncClipboard") }
+
+    private func key(_ setting: SharedSetting) -> String { "sync" + setting.rawValue.capitalized }
+
+    /// How this Mac shows that phone's notifications: "history", "silent" or "off". One phone alone has the app's own settings.
+    func alerts(from deviceID: String) -> String? {
+        pairedDevices.count > 1 ? defaults.string(forKey: "alerts." + deviceID) : nil
     }
+
+    private func state(of setting: SharedSetting) -> SettingState {
+        SettingState(on: flag(key(setting), default: true), changed: defaults.object(forKey: key(setting) + "Changed") as? Int64 ?? 0)
+    }
+
+    /// Through `SharedSettings`, which also applies the change and tells the phone.
+    func set(_ state: SettingState, for setting: SharedSetting) {
+        write(state.on, key(setting))
+        write(state.changed, key(setting) + "Changed")
+    }
+
+    // By their own keys and not through `state(of:)`: the clipboard's is read twice a second.
+    var syncBattery: Bool { flag("syncBattery", default: true) }
+    var syncClipboard: Bool { flag("syncClipboard", default: true) }
     /// Send automatically to the phone whenever something is copied on the Mac. When off, the
     /// clipboard flows only from the phone to the Mac; sending manually from the history still works.
     var clipboardAutoSend: Bool {
@@ -293,21 +313,9 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "clipboardSkipSensitive") }
     }
 
-    var syncNotifications: Bool {
-        get { flag("syncNotifications", default: true) }
-        set { write(newValue, "syncNotifications") }
-    }
+    var syncNotifications: Bool { flag("syncNotifications", default: true) }
 
-    var syncMedia: Bool {
-        get { flag("syncMedia", default: true) }
-        set { write(newValue, "syncMedia") }
-    }
-
-    /// Show the phone's timers, routes, deliveries and downloads in the menu bar (PROTOCOL §5 `live`).
-    var syncLive: Bool {
-        get { flag("syncLive", default: true) }
-        set { write(newValue, "syncLive") }
-    }
+    var syncMedia: Bool { flag("syncMedia", default: true) }
 
     var liveInMenuBar: Bool {
         get { flag("liveInMenuBar", default: true) }
@@ -429,6 +437,11 @@ final class Store: @unchecked Sendable {
     var quietApps: Set<String> {
         get { Set(defaults.stringArray(forKey: "quietApps") ?? []) }
         set { write(newValue.sorted(), "quietApps") }
+    }
+    /// Sounds of single apps, by package (`AlertSound.name(for:)`).
+    var appSounds: [String: String] {
+        get { defaults.dictionary(forKey: "appSounds") as? [String: String] ?? [:] }
+        set { write(newValue, "appSounds") }
     }
     var historyOffApps: Set<String> {
         get { Set(defaults.stringArray(forKey: "historyOffApps") ?? []) }
@@ -609,10 +622,12 @@ final class Store: @unchecked Sendable {
         }
     }
 
-    /// `Host.current()` resolves names and addresses and is slow; the computer name does not
-    /// change while the app runs, so it is asked once.
+    /// The name in System Settings, from the system itself: `Host.current()` asks the network too.
+    static var computerName: String? { SCDynamicStoreCopyComputerName(nil, nil) as String? }
+
+    /// Asked once: it does not change while the app runs.
     /// A demo instance never shows the real computer's name in a screenshot.
-    private static let hostName = DemoMode.isOn ? "MacBook Pro" : (Host.current().localizedName ?? "Mac")
+    private static let hostName = DemoMode.isOn ? "MacBook Pro" : (computerName ?? "Mac")
 
     var deviceName: String {
         get { DemoMode.isOn ? Self.hostName : defaults.string(forKey: "deviceName") ?? Self.hostName }
