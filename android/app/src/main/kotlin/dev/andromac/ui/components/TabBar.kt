@@ -8,7 +8,7 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -72,13 +73,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import dev.andromac.ui.theme.AndroMacSpacing
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** The room the floating [TabBar] takes from a page: its list runs on underneath, its last row does not. */
@@ -92,10 +96,26 @@ private val INSET = 6.dp
 /** The bar across, with the gap to the screen's edge. */
 val TAB_BAR_ROOM = ITEM.height + INSET * 2 + AndroMacSpacing.l
 
-/** The pill's scale: a little larger once lifted, longer [along] its way the faster it goes and thinner across. */
-private fun grown(lift: Float, speed: Float, along: Boolean): Float {
-    val stretch = (abs(speed) * 0.02f).coerceAtMost(0.22f)
-    return 1f + 0.07f * lift + if (along) stretch else -stretch * 0.4f
+/** How far a held lens stands out of the bar, on every side. */
+private val PROUD = 5.dp
+
+/**
+ * The pill's size: resting it fills its place, lifted it is taller than the whole bar, as on an iPhone.
+ * The faster it goes the longer it is along its way, and the thinner across.
+ */
+private fun Density.pill(item: DpSize, lift: Float, speed: Float, upright: Boolean): Size {
+    val more = (INSET + PROUD).toPx() * 2 * lift
+    val stretch = (abs(speed) * 0.02f).coerceAtMost(0.2f)
+    val along = 1f + stretch
+    val across = 1f - stretch * 0.4f
+    return Size((item.width.toPx() + more) * if (upright) across else along, (item.height.toPx() + more) * if (upright) along else across)
+}
+
+/** Drawn [by] larger on every side than the place it takes: a layer cuts off what lies outside of it. */
+private fun Modifier.beyond(by: Dp) = layout { measurable, constraints ->
+    val out = by.roundToPx()
+    val placed = measurable.measure(constraints.offset(out * 2, out * 2))
+    layout(placed.width - out * 2, placed.height - out * 2) { placed.place(-out, -out) }
 }
 
 /** Records what it draws into [layer], which [TabBar] shows blurred. Nothing is recorded where there is no blur. */
@@ -108,7 +128,7 @@ fun Modifier.behindTabBar(layer: GraphicsLayer): Modifier = if (Build.VERSION.SD
  * The app's places, floating over the page on a sheet of glass: what scrolls under it shows blurred.
  * Before Android 12 there is no blur to draw with, and the sheet is solid. [upright] on a wide screen.
  * A tap opens a place, and so does a finger that slides along the bar and lets go over it. Held or on
- * its way, the pill lifts into a [Lens] and stretches with its speed; at rest nothing of that is drawn.
+ * its way, the pill rises out of the bar as a [Lens] and stretches with its speed; at rest nothing of that is drawn.
  */
 @Composable
 fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: GraphicsLayer, upright: Boolean, modifier: Modifier = Modifier) {
@@ -123,14 +143,29 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     val scope = rememberCoroutineScope()
     val at = remember { Animatable(selected.toFloat()) }
     var sliding by remember { mutableStateOf(false) }
-    // Where the finger is. [at] follows it a moment later, and moves of one frame added to that lost each other.
+    // Where the finger is, and how far the pill still is from it: a finger that set out from another tab than
+    // the pill's is caught up with. After that the pill is under the finger in the same frame. [at] trails
+    // behind meanwhile, which gives the pill its stretch.
     var finger by remember { mutableFloatStateOf(0f) }
-    val move = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    var gap by remember { mutableFloatStateOf(0f) }
+    var trail by remember { mutableStateOf<Job?>(null) }
+    // Where the finger let go and how fast, until [at] has taken over from there.
+    var left by remember { mutableFloatStateOf(Float.NaN) }
+    var thrown by remember { mutableFloatStateOf(0f) }
+    fun place() = if (sliding) finger + gap else if (left.isNaN()) at.value else left
     val touches = remember { List(tabs.size) { MutableInteractionSource() } }
     val pressed = touches.map { it.collectIsPressedAsState().value }.indexOf(true)
     // The pill sets out as the finger lands, not when it lifts and the page opens.
     val goal = if (pressed >= 0) pressed else selected
-    LaunchedEffect(goal, sliding) { if (!sliding) at.animateTo(goal.toFloat(), move) }
+    LaunchedEffect(goal, sliding) {
+        if (sliding) return@LaunchedEffect animate(gap, 0f, animationSpec = spring(1f, 1400f)) { value, _ -> gap = value }
+        trail?.cancel()
+        if (!left.isNaN()) {
+            at.snapTo(left)
+            left = Float.NaN
+        }
+        at.animateTo(goal.toFloat(), spring(0.82f, 900f), thrown.also { thrown = 0f })
+    }
     // The place under the pill: its icon fills as the finger passes, before anything opens.
     val shown = if (sliding) finger.roundToInt() else goal
     // A narrow screen or a large display size leaves less than four full places across.
@@ -143,10 +178,11 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
         val to = (finger + moved / step).coerceIn(0f, tabs.lastIndex.toFloat())
         finger = to
         if (to.roundToInt() != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        // A finger that set out from another tab than the pill's is caught up with, not jumped to.
-        scope.launch { at.animateTo(to, spring(stiffness = Spring.StiffnessHigh)) }
+        trail = scope.launch { at.animateTo(to, spring(0.9f, 1000f)) }
     }
-    val lift = animateFloatAsState(if (sliding || pressed >= 0 || at.isRunning) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "lift")
+    // A finger lifts it all the way, a tap that has let go only so far.
+    val held = sliding || pressed >= 0
+    val lift = animateFloatAsState(if (held) 1f else if (at.isRunning) 0.6f else 0f, spring(1f, if (held) 1000f else 400f), label = "lift")
     val lens = remember { if (Build.VERSION.SDK_INT >= 33) Lens() else null }
     val mirrored = !upright && LocalLayoutDirection.current == LayoutDirection.Rtl
     val rim = Brush.verticalGradient(listOf(colors.onSurface.copy(alpha = if (dark) 0.22f else 0.10f), colors.onSurface.copy(alpha = 0.06f)))
@@ -154,12 +190,47 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     Box(
         modifier
             .graphicsLayer {
-                scaleX = 1f + 0.015f * lift.value
-                scaleY = 1f + 0.04f * lift.value
+                scaleX = 1f + 0.02f * lift.value
+                scaleY = 1f + 0.02f * lift.value
             }
-            .shadow(10.dp, CircleShape, ambientColor = colors.scrim.copy(alpha = 0.4f), spotColor = colors.scrim.copy(alpha = 0.4f))
-            .clip(CircleShape)
+            .shadow(10.dp, CircleShape, clip = false, ambientColor = colors.scrim.copy(alpha = 0.4f), spotColor = colors.scrim.copy(alpha = 0.4f))
             .onGloballyPositioned { origin = it.positionInRoot() }
+            // A finger between two tabs is the bar's too, not the row's underneath.
+            .draggable(
+                slide, if (upright) Orientation.Vertical else Orientation.Horizontal,
+                reverseDirection = mirrored,
+                // Neither of these two may wait for an animation: a newer one cancels the wait, and the rest
+                // would never run. That left the lens hanging in the air and the bar dead.
+                onDragStarted = { from ->
+                    val along = if (upright) from.y else from.x
+                    val under = (along - insetPx) / step - 0.5f
+                    val to = (if (mirrored) tabs.lastIndex - under else under).coerceIn(0f, tabs.lastIndex.toFloat())
+                    gap = place() - to
+                    finger = to
+                    sliding = true
+                },
+                onDragStopped = { velocity ->
+                    // Let go in a throw, it goes on to where it was heading.
+                    val speed = velocity / step
+                    val goes = (finger + speed * 0.08f).coerceIn(finger - 1f, finger + 1f).roundToInt().coerceIn(0, tabs.lastIndex)
+                    left = place()
+                    thrown = speed.coerceIn(-20f, 20f)
+                    onSelect(goes)
+                    sliding = false
+                },
+            )
+            .beyond(PROUD * 3)
+            .graphicsLayer {
+                val up = lift.value
+                if (Build.VERSION.SDK_INT >= 33 && lens != null && up > 0.01f) {
+                    val along = place() * step
+                    val x = (PROUD * 3 + INSET + item.width / 2).toPx() + if (upright) 0f else along
+                    val y = (PROUD * 3 + INSET + item.height / 2).toPx() + if (upright) along else 0f
+                    renderEffect = lens.effect(Offset(if (mirrored) size.width - x else x, y), pill(item, up, at.velocity, upright), up)
+                }
+            }
+            .padding(PROUD * 3)
+            .clip(CircleShape)
             .drawBehind {
                 if (glass) {
                     val radius = 24.dp.toPx()
@@ -171,38 +242,20 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                 if (pane == null) drawRect(tint)
             }
             .border(1.dp, rim, CircleShape)
-            // A finger between two tabs is the bar's too, not the row's underneath.
-            .draggable(
-                slide, if (upright) Orientation.Vertical else Orientation.Horizontal,
-                reverseDirection = mirrored,
-                onDragStarted = { from ->
-                    val along = if (upright) from.y else from.x
-                    val place = (along - insetPx) / step - 0.5f
-                    finger = (if (mirrored) tabs.lastIndex - place else place).coerceIn(0f, tabs.lastIndex.toFloat())
-                    sliding = true
-                },
-                onDragStopped = { onSelect(finger.roundToInt()); sliding = false },
-            )
-            .graphicsLayer {
-                val up = lift.value
-                if (Build.VERSION.SDK_INT >= 33 && lens != null && up > 0.01f) {
-                    val pill = Size(item.width.toPx() * grown(up, at.velocity, !upright), item.height.toPx() * grown(up, at.velocity, upright))
-                    val along = at.value * step
-                    val x = (INSET + item.width / 2).toPx() + if (upright) 0f else along
-                    val y = (INSET + item.height / 2).toPx() + if (upright) along else 0f
-                    renderEffect = lens.effect(Offset(if (mirrored) size.width - x else x, y), pill, up)
-                }
-            }
             .padding(INSET),
     ) {
         Box(
             Modifier.offset {
-                val by = (at.value * step).roundToInt()
+                val by = (place() * step).roundToInt()
                 if (upright) IntOffset(0, by) else IntOffset(by, 0)
             }.size(item).graphicsLayer {
-                scaleX = grown(lift.value, at.velocity, !upright)
-                scaleY = grown(lift.value, at.velocity, upright)
-                alpha = 1f - 0.35f * lift.value
+                // Under the lens it gives way to the glass, and is there again as that sinks back.
+                alpha = 1f - (if (lens != null) 0.8f else 0.35f) * lift.value
+                if (lens == null) {
+                    val lifted = pill(item, lift.value * 0.3f, at.velocity, upright)
+                    scaleX = lifted.width / size.width
+                    scaleY = lifted.height / size.height
+                }
             }.background(colors.secondaryContainer.copy(alpha = if (pane != null) 0.86f else 1f), CircleShape).border(1.dp, edge, CircleShape),
         )
         val items = @Composable {
