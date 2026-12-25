@@ -6,6 +6,7 @@ import AppKit
 import Foundation
 import Observation
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Keeps the icons of the phone's apps on disk.
 ///
@@ -35,9 +36,11 @@ final class IconCache: ObservableObject {
     // A waiting row must keep observing its slot even under cache pressure.
     private var pending: [String: Slot] = [:]
     private let images = NSCache<NSString, Slot>()
+    private let macIcons = NSCache<NSString, NSData>()
 
     private init() {
         images.totalCostLimit = 8 * 1024 * 1024
+        macIcons.totalCostLimit = 1024 * 1024
         let base = Store.folder.appendingPathComponent("icons", isDirectory: true)
         directory = base
         // Application Support ignores HOME: a demo run reads the real icons but writes nothing.
@@ -88,9 +91,8 @@ final class IconCache: ObservableObject {
         return nil
     }
 
-    /// A folder with this app's icon under the name scrcpy looks for, drawn in the shape and with
-    /// the margin of a Mac app icon; nil while the phone has not sent one.
-    func dockIconFolder(for pkg: String) -> URL? {
+    /// This app's icon in the shape and with the margin of a Mac app icon; nil while the phone has not sent one.
+    private func macBitmap(for pkg: String) -> NSBitmapImageRep? {
         let side = 256, inset = 25.0
         guard let icon = image(for: pkg),
               let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side,
@@ -103,6 +105,24 @@ final class IconCache: ObservableObject {
         NSBezierPath(cgPath: RoundedRectangle(cornerRadius: rect.width * 0.225, style: .continuous).path(in: rect).cgPath).addClip()
         icon.draw(in: rect)
         NSGraphicsContext.restoreGraphicsState()
+        return bitmap
+    }
+
+    /// The same as an .icns file, for a notification helper (AppBanners).
+    func macIcon(for pkg: String) -> Data? {
+        if let icon = macIcons.object(forKey: pkg as NSString) { return icon as Data }
+        let file = NSMutableData()
+        guard let image = macBitmap(for: pkg)?.cgImage,
+              let icns = CGImageDestinationCreateWithData(file, UTType.icns.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(icns, image, nil)
+        guard CGImageDestinationFinalize(icns) else { return nil }
+        macIcons.setObject(file, forKey: pkg as NSString, cost: file.length)
+        return file as Data
+    }
+
+    /// A folder with the icon under the name scrcpy looks for.
+    func dockIconFolder(for pkg: String) -> URL? {
+        guard let bitmap = macBitmap(for: pkg) else { return nil }
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("andromac-dock/\(url(for: pkg).deletingPathExtension().lastPathComponent)", isDirectory: true)
         do {
@@ -145,6 +165,7 @@ final class IconCache: ObservableObject {
             }
         }
         missing.remove(pkg)
+        macIcons.removeObject(forKey: pkg as NSString)
     }
 
     /// A session ended: a request that phone never answered may be asked again next session
@@ -158,6 +179,7 @@ final class IconCache: ObservableObject {
     func clear() {
         objectWillChange.send() // All rows must subscribe to fresh slots after reset.
         images.removeAllObjects()
+        macIcons.removeAllObjects()
         pending.removeAll()
         requested.removeAll()
         missing.removeAll()

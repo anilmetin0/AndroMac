@@ -153,6 +153,11 @@ final class NotificationHistory: ObservableObject {
         entries.first { $0.id == id }?.image
     }
 
+    /// The app of an entry already shown for this notification key, if any.
+    func package(forID id: String) -> String? {
+        entries.first { $0.id == id }?.pkg
+    }
+
     /// Thumbnail workers need only the immutable image directory and the store's locked key.
     nonisolated func imageData(named name: String?) -> Data? {
         guard let url = name.flatMap(imageURL(named:)), let key = Store.shared.historyKey else { return nil }

@@ -802,3 +802,6 @@
 "Which apps, and how much of each" = "Hangi uygulamadan ne kadarının geleceği";
 
 "Drop to send" = "Göndermek için bırak";
+
+"Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app." = "Gmail’den gelenler Gmail adıyla, ayrı bir grupta görünür. macOS her uygulama için bir kez izin ister.";
+"Show each app under its own name" = "Her uygulamayı kendi adıyla göster";

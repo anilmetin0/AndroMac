@@ -278,6 +278,7 @@ macos/                             Swift package, swift-tools 6.2, macOS 14+, ir
   scripts/measure-panel.py, measure-text.swift
                                    measure the panel's layout and the text code (docs/PERF.md)
   ShareExtension/                  Send to Android in Finder's Share menu
+  BannerHelper/                    shows a phone app's notifications under that app's own name
   WidgetExtension/                 the battery widget; only in builds signed with a Developer ID
   Resources/                       Info.plist, en.lproj and tr.lproj, make-icon.swift
   Sources/AndroMacKit/             platform-free: Crypto, Session, Wire, Version, FileNames,

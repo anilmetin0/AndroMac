@@ -450,8 +450,11 @@ final class AppState: ObservableObject {
         LiveActivities.shared.clear()
         IconCache.shared.clear()
         Task {
+            // Beside it, not before it: the phones are cut off at once.
+            async let cleared: Void = AppBanners.shared.clear()
             for id in ids { await Server.shared.hangUp(id, forgotten: true) }
             await Server.shared.stop()
+            await cleared
             await Server.shared.start()
         }
     }

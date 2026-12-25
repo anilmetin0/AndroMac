@@ -35,6 +35,10 @@ if [[ -d vendor/scrcpy ]]; then
     cp ../THIRD-PARTY-NOTICES.md licenses/*.txt "$APP/Contents/Resources/Licenses/"
 fi
 
+# Shows a phone app's notifications under that app's own name (AppBanners.swift).
+swiftc -O -swift-version 6 -target "$(uname -m)-apple-macos14.0" -module-name AndroMacBanner \
+    BannerHelper/main.swift Sources/AndroMacKit/AppBanner.swift -o "$APP/Contents/MacOS/AndroMacBanner"
+
 # Version: CI supplies it (ANDROMAC_VERSION=1.0.0, ANDROMAC_BUILD=42, ANDROMAC_COMMIT=abc1234);
 # locally it is the VERSION file, build 1, and the commit reads "local", as on Android.
 PLIST="$APP/Contents/Info.plist"
@@ -145,7 +149,7 @@ else
 fi
 [[ -n "${CODESIGN_KEYCHAIN:-}" ]] && SIGN+=(--keychain "$CODESIGN_KEYCHAIN")
 # Nested executables first: the bundle's signature seals them as they are.
-for helper in "$APP/Contents/MacOS/scrcpy" "$APP/Contents/MacOS/adb"; do
+for helper in "$APP/Contents/MacOS/scrcpy" "$APP/Contents/MacOS/adb" "$APP/Contents/MacOS/AndroMacBanner"; do
     [[ -f "$helper" ]] && "${SIGN[@]}" "$helper"
 done
 "${SIGN[@]}" --entitlements ShareExtension/entitlements.plist "$EXTENSION"

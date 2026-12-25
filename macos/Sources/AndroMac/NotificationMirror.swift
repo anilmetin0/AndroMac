@@ -27,6 +27,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     private let center = UNUserNotificationCenter.current()
     private var categories: [String: UNNotificationCategory] = [:]
+    /// A notification is answered once.
+    private var usedTickets = Set<Data>()
 
     func bootstrap() {
         center.delegate = self
@@ -157,13 +159,37 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.userInfo["app"] = app
         if call { content.userInfo["call"] = true }
 
-        // A category is ALWAYS registered: even with no actions we still offer "Mute".
-        content.categoryIdentifier = registerCategory(
+        let buttons = Self.buttons(
             for: privateBanner ? [] : actions, link: link != nil, code: !privateBanner && code != nil, window: window,
             // A call shows all of its buttons: the first alone is Decline.
             direct: !Store.shared.bannerMenu && !call
         )
+        // A category is ALWAYS registered: even with no actions we still offer "Mute".
+        content.categoryIdentifier = registerCategory(buttons)
+        content.userInfo["category"] = content.categoryIdentifier
 
+        let pictureData = privateBanner || redacted ? nil : image?.data ?? history.imageData(named: imageName)
+        let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
+        func picture() -> URL? {
+            pictureData.flatMap { data in pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) } }
+        }
+
+        // Under the app's own name where the user chose that and macOS lets it.
+        if !call, iconURL != nil, Store.shared.ownNames, AppBanners.shared.available, let key = Store.shared.historyKey,
+           let info = content.userInfo as? [String: Any],
+           let ticket = BannerTicket.seal(info, buttons: buttons, key: key) {
+            let banner = AppBanner(
+                id: historyID, title: content.title, body: content.body, thread: peer,
+                sound: content.sound == nil ? nil : Store.shared.alertSound, quiet: silent || quiet, picture: picture()?.path,
+                category: content.categoryIdentifier, buttons: buttons, send: String(localized: "Send"), ticket: ticket)
+            if AppBanners.shared.show(banner, pkg: pkg, label: app, otherwise: { [self] in present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture()) }) { return }
+            if let unused = banner.picture { try? FileManager.default.removeItem(atPath: unused) }
+        }
+        present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture())
+    }
+
+    /// Shows it under AndroMac's name.
+    private func present(_ content: UNMutableNotificationContent, id: String, pkg: String, iconURL: URL?, picture: URL?) {
         // Where macOS lets this build put the phone app's icon in place of AndroMac's, the picture
         // has the right side for itself; elsewhere the icon goes there when there is no picture.
         let sender = Self.showsSender ? iconURL.flatMap { try? Data(contentsOf: $0) } : nil
@@ -172,11 +198,6 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // attachment cannot be built) — otherwise every notification would leave a file in /tmp.
         // The picture is decrypted into that temporary file only; UserNotifications needs a file.
         var temporaryFile: URL?
-        let pictureData = privateBanner || redacted ? nil : image?.data ?? history.imageData(named: imageName)
-        let pictureExtension = image?.fileExtension ?? imageName.map { ($0 as NSString).pathExtension }
-        let picture = pictureData.flatMap { data in
-            pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) }
-        }
         let icon = picture != nil || sender != nil ? nil : iconURL.flatMap(Self.temporaryCopy(of:))
         if let copy = picture ?? icon {
             if let attachment = try? UNNotificationAttachment(identifier: "image", url: copy) {
@@ -189,7 +210,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         let iconToRemove = temporaryFile
         let shown = sender.flatMap { Self.content(content, sentBy: pkg, icon: $0) } ?? content
-        center.add(UNNotificationRequest(identifier: historyID, content: shown, trigger: nil)) { error in
+        center.add(UNNotificationRequest(identifier: id, content: shown, trigger: nil)) { error in
             if let error { NSLog("AndroMac: could not present the notification — %@", error.localizedDescription) }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
@@ -249,6 +270,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// Dismissed on the phone — remove it on the Mac too.
     func remove(_ id: String, from peer: String) {
         let identifier = Self.identifier(id, peer: peer)
+        AppBanners.shared.remove(identifier, pkg: NotificationHistory.shared.package(forID: identifier))
         NotificationHistory.shared.markInactive(identifier)
         center.removeDeliveredNotifications(withIdentifiers: [identifier])
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
@@ -275,20 +297,30 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: categories
 
-    /// A UNNotificationCategory has to be registered in advance. Since the action list differs per
-    /// app, we use an identifier derived from its signature and register it on demand.
-    ///
     /// macOS shows a single action as a button under the pointer and gathers several under Options.
     /// With `direct` the banner gets the one it is most likely wanted for, as Messages has Reply:
     /// the code, the answer, or the first that deletes nothing. A click on the banner opens the
     /// notification with all of them.
-    private func registerCategory(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool, direct: Bool) -> String {
-        let single = direct && (code || NotificationAction.oneClick(actions) != nil)
+    private static func buttons(for actions: [NotificationAction], link: Bool, code: Bool, window: Bool, direct: Bool) -> [AppBanner.Button] {
+        var buttons: [AppBanner.Button] = code
+            ? [.init(id: fillIdentifier, title: String(localized: "Fill code")), .init(id: codeIdentifier, title: String(localized: "Copy code"))]
+            : []
+        buttons += actions.map { .init(id: "a\($0.index)", title: $0.title, kind: $0.reply ? .reply : $0.deletes ? .delete : .plain) }
+        if link { buttons.append(.init(id: linkIdentifier, title: String(localized: "Open link"))) }
+        if window { buttons.append(.init(id: windowIdentifier, title: String(localized: "Open in a Window"))) }
+        // Muting straight from the notification, as Notification Center offers it.
+        buttons.append(.init(id: muteHourIdentifier, title: String(localized: "Mute for 1 Hour")))
+        buttons.append(.init(id: muteIdentifier, title: String(localized: "Turn Off Notifications"), kind: .delete))
+        // Sorted for this: the code's own button, else the phone's first.
+        return direct && (code || NotificationAction.oneClick(actions) != nil) ? Array(buttons.prefix(1)) : buttons
+    }
+
+    /// A UNNotificationCategory has to be registered in advance. Since the action list differs per
+    /// app, we use an identifier derived from its buttons and register it on demand.
+    private func registerCategory(_ buttons: [AppBanner.Button]) -> String {
         // The language and the build too: a category outlives the launch that registered it.
-        let signature = ([Bundle.main.preferredLocalizations.first ?? "", String(UpdateCheck.currentBuild)] + (single ? ["one"] : [])
-            + actions.map { ($0.reply ? "r" : $0.deletes ? "d" : "n") + "\($0.index):" + $0.title }
-            + (code ? ["code"] : []) + (link ? ["link"] : []) + (window ? ["window"] : []) + ["mute", "mute.hour"])
-            .joined(separator: "|")
+        let signature = ([Bundle.main.preferredLocalizations.first ?? "", String(UpdateCheck.currentBuild)]
+            + buttons.map { "\($0.kind.rawValue):\($0.id):\($0.title)" }).joined(separator: "|")
         let id = "am." + SHA256.hash(data: Data(signature.utf8))
             .prefix(8).lowercaseHex
         if categories[id] != nil { return id }
@@ -296,41 +328,15 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // A notification still on screen with a dropped category loses only its buttons.
         if categories.count >= 64 { categories.removeAll() }
 
-        var unActions: [UNNotificationAction] = code
-            // Neither brings AndroMac forward: the field being filled keeps the keyboard.
-            ? [UNNotificationAction(identifier: Self.fillIdentifier, title: String(localized: "Fill code"), options: []),
-               UNNotificationAction(identifier: Self.codeIdentifier, title: String(localized: "Copy code"), options: [])]
-            : []
-        unActions += actions.map { a in
-            a.reply
+        // None brings AndroMac forward: a field being filled with a code keeps the keyboard.
+        let actions = buttons.map { button in
+            button.kind == .reply
                 ? UNTextInputNotificationAction(
-                    identifier: "a\(a.index)", title: a.title, options: [],
+                    identifier: button.id, title: button.title, options: [],
                     textInputButtonTitle: String(localized: "Send"), textInputPlaceholder: "")
-                : UNNotificationAction(identifier: "a\(a.index)", title: a.title, options: a.deletes ? [.destructive] : [])
+                : UNNotificationAction(identifier: button.id, title: button.title, options: button.kind == .delete ? [.destructive] : [])
         }
-        if link {
-            unActions.append(UNNotificationAction(identifier: Self.linkIdentifier,
-                                                  title: String(localized: "Open link"), options: []))
-        }
-        if window {
-            unActions.append(UNNotificationAction(identifier: Self.windowIdentifier,
-                                                  title: String(localized: "Open in a Window"), options: []))
-        }
-        // Muting straight from the notification, as Notification Center offers it.
-        unActions.append(
-            UNNotificationAction(identifier: Self.muteHourIdentifier,
-                                 title: String(localized: "Mute for 1 Hour"), options: [])
-        )
-        unActions.append(
-            UNNotificationAction(identifier: Self.muteIdentifier,
-                                 title: String(localized: "Turn Off Notifications"),
-                                 options: [.destructive])
-        )
-        categories[id] = UNNotificationCategory(
-            // Sorted for this: the code's own button, else the phone's first.
-            identifier: id, actions: single ? Array(unActions.prefix(1)) : unActions, intentIdentifiers: [],
-            options: []
-        )
+        categories[id] = UNNotificationCategory(identifier: id, actions: actions, intentIdentifiers: [], options: [])
         center.setNotificationCategories(Set(categories.values).union([BluetoothCalls.notificationCategory]))
         return id
     }
@@ -351,20 +357,51 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        let userInfo = response.notification.request.content.userInfo
+        let request = response.notification.request
+        await answer(response.actionIdentifier, typed: (response as? UNTextInputNotificationResponse)?.userText,
+                     userInfo: request.content.userInfo, id: request.identifier, shown: request.content)
+    }
+
+    /// The answer to a notification shown under the phone app's own name (AppBanners). Any program can
+    /// open such a link, so only a ticket this Mac has sealed counts.
+    func answered(_ url: URL, attempts: Int = 120) {
+        let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let typed = parts.first { $0.name == "reply" }?.value
+        // The answer has started AndroMac, and the key is not there yet: a reply must not be lost.
+        guard let key = Store.shared.historyKey else {
+            guard attempts > 0 else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(500))
+                answered(url, attempts: attempts - 1)
+            }
+            return
+        }
+        guard let ticket = parts.first(where: { $0.name == "ticket" })?.value,
+              let action = parts.first(where: { $0.name == "action" })?.value,
+              let info = BannerTicket.open(ticket, action: action, typed: typed != nil, key: key),
+              let sealed = Data(base64Encoded: ticket), usedTickets.insert(sealed).inserted else { return }
+        let content = UNMutableNotificationContent()
+        content.title = info["app"] as? String ?? ""
+        content.categoryIdentifier = info["category"] as? String ?? ""
+        content.userInfo = info
+        let id = Self.identifier(info["id"] as? String ?? "", peer: info["peer"] as? String ?? "")
+        Task { await answer(action == BannerTicket.open ? UNNotificationDefaultActionIdentifier : action, typed: typed, userInfo: info, id: id, shown: content) }
+    }
+
+    nonisolated(nonsending) private func answer(_ action: String, typed: String?, userInfo: [AnyHashable: Any], id requestID: String, shown: UNNotificationContent) async {
         await MainActor.run { Self.lastClick = Date() }
         let id = userInfo["id"] as? String ?? ""
         let pkg = userInfo["pkg"] as? String ?? ""
         let peer = userInfo["peer"] as? String ?? ""
 
         if let token = userInfo["callToken"] as? String {
-            await BluetoothCalls.shared.notificationAction(response.actionIdentifier, token: token)
+            await BluetoothCalls.shared.notificationAction(action, token: token)
             return
         }
 
         // "AndroMac was updated" (UpdateCheck): a click shows what is new in it.
         if userInfo["updated"] as? Bool == true {
-            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+            if action == UNNotificationDefaultActionIdentifier {
                 await MainActor.run {
                     if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
                     else { AppState.shared.showMainWindow(.setting(.updates)) }
@@ -375,7 +412,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         // "AndroMac … is available" (UpdateCheck): a click opens the update window.
         if userInfo["updateAvailable"] as? Bool == true {
-            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+            if action == UNNotificationDefaultActionIdentifier {
                 await MainActor.run {
                     if let release = UpdateCheck.shared.available { UpdateWindow.show(release) }
                     else { AppState.shared.showMainWindow(.setting(.updates)) }
@@ -387,7 +424,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // "File received" (FileTransfer): a click reveals the file in Finder, it is never opened.
         // "file" is a banner posted before files were batched.
         if let paths = userInfo["files"] as? [String] ?? (userInfo["file"] as? String).map({ [$0] }) {
-            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+            if action == UNNotificationDefaultActionIdentifier {
                 await MainActor.run {
                     NSWorkspace.shared.activateFileViewerSelecting(paths.map { URL(fileURLWithPath: $0) })
                 }
@@ -395,7 +432,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
-        switch response.actionIdentifier {
+        switch action {
         case Self.codeIdentifier:
             // Onto the Mac clipboard only: restore keeps it from going back to the phone and out of
             // the clipboard history.
@@ -442,17 +479,15 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         case let identifier where identifier.hasPrefix("a"):
             guard let index = Int(identifier.dropFirst()) else { return }
             var msg: [String: Any] = ["t": "notification_action", "id": id, "action": index]
-            let typed = (response as? UNTextInputNotificationResponse)?.userText
             if let typed { msg["reply"] = typed }
             guard await !Server.shared.send(msg, to: peer) else { return }
             // The phone is away: the banner comes back with what was typed, and its Reply works again.
-            let request = response.notification.request
-            let again = request.content.mutableCopy() as! UNMutableNotificationContent
+            let again = shown.mutableCopy() as! UNMutableNotificationContent
             again.subtitle = String(localized: "Could not send the action. Reconnect your phone and try again.")
-            if let typed { again.body = "“\(typed)”\n" + again.body }
+            if let typed { again.body = again.body.isEmpty ? "“\(typed)”" : "“\(typed)”\n" + again.body }
             again.attachments = []
             again.userInfo["silent"] = false
-            do { try await center.add(UNNotificationRequest(identifier: request.identifier, content: again, trigger: nil)) }
+            do { try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: requestID, content: again, trigger: nil)) }
             catch { NSLog("AndroMac: %@", error.localizedDescription) }
 
         default:
