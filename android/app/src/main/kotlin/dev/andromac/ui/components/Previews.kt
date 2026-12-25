@@ -6,7 +6,6 @@ package dev.andromac.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -29,10 +28,10 @@ private fun ComponentsPreview() {
                     CardState("MacBook Pro", "Offline", LocalStatusColors.current.idle, null, "Connect now"),
                     onPrimary = {},
                 )
-                Row(Modifier.padding(vertical = AndroMacSpacing.l)) {
-                    ActionTile("Clipboard", R.drawable.ic_clipboard, {}, Modifier.weight(1f).padding(end = AndroMacSpacing.s))
-                    ActionTile("Files", R.drawable.ic_file, {}, Modifier.weight(1f), enabled = false)
-                }
+                TilePair(
+                    TileAction("Clipboard", R.drawable.ic_clipboard) {}, TileAction("Files", R.drawable.ic_file, enabled = false) {},
+                    Modifier.padding(vertical = AndroMacSpacing.l),
+                )
                 GroupCard {
                     item { SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell) }
                     item { NavRow("Clipboard", subtitle = "Auto-paste", icon = R.drawable.ic_clipboard, onClick = {}) }

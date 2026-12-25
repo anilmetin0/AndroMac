@@ -33,8 +33,8 @@
         android:icon="@drawable/shortcut_control"
         android:shortcutShortLabel="@string/control_title">
         <intent
-            android:action="android.intent.action.VIEW"
+            android:action="dev.andromac.CONTROL"
             android:targetPackage="dev.andromac.debug"
-            android:targetClass="dev.andromac.ui.MacControlActivity" />
+            android:targetClass="dev.andromac.ui.HomeActivity" />
     </shortcut>
 </shortcuts>

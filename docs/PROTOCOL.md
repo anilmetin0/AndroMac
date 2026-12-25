@@ -1019,7 +1019,7 @@ These rules are part of the protocol, and both implementations must follow them:
 7. App icons are sent once per package for their lifetime (`icon_request` / `app_icon`). A
    notification's picture (`img`) goes only for the full tier, only when it changed for that
    notification, and never above 96 KiB.
-8. Sending a notification is delayed by 100 ms, and by 300 ms while it is being updated faster than
+8. Sending a notification is delayed by 60 ms, and by 300 ms while it is being updated faster than
    that. Apps can update a notification several times per second (download percentage, a "typing"
    indicator). Repeats inside the window collapse into a single send, and anything deleted before the
    window closes is never sent.

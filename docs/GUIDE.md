@@ -451,7 +451,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files and the **Live activities** and **Media** switches. **General**: Language (Android 13 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
+| Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files and the **Live activities** and **Media** switches. **General**: Language (Android 13 and later), Theme (Android 12 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The **Clipboard** tab. The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. **Show all** opens a long text in place, and **Open link** opens the web address in it. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. The phone always reconnects by itself. Addresses are in Connection help. |
@@ -465,6 +465,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Calls | **Recent calls and contacts** for the Mac's Calls page (off by default), and the two accesses: call log and contacts for those lists, Nearby devices to talk through the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Away from home | Whether the Mac can be reached from anywhere, and the three steps for a VPN of your own, each marked when it is done. See [Away from home](#away-from-home). |
 | Setup guide | The first-launch setup again. See [First launch](#first-launch). |
+| Theme | Same as the system, light or dark, for AndroMac alone. Android 12 and later. |
 | App icon | Navy, graphite or light. It changes when you leave AndroMac. Some launchers drop the home screen shortcut when it changes; add it again. |
 | Language | Android's per-app language picker, with English and Turkish. |
 

@@ -6,7 +6,6 @@ package dev.andromac.ui.main
 
 import android.content.res.Configuration
 import android.view.HapticFeedbackConstants
-import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,8 +15,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -79,6 +80,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -86,10 +88,10 @@ import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
-import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.LocalTabBarRoom
-import dev.andromac.ui.components.compactTextLayout
+import dev.andromac.ui.components.TileAction
+import dev.andromac.ui.components.TilePair
 import dev.andromac.ui.theme.AndroMacSpacing
 import java.text.NumberFormat
 import kotlin.math.roundToInt
@@ -212,9 +214,16 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                         Controls(state)
                         PadOrNotice(state, Modifier)
                     }
-                    else -> {
-                        Pad(Modifier.weight(1f))
-                        if (typing && state.pointer) Keyboard() else Controls(state)
+                    // The trackpad takes what the controls leave; on a small screen or with large text they
+                    // scroll before it gets too small to point with.
+                    else -> BoxWithConstraints(Modifier.weight(1f)) {
+                        val left = (maxHeight - 160.dp - AndroMacSpacing.m).coerceAtLeast(0.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                            Pad(Modifier.weight(1f))
+                            Column(Modifier.heightIn(max = left).verticalScroll(rememberScrollState()), Arrangement.spacedBy(AndroMacSpacing.m)) {
+                                if (typing && state.pointer) Keyboard() else Controls(state)
+                            }
+                        }
                     }
                 }
             }
@@ -297,6 +306,8 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                 Text(
                     stringResource(R.string.control_trackpad_help), Modifier.padding(AndroMacSpacing.l),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                    // Large text shrinks before the pad cuts it off.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.bodySmall.fontSize),
                 )
             }
         }
@@ -322,13 +333,10 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             }
             block { Volume(state) }
         }
-        FlowRow(
-            maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
-            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
-        ) {
-            ActionTile(stringResource(R.string.control_display_off), R.drawable.ic_bedtime, { send("display_off") }, Modifier.weight(1f))
-            ActionTile(stringResource(R.string.control_lock), R.drawable.ic_lock, { send("lock") }, Modifier.weight(1f))
-        }
+        TilePair(
+            TileAction(stringResource(R.string.control_display_off), R.drawable.ic_bedtime) { send("display_off") },
+            TileAction(stringResource(R.string.control_lock), R.drawable.ic_lock) { send("lock") },
+        )
     }
 
     /** The Mac's own volume, whatever plays there: named and with its value, so it is not taken for the song's. */
