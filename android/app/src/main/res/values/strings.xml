@@ -53,6 +53,9 @@
     <string name="onboarding_recommended_body">Android can close AndroMac in the background to save power</string>
     <string name="onboarding_optional_title">Optional</string>
     <string name="onboarding_optional_body">Turn on only what you’ll use</string>
+    <string name="onboarding_choices_title">Your choices</string>
+    <string name="onboarding_choices_body">You can change them later in Settings</string>
+    <string name="onboarding_choices_locked">Notifications are not sent to the Mac while you use the phone</string>
     <string name="onboarding_connect_title">Connect to your Mac</string>
 
     <!-- help screen -->
@@ -176,7 +179,7 @@
     <string name="help_away">Away from home</string>
     <string name="help_away_steps">At home, turn on Settings → Phones → Reach this Mac from anywhere on the Mac and let the phone connect once. After that it finds the Mac on mobile data or another Wi-Fi. If you use your own VPN instead and the phone cannot connect, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac’s address.</string>
     <string name="settings_advanced">Advanced</string>
-    <string name="settings_media_note">Control playback from Mac</string>
+    <string name="settings_media_note">Songs from this phone on the Mac, and the Mac’s in this phone’s player</string>
     <string name="settings_live">Live activities</string>
     <string name="settings_live_note">Timers, recordings, routes, workouts and deliveries</string>
     <string name="settings_battery_note">On the Mac</string>
@@ -186,9 +189,8 @@
     <string name="calls_intro">Answering from the Mac works without these.</string>
     <string name="calls_enable">Recent calls and contacts</string>
     <string name="calls_enable_note">On the Mac’s Calls page</string>
-    <string name="version_mismatch_title">Versions differ</string>
-    <string name="version_mismatch_mac_older">%1$s runs AndroMac %2$s. Tap to update it on the Mac</string>
-    <string name="version_mismatch_phone_older">The Mac runs a newer AndroMac. Tap to update this phone</string>
+    <string name="version_mismatch_mac">Update AndroMac on your Mac</string>
+    <string name="version_mismatch_phone">Update AndroMac on this phone</string>
     <string name="version_mismatch_sent">Update started on the Mac</string>
     <string name="update_card_title">Update available</string>
     <string name="update_card_body">AndroMac %1$s · tap to install</string>
@@ -522,6 +524,9 @@
     <string name="control_trackpad_help">Drag to move, tap to click. Two fingers scroll or right-click. Tap, then drag to hold.</string>
     <string name="control_trackpad_off">Trackpad and keyboard are off</string>
     <string name="control_trackpad_off_note">Turn them on once on the Mac, in AndroMac’s settings under Screen &amp; control</string>
+    <string name="control_trackpad_ask">One permission is left on the Mac</string>
+    <string name="control_trackpad_ask_note">On the Mac, press Allow beside Control this Mac. The window that opens shows the steps.</string>
+    <string name="channel_mac_player">Playing on the Mac</string>
     <string name="control_open_mac">Show on Mac</string>
     <string name="control_off">This Mac does not allow control from the phone</string>
     <string name="control_volume">Mac volume</string>
@@ -546,7 +551,17 @@
     <string name="away_remote_off">Off. On the Mac, turn on Settings → Phones → Reach this Mac from anywhere, then let the phone connect once at home</string>
     <string name="away_remote_on">On. The phone finds the Mac by itself while the Mac is awake</string>
     <string name="away_remote_connected">Connected from another network</string>
-    <string name="away_remote_note">A service called iroh helps the two devices find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content.</string>
+    <string name="away_remote_ask">Also on mobile data and other Wi-Fi networks</string>
+    <string name="away_remote_waiting">Ready once the phone has connected at home. The Mac needs macOS 14.5 or later</string>
+    <string name="away_how">How it works</string>
+    <string name="away_how_keys">Encrypted from end to end</string>
+    <string name="away_how_keys_note">The keys are only on this phone and your Mac. The Mac turns away any phone that is not paired.</string>
+    <string name="away_how_path">Directly when it can</string>
+    <string name="away_how_path_note">The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh.</string>
+    <string name="away_how_server">What that server sees</string>
+    <string name="away_how_server_note">Both internet addresses, and when and how much is sent. Never the content.</string>
+    <string name="away_how_thanks">Thanks to iroh</string>
+    <string name="away_how_thanks_note">The open source project that makes this connection</string>
     <string name="away_vpn">Use your own VPN instead</string>
     <string name="away_step_app">A VPN on both devices</string>
     <string name="away_step_app_note">Install Tailscale on the phone and the Mac and sign in with the same account. Another VPN of yours works too.</string>

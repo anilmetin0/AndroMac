@@ -19,6 +19,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Base64
 import android.util.Log
+import dev.andromac.BuildConfig
 import dev.andromac.core.Link
 import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
@@ -188,7 +189,7 @@ class MediaBridge(context: Context, private val store: Store) {
         // A playing session wins; otherwise the first one carrying metadata. A single paused
         // session must show up too, so the user can resume it from the Mac.
         // An app on Off or Title only shows no more of what it plays than of its notifications.
-        val shown = sessions.filter { store.modeFor(it.packageName) == Store.MODE_FULL }
+        val shown = sessions.filter { it.packageName != BuildConfig.APPLICATION_ID && store.modeFor(it.packageName) == Store.MODE_FULL }
         controller = shown.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
             ?: shown.firstOrNull { it.metadata != null }
         controller?.registerCallback(callback, handler)

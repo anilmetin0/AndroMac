@@ -18,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
+    app:previewLayoutTiny="@layout/widget_preview_tiny"
+    app:previewLayoutWideSmall="@layout/widget_preview_tiny"
     app:widgetSize="tiny|small|wideSmall|medium|large|extraLarge"
     app:widgetStyle="colorful"
     tools:targetApi="31" />

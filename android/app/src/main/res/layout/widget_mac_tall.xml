@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- The tall one: the buttons keep their height and the Mac gets the room. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:theme="@style/AppTheme">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <include
+            layout="@layout/widget_ring_box"
+            android:layout_width="64dp"
+            android:layout_height="64dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_name"
+                style="@style/WidgetName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_title"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/widget_status"
+                style="@style/WidgetStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/state_connected"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include
+        layout="@layout/widget_song"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginBottom="6dp" />
+
+    <include
+        layout="@layout/widget_actions"
+        android:layout_width="match_parent"
+        android:layout_height="96dp" />
+</LinearLayout>

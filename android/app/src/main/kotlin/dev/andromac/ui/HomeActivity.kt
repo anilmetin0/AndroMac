@@ -398,7 +398,7 @@ class HomeActivity : ComponentActivity() {
         val guide = if (paired) null else guideState()
         // Mobile data too, when the Mac has a way in from elsewhere, as the service dials it then.
         fun hasNetwork() = guide?.wifiOk ?: (lanIpv4() != null || hasVpn() ||
-            store.activeMac?.remote != null && getSystemService(ConnectivityManager::class.java).activeNetwork != null)
+            store.remoteMac != null && getSystemService(ConnectivityManager::class.java).activeNetwork != null)
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
         val dot = stateColor(state)
@@ -477,7 +477,7 @@ class HomeActivity : ComponentActivity() {
                 title = macName ?: getString(R.string.connection_title),
                 status = listOfNotNull(
                     status,
-                    (state as? Link.State.Connected)?.let { store.macBatteryLabel(it, includeName = false) },
+                    store.macBatteryLabel(state, includeName = false).takeIf { store.isPaired },
                 ).joinToString(" · "),
                 dot = dot,
                 detail = detail.ifEmpty { null }?.takeIf { it != macName },
@@ -514,8 +514,7 @@ class HomeActivity : ComponentActivity() {
         val mac = Link.macVersion ?: return null
         val me = currentVersion()
         if (mac.major == me.major && mac.minor == me.minor && mac.patch == me.patch) return null
-        return if (macIsOlder(mac)) getString(R.string.version_mismatch_mac_older, state.peerName, "${mac.major}.${mac.minor}.${mac.patch}")
-        else getString(R.string.version_mismatch_phone_older)
+        return getString(if (macIsOlder(mac)) R.string.version_mismatch_mac else R.string.version_mismatch_phone)
     }
 
     private fun hasMacs() = store.isPaired || store.savedMacs.isNotEmpty()

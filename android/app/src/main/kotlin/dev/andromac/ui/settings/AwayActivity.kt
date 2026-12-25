@@ -11,8 +11,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,14 +22,18 @@ import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.NetworkInfo
+import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
+import dev.andromac.feature.SettingsSync
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
+import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.ValueRow
+import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.hasVpn
 import dev.andromac.ui.setup.lanIpv4
 import dev.andromac.ui.theme.AndroMacSize
@@ -47,7 +51,7 @@ fun Context.awayState(store: Store): AwayState {
         ?.let { NetworkInfo.isOverlayAddress(it) && (it.address.size == 4 || host.startsWith("fd7a:115c:a1e0:")) } == true
     val last = store.lastEndpoint?.let(NetworkInfo::parseLastEndpoint)?.host
     return AwayState(
-        remote = mac?.remote != null,
+        remote = store.remoteMac != null,
         vpn = hasVpn(),
         // An address typed by hand counts: it may be a name only the VPN knows.
         macAddress = mac?.addresses?.addresses?.firstOrNull(::overlay) ?: mac?.manualAddress,
@@ -64,6 +68,7 @@ class AwayActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        onSharedChange(store) { state = awayState(store) }
         setAndroMacContent {
             val away = state ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.help_away), onBack = ::finish) {
@@ -71,20 +76,36 @@ class AwayActivity : ComponentActivity() {
                 item {
                     GroupCard {
                         item {
-                            ValueRow(
-                                stringResource(R.string.away_remote),
-                                stringResource(
-                                    when {
-                                        Link.isConnected && Link.isRemote -> R.string.away_remote_connected
-                                        away.remote -> R.string.away_remote_on
-                                        else -> R.string.away_remote_off
-                                    }
-                                ),
+                            val on = store.shared(SharedSetting.REMOTE).on
+                            val status = stringResource(
+                                when {
+                                    Link.isConnected && Link.isRemote -> R.string.away_remote_connected
+                                    away.remote -> R.string.away_remote_on
+                                    !store.sharesSettings -> R.string.away_remote_off
+                                    on -> R.string.away_remote_waiting
+                                    else -> R.string.away_remote_ask
+                                }
                             )
+                            // With several Macs each has its own switch, on the Mac.
+                            if (store.sharesSettings) SwitchRow(
+                                stringResource(R.string.away_remote), on, { SettingsSync.set(store, SharedSetting.REMOTE, it) }, subtitle = status,
+                            ) else ValueRow(stringResource(R.string.away_remote), status)
                         }
                     }
                 }
-                item { NoteText(stringResource(R.string.away_remote_note)) }
+                item { SectionHeader(stringResource(R.string.away_how)) }
+                item {
+                    GroupCard {
+                        item { ValueRow(stringResource(R.string.away_how_keys), stringResource(R.string.away_how_keys_note)) }
+                        item { ValueRow(stringResource(R.string.away_how_path), stringResource(R.string.away_how_path_note)) }
+                        item { ValueRow(stringResource(R.string.away_how_server), stringResource(R.string.away_how_server_note)) }
+                        item {
+                            NavRow(stringResource(R.string.away_how_thanks), subtitle = stringResource(R.string.away_how_thanks_note), outside = true) {
+                                view("https://www.iroh.computer")
+                            }
+                        }
+                    }
+                }
                 item { SectionHeader(stringResource(R.string.away_vpn)) }
                 item {
                     GroupCard {

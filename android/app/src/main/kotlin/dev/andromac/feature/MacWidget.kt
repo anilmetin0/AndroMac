@@ -72,6 +72,12 @@ class MacWidget : AppWidgetProvider() {
 
         private var watching = false
 
+        /** A button of the Mac's player, for a widget or a notification. */
+        internal fun press(context: Context, key: String): PendingIntent = PendingIntent.getBroadcast(
+            context, key.hashCode(), Intent(context, MacWidget::class.java).putExtra(EXTRA_KEY, key),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
         /**
          * The Mac tells what it plays only while a widget shows that and the screen is on: one message
          * for each change, none for its volume (PROTOCOL §5 `watch`).
@@ -126,7 +132,7 @@ class MacWidget : AppWidgetProvider() {
         private fun content(context: Context): Content {
             val store = Store(context)
             val state = Link.state as? Link.State.Connected
-            val battery = state?.macBattery?.takeIf { store.showMacBattery }
+            val battery = store.macBattery(Link.state).takeIf { store.isPaired }      // while the Mac is away, what it had last
             val status = when {
                 !store.isPaired -> context.getString(R.string.state_unpaired)
                 state != null -> store.macBatteryLabel(state, includeName = false) ?: context.getString(R.string.state_connected)
@@ -136,7 +142,7 @@ class MacWidget : AppWidgetProvider() {
             // One short word where there is little room: a long one would break in the middle.
             val short = when {
                 !store.isPaired -> context.getString(R.string.pair)
-                battery != null -> percent(context, battery.level)
+                state != null && battery != null -> percent(context, battery.level)
                 state == null && Link.restLeft > 0 -> context.getString(R.string.state_offline)
                 else -> status
             }
@@ -178,6 +184,7 @@ class MacWidget : AppWidgetProvider() {
                 WidgetSize.DOT, WidgetSize.RING, WidgetSize.DISC, WidgetSize.RING_NAME, WidgetSize.DISC_NAME -> R.layout.widget_mac_battery
                 WidgetSize.LINE, WidgetSize.LINE_WIDE, WidgetSize.BAR -> R.layout.widget_mac_line
                 WidgetSize.SQUARE, WidgetSize.SQUARE_SONG -> R.layout.widget_mac_square
+                WidgetSize.LARGE -> R.layout.widget_mac_tall
                 else -> R.layout.widget_mac
             },
         ).apply {
@@ -197,7 +204,7 @@ class MacWidget : AppWidgetProvider() {
                 }
             }
 
-            ring(content, size)
+            ring(context, content, size)
             // A narrow one has room for the name or for why there is no level.
             val narrow = size.narrow && (content.paired || size != WidgetSize.BAR)      // unpaired, it has no buttons
             val alone = narrow && !content.connected
@@ -213,7 +220,7 @@ class MacWidget : AppWidgetProvider() {
                 setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_SP, 15f)
                 setTextViewTextSize(R.id.widget_song_title, TypedValue.COMPLEX_UNIT_SP, 16f)
                 setTextViewTextSize(R.id.widget_song_artist, TypedValue.COMPLEX_UNIT_SP, 13f)
-            } else if (size in LEVEL_FIRST && content.battery != null) {
+            } else if (size in LEVEL_FIRST && content.battery != null && content.connected) {
                 setTextViewTextSize(if (level) R.id.widget_name else R.id.widget_status, TypedValue.COMPLEX_UNIT_SP, if (level) 20f else 22f)
             }
 
@@ -231,10 +238,7 @@ class MacWidget : AppWidgetProvider() {
                     Triple(R.id.widget_play, "play", R.string.control_play), Triple(R.id.widget_next, "next", R.string.control_next),
                 )) {
                     setContentDescription(id, context.getString(label))
-                    setOnClickPendingIntent(id, PendingIntent.getBroadcast(
-                        context, id, Intent(context, MacWidget::class.java).putExtra(EXTRA_KEY, key),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                    ))
+                    setOnClickPendingIntent(id, press(context, key))
                 }
             }
 
@@ -259,9 +263,10 @@ class MacWidget : AppWidgetProvider() {
             }
         }
 
-        private fun RemoteViews.ring(content: Content, size: WidgetSize) {
+        private fun RemoteViews.ring(context: Context, content: Content, size: WidgetSize) {
             fun show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
             val battery = content.battery
+            val charging = content.connected && battery?.charging == true
             val low = battery != null && battery.level <= LOW && !battery.charging
             // Whole for a Mac without a battery, empty for one that is not there.
             setProgressBar(if (low) R.id.widget_ring_low else R.id.widget_ring, 100, battery?.level ?: if (content.connected) 100 else 0, false)
@@ -273,14 +278,14 @@ class MacWidget : AppWidgetProvider() {
             show(R.id.widget_texts, !bare)
             show(R.id.widget_number, bare && battery != null)
             show(R.id.widget_icon, !bare || battery == null)
-            show(R.id.widget_bolt, battery?.charging == true && size != WidgetSize.DOT)
-            setImageViewResource(R.id.widget_icon, if (battery?.charging == true) R.drawable.ic_bolt else R.drawable.ic_laptop)
-            setTextViewText(R.id.widget_level, content.short)
+            show(R.id.widget_bolt, charging && size != WidgetSize.DOT)
+            setImageViewResource(R.id.widget_icon, if (charging) R.drawable.ic_bolt else R.drawable.ic_laptop)
+            setTextViewText(R.id.widget_level, battery?.let { percent(context, it.level) } ?: content.short)
             if (bare) setContentDescription(R.id.widget_ring_box, "${content.name}, ${content.status}")
 
             // Before Android 12 a widget cannot resize it, and the layout's own size stays.
             if (Build.VERSION.SDK_INT < 31) return
-            setFloat(R.id.widget_icon, "setAlpha", if (content.connected) 1f else 0.6f)
+            for (id in intArrayOf(R.id.widget_icon, R.id.widget_ring, R.id.widget_ring_low, R.id.widget_number)) setFloat(id, "setAlpha", if (content.connected) 1f else 0.6f)
             fun square(id: Int, dp: Float) {
                 setViewLayoutWidth(id, dp, TypedValue.COMPLEX_UNIT_DIP)
                 setViewLayoutHeight(id, dp, TypedValue.COMPLEX_UNIT_DIP)

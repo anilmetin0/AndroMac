@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,15 +52,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.feature.CallBridge
+import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.components.FeatureRow
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.settings.HelpActivity
+import dev.andromac.ui.settings.autoInstallUpdates
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
@@ -82,6 +88,7 @@ class OnboardingActivity : ComponentActivity() {
         REQUIRED(R.string.onboarding_required_title, R.string.onboarding_required_body, Permission.Kind.REQUIRED),
         RECOMMENDED(R.string.onboarding_recommended_title, R.string.onboarding_recommended_body, Permission.Kind.RECOMMENDED),
         OPTIONAL(R.string.onboarding_optional_title, R.string.onboarding_optional_body, Permission.Kind.OPTIONAL),
+        CHOICES(R.string.onboarding_choices_title, R.string.onboarding_choices_body),
         // The guide below the title says the rest.
         CONNECT(R.string.onboarding_connect_title, 0);
 
@@ -220,10 +227,39 @@ class OnboardingActivity : ComponentActivity() {
             if (s.kind != null) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { permissionRows(s.permissions, tick) } }
             }
+            if (s == Step.CHOICES) {
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) { Choices() }
+            }
             if (s == Step.CONNECT) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) {
                     ConnectionGuide(guide, onHelp = { startActivity(Intent(this@OnboardingActivity, HelpActivity::class.java)) }, showHeader = false)
                 }
+            }
+        }
+    }
+
+    /** What people have to decide for themselves; everything else has a default that suits most. */
+    @androidx.compose.runtime.Composable
+    private fun Choices() {
+        var remote by remember { mutableStateOf(store.shared(SharedSetting.REMOTE).on) }
+        var locked by remember { mutableStateOf(store.onlyWhenLocked) }
+        var updates by remember { mutableStateOf(autoInstallUpdates) }
+        GroupCard {
+            // The first Mac takes it over when it pairs. With several, each has its own switch.
+            if (store.savedMacs.size < 2) item {
+                SwitchRow(
+                    stringResource(R.string.away_remote), remote, { remote = it; SettingsSync.set(store, SharedSetting.REMOTE, it) },
+                    subtitle = stringResource(R.string.away_remote_ask), icon = R.drawable.ic_away,
+                )
+            }
+            item {
+                SwitchRow(
+                    stringResource(R.string.only_when_locked), locked, { locked = it; store.onlyWhenLocked = it },
+                    subtitle = stringResource(R.string.onboarding_choices_locked), icon = R.drawable.ic_bell,
+                )
+            }
+            if (!BuildConfig.FROM_PLAY) item {
+                SwitchRow(stringResource(R.string.update_auto), updates, { updates = it; autoInstallUpdates = it }, icon = R.drawable.ic_update)
             }
         }
     }

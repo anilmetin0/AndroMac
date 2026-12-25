@@ -48,6 +48,9 @@
     <string name="onboarding_recommended_body">Android, pil tasarrufu için AndroMac’i arka planda kapatabilir</string>
     <string name="onboarding_optional_title">İsteğe bağlı</string>
     <string name="onboarding_optional_body">Yalnızca kullanacaklarını aç</string>
+    <string name="onboarding_choices_title">Tercihlerin</string>
+    <string name="onboarding_choices_body">Sonradan Ayarlar’dan değiştirebilirsin</string>
+    <string name="onboarding_choices_locked">Telefonu kullanırken bildirimler Mac’e gönderilmez</string>
     <string name="onboarding_connect_title">Mac’ine bağlan</string>
 
     <!-- help screen -->
@@ -169,7 +172,7 @@
     <string name="help_away">Evden uzaktayken</string>
     <string name="help_away_steps">Evdeyken Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç ve telefon bir kez bağlansın. Sonra mobil veride ya da başka bir Wi-Fi’da Mac’i bulur. Bunun yerine kendi VPN’ini kullanıyorsan ve telefon bağlanamıyorsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac’in adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
-    <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
+    <string name="settings_media_note">Telefonda çalan Mac’te, Mac’te çalan telefonun oynatıcısında görünür</string>
     <string name="settings_live">Canlı etkinlikler</string>
     <string name="settings_live_note">Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimat</string>
     <string name="settings_battery_note">Mac’te</string>
@@ -179,9 +182,8 @@
     <string name="calls_intro">Mac’ten yanıtlamak için bunlar gerekmez.</string>
     <string name="calls_enable">Son aramalar ve kişiler</string>
     <string name="calls_enable_note">Mac’teki Aramalar sayfasında</string>
-    <string name="version_mismatch_title">Sürümler farklı</string>
-    <string name="version_mismatch_mac_older">%1$s AndroMac %2$s kullanıyor. Mac’te güncellemek için dokun</string>
-    <string name="version_mismatch_phone_older">Mac daha yeni bir AndroMac kullanıyor. Bu telefonu güncellemek için dokun</string>
+    <string name="version_mismatch_mac">Mac’teki AndroMac’i güncelle</string>
+    <string name="version_mismatch_phone">Bu telefondaki AndroMac’i güncelle</string>
     <string name="version_mismatch_sent">Mac’te güncelleme başlatıldı</string>
     <string name="update_card_title">Güncelleme var</string>
     <string name="update_card_body">AndroMac %1$s · kurmak için dokun</string>
@@ -510,6 +512,9 @@
     <string name="control_trackpad_help">İmleç için sürükle, tıklamak için dokun. İki parmakla kaydır ya da sağ tıkla. Basılı sürüklemek için önce dokun, sonra sürükle.</string>
     <string name="control_trackpad_off">Trackpad ve klavye kapalı</string>
     <string name="control_trackpad_off_note">Mac’te AndroMac’in Ekran ve kontrol ayarlarından bir kez aç</string>
+    <string name="control_trackpad_ask">Mac’te bir izin kaldı</string>
+    <string name="control_trackpad_ask_note">Mac’te Bu Mac’i kontrol et’in yanındaki İzin ver’e bas. Açılan pencere adımları gösterir.</string>
+    <string name="channel_mac_player">Mac’te çalan</string>
     <string name="control_open_mac">Mac’te göster</string>
     <string name="control_off">Bu Mac telefondan kontrole izin vermiyor</string>
     <string name="control_volume">Mac ses düzeyi</string>
@@ -534,7 +539,17 @@
     <string name="away_remote_off">Kapalı. Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç, sonra telefon evde bir kez bağlansın</string>
     <string name="away_remote_on">Açık. Mac uyanıkken telefon onu kendisi bulur</string>
     <string name="away_remote_connected">Başka bir ağdan bağlı</string>
-    <string name="away_remote_note">İki cihaz birbirini iroh adlı bir hizmetin yardımıyla bulur. Doğrudan yol yoksa şifreli veri onun sunucularından geçer. Sunucular iki tarafın internet adresini görür, içeriği göremez.</string>
+    <string name="away_remote_ask">Mobil veride ve başka Wi-Fi ağlarında da</string>
+    <string name="away_remote_waiting">Telefon evde bir kez bağlanınca hazır olur. Mac’te macOS 14.5 ya da sonrası gerekir</string>
+    <string name="away_how">Nasıl çalışır</string>
+    <string name="away_how_keys">Uçtan uca şifreli</string>
+    <string name="away_how_keys_note">Anahtarlar yalnızca bu telefonda ve Mac’inde. Mac, eşleşmemiş telefonu geri çevirir.</string>
+    <string name="away_how_path">Mümkünse doğrudan</string>
+    <string name="away_how_path_note">İki cihaz önce birbirine doğrudan ulaşmayı dener. Yol yoksa şifreli veri iroh’un bir sunucusundan geçer.</string>
+    <string name="away_how_server">O sunucu ne görür</string>
+    <string name="away_how_server_note">İki tarafın internet adresini, ne zaman ve ne kadar veri gittiğini görür. İçeriği göremez.</string>
+    <string name="away_how_thanks">iroh’a teşekkürler</string>
+    <string name="away_how_thanks_note">Bu bağlantıyı kuran açık kaynak proje</string>
     <string name="away_vpn">Bunun yerine kendi VPN’ini kullan</string>
     <string name="away_step_app">İki cihazda da VPN</string>
     <string name="away_step_app_note">Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.</string>

@@ -7,12 +7,15 @@ package dev.andromac.core
 import org.json.JSONObject
 
 /** The switches the phone and the Mac both have (PROTOCOL §5 `settings`): the name on the wire and the one stored here. */
-enum class SharedSetting(val wire: String, val pref: String) {
+enum class SharedSetting(val wire: String, val pref: String, val byDefault: Boolean = true) {
     NOTIFICATIONS("notifications", "sync_notifications"),
     CLIPBOARD("clipboard", "sync_clipboard"),
     MEDIA("media", "sync_media"),
     LIVE("live", "sync_live"),
     BATTERY("battery", "sync_battery"),
+    FILES("files", "file_transfer"),
+    /** The way in from other networks (§7), the one that has to be asked for. */
+    REMOTE("remote", "remote_access", byDefault = false),
 }
 
 /** [changed] is when the user last moved it, in ms; 0 if never. */

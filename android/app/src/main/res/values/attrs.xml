@@ -17,4 +17,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <flag name="large" value="0x10" />
         <flag name="extraLarge" value="0x20" />
     </attr>
+    <attr name="previewLayoutTiny" format="reference" />
+    <attr name="previewLayoutSmall" format="reference" />
+    <attr name="previewLayoutWideSmall" format="reference" />
+    <attr name="previewLayoutMedium" format="reference" />
+    <attr name="previewLayoutLarge" format="reference" />
 </resources>

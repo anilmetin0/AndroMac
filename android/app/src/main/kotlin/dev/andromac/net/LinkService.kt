@@ -45,6 +45,7 @@ import dev.andromac.feature.BluetoothPair
 import dev.andromac.feature.FindPhone
 import dev.andromac.feature.IconProvider
 import dev.andromac.feature.LauncherApps
+import dev.andromac.feature.MacPlayerCard
 import dev.andromac.feature.MacWidget
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.NotificationRelay
@@ -167,6 +168,7 @@ class LinkService : Service() {
     /** The widgets show the name, the battery, whether it is connected and the song; the Mac's volume calls this too. */
     private val widgetRefresh: (Link.State) -> Unit = {
         MacWidget.watchSong(this)
+        MacPlayerCard.refresh(this)
         val now = it to Link.macSong
         if (it !is Link.State.Connected || now != drawn) {
             drawn = now
@@ -258,6 +260,7 @@ class LinkService : Service() {
         Link.detach()
         Link.setState(Link.State.Stopped)
         Link.removeListener(widgetRefresh)
+        MacPlayerCard.refresh(this)
         super.onDestroy()
     }
 
@@ -547,12 +550,12 @@ class LinkService : Service() {
     }
 
     /** The Mac offers a way in from other networks, and this phone has one to go out on. */
-    private fun remoteReady() = store.activeMac?.remote != null &&
+    private fun remoteReady() = store.remoteMac != null &&
         getSystemService(ConnectivityManager::class.java).activeNetwork != null
 
     private fun remote(name: String): Dial? {
         if (!running || connectRequested || pairingRequested || !remoteReady()) return null
-        val mac = store.activeMac?.remote ?: return null
+        val mac = store.remoteMac ?: return null
         val socket = Remote.dial(this, mac, store.identity().first) ?: return null
         connection = BoundSocket(socket, null, remote = true)
         return Dial(socket, name)
@@ -700,6 +703,7 @@ class LinkService : Service() {
                 val state = Link.state as? Link.State.Connected ?: return
                 val battery = Protocol.readMacBattery(msg) ?: return
                 Link.setState(state.copy(macBattery = battery))
+                store.keepMacBattery(battery)
                 noteConnected()
             }
             Protocol.T_MAC_SYSTEM -> Link.macSystem = Protocol.readMacSystem(msg)
@@ -869,7 +873,7 @@ class LinkService : Service() {
         // Mobile data coming up matters only to [Remote].
         val internet = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                if (current == null && store.activeMac?.remote != null) onEvent()
+                if (current == null && store.remoteMac != null) onEvent()
             }
         }
         if (runCatching { cm.registerDefaultNetworkCallback(internet) }.isSuccess) netCallbacks += internet
@@ -879,6 +883,7 @@ class LinkService : Service() {
         val screen = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 MacWidget.watchSong(context)
+                MacPlayerCard.refresh(context)
                 if (intent.action == Intent.ACTION_SCREEN_OFF) return
                 // Connected: a battery report held back while the screen was off goes out now.
                 if (current != null) battery.flush()

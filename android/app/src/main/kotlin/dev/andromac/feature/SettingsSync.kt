@@ -45,8 +45,12 @@ object SettingsSync {
 
     private fun apply(setting: SharedSetting, on: Boolean) = when (setting) {
         SharedSetting.NOTIFICATIONS -> if (on) NotificationRelay.pushExisting() else Unit
-        SharedSetting.CLIPBOARD -> Unit        // read at every copy
-        SharedSetting.MEDIA -> MediaBridge.settingChanged()
+        SharedSetting.CLIPBOARD, SharedSetting.FILES -> Unit        // read at every copy and every file
+        SharedSetting.REMOTE -> Unit           // the Mac opens the way and says where it is
+        SharedSetting.MEDIA -> {
+            MediaBridge.settingChanged()
+            Link.setState(Link.state)          // the Mac's song in this phone's controls follows the same switch
+        }
         SharedSetting.LIVE -> NotificationRelay.liveChanged()
         SharedSetting.BATTERY -> BatteryReporter.settingChanged()
     }

@@ -45,7 +45,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 style="@style/WidgetStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/app_name" />
+                android:text="@string/widget_title" />
         </LinearLayout>
     </LinearLayout>
 

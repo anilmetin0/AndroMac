@@ -129,7 +129,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         }
         if (ui.versionMismatch != null) item(key = "mismatch", contentType = "mismatch") {
             GroupCard(Modifier.animateItem(placementSpec = placement), container = MaterialTheme.colorScheme.secondaryContainer) {
-                item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
+                item { NavRow(ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
         if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { block { Player(ui.track, ui.canPlay, ui.mustAsk, actions.onPlayer, actions.onSeek) } } }
