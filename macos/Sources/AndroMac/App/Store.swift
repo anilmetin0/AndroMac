@@ -349,6 +349,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "liveMusic") }
     }
 
+    /// Phones whose PIN the user would rather not give; Settings still takes it.
+    var unlockDeclined: [String] {
+        get { defaults.stringArray(forKey: "unlockDeclined") ?? [] }
+        set { write(newValue, "unlockDeclined") }
+    }
+
     /// The apps last opened from this Mac, newest first, as [package, name] by phone.
     var recentApps: [String: [[String]]] {
         get { defaults.dictionary(forKey: "recentApps") as? [String: [[String]]] ?? [:] }

@@ -82,6 +82,9 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür, yeniden bağlanınca düğmelerini korur.
 - Bültenler, fiyatlar, kart ve sipariş numaraları artık doğrulama kodu sayılmıyor.
 - Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
+- Kilitli telefonun ekranını açınca AndroMac kilidi de açmayı önerir. PIN'i bir kez gir, sonrasında Touch ID yeter.
+- Yavaş Wi-Fi'da telefonun ekranı geriden gelmez. AndroMac önce ağı ölçer, kaliteyi ona göre seçer.
+- Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
 - AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
 - Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanır.
 - Büyük dosya yavaş ağda bağlantıyı koparmaz, bekleyen dosyalar yeniden başlatmadan sonra da gider, bozulan ya da gönderilemeyen dosya bildirilir.

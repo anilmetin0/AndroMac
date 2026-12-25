@@ -1176,7 +1176,8 @@ struct NotificationRow: View {
             Image(systemName: "ellipsis")
                 .font(Theme.Font.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .frame(width: Theme.Size.capsule, height: Theme.Size.capsule)
+                // As tall as the buttons it stands beside.
+                .frame(width: Theme.Size.cardAction, height: Theme.Size.cardAction)
                 .contentShape(Rectangle())
                 .hoverCircle()
         }

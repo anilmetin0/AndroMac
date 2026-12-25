@@ -1211,8 +1211,6 @@ private struct UnlockSetting: View {
     /// Nil where the PIN has no safe place to be (`PhonePIN.isSaved`).
     @State private var saved: Bool?
     @State private var asking = false
-    @State private var secret = ""
-    @State private var failed = false
 
     var body: some View {
         Group {
@@ -1226,29 +1224,12 @@ private struct UnlockSetting: View {
             }
         }
         .onAppear { saved = PhonePIN.isSaved(for: phone.id) }
-        .sheet(isPresented: $asking, onDismiss: { secret = ""; failed = false }) {
-            VStack(alignment: .leading, spacing: Theme.Space.medium) {
-                Text("PIN or password of \(AppState.displayName(phone.name) ?? phone.name)").font(.headline)
-                Text("The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.")
-                    .font(Theme.Font.label).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                SecureField("PIN or password", text: $secret).textFieldStyle(.roundedBorder).onSubmit(save)
-                if failed { Text("It could not be saved. A PIN has at least 4 digits, and this Mac needs a password of its own.").font(Theme.Font.label).foregroundStyle(.red) }
-                HStack {
-                    Spacer()
-                    Button("Cancel", role: .cancel) { asking = false }.keyboardShortcut(.cancelAction)
-                    Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(secret.isEmpty)
-                }
+        .sheet(isPresented: $asking) {
+            PINForm(phone: phone.id, name: AppState.displayName(phone.name) ?? phone.name, cancel: "Cancel") { typed in
+                if typed != nil { saved = true }
+                asking = false
             }
-            .padding(Theme.Space.large)
-            .frame(width: 380)
         }
-    }
-
-    private func save() {
-        guard Scrcpy.unlockScript(secret) != nil, PhonePIN.save(secret, for: phone.id) else { failed = true; return }
-        saved = true
-        asking = false
     }
 }
 

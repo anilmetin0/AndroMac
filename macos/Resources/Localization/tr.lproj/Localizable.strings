@@ -656,7 +656,6 @@
 "Save the report" = "Raporu kaydet";
 "Show in Finder" = "Finder’da Göster";
 "Suggest an idea" = "Fikir öner";
-"The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "Telefonun kilit ekranını açan. Bu Mac’in anahtar zincirinde Touch ID arkasında durur, yalnızca bu telefona gönderilir. Bu Mac’in parolasını bilen biri de telefonu buradan açabilir.";
 "The report could not be saved." = "Rapor kaydedilemedi.";
 "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings." = "Kayıtlı PIN telefonun kilidini açmadı, AndroMac bu yüzden onu sildi. Telefonun kilidini penceresinde aç, sonra yeni PIN’i Ayarlar’a gir.";
 "The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
@@ -936,14 +935,12 @@
 "The files stay where they are." = "Dosyalar olduğu yerde kalır.";
 "The phone’s sound" = "Telefonun sesi";
 
-/* TODO translate */
 "Connect automatically" = "Otomatik bağlan";
 "Disconnected until you click Connect or restart AndroMac." = "Bağlan’a tıklayana ya da AndroMac’i yeniden açana kadar bağlanmaz.";
 "Stays off until you connect or restart AndroMac" = "Bağlanana ya da AndroMac’i yeniden açana kadar kapalı kalır";
 "The phone connects only when you click Connect" = "Telefon yalnızca Bağlan’a tıklayınca bağlanır";
 "The phone connects whenever this Mac is in reach" = "Bu Mac yakındayken telefon kendiliğinden bağlanır";
 
-/* TODO translate */
 "Action" = "Eylem";
 "All Apps" = "Tüm uygulamalar";
 "Check for Updates…" = "Güncellemeleri denetle…";
@@ -976,3 +973,8 @@
 "What the phone’s player should do" = "Telefondaki oynatıcının ne yapacağı";
 "What’s New" = "Yenilikler";
 "Whether the phone rings, vibrates or stays silent" = "Telefonun çalması, titremesi ya da sessiz kalması";
+
+"AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "AndroMac, telefonun ekranını burada her açışında Touch ID’den sonra bunu girer. Bu Mac’in anahtar zincirinde saklanır ve yalnız bu telefona gönderilir. Bu Mac’in parolasını bilen biri telefonu buradan açabilir.";
+"Unlock the phone from here" = "Telefonun kilidini buradan aç";
+
+"Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Wi-Fi şu an yavaş, bu yüzden görüntü daha düşük kalitede açıldı. 5 GHz ağda ya da USB kabloyla net ve akıcı olur.";

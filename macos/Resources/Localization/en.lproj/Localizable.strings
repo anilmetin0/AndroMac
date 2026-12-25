@@ -48,8 +48,8 @@
 "Alert me on low battery" = "Alert me on low battery";
 "Alert me when fully charged" = "Alert me when fully charged";
 "All" = "All";
-"All apps" = "All apps";
 "All Apps" = "All Apps";
+"All apps" = "All apps";
 "All the phone’s apps" = "All the phone’s apps";
 "Allow" = "Allow";
 "Allow access" = "Allow access";
@@ -71,6 +71,7 @@
 "AndroMac %@ is available" = "AndroMac %@ is available";
 "AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac can't update itself in this folder. Move it to Applications and try again.";
 "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself." = "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself.";
+"AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.";
 "AndroMac Help" = "AndroMac Help";
 "AndroMac is in the menu bar" = "AndroMac is in the menu bar";
 "AndroMac is not allowed to type yet" = "AndroMac is not allowed to type yet";
@@ -154,8 +155,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"clipboard" = "clipboard";
 "Clipboard" = "Clipboard";
+"clipboard" = "clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -267,8 +268,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -328,8 +329,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -352,8 +353,8 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"Media" = "Media";
 "media" = "media";
+"Media" = "Media";
 "Menu bar panel" = "Menu bar panel";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -372,8 +373,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"mute" = "mute";
 "Mute" = "Mute";
+"mute" = "mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -680,8 +681,8 @@
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
 "song" = "song";
-"Sound" = "Sound";
 "sound" = "sound";
+"Sound" = "Sound";
 "Sound Settings…" = "Sound Settings…";
 "Star on GitHub" = "Star on GitHub";
 "Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
@@ -729,7 +730,6 @@
 "The keys are only on this Mac and the phone. A phone that is not paired is turned away." = "The keys are only on this Mac and the phone. A phone that is not paired is turned away.";
 "The message is shown here." = "The message is shown here.";
 "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
-"The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.";
 "The open source project that makes this connection" = "The open source project that makes this connection";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.";
@@ -798,6 +798,7 @@
 "Two columns put the notifications beside the phone." = "Two columns put the notifications beside the phone.";
 "Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
+"Unlock the phone from here" = "Unlock the phone from here";
 "Unlock the phone when its screen opens here" = "Unlock the phone when its screen opens here";
 "unlock your phone" = "unlock your phone";
 "Unmute" = "Unmute";
@@ -858,4 +859,5 @@
 "Your password or Touch ID" = "Your password or Touch ID";
 "Your phone's battery is low" = "Your phone's battery is low";
 "Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";
+"Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.";
 "⌥B or right click" = "⌥B or right click";

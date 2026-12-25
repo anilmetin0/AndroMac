@@ -135,6 +135,10 @@ final class ScreenMirror: ObservableObject {
     private var launching: [String: String] = [:]
     /// What to say once the window that is starting is open.
     private var notes: [String: String] = [:]
+    /// What the Wi-Fi to a phone carried when its first window opened, in megabits a second.
+    private var links: [String: Double] = [:]
+    /// Phones whose slow Wi-Fi has been mentioned: once is enough.
+    private var slowSaid: Set<String> = []
     /// The adb server this app started, if it started one. adb daemonizes and outlives both scrcpy
     /// and AndroMac, keeping its USB and mDNS watchers and its link to the phone; one this app
     /// started is stopped when the last mirror ends. A server someone else started is left alone.
@@ -261,6 +265,10 @@ final class ScreenMirror: ObservableObject {
                 let secret = app == nil && !sound ? await pin(of: deviceID, serial: serial, tools: tools, proof: proof) : nil
                 if !sound { await wake(deviceID, serial: serial, tools: tools, mirror: app == nil) }
                 if let secret { await unlock(deviceID, with: secret) }
+                // Beside a window that is open it would measure what that one leaves, and disturb it.
+                if !sound, !sessions.values.contains(where: { $0.deviceID == deviceID }) {
+                    links[deviceID] = AdbOutput.isWireless(serial) ? await Self.speed(adb: tools.adb, serial: serial) : nil
+                }
                 // A phone's encoders do not change; an app window need not wait for them again.
                 if !sound, app == nil || capabilities[deviceID] == nil {
                     async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
@@ -345,13 +353,19 @@ final class ScreenMirror: ObservableObject {
     /// The saved PIN of a phone that is locked now. A locked phone whose screen is on goes to sleep
     /// first: it is unlocked only in the dark, with `Dark.hands` watching for somebody picking it up.
     private func pin(of deviceID: String, serial: String, tools: Tools, proof: LAContext) async -> String? {
-        guard PhonePIN.isSaved(for: deviceID) == true, dark[deviceID]?.locksItself != false,
+        guard let saved = PhonePIN.isSaved(for: deviceID), saved || !Store.shared.unlockDeclined.contains(deviceID),
+              dark[deviceID]?.locksItself != false,
               AdbOutput.isPrivate(serial, services: await Self.services(adb: tools.adb)),
               await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys window | grep -m1 -o isKeyguardShowing=true"],
                              timeout: .seconds(3)).out.contains("isKeyguardShowing=true") else { return nil }
         proof.localizedReason = String(localized: "unlock your phone", comment: "Touch ID prompt: “AndroMac” is trying to …")
-        guard let secret = await PhonePIN.read(for: deviceID, context: proof) else { return nil }
-        lastConfirmed = Date()
+        let phone = AppState.shared.devices.first { $0.id == deviceID }?.name ?? ""
+        let secret = saved ? await PhonePIN.read(for: deviceID, context: proof)
+            : await PINWindow.ask(for: deviceID, name: AppState.displayName(phone) ?? phone)
+        if !saved, secret == nil { Store.shared.unlockDeclined.append(deviceID) }
+        guard let secret else { return nil }
+        // Anybody can type something; only the saved PIN came out through Touch ID.
+        if saved { lastConfirmed = Date() }
         if dark[deviceID] == nil {
             _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"], timeout: .seconds(3))
             try? await Task.sleep(for: .milliseconds(300))
@@ -590,6 +604,13 @@ final class ScreenMirror: ObservableObject {
         let deviceID = session.deviceID
         let key = Self.key(deviceID, session.app, sound: session.sound)
         var quality = quality
+        if !session.sound {
+            let chosen = quality.mbps
+            quality = quality.fitted(to: links[deviceID], displayPixels: Self.displayPixels)
+            if quality.mbps < min(chosen, 16), slowSaid.insert(deviceID).inserted, notes[deviceID] == nil {
+                notes[deviceID] = String(localized: "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.")
+            }
+        }
         // The phone's panel is off already, and closing this window must not turn it on.
         if dark[deviceID] != nil { quality.screenOff = false }
         // Every window would play all of the phone's sound, one over the other.
@@ -823,6 +844,35 @@ final class ScreenMirror: ObservableObject {
             kill.cancel()
             let data = (try? Data(contentsOf: file)) ?? Data()
             return (process.terminationStatus, String(decoding: data, as: UTF8.self))
+        }.value
+    }
+
+    /// What reaches this Mac from the phone, tried for a second, in megabits a second; nil when nothing does.
+    private nonisolated static func speed(adb: URL, serial: String) async -> Double? {
+        await Task.detached {
+            let process = Process(), output = Pipe()
+            process.executableURL = adb
+            // Random, so that nothing on the way can squeeze it.
+            process.arguments = ["-s", serial, "exec-out", "timeout 2 dd if=/dev/urandom bs=32768 2>/dev/null"]
+            process.standardOutput = output
+            process.standardError = FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
+            guard (try? process.run()) != nil else { return nil }
+            defer { process.terminate() }
+            guard !output.fileHandleForReading.availableData.isEmpty else { return nil }
+            // The best quarter of the second: the connection starts slowly, and so does a phone that slept.
+            var best = 0.0
+            for _ in 0..<4 {
+                let start = ContinuousClock.now
+                var bytes = 0
+                while start.duration(to: .now) < .milliseconds(250) {
+                    let data = output.fileHandleForReading.availableData
+                    if data.isEmpty { return nil }
+                    bytes += data.count
+                }
+                best = max(best, Double(bytes) * 8 / 1_000_000 / start.duration(to: .now).seconds)
+            }
+            return best
         }.value
     }
 
