@@ -37,6 +37,11 @@ enum SingleInstance {
         if !running {
             for left in NSRunningApplication.runningApplications(withBundleIdentifier: id)
             where left.executableURL?.standardizedFileURL == mirror { kill(left.processIdentifier, SIGTERM) }
+            // And what watches the phone's touchscreen (`ScreenMirror.wake`): without its AndroMac it went on for hours.
+            let watchers = Process()
+            watchers.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
+            watchers.arguments = ["-P", "1", "-U", String(getuid()), "-f", "/adb -s [^ ]+ shell -tt getevent -lq$"]
+            try? watchers.run()
         }
         return !running
     }
