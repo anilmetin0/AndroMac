@@ -48,6 +48,7 @@ import dev.andromac.feature.LauncherApps
 import dev.andromac.feature.MacPlayerCard
 import dev.andromac.feature.MacWidget
 import dev.andromac.feature.MediaBridge
+import dev.andromac.feature.MirrorNotice
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
@@ -82,6 +83,7 @@ import java.util.concurrent.TimeUnit
 class LinkService : Service() {
 
     private lateinit var store: Store
+    private val discovery by lazy { Discovery(this) }
     private lateinit var battery: BatteryReporter
     private lateinit var stopObservingShowMacBattery: () -> Unit
     private lateinit var clipboard: ClipboardBridge
@@ -121,19 +123,11 @@ class LinkService : Service() {
     /**
      * What `dumpsys activity service` prints, which Android runs only for adb and the system. The Mac
      * sent [adbProof] over the encrypted session: reading it back here, it knows that adb has reached
-     * this phone and not something else at its address. It sends the lock screen PIN only then.
+     * this phone and not something else at its address. It opens the phone's screen only then.
      */
     override fun dump(fd: java.io.FileDescriptor?, writer: java.io.PrintWriter, args: Array<out String>?) {
         adbProof?.let(writer::println)
     }
-
-    /**
-     * Whether this phone also takes `adb tcpip`, which is not encrypted: somebody between it and the
-     * Mac could read the PIN there, and change what the shell answers, but not what is asked here.
-     */
-    private fun takesPlainAdb(): Boolean = runCatching {
-        Socket().use { it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), 5555), 500) }
-    }.isSuccess
 
     override fun onCreate() {
         super.onCreate()
@@ -147,6 +141,10 @@ class LinkService : Service() {
         calls = CallBridge(this, store, sms.handler)
         createChannels()
         stopObservingShowMacBattery = store.observeShowMacBattery { noteConnected(); MacWidget.update(this) }
+        // What the last process left up, also when this one is refused below.
+        FileTransfer.clearStale(this)
+        MacPlayerCard.clearStale(this)
+        MirrorNotice.show(this, "")
         // Android restarts the service after killing the process (memory, a permission taken back), and
         // from the background refuses it the foreground unless battery use is unrestricted. That was
         // a crash with a dialog; now it stops, and the next start brings the link back.
@@ -189,16 +187,14 @@ class LinkService : Service() {
                 pairingRequested = true
                 store.unpairKeepingSaved()   // only now: the loop never sees unpaired without a request
                 notOurs.clear()              // "not ours" was measured against the old pin
-                current?.close()             // pairing another Mac while connected to one
-                val _ = runCatching { connection?.socket?.close() }
+                dropAttempt()                // pairing another Mac while connected to one, or looking for one
                 restartLadder()
             }
             ACTION_CONNECT -> {
                 Link.endRest()
                 connectRequested = true
                 // Explicit recovery must break a half-open read, not only wake the backoff wait.
-                current?.close()
-                val _ = runCatching { connection?.socket?.close() }
+                dropAttempt()
                 restartLadder()
             }
             // Another saved Mac became the active one: drop the old link and dial the new pin.
@@ -207,8 +203,7 @@ class LinkService : Service() {
                 picked = true
                 notOurs.clear()
                 connectRequested = true
-                current?.close()
-                val _ = runCatching { connection?.socket?.close() }
+                dropAttempt()
                 MacWidget.update(this)       // its name may be all that changes
                 restartLadder()
             }
@@ -245,8 +240,7 @@ class LinkService : Service() {
         running = false
         stopObservingShowMacBattery()
         // The read blocks on the socket: running=false alone would not wake it for 300 s.
-        current?.close()
-        val _ = runCatching { connection?.socket?.close() }
+        dropAttempt()
         worker?.interrupt()
         wake()
         battery.stop()
@@ -323,6 +317,14 @@ class LinkService : Service() {
     private var lastNote: Pair<String, Boolean>? = null
 
     /** A user request or a network event counts as a fresh start: ladder at 1 s, browse next. */
+    /** Ends the link, and whatever is being tried for one: a search takes up to 8 s and a dial from outside 15. */
+    private fun dropAttempt() {
+        current?.close()
+        val _ = runCatching { connection?.socket?.close() }
+        discovery.skip()
+        Remote.cancel()
+    }
+
     private fun restartLadder() {
         macAsleep = false
         backoffIndex = 0
@@ -332,7 +334,6 @@ class LinkService : Service() {
 
     private fun loop() {
         val (priv, pub) = store.identity()
-        val discovery = Discovery(this)
 
         reconnect@ while (running) {
             // A pairing that came to nothing goes back to the Mac it was to replace.
@@ -369,7 +370,7 @@ class LinkService : Service() {
             note(getString(if (store.isPaired) R.string.state_waiting_mac else R.string.state_connecting))
 
             val expectedKey = store.pairedKey
-            for (dialed in dial(discovery)) {
+            for (dialed in dial()) {
                 val (socket, peerName, peer, otherPeers) = dialed
                 val suite = if (addressOf(socket) in classicOnly) Crypto.Suite.CLASSIC else Crypto.Suite.HYBRID
                 try {
@@ -473,7 +474,7 @@ class LinkService : Service() {
     )
 
     /** A full attempt, including pin checks before moving on to the next address. */
-    private fun dial(discovery: Discovery) = sequence {
+    private fun dial() = sequence {
         val lan = lanNetwork()
         val cm = getSystemService(ConnectivityManager::class.java)
         val active = cm.activeNetwork
@@ -517,6 +518,7 @@ class LinkService : Service() {
 
         // On a network that is not the Mac's there is nothing to browse for first.
         if (!knownLAN || lan == null) remote(name)?.let { yield(it) }
+        if (!running || connectRequested) return@sequence
 
         // Keep the existing mDNS schedule and immediate browse on the first cached-port refusal.
         val scheduled = ReconnectPolicy.shouldBrowse(cached != null, attempt, knownLAN)
@@ -530,6 +532,8 @@ class LinkService : Service() {
             if (target != null) found.any { it.service == target }
             else found.any { it.id !in notOurs && (name.isEmpty() || it.name == name || it.name in others) }
         }
+        // Something else was asked for meanwhile: this search found nothing out.
+        if (discovery.skipped) return@sequence
         Link.macSeenOnNetwork = peers.isNotEmpty()
         // Another Mac was picked while this one was looked for: that request is not this one's to end.
         if (target != null && pairTarget != target) return@sequence
@@ -659,6 +663,8 @@ class LinkService : Service() {
             calls.stop()
             // If the link dropped, no second message will ever arrive to silence the alarm.
             FindPhone.stop(this)
+            // Its Stop would reach nobody; the Mac says it again when it is back.
+            MirrorNotice.show(this, "")
             // Nothing is resumed: temporary files go; files not started wait for the next session.
             FileTransfer.onSessionEnded(this)
             Link.detach()
@@ -724,13 +730,12 @@ class LinkService : Service() {
             Protocol.T_NOTIFICATION_DISMISS -> NotificationRelay.dismiss(msg.optString("id"))
             Protocol.T_ICON_REQUEST -> icons.sendIcon(msg.optString("pkg"))
             Protocol.T_APPS_REQUEST -> LauncherApps.send(this)
-            Protocol.T_ADB_PROOF -> adbProof = msg.optString("proof").takeIf {
-                it.matches(Regex("[0-9a-f]{64}")) && !(msg.optBoolean("wifi") && takesPlainAdb())
-            }
+            Protocol.T_ADB_PROOF -> adbProof = msg.optString("proof").takeIf { it.matches(Regex("[0-9a-f]{64}")) }
             Protocol.T_APP_MODE -> NotificationRelay.applyMode(
                 msg.optString("pkg"), msg.optInt("mode", -1),
             )
             Protocol.T_FIND_PHONE -> FindPhone.start(this)
+            Protocol.T_MIRROR -> MirrorNotice.show(this, msg.optString("shows"))
             Protocol.T_BT_PAIR -> BluetoothPair.request(this, msg.optString("addr"), store.pairedName)
             // A `thread` that is not a number is no conversation at all: nothing to answer.
             Protocol.T_SMS_REQUEST -> when (val thread = msg.opt("thread")) {
@@ -890,7 +895,12 @@ class LinkService : Service() {
                 if (current != null) battery.flush()
                 // Only where the Mac was last seen: at the office every unlock would otherwise
                 // cost a SYN and an 8 s browse.
-                else if (store.isPaired && (lanNetworks.isNotEmpty() && onMacNetwork() || remoteReady())) onEvent()
+                else if (store.isPaired && lanNetworks.isNotEmpty() && onMacNetwork()) onEvent()
+                // Elsewhere each try is a dial over the internet, and most often the Mac sleeps: one, now and then.
+                else if (store.isPaired && remoteReady() && SystemClock.elapsedRealtime() - lastAwayTry >= AWAY_TRY_MS) {
+                    lastAwayTry = SystemClock.elapsedRealtime()
+                    wake()
+                }
             }
         }
         screenReceiver = screen
@@ -900,6 +910,9 @@ class LinkService : Service() {
             addAction(Intent.ACTION_USER_PRESENT)
         })
     }
+
+    /** The last try from outside for which picking the phone up was the reason. */
+    private var lastAwayTry = -AWAY_TRY_MS
 
     private var knockSocket: DatagramSocket? = null
 
@@ -1113,6 +1126,7 @@ class LinkService : Service() {
         private const val PAIRED_SETTLE_MS = 1_000L
         /** Repeated `onAvailable` events inside this window do not restart the ladder. */
         private const val FLAP_GUARD_MS = 10_000L
+        private const val AWAY_TRY_MS = 5 * 60_000L
         /** The backoff ceiling while the screen is on; 300 s stays for a phone in a pocket. */
         private const val SCREEN_ON_CEILING_MS = 60_000L
 

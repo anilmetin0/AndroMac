@@ -307,7 +307,10 @@ class NotificationRelay : NotificationListenerService() {
     private fun scheduleLive(sbn: StatusBarNotification) {
         if (!store.syncLive) return
         val shape = LiveActivities.shape(sbn.notification)
-        if (liveShapes.put(sbn.key, shape).let { it != null && it != shape }) hurryLive(sbn.key)
+        if (liveShapes.put(sbn.key, shape).let { it != null && it != shape }) {
+            hurryLive(sbn.key)
+            liveShapes[sbn.key] = shape     // it has put the waiting one's, which is older
+        }
         liveWaiting[sbn.key]?.let { it.newest = sbn; return }
         val waiting = Waiting(sbn).also { liveWaiting[sbn.key] = it }
         val wait = LiveActivity.wait(live[sbn.key]?.second, SystemClock.elapsedRealtime())

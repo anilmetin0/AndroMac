@@ -95,8 +95,9 @@ class OnboardingActivity : ComponentActivity() {
         // The guide below the title says the rest.
         CONNECT(R.string.onboarding_connect_title, 0);
 
-        // Local network access is requested at Pair, where Android 17 shows its device picker.
-        val permissions = kind?.let { Permission.current(it).filterNot { p -> p == Permission.LOCAL_NETWORK } }.orEmpty()
+        // Local network access is requested at Pair, where Android 17 shows its device picker, and codes need
+        // a Mac already paired over Bluetooth, which nobody has here.
+        val permissions = kind?.let { Permission.current(it) - setOf(Permission.LOCAL_NETWORK, Permission.CODES) }.orEmpty()
     }
 
     private lateinit var store: Store
@@ -105,7 +106,7 @@ class OnboardingActivity : ComponentActivity() {
     private val step get() = steps[index]
     /** Changes whenever permission states may have, so the screen reads them again. */
     private var tick by mutableIntStateOf(0)
-    private var guide by mutableStateOf(GuideState(false, "", false, "", false, ""))
+    private var guide by mutableStateOf(GuideState(false, "", false, "", ""))
 
     /** One delayed step forward after the last grant, so the check is seen before the page turns. */
     private val handler = Handler(Looper.getMainLooper())
@@ -307,6 +308,7 @@ class OnboardingActivity : ComponentActivity() {
         else if (last != null && (answered || last.granted(this))) handler.postDelayed(askOn, ADVANCE_DELAY_MS)
         answered = false
         wasComplete = complete
+        if (explainGreyedOut()) asked -= Permission.NOTIFICATION_ACCESS
     }
 
     override fun onPause() {

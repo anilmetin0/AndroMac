@@ -55,6 +55,7 @@ object Protocol {
     /** Either side, when its user taps Update on the other side's older version. */
     const val T_UPDATE_NOW = "update_now"
     const val T_FIND_PHONE = "find_phone"
+    const val T_MIRROR = "mirror"
     const val T_MEDIA = "media"
     const val T_MEDIA_CONTROL = "media_control"
     const val T_FILE_OFFER = "file_offer"

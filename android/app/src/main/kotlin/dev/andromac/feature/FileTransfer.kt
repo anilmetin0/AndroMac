@@ -247,10 +247,11 @@ object FileTransfer {
         // The result has a number of its own: Android drops updates of one notification that come too
         // fast, and the last of many small files left "Sending…" behind.
         ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT)
+        showWaiting(ctx)        // files for another Mac
         val all = results.toList()
         results.clear()
         if (all.size < 2) {
-            all.firstOrNull()?.let { (name, titleRes) -> notify(ctx, NOTIF_OUT_DONE, titleRes, name, ongoing = false) }
+            all.firstOrNull()?.let { (name, titleRes) -> notify(ctx, NOTIF_OUT_DONE, titleRes, name) }
             return
         }
         val failed = all.filter { it.second != R.string.file_sent }
@@ -334,6 +335,7 @@ object FileTransfer {
             Log.w(Link.TAG, "could not create the Downloads entry")
             item?.let { val _ = runCatching { r.delete(it, null, null) } }
             Link.send(Protocol.fileReject(offer.id, "write_error"))
+            notify(ctx, NOTIF_IN, R.string.file_failed_receive, offer.name)
             return
         }
         offer.item = item
@@ -448,14 +450,14 @@ object FileTransfer {
         val i = inc ?: return
         Link.send(Protocol.fileCancel(i.id, reason))
         discardIn(ctx)
-        notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name, ongoing = false)
+        notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name)
     }
 
     /** All of it came, but it is not the file that was sent or could not be kept: both sides are told. */
     private fun failIn(ctx: Context, i: Incoming, reason: String) {
         discardIn(ctx)
         Link.send(Protocol.fileResult(i.id, false, reason))
-        notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name, ongoing = false)
+        notify(ctx, NOTIF_IN, R.string.file_failed_receive, i.name)
     }
 
     /** Closes and deletes the pending Downloads entry; nothing of it was ever visible. */
@@ -497,11 +499,19 @@ object FileTransfer {
                 inc?.id -> {
                     val name = inc?.name.orEmpty()
                     discardIn(app)
-                    notify(app, NOTIF_IN, R.string.file_failed_receive, name, ongoing = false)
+                    notify(app, NOTIF_IN, R.string.file_failed_receive, name)
                 }
                 pending?.id -> { pending = null; app.getSystemService(NotificationManager::class.java).cancel(NOTIF_IN) }
             }
         }
+    }
+
+    /** Notifications that outlived their process: what they show is gone, and their buttons do nothing. */
+    @Synchronized
+    fun clearStale(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (inc == null && pending == null) nm.cancel(NOTIF_IN)
+        if (out == null && queue.isEmpty()) nm.cancel(NOTIF_OUT)
     }
 
     /** The notification buttons. */
@@ -650,11 +660,11 @@ object FileTransfer {
         addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
     }
 
-    private fun notify(ctx: Context, notifId: Int, titleRes: Int, name: String, ongoing: Boolean) {
+    private fun notify(ctx: Context, notifId: Int, titleRes: Int, name: String) {
         ctx.getSystemService(NotificationManager::class.java).notify(
             notifId,
             builder(ctx).setContentTitle(ctx.getString(titleRes)).setContentText(name)
-                .setOngoing(ongoing).setAutoCancel(!ongoing).build()
+                .setAutoCancel(true).build()
         )
     }
 

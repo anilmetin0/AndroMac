@@ -302,8 +302,28 @@ fun Activity.grant(permissions: List<Permission>, disclosed: Boolean = false) {
     // No result comes back from there, and the tap is the opt-in, as in [onPermissionsResult].
     if (first == Permission.SMS) store.sms = true
     if (first == Permission.CALL_LOG) store.calls = true
+    sentToAccess = first == Permission.NOTIFICATION_ACCESS
     runCatching { startActivity(first.settingsIntent(this)) }
         .onFailure { startActivity(Permission.appDetails(this)) }
+}
+
+/** [grant] has just opened the page with the notification access switch. */
+private var sentToAccess = false
+
+/**
+ * For `onResume`: back from there with the switch still off. Android 13+ locks it for an app installed from
+ * a file until the user lifts that once, and says so only with a greyed-out switch.
+ */
+fun Activity.explainGreyedOut(): Boolean {
+    if (!sentToAccess) return false
+    sentToAccess = false
+    if (Permission.NOTIFICATION_ACCESS.granted(this)) return false
+    if (BuildConfig.FROM_PLAY || Build.VERSION.SDK_INT < 33) return true
+    AlertDialog.Builder(this).setTitle(R.string.setup_greyed_title).setMessage(R.string.setup_greyed_body)
+        .setPositiveButton(R.string.setup_greyed_open) { _, _ -> val _ = runCatching { startActivity(Permission.appDetails(this)) } }
+        .setNegativeButton(R.string.onboarding_not_now, null)
+        .show()
+    return true
 }
 
 /**

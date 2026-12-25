@@ -26,6 +26,7 @@ import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.Permission
+import dev.andromac.ui.setup.explainGreyedOut
 import dev.andromac.ui.setup.grant
 import dev.andromac.ui.setup.permissionRows
 import dev.andromac.ui.theme.setAndroMacContent
@@ -87,5 +88,6 @@ class NotificationSettingsActivity : ComponentActivity() {
         on = mirrored()
         tick++
         appFilter = store.appFilterSummary(this)
+        val _ = explainGreyedOut()
     }
 }

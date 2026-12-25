@@ -42,6 +42,13 @@ class Discovery(context: Context) {
     /** Ends a [browse] under way, from any thread. */
     fun cancel() { cancelled = true; resolved.release() }
 
+    /** Whether [skip] ended the last [browse]. */
+    @Volatile var skipped = false
+        private set
+
+    /** Ends the [browse] under way; the next one runs in full. */
+    fun skip() { skipped = true; resolved.release() }
+
     /**
      * API 29-33 only: NsdManager resolves ONE service at a time. A second concurrent
      * `resolveService` fails with `FAILURE_ALREADY_ACTIVE` and is never retried, so a
@@ -69,6 +76,7 @@ class Discovery(context: Context) {
     fun browse(settleMs: Long = 0, enough: (List<Peer>) -> Boolean): List<Peer> {
         synchronized(this) { found.clear(); queued.clear(); resolving = false }
         resolved.drainPermits()
+        skipped = false
         Link.setDiscovered { emptyMap() }
         // On some devices mDNS multicast packets are filtered out without this lock.
         lock = wifi.createMulticastLock("andromac-mdns").apply { setReferenceCounted(false); acquire() }
@@ -95,7 +103,7 @@ class Discovery(context: Context) {
             nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, l)
             val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS)
             var until = deadline
-            while (!cancelled) {
+            while (!cancelled && !skipped) {
                 val left = until - System.nanoTime()
                 if (left <= 0) break
                 resolved.tryAcquire(left, TimeUnit.NANOSECONDS)
