@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Clipboard history: text that came from the Mac to this phone. -->
+<!-- Material Symbols (Apache 2.0): the settings of one page. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24"
-    android:tint="?android:attr/textColorSecondary">
+    android:tint="#FFFFFF">
     <path android:fillColor="@android:color/white"
-        android:pathData="M11,4 a1,1 0 0 1 2,0 v12.6 l4.3,-4.3 a1,1 0 0 1 1.4,1.4 l-6,6 a1,1 0 0 1 -1.4,0 l-6,-6 a1,1 0 0 1 1.4,-1.4 L11,16.6 Z" />
+        android:pathData="M3,17v2h6v-2H3zM3,5v2h10V5H3zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2H3v2h4v2h2V9H7zM21,13v-2H11v2h10zM15,9h2V7h4V5h-4V3h-2v6z" />
 </vector>

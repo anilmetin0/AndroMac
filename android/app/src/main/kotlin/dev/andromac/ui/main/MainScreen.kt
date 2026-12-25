@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Protocol
-import dev.andromac.feature.ClipHistory
 import dev.andromac.ui.setup.ConnectionGuide
 import dev.andromac.ui.setup.GuideState
 import dev.andromac.ui.setup.Permission
@@ -66,8 +65,6 @@ data class MainUiState(
     /** Tapping the card opens the Macs (connected) or connects (not), once any Mac is saved. */
     val cardClickable: Boolean,
     val connected: Boolean,
-    /** The connected Mac takes volume and trackpad commands. */
-    val canControl: Boolean,
     val missingPermissions: List<Permission>,
     val updateBody: String?,
     /** The version this phone was just updated to. */
@@ -78,8 +75,6 @@ data class MainUiState(
     val guide: GuideState?,
     val notifications: Boolean,
     val clipboard: Boolean,
-    /** The last few copies, newest first. */
-    val recent: List<ClipHistory.Entry>,
     /** What the Mac plays, and whether it takes the player's buttons from here. */
     val track: Protocol.MacTrack?,
     val canPlay: Boolean,
@@ -90,10 +85,8 @@ data class MainUiState(
 
 class MainActions(
     val onHelp: () -> Unit,
-    val onSettings: () -> Unit,
     val onCardClick: () -> Unit,
     val onPrimary: () -> Unit,
-    val onControl: () -> Unit,
     val onDisconnect: () -> Unit,
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
@@ -103,8 +96,6 @@ class MainActions(
     val onNotifications: (Boolean) -> Unit,
     val onClipboard: (Boolean) -> Unit,
     val onPlayer: (key: String) -> Unit,
-    val onCopy: (ClipHistory.Entry) -> Unit,
-    val onHistory: () -> Unit,
     val onSendClip: () -> Unit,
     val onSendFiles: () -> Unit,
 )
@@ -113,7 +104,7 @@ class MainActions(
 fun MainScreen(ui: MainUiState, actions: MainActions) {
     // A card that comes or goes moves the rows below it. The connection card animates its own height
     // instead: the rows then keep to its edge, where a spring of their own came after it.
-    val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.updatedTo, ui.versionMismatch, ui.track != null, ui.recent.size)
+    val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.updatedTo, ui.versionMismatch, ui.track != null)
     var settled by remember { mutableStateOf(cards) }
     LaunchedEffect(cards) { delay(600); settled = cards }
     val placement = if (cards == settled) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
@@ -122,14 +113,12 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         onBack = null,
         actions = {
             IconButton(onClick = actions.onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help_title)) }
-            IconButton(onClick = actions.onSettings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title)) }
         },
     ) {
         item(key = "connection", contentType = "connection") {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary, modifier = Modifier.animateItem(placementSpec = placement),
                 buttons = listOfNotNull(
-                    CardButton(stringResource(R.string.control_title), R.drawable.ic_laptop, main = true, actions.onControl).takeIf { ui.canControl },
                     CardButton(stringResource(R.string.disconnect), R.drawable.ic_close, onClick = actions.onDisconnect).takeIf { ui.connected },
                 ),
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
@@ -153,30 +142,19 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             }
         }
         if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { item { PlayerRow(ui.track, ui.canPlay, actions.onPlayer) } } }
-        item(key = "actions-heading", contentType = "heading") { SectionHeader(stringResource(R.string.home_section_actions), Modifier.animateItem(placementSpec = placement)) }
         item(key = "actions", contentType = "actions") {
             FlowRow(
                 Modifier.animateItem(placementSpec = placement), maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
             ) {
                 ActionTile(
-                    stringResource(R.string.sync_clipboard), R.drawable.ic_send, actions.onSendClip,
+                    stringResource(R.string.home_clip), R.drawable.ic_send, actions.onSendClip,
                     Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
                 )
                 ActionTile(
-                    stringResource(R.string.home_files), R.drawable.ic_folder, actions.onSendFiles,
+                    stringResource(R.string.home_file), R.drawable.ic_folder, actions.onSendFiles,
                     Modifier.weight(1f), enabled = ui.canSendFiles, description = stringResource(R.string.home_send_files),
                 )
-            }
-        }
-        item(key = "history-heading", contentType = "heading") { SectionHeader(stringResource(R.string.history_title), Modifier.animateItem(placementSpec = placement)) }
-        item(key = "history", contentType = "history") {
-            GroupCard(Modifier.animateItem(placementSpec = placement)) {
-                for (entry in ui.recent) item { ClipRow(entry) { actions.onCopy(entry) } }
-                item {
-                    if (ui.recent.isEmpty()) NavRow(stringResource(R.string.history_empty), subtitle = stringResource(R.string.history_empty_hint), icon = R.drawable.ic_clipboard, onClick = actions.onHistory)
-                    else NavRow(stringResource(R.string.recent_all), onClick = actions.onHistory)
-                }
             }
         }
         item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync), Modifier.animateItem(placementSpec = placement)) }
@@ -216,20 +194,6 @@ private fun PlayerRow(track: Protocol.MacTrack, canPlay: Boolean, onPlayer: (Str
             }
         } else null,
     ) { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-}
-
-/** One of the last copies: a tap puts it back on this phone's clipboard. */
-@Composable
-private fun ClipRow(entry: ClipHistory.Entry, onCopy: () -> Unit) {
-    val from = stringResource(if (entry.fromMac) R.string.recent_from_mac else R.string.recent_to_mac)
-    SegmentRow(
-        onClick = onCopy,
-        modifier = Modifier.semantics { role = Role.Button },
-        leadingContent = {
-            Icon(painterResource(if (entry.fromMac) R.drawable.ic_arrow_down else R.drawable.ic_arrow_up), from, tint = MaterialTheme.colorScheme.primary)
-        },
-        trailingContent = { Icon(painterResource(R.drawable.ic_copy), stringResource(R.string.recent_copy), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-    ) { Text(entry.text.take(200).trim().lineSequence().first(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -296,12 +260,11 @@ private fun MainScreenPreview() {
         MainScreen(
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok, connected = true),
-                cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, updatedTo = null, versionMismatch = null, guide = null,
+                cardClickable = true, connected = true, missingPermissions = emptyList(), updateBody = null, updatedTo = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true,
-                recent = listOf(ClipHistory.Entry(2, "https://example.com/a/fairly/long/link", true, 0), ClipHistory.Entry(1, "Platform 4, 18:20", false, 0)),
                 track = Protocol.MacTrack("Harbour Lights", "The Quiet Coast", true), canPlay = true, canSendClip = true, canSendFiles = false,
             ),
-            MainActions(noop, noop, noop, noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
+            MainActions(noop, noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, noop, noop),
         )
     }
 }

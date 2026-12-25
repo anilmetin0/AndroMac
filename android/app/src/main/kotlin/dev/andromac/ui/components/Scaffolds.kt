@@ -81,7 +81,8 @@ fun AndroMacScaffold(
     ) { inner ->
         // The list runs on under the navigation bar; only its last row stops above it.
         val direction = LocalLayoutDirection.current
-        val edges = PaddingValues(start = inner.calculateStartPadding(direction), end = inner.calculateEndPadding(direction), top = inner.calculateTopPadding())
+        val room = LocalTabBarRoom.current
+        val edges = PaddingValues(start = inner.calculateStartPadding(direction) + room.calculateStartPadding(direction), end = inner.calculateEndPadding(direction), top = inner.calculateTopPadding())
         Box(Modifier.padding(edges).consumeWindowInsets(inner).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
@@ -90,7 +91,7 @@ fun AndroMacScaffold(
                     start = AndroMacSpacing.screen,
                     end = AndroMacSpacing.screen,
                     top = AndroMacSpacing.s,
-                    bottom = inner.calculateBottomPadding() + AndroMacSpacing.xl,
+                    bottom = inner.calculateBottomPadding() + room.calculateBottomPadding() + AndroMacSpacing.xl,
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {

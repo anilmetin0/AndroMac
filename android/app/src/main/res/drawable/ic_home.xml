@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Clipboard history: text this phone sent to the Mac. -->
+<!-- Material Symbols (Apache 2.0): the first place in the bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24"
-    android:tint="?android:attr/textColorSecondary">
+    android:tint="#FFFFFF">
     <path android:fillColor="@android:color/white"
-        android:pathData="M11,20 a1,1 0 0 0 2,0 V7.4 l4.3,4.3 a1,1 0 0 0 1.4,-1.4 l-6,-6 a1,1 0 0 0 -1.4,0 l-6,6 a1,1 0 0 0 1.4,1.4 L11,7.4 Z" />
+        android:pathData="M12,5.69l5,4.5V18h-2v-6H9v6H7v-7.81L12,5.69M12,3L2,12h3v8h6v-6h2v6h6v-8h3L12,3z" />
 </vector>
