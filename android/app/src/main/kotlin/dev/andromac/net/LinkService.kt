@@ -1023,7 +1023,9 @@ class LinkService : Service() {
             this, req, Intent(this, LinkService::class.java).setAction(action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return Notification.Action.Builder(null as android.graphics.drawable.Icon?, getString(label), pi).build()
+        return Notification.Action.Builder(null as android.graphics.drawable.Icon?, getString(label), pi)
+            // As in ConnectionTile.
+            .apply { if (Build.VERSION.SDK_INT >= 31 && action == ACTION_DISCONNECT) setAuthenticationRequired(true) }.build()
     }
 
     /**

@@ -47,6 +47,8 @@ class ConnectionTile : TileService() {
     override fun onClick() {
         val store = Store(this)
         if (!store.isPaired) return
-        LinkService.start(this, if (Link.isConnected) LinkService.ACTION_DISCONNECT else LinkService.ACTION_CONNECT)
+        val click = Runnable { LinkService.start(this, if (Link.isConnected) LinkService.ACTION_DISCONNECT else LinkService.ACTION_CONNECT) }
+        // A disconnected phone cannot be found from the Mac, so whoever holds it locked may not do that.
+        if (isLocked && Link.isConnected) unlockAndRun(click) else click.run()
     }
 }

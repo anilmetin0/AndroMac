@@ -7,6 +7,7 @@ package dev.andromac.core
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.UiModeManager
+import android.companion.CompanionDeviceManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -334,6 +335,10 @@ class Store(context: Context) {
     fun forget(mac: SavedMac) = synchronized(LOCK) {
         writeMacs(savedMacs.filter { it.key != mac.key })
         if (mac.key == prefs.getString(K_PEER_KEY, null)) unpair()
+        // Without a Mac there is nobody to read sign-in codes for (`Permission.CODES`); the next one is asked about again.
+        if (Build.VERSION.SDK_INT >= 33 && savedMacs.isEmpty()) runCatching {
+            app.getSystemService(CompanionDeviceManager::class.java)?.run { myAssociations.forEach { disassociate(it.id) } }
+        }
     }
 
     /** The Mac that said it no longer knows this phone, until another one is in use. */

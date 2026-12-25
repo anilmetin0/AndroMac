@@ -339,7 +339,7 @@ ones. The switch itself is `auto_connect` in `settings`.
 {"t":"update_channel","nightly":true}
 ```
 Sent when the user moves the **Nightly builds** switch. The receiver sets its own switch to match
-and checks that channel; it does not answer. Nothing is sent at connect, so a switch moved while
+and checks that channel; it does not answer. A Mac with several phones ignores it, as it does `settings`. Nothing is sent at connect, so a switch moved while
 the link was down stays as it is on the other side.
 
 ### `settings`, bidirectional
