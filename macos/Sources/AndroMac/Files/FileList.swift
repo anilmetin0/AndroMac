@@ -149,7 +149,7 @@ private struct FileRow: View {
         .onTapGesture { preview = url }
         .modifier(DragOut(url: url))
         .overlay(alignment: .topLeading) {
-            if hovered { ClearCorner(all: false, action: onRemove).offset(ClearCorner.corner).transition(.opacity) }
+            if hovered { ClearCorner(all: false, action: onRemove).transition(ClearCorner.pop).offset(ClearCorner.corner) }
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
@@ -282,7 +282,7 @@ struct DropToSend: ViewModifier {
                         Text("Drop to send to the phone").font(.title3.weight(.semibold))
                     }
                     .padding(.horizontal, 34).padding(.vertical, 21)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+                    .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.tint.opacity(0.10))
                     .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.tint, lineWidth: 3).padding(3) }

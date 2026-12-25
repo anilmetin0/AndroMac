@@ -98,20 +98,15 @@ extension View {
     }
 }
 
-/// Opens the web address a notification carries, in the default browser. The address is in the
-/// tooltip, so what opens is visible before the click.
+/// Opens the web address a notification carries, in the default browser: one of the card's actions,
+/// drawn as they are. The address is in the tooltip, so what opens is visible before the click.
 struct OpenLinkButton: View {
     let url: URL
 
     var body: some View {
-        Button {
-            NSWorkspace.shared.open(url)
-        } label: {
-            Image(systemName: "arrow.up.right.square")
-        }
-        .buttonStyle(.borderless)
-        .help(url.absoluteString)
-        .accessibilityLabel(Text("Open link"))
+        Button("Open link") { NSWorkspace.shared.open(url) }
+            .cardAction()
+            .help(url.absoluteString)
     }
 }
 
@@ -209,6 +204,9 @@ struct NotificationPicture: View {
                 }
             }
         }
+        // The larger copy takes over at once. Dissolving, the small one stayed behind at its own size,
+        // a second picture in the corner of the first.
+        .contentTransition(.identity)
         .frame(width: fit ? nil : box?.width ?? size, height: fit ? nil : box?.height ?? size)
         .clipShape(RoundedRectangle(cornerRadius: fit ? 10 : min(size * 0.18, 12), style: .continuous))
         // A filled image reaches past its frame, and clipping does not shrink where it takes clicks.

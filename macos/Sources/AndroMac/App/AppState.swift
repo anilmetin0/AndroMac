@@ -370,7 +370,10 @@ final class AppState: ObservableObject {
     /// making it key. When the window closes, AppDelegate returns the policy to .accessory.
     func showMainWindow(_ tab: MainWindow.Tab) {
         // From the window itself it is a link; from the panel or a notification, a fresh start.
-        if NSApp.keyWindow?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true { follow(tab.page) } else { requestedTab = tab.page }
+        if NSApp.keyWindow?.identifier?.rawValue.contains(AndroMacApp.mainWindowID) == true { follow(tab.page) } else {
+            requestedTab = tab.page
+            if case .appNotification = tab { visitedBefore = [.appNotifications] }
+        }
         if tab.page != tab { pageSettingsShown = true }
         present(AndroMacApp.mainWindowID) { self.openMainWindow?() }
     }

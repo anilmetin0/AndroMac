@@ -87,7 +87,6 @@
 "This Mac is visible on the network" = "Bu Mac ağda yayında";
 "This Mac's address" = "Bu Mac’in adresi";
 "This Mac: %@" = "Bu Mac: %@";
-"Title only" = "Sadece başlık";
 "Traffic" = "Trafik";
 "unknown" = "bilinmiyor";
 "Up to date · checked %@" = "Güncel · %@ denetlendi";
@@ -145,7 +144,6 @@
 "Alert me on low battery" = "Düşük pilde uyar";
 "Allowed" = "İzin verildi";
 "Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud." = "Eşitleme her ağda uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulutta bir şey saklanmaz.";
-"History" = "Geçmiş";
 "Keychain" = "Anahtar Zinciri";
 "Local Network" = "Yerel Ağ";
 "Notifications are off for AndroMac" = "AndroMac için bildirimler kapalı";
@@ -327,8 +325,6 @@
 "You, %@: %@" = "Sen, %@: %@";
 
 "Close AndroMac Windows" = "AndroMac Pencerelerini Kapat";
-"%@, sent from phone" = "%@, telefondan gönderilen";
-"App" = "Uygulama";
 "Banner" = "Afiş";
 "Open messages" = "Mesajları aç";
 "Sent from phone" = "Telefondan gönderilen";
@@ -372,7 +368,6 @@
 "Turn On" = "Aç";
 "Unmute" = "Sesi Aç";
 
-"Muted. Click to unmute" = "Sessizde. Açmak için tıkla";
 "On this Mac" = "Bu Mac’te";
 "Quietly" = "Sessizce";
 
@@ -436,7 +431,6 @@
 "Show phone notifications" = "Telefon bildirimlerini göster";
 "Show what’s playing on the phone" = "Telefonda ne çaldığını göster";
 "Stores the key used to recognize this Mac" = "Bu Mac’i tanıtan anahtarı saklar";
-"Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "“Sadece başlık” mesajı gizler. “Sessizce” bildirimleri ses ve afiş olmadan Bildirim Merkezi’ne gönderir.";
 "To skip confirmation, allow AndroMac to display over other apps on the phone." = "Telefonda “Diğer uygulamaların üzerinde göster” izni varsa onay gerekmez.";
 "Use colored icons" = "Renkli simgeler kullan";
 "Uses the Mac’s microphone for calls" = "Aramalarda Mac’in mikrofonunu kullanır";
@@ -535,7 +529,6 @@
 "Connect once with the VPN on" = "VPN açıkken bir kez bağlan";
 "Custom values" = "Özel değerler";
 "Fill code" = "Kodu doldur";
-"Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities." = "Menü çubuğundakini sağ tıklayarak gizleyebilirsin. Telefonda da Ayarlar → Canlı etkinlikler altında ayrı bir anahtar var.";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "Bu Mac’te Tailscale ayarlarındaki “Allow incoming connections” açık olmalı. Varsayılan olarak açıktır.";
 "Install Tailscale on both and sign in with the same account. Another VPN of your own works too." = "Tailscale’i ikisine de kur ve aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.";
 "Keep AndroMac inside the VPN" = "AndroMac VPN içinde kalsın";
@@ -820,3 +813,74 @@
 "Not in the list? Click Choose App… there and drag this icon into the window that opens." = "Listede yok mu? Uygulama Seç…’e tıkla, bu simgeyi açılan pencereye sürükle.";
 "Override System Protections" = "Sistem Korumalarını Geçersiz Kıl";
 "Your password or Touch ID" = "Parolan ya da Touch ID";
+
+"A banner appears and a sound plays." = "Afiş çıkar ve ses çalar.";
+"A banner appears without a sound." = "Afiş ses çalmadan çıkar.";
+"App name only" = "Yalnız uygulama adı";
+"Appears in the corner of the screen, with a sound" = "Ekranın köşesinde belirir ve ses çalar";
+"Everything" = "Tamamı";
+"Goes to Notification Center without a banner or a sound" = "Afiş ve ses olmadan Bildirim Merkezi’ne gider";
+"It waits in Notification Center, without a banner or a sound." = "Afiş ve ses olmadan Bildirim Merkezi’nde bekler.";
+"Keep in history" = "Geçmişte tut";
+"Listed in the panel and on the Notifications page" = "Panelde ve Bildirimler sayfasında listelenir";
+"Mute for a while" = "Bir süre sessize al";
+"Muted" = "Sessizde";
+"No alert" = "Uyarı yok";
+"No alert. It waits in AndroMac’s panel and history." = "Uyarı vermez. AndroMac’in panelinde ve geçmişinde bekler.";
+"No history" = "Geçmiş yok";
+"No sound" = "Ses yok";
+"Nothing" = "Hiçbir şey";
+"Nothing from this app leaves the phone." = "Bu uygulamadan hiçbir şey telefondan çıkmaz.";
+"Nothing is sent" = "Hiçbir şey gönderilmiyor";
+"Nothing is shown on this Mac." = "Bu Mac’te hiçbir şey görünmez.";
+"Notification Center" = "Bildirim Merkezi";
+"now" = "şimdi";
+"Only in AndroMac, if it is kept in the history" = "Geçmişte tutuluyorsa yalnız AndroMac’te görünür";
+"Phone notifications are off on this Mac." = "Telefon bildirimleri bu Mac’te kapalı.";
+"Same as other apps" = "Diğer uygulamalarla aynı";
+"Sender" = "Gönderen";
+"The message is shown here." = "Mesaj burada görünür.";
+"This app’s notifications stay on the phone" = "Bu uygulamanın bildirimleri telefonda kalır";
+"Title, text, picture and buttons" = "Başlık, metin, görsel ve düğmeler";
+"You see that something came. What it says stays on the phone" = "Bildirim geldiğini görürsün, içeriği telefonda kalır";
+
+"Latest notifications" = "Son bildirim gönderenler";
+
+"Hide one from the menu bar with a right click." = "Birini menü çubuğundan sağ tıklayarak gizleyebilirsin.";
+
+"%@ is at %lld%% and charging." = "%@ şarj oluyor, pili yüzde %lld.";
+"%@ is at %lld%%." = "%@ telefonunun pili yüzde %lld.";
+"Android App" = "Android uygulaması";
+"App" = "Uygulama";
+"App Name" = "Uygulama adı";
+"charge" = "şarj";
+"clipboard" = "pano";
+"Clipboard sync is off in AndroMac’s settings." = "AndroMac ayarlarında pano eşitleme kapalı.";
+"copy" = "kopyala";
+"display" = "ekran";
+"find" = "bul";
+"Get Phone Battery" = "Telefonun pilini al";
+"Gets the Android phone's battery level in percent, and whether it is charging." = "Android telefonun pil yüzdesini ve şarj olup olmadığını verir.";
+"launch" = "başlat";
+"link" = "bağlantı";
+"locate" = "konum";
+"lost" = "kayıp";
+"Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Android telefonu bulabilmen için sessizdeyken bile yüksek sesle çaldırır. Çalarken yeniden çalıştırmak susturur.";
+"mirror" = "yansıt";
+"Open Phone App" = "Telefon uygulamasını aç";
+"Opens an app that is installed on the Android phone in its own window on this Mac." = "Android telefonda yüklü bir uygulamayı bu Mac’te kendi penceresinde açar.";
+"Opens the Android phone's screen in a window on this Mac, to see and control it." = "Android telefonun ekranını görüp kullanman için bu Mac’te bir pencerede açar.";
+"Phone App" = "Telefon uygulaması";
+"Phone Screen" = "Telefon ekranı";
+"power" = "güç";
+"Puts a text or a link on the Android phone's clipboard, ready to paste there." = "Bir metni ya da bağlantıyı Android telefonun panosuna koyar; orada yapıştırabilirsin.";
+"Send Text to Phone" = "Telefona metin gönder";
+"Show Phone Screen" = "Telefon ekranını göster";
+"Text" = "Metin";
+"The app on the phone" = "Telefondaki uygulama";
+"The phone has not sent its battery level. Its switch may be off in AndroMac’s settings." = "Telefon pil düzeyini göndermedi. AndroMac ayarlarında pil anahtarı kapalı olabilir.";
+"The phone is not connected to this Mac. Open AndroMac on the phone and try again." = "Telefon bu Mac’e bağlı değil. Telefonda AndroMac’i açıp yeniden dene.";
+"The phone is on another network. Its screen opens only on the same Wi-Fi." = "Telefon başka bir ağda. Ekranı yalnız aynı Wi-Fi ağında açılır.";
+"The text or link to send, exactly as it should be pasted" = "Gönderilecek metin ya da bağlantı, yapıştırılacağı haliyle";
+
+"While several phones are paired, the main switches are not synced." = "Birden fazla telefon eşleşmişken ana anahtarlar eşitlenmez.";

@@ -687,13 +687,15 @@ struct CallCard: View {
     var island = false
     /// In a form, whose plate it already stands on.
     var row = false
+    /// The Calls page's column: a call screen of its own, as in FaceTime, with the red button at its foot.
+    var tall = false
     @ObservedObject private var calls = BluetoothCalls.shared
     @State private var keypad = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if island || row { content } else {
+        if tall { screen } else if island || row { content } else {
             content
                 .padding(Theme.cardInset)
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
@@ -714,18 +716,7 @@ struct CallCard: View {
                         .font(Theme.Font.heading)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Group {
-                        if calls.incoming {
-                            Text("Incoming call")
-                        } else if let start = calls.startedAt {
-                            Text(start, style: .timer).monospacedDigit()
-                        } else {
-                            Text("Calling…")
-                        }
-                    }
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    status.font(Theme.Font.label).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 CallButton(ends: true, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
@@ -739,20 +730,65 @@ struct CallCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if calls.active {
-                HStack(spacing: Theme.Space.small) {
-                    control(calls.muted ? "mic.slash.fill" : "mic.fill", "Mute", on: calls.muted,
-                            help: calls.muted ? "Unmute microphone" : "Mute microphone") { calls.toggleMute() }
-                        .disabled(!calls.audioConnected)
-                    control("laptopcomputer", "On this Mac", on: calls.audioConnected,
-                            help: calls.audioConnected ? "Use phone audio" : "Use Mac audio") {
-                        if calls.audioConnected { calls.usePhoneAudio() } else { calls.useMacAudio() }
-                    }
-                    control("circle.grid.3x3.fill", "Keypad", on: keypad, help: "Keypad") {
-                        withAnimation(reduceMotion ? nil : Theme.Motion.move) { keypad.toggle() }
-                    }
-                }
-                if keypad { keys.transition(.opacity) }
+            controls
+        }
+    }
+
+    private var status: some View {
+        Group {
+            if calls.incoming {
+                Text("Incoming call")
+            } else if let start = calls.startedAt {
+                Text(start, style: .timer).monospacedDigit()
+            } else {
+                Text("Calling…")
+            }
+        }
+        .foregroundStyle(.secondary)
+    }
+
+    private var screen: some View {
+        VStack(spacing: Theme.Space.large) {
+            Spacer(minLength: 0)
+            if !keypad { Initial(title: calls.who, size: 88).transition(.scale(scale: 0.8).combined(with: .opacity)) }
+            VStack(spacing: Theme.Space.tight) {
+                Text(verbatim: calls.who)
+                    .font(.title2.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                status.font(Theme.Font.body)
+            }
+            controls
+            Spacer(minLength: 0)
+            HStack(spacing: Theme.Space.xxlarge * 2) {
+                CallButton(ends: true, size: 58, title: Text(calls.incoming ? "Decline" : "End call")) { calls.endCall() }
+                if calls.incoming { CallButton(ends: false, size: 58, title: Text("Answer")) { calls.answer() } }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, Theme.Space.large)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        if calls.active {
+            buttons
+            if keypad { keys.glassGroup().transition(.opacity) }
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: Theme.Space.small) {
+            control(calls.muted ? "mic.slash.fill" : "mic.fill", "Mute", on: calls.muted,
+                    help: calls.muted ? "Unmute microphone" : "Mute microphone") { calls.toggleMute() }
+                .disabled(!calls.audioConnected)
+            control("laptopcomputer", "On this Mac", on: calls.audioConnected,
+                    help: calls.audioConnected ? "Use phone audio" : "Use Mac audio") {
+                if calls.audioConnected { calls.usePhoneAudio() } else { calls.useMacAudio() }
+            }
+            control("circle.grid.3x3.fill", "Keypad", on: keypad, help: "Keypad") {
+                withAnimation(reduceMotion ? nil : Theme.Motion.move) { keypad.toggle() }
             }
         }
     }
@@ -762,13 +798,12 @@ struct CallCard: View {
             ForEach(["123", "456", "789", "*0#"], id: \.self) { row in
                 GridRow {
                     ForEach(Array(row), id: \.self) { key in
-                        Button { calls.press(key) } label: {
+                        GlassKey(shape: .capsule, flat: island) {
+                            calls.press(key)
+                        } label: {
                             Text(String(key)).font(.title3.weight(.medium)).monospacedDigit()
                                 .frame(maxWidth: .infinity, minHeight: 32)
-                                .background(Capsule().fill(Color(nsColor: .tertiarySystemFill)))
-                                .contentShape(Capsule())
                         }
-                        .buttonStyle(PressDown())
                     }
                 }
             }
@@ -786,7 +821,13 @@ struct CallCard: View {
             // Plain black and white: glass turns the system's label colours into its own grey.
             .foregroundStyle(on ? (scheme == .dark ? Color.black : .white) : .primary)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(shape.fill(on ? (scheme == .dark ? Color.white : .black.opacity(0.85)) : Color(nsColor: .tertiarySystemFill)))
+            // On, a plate and not tinted glass, which loses its colour, and the text with it, in a
+            // window that is not in front.
+            .background {
+                if on { shape.fill(scheme == .dark ? .white : .black.opacity(0.85)) }
+                else if island { shape.fill(Theme.key) }
+                else { Color.clear.glassSurface(in: shape) }
+            }
             .contentShape(shape)
         }
         .buttonStyle(PressDown())

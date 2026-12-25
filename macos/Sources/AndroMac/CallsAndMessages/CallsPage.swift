@@ -138,7 +138,7 @@ struct CallsPage: View {
                     Text("Recents").tag(false)
                     Text("Contacts").tag(true)
                 }
-                .pickerStyle(.segmented)
+                .tabs()
                 .labelsHidden()
                 .padding(.horizontal, Theme.Space.large)
                 .padding(.vertical, Theme.Space.medium)
@@ -253,6 +253,8 @@ private struct CallRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var canCall: Bool { calls.connected && !calls.busy }
+    /// Its number is on the keypad.
+    private var chosen: Bool { !number.isEmpty && numbers.contains { $0.number == number } }
 
     var body: some View {
         HStack(spacing: Theme.Space.medium) {
@@ -280,8 +282,10 @@ private struct CallRow: View {
                 if hovering, canCall, numbers.contains(where: dialable) { call.transition(.opacity) }
             }
         }
-        .padding(.vertical, Theme.Space.small)
-        .padding(.horizontal, Theme.Space.large)
+        .padding(Theme.Space.small)
+        .background(chosen ? Color(nsColor: .tertiarySystemFill) : hovering ? Theme.hover : .clear,
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous))
+        .padding(.horizontal, Theme.Space.small)
         .contentShape(Rectangle())
         .onTapGesture { if let first = numbers.first { number = first.number } }
         .onHover { inside in withAnimation(reduceMotion ? nil : Theme.Motion.hover) { hovering = inside } }
@@ -343,26 +347,32 @@ private struct Dialer: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.large) {
-            if calls.busy {
-                CallCard()
-            } else {
-                display
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(Self.key), spacing: Theme.Space.medium), count: 3),
-                          spacing: Theme.Space.medium) {
-                    ForEach(Self.keys, id: \.0) { key, letters in button(key, letters) }
-                }
-                CallButton(ends: false, size: Self.key, title: Text("Call"), action: call)
-                    .disabled(!ready)
-                    .opacity(ready ? 1 : 0.35)
-                if !calls.connected { connect }
+            ZStack {
+                if calls.busy { CallCard(tall: true).transition(.opacity) } else { keypad.transition(.opacity) }
             }
             if let error = calls.error {
                 Text(error).font(Theme.Font.label).foregroundStyle(.red).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .animation(reduceMotion ? nil : Theme.Motion.unfold, value: calls.busy)
         .padding(Theme.Space.large)
         .frame(maxHeight: .infinity)
+    }
+
+    private var keypad: some View {
+        VStack(spacing: Theme.Space.large) {
+            display
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(Self.key), spacing: Theme.Space.medium), count: 3),
+                      spacing: Theme.Space.medium) {
+                ForEach(Self.keys, id: \.0) { key, letters in button(key, letters) }
+            }
+            .glassGroup()
+            CallButton(ends: false, size: Self.key, title: Text("Call"), action: call)
+                .disabled(!ready)
+                .opacity(ready ? 1 : 0.35)
+            if !calls.connected { connect }
+        }
     }
 
     private var display: some View {
@@ -387,7 +397,7 @@ private struct Dialer: View {
     }
 
     private func button(_ key: String, _ letters: String) -> some View {
-        Button { press(key) } label: {
+        GlassKey(shape: .circle) { press(key) } label: {
             VStack(spacing: 0) {
                 if key == "⌫" { Image(systemName: "delete.backward").font(.title3) } else {
                     Text(verbatim: key).font(.system(size: 23, weight: .regular).monospacedDigit())
@@ -397,10 +407,7 @@ private struct Dialer: View {
                 }
             }
             .frame(width: Self.key, height: Self.key)
-            .background(Circle().fill(Color(nsColor: .tertiarySystemFill)))
-            .contentShape(Circle())
         }
-        .buttonStyle(PressDown())
         .disabled(key == "⌫" && number.isEmpty)
         .buttonRepeatBehavior(key == "⌫" ? .enabled : .disabled)
         .accessibilityLabel(key == "⌫" ? Text("Delete") : Text(verbatim: key))

@@ -174,9 +174,10 @@ enum DemoMode {
                 "com.example.chat": .titleOnly,
                 "com.google.android.apps.photos": .off,
             ]
-            AppModes.shared.replace(with: AppModes.parse(notifications.map { entry in
-                let mode = modes[entry.pkg] ?? .full
-                return ["pkg": entry.pkg, "label": entry.app, "mode": mode.rawValue]
+            let sending = notifications.map { ($0.pkg, $0.app) }
+            let others = launcher.filter { app in !sending.contains { $0.0 == app.0 } }
+            AppModes.shared.replace(with: AppModes.parse((sending + others).map {
+                ["pkg": $0.0, "label": $0.1, "mode": (modes[$0.0] ?? .full).rawValue]
             }), from: phone.id)
         }
 
@@ -218,6 +219,7 @@ enum DemoMode {
         case "files": state.requestedTab = .files
         case "apps": state.requestedTab = .apps
         case "appNotifications": state.requestedTab = .appNotifications
+        case let tab? where tab.hasPrefix("appNotification:"): state.requestedTab = .appNotification(String(tab.dropFirst(16)))
         case "messages": state.requestedTab = .messages
         case "calls": state.requestedTab = .calls
         case "phone": state.requestedTab = .phone
@@ -478,7 +480,7 @@ enum DemoMode {
         }
         // AppKit-backed controls need a hosting view. Never order the backing window in.
         let view = NSHostingView(rootView: snapshot().environmentObject(AppState.shared).themed()
-            .environment(\.controlActiveState, .active))
+            .environment(\.appearsActive, true))
         let window = KeyableWindow(contentRect: NSRect(x: -32000, y: -32000, width: 900, height: 640),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.orderOut(nil)

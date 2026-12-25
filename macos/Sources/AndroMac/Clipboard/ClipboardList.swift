@@ -133,8 +133,8 @@ private struct ClipboardRow: View, Equatable {
         .overlay(alignment: .topLeading) {
             if hovered {
                 ClearCorner(all: false, action: onRemove)
+                    .transition(ClearCorner.pop)
                     .offset(ClearCorner.corner)
-                    .transition(.opacity)
             }
         }
         .onHover { hovered = $0 }

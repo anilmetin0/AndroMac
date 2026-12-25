@@ -153,7 +153,7 @@ struct ShelfView: View {
                 row(phone)
                     .opacity(shown ? 1 : 0)
                     .offset(y: shown || reduceMotion ? 0 : -10)
-                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.75)
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.35, extraBounce: 0.1)
                         .delay(Double(index) * 0.05), value: shown)
             }
         }
@@ -161,7 +161,7 @@ struct ShelfView: View {
         .frame(width: DropShelf.width)
         .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous))
         .scaleEffect(shown || reduceMotion ? 1 : 0.92, anchor: .top)
-        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: shown)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shown)
         .onAppear { shown = true }
         .themed()
     }

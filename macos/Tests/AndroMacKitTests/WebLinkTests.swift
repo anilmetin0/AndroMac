@@ -28,6 +28,13 @@ struct WebLinkTests {
         #expect(!WebLink.isWeb(URL(string: "whatsapp://send?text=hi")!))
     }
 
+    @Test func everyAddressInTheTextBecomesALink() {
+        let text = "Şurada: https://example.com/a ve example.org, yazan: someone@example.com"
+        let linked = WebLink.linked(text)
+        #expect(String(linked.characters) == text)
+        #expect(linked.runs.compactMap(\.link?.host) == ["example.com", "example.org"])
+    }
+
     @Test func aShortenedLinkIsNotOffered() {
         // X's notification text: the address is cut off with an ellipsis.
         #expect(WebLink.find(in: "Claude FM 🎵 music x.com/i/broadcasts/1… live now") == nil)

@@ -13,18 +13,34 @@ public enum WebLink {
     private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
     public static func find(in text: String) -> URL? {
-        guard !text.isEmpty, let detector else { return nil }
-        let range = NSRange(text.startIndex..., in: text)
+        var first: URL?
+        each(in: text) { _, url in
+            first = url
+            return false
+        }
+        return first
+    }
+
+    /// The text with every address in it as a link.
+    public static func linked(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        each(in: text) { range, url in
+            if let range = Range(range, in: out) { out[range].link = url }
+            return true
+        }
+        return out
+    }
+
+    /// Until `body` returns false.
+    private static func each(in text: String, _ body: (NSRange, URL) -> Bool) {
+        guard !text.isEmpty, let detector else { return }
         let ns = text as NSString
-        var result: URL?
-        detector.enumerateMatches(in: text, range: range) { match, _, stop in
+        detector.enumerateMatches(in: text, range: NSRange(location: 0, length: ns.length)) { match, _, stop in
             // A link cut short by an ellipsis is not the address the sender intended.
             guard let match, let url = match.url, isWeb(url),
                   !isCutOff(ns, after: NSMaxRange(match.range)) else { return }
-            result = url
-            stop.pointee = true
+            if !body(match.range, url) { stop.pointee = true }
         }
-        return result
     }
 
     private static func isCutOff(_ text: NSString, after end: Int) -> Bool {

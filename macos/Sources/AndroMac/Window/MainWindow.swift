@@ -19,6 +19,8 @@ struct MainWindow: View {
         case calls, messages, notifications, clipboard, files, apps
         /// Each app's notification rules, reached from the settings beside Notifications.
         case appNotifications
+        /// One app's own page behind it.
+        case appNotification(String)
         case setting(SettingsSection)
 
         /// "Open Settings" from the panel, the status menu and ⌘,.
@@ -47,6 +49,14 @@ struct MainWindow: View {
             }
         }
 
+        /// The sidebar's row for it.
+        var row: Tab {
+            switch self {
+            case .appNotifications, .appNotification: return .notifications
+            default: return self
+            }
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .phone: return "Phone"
@@ -56,7 +66,7 @@ struct MainWindow: View {
             case .clipboard: return "Clipboard"
             case .files: return "Files"
             case .apps: return "Apps"
-            case .appNotifications: return "App notifications"
+            case .appNotifications, .appNotification: return "App notifications"
             case .setting(let section): return section.title
             }
         }
@@ -82,7 +92,7 @@ struct MainWindow: View {
             case .clipboard: return "doc.on.clipboard"
             case .files: return "folder"
             case .apps: return "square.grid.2x2"
-            case .appNotifications: return "app.badge"
+            case .appNotifications, .appNotification: return "app.badge"
             case .setting(let section): return section.symbol
             }
         }
@@ -97,7 +107,7 @@ struct MainWindow: View {
             case .clipboard, .setting(.clipboard): return "list.clipboard.fill"
             case .files, .setting(.files): return "folder.fill"
             case .apps: return "square.grid.2x2.fill"
-            case .appNotifications: return "app.badge.fill"
+            case .appNotifications, .appNotification: return "app.badge.fill"
             case .setting(.general): return "gearshape.fill"
             case .setting(.devices): return "smartphone"
             case .setting(.control): return "rectangle.on.rectangle"
@@ -112,7 +122,7 @@ struct MainWindow: View {
             switch self {
             case .calls, .setting(.calls), .messages: return .green
             case .phone: return .teal
-            case .notifications, .setting(.notifications), .appNotifications: return .red
+            case .notifications, .setting(.notifications), .appNotifications, .appNotification: return .red
             case .clipboard, .setting(.clipboard): return .blue
             case .files, .setting(.files): return .cyan
             case .apps: return .indigo
@@ -142,7 +152,7 @@ struct MainWindow: View {
     /// kept in sync both ways, and no animation wrapped around the whole split view.
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { state.requestedTab == .appNotifications ? .notifications : state.requestedTab },
+            List(selection: Binding(get: { state.requestedTab.row },
                                     set: { state.requestedTab = $0 })) {
                 phoneCard
                 // What came from the phone, each page with its own settings beside it, then the
@@ -166,7 +176,7 @@ struct MainWindow: View {
                         .id(state.requestedTab)
                         .modifier(PageSwipe(state: state))
                         // The page's name in the system toolbar, where a Mac app puts it.
-                        .navigationTitle(Text(state.requestedTab.title))
+                        .navigationTitle(pageTitle)
                 }
             }
             .modifier(PageSettings(state: state))
@@ -382,6 +392,13 @@ struct MainWindow: View {
         }
     }
 
+    private var pageTitle: Text {
+        if case .appNotification(let pkg) = state.requestedTab, let app = AppModes.shared.apps.first(where: { $0.pkg == pkg }) {
+            return Text(verbatim: app.label)
+        }
+        return Text(state.requestedTab.title)
+    }
+
     @ViewBuilder
     private var content: some View {
         switch state.requestedTab {
@@ -393,6 +410,7 @@ struct MainWindow: View {
         case .files: FileList(query: query)
         case .apps: AppLauncher(query: query)
         case .appNotifications: AppsList(query: query)
+        case .appNotification(let pkg): AppNotificationPage(pkg: pkg)
         case .setting(let section): SettingsList(section: section)
         }
     }
@@ -420,7 +438,7 @@ private struct SidebarCount: View {
                     .accessibilityLabel(Text("\(count) new"))
             }
         }
-        .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.3), value: count)
+        .animation(reduceMotion ? nil : .bouncy(duration: 0.35), value: count)
     }
 }
 

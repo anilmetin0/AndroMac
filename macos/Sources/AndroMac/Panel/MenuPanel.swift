@@ -598,7 +598,7 @@ struct MenuPanel: View {
                 ClearCorner(all: true, pinned: .trailing, action: clearAll)
                     // As far from the chevron's plate as Show Less is from the × on a stack.
                     .padding(.trailing, SectionChevron.glyph + Theme.Space.medium - ClearCorner.reach)
-                    .transition(.opacity)
+                    .transition(ClearCorner.pop)
             }
         }
         }
