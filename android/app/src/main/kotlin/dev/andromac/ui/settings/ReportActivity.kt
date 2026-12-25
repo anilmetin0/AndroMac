@@ -68,7 +68,7 @@ class ReportActivity : ComponentActivity() {
                 val saved = file
                 if (saved != null) item {
                     GroupCard {
-                        item { NavRow(stringResource(R.string.report_read), icon = R.drawable.ic_info, chevron = false) { view(saved) } }
+                        item { NavRow(stringResource(R.string.report_read), icon = R.drawable.ic_licenses, chevron = false) { view(saved) } }
                         if (Link.isConnected) item {
                             NavRow(stringResource(R.string.report_to_mac), subtitle = stringResource(R.string.report_to_mac_note), icon = R.drawable.ic_laptop, chevron = false) { sendToMac(saved) }
                         }

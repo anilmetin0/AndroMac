@@ -24,7 +24,7 @@ fun GroupScope.supportRows(activity: Activity) {
     item {
         SegmentRow(
             supportingContent = { Text(stringResource(R.string.support_play_soon)) },
-            leadingContent = if (compactTextLayout()) null else ({ IconBox(R.drawable.ic_play) }),
+            leadingContent = if (compactTextLayout()) null else ({ IconBox(R.drawable.ic_shop) }),
         ) { Text(stringResource(R.string.support_play)) }
     }
 }

@@ -83,7 +83,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                         }
                     }
                     item {
-                        NavRow(stringResource(R.string.help_away), subtitle = state.away, icon = R.drawable.ic_wifi) {
+                        NavRow(stringResource(R.string.help_away), subtitle = state.away, icon = R.drawable.ic_away) {
                             open(AwayActivity::class.java)
                         }
                     }
@@ -135,7 +135,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                 GroupCard {
                     // In-app language selection arrived with API 33; below that the row has nothing to open.
                     if (Build.VERSION.SDK_INT >= 33) item {
-                        NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_language) {
+                        NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_translate) {
                             startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                         }
                     }
@@ -148,9 +148,9 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
             item { SectionHeader(stringResource(R.string.section_app)) }
             item {
                 GroupCard {
-                    item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
+                    item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_permissions) { open(PermissionsActivity::class.java) } }
                     item {
-                        NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_info, outside = true) {
+                        NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_privacy, outside = true) {
                             // A language without a page of its own opens the English one.
                             val page = mapOf("tr" to "gizlilik")[resources.configuration.locales[0].language] ?: "privacy"
                             val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
@@ -167,28 +167,28 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                         }
                     }
                     item {
-                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_replay) {
+                        NavRow(stringResource(R.string.settings_setup), subtitle = stringResource(R.string.settings_setup_note), icon = R.drawable.ic_guide) {
                             open(OnboardingActivity::class.java)
                         }
                     }
                     item {
-                        NavRow(stringResource(R.string.changes_title), subtitle = stringResource(R.string.changes_note), icon = R.drawable.ic_update) {
+                        NavRow(stringResource(R.string.changes_title), subtitle = stringResource(R.string.changes_note), icon = R.drawable.ic_history) {
                             open(ChangesActivity::class.java)
                         }
                     }
                     item {
-                        NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_warning) {
+                        NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_bug) {
                             open(ReportActivity::class.java)
                         }
                     }
                     item {
                         NavRow(
                             stringResource(R.string.settings_idea), subtitle = stringResource(R.string.settings_idea_note),
-                            icon = R.drawable.ic_add, outside = true,
+                            icon = R.drawable.ic_idea, outside = true,
                         ) { activity.openReleasePage("https://github.com/${UpdateCheck.REPO}/issues/new?template=feature_request.yml") }
                     }
                     item {
-                        NavRow(stringResource(R.string.licenses_title), icon = R.drawable.ic_copy) { open(LicensesActivity::class.java) }
+                        NavRow(stringResource(R.string.licenses_title), icon = R.drawable.ic_licenses) { open(LicensesActivity::class.java) }
                     }
                     item {
                         SegmentRow(
@@ -215,14 +215,14 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                             subtitle = mac?.manualAddress ?: stringResource(
                                 if (mac == null) R.string.settings_mac_address_pair else R.string.settings_mac_address_auto,
                             ),
-                            icon = R.drawable.ic_keyboard,
+                            icon = R.drawable.ic_address,
                             enabled = mac != null,
                         ) { editMacAddress = true }
                     }
                     item {
                         NavRow(
                             stringResource(R.string.reset_title), subtitle = stringResource(R.string.reset_summary),
-                            icon = R.drawable.ic_delete, titleColor = MaterialTheme.colorScheme.error, chevron = false,
+                            icon = R.drawable.ic_reset, titleColor = MaterialTheme.colorScheme.error, chevron = false,
                         ) { confirmReset = true }
                     }
                 }

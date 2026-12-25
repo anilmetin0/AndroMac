@@ -77,7 +77,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_volume"
+            android:src="@drawable/ic_mouse"
             android:tint="@color/am_primary"
             tools:ignore="UseAppTint" />
 
