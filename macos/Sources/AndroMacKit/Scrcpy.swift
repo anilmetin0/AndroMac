@@ -128,6 +128,7 @@ public enum Scrcpy {
     /// locks its owner out after a few wrong ones. Nothing is typed once the lock screen is gone, or
     /// the PIN would land in an app. Nil for what `input text` cannot type.
     public static func unlockScript(_ secret: String) -> String? {
+        if secret.hasPrefix(patternMark) { return patternScript(secret.dropFirst(patternMark.count)) }
         guard (4...64).contains(secret.count), !secret.contains("%s"),
               secret.unicodeScalars.allSatisfy({ (0x20...0x7e).contains($0.value) }) else { return nil }
         let typed = secret.replacingOccurrences(of: " ", with: "%s").replacingOccurrences(of: "'", with: "'\\''")
@@ -141,6 +142,53 @@ public enum Scrcpy {
         input text '\(typed)'
         sleep 0.5
         locked && input keyevent KEYCODE_ENTER
+        for i in 1 2 3 4 5 6 7 8; do locked || { echo open; exit; }; sleep 0.3; done
+        echo locked
+
+        """
+    }
+
+    /// In front of the dots of a pattern, 1 to 9 row by row, where a PIN or a password would be. It
+    /// cannot be typed, so no password starts with it.
+    public static let patternMark = "\u{1F}"
+
+    /// The dots after the finger reaches `dot`. A dot it passes over counts too, as on the phone.
+    public static func extend(_ dots: [Int], to dot: Int) -> [Int] {
+        guard !dots.contains(dot) else { return dots }
+        guard let last = dots.last else { return [dot] }
+        let (a, b) = (last - 1, dot - 1)
+        let between = (a % 3 + b % 3) % 2 == 0 && (a / 3 + b / 3) % 2 == 0 ? (a + b) / 2 + 1 : nil
+        return dots + [between].compactMap { $0 }.filter { !dots.contains($0) } + [dot]
+    }
+
+    /// `unlockScript` for a pattern. It draws only where the lock screen says its dots are: the finger
+    /// comes close to each and then onto it, because one step alone is sometimes missed. Prints
+    /// `nogrid` when there are none.
+    private static func patternScript(_ digits: Substring) -> String? {
+        let dots = digits.compactMap(\.wholeNumberValue)
+        guard dots.count == digits.count, (4...9).contains(dots.count), Set(dots).count == dots.count,
+              dots.allSatisfy((1...9).contains) else { return nil }
+        return """
+        locked() { dumpsys window 2>/dev/null | grep -q isKeyguardShowing=true; }
+        input keyevent KEYCODE_WAKEUP
+        locked || { echo open; exit; }
+        wm dismiss-keyguard
+        sleep 1
+        locked || { echo open; exit; }
+        f=/data/local/tmp/andromac-lock.xml
+        uiautomator dump $f >/dev/null 2>&1
+        b=$(grep -oE 'com\\.android\\.systemui:id/(bouncer_pattern_root|lockPatternView)"[^>]*bounds="[^"]*"' $f | head -n 1 | sed 's/.*bounds="//' | tr -c '0-9\\n' ' ')
+        rm -f $f
+        set -- $b
+        [ $# = 4 ] || { echo nogrid; exit; }
+        w=$(($3 - $1)); h=$(($4 - $2)); s=$((w < h ? w : h)); x0=$(($1 + (w - s) / 2)); y0=$(($2 + (h - s) / 2)); x=
+        for d in \(dots.map { String($0 - 1) }.joined(separator: " ")); do
+        u=$((x0 + s * (2 * (d % 3) + 1) / 6)); v=$((y0 + s * (2 * (d / 3) + 1) / 6))
+        if [ -z "$x" ]; then input motionevent DOWN $u $v; input motionevent MOVE $((u + s / 40)) $v
+        else input motionevent MOVE $(((x + 9 * u) / 10)) $(((y + 9 * v) / 10)); fi
+        input motionevent MOVE $u $v; x=$u; y=$v
+        done
+        input motionevent UP $x $y
         for i in 1 2 3 4 5 6 7 8; do locked || { echo open; exit; }; sleep 0.3; done
         echo locked
 
@@ -273,12 +321,16 @@ public enum Scrcpy {
         return hashes
     }
 
-    public static func installed(in root: URL, bundled: String) -> URL? {
+    /// `trusted` is what `install` returned. The folder is one any program of this user can write to, so
+    /// a receipt in it says nothing by itself.
+    public static func installed(in root: URL, bundled: String, trusted: () -> String?) -> URL? {
         guard directory(root), let names = try? FileManager.default.contentsOfDirectory(atPath: root.path) else { return nil }
         let candidates = names.filter { newer($0, than: bundled) }
+        guard !candidates.isEmpty, let trusted = trusted() else { return nil }
         for name in candidates.sorted(by: { newer($0, than: $1) }) {
             let dir = root.appendingPathComponent(name)
             guard hasReceipt(dir), let data = try? Data(contentsOf: dir.appendingPathComponent(receipt)),
+                  digest(data) == trusted,
                   let expected = try? JSONDecoder().decode([String: String].self, from: data),
                   (try? hashes(dir)) == expected else { continue }
             return dir
@@ -286,8 +338,9 @@ public enum Scrcpy {
         return nil
     }
 
+    /// Returns what tells this copy from any other, for `installed`.
     public static func install(_ data: Data, digest expected: String, folder: String, version: String,
-                               in root: URL, verify: (URL) throws -> Void) throws {
+                               in root: URL, verify: (URL) throws -> Void) throws -> String {
         guard digest(data) == expected, self.version(version) != nil else { throw Failure.invalid }
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
@@ -314,13 +367,18 @@ public enum Scrcpy {
         guard gzip.terminationStatus == 0 else { throw Failure.invalid }
         try fm.removeItem(at: archive)
         // Write verified bytes into new files. Never clear quarantine or alter system policy.
-        for (name, bytes) in try unpack(tar, folder: folder) {
+        let unpacked = try unpack(tar, folder: folder)
+        for (name, bytes) in unpacked {
             let url = stage.appendingPathComponent(name)
             try bytes.write(to: url, options: .withoutOverwriting)
             try fm.setAttributes([.posixPermissions: executables.contains(name) ? 0o755 : 0o644], ofItemAtPath: url.path)
         }
         try verify(stage)
-        try JSONEncoder().encode(hashes(stage)).write(to: stage.appendingPathComponent(receipt))
+        // Of what was checked, not of what is on the disk by now.
+        let checked = unpacked.mapValues(digest)
+        guard try hashes(stage) == checked else { throw Failure.invalid }
+        let hashes = try JSONEncoder().encode(checked)
+        try hashes.write(to: stage.appendingPathComponent(receipt))
         let dest = root.appendingPathComponent(version)
         if fm.fileExists(atPath: dest.path) {
             guard hasReceipt(dest) else { throw Failure.invalid }
@@ -334,5 +392,6 @@ public enum Scrcpy {
                 try? fm.removeItem(at: old)
             }
         }
+        return digest(hashes)
     }
 }

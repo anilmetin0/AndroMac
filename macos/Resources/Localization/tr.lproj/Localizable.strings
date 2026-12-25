@@ -638,17 +638,14 @@
 
 "Search" = "Ara";
 
-"Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Touch ID ya da bu Mac’in parolasını ister, sonra telefonun PIN’ini senin yerine girer. Telefonun kendi ekranı karanlık kalır. Pencereyi kapattığında ya da biri telefona dokunduğunda yeniden kilitlenir.";
 "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone." = "Report kutusuna sürükle, ne yaptığını ve ne olduğunu yaz, sonra Create’e bas. Sorun telefondaysa onun raporunu da ekle: telefonda Ayarlar → Sorun bildir.";
 "Drag this into the form" = "Bunu forma sürükle";
 "Drop the file into the form" = "Dosyayı forma bırak";
 "Found a security problem? Report it privately" = "Güvenlik açığı mı buldun? Özel olarak bildir";
-"It could not be saved. A PIN has at least 4 digits, and this Mac needs a password of its own." = "Kaydedilemedi. PIN en az 4 haneli olmalı ve bu Mac’in bir parolası bulunmalı.";
 "On GitHub, with a report that holds no personal data" = "GitHub’da, kişisel bilgi içermeyen bir raporla";
 "Open the form" = "Formu aç";
 "Open the form on GitHub" = "GitHub’daki formu aç";
 "PIN or password" = "PIN ya da parola";
-"PIN or password of %@" = "%@: PIN ya da parola";
 "Read it" = "Oku";
 "Report a problem" = "Sorun bildir";
 "Report a Problem…" = "Sorun Bildir…";
@@ -657,7 +654,6 @@
 "Show in Finder" = "Finder’da Göster";
 "Suggest an idea" = "Fikir öner";
 "The report could not be saved." = "Rapor kaydedilemedi.";
-"The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings." = "Kayıtlı PIN telefonun kilidini açmadı, AndroMac bu yüzden onu sildi. Telefonun kilidini penceresinde aç, sonra yeni PIN’i Ayarlar’a gir.";
 "The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
 "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Sürümler, izinler ve AndroMac’in açılıştan bu yana tuttuğu kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
 "Unlock the phone when its screen opens here" = "Ekranı burada açılınca telefonun kilidini aç";
@@ -978,3 +974,15 @@
 "Unlock the phone from here" = "Telefonun kilidini buradan aç";
 
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Wi-Fi şu an yavaş, bu yüzden görüntü daha düşük kalitede açıldı. 5 GHz ağda ya da USB kabloyla net ve akıcı olur.";
+
+"AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself." = "AndroMac telefonun kilit ekranında deseni bulamadı. Kilidi telefondan aç.";
+"AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için ekranını açmadı. Yeniden dene ya da telefonu kabloyla bağla.";
+"Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Touch ID ya da bu Mac’in parolasını ister, sonra telefonun PIN’ini, parolasını ya da desenini senin yerine girer. Telefonun kendi ekranı karanlık kalır. Pencereyi kapattığında ya da biri telefona dokunduğunda telefon yeniden kilitlenir.";
+"Dot %lld" = "%lld. nokta";
+"It could not be saved. A PIN has at least 4 digits, a pattern at least 4 dots, and this Mac needs a password of its own." = "Kaydedilemedi. PIN en az 4 haneli, desen en az 4 noktalı olmalı ve bu Mac’in bir parolası bulunmalı.";
+"Pattern" = "Desen";
+"Screen lock" = "Ekran kilidi";
+"Screen lock of %@" = "%@: ekran kilidi";
+"The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings." = "Kayıtlı PIN, parola ya da desen telefonun kilidini açmadı, AndroMac bu yüzden onu sildi. Kilidi telefondan aç, sonra yenisini Ayarlar’da gir.";
+
+"The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden bu Wi-Fi’daki başkaları burada yazdıklarını görebilir. PIN ya da parola girme. Kapatmak için telefonu yeniden başlat.";

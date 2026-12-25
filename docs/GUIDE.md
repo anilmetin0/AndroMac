@@ -357,12 +357,11 @@ stays locked. If others use your Mac, choose **Every time**.
 
 **Unlock the phone when its screen opens here** (off by default) saves you the walk to a phone that is
 locked and charging in another room. AndroMac offers it the first time you open the screen of a locked
-phone. Enter the phone's PIN or password once. It is kept in this Mac's
+phone. Enter the phone's PIN or password, or draw its pattern, once. It is kept in this Mac's
 keychain behind Touch ID, and each time you open the phone's screen AndroMac asks for Touch ID and enters
 it for you. The phone's own display stays dark, and the phone locks again when you close the window or
 somebody touches it. AndroMac first makes sure that it is talking to your phone, sends the PIN only over
-an encrypted connection or a cable, and tries it once: if it is wrong, it is deleted. Patterns are not
-supported. Android's own Extend Unlock is different: it only keeps a phone open that you have already
+an encrypted connection or a cable, and tries it once: if it is wrong, it is deleted. Android's own Extend Unlock is different: it only keeps a phone open that you have already
 unlocked.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when

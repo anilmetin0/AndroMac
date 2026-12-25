@@ -359,9 +359,10 @@ final class Updater: ObservableObject {
         task.arguments = [
             "-c",
             "exec >>\"$4\" 2>&1; while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; "
-                + "\"$2\" update --quiet; \"$2\" upgrade --cask --greedy andromac; open \"$3\"",
+                + "\"$2\" update --quiet; \"$2\" upgrade --cask --greedy andromac; "
+                + "codesign --verify --deep --strict ${5:+-R \"$5\"} \"$3\" && open \"$3\"",
             "andromac-brew-update",
-            String(ProcessInfo.processInfo.processIdentifier), brew.path, Bundle.main.bundlePath, log,
+            String(ProcessInfo.processInfo.processIdentifier), brew.path, Bundle.main.bundlePath, log, Self.signer,
         ]
         do {
             try task.run()
@@ -500,6 +501,13 @@ final class Updater: ObservableObject {
             ? requirement : nil
     }()
 
+    /// `checkSignature` for the scripts that finish an update once this process is gone; empty without `ownRequirement`.
+    private nonisolated static let signer: String = {
+        var text: CFString?
+        guard let ownRequirement, SecRequirementCopyString(ownRequirement, [], &text) == errSecSuccess, let own = text as String? else { return "" }
+        return "=(\(own)) or (\(Release.signerRequirement))"
+    }()
+
     /// This copy's designated requirement, or nil when it is unsigned or signed ad hoc: an ad-hoc
     /// requirement is its own cdhash, which no other build can meet. Read, and logged, once.
     private nonisolated(unsafe) static let ownRequirement: SecRequirement? = {
@@ -546,10 +554,11 @@ final class Updater: ObservableObject {
         staging="$4"
         pid="$5"
         scratch="$6"
+        signer="$7"
         incoming="$current.incoming"
         while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
         /bin/rm -r -f "$incoming"
-        if ditto "$new" "$incoming" && codesign --verify --deep --strict "$incoming" && mv "$current" "$backup"; then
+        if ditto "$new" "$incoming" && codesign --verify --deep --strict ${signer:+-R "$signer"} "$incoming" && mv "$current" "$backup"; then
             if mv "$incoming" "$current"; then
                 /bin/rm -r -f "$backup"
             else
@@ -574,7 +583,7 @@ final class Updater: ObservableObject {
             file.path, current.path, new.path, backup.path,
             staging.path,
             String(ProcessInfo.processInfo.processIdentifier),
-            directory.path,
+            directory.path, signer,
         ]
         try task.run()
     }

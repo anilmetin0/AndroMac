@@ -261,6 +261,10 @@ final class ScreenMirror: ObservableObject {
             await ensureServer(tools.adb)
             switch await Self.resolve(host: host, adb: tools.adb) {
             case .success(let serial):
+                guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else {
+                    phases[deviceID] = .failed(String(localized: "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable."))
+                    return settle(deviceID)
+                }
                 // Asked for before anything on the phone changes.
                 let secret = app == nil && !sound ? await pin(of: deviceID, serial: serial, tools: tools, proof: proof) : nil
                 if !sound { await wake(deviceID, serial: serial, tools: tools, mirror: app == nil) }
@@ -350,6 +354,31 @@ final class ScreenMirror: ObservableObject {
         try? await Task.sleep(for: .milliseconds(700))
     }
 
+    /// adb takes any device at the phone's address for the phone. Only the real one can print what goes
+    /// to it over AndroMac's own session (PROTOCOL.md, `adb_proof`).
+    private func prove(_ deviceID: String, wifi: Bool) async -> String {
+        let proof = Data(SymmetricKey(size: .bits256).withUnsafeBytes(Array.init)).lowercaseHex
+        _ = await Server.shared.send(["t": "adb_proof", "proof": proof, "wifi": wifi], to: deviceID)
+        return proof
+    }
+
+    /// Before its screen opens: another device at that address could show a lock screen of its own and
+    /// get the PIN typed into it. A cable needs no proof, and a phone before 2.0 has none (`apps`). One
+    /// that has not said what it can do since AndroMac started has proved nothing.
+    private func isThisPhone(_ deviceID: String, serial: String, adb: URL) async -> Bool {
+        guard AdbOutput.isWireless(serial) else { return true }
+        guard let caps = AppState.shared.devices.first(where: { $0.id == deviceID })?.caps, !caps.isEmpty else { return false }
+        guard caps.contains("apps") else { return true }
+        let proof = await prove(deviceID, wifi: false)
+        let (_, out) = await Self.run(adb, ["-s", serial, "shell"], input: "exit\n", asking: AdbOutput.askPlain,
+                                      onceItSays: { $0.contains(proof) })
+        // `adb tcpip`, which the user has turned on: the screen opens, but others on the network can read along.
+        if out.contains(proof), !AdbOutput.refusesPlain(out, serial: serial) {
+            notes[deviceID] = String(localized: "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off.")
+        }
+        return out.contains(proof)
+    }
+
     /// The saved PIN of a phone that is locked now. A locked phone whose screen is on goes to sleep
     /// first: it is unlocked only in the dark, with `Dark.hands` watching for somebody picking it up.
     private func pin(of deviceID: String, serial: String, tools: Tools, proof: LAContext) async -> String? {
@@ -360,8 +389,14 @@ final class ScreenMirror: ObservableObject {
                              timeout: .seconds(3)).out.contains("isKeyguardShowing=true") else { return nil }
         proof.localizedReason = String(localized: "unlock your phone", comment: "Touch ID prompt: “AndroMac” is trying to …")
         let phone = AppState.shared.devices.first { $0.id == deviceID }?.name ?? ""
-        let secret = saved ? await PhonePIN.read(for: deviceID, context: proof)
-            : await PINWindow.ask(for: deviceID, name: AppState.displayName(phone) ?? phone)
+        let secret: String?
+        if saved {
+            secret = await PhonePIN.read(for: deviceID, context: proof)
+        } else {
+            let kind = await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys lock_settings | grep -m1 CredentialType"],
+                                      timeout: .seconds(3)).out
+            secret = await PINWindow.ask(for: deviceID, name: AppState.displayName(phone) ?? phone, pattern: kind.contains("PATTERN"))
+        }
         if !saved, secret == nil { Store.shared.unlockDeclined.append(deviceID) }
         guard let secret else { return nil }
         // Anybody can type something; only the saved PIN came out through Touch ID.
@@ -379,10 +414,7 @@ final class ScreenMirror: ObservableObject {
         dark[deviceID]?.unlocked = true
         let typing = Shell()
         dark[deviceID]?.typing = typing
-        // adb takes any device at the phone's address for the phone. Only the real one can print what
-        // goes to it over AndroMac's own session (PROTOCOL.md, `adb_proof`).
-        let proof = Data(SymmetricKey(size: .bits256).withUnsafeBytes(Array.init)).lowercaseHex
-        _ = await Server.shared.send(["t": "adb_proof", "proof": proof, "wifi": AdbOutput.isWireless(phone.serial)], to: deviceID)
+        let proof = await prove(deviceID, wifi: AdbOutput.isWireless(phone.serial))
         let (_, out) = await Self.run(phone.adb, ["-s", phone.serial, "shell"], timeout: .seconds(15),
                                       input: script, through: typing, asking: AdbOutput.askPlain,
                                       onceItSays: { $0.contains(proof) && AdbOutput.refusesPlain($0, serial: phone.serial) })
@@ -400,10 +432,15 @@ final class ScreenMirror: ObservableObject {
             notes[deviceID] = String(localized: "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself.")
             return
         }
+        if said.last == "nogrid" {
+            dark[deviceID]?.unlocked = false
+            notes[deviceID] = String(localized: "AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself.")
+            return
+        }
         guard said.last == "locked" else { return }
         dark[deviceID]?.unlocked = false
         PhonePIN.forget(deviceID)
-        notes[deviceID] = String(localized: "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings.")
+        notes[deviceID] = String(localized: "The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings.")
     }
 
     /// Somebody touched a phone whose screen is kept off, or pressed its power button: it is theirs
@@ -829,7 +866,7 @@ final class ScreenMirror: ObservableObject {
                 _ = fcntl(pipe.fileDescriptor, F_SETNOSIGPIPE, 1)
                 var said = ""
                 // Again for a moment: the proof is on its way to the phone at the same time.
-                for turn in 0..<40 where process.isRunning && !proven(said) {
+                for turn in 0..<100 where process.isRunning && !proven(said) {
                     if turn % 8 == 0 { try? pipe.write(contentsOf: Data("\(question); dumpsys activity service dev.andromac/.net.LinkService\n".utf8)) }
                     usleep(50_000)
                     said = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
@@ -896,6 +933,13 @@ final class ScreenMirror: ObservableObject {
             return env
         }
 
+        private static func isGoogles(_ adb: URL) -> Bool {
+            var code: SecStaticCode?, google: SecRequirement?
+            return SecStaticCodeCreateWithPath(adb.resolvingSymlinksInPath() as CFURL, [], &code) == errSecSuccess
+                && SecRequirementCreateWithString(#"identifier "adb" and anchor apple generic and certificate leaf[subject.OU] = "EQHXZ8M8AV""# as CFString, [], &google) == errSecSuccess
+                && code.map { SecStaticCodeCheckValidity($0, SecCSFlags(rawValue: kSecCSStrictValidate), google) == errSecSuccess } == true
+        }
+
         /// A menu bar app starts with launchd's PATH, which has no Homebrew in it.
         nonisolated static var baseEnvironment: [String: String] {
             var env = ProcessInfo.processInfo.environment
@@ -914,7 +958,9 @@ final class ScreenMirror: ObservableObject {
             let first = { (paths: [String]) in
                 paths.first { files.isExecutableFile(atPath: $0) }.map { URL(fileURLWithPath: $0) }
             }
-            let systemAdb = first(["/opt/homebrew/bin/adb", "/usr/local/bin/adb", "\(sdk)/platform-tools/adb"])
+            // Any program of this user can write to the SDK's folder, and adb carries the phone's PIN.
+            let systemAdb = ["/opt/homebrew/bin/adb", "/usr/local/bin/adb", "\(sdk)/platform-tools/adb"]
+                .map(URL.init(fileURLWithPath:)).first { files.isExecutableFile(atPath: $0.path) && isGoogles($0) }
             if let downloaded {
                 return Tools(scrcpy: downloaded.appendingPathComponent("scrcpy"),
                              adb: systemAdb ?? downloaded.appendingPathComponent("adb"),

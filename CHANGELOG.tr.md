@@ -38,7 +38,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - **Telefonun müziği Mac'in kendi oynatıcısında**: medya tuşları, Denetim Merkezi ve macOS 27.3'ten itibaren menü çubuğundaki yeri.
 - **Her uygulamanın bildirimleri için ayrı sayfa**: telefonun ne göndereceği, burada nasıl görüneceği ve sesi. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne sustur.
 - **Dosyalar sayfası** gönderdiklerini ve aldıklarını gösterir. Dosyayı oradan dışarı sürükle, göndermek için sayfaya ya da menü çubuğu simgesine bırak.
-- **Telefonun kilidini Mac'ten aç.** PIN, Touch ID arkasında durur. Başta kapalı.
+- **Telefonun kilidini Mac'ten aç.** PIN, parola ya da desen Touch ID arkasında durur. Başta kapalı.
 - **Daha net ekran yansıtma.** Telefonun kendi çözünürlüğü, kare hızı ve sesiyle; ş ve ğ gibi harfleri yazan klavye ayarı ve içindeki scrcpy 5.2 için doğrulanmış güncellemeler var.
 - **Siri, Kestirmeler ve Spotlight** telefonu çaldırır, pilini söyler, sessize alır, müziğini yönetir, metin ya da dosya gönderir, bir uygulamasını açar. Aynıları **Telefon** menüsünde de var.
 - **Pil araç takımı** üç boyda, macOS 26'dan itibaren de sistemin kendi Liquid Glass camı.
@@ -82,7 +82,8 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür, yeniden bağlanınca düğmelerini korur.
 - Bültenler, fiyatlar, kart ve sipariş numaraları artık doğrulama kodu sayılmıyor.
 - Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
-- Kilitli telefonun ekranını açınca AndroMac kilidi de açmayı önerir. PIN'i bir kez gir, sonrasında Touch ID yeter.
+- Kilitli telefonun ekranını açınca AndroMac kilidi de açmayı önerir. PIN'i bir kez gir ya da deseni bir kez çiz, sonrasında Touch ID yeter.
+- Telefonun ekranı Wi-Fi üzerinden açılmadan önce AndroMac bunun senin telefonun olduğundan emin olur.
 - Yavaş Wi-Fi'da telefonun ekranı geriden gelmez. AndroMac önce ağı ölçer, kaliteyi ona göre seçer.
 - Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
 - AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
