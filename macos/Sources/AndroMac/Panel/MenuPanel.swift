@@ -325,9 +325,7 @@ struct MenuPanel: View {
                 if Updater.canInstall(release) { UpdateWindow.show(release) } else { NSWorkspace.shared.open(release.url) }
             } label: {
                 HStack(spacing: Theme.Space.small) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable().frame(width: Theme.Size.headerIcon, height: Theme.Size.headerIcon)
-                        .accessibilityHidden(true)
+                    OwnIcon(size: Theme.Size.headerIcon)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("AndroMac \(release.displayName) is available")
                             .font(Theme.Font.heading)

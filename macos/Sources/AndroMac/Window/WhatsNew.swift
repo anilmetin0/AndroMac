@@ -57,8 +57,7 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(spacing: Theme.Space.xxlarge) {
             VStack(spacing: Theme.Space.medium) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 72, height: 72).accessibilityHidden(true)
+                OwnIcon(size: 72)
                 Text("What’s new in AndroMac \(WhatsNewWindow.version)").font(Theme.Font.pageTitle)
             }
             VStack(alignment: .leading, spacing: Theme.Space.large) {

@@ -168,10 +168,7 @@ struct OnboardingView: View {
     @ViewBuilder
     private var hero: some View {
         if step == .welcome {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: Self.welcomeIcon, height: Self.welcomeIcon)
-                .accessibilityHidden(true)
+            OwnIcon(size: Self.welcomeIcon)
         } else {
             Image(systemName: symbol)
                 .font(.title2)

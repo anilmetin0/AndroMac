@@ -720,6 +720,16 @@ enum DockIcon {
     }
 }
 
+/// AndroMac's own icon in its windows. Drawn small from a large picture, it has jagged edges without `.high`.
+struct OwnIcon: View {
+    var image: NSImage = NSApp.applicationIconImage
+    let size: CGFloat
+
+    var body: some View {
+        Image(nsImage: image).resizable().interpolation(.high).frame(width: size, height: size).accessibilityHidden(true)
+    }
+}
+
 struct DockIconPicker: View {
     @AppStorage(DockIcon.key) private var icon = ""
 
@@ -730,9 +740,7 @@ struct DockIconPicker: View {
                     let on = icon == item.name
                     Button { icon = item.name } label: {
                         VStack(spacing: 5) {
-                            Image(nsImage: DockIcon.image(item.name) ?? NSApp.applicationIconImage)
-                                .resizable()
-                                .frame(width: 52, height: 52)
+                            OwnIcon(image: DockIcon.image(item.name) ?? NSApp.applicationIconImage, size: 52)
                                 .frame(width: 68)
                                 .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
                                     .strokeBorder(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2.5)

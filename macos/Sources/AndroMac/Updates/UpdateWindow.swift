@@ -106,8 +106,7 @@ struct UpdateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
             HStack(spacing: Theme.Space.medium) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 64, height: 64).accessibilityHidden(true)
+                OwnIcon(size: 64)
                 VStack(alignment: .leading, spacing: Theme.Space.tight) {
                     Text(installed ? "What’s new in AndroMac" : "A new version of AndroMac is available")
                         .font(Theme.Font.pageTitle)
