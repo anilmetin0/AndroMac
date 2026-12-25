@@ -63,7 +63,8 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)     // only for the dialogs
         overridePendingTransition(0, 0)
-        val streams: List<Uri> = when (intent?.action) {
+        // Any app can start this one, also with extras of a class that is not here: reading those throws.
+        val streams: List<Uri> = try { when (intent?.action) {
             Intent.ACTION_SEND -> listOfNotNull(
                 if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 else intent.getParcelableExtra(Intent.EXTRA_STREAM)
@@ -73,7 +74,7 @@ class ShareActivity : ComponentActivity() {
                 else intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
             ).orEmpty()
             else -> { finish(); return }
-        }
+        } } catch (e: RuntimeException) { finish(); return }
         val chosenHere = streams == picked
         picked = null
         val store = Store(this)
