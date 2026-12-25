@@ -11,12 +11,14 @@ import dev.andromac.core.Session
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertIsNot
 
@@ -51,6 +53,24 @@ class SessionTest {
             Crypto.randomBytes(32), key, byteArrayOf(), "").use { session ->
             messages.forEach { assertEquals(it, session.receive().getString("text")) }
         }
+    }
+
+    /** `close` clears the keys, and what is left in the buffer must not be opened with the cleared ones. */
+    @Test fun aClosedSessionTakesNothingMore() {
+        val key = Crypto.randomBytes(32)
+        val wire = ByteArrayOutputStream()
+        DataOutputStream(wire).use { out ->
+            for ((counter, sealing) in listOf(1L to key, 2L to ByteArray(32))) {
+                val sealed = Crypto.seal(sealing, counter, """{"t":"sleep"}""".toByteArray())
+                out.writeInt(sealed.size)
+                out.write(sealed)
+            }
+        }
+        val session = Session(Socket(), DataInputStream(wire.toByteArray().inputStream()), DataOutputStream(ByteArrayOutputStream()),
+            Crypto.randomBytes(32), key, byteArrayOf(), "")
+        assertEquals("sleep", session.receive().getString("t"))
+        session.close()
+        assertFailsWith<IOException> { session.receive() }
     }
 
     @Test fun aMacThatHangsUpOnTheHybridHandshakeIsAnOlderOne() {

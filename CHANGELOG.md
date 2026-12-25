@@ -84,6 +84,9 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - Android 15 and later hide sign-in codes from other apps. Link your Mac under **Permissions → Codes in notifications** and they arrive in full.
 - Opening the screen of a locked phone offers to unlock it from here. Enter its PIN or draw its pattern once and Touch ID does the rest.
 - Before the phone's screen opens over Wi-Fi, AndroMac makes sure that it is your phone.
+- Somebody on the same Wi-Fi could make the phone accept a message of their own at the moment the Mac went to sleep or disconnected. The phone now takes nothing more from a connection that has ended.
+- A phone that is locked can no longer be disconnected from its quick settings or notification without unlocking it.
+- Turning away three unknown phones keeps new ones from asking for ten minutes.
 - On slow Wi-Fi the phone's screen no longer falls behind: AndroMac measures the network first and picks a quality it can carry.
 - Reaching the Mac from another network uses about half the data while nothing happens.
 - AndroMac opens again while a phone window from before is still there, and shows one icon in the Dock, not one for each helper.

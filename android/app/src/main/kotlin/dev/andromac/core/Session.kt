@@ -46,6 +46,9 @@ class Session internal constructor(
     private var sendCounter = 1L      // 0 was consumed by the confirmation round
     private var recvCounter = 1L
 
+    /** Set before the keys are cleared: a frame sealed with the cleared, all-zero key would open. */
+    @Volatile private var closed = false
+
     @Synchronized
     fun send(msg: JSONObject) = sendJson(msg.toString().toByteArray(Charsets.UTF_8))
 
@@ -59,12 +62,17 @@ class Session internal constructor(
     fun receive(): JSONObject {
         val ct = readFrame(input)
         val pt = Crypto.open(recvKey, recvCounter++, ct)   // an AEAD failure means: drop the link
+        // The buffer outlives the socket, and anybody on the way can have put a frame behind the last one.
+        // After opening it, so that a `close` from another thread meanwhile counts too.
+        if (closed) throw IOException("closed")
         // Large Base64 frames are ASCII. Only use the cheaper single-byte decoder after checking every byte.
         val charset = if (pt.size >= Protocol.FILE_CHUNK && isAscii(pt)) Charsets.ISO_8859_1 else Charsets.UTF_8
-        return JSONObject(String(pt, charset))
+        // Android's parser goes one call deeper for every bracket, and a frame has room for a million.
+        return try { JSONObject(String(pt, charset)) } catch (e: StackOverflowError) { throw IOException("message nested too deeply", e) }
     }
 
     override fun close() {
+        closed = true
         // Deliberately NOT under the monitor: closing the socket is what unblocks a [send]
         // stuck writing to a peer that stopped reading. Taking the lock first would let a
         // stalled write hang whoever closes the link, including the main thread in onDestroy.
