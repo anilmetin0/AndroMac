@@ -446,6 +446,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "notificationSound") }
     }
 
+    /// Each phone app's notifications under its own name (AppBanners). Off at first: macOS asks once for each app.
+    var ownNames: Bool {
+        get { flag("ownNames", default: false) }
+        set { write(newValue, "ownNames") }
+    }
+
     /// Every action under the banner's Options menu, instead of the likeliest one as its button.
     var bannerMenu: Bool {
         get { flag("bannerMenu", default: false) }
@@ -624,6 +630,7 @@ final class Store: @unchecked Sendable {
         ClipboardHistory.shared.clear()
         FileHistory.shared.clear()
         IconCache.shared.clear()
+        await AppBanners.shared.clear()
         AppModes.shared.clear()
         guard !DemoMode.isOn else { return }
 

@@ -26,6 +26,7 @@ struct SettingsList: View {
     @State private var notificationSound = Store.shared.notificationSound
     @State private var alertSound = Store.shared.alertSound
     @State private var bannerMenu = Store.shared.bannerMenu
+    @State private var ownNames = Store.shared.ownNames
     @State private var alertSounds: [URL] = []
     /// Picked in the main window's sidebar.
     let section: SettingsSection
@@ -306,6 +307,17 @@ struct SettingsList: View {
                              detail: String(localized: "The panel and history still show the whole notification."))
             }
             .disabled(!syncNotifications)
+            if AppBanners.shared.available || DemoMode.isOn {
+                Toggle(isOn: $ownNames) {
+                    SettingLabel(symbol: "square.stack.3d.up", title: String(localized: "Show each app under its own name"),
+                                 detail: String(localized: "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app."))
+                }
+                .disabled(!syncNotifications)
+                .onChange(of: ownNames) { _, on in
+                    Store.shared.ownNames = on
+                    if !on { Task { await AppBanners.shared.clear(forgotten: false) } }
+                }
+            }
             Picker(selection: $bannerMenu) {
                 Text("Most useful action").tag(false)
                 Text("Options menu").tag(true)

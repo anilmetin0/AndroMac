@@ -238,6 +238,8 @@
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
+"Getting ready…" = "Getting ready…";
+"Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app." = "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app.";
 "Graphite" = "Graphite";
 "Green" = "Green";
 "Help & about" = "Help & about";
@@ -282,8 +284,8 @@
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Keypad" = "Keypad";
 "Language" = "Language";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.";
 "Let this Mac take connections" = "Let this Mac take connections";
@@ -452,7 +454,6 @@
 "Play notification sounds" = "Play notification sounds";
 "Play the phone's sound on the Mac" = "Play the phone's sound on the Mac";
 "Play the phone’s sound here" = "Play the phone’s sound here";
-"Getting ready…" = "Getting ready…";
 "Press ⌘V to paste it" = "Press ⌘V to paste it";
 "Previous" = "Previous";
 "Privacy & permissions" = "Privacy & permissions";
@@ -538,6 +539,7 @@
 "Setup guide" = "Setup guide";
 "Share Do Not Disturb" = "Share Do Not Disturb";
 "Show all from %@" = "Show all from %@";
+"Show each app under its own name" = "Show each app under its own name";
 "Show in Finder" = "Show in Finder";
 "Show less" = "Show less";
 "Show license files" = "Show license files";

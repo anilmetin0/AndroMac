@@ -388,6 +388,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             AppState.shared.showMainWindow(tab)
         }
+        for url in urls where url.scheme == "andromac" && url.host() == "banner" { NotificationMirror.shared.answered(url) }
         let files = urls.filter(\.isFileURL)
         if !files.isEmpty { FileSending.share(files) }
     }
