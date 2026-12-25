@@ -226,8 +226,8 @@ object Updater {
     /** The user left for a picker or a permission screen and is on the way back. */
     private var comingBack = false
 
-    /** Called right before a screen of ours opens a picker or asks for a permission. Main thread only. */
-    fun holdForResult() { comingBack = true }
+    /** Called right before a screen of ours opens a picker, a page outside or asks for a permission. Main thread only. */
+    fun holdForResult(leaving: Boolean = true) { comingBack = leaving }
 
     /** From [FileTransfer], on any thread: the last file is through, so a held install may go. */
     fun transferEnded() { main.post(::commitIfAway) }

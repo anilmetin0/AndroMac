@@ -393,6 +393,16 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
         set(v) = prefs.edit().putBoolean(K_SHOW_MAC_BATTERY, v).apply()
 
+    /** The Mac's song in Android's media controls ([dev.andromac.feature.MacPlayerCard]). */
+    var showMacSong: Boolean
+        get() = prefs.getBoolean(K_MAC_SONG, true)
+        set(v) = prefs.edit().putBoolean(K_MAC_SONG, v).apply()
+
+    /** While that song plays, the volume buttons set the Mac's volume. */
+    var macVolumeKeys: Boolean
+        get() = prefs.getBoolean(K_MAC_VOLUME_KEYS, true)
+        set(v) = prefs.edit().putBoolean(K_MAC_VOLUME_KEYS, v).apply()
+
     /** Settings › Theme, by name; unset follows the system. */
     var theme: String?
         get() = prefs.getString(K_THEME, null)
@@ -794,6 +804,8 @@ class Store(context: Context) {
         const val K_PREVIOUS_MAC = "previous_mac"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
         private const val K_MAC_BATTERY = "mac_battery"
+        private const val K_MAC_SONG = "mac_song"
+        private const val K_MAC_VOLUME_KEYS = "mac_volume_keys"
         private const val K_WIDGET_PREVIEWS = "widget_previews"
         const val K_THEME = "theme"
         const val K_BLOCKED = "blocked_apps"

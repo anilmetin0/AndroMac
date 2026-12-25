@@ -58,13 +58,12 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
     private data class Ui(
         val connection: String, val away: String, val notifications: String, val clipboard: String,
-        val media: Boolean, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
+        val media: String, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
         val permissions: String, val updates: String, val language: String?, val version: String,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
-    private var confirmReset by mutableStateOf(false)
     private var icon by mutableStateOf(LauncherIcon.current(activity))
     private var theme by mutableStateOf(ThemeChoice.current(store))
     private var activeMac by mutableStateOf<Store.SavedMac?>(null)
@@ -77,6 +76,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
         var editMacAddress by rememberSaveable { mutableStateOf(false) }
         var pickIcon by rememberSaveable { mutableStateOf(false) }
         var pickTheme by rememberSaveable { mutableStateOf(false) }
+        var confirmReset by rememberSaveable { mutableStateOf(false) }
         AndroMacScaffold(stringResource(R.string.settings_title), onBack = null) {
             item { SectionHeader(stringResource(R.string.settings_devices)) }
             item {
@@ -130,7 +130,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                         )
                     }
                     item {
-                        SwitchRow(stringResource(R.string.sync_media), state.media, { SettingsSync.set(store, SharedSetting.MEDIA, it) }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
+                        NavRow(stringResource(R.string.sync_media), subtitle = state.media, icon = R.drawable.ic_music) { open(MediaSettingsActivity::class.java) }
                     }
                 }
             }
@@ -140,7 +140,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                     // In-app language selection arrived with API 33; below that the row has nothing to open.
                     if (Build.VERSION.SDK_INT >= 33) item {
                         NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_translate) {
-                            startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
+                            val _ = activity.openOutside(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                         }
                     }
                     // Before Android 12 an app cannot have a theme of its own.
@@ -317,7 +317,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                 add(getString(if (store.clipboardAutoPaste) R.string.clip_summary_auto else R.string.clip_summary_notify_only))
                 if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))
             }.joinToString(" · "),
-            media = store.syncMedia,
+            media = getString(if (store.syncMedia) R.string.settings_media_note else R.string.summary_off),
             live = store.syncLive,
             battery = store.syncBattery,
             showMacBattery = store.showMacBattery,

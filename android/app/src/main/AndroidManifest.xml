@@ -209,6 +209,10 @@
             android:label="@string/help_away" />
 
         <activity
+            android:name=".ui.settings.MediaSettingsActivity"
+            android:exported="false"
+            android:label="@string/sync_media" />
+        <activity
             android:name=".ui.settings.SmsSettingsActivity"
             android:exported="false"
             android:label="@string/sms_title" />

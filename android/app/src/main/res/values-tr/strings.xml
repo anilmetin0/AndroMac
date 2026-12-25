@@ -144,6 +144,15 @@
     <string name="sync_clipboard">Pano</string>
     <string name="sync_notifications">Bildirimler</string>
     <string name="sync_media">Medya</string>
+    <string name="media_volume_note">Mac’te şarkı çalarken</string>
+    <string name="media_volume">Ses tuşları Mac’in sesini değiştirsin</string>
+    <string name="media_mac_song_note">Android’in medya denetimlerinde, düğmeleriyle</string>
+    <string name="media_mac_song">Mac’te çalanı burada göster</string>
+    <string name="media_share">Çalanı paylaş</string>
+    <string name="media_intro">Bir cihazda çalanı ötekinde gör, oradan yönet</string>
+    <string name="calls_feature_intro">Kimin aradığını Mac’te gör, oradan yanıtla ve konuş</string>
+    <string name="clip_intro">Bir cihazda kopyaladığını ötekinde yapıştırırsın</string>
+    <string name="notif_intro">Telefonuna gelen bildirimler Mac’te de görünür, oradan yanıtlar ya da temizlersin</string>
 
     <!-- settings entries -->
     <string name="settings_notifications">Bildirimler</string>
@@ -237,7 +246,7 @@
 
     <string name="settings_files">Dosyalar</string>
     <string name="sms_title">Mesajlar</string>
-    <string name="sms_intro">Yalnızca SMS; MMS ve sohbet uygulamaları dahil değil.</string>
+    <string name="sms_intro">SMS’lerini Mac’ten oku ve gönder. MMS ve sohbet uygulamaları dahil değil.</string>
     <string name="sms_enable">Mac’te mesajlar</string>
     <string name="sms_enable_note">Mac’te konuşmalar ve yanıtlar</string>
     <string name="sms_access">Erişim</string>
@@ -250,9 +259,8 @@
 
     <!-- Dosya aktarımı ekranı ve bildirimleri -->
     <string name="file_title">Dosyalar</string>
-    <string name="file_intro">Dosyalar İndirilenler klasörüne kaydedilir.</string>
+    <string name="file_intro">İki yönde de dosya gönder. Gelenler İndirilenler’e kaydedilir.</string>
     <string name="file_enable">Dosya aktarımı</string>
-    <string name="file_enable_note">Dosya gönder ve al</string>
     <string name="file_auto_accept">Dosyaları otomatik kabul et</string>
     <string name="file_auto_accept_note">Sormadan kaydet</string>
     <string name="share_target">Mac’e gönder</string>
@@ -523,6 +531,8 @@
     <string name="control_unmute">Sesi aç</string>
     <string name="control_previous">Önceki parça</string>
     <string name="control_play">Oynat ya da duraklat</string>
+    <string name="control_shuffle">Karıştır</string>
+    <string name="control_repeat">Yinele</string>
     <string name="control_next">Sonraki parça</string>
     <string name="control_player">Mac’te çalan</string>
     <string name="control_muted">Sessiz</string>

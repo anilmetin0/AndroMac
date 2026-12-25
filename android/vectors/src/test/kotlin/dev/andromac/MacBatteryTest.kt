@@ -87,6 +87,22 @@ class MacBatteryTest {
             assertNull(track(bad).place)
     }
 
+    @Test fun `a cover is taken from the message and a wrong one is left out`() {
+        fun art(value: String) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight","playing":true,"art":"$value"}}""")).track!!.art
+        assertEquals(listOf<Byte>(1, 2, 3), art("AQID")?.toList())
+        assertNull(art("not base64!"))
+        assertNull(art("A".repeat(44_004)))
+    }
+
+    @Test fun `a song that only goes on has nothing new to show`() {
+        fun track(rest: String, now: Long) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight",$rest}}"""), now).track!!
+        val song = track(""""playing":true,"pos":10,"dur":200""", 1_000)
+        assertEquals(true, song.goesOn(track(""""playing":true,"pos":14.6,"dur":200""", 6_000), 6_000))
+        assertEquals(false, song.goesOn(track(""""playing":true,"pos":60,"dur":200""", 6_000), 6_000))
+        assertEquals(false, song.goesOn(track(""""playing":false,"pos":15,"dur":200""", 6_000), 6_000))
+        assertEquals(false, song.goesOn(track(""""playing":true,"pos":15,"dur":210""", 6_000), 6_000))
+    }
+
     /** The Mac's `KeptBatteryTests` checks the same rule. */
     @Test fun `an estimate runs on while the Mac is away and ends`() {
         val kept = Protocol.MacBattery(64, charging = false, onAC = false, minutesLeft = 90)
@@ -99,5 +115,17 @@ class MacBatteryTest {
     @Test fun `the Mac says when only its own permission is missing`() {
         assertEquals(true, Protocol.readMacSystem(JSONObject("""{"allowed":true,"pointer_ask":true}""")).pointerAsk)
         assertEquals(false, Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).pointerAsk)
+    }
+
+    @Test
+    fun `shuffle and repeat come together and follow a press`() {
+        fun track(rest: String) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight","playing":true$rest}}""")).track!!
+        assertNull(track("").order)
+        assertNull(track(""","shuffle":true,"repeat":"twice"""").order)
+        val song = track(""","shuffle":true,"repeat":"one"""")
+        assertEquals(Protocol.MacTrack.Order(true, Protocol.MacTrack.Repeat.ONE), song.order)
+        assertEquals(false, song.pressed("shuffle").order?.shuffle)
+        assertEquals(Protocol.MacTrack.Repeat.OFF, song.pressed("repeat").order?.repeat)
+        assertEquals(false, song.goesOn(song.pressed("repeat")))
     }
 }

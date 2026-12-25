@@ -79,7 +79,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
 @Immutable
 data class Segment(val shapes: ListItemShapes, val container: Color)
 
-private val LocalSegment = staticCompositionLocalOf<Segment?> { null }
+internal val LocalSegment = staticCompositionLocalOf<Segment?> { null }
 
 /** The rows of one [GroupCard], each added with [item], or with [block] for content that is not a row. */
 class GroupScope internal constructor() {
@@ -174,15 +174,6 @@ fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContai
         Modifier.size(AndroMacSize.rowIcon).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(AndroMacSize.icon)) }
-}
-
-/** One thing the app does, in the setup flow and in What's new. */
-@Composable
-fun FeatureRow(icon: Int, title: Int, text: Int) {
-    SegmentRow(
-        supportingContent = { Text(stringResource(text)) },
-        leadingContent = if (compactTextLayout()) null else ({ IconBox(icon) }),
-    ) { Text(stringResource(title)) }
 }
 
 /** A row that opens something: [onClick] runs on tap; a chevron closes the row. */

@@ -44,6 +44,8 @@ class ReportActivity : ComponentActivity() {
     private var file by mutableStateOf<Uri?>(null)
     private var name by mutableStateOf("")
     private var opened by mutableStateOf(false)
+    /** Saving or sending: a second tap would do it twice. */
+    private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +89,8 @@ class ReportActivity : ComponentActivity() {
     }
 
     private fun save() {
+        if (busy) return
+        busy = true
         Thread {
             val title = "AndroMac-phone-report-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.ROOT))}.txt"
             val saved = runCatching {
@@ -100,6 +104,7 @@ class ReportActivity : ComponentActivity() {
                 uri
             }.getOrNull()
             runOnUiThread {
+                busy = false
                 if (saved != null) { file = saved; name = title } else toast(R.string.report_failed)
             }
         }.start()
@@ -133,23 +138,28 @@ class ReportActivity : ComponentActivity() {
             .appendQueryParameter("android-version", versionLabel())
             .appendQueryParameter("android", SYSTEM)
             .build()
-        opened = runCatching { startActivity(Intent(Intent.ACTION_VIEW, form)) }.isSuccess
+        opened = openOutside(Intent(Intent.ACTION_VIEW, form))
     }
 
     private fun view(uri: Uri) {
-        runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "text/plain").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
-            .onFailure { share(uri) }   // no app that shows text
+        val page = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "text/plain").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (!openOutside(page)) share(uri)   // no app that shows text
     }
 
     private fun share(uri: Uri) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(send, name))
+        val _ = openOutside(Intent.createChooser(send, name))
     }
 
     private fun sendToMac(uri: Uri) {
+        if (busy) return
+        busy = true
         Thread {
             val dropped = FileTransfer.enqueue(this, listOf(uri to name)) { isFinishing || isDestroyed }
-            runOnUiThread { toast(if (dropped == 0 to 0) R.string.report_sent else R.string.file_none_queued) }
+            runOnUiThread {
+                busy = false
+                toast(if (dropped == 0 to 0) R.string.report_sent else R.string.file_none_queued)
+            }
         }.start()
     }
 

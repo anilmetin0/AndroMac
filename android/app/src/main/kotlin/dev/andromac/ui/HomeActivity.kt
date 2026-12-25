@@ -14,11 +14,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -170,10 +175,12 @@ class HomeActivity : ComponentActivity() {
                     AnimatedContent(
                         tab, Modifier.behindTabBar(behind),
                         transitionSpec = {
-                            // A short way in from the side the place is on in the bar.
-                            val from = if (targetState > initialState) 1 else -1
-                            val enter = if (upright) slideInVertically(tween(220)) { from * it / 24 } else slideInHorizontally(tween(220)) { from * it / 14 }
-                            enter + fadeIn(tween(160)) togetherWith fadeOut(tween(90))
+                            // Both pages move the way the pill does, the old one out as the new one comes in.
+                            val way = if (targetState > initialState) 1 else -1
+                            val glide = spring(dampingRatio = 1f, stiffness = 700f, visibilityThreshold = IntOffset.VisibilityThreshold)
+                            val enter = if (upright) slideInVertically(glide) { way * it / 16 } else slideInHorizontally(glide) { way * it / 8 }
+                            val exit = if (upright) slideOutVertically(glide) { -way * it / 16 } else slideOutHorizontally(glide) { -way * it / 8 }
+                            enter + fadeIn(tween(180, delayMillis = 40)) togetherWith exit + fadeOut(tween(100)) using null
                         }, label = "tab",
                     ) { shown ->
                         places.SaveableStateProvider(shown) {
@@ -239,6 +246,7 @@ class HomeActivity : ComponentActivity() {
         // Local network access is not asked for here: on Android 17 its dialog is a device picker,
         // which only makes sense once the user asks to pair or connect (needsLocalNetwork).
         pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false) || savedInstanceState?.getBoolean(KEY_PICKING) == true
+        if (savedInstanceState?.getBoolean(EXTRA_REVIEW) == true) intent.putExtra(EXTRA_REVIEW, true)
         // Any start ends the wait for an answer to the pairing code, and a rotation is no answer.
         if (Link.state !is Link.State.NeedsPairing) LinkService.start(this)
     }
@@ -284,7 +292,7 @@ class HomeActivity : ComponentActivity() {
             onPlayer = { key ->
                 Link.send(Protocol.macControl("media").put("key", key))
                 // The press shows at once; the Mac's own report replaces it.
-                if (key == "play" && ui?.canPlay == true) ui = ui?.copy(track = ui?.track?.toggled())
+                if (ui?.canPlay == true) ui = ui?.copy(track = ui?.track?.pressed(key))
             },
             onSeek = { to ->
                 Link.send(Protocol.macControl("seek").put("to", to))
@@ -335,6 +343,10 @@ class HomeActivity : ComponentActivity() {
                 if (store.fileTransfer) pick() else startActivity(Intent(this, FileSettingsActivity::class.java))
             }
         }
+        if (intent.getBooleanExtra(EXTRA_REVIEW, false)) {
+            intent.removeExtra(EXTRA_REVIEW)
+            (Link.state as? Link.State.KeyChanged)?.let { warnKeyChange(it.peerName, it.sas) }
+        }
         if (pairRequested) {
             pairRequested = false
             intent.removeExtra(EXTRA_PAIR)      // a rotation must not open the picker again
@@ -369,7 +381,8 @@ class HomeActivity : ComponentActivity() {
         // A rotation takes the unanswered offer along to the new screen; anything else counts as Later.
         if (dialog is MainDialog.Update && isChangingConfigurations) updateOffered = false
         if (!isChangingConfigurations) updatedTo = null
-        // The dialogs go with the screen; render() brings back the ones the state still asks for.
+        // The dialogs go with the screen; render() brings back a pairing, and this the warning.
+        if (dialog is MainDialog.KeyChanged) intent.putExtra(EXTRA_REVIEW, true)
         dialog = null
         reopenPicker = search != null && isChangingConfigurations
         search?.close()
@@ -384,6 +397,7 @@ class HomeActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_PICKING, reopenPicker)
         outState.putInt(KEY_TAB, tab)
+        outState.putBoolean(EXTRA_REVIEW, intent.getBooleanExtra(EXTRA_REVIEW, false))
     }
 
     // ---------------------------------------------------------------- rendering
@@ -613,6 +627,8 @@ class HomeActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PAIR = "pair"
+        /** Ask about the Mac whose key changed. */
+        const val EXTRA_REVIEW = "review"
         /** From the widget and the icon's shortcut: straight to the trackpad. */
         const val ACTION_CONTROL = "dev.andromac.CONTROL"
 

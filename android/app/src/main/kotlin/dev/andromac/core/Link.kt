@@ -95,6 +95,16 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
+    /** The song whose cover came last: it stays for as long as it is that song. */
+    private var covered: Protocol.MacTrack? = null
+
+    internal fun heardSystem(now: Protocol.MacSystem) {
+        val track = now.track
+        if (track?.art != null) covered = track
+        val art = covered?.takeIf { track != null && it.sameSong(track) }?.art
+        macSystem = if (track == null || track.art === art) now else now.copy(track = track.copy(art = art))
+    }
+
     /** What this Mac played when last told: it stays while the screen is off and nobody asks. */
     @Volatile
     var macSong: Protocol.MacSong? = null
@@ -138,8 +148,11 @@ object Link {
     internal fun setState(s: State) {
         if (s == state) return
         state = s
-        listeners.forEach { val _ = runCatching { it(s) } }
+        refresh()
     }
+
+    /** The same news again, for those who also read a switch that has just changed. */
+    internal fun refresh() = listeners.forEach { val _ = runCatching { it(state) } }
 
     /**
      * Publishes [s] with [hello] already first in the send queue: nothing another thread sends can

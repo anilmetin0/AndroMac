@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
@@ -48,6 +49,10 @@ class MacWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val key = intent.getStringExtra(EXTRA_KEY) ?: return super.onReceive(context, intent)
+        // The Mac has one key for play and pause: a second press before it answered would undo the first.
+        val now = SystemClock.elapsedRealtime()
+        if (key == "play" && now - played < 1_000) return
+        if (key == "play") played = now
         Link.send(Protocol.macControl("media").put("key", key))
     }
 
@@ -58,6 +63,8 @@ class MacWidget : AppWidgetProvider() {
     )
 
     companion object {
+        private var played = -1_000L
+
         private const val EXTRA_KEY = "key"
         private const val LOW = 20
         /** Where the level is the largest text. */
@@ -123,7 +130,7 @@ class MacWidget : AppWidgetProvider() {
             }
         }
 
-        private fun home(context: Context): Intent = Intent(context, HomeActivity::class.java)
+        internal fun home(context: Context): Intent = Intent(context, HomeActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         private fun percent(context: Context, level: Int): String =

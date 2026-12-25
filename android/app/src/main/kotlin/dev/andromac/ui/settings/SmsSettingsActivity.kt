@@ -15,10 +15,11 @@ import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.SmsBridge
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.setup.Permission
 import dev.andromac.ui.setup.grant
 import dev.andromac.ui.setup.onPermissionsResult
@@ -41,7 +42,7 @@ class SmsSettingsActivity : ComponentActivity() {
         enabled = store.sms
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.sms_title), onBack = ::finish) {
-                item { NoteText(stringResource(R.string.sms_intro)) }
+                item { FeatureIntro(R.drawable.ic_sms, R.string.sms_intro, way = Way.BOTH) }
                 item {
                     GroupCard {
                         item {

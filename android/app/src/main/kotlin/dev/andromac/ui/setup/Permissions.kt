@@ -40,6 +40,7 @@ import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.GroupScope
 import dev.andromac.ui.components.SegmentRow
+import dev.andromac.ui.settings.openOutside
 import dev.andromac.ui.theme.LocalStatusColors
 
 /**
@@ -343,7 +344,11 @@ private fun PermissionRow(permission: Permission, tick: Int) {
         modifier = Modifier.semantics { role = Role.Button },
         onClick = {
             if (!permission.granted(activity)) activity.grant(permission)
-            else { val _ = runCatching { activity.startActivity(permission.settingsIntent(activity)) } }
+            else {
+                // Android's question closes by itself once it is answered with yes; the list shows the answer.
+                val page = if (permission == Permission.BATTERY) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) else permission.settingsIntent(activity)
+                if (!activity.openOutside(page)) { val _ = activity.openOutside(Permission.appDetails(activity)) }
+            }
         },
     ) { Text(stringResource(permission.titleRes)) }
 }
