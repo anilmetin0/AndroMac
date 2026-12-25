@@ -115,7 +115,7 @@ object Protocol {
     fun readSecret(hello: JSONObject): ByteArray? =
         runCatching { Base64.decode(hello.optString("secret")) }.getOrNull()?.takeIf { it.size == 32 }
 
-    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean, calls: Boolean) = JSONObject()
+    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean, texts: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)
         .put("platform", "android")
@@ -129,7 +129,7 @@ object Protocol {
             JSONArray(
                 listOfNotNull(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms", "calls".takeIf { calls }, "apps", "live", "disconnect",
+                    "debugging", "bt_pair", "sms".takeIf { texts }, "calls".takeIf { texts }, "apps", "live", "disconnect",
                 )
             ),
         )

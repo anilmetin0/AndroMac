@@ -149,13 +149,14 @@ GitHub in what Play's rules forbid (`android/app/src/play/AndroidManifest.xml`):
 - it does not update itself, and its Updates row opens the Play page;
 - it has no automatic copy from the phone (the accessibility service and the overlay). The Quick
   Settings tile, Share and the Mac's panel still send the clipboard;
-- it does not read the call log, so the Mac's Calls page has the keypad without the two lists;
-- before notification access, SMS and contacts it says what is read and where it goes.
+- it does not read SMS, contacts or the call log, so the Mac has no Messages page for that phone and
+  the Calls page has the keypad without the two lists. Google reviews those permissions separately,
+  which can take weeks; they can come back in an update of their own;
+- before notification access it says what is read and where it goes.
 
 `./gradlew :app:processReleaseManifest -Pplay` shows the merged result; a debug build does not remove the permissions.
 
-Play Console asks for these declarations: SMS as cross-device synchronization, contacts as
-names for those messages, and the `connectedDevice` foreground service. Under Data safety, what is
+Play Console asks for one declaration, the `connectedDevice` foreground service. Under Data safety, what is
 synced needs no entry: it goes end-to-end encrypted to the user's own Mac. "Device or other IDs" is
 declared as collected and shared, optional, for app functionality, because iroh's servers get the phone's iroh key
 while remote access is on (PROTOCOL §7). A reviewer has no

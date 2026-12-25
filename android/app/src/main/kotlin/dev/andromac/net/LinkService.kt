@@ -611,7 +611,7 @@ class LinkService : Service() {
         // Through the send queue, like everything else: a direct write from this read thread would
         // wait on the session lock while the queue is mid-chunk, and a Mac blocked writing to us
         // at the same moment would never be read (both sides stuck on a full socket buffer).
-        val hello = Protocol.hello(store.deviceName, currentVersion().toString(), phone, true, store.autoConnectChanged, connect, calls = !BuildConfig.FROM_PLAY)
+        val hello = Protocol.hello(store.deviceName, currentVersion().toString(), phone, true, store.autoConnectChanged, connect, texts = !BuildConfig.FROM_PLAY)
         val classic = suite == Crypto.Suite.CLASSIC
         val first = if (classic) firstWithoutKem(session, socket, hello) else null
         if (classic && first == null) { current = null; return }

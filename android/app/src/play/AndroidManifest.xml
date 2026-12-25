@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Laid over the main manifest by -Pplay (BuildConfig.FROM_PLAY). Google Play lets no app install
-    its own updates, and none read copies through an accessibility service or an overlay. The call log
-    needs a review of its own, so recent calls and contacts on the Mac are left to the GitHub build:
+    its own updates, and none read copies through an accessibility service or an overlay. SMS and the call
+    log need a review of their own that can take weeks, so messages, recent calls and contacts on the
+    Mac are left to the GitHub build until then:
     https://support.google.com/googleplay/android-developer/answer/12085295
     https://support.google.com/googleplay/android-developer/answer/10964491
     https://support.google.com/googleplay/android-developer/answer/10208820
@@ -16,6 +17,9 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.SEND_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
 
     <application>
         <service android:name=".feature.CopyWatcher" tools:node="remove" />
