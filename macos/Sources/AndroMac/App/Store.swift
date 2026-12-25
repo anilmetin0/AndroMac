@@ -23,7 +23,9 @@ final class Store: @unchecked Sendable {
 
     // MARK: identity
 
-    /// The device list is read from the Server actor and from the MainActor; one short lock.
+    /// The device list is read from the Server actor and from the MainActor; one short lock. No setting is
+    /// written while it, or `mutation`, is held: SwiftUI hears of every write at once and waits for the main
+    /// thread's update, which may itself be waiting here for the list. That froze the app for good.
     private let lock = NSLock()
     private var cachedDevices: [PairedDevice]?
     /// The identity has its own lock: a Keychain read can block on a system prompt, and the UI
@@ -172,21 +174,31 @@ final class Store: @unchecked Sendable {
             if let cachedDevices { return cachedDevices }
             // A demo instance never reads the real list either: the screenshots show invented
             // devices, and the machine's own pairings are none of their business.
-            let devices = DemoMode.isOn ? [] : loadDevices()
+            let (devices, changed) = DemoMode.isOn ? ([], false) : loadDevices()
             cachedDevices = devices
+            if changed { Task { @MainActor in savePairedDevices() } }
             return devices
         }
         set {
-            lock.lock()
-            cachedDevices = newValue
-            write(try? JSONEncoder().encode(newValue), "pairedDevices")
-            lock.unlock()
+            lock.withLock { cachedDevices = newValue }
             // Store is not an ObservableObject — it is read from the network actor as well as the
             // UI — so the views that show this list learn about a change through AppState. Without
             // this a per-device switch wrote its new value to disk and then redrew from the old
             // in-memory copy, which looked exactly like a switch that does not move.
-            Task { @MainActor in AppState.shared.pairedDevicesChanged += 1 }
+            Task { @MainActor in
+                savePairedDevices()
+                AppState.shared.pairedDevicesChanged += 1
+            }
         }
+    }
+
+    /// The list as it is now, on disk. Also at quit, for a change made a moment before.
+    @MainActor func savePairedDevices() {
+        guard let devices = lock.withLock({ cachedDevices }) else { return }
+        write(try? JSONEncoder().encode(devices), "pairedDevices")
+        // The one phone of 1.x, now in the list.
+        if defaults.object(forKey: "peerKey") != nil { forget("peerKey") }
+        if defaults.object(forKey: "peerName") != nil { forget("peerName") }
     }
 
     /// Phones that were disconnected when this Mac last ran, once.
@@ -204,25 +216,20 @@ final class Store: @unchecked Sendable {
     /// those two defaults, and losing it would mean re-pairing by hand for no reason, so the first
     /// read folds them into a one-element list and removes the old keys. `pairedAt` is unknown for
     /// a migrated device, so it gets `.distantPast` — it sorts oldest, which is true.
-    private func loadDevices() -> [PairedDevice] {
-        var (devices, migrated) = PairedDevice.load(
+    private func loadDevices() -> (devices: [PairedDevice], changed: Bool) {
+        var (devices, changed) = PairedDevice.load(
             stored: defaults.data(forKey: "pairedDevices"),
             legacyKey: defaults.data(forKey: "peerKey"),
             legacyName: defaults.string(forKey: "peerName") ?? ""
         )
-        if migrated {
-            write(try? JSONEncoder().encode(devices), "pairedDevices")
-            forget("peerKey")
-            forget("peerName")
-            NSLog("AndroMac: migrated the single paired phone into the device list")
-        }
+        if changed { NSLog("AndroMac: migrated the single paired phone into the device list") }
         // A Disconnect lasts until this Mac or the app starts again.
         if devices.contains(where: \.paused) {
             pausedBefore = devices.filter(\.paused).map(\.id)
             for i in devices.indices { devices[i].paused = false }
-            write(try? JSONEncoder().encode(devices), "pairedDevices")
+            changed = true
         }
-        return devices
+        return (devices, changed)
     }
 
     func device(forKey key: Data) -> PairedDevice? {
@@ -264,16 +271,17 @@ final class Store: @unchecked Sendable {
 
     /// Forget one phone. The others stay.
     func unpair(id: String) {
-        mutation.lock(); defer { mutation.unlock() }
+        mutation.withLock { pairedDevices = pairedDevices.filter { $0.id != id } }
         forget("alerts." + id)
-        pairedDevices = pairedDevices.filter { $0.id != id }
     }
 
     func unpairAll() {
         // A concurrent lastSeen update must not write the old list back after Forget All.
-        mutation.lock(); defer { mutation.unlock() }
-        for device in pairedDevices { forget("alerts." + device.id) }
-        pairedDevices = []
+        let gone = mutation.withLock {
+            defer { pairedDevices = [] }
+            return pairedDevices
+        }
+        for device in gone { forget("alerts." + device.id) }
     }
 
     // MARK: user toggles

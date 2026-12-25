@@ -88,6 +88,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Tanımadığın üç telefonu reddedince yenileri on dakika soru soramıyor.
 - Yeni bir telefon eşleştirmek Touch ID ya da Mac'in parolasını ister. Mac'ini açık bulan biri kendi telefonunu ekleyemez.
 - Telefonun ekranı Wi-Fi'da akıcı çalışır: kareler yolda birbirini beklemez, kalite pencere açıkken de ağın taşıyabildiğine uyar. Ekran yaklaşık iki saniye daha erken açılır.
+- Mac uygulaması, telefonun bilgilerini kaydederken tamamen donabiliyordu; yeniden açılana kadar pano ve bildirimler gelmiyordu. Artık donmuyor.
 - Telefonun ekranını açarken Touch ID en fazla bir kez sorulur, bağlantıyı kesince ekran da kapanır.
 - AndroMac'in bildirim ayarları Mac'te Sistem Ayarları'ndan, telefonda Android'in bildirim sayfasından da açılır.
 - Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
