@@ -17,7 +17,7 @@ struct ScrcpyTests {
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let phone = Scrcpy.Capabilities(display: "supportedRefreshRates [120.00001, 30.0] supportedModes [{fps=60.0}]",
-                                        encoders: "--video-codec=h264 a\n--video-codec=h265 b")
+                                        codecs: Scrcpy.Capabilities.codecs("--video-codec=h264 a\n--video-codec=h265 b"))
         #expect(phone.rates == [30, 60, 120])
         #expect(phone.codecs == ["h264", "h265"])
         for profile in Scrcpy.Resolution.allCases {
@@ -32,7 +32,7 @@ struct ScrcpyTests {
             #expect(Scrcpy.Quality.load(defaults).arguments(displayPixels: 1600, capabilities: phone) == picture + ["--stay-awake"])
         }
         // A phone without H.265 gets what it has.
-        #expect(Scrcpy.Quality(profile: .native).arguments(displayPixels: 1600, capabilities: .init(display: "", encoders: ""))
+        #expect(Scrcpy.Quality(profile: .native).arguments(displayPixels: 1600, capabilities: .init(display: "", codecs: Scrcpy.Capabilities.codecs("")))
             == ["--video-bit-rate=32M", "--stay-awake"])
         // A preset saved by an older version means what it means today.
         var older = Scrcpy.Quality(profile: .native)
@@ -65,7 +65,7 @@ struct ScrcpyTests {
             ["--new-display", "--window-height=760", "--start-app=com.android.settings"]))
         // Never sharper than this display shows; a lower limit of the user's stays.
         var q = Scrcpy.Quality.load(try #require(UserDefaults(suiteName: UUID().uuidString)))
-        let phone = Scrcpy.Capabilities(display: "", encoders: "")
+        let phone = Scrcpy.Capabilities(display: "", codecs: Scrcpy.Capabilities.codecs(""))
         for (size, limit) in [(0, 1600), (-1, 1600), (3840, 1600), (1024, 1024)] {
             q.size = size
             #expect(q.arguments(displayPixels: 1600, capabilities: phone, app: true).contains("--max-size=\(limit)"))
@@ -195,39 +195,34 @@ struct ScrcpyTests {
         #expect(Scrcpy.installed(in: root, bundled: "5.0") { ours } == nil)
     }
 
-    @Test func unlockScriptTypesOnceAndQuotes() throws {
-        let script = try #require(Scrcpy.unlockScript("2580"))
-        #expect(script.components(separatedBy: "input text '2580'").count == 2)
-        // The PIN must never be typed after the lock screen has gone.
-        let before = try #require(script.components(separatedBy: "input text").first)
-        #expect(before.hasSuffix("locked || { echo open; exit; }\n"))
-        #expect(try #require(Scrcpy.unlockScript("a'; rm b")).contains("input text 'a'\\'';%srm%sb'"))
-        for bad in ["", "123", "şifre1234", "12\n34", "a%sbc", String(repeating: "1", count: 65)] { #expect(Scrcpy.unlockScript(bad) == nil) }
+    @Test func unencryptedAdbIsNoticed() {
+        for said in ["adb-plain=[]", "adb-plain=[0]", "adb-plain=[-1-1]"] { #expect(!AdbOutput.takesPlain(said)) }
+        #expect(AdbOutput.takesPlain("adb-plain=[0]", serial: "10.0.0.5:5555"))
+        #expect(!AdbOutput.takesPlain("adb-plain=[0]", serial: "10.0.0.5:38937"))
+        for said in ["adb-plain=[5555]", "adb-plain=[05555]", ""] { #expect(AdbOutput.takesPlain(said)) }
+        #expect(AdbOutput.isWireless("adb-X-1._adb-tls-connect._tcp") && AdbOutput.isWireless("10.0.0.5:41000") && !AdbOutput.isWireless("R5CY12"))
     }
 
-    @Test func patterns() throws {
-        #expect([1, 3, 9].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 2, 3, 6, 9])
-        #expect([2, 1, 3].reduce([]) { Scrcpy.extend($0, to: $1) } == [2, 1, 3])         // passed over, but already used
-        #expect([1, 6, 7, 2, 2].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 6, 7, 2])
-        #expect([1, 9].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 5, 9])
-        let script = try #require(Scrcpy.unlockScript(Scrcpy.patternMark + "1258"))
-        #expect(script.contains("for d in 0 1 4 7; do") && !script.contains("input text"))
-        // Nothing is drawn after the lock screen has gone, or it would swipe through an app.
-        #expect(try #require(script.components(separatedBy: "motionevent").first).contains("[ $# = 4 ] || { echo nogrid; exit; }"))
-        for bad in ["", "125", "1251", "1250", "12a4", "1258; rm"] { #expect(Scrcpy.unlockScript(Scrcpy.patternMark + bad) == nil) }
+    @Test func portFromAdbsOwnConnection() {
+        let said = "p20854\nf13\nn10.0.0.2:58820->10.0.0.5:38937\nf14\nn10.0.0.2:58821->10.0.0.50:41111\n"
+        #expect(AdbOutput.address(of: "10.0.0.5", lsof: said) == "10.0.0.5:38937")
+        #expect(AdbOutput.address(of: "10.0.0.9", lsof: said) == nil && AdbOutput.address(of: "10.0.0.5", lsof: "") == nil)
     }
 
-    @Test func pinGoesOnlyOverPrivateChannels() {
-        let tls = AdbOutput.services("List\nadb-X-1\t_adb-tls-connect._tcp.\t10.0.0.5:41000\nadb-X\t_adb._tcp.\t10.0.0.5:5555")
-        for serial in ["R5CY12", "adb-X-1._adb-tls-connect._tcp", "10.0.0.5:41000"] { #expect(AdbOutput.isPrivate(serial, services: tls)) }
-        for serial in ["10.0.0.5:5555", "adb-X._adb._tcp", "10.0.0.6:41000"] { #expect(!AdbOutput.isPrivate(serial, services: tls)) }
-        let wifi = "adb-X-1._adb-tls-connect._tcp"
-        #expect(AdbOutput.refusesPlain("adb-plain=[]", serial: wifi))
-        #expect(!AdbOutput.refusesPlain("adb-plain=[5555]", serial: wifi))
-        #expect(!AdbOutput.refusesPlain("adb-plain=[05555]", serial: "10.0.0.5:41000"))
-        #expect(!AdbOutput.refusesPlain("", serial: wifi))
-        #expect(AdbOutput.refusesPlain("", serial: "R5CY12"))
-        #expect(AdbOutput.isWireless(wifi) && AdbOutput.isWireless("10.0.0.5:41000") && !AdbOutput.isWireless("R5CY12"))
+    @Test func androidThatLetsStrangersIn() {
+        for said in ["adb-patch=[34 2026-04-05]", "x\nadb-patch=[36 2025-12-01]\ny"] { #expect(AdbOutput.letsStrangersIn(said)) }
+        for said in ["adb-patch=[36 2026-05-01]", "adb-patch=[33 2024-01-01]", "adb-patch=[37 2026-04-01]", "adb-patch=[ ]", ""] { #expect(!AdbOutput.letsStrangersIn(said)) }
+    }
+
+    @Test func speedOfWhatArrived() throws {
+        // 14 Mb/s in pieces of 10 ms, after a burst that had piled up.
+        let steady = [(at: 0.0, bytes: 300_000)] + (1...110).map { (at: Double($0) / 100, bytes: 17_500) }
+        #expect(abs(try #require(Scrcpy.megabits(steady)) - 14) < 0.7)
+        // A quarter of a second in which nothing came does not count for the rest.
+        let paused = steady.filter { !(0.5..<0.75).contains($0.at) }
+        #expect(abs(try #require(Scrcpy.megabits(paused)) - 14) < 0.7)
+        #expect(abs(try #require(Scrcpy.megabits([(0, 1), (0.05, 1_000_000), (0.1, 1_000_000)])) - 160) < 1)
+        #expect(Scrcpy.megabits([]) == nil && Scrcpy.megabits([(0, 50_000), (1, 100)]) == nil)
     }
 
     @Test func pictureFitsTheWiFi() {
@@ -242,5 +237,18 @@ struct ScrcpyTests {
         var own = full
         own.profile = nil
         #expect(own.fitted(to: 5, displayPixels: 1900) == own)
+        #expect(Scrcpy.Quality(profile: .battery).fitted(to: 3, displayPixels: 1900).mbps == 2)
+    }
+
+    @Test func aSwitchKeepsThePreset() throws {
+        let defaults = try #require(UserDefaults(suiteName: "andromac.test.quality"))
+        defer { defaults.removePersistentDomain(forName: "andromac.test.quality") }
+        var saved = Scrcpy.Quality(profile: .native)
+        (saved.profile, saved.onTop) = (nil, true)
+        defaults.set(try JSONEncoder().encode(saved), forKey: "mirrorQuality")
+        #expect(Scrcpy.Quality.load(defaults).profile == .native && Scrcpy.Quality.load(defaults).onTop)
+        saved.mbps = 9
+        defaults.set(try JSONEncoder().encode(saved), forKey: "mirrorQuality")
+        #expect(Scrcpy.Quality.load(defaults).profile == nil)
     }
 }

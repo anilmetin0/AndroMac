@@ -645,7 +645,6 @@
 "On GitHub, with a report that holds no personal data" = "GitHub’da, kişisel bilgi içermeyen bir raporla";
 "Open the form" = "Formu aç";
 "Open the form on GitHub" = "GitHub’daki formu aç";
-"PIN or password" = "PIN ya da parola";
 "Read it" = "Oku";
 "Report a problem" = "Sorun bildir";
 "Report a Problem…" = "Sorun Bildir…";
@@ -656,9 +655,6 @@
 "The report could not be saved." = "Rapor kaydedilemedi.";
 "The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
 "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Sürümler, izinler ve AndroMac’in açılıştan bu yana tuttuğu kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
-"Unlock the phone when its screen opens here" = "Ekranı burada açılınca telefonun kilidini aç";
-"unlock your phone" = "telefonunun kilidini aç";
-
 "Allow AndroMac in System Settings" = "Sistem Ayarları’nda AndroMac’e izin ver";
 "Bluetooth is not allowed" = "Bluetooth izni yok";
 "Call" = "Ara";
@@ -670,8 +666,6 @@
 "Not connected for calls" = "Aramalar için bağlı değil";
 "Not paired with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşmemiş";
 "Talk on your phone’s calls through this Mac. Answering works without it" = "Telefonunun aramalarında bu Mac üzerinden konuş. Yanıtlamak için gerekmez";
-
-"The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden AndroMac PIN’i göndermedi. Kapatmak için telefonu yeniden başlat ya da kabloyla bağla.";
 
 "%lld new" = "%lld yeni";
 
@@ -764,7 +758,6 @@
 "Notifications, files, calls and apps from your phone, on your Mac" = "Telefonunun bildirimleri, dosyaları, aramaları ve uygulamaları Mac’inde";
 
 "Accept files automatically" = "Dosyaları otomatik kabul et";
-"AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için PIN’i göndermedi. Telefonun penceresine de yazma, kilidi telefonun kendisinden aç.";
 "File Settings…" = "Dosya Ayarları…";
 "Files sent together with it come without another question." = "Birlikte gönderilen dosyalar yeniden sorulmaz.";
 "From every paired phone, without asking" = "Eşleşmiş bütün telefonlardan, sormadan";
@@ -970,19 +963,14 @@
 "What’s New" = "Yenilikler";
 "Whether the phone rings, vibrates or stays silent" = "Telefonun çalması, titremesi ya da sessiz kalması";
 
-"AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "AndroMac, telefonun ekranını burada her açışında Touch ID’den sonra bunu girer. Bu Mac’in anahtar zincirinde saklanır ve yalnız bu telefona gönderilir. Bu Mac’in parolasını bilen biri telefonu buradan açabilir.";
-"Unlock the phone from here" = "Telefonun kilidini buradan aç";
-
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Wi-Fi şu an yavaş, bu yüzden görüntü daha düşük kalitede açıldı. 5 GHz ağda ya da USB kabloyla net ve akıcı olur.";
 
-"AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself." = "AndroMac telefonun kilit ekranında deseni bulamadı. Kilidi telefondan aç.";
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için ekranını açmadı. Yeniden dene ya da telefonu kabloyla bağla.";
-"Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Touch ID ya da bu Mac’in parolasını ister, sonra telefonun PIN’ini, parolasını ya da desenini senin yerine girer. Telefonun kendi ekranı karanlık kalır. Pencereyi kapattığında ya da biri telefona dokunduğunda telefon yeniden kilitlenir.";
-"Dot %lld" = "%lld. nokta";
-"It could not be saved. A PIN has at least 4 digits, a pattern at least 4 dots, and this Mac needs a password of its own." = "Kaydedilemedi. PIN en az 4 haneli, desen en az 4 noktalı olmalı ve bu Mac’in bir parolası bulunmalı.";
-"Pattern" = "Desen";
-"Screen lock" = "Ekran kilidi";
-"Screen lock of %@" = "%@: ekran kilidi";
-"The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings." = "Kayıtlı PIN, parola ya da desen telefonun kilidini açmadı, AndroMac bu yüzden onu sildi. Kilidi telefondan aç, sonra yenisini Ayarlar’da gir.";
-
 "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden bu Wi-Fi’daki başkaları burada yazdıklarını görebilir. PIN ya da parola girme. Kapatmak için telefonu yeniden başlat.";
+
+/* TODO translate */
+"pair a phone with this Mac" = "bu Mac ile bir telefon eşleştirmek";
+"Your phone is locked. Unlock it on the phone to use its screen here. Its apps open in their own windows even while it is locked." = "Telefonun kilitli. Ekranını burada kullanmak için kilidini telefondan aç. Uygulamaları kilitliyken de kendi pencerelerinde açılır.";
+
+/* TODO translate */
+"Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Telefonunda Mayıs 2026 güvenlik güncellemesi eksik. Bu yüzden Kablosuz hata ayıklama açıkken aynı Wi-Fi’daki biri telefonu kontrol edebilir. Telefonu güncelle ya da Kablosuz hata ayıklamayı kapatıp USB kablo kullan.";

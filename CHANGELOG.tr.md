@@ -38,7 +38,6 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - **Telefonun müziği Mac'in kendi oynatıcısında**: medya tuşları, Denetim Merkezi ve macOS 27.3'ten itibaren menü çubuğundaki yeri.
 - **Her uygulamanın bildirimleri için ayrı sayfa**: telefonun ne göndereceği, burada nasıl görüneceği ve sesi. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne sustur.
 - **Dosyalar sayfası** gönderdiklerini ve aldıklarını gösterir. Dosyayı oradan dışarı sürükle, göndermek için sayfaya ya da menü çubuğu simgesine bırak.
-- **Telefonun kilidini Mac'ten aç.** PIN, parola ya da desen Touch ID arkasında durur. Başta kapalı.
 - **Daha net ekran yansıtma.** Telefonun kendi çözünürlüğü, kare hızı ve sesiyle; ş ve ğ gibi harfleri yazan klavye ayarı ve içindeki scrcpy 5.2 için doğrulanmış güncellemeler var.
 - **Siri, Kestirmeler ve Spotlight** telefonu çaldırır, pilini söyler, sessize alır, müziğini yönetir, metin ya da dosya gönderir, bir uygulamasını açar. Aynıları **Telefon** menüsünde de var.
 - **Pil araç takımı** üç boyda, macOS 26'dan itibaren de sistemin kendi Liquid Glass camı.
@@ -82,12 +81,15 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür, yeniden bağlanınca düğmelerini korur.
 - Bültenler, fiyatlar, kart ve sipariş numaraları artık doğrulama kodu sayılmıyor.
 - Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
-- Kilitli telefonun ekranını açınca AndroMac kilidi de açmayı önerir. PIN'i bir kez gir ya da deseni bir kez çiz, sonrasında Touch ID yeter.
 - Telefonun ekranı Wi-Fi üzerinden açılmadan önce AndroMac bunun senin telefonun olduğundan emin olur.
+- Telefonun ekranı, bir uygulaması ya da sesi Mac'te açıkken telefonda bir bildirim durur. Oradaki **Durdur** hepsini kapatır.
 - Aynı Wi-Fi'daki biri, Mac uykuya geçerken ya da bağlantı kesilirken telefona kendi mesajını kabul ettirebiliyordu. Telefon artık biten bir bağlantıdan hiçbir şey almıyor.
 - Kilitli telefonun bağlantısı, kilidi açılmadan hızlı ayarlardan ya da bildirimden kesilemiyor.
 - Tanımadığın üç telefonu reddedince yenileri on dakika soru soramıyor.
-- Yavaş Wi-Fi'da telefonun ekranı geriden gelmez. AndroMac önce ağı ölçer, kaliteyi ona göre seçer.
+- Yeni bir telefon eşleştirmek Touch ID ya da Mac'in parolasını ister. Mac'ini açık bulan biri kendi telefonunu ekleyemez.
+- Telefonun ekranı Wi-Fi'da akıcı çalışır: kareler yolda birbirini beklemez, kalite pencere açıkken de ağın taşıyabildiğine uyar. Ekran yaklaşık iki saniye daha erken açılır.
+- Telefonun ekranını açarken Touch ID en fazla bir kez sorulur, bağlantıyı kesince ekran da kapanır.
+- AndroMac'in bildirim ayarları Mac'te Sistem Ayarları'ndan, telefonda Android'in bildirim sayfasından da açılır.
 - Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
 - AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
 - Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanır.

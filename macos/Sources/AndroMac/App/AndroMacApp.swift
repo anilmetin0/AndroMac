@@ -48,7 +48,13 @@ struct AndroMacApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…", systemImage: "arrow.down.circle") { Task { await UpdateCheck.shared.checkNow(manual: true) } }
+                Button("Check for Updates…", systemImage: "arrow.down.circle") {
+                    Task {
+                        await UpdateCheck.shared.checkNow(manual: true)
+                        // A release has its own window; "up to date" and an error show here.
+                        if UpdateCheck.shared.available == nil || UpdateCheck.shared.lastError != nil { state.showMainWindow(.setting(.updates)) }
+                    }
+                }
                 Button("What’s New", systemImage: "sparkles") { WhatsNewWindow.show() }
             }
             // ⌘, goes to Settings inside the main window; this app has no separate Settings scene.
@@ -221,12 +227,13 @@ private struct MenuBarLabel: View {
 
     /// One that is over within a second does not show: it would only flicker.
     private func follow(_ progress: FileTransfer.Progress?) {
-        guard let progress else {
+        // The rest of a batch waits for a phone that has left.
+        guard let progress, !progress.waiting else {
             if transfer != nil { transfer = FileTransfer.shared.delivered > deliveredBefore ? Self.arrived : nil }
             transferSince = nil
             return
         }
-        guard !progress.waiting, !progress.asking else { return }
+        guard !progress.asking else { return }
         guard let since = transferSince else {
             transferSince = Date()
             deliveredBefore = FileTransfer.shared.delivered
@@ -384,9 +391,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PanelMenu.show(MenuPanel.statusMenuItems(.shared), under: view)
     }
 
-
-    @MainActor
-    private func openMainWindow(tab: MainWindow.Tab) { AppState.shared.showMainWindow(tab) }
 
     /// Opening the same copy again from Finder or Spotlight: there is no Dock icon, so show the window.
     /// A click on one of our notifications arrives as a reopen too, in either order with the

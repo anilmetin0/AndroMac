@@ -38,7 +38,6 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - **The phone's music in the Mac's own player**, with the media keys, Control Center and, on macOS 27.3 and later, its place in the menu bar.
 - **A page for each app's notifications**: what the phone sends, how it shows here and its sound. Mute an app for an hour or a day with a right click.
 - **A Files page** with what you sent and received. Drag files out of it, or drop them on it or on the menu bar icon to send them.
-- **Unlock the phone from the Mac.** Its PIN, password or pattern is kept behind Touch ID. Off by default.
 - **Sharper mirroring** at the phone's own resolution and frame rate, with the phone's sound, a keyboard for letters such as ş and ğ, and verified updates of the bundled scrcpy 5.2.
 - **Siri, Shortcuts and Spotlight** ring the phone, tell its battery, silence it, control its music, send it a text or files, or open one of its apps. The **Phone** menu has the same.
 - **A battery widget** in three sizes, and the system's own Liquid Glass on macOS 26 and later.
@@ -82,12 +81,15 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - A notification that arrives while the link is down for a moment still shows on the Mac within seconds, and keeps its buttons after a reconnect.
 - Newsletters, prices, card digits and order numbers are no longer offered as verification codes.
 - Android 15 and later hide sign-in codes from other apps. Link your Mac under **Permissions → Codes in notifications** and they arrive in full.
-- Opening the screen of a locked phone offers to unlock it from here. Enter its PIN or draw its pattern once and Touch ID does the rest.
 - Before the phone's screen opens over Wi-Fi, AndroMac makes sure that it is your phone.
+- While the phone's screen, an app or its sound is open on the Mac, the phone says so in a notification, and **Stop** there closes it.
 - Somebody on the same Wi-Fi could make the phone accept a message of their own at the moment the Mac went to sleep or disconnected. The phone now takes nothing more from a connection that has ended.
 - A phone that is locked can no longer be disconnected from its quick settings or notification without unlocking it.
 - Turning away three unknown phones keeps new ones from asking for ten minutes.
-- On slow Wi-Fi the phone's screen no longer falls behind: AndroMac measures the network first and picks a quality it can carry.
+- Pairing a new phone asks for Touch ID or the Mac's password, so nobody else at your Mac can add theirs.
+- The phone's screen runs smoothly over Wi-Fi: its pictures no longer wait for each other on the way, and the quality follows what the network carries, also while the window is open. It opens about two seconds sooner.
+- Opening the phone's screen asks for Touch ID once at most, and Disconnect closes it.
+- AndroMac's notification settings also open from System Settings on the Mac and from Android's notification page on the phone.
 - Reaching the Mac from another network uses about half the data while nothing happens.
 - AndroMac opens again while a phone window from before is still there, and shows one icon in the Dock, not one for each helper.
 - After a restart of the Mac, or a new address, the phone reconnects within seconds.

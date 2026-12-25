@@ -223,8 +223,7 @@ actor ClipboardWatcher {
         guard !recentlyWritten.contains(where: { $0.text == text && -$0.at.timeIntervalSinceNow < echoSeconds }) else { return }
 
         let message = ClipboardMessage(text, sensitive: sensitive)
-        await Server.shared.sendToClipboardTargets(message)
-        guard !sensitive else { return }
+        guard await Server.shared.sendToClipboardTargets(message), !sensitive else { return }
         await MainActor.run {
             ClipboardHistory.shared.record(message.text, direction: .sent)
         }

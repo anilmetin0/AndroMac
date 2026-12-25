@@ -199,7 +199,6 @@ actor Server {
                     FileTransfer.shared.sessionEnded(id)
                     NotificationHistory.shared.disconnected(id)
                 }
-                LinkStats.shared.sessionEnded()
                 AppState.shared.devices.removeAll()
                 AppState.shared.status = .stopped
             }
@@ -546,6 +545,7 @@ actor Server {
     /// too clogged to take that within a second is closed anyway: the panel must not keep showing
     /// it connected for as long as a stalled write takes to fail.
     func hangUp(_ deviceID: String, forgotten: Bool = false) async {
+        await MainActor.run { ScreenMirror.shared.stopAll(of: deviceID) }
         Store.shared.updateDevice(id: deviceID) { $0.paused = true }
         let fallback = Task { try await Task.sleep(for: .seconds(1)); await self.disconnect(deviceID) }
         await giveBackRingers(MeetingQuiet.shared.handBack(deviceID))
@@ -723,7 +723,6 @@ actor Server {
         // status line are left alone on a reconnect, so the panel does not flicker.
         let stillConnected = !sessions.isEmpty
         await MainActor.run {
-            LinkStats.shared.sessionEnded()
             FileTransfer.shared.sessionEnded(deviceID)
             IconCache.shared.forgetRequests(from: deviceID)
             NotificationHistory.shared.disconnected(deviceID)
@@ -794,6 +793,8 @@ actor Server {
         if type != "notification" { images.notification.clear() }
         // Privacy: only the message type and size are counted, the content is never logged or stored.
         await MainActor.run { LinkStats.shared.recordReceived(type, bytes: bytes) }
+        // Disconnect was clicked meanwhile: what follows would bring the phone's row back.
+        guard sessions[deviceID] === session else { return }
         switch type {
         case "ping":
             await send(["t": "pong"], to: deviceID)
@@ -821,7 +822,8 @@ actor Server {
             await MainActor.run {
                 // Back before the Mac noticed it was away: what the open page asked for went into the dead socket.
                 PhoneCalls.shared.changed(from: deviceID)
-                Messages.shared.changed(from: deviceID)
+                Messages.shared.reconnected(from: deviceID)
+                ScreenMirror.shared.reconnected(deviceID)
                 AppState.shared.update(deviceID: deviceID, name: name) {
                     $0.name = name
                     $0.caps = caps
@@ -835,11 +837,16 @@ actor Server {
         // Disconnect tapped on the phone: it stays away until Connect there or here, or a restart.
         case "disconnect":
             Store.shared.updateDevice(id: deviceID) { $0.paused = true }
+            // Its screen comes over adb, not over this session, and the phone no longer says that it is open.
+            await MainActor.run { ScreenMirror.shared.stopAll(of: deviceID) }
             await session.close()
 
         case "mac_control":
             guard let command = MacCommand(msg) else { break }
             await MainActor.run { MacControl.shared.handle(command, from: deviceID) }
+
+        case "mirror":
+            await MainActor.run { ScreenMirror.shared.stopAll(of: deviceID) }
 
         case "auto_connect":
             await syncAutoConnect(msg, from: deviceID)
@@ -1159,7 +1166,8 @@ actor Server {
             }
             return false
         }
-        await MainActor.run { LinkStats.shared.recordSent(bytes: size) }
+        // Not awaited: at quit the main thread waits for the goodbyes to go out, and only the first did.
+        Task { @MainActor in LinkStats.shared.recordSent(bytes: size) }
         return true
     }
 

@@ -616,16 +616,12 @@ answer, it may be asked again in the next session.
 
 ### `adb_proof`, macOS → Android
 ```json
-{"t":"adb_proof","proof":"<64 hex digits, new each time>","wifi":true}
+{"t":"adb_proof","proof":"<64 hex digits, new each time>"}
 ```
-Before macOS opens the phone's screen over wireless adb (`wifi` false), and again before it types a saved
-PIN or draws a saved pattern on the lock screen, it makes sure that adb has
-reached this phone: adb encrypts the connection but accepts any device at the address. The phone prints
-the last proof in `dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only
-to adb and the system. macOS reads it in the same adb shell that then takes the PIN, and sends nothing
-if it does not match, or if over Wi-Fi the phone's `service.adb.tcp.port` shows that it also takes
-unencrypted adb. Somebody between the two could change that answer, so with `wifi` the phone also looks
-for itself: while its port 5555 answers, it does not print the proof. There is no answer over the session.
+Before macOS opens the phone's screen over wireless adb it makes sure that adb has reached this phone: adb
+encrypts the connection but accepts any device at the address. The phone prints the last proof in
+`dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only to adb and the system.
+macOS opens nothing if it does not read the same value there. There is no answer over the session.
 
 ### `apps_request`, macOS → Android, and `launcher_apps`, Android → macOS
 ```json
@@ -690,6 +686,15 @@ high-priority notification. It lasts at most 30 s. The "Found it" action on the 
 dismissing the notification, opening the app, losing the connection, or a second `find_phone`
 (it toggles) stops it at once. The Mac panel shows the button if the phone advertised
 `find_phone` in its `caps`.
+
+### `mirror`, bidirectional
+```json
+{"t":"mirror","shows":"screen"}
+```
+From the Mac: what it has open of this phone over adb (scrcpy), the most private of `mic`, `screen`, `app` and
+`sound`, or an empty string when the last window closed. The phone shows a notification for as long, and takes
+it down when the session ends; the Mac sends it again after the next `hello`. From the phone, without `shows`:
+**Stop** was tapped there, and the Mac closes everything it shows of that phone.
 
 ### `bt_pair`, macOS → Android
 ```json

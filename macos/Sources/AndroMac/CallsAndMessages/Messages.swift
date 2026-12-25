@@ -132,7 +132,7 @@ final class Messages: ObservableObject {
             // Back after a short drop: the page picks up where it was.
             if target != nil, phase == .disconnected || phase == .unsupported {
                 phase = .loading
-                unanswered = Set(outgoing.filter { $0.state == .pending }.map(\.id))
+                awaitAnswers()
                 request()
                 if let selection { request(thread: selection) }
             }
@@ -346,6 +346,15 @@ final class Messages: ObservableObject {
         guard isOpen, device == deviceID else { return }
         refresh()
     }
+
+    /// The phone came back before the Mac noticed that it was away: a text sent meanwhile went into the dead socket.
+    func reconnected(from device: String) {
+        guard isOpen, device == deviceID else { return }
+        awaitAnswers()
+        refresh()
+    }
+
+    private func awaitAnswers() { unanswered = Set(outgoing.filter { $0.state == .pending }.map(\.id)) }
 
     private func refresh() {
         request()

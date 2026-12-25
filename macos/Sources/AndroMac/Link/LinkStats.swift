@@ -25,7 +25,6 @@ final class LinkStats: ObservableObject {
     private(set) var bytesSent = 0
     private(set) var bytesReceived = 0
     @Published private(set) var reconnects = 0
-    @Published private(set) var connectedSince: Date?
 
     private let launchedAt = Date()
 
@@ -49,11 +48,6 @@ final class LinkStats: ObservableObject {
 
     func sessionStarted(_ deviceID: String) {
         if !seen.insert(deviceID).inserted { reconnects += 1 }
-        connectedSince = Date()
-    }
-
-    func sessionEnded() {
-        connectedSince = nil
     }
 
     // MARK: derived measures
