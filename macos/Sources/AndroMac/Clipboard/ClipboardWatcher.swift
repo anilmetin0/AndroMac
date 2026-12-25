@@ -157,6 +157,16 @@ actor ClipboardWatcher {
         return sent
     }
 
+    /// Send what is on the clipboard now, under the same rules for passwords as a copy that goes by itself.
+    func sendCurrent() async {
+        let pb = NSPasteboard.general
+        let sensitive = Self.isConcealed(pb.types ?? [])
+        guard !sensitive || !Store.shared.clipboardSkipSensitive,
+              let text = pb.string(forType: .string), !text.isEmpty else { return NSSound.beep() }
+        guard sensitive else { _ = await sendManually(text); return }
+        await Server.shared.sendToClipboardTargets(ClipboardMessage(text, sensitive: true))
+    }
+
     /// Put an item from the history back on the clipboard. It is NOT SENT AGAIN to the phone: the
     /// user restored it to use on the Mac, and the phone already had it.
     func restore(_ text: String) {

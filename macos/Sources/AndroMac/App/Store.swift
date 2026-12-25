@@ -189,6 +189,15 @@ final class Store: @unchecked Sendable {
         }
     }
 
+    /// Phones that were disconnected when this Mac last ran, once.
+    private var pausedBefore: [String] = []
+    func takePausedBefore() -> [String] {
+        _ = pairedDevices
+        lock.lock()
+        defer { lock.unlock(); pausedBefore = [] }
+        return pausedBefore
+    }
+
     /// Reads the list, migrating the old single-phone keys on first run after the update.
     ///
     /// The v1 layout was one `peerKey` + one `peerName`. Anyone upgrading has a working pairing in
@@ -207,8 +216,9 @@ final class Store: @unchecked Sendable {
             forget("peerName")
             NSLog("AndroMac: migrated the single paired phone into the device list")
         }
-        // Auto-connect is always on since 1.13: a phone paused by an older version comes back.
+        // A Disconnect lasts until this Mac or the app starts again.
         if devices.contains(where: \.paused) {
+            pausedBefore = devices.filter(\.paused).map(\.id)
             for i in devices.indices { devices[i].paused = false }
             write(try? JSONEncoder().encode(devices), "pairedDevices")
         }

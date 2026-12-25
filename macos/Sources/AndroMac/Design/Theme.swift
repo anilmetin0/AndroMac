@@ -865,8 +865,8 @@ struct CardActionStyle: ButtonStyle {
                 .padding(.horizontal, size == .small ? 10 : Self.padding)
                 .frame(height: size == .small ? Theme.Size.quickAction : Theme.Size.cardAction)
                 .foregroundStyle(enabled ? .primary : .tertiary)
-                .background(Capsule().fill(configuration.isPressed ? Color(nsColor: .tertiarySystemFill)
-                    : hovered && enabled ? Color(nsColor: .secondarySystemFill) : Color(nsColor: .quaternarySystemFill)))
+                .background(Capsule().fill(configuration.isPressed ? Color(nsColor: .systemFill)
+                    : hovered && enabled ? Color(nsColor: .secondarySystemFill) : Color(nsColor: .tertiarySystemFill)))
                 .contentShape(Capsule())
         }
     }

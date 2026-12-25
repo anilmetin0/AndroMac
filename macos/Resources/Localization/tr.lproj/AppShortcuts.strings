@@ -10,3 +10,9 @@
 /* The actions in Shortcuts. */
 "Send ${text} to the phone" = "${text} telefona gönder";
 "Open ${target} from the phone" = "Telefondan ${target} aç";
+"Set my phone to ${mode} with ${applicationName}" = "${applicationName} ile telefonumu ${mode} yap";
+"${action} my phone’s music with ${applicationName}" = "${applicationName} telefonumun müziği ${action}";
+"Send files to my phone with ${applicationName}" = "${applicationName} ile telefonuma dosya gönder";
+"Send ${files} to the phone" = "${files} telefona gönder";
+"Set the phone to ${mode}" = "Telefonu ${mode} yap";
+"${action} on the phone" = "Telefonda ${action}";

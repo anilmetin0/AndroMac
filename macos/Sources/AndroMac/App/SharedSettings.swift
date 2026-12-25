@@ -41,7 +41,7 @@ final class SharedSettings {
         Store.shared.set(state, for: setting)
         guard moved else { return }
         switch setting {
-        case .notifications, .files: break  // read at every notification and every offer
+        case .notifications, .files, .autoConnect: break  // read at every notification, offer and, on the phone, dial
         case .remote: Task { await Server.shared.applyRemoteAccess() }
         case .clipboard: Task { await ClipboardWatcher.shared.refresh() }
         case .live: LiveActivities.shared.switched()

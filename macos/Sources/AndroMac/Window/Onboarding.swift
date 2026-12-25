@@ -147,7 +147,7 @@ struct OnboardingView: View {
         FeatureTour(features: [
             Feature(symbol: "bell.badge.fill", tint: .red, title: "Notifications", text: "Read and answer them here, and copy codes with a click", scene: .banner),
             Feature(symbol: "doc.on.clipboard.fill", tint: .blue, title: "Clipboard and files", text: "Copy on one and paste on the other, or drag files to the menu bar", way: .both),
-            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "See who is calling, and open the phone's apps in windows", scene: .call),
+            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "Answer calls, and use the phone's apps with your mouse and keyboard", scene: .call),
         ])
         .frame(maxWidth: 376)
     }
