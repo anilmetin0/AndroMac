@@ -153,7 +153,7 @@ enum DropShelf {
             for _ in 0..<40 where phone.connected {
                 try? await Task.sleep(for: .milliseconds(100))
                 if Task.isCancelled { return }
-                if let now = FileTransfer.shared.progress, now.outgoing {
+                if let now = FileTransfer.shared.progress, now.outgoing, !now.waiting {
                     begun = true
                     if model.drop != .sending(now.percent) { model.drop = .sending(now.percent) }
                 } else if begun || FileTransfer.shared.delivered > before {

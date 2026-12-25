@@ -136,10 +136,9 @@ final class LiveActivities {
     /// before it. Nil takes it back.
     func expect(_ activity: LiveActivity?, id: String, from peer: String) {
         let key = peer + "\n" + id
-        if let waited = coming.removeValue(forKey: key) {
-            waited.cancel()
-            drop { $0.id == key && $0.activity.starts != nil }
-        }
+        coming.removeValue(forKey: key)?.cancel()
+        // One that stays is updated in place: taken away first, it closed an open island and undid Hide.
+        if (activity?.starts?.timeIntervalSinceNow ?? .infinity) > Self.lead { drop { $0.id == key && $0.activity.starts != nil } }
         guard let activity, let starts = activity.starts,
               coming.keys.count(where: { $0.hasPrefix(peer + "\n") }) < Self.perPhone else { return }
         coming[key] = Task { [weak self] in
@@ -176,6 +175,7 @@ final class LiveActivities {
         // A timer that is over begins to ring under the same id.
         let rings = activity.alarm && index.map { all[$0].activity.alarm } != true
         if rings, let old = index { all.remove(at: old); index = nil }
+        if rings { hidden.remove(item.id) }
         if let index {
             all[index] = item
         } else {
