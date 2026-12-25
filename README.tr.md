@@ -1,7 +1,9 @@
-<p align="center">
-  <img src="docs/images/icon.svg" width="112" alt="AndroMac simgesi">
-</p>
-<h1 align="center">AndroMac</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+    <img src="docs/images/wordmark-light.svg" height="72" alt="AndroMac">
+  </picture>
+</h1>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=s%C3%BCr%C3%BCm" alt="sürüm"></a>
   <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=indirme&color=blue" alt="GitHub indirme sayısı"></a>
