@@ -1,13 +1,14 @@
 # AndroMac guide
 
-This guide walks through installing and pairing, then covers each feature and setting and what to
-do when something does not work. Türkçe: [GUIDE.tr.md](GUIDE.tr.md).
+[Install](#install) · [Pairing](#pairing) · [Away from home](#away-from-home) · [Features](#features) · [Settings](#settings) · [Troubleshooting](#troubleshooting)
+
+Türkçe: [GUIDE.tr.md](GUIDE.tr.md)
 
 ## Install
 
-The packages are on the [releases page](https://github.com/anilmetin0/AndroMac/releases/latest),
-with their checksums in `SHA256SUMS.txt`. The Mac app runs on Apple Silicon (M1 and later) only.
-The same APK works on every Android phone.
+Both apps are on the [releases page](https://github.com/anilmetin0/AndroMac/releases/latest). The Mac
+app needs an Apple chip and does not run on Intel Macs. The same APK works on every phone with
+Android 10 or later.
 
 ### Mac, macOS 14 Sonoma or later
 
@@ -96,7 +97,7 @@ On the phone, the setup goes through a welcome, **Required permissions**, **Stay
 **Optional** (calls, SMS, recent calls and contacts, Do Not Disturb access, Display over other apps,
 Accessibility), then **Connect to your Mac**. **Allow** asks for a page's permissions one after another and
 turns the page when they are done; come back from a settings screen without turning it on and it stops there. A step whose permissions are all granted is skipped. Open it again with Settings →
-Help → **Setup guide**.
+Help & about → **Setup guide**.
 
 ### Updates
 
@@ -107,8 +108,8 @@ Mac also has **Check now**. On the phone one button checks, downloads or install
 what is pending. A new version is offered with **Install now**, **Later** and **Skip this
 version**.
 
-Before installing, the app checks the download against the `SHA256SUMS.txt` published with the
-release and stops if it does not match. The Mac replaces itself and restarts. On the phone,
+Before installing, the app checks the download against the published file and
+stops if they differ. The Mac replaces itself and restarts. On the phone,
 Android's installer asks you to confirm. A Mac installed with Homebrew updates through
 `brew upgrade`.
 
@@ -144,7 +145,7 @@ click **Pair**.
 
 Pair on the same Wi-Fi first. Then, on the Mac, turn on **Settings → Phones → Away from home → Reach this Mac
 from anywhere** and let the phone connect once at home. From then on it finds the Mac on mobile data or any
-other Wi-Fi, without a VPN or an account. This needs macOS 14.5 or later and a phone with a 64-bit processor,
+other Wi-Fi. This needs macOS 14.5 or later and a phone with a 64-bit processor,
 as nearly all have.
 
 A sleeping Mac cannot be reached. **Keep this Mac awake on power**, on the same page, stops it from
@@ -197,7 +198,7 @@ you share while a Mac is away waits for that Mac and goes to no other.
 The phone connects to the Mac by itself whenever both are on the same network, or on the VPN.
 **Disconnect** keeps it away for an hour: on the phone it is on the home screen, in the notification and
 in Quick Settings, on the Mac in the phone's **…** menu. **Connect** on either side ends that early.
-It is not permanent, because a phone kept away was the usual reason copies stopped arriving. To stop using a phone with this Mac, forget it in Settings → Phones.
+To stop using a phone with this Mac, forget it in Settings → Phones.
 
 ## Features
 
@@ -222,8 +223,8 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Several phones | Mac | More than one phone can be connected at once. The panel shows them as tabs. Each one can be disconnected on its own and has its own clipboard switch. Settings → Phones lists every phone with its IP address and when it was last seen, and is where you forget one. |
 | Several Macs | Phone | A phone can remember more than one Mac. It switches by itself between networks, or in Settings → Connection. |
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets a **Fill code** button, and the panel shows a copy button for it. With **Button on a banner** set to the Options menu, the notification has **Copy code** too. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied and AndroMac shows you the way to the permission. Click into the field before you press the button. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
-| Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones and updates when a phone's battery or connection changes. With one phone, the medium size also has shortcuts to its pages. |
-| Mac widget | Phone | Hold the home screen, choose **Widgets** and search for AndroMac. **Mac** shows its name, battery and what it plays, with buttons for the clipboard, files and the remote. **Mac battery** shows the battery as a ring. |
+| Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones with their battery, the time until full while charging, and when a phone that is away was last here. The large size always has shortcuts to the pages, the medium one with up to two phones; a dot on the bell means new notifications. For the clear glass look, set the icon and widget style to **Clear** in System Settings → Appearance (macOS 26 and later). |
+| Mac widget | Phone | Hold the home screen, choose **Widgets** and search for AndroMac. **Mac** shows its name, battery and what it plays, with buttons for the clipboard, files and the remote. **Mac battery** shows the battery as a ring. Hold a widget to resize it: the smallest is only the ring, and from a height of about two rows **Mac** also shows the song with its buttons. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
 | Phone apps | Phone to Mac | A phone app in its own window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |
@@ -269,7 +270,7 @@ Pairing gives up after two minutes; **Connect** starts it again. You can also pa
 macOS Bluetooth settings, and AndroMac finds it there.
 
 The phone's Bluetooth has to be on. An incoming call then appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
-[live activity](#live-activities), and in the panel. Answer on the Mac and you talk through its microphone
+[live activity](#live-activities), and in the panel. It rings for up to half a minute, or plays the notification sound you chose. Answer on the Mac and you talk through its microphone
 and speakers, or the headset chosen in the Mac's Sound settings. The card shows who it is and how long the
 call has lasted, with **Mute**, **On this Mac** to move the sound between the Mac and the phone, a
 **Keypad** and **End call**. The contact's name comes from the phone's own call notification, so without
@@ -280,6 +281,9 @@ To call someone, open **Calls** in the window (⌘⇧K, or the menu bar icon's r
 the green button calls. The two lists come from the phone once you turn on **Recent calls and contacts**
 there, under Settings → Calls. The Mac asks for them when the page opens and does not save them. The Google Play version of the phone app does not read the call log and leaves the two lists out.
 Codes with * or # are not dialed, because some of them change your line, such as call forwarding.
+
+To use the phone numbers on web pages, press **Open here** next to **Phone number links** in the settings of the Calls page. A number you click
+then appears on the keypad, and nothing is called until you press the green button.
 
 A call you answer on the phone stays on the phone. Choose **Bluetooth** in the phone's call screen, or
 **On this Mac** here, to move it to the Mac.
@@ -314,7 +318,7 @@ phone yourself:
 While Wireless debugging is off the panel says so, and **Open on phone** opens that setting on
 the phone. Once it is on, the Mac continues by itself. It starts in **Full**: the phone's own resolution, every frame its display draws (up to 120 per second), 32 Mb/s and H.265 where the phone has it. If the picture stutters on a slow Wi-Fi, choose **Automatic** or a lighter preset, or enter a long edge and bit rate under **Custom values**, in **Settings → Screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
 
-Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌘ or ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
+Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
 
 If letters such as ş, ğ or ı do not arrive when you type, turn on **Type with the phone's keyboard layout** in the same settings. The phone then treats your keyboard as one plugged into it, so choose the same layout as on the Mac under **Physical keyboard** in the phone's settings.
 
@@ -376,13 +380,17 @@ installs and downloads stay out. Calls and music have their own place in the pan
 ### Control the Mac from the phone
 
 Open the **Mac** tab at the bottom of the phone app. The page has the Mac's volume and mute, buttons that
-turn its display off and lock it, media keys, a trackpad and a keyboard.
+turn its display off and lock it, the song that plays there, a trackpad and a keyboard.
 
 - Drag to move the pointer and tap to click. Drag with two fingers to scroll, tap with two for a right
   click. To drag something, tap, then touch again and move.
 - The keyboard button types into whatever is active on the Mac.
 
-Volume and display work right away. The trackpad, the keyboard and the media keys are off until you turn on **Settings →
+Music and Spotify show their song here and on the home screen, with play, skip and a bar to seek. The first press
+makes macOS ask on the Mac whether AndroMac may control that player: click **Allow**. While the player runs you can also
+allow it under **Settings → Screen & control**. If you said no before, that row opens the right list in System Settings.
+
+Volume and display work right away. The trackpad and the keyboard are off until you turn on **Settings →
 Screen & control → Trackpad and keyboard** on the Mac and give AndroMac macOS's permission. A phone with that
 access can do what you can at the Mac, so turn it on only for phones you alone use.
 
@@ -405,6 +413,8 @@ Say it to Siri on the Mac, or type it in Spotlight:
 - "Send text to my phone with AndroMac"
 - "Show my phone's screen with AndroMac"
 - "Open WhatsApp with AndroMac", or any other app on the phone
+
+On macOS 15 and later the phone's apps are in Spotlight too: type an app's name and it opens in its own window.
 
 The same five are actions in the Shortcuts app, for a keyboard shortcut or an automation of your own. The
 Mac has to be unlocked to send a text, show the screen or open an app. The phone has to be connected, and
@@ -462,7 +472,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 
 The menu bar panel gives you a quick look. **Settings → General → Menu bar panel** makes it one column or two. With more than one phone paired, tabs at the top
 switch between them. The phone's name, state and battery come first, with a **⋯** menu for
-**Send my clipboard here**, **Device settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
+**Send my clipboard here**, **Settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
 **Ring**, **Screen** (mirroring), **Messages** and **Send files**. Then what the phone is playing, with
 its controls, and the volume and ringer. Two fingers or the mouse wheel over a slider move it, sideways
 over the song too. Next come the latest clipboard entries, each marked with
@@ -482,7 +492,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 |---|---|
 | Calls | Recent calls and contacts on the left, the keypad on the right, which a call in progress takes the place of. ⌘⇧K opens the page from anywhere. Its settings: **Calls on this Mac**, the phone and its connection. See [Bluetooth calls](#bluetooth-calls). |
 | Messages | The phone's SMS conversations on the left, the open one on the right. ⌘N starts a new text, ⌘⇧M opens the page from anywhere. |
-| Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery, and **Notification sound** picks which one; your own go in `~/Library/Sounds`. **Show each app under its own name** makes Gmail's notifications come as Gmail, with their own icon, group and row in System Settings → Notifications, as an iPhone's do; macOS asks once for each app, and until you allow it that app's notifications keep coming from AndroMac. **Button on a banner** is the action you most likely want, such as Reply, in one click; a click on the banner shows the rest. Deleting is never that button. Choose the Options menu to have every action on the banner. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. |
+| Notifications | Search or clear the history. **Show phone notifications** and **Play notification sounds** control delivery, and **Notification sound** picks which one; your own go in `~/Library/Sounds`. **Show each app under its own name** makes Gmail's notifications come as Gmail, with their own icon, group and row in System Settings → Notifications, as an iPhone's do; macOS asks once for each app, and until you allow it that app's notifications keep coming from AndroMac. **Button on a banner** is the action you most likely want, such as Reply, in one click; a click on the banner shows the rest. Deleting is never that button. Choose the Options menu to have every action on the banner. **Silence alerts while using the phone** is off by default. Turn it on to keep notifications in the panel without banners or sounds while the phone is awake and unlocked. Calls and notifications with a Copy code action still ring and show a banner. The phone’s lock-only filter stops delivery altogether when unlocked. **No banner when the Mac app is open** is off by default. With it on, a WhatsApp, Telegram, Signal, Discord, Slack, Teams or Outlook notification from the phone goes only to the history while that app is open on the Mac; calls and codes still show a banner. |
 | Clipboard | Clipboard history. Click to copy, right-click to send back or clear. Its settings: **Sync clipboard**, whether the Mac's clipboard is sent automatically or by hand, **Never send sensitive content**, and whether opening the panel fetches the phone's clipboard. |
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). **Help & about** opens the setup guide, the feedback forms, what’s new and the licenses, and shows the version. |
@@ -511,8 +521,8 @@ Enable full charge alerts in **Phones → Battery**. Connecting an already full 
 | The phone does not find the Mac | AndroMac is open on the Mac. Both devices are on the same Wi-Fi, not a guest network or one with client isolation. The Mac has the Local Network permission (Settings → Privacy & permissions). On Android 17 and later, the phone has Local network access. |
 | It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Phones → Away from home**. |
 | It connects, then drops | **Unrestricted battery** on the phone, and AP isolation on the router. |
-| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Off. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
-| The phone warns that the Mac's key changed | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Phones. |
+| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Nothing. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
+| The phone says the Mac is not recognized | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Phones. |
 | The Keychain asks after the update from 1.x | AndroMac moves its key to a place that belongs to the app and needs the old one once. Answer **Always Allow**; later updates do not ask. |
 | The phone's clipboard does not reach the Mac by itself | That is the Android limit [described above](#why-the-phone-clipboard-is-fetched). Open the Mac panel, or open AndroMac on the phone. Granting **Display over other apps** makes it work without a tap. |
 | Silencing the phone from the Mac does nothing | Grant **Do Not Disturb access** on the phone. |

@@ -23,8 +23,6 @@
   <img src="docs/images/hero-en.webp" alt="AndroMac on a phone and in the menu bar of a Mac: the phone’s battery, apps, sound, clipboard and notifications">
 </p>
 
-Official builds come only from this repository and [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/).
-
 ## Features
 
 <table>
@@ -49,7 +47,7 @@ Open an app from your phone in a window of its own, or several at once. The phon
 <td width="50%" valign="top">
 <img src="docs/images/calls-en.webp" alt="An incoming call under the Mac’s menu bar, with buttons to decline and answer"><br>
 <b>Calls</b><br>
-See who is calling and answer, decline or hang up from the Mac. Talking through the Mac uses Bluetooth and depends on system support.
+See who is calling and answer, decline or hang up from the Mac. You can also talk through the Mac over Bluetooth, though not with every Mac and phone.
 </td>
 </tr>
 <tr>
@@ -66,7 +64,7 @@ Copy text on either device and paste it on the other. Search your clipboard hist
 </tr>
 </table>
 
-There is more:
+Also:
 
 - **Screen mirroring:** View your phone’s screen, hear its audio and control it with your mouse and keyboard using the bundled [scrcpy](https://github.com/Genymobile/scrcpy).
 - **Remote for the Mac:** Set the Mac’s volume from your phone, turn its display off, or use the phone as a trackpad and keyboard once you allow it.
@@ -74,11 +72,13 @@ There is more:
 - **Devices and widgets:** Pair multiple phones or Macs, see battery levels in the menu bar or in a widget, and ring a misplaced phone.
 
 Paired devices reconnect over Wi-Fi, and everything between them is end-to-end encrypted. Away from
-home they can reconnect too, once you turn it on, without a VPN. No account or cloud storage is required.
+home they can reconnect too, once you turn it on.
 
 [Settings and troubleshooting](docs/GUIDE.md)
 
 ## Install
+
+Official builds come only from this repository and [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/).
 
 AndroMac is two apps, one on the Mac and one on the phone. Start with either: the Mac shows a QR
 code for the phone app, and the phone shows the address of the Mac app and can send you the link.

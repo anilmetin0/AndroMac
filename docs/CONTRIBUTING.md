@@ -184,8 +184,9 @@ its own length check on the receiving side, and new message fields need one too.
 one. No code change is needed.
 
 A text you add in English also needs its Turkish version, and CI fails without it. Other languages
-may lag behind: their users see the English text until someone translates it. Run
-`scripts/translations.py` afterwards, which updates the percentages.
+may lag behind: their users see the English text until someone translates it. If you remove a text or
+change its placeholders, do the same in every language. Run `scripts/translations.py` afterwards, which
+updates the percentages.
 
 ## Pull requests
 
@@ -217,7 +218,7 @@ when the cask and `VERSION` disagree, and anything in `Casks/` must pass `brew s
 
 ```
 README.md, README.tr.md            the short front page
-CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads CHANGELOG.md
+CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads both
 LICENSE, NOTICE                    GNU GPL v3 from 2.0.0 on, the copyright and the terms added under section 7
 VERSION                            the released version; raising it publishes the next stable release
 Casks/                             the Homebrew casks: andromac.rb follows VERSION, andromac@nightly.rb the nightly
@@ -244,19 +245,24 @@ scripts/
                                    secrets; --local only imports it for local builds
   setup-notarization.sh            uploads the Developer ID certificate and Apple's key as secrets
   sign-apk.sh                      signs the APK with the old and the current key
+  sign-aab.sh                      signs the Google Play bundle
+  play.py                          puts a published build on Google Play and checks its text
   pin-cask.sh                      pins the stable DMG's checksum in Casks/andromac.rb
   translations.py                  how much of each language is translated; starts a new one
   bump-scrcpy.sh, bump-iroh.sh     move the bundled scrcpy and adb, and iroh, to the latest release
   iroh-licenses.py                 writes licenses/THIRD-PARTY-IROH.txt
 
 .github/
-  workflows/build.yml              verify, test, build both apps, publish the release
+  workflows/build.yml              verify, test, build both apps, publish the release, on Google Play too
   workflows/codeql.yml             CodeQL on the workflow files
   workflows/updates.yml            weekly: opens a pull request when scrcpy or iroh has a new release
   workflows/pages.yml              publishes the website from the landing branch, with the newest
                                    stable downloads and its numbers
-  workflows/dependabot.yml         merges a Dependabot pull request once every check passed
-  scripts/                         the Python behind bump-scrcpy.sh, and the merge gate's tests
+  workflows/dependabot.yml         merges a minor or patch update of the Android build once every check passed
+  workflows/dependencies.yml       tells GitHub which libraries the APK ships, for security alerts
+  workflows/retry.yml              starts a build again when GitHub had no Mac for it
+  scripts/                         the Python behind bump-scrcpy.sh, and the tests of the merge gate
+                                   and of play.py
   dependabot.yml                   weekly updates for the actions and the Gradle plugins
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
 
@@ -274,7 +280,7 @@ android/                           minSdk 29; Compose, Material 3, iroh and Boun
     ui/                            the home screen, sharing, the clipboard history and the remote
       setup/, settings/            first launch, pairing and permissions; the settings pages
       main/, components/, theme/   the home screen's parts, the shared ones, colors and shapes
-  app/src/main/res/                values/ is English, the base language; values-tr/ is Turkish
+  app/src/main/res/                values/ is English, the base language; values-<code>/ is a translation
   vectors/                         runs Crypto, Session and Protocol on a plain JVM for the scripts
     src/test/                      JVM unit tests
 

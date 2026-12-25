@@ -73,9 +73,11 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
 
 ## Releasing a version
 
-1. Pick the version. Patch for fixes, minor for features, major for a protocol break that makes
-   old and new builds refuse each other.
-2. Rename `## Unreleased` to `## <version> - <date>` in `CHANGELOG.md` and `CHANGELOG.tr.md`.
+1. Pick the version. Patch for fixes, minor for features, major for a new generation of the
+   apps, or a protocol break that makes old and new builds refuse each other.
+2. Rename `## Unreleased` to `## <version> - <date>` in `CHANGELOG.md` and `CHANGELOG.tr.md`, and open
+   each section with a short paragraph. It is also the version's text on Google Play, so it takes at most
+   500 characters; `scripts/play.py check` tells, and CI fails without it.
 3. Write the version into `VERSION` (one line, no `v`) and into `Casks/andromac.rb`, and set the
    cask's `sha256` to `:no_check`.
 4. Commit as `chore(release): <version>` and push to `main`. That push publishes the stable
@@ -190,8 +192,6 @@ first can claim its updates, not an app that updates itself.
 Remote access needs iroh's 5 MB library, which only the arm64 build carries. On the few phones with a
 32-bit processor, and on Chromebooks, the rest of AndroMac works.
 
-## If something goes wrong
-
 ### How a build gets there
 
 `build.yml` sends every published build to Google Play after the GitHub release is out, with the same
@@ -250,11 +250,13 @@ Before that last line, invite the service account's address in Play Console unde
 for AndroMac only, with **View app information (read-only)** and **Release apps to testing tracks**. The
 account needs no role in the Google Cloud project itself.
 
-- If the release job failed: a stable re-publish deletes the old release before creating the new
-  one, so a failure after that point leaves no release for the version until the next
+## If something goes wrong
+
 - If the macOS job was cancelled without a single step, GitHub had no Mac for it within 15 minutes.
   `.github/workflows/retry.yml` starts it again up to three times, as long as the commit is still the
   newest on `main`. After that: `gh run rerun <run id> --failed`.
+- If the release job failed: a stable re-publish deletes the old release before creating the new
+  one, so a failure after that point leaves no release for the version until the next
   successful run. Fix the cause, then re-run the workflow.
 - If the changelog section is missing, the stable job stops before touching the release; add the
   section and run it again.
