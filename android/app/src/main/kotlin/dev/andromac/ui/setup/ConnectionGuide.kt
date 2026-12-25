@@ -46,7 +46,6 @@ data class GuideState(
     val macText: String,
     val wifiOk: Boolean,
     val wifiText: String,
-    val ready: Boolean,
     val readyText: String,
 )
 
@@ -64,7 +63,6 @@ fun Context.guideState(searching: Boolean = false): GuideState {
         }),
         wifiOk = ip != null,
         wifiText = if (ip != null) getString(R.string.onboarding_step2_ok, ip) else getString(R.string.onboarding_step2_none),
-        ready = false,
         readyText = getString(if (ready) R.string.onboarding_step3_ready else R.string.onboarding_step3_waiting),
     )
 }
@@ -143,7 +141,7 @@ fun ConnectionGuide(initial: GuideState, onHelp: () -> Unit, modifier: Modifier 
             }
             item { StepRow(1, state.macSeen, stringResource(R.string.onboarding_step1), state.macText) }
             item { StepRow(2, state.wifiOk, stringResource(R.string.onboarding_step2), state.wifiText) }
-            item { StepRow(3, state.ready, stringResource(R.string.onboarding_step3), state.readyText) }
+            item { StepRow(3, false, stringResource(R.string.onboarding_step3), state.readyText) }
             item { NavRow(stringResource(R.string.onboarding_help), icon = R.drawable.ic_help, onClick = onHelp) }
         }
     }

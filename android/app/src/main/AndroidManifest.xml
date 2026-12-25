@@ -189,8 +189,14 @@
 
         <activity
             android:name=".ui.settings.NotificationSettingsActivity"
-            android:exported="false"
-            android:label="@string/notif_title" />
+            android:exported="true"
+            android:label="@string/notif_title">
+            <!-- Android's page for this app's notifications links here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".ui.settings.ClipboardSettingsActivity"
@@ -376,6 +382,10 @@
         <!-- The "Found it" action and the notification swipe-away. Only our own PendingIntent. -->
         <receiver
             android:name=".feature.FindPhoneStopReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".feature.MirrorStopReceiver"
             android:exported="false" />
 
         <!-- Accept / Decline / Cancel on the file transfer notifications. Only our own PendingIntent. -->

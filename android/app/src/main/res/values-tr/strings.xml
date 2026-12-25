@@ -89,6 +89,9 @@
     <string name="setup_local_network_note">Mac’ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
     <string name="setup_post_notif_title">AndroMac bildirimleri</string>
     <string name="setup_post_notif_note">Bağlantı durumu ve Mac’in panosu için</string>
+    <string name="setup_greyed_title">Anahtar gri mi görünüyor?</string>
+    <string name="setup_greyed_body">Android, dosyadan kurulan uygulamalarda bu anahtarı kilitler. Önce gri anahtara bir kez dokun ve çıkan mesajı kapat. Ardından uygulama bilgisinde sağ üstteki ⋮ simgesine dokunup “Kısıtlı ayarlara izin ver”i seç. Geri gelip yeniden İzin ver’e dokun.</string>
+    <string name="setup_greyed_open">Uygulama bilgisini aç</string>
     <string name="setup_codes_title">Bildirimlerdeki kodlar</string>
     <string name="setup_codes_note">Mac’ini cihaz olarak bağlayana kadar Android giriş kodlarını gizler. Önce Mac’in Bluetooth ile eşleşmiş olması gerekir</string>
     <string name="setup_codes_pair_first">Önce Mac’ini Bluetooth ile eşleştir: Mac’te AndroMac → Aramalar</string>
@@ -382,6 +385,12 @@
     <string name="key_changed_reset">Yeniden eşleştir</string>
 
     <!-- find my phone -->
+    <string name="mirror_channel">Mac’te açık telefon</string>
+    <string name="mirror_screen">Ekranın Mac’inde görünüyor</string>
+    <string name="mirror_app">Uygulamaların Mac’inde açık</string>
+    <string name="mirror_sound">Telefonunun sesi Mac’inde çalıyor</string>
+    <string name="mirror_mic">Mac’in bu telefonun mikrofonunu dinliyor</string>
+    <string name="mirror_stop">Durdur</string>
     <string name="find_channel">Telefonu bul</string>
     <string name="find_title">Bulman için çalıyor</string>
     <string name="find_text">Mac’ten istendi</string>

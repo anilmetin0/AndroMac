@@ -89,6 +89,7 @@ import dev.andromac.ui.settings.startUpdateInstall
 import dev.andromac.ui.settings.updateCardBody
 import dev.andromac.ui.settings.updatedTo
 import dev.andromac.ui.setup.ConnectionActivity
+import dev.andromac.ui.setup.explainGreyedOut
 import dev.andromac.ui.setup.KEY_PICKING
 import dev.andromac.ui.setup.MacPickerDialog
 import dev.andromac.ui.setup.MacSearch
@@ -158,8 +159,6 @@ class HomeActivity : ComponentActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Copied texts stay out of the picture Android keeps for the recent apps.
-        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) finishSplash()
         store = Store(this)
         tab = savedInstanceState?.getInt(KEY_TAB) ?: intent.place()
@@ -353,6 +352,7 @@ class HomeActivity : ComponentActivity() {
         super.onResume()
         FindPhone.stop(this)        // opening the app means they found the phone
         render(Link.state)          // permissions and the same switches in Settings may have changed
+        val _ = explainGreyedOut()
         if (intent.action == ACTION_PICK_FILES) {
             intent.action = null        // coming back from the picker must not open it again
             if (store.isPaired) {

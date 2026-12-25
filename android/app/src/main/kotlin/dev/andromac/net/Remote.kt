@@ -18,8 +18,13 @@ import dev.andromac.core.Crypto
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.net.InetAddress
@@ -48,11 +53,17 @@ internal object Remote {
             .also { store.remoteId = it }
     }.getOrElse { Log.w(Link.TAG, "iroh is not available", it); null }
 
+    @Volatile private var dialing: Job? = null
+
+    /** Ends a [dial] under way, from any thread. */
+    fun cancel() { dialing?.cancel() }
+
     fun dial(context: Context, mac: Protocol.Remote, identity: PrivateKey): Socket? {
         val id = mac.id ?: return null
         return try {
             IrohAndroid.installAndroidContext(context.applicationContext)
             runBlocking {
+                dialing = coroutineContext.job
                 val endpoint = Endpoint.bind(EndpointOptions(preset = presetN0(), secretKey = secret(identity)))
                 var socket: Socket? = null
                 try {
@@ -61,10 +72,10 @@ internal object Remote {
                     }?.let { connection -> carry(endpoint, connection).also { leaveSpareRelays(endpoint, mac.relay) } }
                 } finally {
                     // Without a socket nothing holds the endpoint, and one left open keeps its sockets and its relay.
-                    if (socket == null) {
+                    if (socket == null) withContext(NonCancellable) {
                         endpoint.shutdown()
                         endpoint.close()
-                    }
+                    } else if (!isActive) socket.close()
                 }
                 socket
             }
@@ -74,6 +85,8 @@ internal object Remote {
         } catch (e: LinkageError) {
             Log.w(Link.TAG, "iroh is not available", e)
             null
+        } finally {
+            dialing = null
         }
     }
 

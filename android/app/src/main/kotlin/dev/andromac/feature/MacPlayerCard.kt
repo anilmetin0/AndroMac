@@ -185,6 +185,11 @@ internal object MacPlayerCard {
             .build())
     }
 
+    /** One that outlived its process: nothing here answers its buttons any more. */
+    fun clearStale(context: Context) {
+        if (session == null) context.getSystemService(NotificationManager::class.java).cancel(ID)
+    }
+
     private fun hide(context: Context) {
         val old = session ?: return
         session = null

@@ -17,6 +17,7 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.setup.Permission
+import dev.andromac.ui.setup.explainGreyedOut
 import dev.andromac.ui.setup.onPermissionsResult
 import dev.andromac.ui.setup.permissionRows
 import dev.andromac.ui.theme.setAndroMacContent
@@ -52,6 +53,7 @@ class PermissionsActivity : ComponentActivity() {
         tick++
         CallBridge.settingChanged()
         SmsBridge.settingChanged()
+        val _ = explainGreyedOut()
     }
 
     @Deprecated("Deprecated in Java")

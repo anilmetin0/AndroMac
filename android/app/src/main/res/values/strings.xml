@@ -96,6 +96,9 @@
     <string name="setup_local_network_note">Finds and reaches your Mac. Android lists it under Nearby devices</string>
     <string name="setup_post_notif_title">AndroMac notifications</string>
     <string name="setup_post_notif_note">For the connection status and the Mac’s clipboard</string>
+    <string name="setup_greyed_title">Is the switch greyed out?</string>
+    <string name="setup_greyed_body">Android locks it for apps installed from a file. Tap the grey switch once and close the message. Then, in App info, tap ⋮ at the top right and choose “Allow restricted settings”. Come back and tap Allow again.</string>
+    <string name="setup_greyed_open">Open App info</string>
     <string name="setup_codes_title">Codes in notifications</string>
     <string name="setup_codes_note">Android hides sign-in codes until you link your Mac as a device. Works once the Mac is paired over Bluetooth</string>
     <string name="setup_codes_pair_first">Pair your Mac over Bluetooth first: on the Mac, AndroMac → Calls</string>
@@ -392,6 +395,12 @@
     <string name="key_changed_reset">Pair again</string>
 
     <!-- find my phone -->
+    <string name="mirror_channel">Phone on the Mac</string>
+    <string name="mirror_screen">Your screen is showing on your Mac</string>
+    <string name="mirror_app">Your apps are open on your Mac</string>
+    <string name="mirror_sound">Your phone’s sound is playing on your Mac</string>
+    <string name="mirror_mic">Your Mac is listening through this phone’s microphone</string>
+    <string name="mirror_stop">Stop</string>
     <string name="find_channel">Find my phone</string>
     <string name="find_title">Ringing so you can find it</string>
     <string name="find_text">Requested from your Mac</string>

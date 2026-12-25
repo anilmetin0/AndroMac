@@ -347,7 +347,9 @@ class MediaBridge(context: Context, private val store: Store) {
     /** The "Media" toggle or an app's tier moved. Off: tell the Mac there is nothing and stop listening. */
     private fun applySetting() {
         if (store.syncMedia) {
-            if (registered) runCatching { manager.getActiveSessions(component) }.onSuccess(::onSessions) else register()
+            // Again even so: Android has dropped the listener if notification access was off meanwhile.
+            unregister()
+            register()
         } else if (registered) {
             unregister()
             publish(Protocol.Media(active = false))
