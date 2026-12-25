@@ -129,6 +129,7 @@
     <string name="settings_connection">Connection</string>
     <string name="connection_title">Connection</string>
     <string name="connection_section_macs">Macs</string>
+    <string name="macs_switches_note">While several Macs are paired, the main switches are not synced.</string>
     <string name="mac_add">Pair another Mac</string>
     <string name="mac_in_use">In use</string>
     <string name="mac_last_seen">Last seen %1$s</string>
@@ -218,6 +219,7 @@
     <string name="update_auto">Install updates automatically</string>
     <string name="update_ready">Installs once you leave the app</string>
     <string name="update_beta">Nightly builds</string>
+    <string name="update_beta_hint">Test builds, new after every change. A connected Mac switches too</string>
     <string name="update_done">AndroMac was updated to %1$s</string>
     <string name="update_confirm">Ready to install</string>
     <string name="update_download_install">Download and install</string>
@@ -339,13 +341,18 @@
     <string name="apps_empty">No notifications yet</string>
     <string name="apps_empty_hint">With notification access on, each app appears here after its first notification</string>
     <string name="apps_summary_empty">No apps yet</string>
-    <string name="mode_off">Off</string>
-    <string name="mode_title_only">Title only</string>
-    <string name="mode_full">Full</string>
+    <string name="mode_off">Nothing</string>
+    <string name="mode_off_detail">Its notifications stay on the phone</string>
+    <string name="mode_title_only">App name only</string>
+    <string name="mode_title_only_detail">The Mac shows that something came. What it says stays on the phone</string>
+    <string name="mode_full">Everything</string>
+    <string name="mode_full_detail">Title, text, picture and buttons</string>
+    <string name="apps_latest">Latest notifications</string>
+    <string name="apps_all">All apps</string>
 
     <plurals name="apps_hint">
-        <item quantity="one">%d app has sent a notification. Tap it to choose Full, Title only (content never leaves the phone) or Off.</item>
-        <item quantity="other">%d apps have sent notifications. Tap one to choose Full, Title only (content never leaves the phone) or Off.</item>
+        <item quantity="one">%d app has sent a notification. Tap it to choose what goes to the Mac.</item>
+        <item quantity="other">%d apps have sent notifications. Tap one to choose what goes to the Mac.</item>
     </plurals>
 
     <plurals name="apps_summary">

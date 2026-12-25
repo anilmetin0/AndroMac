@@ -121,6 +121,7 @@
     <string name="settings_connection">Bağlantı</string>
     <string name="connection_title">Bağlantı</string>
     <string name="connection_section_macs">Mac’ler</string>
+    <string name="macs_switches_note">Birden fazla Mac eşleşmişken ana anahtarlar eşitlenmez.</string>
     <string name="mac_add">Başka bir Mac eşleştir</string>
     <string name="mac_in_use">Kullanımda</string>
     <string name="mac_last_seen">Son görülme %1$s</string>
@@ -209,6 +210,7 @@
     <string name="update_auto">Güncellemeleri otomatik kur</string>
     <string name="update_ready">Uygulamadan çıkınca kurulur</string>
     <string name="update_beta">Nightly sürümler</string>
+    <string name="update_beta_hint">Her değişiklikten sonra çıkan deneme sürümleri. Mac bağlıysa o da geçer</string>
     <string name="update_done">AndroMac %1$s sürümüne güncellendi</string>
     <string name="update_confirm">Kurulmaya hazır</string>
     <string name="update_download_install">İndir ve kur</string>
@@ -328,13 +330,18 @@
     <string name="apps_empty">Henüz bildirim yok</string>
     <string name="apps_empty_hint">Bildirim erişimi açıkken her uygulama ilk bildiriminden sonra burada görünür</string>
     <string name="apps_summary_empty">Henüz uygulama yok</string>
-    <string name="mode_off">Kapalı</string>
-    <string name="mode_title_only">Sadece başlık</string>
-    <string name="mode_full">Tam</string>
+    <string name="mode_off">Hiçbir şey</string>
+    <string name="mode_off_detail">Bildirimleri telefonda kalır</string>
+    <string name="mode_title_only">Yalnız uygulama adı</string>
+    <string name="mode_title_only_detail">Mac bildirim geldiğini gösterir, içeriği telefonda kalır</string>
+    <string name="mode_full">Tamamı</string>
+    <string name="mode_full_detail">Başlık, metin, görsel ve düğmeler</string>
+    <string name="apps_latest">Son bildirim gönderenler</string>
+    <string name="apps_all">Tüm uygulamalar</string>
 
     <plurals name="apps_hint">
-        <item quantity="one">%d uygulama bildirim gönderdi. Dokunup Tam, Sadece başlık (içerik telefondan çıkmaz) ya da Kapalı seç.</item>
-        <item quantity="other">%d uygulama bildirim gönderdi. Dokunup Tam, Sadece başlık (içerik telefondan çıkmaz) ya da Kapalı seç.</item>
+        <item quantity="one">%d uygulama bildirim gönderdi. Mac\'e ne gideceğini seçmek için birine dokun.</item>
+        <item quantity="other">%d uygulama bildirim gönderdi. Mac\'e ne gideceğini seçmek için birine dokun.</item>
     </plurals>
 
     <plurals name="apps_summary">
