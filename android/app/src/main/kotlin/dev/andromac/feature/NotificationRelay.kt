@@ -355,7 +355,9 @@ class NotificationRelay : NotificationListenerService() {
         if (source.isRecycled) return null
         val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
         val (w, h) = NotificationImage.fit(soft.width, soft.height, edge)
-        return if (w == soft.width && h == soft.height) soft else Bitmap.createScaledBitmap(soft, w, h, true)
+        if (w == soft.width && h == soft.height) return soft
+        // A full-size copy is tens of MB outside the Java heap, where the collector does not see the need to hurry.
+        return Bitmap.createScaledBitmap(soft, w, h, true).also { if (soft !== source) soft.recycle() }
     }
 
     /** JPEG has no alpha: transparent pixels would turn black. */
