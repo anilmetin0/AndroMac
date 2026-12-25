@@ -542,7 +542,7 @@
 "Media" = "Medya";
 "On at this Mac: %@" = "Bu Mac’te açık: %@";
 "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "Telefonda Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı.";
-"On the phone, open AndroMac and tap Control Mac." = "Telefonda AndroMac’i açıp Mac’i kontrol et’e dokun.";
+"On the phone, open AndroMac and tap Mac at the bottom." = "Telefonda AndroMac’i aç, alttaki Mac’e dokun.";
 "Open links shared from the phone" = "Telefondan paylaşılan bağlantıları aç";
 "Open Machines" = "Machines sayfasını aç";
 "Phone and window" = "Telefon ve pencere";

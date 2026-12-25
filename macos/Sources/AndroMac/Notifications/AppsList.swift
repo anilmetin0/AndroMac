@@ -367,7 +367,7 @@ private struct AlertPreview: View {
         let own = place == .list || NotificationMirror.showsSender || Store.shared.ownNames && AppBanners.shared.available
         return HStack(spacing: Theme.Space.small) {
             if own { AppIcon(pkg: app.pkg, fallback: app.label, size: 34) } else {
-                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 38, height: 38)
+                OwnIcon(size: 38)
             }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: Theme.Space.tight) {

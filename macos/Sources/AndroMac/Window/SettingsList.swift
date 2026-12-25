@@ -547,7 +547,7 @@ struct SettingsList: View {
         } header: {
             Text("Control from the phone")
         } footer: {
-            Text("On the phone, open AndroMac and tap Control Mac.").formNote()
+            Text("On the phone, open AndroMac and tap Mac at the bottom.").formNote()
         }
     }
 

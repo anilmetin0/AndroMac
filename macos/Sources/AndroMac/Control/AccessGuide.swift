@@ -86,7 +86,7 @@ struct AccessGuideView: View {
 
     private var appName: some View {
         HStack(spacing: Theme.Space.small) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 20, height: 20)
+            OwnIcon(size: 20)
             Text(verbatim: "AndroMac")
         }
     }
@@ -140,10 +140,8 @@ struct AccessGuideView: View {
     /// macOS forgets who asked after a few minutes; its file window then takes the app by drag and drop.
     private var drag: some View {
         HStack(spacing: Theme.Space.medium) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable().frame(width: 44, height: 44)
+            OwnIcon(size: 44)
                 .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
-                .accessibilityHidden(true)
             Text("Not in the list? Click Choose App… there and drag this icon into the window that opens.")
                 .font(Theme.Font.label).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -430,7 +430,7 @@
 "On GitHub, with a report that holds no personal data" = "On GitHub, with a report that holds no personal data";
 "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home.";
 "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling.";
-"On the phone, open AndroMac and tap Control Mac." = "On the phone, open AndroMac and tap Control Mac.";
+"On the phone, open AndroMac and tap Mac at the bottom." = "On the phone, open AndroMac and tap Mac at the bottom.";
 "On the phone, open AndroMac → Settings → Permissions." = "On the phone, open AndroMac → Settings → Permissions.";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.";
 "On the phone, under Settings → Advanced → Mac’s address. Use the VPN address." = "On the phone, under Settings → Advanced → Mac’s address. Use the VPN address.";
