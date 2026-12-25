@@ -1502,6 +1502,7 @@ struct NotificationAppMenu: View {
         Divider()
         Button("Notification Settings…", systemImage: "gearshape") {
             AppState.shared.focusedDeviceID = entry.peer       // its page is about one phone
+            AppState.shared.refocus()
             AppState.shared.showMainWindow(entry.pkg.isEmpty ? .appNotifications : .appNotification(entry.pkg))
         }
     }
@@ -1635,6 +1636,9 @@ struct ClearCorner: View {
     let all: Bool
     /// The side that stays put while the word opens towards the other.
     var pinned: HorizontalAlignment = .leading
+    /// Keeps the room of the × alone in its row and opens out over what is before it. Given a wider place
+    /// in a row that does not animate, it jumped there at once and the word opened from the wrong side.
+    var opensOver = false
     let action: () -> Void
     var onHover: (Bool) -> Void = { _ in }
     @State private var hovered = false
@@ -1661,6 +1665,8 @@ struct ClearCorner: View {
         }
         .buttonStyle(PressDown())
         .onHover { hovered = $0; onHover($0) }
+        .fixedSize()
+        .frame(width: opensOver ? 20 + 2 * Self.reach : nil, alignment: Alignment(horizontal: pinned, vertical: .center))
         .animation(reduceMotion ? nil : Theme.Motion.pill, value: hovered)
         .help(title)
         .accessibilityLabel(title)

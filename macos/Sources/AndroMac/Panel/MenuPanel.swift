@@ -541,27 +541,26 @@ struct MenuPanel: View {
         openStacks.removeAll()
     }
 
-    /// Side by side the two lists share one height, so they grow and fold together, and a card opened
-    /// to be read grows both as well. Folding takes along what is open in the list.
+    /// Each title folds its own list and what is open in it, never the other's: folding the clipboard
+    /// closed the notification being read beside it, and the panel shrank. Side by side the shorter
+    /// list still fills its column down to the other's end (`clipPool`, `PanelSpace`).
     private func clipsGrown(of count: Int) -> Binding<Bool> {
-        Binding { (allClips || wide && !openRows.isEmpty) && count > (wide ? Self.wideClips : recentCount) }
-            set: { grow(clips: $0, notifications: wide ? $0 : allNotifications) }
+        Binding { allClips && count > (wide ? Self.wideClips : recentCount) } set: {
+            if !$0 { openClip = nil }
+            allClips = $0
+        }
     }
 
     private func notificationsGrown(of count: Int) -> Binding<Bool> {
         Binding { (allNotifications || wide && !openRows.isEmpty) && count > (wide ? Self.wideCount : recentCount) }
-            set: { grow(clips: wide ? $0 : allClips, notifications: $0) }
-    }
-
-    private func grow(clips: Bool, notifications: Bool) {
-        if !clips, wide || allClips { openClip = nil }
-        if !notifications, wide || allNotifications {
-            openRows.removeAll()
-            openStacks.removeAll()
-            lastOpened = nil
-        }
-        allClips = clips
-        allNotifications = notifications
+            set: {
+                if !$0 {
+                    openRows.removeAll()
+                    openStacks.removeAll()
+                    lastOpened = nil
+                }
+                allNotifications = $0
+            }
     }
 
     /// A binding, not `inout`: an inout argument is written back after the function returns,
@@ -606,7 +605,7 @@ struct MenuPanel: View {
         // the pointer, as in Notification Center.
         .overlay(alignment: .trailing) {
             if let clearAll, hovered || DemoMode.swiped {
-                ClearCorner(all: true, pinned: .trailing, action: clearAll)
+                ClearCorner(all: true, pinned: .trailing, opensOver: true, action: clearAll)
                     // As far from the chevron's plate as Show Less is from the × on a stack.
                     .padding(.trailing, SectionChevron.glyph + Theme.Space.medium - ClearCorner.reach)
                     .transition(ClearCorner.pop)
@@ -650,7 +649,7 @@ struct MenuPanel: View {
         withAnimation(reduceMotion ? nil : Self.unfold) {
             if open { openStacks.insert(id) } else { openStacks.remove(id) }
             // Opening a stack opens the section too, as its header's chevron does.
-            if open { grow(clips: wide || allClips, notifications: true) }
+            if open { allNotifications = true }
         }
     }
 
@@ -720,8 +719,8 @@ struct MenuPanel: View {
                                                         openRows.insert(entry.id)
                                                         openStacks.insert(stack.id)
                                                         lastOpened = entry.id
-                                                        // Its room goes to the card just opened.
-                                                        openClip = nil
+                                                        // In one column its room goes to the card just opened.
+                                                        if !wide { openClip = nil }
                                                     } else {
                                                         lastOpened = nil
                                                         if stack.entries.count == 1 { openStacks.remove(stack.id) }

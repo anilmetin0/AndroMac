@@ -51,6 +51,20 @@ import Testing
         }
     }
 
+    /// A card is open beside the clipboard: growing, folding or reading in the clipboard never makes the panel shorter.
+    @Test func theClipboardLeavesAnOpenCardItsHeight() {
+        for visible in [740.0, 949, 1300] { for device in [130.0, 313, 440] {
+            let states: [(Bool, CGFloat?, CGFloat)] = [(false, nil, 5), (true, nil, 20), (false, 90, 5), (true, 340, 20)]
+            let heights = states.map { grown, open, rows -> CGFloat in
+                let space = PanelSpace(visible: visible, above: 0, device: device, gap: 8, wide: true,
+                                       clipsGrown: grown, notesGrown: false, cardOpen: true, clipOpen: open != nil)
+                let clips = (rows - 1) * PanelSpace.clipRow + (open ?? PanelSpace.clipRow)
+                return space.content(space.share(clips: clips, openClip: open, notes: 9000))
+            }
+            #expect(heights.allSatisfy { $0 >= heights[0] - 0.01 }, "\(visible) \(device) \(heights)")
+        } }
+    }
+
     @Test func foldedListsAreWholeWhereTheyFit() {
         let space = PanelSpace(visible: 949, above: 0, device: 440, gap: 8, wide: false, clipsGrown: false, notesGrown: false, cardOpen: false, clipOpen: false)
         let share = space.share(clips: 78, openClip: nil, notes: 230)

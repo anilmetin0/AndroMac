@@ -22,7 +22,7 @@ struct DayHeading: View {
         HStack(spacing: Theme.Space.small) {
             HeadingText(Text(title))
             Spacer(minLength: 0)
-            ClearCorner(all: true, pinned: .trailing) { if question == nil { onClear() } else { asking = true } }
+            ClearCorner(all: true, pinned: .trailing, opensOver: true) { if question == nil { onClear() } else { asking = true } }
                 .accessibilityLabel(String(localized: "Clear everything from \(title)"))
                 // The pill's own edge on the cards' edge below it.
                 .padding(.trailing, -ClearCorner.reach)
