@@ -134,7 +134,7 @@ private fun DevicesPair(warning: Boolean) {
                     repeat(4) { Box(Modifier.size(AndroMacSpacing.xs).clip(CircleShape).background(if (warning) colors.error else colors.outline)) }
                 }
             } else {
-                Box(Modifier.size(AndroMacSize.bottomAction).clip(MaterialTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(AndroMacSize.mark).clip(MaterialTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon), tint = colors.onPrimaryContainer)
                 }
             }
@@ -153,7 +153,7 @@ private fun CodeBoxes(sas: String, modifier: Modifier) {
     ) {
         for (group in sas.chunked(3)) {
             Box(
-                Modifier.widthIn(min = AndroMacSize.bottomAction).clip(MaterialTheme.shapes.medium)
+                Modifier.widthIn(min = AndroMacSize.mark).clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.m),
                 contentAlignment = Alignment.Center,
             ) {

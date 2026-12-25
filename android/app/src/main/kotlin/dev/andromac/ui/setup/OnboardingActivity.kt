@@ -194,7 +194,7 @@ class OnboardingActivity : ComponentActivity() {
                 // The app's own icon, masked to the launcher's shape (an adaptive icon has no Compose painter).
                 AndroidView(
                     factory = { ImageView(it).apply { setImageResource(R.mipmap.ic_launcher) } },
-                    modifier = Modifier.padding(bottom = AndroMacSpacing.l).size(AndroMacSize.bottomAction),
+                    modifier = Modifier.padding(bottom = AndroMacSpacing.l).size(AndroMacSize.mark),
                 )
             }
             Text(

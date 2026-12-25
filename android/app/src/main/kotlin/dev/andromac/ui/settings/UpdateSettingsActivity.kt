@@ -15,7 +15,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.format.DateUtils
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -542,13 +541,16 @@ fun Activity.startUpdateInstall() {
     startActivity(Intent(this, UpdateSettingsActivity::class.java).putExtra(UpdateSettingsActivity.EXTRA_INSTALL, true))
 }
 
+/** The build this phone was just updated to, for the home screen's card; gone once the app is left. */
+internal var updatedTo: String? = null
+
 /** The first open of a different build than last time says so, once. */
 private fun Activity.announceIfUpdated() {
     val running = versionLabel()
     val last = updatePrefs().getString("update_last_run", "") ?: ""
     if (last == running) return
     updatePrefs().edit().putString("update_last_run", running).apply()
-    if (last.isNotEmpty()) Toast.makeText(this, getString(R.string.update_done, running), Toast.LENGTH_LONG).show()
+    if (last.isNotEmpty()) updatedTo = running.substringBefore(" (")
 }
 
 /**
@@ -584,25 +586,33 @@ fun Activity.offerOrInstallUpdate(store: Store, onOffer: (UpdateCheck.Release) -
  */
 fun Activity.releaseNotes(release: UpdateCheck.Release): AnnotatedString {
     val turkish = resources.configuration.locales[0].language == "tr"
-    return buildAnnotatedString {
-        for (line in UpdateCheck.notes(release.body, turkish).lines()) {
-            val t = line.trim()
-            if (length == 0 && (t.isEmpty() || t == "## What's new" || t == "## Yenilikler")) continue
-            if (length > 0) append('\n')
-            when {
-                t.isEmpty() -> withStyle(SpanStyle(fontSize = 7.sp)) { append(' ') }
-                t.startsWith("#") -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                    append(UpdateCheck.inline(t.trimStart('#').trim()))
-                }
-                t.startsWith("- ") || t.startsWith("* ") -> withStyle(ParagraphStyle(textIndent = TextIndent(0.sp, 14.sp))) {
-                    append("\u2022  ")
-                    append(UpdateCheck.inline(t.substring(2)))
-                }
-                else -> append(UpdateCheck.inline(t))
+    return notesText(UpdateCheck.notes(release.body, turkish))
+}
+
+/** [releaseNotes] for any Markdown of ours. */
+internal fun notesText(markdown: String): AnnotatedString = buildAnnotatedString {
+    for (line in markdown.lines()) {
+        val t = line.trim()
+        if (length == 0 && (t.isEmpty() || t == "## What's new" || t == "## Yenilikler")) continue
+        if (length > 0) append('\n')
+        when {
+            t.isEmpty() -> withStyle(SpanStyle(fontSize = 7.sp)) { append(' ') }
+            t.startsWith("#") -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(UpdateCheck.inline(t.trimStart('#').trim()))
             }
+            t.startsWith("- ") || t.startsWith("* ") -> withStyle(ParagraphStyle(textIndent = TextIndent(0.sp, 14.sp))) {
+                append("\u2022  ")
+                // "**A page for each app.** Choose …": what it is about stands out.
+                val lead = LEAD.matchAt(t, 2)
+                if (lead != null) withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(UpdateCheck.inline(lead.groupValues[1])) }
+                append(UpdateCheck.inline(t.substring(lead?.range?.last?.plus(1) ?: 2)))
+            }
+            else -> append(UpdateCheck.inline(t))
         }
     }
 }
+
+private val LEAD = Regex("""\*\*(.+?)\*\*""")
 
 /** The release page, never anything else: [UpdateCheck.parse] already pinned the host. */
 fun Activity.openReleasePage(url: String) {

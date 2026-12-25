@@ -4,32 +4,31 @@
 
 package dev.andromac.ui.setup
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Store
-import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.FeatureRow
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.settings.openReleasePage
-import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
- * The highlights of a big release, once for somebody who updates; Settings has it again. A new
- * phone gets the setup flow instead.
+ * The highlights of a big release, once for somebody who updates; [ChangesActivity] has all of it at
+ * any time. A new phone gets the setup flow instead.
  */
 class WhatsNewActivity : ComponentActivity() {
 
@@ -48,13 +47,12 @@ class WhatsNewActivity : ComponentActivity() {
                     }
                 }
                 item {
-                    Row(Modifier.fillMaxWidth().padding(top = AndroMacSpacing.l), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
-                        val height = Modifier.heightIn(min = AndroMacSize.bottomAction)
+                    Row(Modifier.fillMaxWidth().padding(top = AndroMacSpacing.l), horizontalArrangement = Arrangement.SpaceBetween) {
                         TextButton(onClick = {
-                            val turkish = resources.configuration.locales[0].language == "tr"
-                            openReleasePage("https://github.com/${UpdateCheck.REPO}/blob/main/CHANGELOG${if (turkish) ".tr" else ""}.md")
-                        }, height) { Text(stringResource(R.string.whats_new_all)) }
-                        Button(onClick = ::finish, height.weight(1f)) { Text(stringResource(R.string.whats_new_continue)) }
+                            startActivity(Intent(this@WhatsNewActivity, ChangesActivity::class.java))
+                            finish()
+                        }) { Text(stringResource(R.string.whats_new_all)) }
+                        Button(onClick = ::finish, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.whats_new_continue)) }
                     }
                 }
             }

@@ -49,7 +49,9 @@ import dev.andromac.ui.settings.openReleasePage
 import dev.andromac.ui.settings.releaseNotes
 import dev.andromac.ui.settings.runUpdateCheckIfDue
 import dev.andromac.ui.settings.startUpdateInstall
+import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.settings.updateCardBody
+import dev.andromac.ui.settings.updatedTo
 import dev.andromac.ui.setup.ConnectionActivity
 import dev.andromac.ui.setup.KEY_PICKING
 import dev.andromac.ui.setup.MacPickerDialog
@@ -188,6 +190,7 @@ class HomeActivity : ComponentActivity() {
                 render(Link.state)
             },
             onUpdate = { open(UpdateSettingsActivity::class.java) },
+            onChanges = { open(ChangesActivity::class.java) },
             onVersionMismatch = {
                 val mac = Link.macVersion
                 if (mac != null && macIsOlder(mac)) {
@@ -284,6 +287,7 @@ class HomeActivity : ComponentActivity() {
         Updater.removeListener(installChanged)
         // A rotation takes the unanswered offer along to the new screen; anything else counts as Later.
         if (dialog is MainDialog.Update && isChangingConfigurations) updateOffered = false
+        if (!isChangingConfigurations) updatedTo = null
         // The dialogs go with the screen; render() brings back the ones the state still asks for.
         dialog = null
         reopenPicker = search != null && isChangingConfigurations
@@ -408,6 +412,7 @@ class HomeActivity : ComponentActivity() {
             canControl = controllable,
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
+            updatedTo = updatedTo,
             versionMismatch = versionMismatch(state),
             guide = guide,
             notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),

@@ -46,7 +46,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **A Calls page.** Recent calls, your contacts and a keypad in the Mac's window. Turn on Recent calls and contacts on the phone; the Mac asks for them when you open the page and does not save them.
 - **Permissions one after another.** On the first launch, Allow goes through a page's permissions and turns the page when they are done. macOS asks nothing before the page that explains it.
 - **A guide through macOS's own settings.** Allow under Control this Mac opens the right list, and a small window beside it shows each step of the new way in macOS 27.3. On the phone, Accessibility and Do Not Disturb open at AndroMac.
-- **What's new after an update.** Both apps show the highlights once, the first time you open them. Settings has them again.
+- **What's new after an update.** Both apps show the highlights once, the first time you open them. On the phone, Settings → Changes lists what every version brought, also offline.
 - **Unlock the phone from the Mac.** With its PIN saved behind Touch ID, a locked phone in another room opens when you open its screen on the Mac, and locks again when you close the window. Off by default.
 - **Report a problem** in both apps saves a report without personal data and opens the form on GitHub with the versions filled in.
 - **Several Macs.** The phone connects to the saved Mac of the network it is on, at home or at work. A Mac it already knows needs no code again, and a second phone can be paired right after the first.

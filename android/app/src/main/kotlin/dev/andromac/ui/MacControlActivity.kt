@@ -84,6 +84,7 @@ import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
 import dev.andromac.ui.components.compactTextLayout
+import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 import kotlin.math.roundToInt
@@ -322,7 +323,7 @@ class MacControlActivity : ComponentActivity() {
                 tick()
                 send("media") { put("key", key) }
                 if (key == "play") expect { copy(track = track?.copy(playing = !track.playing)) }
-            }, Modifier.weight(1f).heightIn(min = 52.dp)) {
+            }, Modifier.weight(1f).heightIn(min = AndroMacSize.bottomAction)) {
                 Icon(painterResource(icon), stringResource(label))
             }
         }
@@ -374,7 +375,7 @@ class MacControlActivity : ComponentActivity() {
             for ((cmd, icon, label) in listOf(
                 Triple("display_off", R.drawable.ic_bedtime, R.string.control_display_off),
                 Triple("lock", R.drawable.ic_lock, R.string.control_lock),
-            )) FilledTonalButton(onClick = { send(cmd) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+            )) FilledTonalButton(onClick = { send(cmd) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = AndroMacSize.bottomAction)) {
                 Icon(painterResource(icon), null, Modifier.padding(end = AndroMacSpacing.s))
                 Text(stringResource(label), textAlign = TextAlign.Center)
             }
