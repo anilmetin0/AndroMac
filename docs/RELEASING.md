@@ -30,10 +30,10 @@ release job, on one of two channels.
 |---|---|---|
 | When | The first push to `main` after `VERSION` changes, a push whose commit message contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
 | Tag | `v<VERSION>` | `nightly`, moved to every new build |
-| Title | `AndroMac <VERSION>` | `AndroMac nightly <YYYY-MM-DD> (<sha>)` |
+| Title | `AndroMac <VERSION>` | `AndroMac Nightly · <D Mon YYYY>` |
 | Marked | Latest | Pre-release, never latest |
 | Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `nightly` for the version |
-| Notes | The downloads, the `## <VERSION>` section of both changelogs, then a link to every commit since the previous version | The features and fixes since `v<VERSION>` |
+| Notes | The downloads, the `## <VERSION>` section of both changelogs, then a link to every commit since the previous version | The downloads, the features and fixes since `v<VERSION>` for each app, then a link to every commit since |
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
 Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
@@ -50,18 +50,17 @@ the `andromac@nightly` cask has a single URL. A stable release refreshes it with
 under the nightly names: the nightly is always the newest build there is. The cask declares no
 version (`version :latest`); the app it installs follows the nightly channel and updates itself.
 
-A nightly is built after its version, so its title has none (`AndroMac nightly 2026-09-25
-(abc1234)`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
+A nightly is built after its version, so its title has only its day (`AndroMac Nightly · 25 Sep 2026`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
 read the version from the title only, so they see the stable releases but not these nightlies.
 
 The notes are in English, with the same section of `CHANGELOG.tr.md` folded under them; an app in
 Turkish shows that one. Both sections must exist, or the release fails. The downloads are one line of
 links because the apps show the notes too, and those up to 1.12.0 leave out only lines that start with
-`**Install:**` or `<sub>`: a table would show up in their update window. A nightly has a commit list
-instead, New (`feat`) and Fixed (`fix`), with the scope shown as the platform
-(`fix(macos):` becomes **Mac:**); docs, CI and other housekeeping commits are left out.
+`**Install:**` or `<sub>`: a table would show up in their update window. A nightly lists
+commit subjects instead, under **Mac**, **Android** and **Both apps** by their scope: the newest twelve of
+each, features (`feat`) before fixes (`fix`, `perf`). Docs, CI and other housekeeping commits are left out.
 
-Every release body ends with the install line, which carries the build and the commit in an
+Every release body ends with a line that carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
 The apps read the build number from it, and a nightly's version. The build number is the
 workflow run number plus 200, which is also the Android `versionCode`, so a newer build always installs

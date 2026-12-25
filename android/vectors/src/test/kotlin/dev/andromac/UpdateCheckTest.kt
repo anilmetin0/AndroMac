@@ -129,9 +129,9 @@ class UpdateCheckTest {
 
     @Test
     fun aNightlyTakesItsVersionFromTheHiddenLine() {
-        val nightly = """{"tag_name":"nightly-20260925-0964ea0","name":"AndroMac nightly 2026-09-25 (0964ea0)",
+        val nightly = """{"tag_name":"nightly-20260925-0964ea0","name":"AndroMac Nightly · 25 Sep 2026","target_commitish":"0964ea00000000000000000000000000000000000",
             "prerelease":true,"html_url":"https://github.com/anilmetin0/AndroMac/releases/tag/nightly-20260925-0964ea0",
-            "body":"### New\n\n- A change\n\n**Install:** see the README. <!-- Build 67 · commit 0964ea0 · version 1.2.0 -->",
+            "body":"### New\n\n- A change\n\n<sub>On a Mac, take the DMG.</sub> <!-- Build 67 · commit 0964ea0 · version 1.2.0 -->",
             "assets":[{"name":"AndroMac-nightly-67-android.apk","size":1,
               "browser_download_url":"https://github.com/anilmetin0/AndroMac/releases/download/nightly-20260925-0964ea0/AndroMac-nightly-67-android.apk"}]}"""
         val r = UpdateCheck.parseList("[$nightly]").single()

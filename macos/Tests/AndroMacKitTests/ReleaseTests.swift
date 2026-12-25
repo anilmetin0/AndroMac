@@ -122,10 +122,10 @@ struct ReleaseTests {
 
     @Test func aNightlyTakesItsVersionFromTheHiddenLine() throws {
         let json = Data("""
-        [{"tag_name":"nightly-20260925-0964ea0","name":"AndroMac nightly 2026-09-25 (0964ea0)","prerelease":true,\
+        [{"tag_name":"nightly-20260925-0964ea0","name":"AndroMac Nightly · 25 Sep 2026","prerelease":true,\
         "target_commitish":"0964ea00000000000000000000000000000000000",\
         "html_url":"https://github.com/anilmetin0/AndroMac/releases/tag/nightly-20260925-0964ea0",\
-        "body":"### New\\n\\n- A change\\n\\n**Install:** see the README. <!-- Build 67 · commit 0964ea0 · version 1.2.0 -->",\
+        "body":"### New\\n\\n- A change\\n\\n<sub>On a Mac, take the DMG.</sub> <!-- Build 67 · commit 0964ea0 · version 1.2.0 -->",\
         "assets":[{"name":"AndroMac-nightly-67-macOS-arm64.dmg","size":5,\
          "browser_download_url":"https://github.com/anilmetin0/AndroMac/releases/download/nightly-20260925-0964ea0/AndroMac-nightly-67-macOS-arm64.dmg"}]}]
         """.utf8)
