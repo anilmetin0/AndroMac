@@ -100,6 +100,8 @@ val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
     texts.from(
         rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
         listOf("THIRD-PARTY-NOTICES.md", "THIRD-PARTY-IROH.txt", "Apache-2.0.txt").map { rootDir.resolveSibling("licenses/$it") },
+        // For the Changes page.
+        rootDir.resolveSibling("CHANGELOG.md"), rootDir.resolveSibling("CHANGELOG.tr.md"),
     )
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }

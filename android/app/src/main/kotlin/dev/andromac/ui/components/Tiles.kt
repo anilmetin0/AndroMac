@@ -59,7 +59,7 @@ fun ActionTile(
         contentColor = if (enabled) colors.onSecondaryContainer else colors.onSurfaceVariant,
         shape = ContinuousCornerShape(corner.coerceAtLeast(0.dp)),
         interactionSource = touch,
-        modifier = modifier.heightIn(min = AndroMacSize.actionTile).semantics { contentDescription = description; role = Role.Button },
+        modifier = modifier.heightIn(min = AndroMacSize.bottomAction).semantics { contentDescription = description; role = Role.Button },
     ) {
         Row(
             Modifier.padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.m).clearAndSetSemantics {},

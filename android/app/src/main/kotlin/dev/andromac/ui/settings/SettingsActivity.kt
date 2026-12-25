@@ -45,7 +45,6 @@ import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.ConnectionActivity
 import dev.andromac.ui.setup.OnboardingActivity
 import dev.andromac.ui.setup.Permission
-import dev.andromac.ui.setup.WhatsNewActivity
 import dev.andromac.ui.theme.setAndroMacContent
 
 /** Settings, in the order and under the names the Mac's use where both have them. */
@@ -173,8 +172,8 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         item {
-                            NavRow(stringResource(R.string.whats_new), icon = R.drawable.ic_update) {
-                                open(WhatsNewActivity::class.java)
+                            NavRow(stringResource(R.string.changes_title), subtitle = stringResource(R.string.changes_note), icon = R.drawable.ic_update) {
+                                open(ChangesActivity::class.java)
                             }
                         }
                         item {

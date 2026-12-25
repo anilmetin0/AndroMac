@@ -181,6 +181,11 @@
             android:label="@string/report_title" />
 
         <activity
+            android:name=".ui.settings.ChangesActivity"
+            android:exported="false"
+            android:label="@string/changes_title" />
+
+        <activity
             android:name=".ui.settings.LicensesActivity"
             android:exported="false"
             android:label="@string/licenses_title" />

@@ -567,7 +567,12 @@
     <string name="pair_shared_network">Safe on a shared network too: only your Mac shows the same code as this phone, and everything sent is encrypted</string>
     <string name="widget_battery_title">Mac battery</string>
     <string name="widget_battery_note">Your Mac’s battery as a ring</string>
-    <string name="whats_new">What’s new</string>
+    <string name="changes_title">Changes</string>
+    <string name="changes_note">What each version brought</string>
+    <string name="update_done_note">See what changed</string>
+    <string name="changes_next">Next version</string>
+    <string name="changes_open">Open</string>
+    <string name="changes_closed">Closed</string>
     <string name="whats_new_title">What’s new in AndroMac %1$s</string>
     <string name="whats_new_windows">Apps in windows</string>
     <string name="whats_new_windows_body">Open this phone’s apps on the Mac, several side by side</string>

@@ -25,6 +25,8 @@ object AndroMacSize {
     val rowIcon = 40.dp
     val cardIcon = 48.dp
     val cardMark = 30.dp
-    val bottomAction = 56.dp
-    val actionTile = 56.dp
+    /** An app icon or a device in the middle of a page. */
+    val mark = 56.dp
+    /** The main button of a page, and the tiles on the home screen. */
+    val bottomAction = 48.dp
 }

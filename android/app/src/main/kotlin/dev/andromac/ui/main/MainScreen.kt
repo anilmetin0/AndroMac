@@ -70,6 +70,8 @@ data class MainUiState(
     val canControl: Boolean,
     val missingPermissions: List<Permission>,
     val updateBody: String?,
+    /** The version this phone was just updated to. */
+    val updatedTo: String?,
     /** The connected Mac runs another AndroMac release: which side is behind, said in one line. */
     val versionMismatch: String?,
     /** Only while unpaired. */
@@ -96,6 +98,7 @@ class MainActions(
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
     val onUpdate: () -> Unit,
+    val onChanges: () -> Unit,
     val onVersionMismatch: () -> Unit,
     val onNotifications: (Boolean) -> Unit,
     val onClipboard: (Boolean) -> Unit,
@@ -110,7 +113,7 @@ class MainActions(
 fun MainScreen(ui: MainUiState, actions: MainActions) {
     // A card that comes or goes moves the rows below it. The connection card animates its own height
     // instead: the rows then keep to its edge, where a spring of their own came after it.
-    val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.versionMismatch, ui.track != null, ui.recent.size)
+    val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.updatedTo, ui.versionMismatch, ui.track != null, ui.recent.size)
     var settled by remember { mutableStateOf(cards) }
     LaunchedEffect(cards) { delay(600); settled = cards }
     val placement = if (cards == settled) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
@@ -137,6 +140,11 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         if (ui.updateBody != null) item(key = "update", contentType = "update") {
             GroupCard(Modifier.animateItem(placementSpec = placement), container = MaterialTheme.colorScheme.secondaryContainer) {
                 item { NavRow(stringResource(R.string.update_card_title), subtitle = ui.updateBody, icon = R.drawable.ic_update, onClick = actions.onUpdate) }
+            }
+        }
+        if (ui.updatedTo != null) item(key = "updated", contentType = "update") {
+            GroupCard(Modifier.animateItem(placementSpec = placement), container = MaterialTheme.colorScheme.secondaryContainer) {
+                item { NavRow(stringResource(R.string.update_done, ui.updatedTo), subtitle = stringResource(R.string.update_done_note), icon = R.drawable.ic_check, onClick = actions.onChanges) }
             }
         }
         if (ui.versionMismatch != null) item(key = "mismatch", contentType = "mismatch") {
@@ -288,12 +296,12 @@ private fun MainScreenPreview() {
         MainScreen(
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok, connected = true),
-                cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, versionMismatch = null, guide = null,
+                cardClickable = true, connected = true, canControl = true, missingPermissions = emptyList(), updateBody = null, updatedTo = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true,
                 recent = listOf(ClipHistory.Entry(2, "https://example.com/a/fairly/long/link", true, 0), ClipHistory.Entry(1, "Platform 4, 18:20", false, 0)),
                 track = Protocol.MacTrack("Harbour Lights", "The Quiet Coast", true), canPlay = true, canSendClip = true, canSendFiles = false,
             ),
-            MainActions(noop, noop, noop, noop, noop, noop, {}, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
+            MainActions(noop, noop, noop, noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, {}, noop, noop, noop),
         )
     }
 }

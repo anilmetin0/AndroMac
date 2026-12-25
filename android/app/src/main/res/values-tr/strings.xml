@@ -554,7 +554,12 @@
     <string name="pair_shared_network">Ortak ağda da güvenli: bu telefondaki kodun aynısını yalnızca senin Mac’in gösterir, gönderilen her şey şifrelidir</string>
     <string name="widget_battery_title">Mac pili</string>
     <string name="widget_battery_note">Mac’inin pili, halka olarak</string>
-    <string name="whats_new">Yenilikler</string>
+    <string name="changes_title">Değişiklikler</string>
+    <string name="changes_note">Her sürümde neler değişti</string>
+    <string name="update_done_note">Neler değiştiğini gör</string>
+    <string name="changes_next">Sıradaki sürüm</string>
+    <string name="changes_open">Açık</string>
+    <string name="changes_closed">Kapalı</string>
     <string name="whats_new_title">AndroMac %1$s yenilikleri</string>
     <string name="whats_new_windows">Uygulamalar pencerelerde</string>
     <string name="whats_new_windows_body">Bu telefonun uygulamalarını Mac’te aç, birkaçını yan yana kullan</string>
