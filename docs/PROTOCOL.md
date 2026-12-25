@@ -440,7 +440,8 @@ readable by any app). Screen mirroring needs it or a USB cable, and a Mac waitin
 once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
 as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
 names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Disturb is on, whatever
-turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
+turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `next_alarm` (optional, Unix seconds) is the next alarm any
+app has set, sent again when it changes; the phone's page on the Mac shows it when it is less than 24 hours away. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
 at most once an hour after that. The Mac opens the phone's screen without Touch ID only when both
 were unlocked lately. The message is sent only when one of these values changes.
 
@@ -491,6 +492,12 @@ Optional booleans: `phoneInUse` samples an interactive screen with the keyguard 
 send time. No state updates follow. With the Mac preference enabled, true requests quiet
 delivery (including verification codes), except for `call=true` (Android category CALL).
 This never overrides `silent` or app filters. Missing flags mean false. Older Macs ignore both.
+
+`starts_in` (optional, 1 to 86400000) is how many ms from now the alarm or event it announces begins. The phone
+sends it only when the notification says so itself: from the app that set the phone's next alarm, when the text names that
+alarm's time; from category `event` or `reminder`, a `when` in the future, or a first line that is nothing but a time or
+a range of times. It is never sent with `redacted`. For the last 15 minutes before the start the Mac also shows
+such a notification among the live activities, with the minutes left; `notification_remove` takes both away. Older Macs ignore it.
 
 Apps on the full tier can also send a picture:
 ```json
@@ -549,7 +556,7 @@ everything still under way again. Empty fields are left out.
 - **What qualifies.** An ongoing notification that Android promoted to a Live Update
   (`FLAG_PROMOTED_ONGOING`, Android 16 and later), or one with a chronometer, the category `navigation`, `stopwatch` or `workout`, or One UI's own live extras
   (`android.ongoingActivityNoti.style`, which Samsung's clock uses instead of a chronometer). A call (category `call`)
-  qualifies too. Group summaries, media players,
+  and a ringing alarm (`alarm` below) qualify too. Group summaries, media players,
   AndroMac's own notifications, app stores, the system's download manager and `service` notifications
   that were not promoted never qualify. A progress bar alone does not either.
   `FLAG_LOCAL_ONLY` is not looked at here: clocks set it on timers with a watch in mind.
@@ -564,6 +571,11 @@ everything still under way again. Empty fields are left out.
   `actions[i].call` is `end` or `answer` for the two buttons Android's `CallStyle` adds, which the Mac
   draws in red and green. Answering, declining and hanging up need no Bluetooth. While
   the phone is connected for calls over Bluetooth the Mac shows that one instead, which brings the sound.
+- `alarm` (optional, only when `true`) is an alarm or a timer that rings until somebody stops it: an ongoing notification
+  with buttons and a full-screen intent, of category `alarm`, or of none from a clock. One UI's clock has no
+  full-screen intent, so its ongoing notification counts while the phone plays an alarm sound. No `notification` goes with it.
+  The Mac opens the card by itself, without a sound and without taking the keyboard, unless the app is muted there. Older Macs
+  show it as any other.
 - One that began as an ordinary `notification` keeps its `id`. The Mac clears the ordinary one when it
   shows the live one, and leaves it when it does not (switched off for that app).
 - `short` is the text of Android's own status bar chip, at most 24 characters.
@@ -753,11 +765,12 @@ Sent from the phone's control page, to a Mac with `mac_control` in its `caps`.
 
 | `cmd` | Fields | Needs |
 |---|---|---|
-| `watch` | `on` | |
+| `watch` | `on`; `song` | |
 | `volume`, `mute` | `value` 0...100; `on` | Volume and display |
 | `display_off`, `lock` | | Volume and display |
 | `settings` | opens the switches below on the Mac | |
-| `media` | `key`: `play`, `next`, `previous` | Trackpad and keyboard |
+| `media` | `key`: `play`, `next`, `previous` | Volume and display, and `player` or `ask` in `mac_system` |
+| `seek` | `to` in seconds, 0...86400 | Volume and display, and `pos` in `mac_system` |
 | `move`, `scroll` | `x`, `y` in points, within ±2000 | Trackpad and keyboard |
 | `click`, `hold` | `right`; `down` | Trackpad and keyboard |
 | `key` | `escape`, `tab`, `return`, `delete` or an arrow | Trackpad and keyboard |
@@ -768,14 +781,28 @@ keyboard** is off by default and also needs macOS's Accessibility permission, be
 phone do what the person at the Mac can. A command that is unknown, out of range or not allowed is
 dropped. A held button is released when the session ends.
 
+`media` and `seek` go to Music or Spotify itself through Apple Events, which macOS allows for each
+player apart (Automation). Only fixed codes and the number in `to` are sent, never a script. If macOS
+has not asked yet, a `media` command makes it ask on the Mac, and the command follows a yes. Where
+Automation is not allowed, `media` is sent as a media key while **Trackpad and keyboard** is on.
+
 ### `mac_system`, macOS → Android
 ```json
-{"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,
- "track":{"title":"Song","artist":"Artist","playing":true}}
+{"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,"player":true,"ask":false,
+ "track":{"title":"Song","artist":"Artist","playing":true,"pos":42.5,"dur":212}}
 ```
-The answer to `watch`, and again on every change until `watch` is off or the session ends. `volume` is
-missing for an output that has none, such as a display over HDMI. `track` is what Music or Spotify
-plays, and is missing for other players, which do not announce it.
+The answer to `watch`, and again on every change until `watch` is off or the session ends. With `song` true
+in the `watch`, only a change of the song counts, and `volume`, `pos` and `dur` are missing: the phone's
+widget asks this way while its screen is on. `volume` is also missing for an output that has none, such as
+a display over HDMI. `track` is what Music or Spotify plays, and is missing for other players, which do
+not announce it.
+
+`player` says that `media` works, `ask` that macOS would still ask for it on the Mac. A Mac from before
+these two fields sends neither; its `pointer` then stands for `player`. `pos` and `dur` are seconds and
+come together, only when the Mac can read them, and then `seek` works too. The Mac sends the position
+when the song changes, starts, pauses or is moved from the phone, and when watching starts; in between
+the phone counts on by itself from the moment the message arrived. A jump made in the player's own
+window is not announced to the Mac, so it shows with the next message.
 
 ### Messages (`sms_*`)
 

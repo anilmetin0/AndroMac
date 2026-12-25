@@ -23,8 +23,6 @@
   <img src="docs/images/hero-tr.webp" alt="AndroMac bir telefonda ve bir Mac’in menü çubuğunda: telefonun pili, uygulamaları, sesi, panosu ve bildirimleri">
 </p>
 
-Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/tr/) adresinde yayınlanır.
-
 ## Özellikler
 
 <table>
@@ -49,7 +47,7 @@ Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaç�
 <td width="50%" valign="top">
 <img src="docs/images/calls-tr.webp" alt="Mac’in menü çubuğunun altında gelen arama, reddetme ve yanıtlama düğmeleriyle"><br>
 <b>Aramalar</b><br>
-Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Mac üzerinden konuşmak Bluetooth ister ve sistem desteğine bağlıdır.
+Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Bluetooth ile Mac üzerinden de konuşabilirsin, ama her Mac ve telefonda çalışmaz.
 </td>
 </tr>
 <tr>
@@ -66,7 +64,7 @@ Bir cihazda kopyaladığın metni diğerine yapıştır. Mac’te pano geçmişi
 </tr>
 </table>
 
-Dahası da var:
+Ayrıca:
 
 - **Ekran yansıtma:** [scrcpy](https://github.com/Genymobile/scrcpy) ile telefonun ekranını ve sesini Mac’e aktar. Telefonu fare ve klavyeyle kontrol et.
 - **Mac’in kumandası:** Telefonundan Mac’in sesini ayarla, ekranını kapat ya da izin verdikten sonra telefonu trackpad ve klavye olarak kullan.
@@ -74,11 +72,13 @@ Dahası da var:
 - **Cihazlar ve araç takımları:** Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan ya da araç takımından izle, bulamadığın telefonu çaldır.
 
 Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, aralarındaki her şey uçtan uca
-şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır, VPN gerekmez. Hesap veya bulut depolama gerekmez.
+şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 
 ## Kurulum
+
+Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/tr/) adresinde yayınlanır.
 
 AndroMac biri Mac'te, biri telefonda iki uygulamadan oluşur. Hangisinden istersen başla: Mac,
 telefon uygulaması için bir QR kod gösterir; telefon da Mac uygulamasının adresini gösterir ve

@@ -4,6 +4,8 @@
 
 ## Checklist
 
+Only a translation? Delete this list: CI checks the texts. See [docs/TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md).
+
 - [ ] The branch is based on `main`, and the commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, ...).
 - [ ] Both apps build: `macos/build.sh` and `android/gradlew -p android :app:assembleDebug`.
 - [ ] Unit tests pass: `(cd macos && swift test)` and `android/gradlew -p android :vectors:test`. New pure logic comes with a test.
