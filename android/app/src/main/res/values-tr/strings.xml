@@ -89,6 +89,9 @@
     <string name="setup_local_network_note">Mac’ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
     <string name="setup_post_notif_title">AndroMac bildirimleri</string>
     <string name="setup_post_notif_note">Bağlantı durumu ve Mac’in panosu için</string>
+    <string name="setup_codes_title">Bildirimlerdeki kodlar</string>
+    <string name="setup_codes_note">Mac’ini cihaz olarak bağlayana kadar Android giriş kodlarını gizler. Önce Mac’in Bluetooth ile eşleşmiş olması gerekir</string>
+    <string name="setup_codes_pair_first">Önce Mac’ini Bluetooth ile eşleştir: Mac’te AndroMac → Aramalar</string>
     <string name="setup_battery_title">Sınırsız pil kullanımı</string>
     <string name="setup_battery_note">Bağlantının kopmasını önler</string>
     <string name="setup_dnd_title">Rahatsız Etmeyin erişimi</string>

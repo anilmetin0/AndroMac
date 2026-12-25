@@ -81,6 +81,8 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - Copies made on the phone reach the Mac without opening the panel, also when they are seconds apart. With Link to Windows on a Samsung phone they no longer wait four seconds.
 - A notification that arrives while the link is down for a moment still shows on the Mac within seconds, and keeps its buttons after a reconnect.
 - Newsletters, prices, card digits and order numbers are no longer offered as verification codes.
+- Android 15 and later hide sign-in codes from other apps. Link your Mac under **Permissions → Codes in notifications** and they arrive in full.
+- AndroMac opens again while a phone window from before is still there, and shows one icon in the Dock, not one for each helper.
 - After a restart of the Mac, or a new address, the phone reconnects within seconds.
 - A large file no longer drops the connection on a slow network, files waiting for a device survive a restart, and a damaged or failed file is reported.
 - Files can be received on external drives that are not APFS, and dragged in from Photos, Mail or a browser.

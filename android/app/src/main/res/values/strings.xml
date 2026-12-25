@@ -96,6 +96,9 @@
     <string name="setup_local_network_note">Finds and reaches your Mac. Android lists it under Nearby devices</string>
     <string name="setup_post_notif_title">AndroMac notifications</string>
     <string name="setup_post_notif_note">For the connection status and the Mac’s clipboard</string>
+    <string name="setup_codes_title">Codes in notifications</string>
+    <string name="setup_codes_note">Android hides sign-in codes until you link your Mac as a device. Works once the Mac is paired over Bluetooth</string>
+    <string name="setup_codes_pair_first">Pair your Mac over Bluetooth first: on the Mac, AndroMac → Calls</string>
     <string name="setup_battery_title">Unrestricted battery</string>
     <string name="setup_battery_note">Keeps the connection from dropping</string>
     <string name="setup_dnd_title">Do Not Disturb access</string>

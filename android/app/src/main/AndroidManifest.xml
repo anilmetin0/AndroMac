@@ -41,6 +41,8 @@
         Messages on the Mac (feature/SmsBridge.kt), off until the user turns it on. Contacts only
         put names to numbers. Not the default SMS app: Android records what it sends.
     -->
+    <!-- The Mac as a linked device (Permission.CODES): Android 15 hides one-time codes from every other app. -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />

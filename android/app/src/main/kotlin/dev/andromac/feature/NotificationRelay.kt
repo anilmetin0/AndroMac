@@ -10,6 +10,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.RemoteInput
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
@@ -25,6 +26,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.os.HandlerThread
 import android.os.Parcelable
 import android.os.SystemClock
@@ -496,6 +498,14 @@ class NotificationRelay : NotificationListenerService() {
     private var asked = false
 
     companion object {
+        /** Android decides who may read one-time codes when it connects the listener, so it is connected anew. */
+        fun trusted(ctx: Context) {
+            val relay = instance ?: return
+            relay.requestUnbind()
+            // Not on its own handler, which ends with it.
+            Handler(Looper.getMainLooper()).postDelayed({ requestRebind(ComponentName(ctx.applicationContext, NotificationRelay::class.java)) }, 500)
+        }
+
         private const val COALESCE_MS = 300L
         /** Long enough for an app that posts twice at once, too short to notice. */
         private const val FIRST_MS = 60L

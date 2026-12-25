@@ -7,15 +7,21 @@ package dev.andromac.ui.setup
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
+import android.companion.AssociationInfo
+import android.companion.AssociationRequest
+import android.companion.BluetoothDeviceFilter
+import android.companion.CompanionDeviceManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
@@ -32,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Store
+import dev.andromac.feature.BluetoothPair
 import dev.andromac.feature.CallBridge
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.NotificationRelay
@@ -101,6 +108,17 @@ enum class Permission(
             )
 
         override val disclosure = R.string.disclosure_notifications
+    },
+
+    /**
+     * Android 15+ gives a notification with a one-time code to a linked device's app only; every other reads
+     * "Sensitive notification content hidden". Android 17 keeps such an SMS from them for three hours too.
+     */
+    CODES(R.string.setup_codes_title, R.string.setup_codes_note, Kind.RECOMMENDED, minSdk = 35) {
+        override fun granted(ctx: Context): Boolean = !applies || Build.VERSION.SDK_INT < 33 ||
+            ctx.getSystemService(CompanionDeviceManager::class.java)?.myAssociations?.isNotEmpty() != false
+
+        override fun settingsIntent(ctx: Context): Intent = appDetails(ctx)
     },
 
     BATTERY(R.string.setup_battery_title, R.string.setup_battery_note, Kind.RECOMMENDED) {
@@ -278,6 +296,7 @@ fun Activity.grant(permissions: List<Permission>, disclosed: Boolean = false) {
         requestPermissions(askable.flatMap { it.runtimes }.toTypedArray(), Permission.REQ_GRANT)
         return
     }
+    if (missing.first() == Permission.CODES) return linkMac()
     // Some builds drop one of these screens (the battery exemption most often); the app's own page is always there.
     val first = missing.first()
     // No result comes back from there, and the tap is the opt-in, as in [onPermissionsResult].
@@ -285,6 +304,30 @@ fun Activity.grant(permissions: List<Permission>, disclosed: Boolean = false) {
     if (first == Permission.CALL_LOG) store.calls = true
     runCatching { startActivity(first.settingsIntent(this)) }
         .onFailure { startActivity(Permission.appDetails(this)) }
+}
+
+/**
+ * Android's own question. An app that did not come with the phone may link only what Android finds
+ * by itself, and it finds a Mac already paired over Bluetooth.
+ */
+private fun Activity.linkMac() {
+    if (Build.VERSION.SDK_INT < 33) return
+    if (!BluetoothPair.granted(this)) return grant(Permission.BLUETOOTH_CONNECT)
+    val mac = BluetoothPair.bondedMac(this, Store(this).activeMac?.name)
+        ?: return Toast.makeText(this, R.string.setup_codes_pair_first, Toast.LENGTH_LONG).show()
+    val request = AssociationRequest.Builder().setSingleDevice(true)
+        .addDeviceFilter(BluetoothDeviceFilter.Builder().setAddress(mac).build()).build()
+    val failed = { Toast.makeText(this, R.string.setup_codes_pair_first, Toast.LENGTH_LONG).show() }
+    runCatching {
+        getSystemService(CompanionDeviceManager::class.java).associate(request, mainExecutor, object : CompanionDeviceManager.Callback() {
+            override fun onAssociationPending(intentSender: IntentSender) {
+                @Suppress("DEPRECATION")
+                runCatching { startIntentSenderForResult(intentSender, Permission.REQ_GRANT, null, 0, 0, 0) }.onFailure { failed() }
+            }
+            override fun onAssociationCreated(associationInfo: AssociationInfo) = NotificationRelay.trusted(this@linkMac)
+            override fun onFailure(error: CharSequence?) = Unit      // the user said no, or closed it
+        })
+    }.onFailure { failed() }
 }
 
 /**
