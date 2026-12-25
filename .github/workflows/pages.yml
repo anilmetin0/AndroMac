@@ -68,7 +68,7 @@ jobs:
               version: ($stable.tag_name | ltrimstr("v")),
               size: ([$stable.assets[] | if (.name | endswith("-macOS.dmg")) then {dmg: .size}
                 elif (.name | endswith(".apk")) then {apk: .size} else empty end] | add),
-              nightly: (map(select(.tag_name == "nightly")) | first | .name // "" | sub("^AndroMac nightly\\s*"; ""))
+              nightly: (map(select(.tag_name == "nightly")) | first | .name // "" | sub("^AndroMac [Nn]ightly[ ·]*"; ""))
             }' > stats.json
           for file in CHANGELOG.md CHANGELOG.tr.md; do
             gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=main" -H "Accept: application/vnd.github.raw" > "$file"

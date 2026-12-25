@@ -24,7 +24,7 @@ public enum GitHubLimit {
 ///
 /// Two kinds of release. A stable one per version (tag `v1.0.0`, title `AndroMac 1.0.0`), marked
 /// latest, published when the version changes. A nightly on every other push (tag `nightly`, re-created each time,
-/// title `AndroMac 1.0.0 nightly 2026-09-25 (fd7d47a)`), a prerelease that is never latest. Every body ends
+/// title `AndroMac Nightly · 25 Sep 2026`), a prerelease that is never latest. Every body ends
 /// with the install line and a hidden `<!-- Build 212 · commit fd7d47a -->`, where the build number is read. Pure data,
 /// so it can be unit-tested; the network side lives in `UpdateCheck.swift` of the app.
 public struct Release: Equatable, Sendable {
