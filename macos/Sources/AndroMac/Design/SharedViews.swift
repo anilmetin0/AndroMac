@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+import AndroMacKit
 import AppKit
 import CoreImage.CIFilterBuiltins
 import ImageIO
@@ -100,6 +101,60 @@ extension View {
 
 /// Opens the web address a notification carries, in the default browser: one of the card's actions,
 /// drawn as they are. The address is in the tooltip, so what opens is visible before the click.
+/// A text whose web addresses open with a click. SwiftUI leaves the arrow or the text cursor over them, so
+/// each gets the pointing hand and an underline under the pointer, as in Mail.
+struct LinkedText: View {
+    let text: String
+    var linked = true
+
+    var body: some View {
+        if linked, #available(macOS 15, *) { HandedText(text: text) }
+        else { Text(linked ? WebLink.linked(text) : AttributedString(text)) }
+    }
+}
+
+@available(macOS 15, *)
+private struct HandedText: View {
+    let text: String
+    @State private var hovered: URL?
+
+    private struct Address: TextAttribute { let url: URL }
+
+    var body: some View {
+        let words = WebLink.linked(text)
+        words.runs.reduce(Text(verbatim: "")) { out, run in
+            let part = Text(AttributedString(words[run.range]))
+            guard let url = run.link else { return Text("\(out)\(part)") }
+            return Text("\(out)\(part.underline(hovered == url).customAttribute(Address(url: url)))")
+        }
+        .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
+            GeometryReader { space in
+                ForEach(Array(places(layouts, in: space).enumerated()), id: \.offset) { _, place in
+                    Color.clear.contentShape(Rectangle())
+                        .frame(width: place.frame.width, height: place.frame.height)
+                        .pointerStyle(.link)
+                        .onHover { hovered = $0 ? place.url : nil }
+                        .onTapGesture { NSWorkspace.shared.open(place.url) }
+                        .help(place.url.absoluteString)
+                        .offset(x: place.frame.minX, y: place.frame.minY)
+                }
+            }
+            .accessibilityHidden(true)          // the text's own links are what VoiceOver opens
+        }
+    }
+
+    private func places(_ layouts: Text.LayoutKey.Value, in space: GeometryProxy) -> [(url: URL, frame: CGRect)] {
+        layouts.flatMap { layout in
+            let origin = space[layout.origin]
+            return layout.layout.flatMap { line in
+                line.compactMap { run in
+                    run[Address.self].map { ($0.url, run.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y)) }
+                }
+            }
+        }
+    }
+}
+
 struct OpenLinkButton: View {
     let url: URL
 

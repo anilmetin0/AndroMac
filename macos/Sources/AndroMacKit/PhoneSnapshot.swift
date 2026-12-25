@@ -10,7 +10,7 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
     public struct Phone: Codable, Equatable, Sendable, Identifiable {
         public var id: String
         public var name: String
-        /// nil while the phone is away or its battery is not shared.
+        /// Of a phone that is away, what it had last. Nil while its battery is not shared.
         public var level: Int?
         public var charging: Bool
         public var connected: Bool

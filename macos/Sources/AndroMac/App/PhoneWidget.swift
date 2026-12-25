@@ -44,7 +44,6 @@ enum PhoneWidget {
             now.phones[index].connected = false
             now.phones[index].lastSeen = Date()
             now.phones[index].fullAt = nil
-            now.phones[index].level = nil
             now.phones[index].charging = false
         }
         try? now.write()
@@ -59,7 +58,7 @@ enum PhoneWidget {
             let fullAt = charging ? phone?.battery?.minutesLeft.map { minutes in
                 PhoneSnapshot.fullAt(minutesLeft: minutes, last: last?.phones.first { $0.id == device.id }?.fullAt)
             } : nil
-            return .init(id: device.id, name: DeviceCard.name(device, phone), level: phone?.battery?.level, charging: charging,
+            return .init(id: device.id, name: DeviceCard.name(device, phone), level: AppState.Battery.shown(device, phone)?.level, charging: charging,
                          connected: phone != nil, fullAt: fullAt, lastSeen: phone == nil ? device.lastSeen : nil)
         }, news: NotificationHistory.shared.unseen > 0)
         guard now != last else { return }

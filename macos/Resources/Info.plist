@@ -75,7 +75,7 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To find your Android phone on this network and connect to it.</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>To play, pause, skip and seek from your paired phone.</string>
+	<string>Your phone can then play, pause and skip what plays here.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>To answer calls from your paired Android phone.</string>
 	<key>NSFocusStatusUsageDescription</key>

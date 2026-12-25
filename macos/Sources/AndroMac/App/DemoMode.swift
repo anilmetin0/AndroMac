@@ -129,14 +129,18 @@ enum DemoMode {
                 LiveActivity(live).map { LiveActivities.shared.arrived($0, from: phone.id) }
             }
         }
-        // ANDROMAC_DEMO_OFFLINE=1 leaves the tablet paired but not connected, for the offline card.
-        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"] == "1" {
-            state.devices.removeAll { $0.id == tablet.id }
-        }
         // ANDROMAC_DEMO_SINGLE=1 pairs only the phone: the panel without its phone switcher.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SINGLE"] == "1" {
             Store.shared.pairedDevices = [phone]
             state.devices.removeAll { $0.id == tablet.id }
+        }
+        // ANDROMAC_DEMO_OFFLINE=1 leaves the tablet paired but not connected, for the offline card; 2 the phone.
+        if let away = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_OFFLINE"].map({ $0 == "2" ? phone.id : tablet.id }) {
+            Store.shared.updateDevice(id: away) {
+                $0.lastSeen = Date().addingTimeInterval(-40 * 60)
+                $0.lastBattery = KeptBattery(level: 64, charging: false, minutesLeft: 350, date: Date().addingTimeInterval(-40 * 60))
+            }
+            state.devices.removeAll { $0.id == away }
         }
         // ANDROMAC_DEMO_PLAY=1: the phone app from Google Play, which has no messages.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PLAY"] == "1" { state.devices[0].caps.remove("sms") }

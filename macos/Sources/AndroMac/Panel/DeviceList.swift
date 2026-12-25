@@ -292,7 +292,6 @@ struct DeviceCard: View {
                     .fixedSize()
             }
         }
-        .padding(.horizontal, Theme.Space.tight)
     }
 
     /// Who, and under the name the state and the battery, so a long name has the line to itself.
@@ -312,7 +311,7 @@ struct DeviceCard: View {
                     // The circle before the name says the state in colour; no dot again here.
                     HStack(spacing: Theme.Space.tight) {
                         Text(statusLine).lineLimit(1)
-                        if let battery = live?.battery, Store.shared.syncBattery {
+                        if let battery = AppState.Battery.shown(device, live) {
                             Text(verbatim: "·")
                             BatteryLine(battery: battery)
                         }
@@ -355,7 +354,7 @@ struct DeviceCard: View {
                         Text(title).font(.title.weight(.semibold)).lineLimit(2)
                         HStack(spacing: Theme.Space.tight) {
                             Text(statusLine)
-                            if let battery = live?.battery, Store.shared.syncBattery {
+                            if let battery = AppState.Battery.shown(device, live) {
                                 Text(verbatim: "·")
                                 BatteryLine(battery: battery)
                             }
@@ -794,9 +793,12 @@ struct PhoneControls: View {
 /// What the phone tells about its battery, a line for each thing it knows.
 private struct BatterySection: View {
     let battery: AppState.Battery
+    /// When it was so, for a phone that is away.
+    var seen: Date?
 
     var body: some View {
         Section("Battery") {
+            if let seen { LabeledContent("Last seen") { RelativeTime(date: seen) } }
             LabeledContent("Level") { BatteryBadge(percent: battery.level, charging: battery.charging) }
             let state = BatteryLine.label(battery.status)
             LabeledContent("State", value: state.prefix(1).uppercased(with: .current) + state.dropFirst())
@@ -868,8 +870,9 @@ struct PhonePage: View {
                                 await PhoneWallpaper.shared.refresh(device.id)
                             }
                     }
-                    if let battery = state.devices.first(where: { $0.id == device.id })?.battery, Store.shared.syncBattery {
-                        BatterySection(battery: battery)
+                    let live = state.devices.first { $0.id == device.id }
+                    if let battery = AppState.Battery.shown(device, live) {
+                        BatterySection(battery: battery, seen: live == nil ? device.lastBattery?.date : nil)
                     }
                     about(device, state.devices.first { $0.id == device.id })
                 }

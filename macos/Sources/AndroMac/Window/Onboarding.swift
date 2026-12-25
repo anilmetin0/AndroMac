@@ -92,7 +92,7 @@ enum OnboardingWindow {
 struct OnboardingView: View {
 
     enum Step: String, CaseIterable {
-        case welcome, install, permissions, pair, calls, done
+        case welcome, install, permissions, choices, pair, calls, done
     }
 
     @State var step: Step
@@ -132,6 +132,7 @@ struct OnboardingView: View {
             case .welcome: features
             case .install: install
             case .permissions: form { Section { PermissionList(showsKeychain: false) } }
+            case .choices: form { SetupChoices() }
             case .pair: pair
             case .calls: form { BluetoothCallSettings(showsCall: true) }
             case .done: form { summary }
@@ -184,6 +185,7 @@ struct OnboardingView: View {
         case .welcome: return ""
         case .install: return "arrow.down.app"
         case .permissions: return "checkmark.shield"
+        case .choices: return "slider.horizontal.3"
         case .pair: return "smartphone"
         case .calls: return "phone"
         case .done: return hasPhone ? "checkmark.circle.fill" : "menubar.arrow.up.rectangle"
@@ -195,6 +197,7 @@ struct OnboardingView: View {
         case .welcome: return "Welcome to AndroMac"
         case .install: return "Get the app on the phone"
         case .permissions: return "Allow access"
+        case .choices: return "Your choices"
         case .pair: return "Connect your phone"
         case .calls: return "Calls on your Mac"
         case .done: return hasPhone ? "You're all set" : "Almost done"
@@ -206,6 +209,7 @@ struct OnboardingView: View {
         case .welcome: return "Notifications, files, calls and apps from your phone, on your Mac"
         case .install: return "Scan with the phone's camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
+        case .choices: return "You can change them later in Settings"
         case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."
         case .calls: return "Answer calls with the Mac's microphone and speakers"
         case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you're ready"
@@ -351,5 +355,21 @@ struct OnboardingView: View {
             insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
             removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
         )
+    }
+}
+
+/// What people have to decide for themselves; everything else has a default that suits most.
+private struct SetupChoices: View {
+    @State private var updates = Store.shared.updateAutoInstall
+
+    var body: some View {
+        Section {
+            if #available(macOS 14.5, *) { RemoteAccessToggle() }
+            LaunchAtLoginToggle()
+            Toggle(isOn: $updates) {
+                SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install updates automatically"))
+            }
+            .onChange(of: updates) { _, on in Store.shared.updateAutoInstall = on }
+        }
     }
 }

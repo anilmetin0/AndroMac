@@ -6,7 +6,10 @@ import Foundation
 
 /// The switches the phone and the Mac both have (PROTOCOL §5 `settings`). The raw value is the name on the wire.
 public enum SharedSetting: String, CaseIterable, Sendable {
-    case notifications, clipboard, media, live, battery
+    case notifications, clipboard, media, live, battery, files, remote
+
+    /// Until somebody moves it. The way in from other networks (§7) is the one that has to be asked for.
+    public var byDefault: Bool { self != .remote }
 }
 
 public struct SettingState: Equatable, Sendable {

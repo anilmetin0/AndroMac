@@ -39,6 +39,15 @@ final class AppState: ObservableObject {
         var minutesLeft: Int?
         /// Charge cycles so far, where the phone tells (Android 14).
         var cycles: Int?
+
+        /// The phone's own, or while it is away what it had last. Nil with the battery not shared.
+        static func shown(_ device: PairedDevice, _ live: DeviceState?, now: Date = Date()) -> Battery? {
+            guard Store.shared.syncBattery else { return nil }
+            if let live { return live.battery }
+            return device.lastBattery.map {
+                Battery(level: $0.level, charging: $0.charging, status: $0.charging ? "charging" : "discharging", minutesLeft: $0.minutesLeft(at: now))
+            }
+        }
     }
 
     /// The track playing on the phone.

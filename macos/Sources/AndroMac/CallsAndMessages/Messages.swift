@@ -679,10 +679,11 @@ private struct BubbleView: View {
 
     var body: some View {
         VStack(alignment: outgoing ? .trailing : .leading, spacing: Theme.Space.hair) {
-            Text(text)
+            LinkedText(text: text)
                 .font(Theme.Font.body)
                 .textSelection(.enabled)
                 .foregroundStyle(outgoing ? AppTheme.onAccent(accent) : Color.primary)
+                .tint(outgoing ? AppTheme.onAccent(accent) : nil)
                 .padding(.horizontal, Theme.Space.medium)
                 .padding(.vertical, Theme.Space.small)
                 .background(outgoing ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.18)),

@@ -250,7 +250,7 @@ public struct Release: Equatable, Sendable {
             if t.hasPrefix("<details") { inside = true; own = false }
             if inside, t.contains("<summary"), t.range(of: name, options: .caseInsensitive) != nil { own = true; seen = true }
             if t.hasPrefix("</details") { inside = false; continue }
-            if t.hasPrefix("<details") || t.hasPrefix("<summary") || t.hasPrefix("<sub>") || t.hasPrefix("**Install:**")
+            if t.hasPrefix("<details") || t.hasPrefix("<summary") || (t.hasPrefix("<sub>") && !t.hasPrefix("<sub>![")) || t.hasPrefix("**Install:**")
                 || t.hasPrefix("**Kurulum:**") { continue }
             let line = t.isEmpty ? "" : String(raw).trimmingCharacters(in: .newlines)
                 .replacing(/<\/?[a-zA-Z][^<>]{0,40}>/, with: "")

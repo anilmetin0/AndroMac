@@ -633,7 +633,6 @@
 "If the VPN does not connect" = "VPN bağlanmıyorsa";
 "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "Mobil veride ya da başka bir Wi-Fi’da. Açtıktan sonra telefon evde bir kez bağlansın.";
 "Use your own VPN instead" = "Bunun yerine kendi VPN’ini kullan";
-"What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content." = "Gönderdiklerin bu Mac ile telefon arasında şifreli kalır. İki cihaz birbirini iroh adlı bir hizmetin yardımıyla bulur. Doğrudan yol yoksa şifreli veri onun sunucularından geçer. Sunucular iki tarafın internet adresini görür, içeriği göremez.";
 
 "Screen mirroring works when the phone is on this Mac’s network." = "Ekran yansıtma, telefon bu Mac’in ağındayken çalışır.";
 
@@ -910,3 +909,20 @@
 "No banner when the Mac app is open" = "Mac uygulaması açıkken afiş gösterme";
 "Phone number links" = "Numara bağlantıları";
 "Open here" = "Burada aç";
+
+"Both internet addresses, and when and how much is sent. Never the content." = "İki tarafın internet adresini, ne zaman ve ne kadar veri gittiğini görür. İçeriği göremez.";
+"Directly when it can" = "Mümkünse doğrudan";
+"Encrypted from end to end" = "Uçtan uca şifreli";
+"How it works" = "Nasıl çalışır";
+"Thanks to iroh" = "iroh’a teşekkürler";
+"The keys are only on this Mac and the phone. A phone that is not paired is turned away." = "Anahtarlar yalnızca bu Mac’te ve telefonda. Eşleşmemiş telefon geri çevrilir.";
+"The open source project that makes this connection" = "Bu bağlantıyı kuran açık kaynak proje";
+"The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh." = "İki cihaz önce birbirine doğrudan ulaşmayı dener. Yol yoksa şifreli veri iroh’un bir sunucusundan geçer.";
+"Website" = "Web sitesi";
+"What that server sees" = "O sunucu ne görür";
+"You can change them later in Settings" = "Sonradan Ayarlar’dan değiştirebilirsin";
+"Your choices" = "Tercihlerin";
+"The trackpad and keyboard do not work until macOS allows this" = "macOS izin verene kadar trackpad ve klavye çalışmaz";
+
+"%@%@" = "%@%@";
+"Last seen" = "Son görülme";

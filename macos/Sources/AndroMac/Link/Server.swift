@@ -858,7 +858,12 @@ actor Server {
                 minutesLeft: (msg["minutes_left"] as? Int).flatMap(MacBattery.estimate),
                 cycles: (msg["cycles"] as? Int).flatMap { (1...100_000).contains($0) ? $0 : nil }
             )
-            let name = Store.shared.device(id: deviceID)?.name ?? ""
+            let paired = Store.shared.device(id: deviceID)
+            let name = paired?.name ?? ""
+            let kept = KeptBattery(level: b.level, charging: b.charging, minutesLeft: b.minutesLeft)
+            if let paired, paired.lastBattery?.level != kept.level || paired.lastBattery?.charging != kept.charging || paired.lastBattery?.minutesLeft != kept.minutesLeft {
+                Store.shared.updateDevice(id: deviceID) { $0.lastBattery = kept }
+            }
             await MainActor.run {
                 AppState.shared.update(deviceID: deviceID, name: name) { $0.battery = b }
                 BluetoothCalls.shared.phoneArrived(reporting: true)
