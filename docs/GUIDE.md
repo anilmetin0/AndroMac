@@ -463,7 +463,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 The menu bar panel gives you a quick look. **Settings → General → Menu bar panel** makes it one column or two. With more than one phone paired, tabs at the top
 switch between them. The phone's name, state and battery come first, with a **⋯** menu for
 **Send my clipboard here**, **Device settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
-**Ring**, **Screen** (mirroring), **Messages** and **Files**. Then what the phone is playing, with
+**Ring**, **Screen** (mirroring), **Messages** and **Send files**. Then what the phone is playing, with
 its controls, and the volume and ringer. Two fingers or the mouse wheel over a slider move it, sideways
 over the song too. Next come the latest clipboard entries, each marked with
 the device it came from and when, and the latest notifications. Drop files

@@ -461,7 +461,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 Menü çubuğu paneli hızlıca göz atmak içindir. **Ayarlar → Genel → Menü çubuğu paneli** onu tek ya da iki sütun yapar. Birden fazla telefon eşliyse üstteki sekmeler
 aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
 **Panomu buraya gönder**, **Cihaz ayarları…**, **Bağlantıyı kes** ve **Unut…** var. Altında dört yuvarlak düğme:
-**Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosyalar**. Sonra telefonda çalan ve
+**Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosya gönder**. Sonra telefonda çalan ve
 kontrolleri, ses düzeyi ve zil modu. İki parmak ya da fare tekerleği, üzerinde durduğun sürgüyü
 kaydırır; şarkıda yana kaydır. Ardından hangi cihazdan ve ne zaman geldiği işaretli son pano
 kayıtları ve son bildirimler gelir. Dosya göndermek için panele

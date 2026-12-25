@@ -210,6 +210,7 @@
 "Drop files here to send them to %@" = "Drop files here to send them to %@";
 "Drop the file into the form" = "Drop the file into the form";
 "Drop to send" = "Drop to send";
+"Drop to send %lld files" = "Drop to send %lld files";
 "Drop to send to the phone" = "Drop to send to the phone";
 "End call" = "End call";
 "End-to-end encrypted" = "End-to-end encrypted";
@@ -579,6 +580,7 @@
 "See who is calling, and open the phone's apps in windows" = "See who is calling, and open the phone's apps in windows";
 "Send" = "Send";
 "Send a test notification from this phone" = "Send a test notification from this phone";
+"Send files" = "Send files";
 "Send files to this phone" = "Send files to this phone";
 "Send files…" = "Send files…";
 "Send my clipboard here" = "Send my clipboard here";
@@ -588,6 +590,7 @@
 "Sender" = "Sender";
 "Sending…" = "Sending…";
 "Sends when it connects" = "Sends when it connects";
+"Sent" = "Sent";
 "Sent from phone" = "Sent from phone";
 "Sent to %@" = "Sent to %@";
 "Sent to phone" = "Sent to phone";

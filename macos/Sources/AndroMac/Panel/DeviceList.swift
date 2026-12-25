@@ -425,7 +425,7 @@ struct DeviceCard: View {
             }
             if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "folder.fill",
-                         help: String(localized: "Send files to this phone"), name: String(localized: "Files")) {
+                         help: String(localized: "Send files to this phone"), name: String(localized: "Send files")) {
                 FileSending.choose(for: device.id)
             }
             .disabled(live?.caps.contains("file") != true)
