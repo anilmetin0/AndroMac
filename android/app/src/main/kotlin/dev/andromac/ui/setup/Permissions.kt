@@ -206,7 +206,7 @@ enum class Permission(
     companion object {
         // SDK membership is fixed for the process. Grant checks must stay live.
         // Google Play's build has none of these (src/play/AndroidManifest.xml).
-        private val offPlay = if (BuildConfig.FROM_PLAY) setOf(CALL_LOG, OVERLAY, COPY_WATCHER) else emptySet()
+        private val offPlay = if (BuildConfig.FROM_PLAY) setOf(SMS, CONTACTS, CALL_LOG, OVERLAY, COPY_WATCHER) else emptySet()
         private val listedPermissions = entries.filter { it.listed && it.applies && it !in offPlay }
         private val byKind = listedPermissions.groupBy { it.kind }
 
