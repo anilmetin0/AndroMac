@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- What a long press on the app's icon offers: the widget's three buttons.
+     The copy in src/main with the debug build's package, which Android takes only written out. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="clip"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_clip"
+        android:shortcutShortLabel="@string/clip_request_action"
+        android:shortcutLongLabel="@string/tile_clip">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.andromac.debug"
+            android:targetClass="dev.andromac.ui.ClipHelperActivity">
+            <extra android:name="mode" android:value="get" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="files"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_files"
+        android:shortcutShortLabel="@string/home_send_files">
+        <intent
+            android:action="dev.andromac.PICK_FILES"
+            android:targetPackage="dev.andromac.debug"
+            android:targetClass="dev.andromac.ui.HomeActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="control"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_control"
+        android:shortcutShortLabel="@string/control_title">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.andromac.debug"
+            android:targetClass="dev.andromac.ui.MacControlActivity" />
+    </shortcut>
+</shortcuts>

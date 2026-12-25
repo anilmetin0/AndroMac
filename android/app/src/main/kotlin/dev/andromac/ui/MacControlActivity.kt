@@ -147,6 +147,10 @@ class MacControlActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Store(this).isPaired) {        // from the icon's shortcut: there is no Mac to wait for
+            startActivity(Intent(this, HomeActivity::class.java))
+            return finish()
+        }
         setAndroMacContent { ControlScreen() }
     }
 

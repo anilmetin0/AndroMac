@@ -102,6 +102,7 @@ class HomeActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         store = Store(this)
         fakeUpdateIfAsked()
+        onSharedChange(store) { render(Link.state) }
         // onResume builds the first state before the first frame.
         setAndroMacContent {
             ui?.let { MainScreen(it, actions) }
@@ -195,11 +196,11 @@ class HomeActivity : ComponentActivity() {
                 } else open(UpdateSettingsActivity::class.java)
             },
             onNotifications = {
-                store.syncNotifications = it
+                SettingsSync.set(store, SharedSetting.NOTIFICATIONS, it)
                 if (it) grant(Permission.NOTIFICATION_ACCESS)
                 render(Link.state)
             },
-            onClipboard = { store.syncClipboard = it; render(Link.state) },
+            onClipboard = { SettingsSync.set(store, SharedSetting.CLIPBOARD, it) },
             onPlayer = { key ->
                 Link.send(Protocol.macControl("media").put("key", key))
                 // The press shows at once; the Mac's own report replaces it.
@@ -247,7 +248,9 @@ class HomeActivity : ComponentActivity() {
         render(Link.state)          // permissions and the same switches in Settings may have changed
         if (intent.action == ACTION_PICK_FILES) {
             intent.action = null        // coming back from the picker must not open it again
-            if (store.isPaired && store.fileTransfer) pick()
+            if (store.isPaired) {
+                if (store.fileTransfer) pick() else startActivity(Intent(this, FileSettingsActivity::class.java))
+            }
         }
         if (pairRequested) {
             pairRequested = false
