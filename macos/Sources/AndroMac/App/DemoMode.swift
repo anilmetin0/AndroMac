@@ -458,7 +458,7 @@ enum DemoMode {
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
             FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
         } else if let target = env["ANDROMAC_DEMO_SHELF"] {
-            ShelfView(model: { let m = DropShelf.Model(); m.phones = DropShelf.phones(); m.target = m.phones.first { $0.name == target }?.id; return m }())
+            ShelfView(model: { let m = DropShelf.Model(); m.phones = DropShelf.phones(); m.target = m.phones.first { $0.name == target }?.id; m.open = true; m.count = Int(env["ANDROMAC_DEMO_COUNT"] ?? "") ?? 1; m.drop = ["send": .sending(62), "done": .done][env["ANDROMAC_DEMO_DROP"] ?? ""]; return m }())
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {
             ShareFilesView(urls: [URL(fileURLWithPath: path)]) {}
         } else if env["ANDROMAC_DEMO_SETTINGS"] != nil || env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {

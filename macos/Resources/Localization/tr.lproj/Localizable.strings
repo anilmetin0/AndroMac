@@ -884,3 +884,8 @@
 "The text or link to send, exactly as it should be pasted" = "Gönderilecek metin ya da bağlantı, yapıştırılacağı haliyle";
 
 "While several phones are paired, the main switches are not synced." = "Birden fazla telefon eşleşmişken ana anahtarlar eşitlenmez.";
+
+"Send files" = "Dosya gönder";
+
+"Drop to send %lld files" = "%lld dosyayı göndermek için bırak";
+"Sent" = "Gönderildi";

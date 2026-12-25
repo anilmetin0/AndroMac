@@ -273,27 +273,23 @@ struct ShareFilesView: View {
 struct PhoneChoice: View {
     let phone: DropShelf.Model.Phone
     let on: Bool
-    /// Files are held over it.
-    var dropping = false
 
     var body: some View {
         HStack(spacing: Theme.Space.small) {
             PhoneBadge(id: phone.id, connected: phone.connected)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 Text(phone.name).font(Theme.Font.body.weight(.medium)).lineLimit(1)
-                Text(!phone.connected ? String(localized: "Sends when it connects")
-                    : dropping && on ? String(localized: "Drop to send") : String(localized: "Connected"))
+                Text(phone.connected ? String(localized: "Connected") : String(localized: "Sends when it connects"))
                     .font(Theme.Font.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Theme.Space.small)
-        .frame(height: DropShelf.rowHeight)
+        .frame(height: Theme.Size.notificationRow)
         .contentShape(Rectangle())
-        // Concentric with the shelf: its corner less the padding between them.
         .background(on ? AnyShapeStyle(.tint.opacity(0.28)) : AnyShapeStyle(.clear),
-                    in: RoundedRectangle(cornerRadius: Theme.Radius.panel - DropShelf.padding, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.panel - Theme.Space.tight, style: .continuous))
     }
 }
 
@@ -314,7 +310,7 @@ final class FileDropView: NSView {
     override func rightMouseDown(with event: NSEvent) { superview?.rightMouseDown(with: event) }
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        DropShelf.show(below: self)
+        DropShelf.show(below: self, count: sender.draggingPasteboard.pasteboardItems?.count ?? 1)
         return draggingUpdated(sender)
     }
 
@@ -330,9 +326,10 @@ final class FileDropView: NSView {
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        DropShelf.hide()
         // The recipient is captured at the drop, before any asynchronous UI update.
-        guard let peer = FileSending.destination else { return false }
-        return FileSending.receive(sender.draggingPasteboard, for: peer)
+        guard let peer = FileSending.destination else { DropShelf.hide(); return false }
+        let sent = FileSending.receive(sender.draggingPasteboard, for: peer)
+        DropShelf.dropped(on: peer, sent: sent)
+        return sent
     }
 }
