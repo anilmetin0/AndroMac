@@ -101,10 +101,19 @@ enum FileSending {
         return true
     }
 
+    private static weak var picker: NSOpenPanel?
+    private static var picking = ""
+
     /// The same send as a drop on the panel, from a file picker.
     static func choose(for peer: String) {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
+        if let open = picker, picking == peer {
+            NSApp.activate(ignoringOtherApps: true)
+            return open.makeKeyAndOrderFront(nil)
+        }
         let picker = NSOpenPanel()
+        self.picker = picker
+        picking = peer
         picker.allowsMultipleSelection = true
         picker.canChooseDirectories = false
         NSApp.activate(ignoringOtherApps: true)

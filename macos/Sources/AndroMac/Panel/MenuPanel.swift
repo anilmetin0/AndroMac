@@ -24,6 +24,8 @@ struct MenuPanel: View {
     @ObservedObject private var updater = Updater.shared
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var clips = ClipboardHistory.shared
+    /// The phone was just told to update itself.
+    @State private var updateAsked = false
     /// The clipboard row that was just copied, for its check mark.
     @State private var copiedClip: String?
     /// The clipboard row unfolded to its whole text; one at a time.
@@ -46,7 +48,13 @@ struct MenuPanel: View {
     /// The notifications being cleared (see `leave`).
     @State private var leaving: Set<String> = []
     /// Settings › General › Menu bar panel: the notifications beside the phone instead of under it.
-    @AppStorage(PanelLayoutPicker.key) private var wide = false
+    @AppStorage(PanelLayoutPicker.key) private var twoColumns = false
+    @AppStorage(PanelPart.clipboard.key) private var hidesClipboard = false
+    @AppStorage(PanelPart.notifications.key) private var hidesNotifications = false
+    /// A part switched off with nothing left to show goes too.
+    private var showsClipboard: Bool { !hidesClipboard && (SharedSettings.shared[.clipboard] || !clips.entries.isEmpty) }
+    private var showsNotifications: Bool { !hidesNotifications && (SharedSettings.shared[.notifications] || !history.entries.isEmpty) }
+    private var wide: Bool { twoColumns && showsNotifications }
 
     // Offscreen captures render once, so seed the requested state before layout.
     init() {
@@ -143,16 +151,20 @@ struct MenuPanel: View {
                         DeviceList()
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deviceHeight = $0 }
                         // A card above sets the section apart by itself.
-                        if deviceNeedsDivider { Divider() }
-                        clipboard(pool.rows, count: pool.count, layout: layout, height: share.clips)
+                        if showsClipboard {
+                            if deviceNeedsDivider { Divider() }
+                            clipboard(pool.rows, count: pool.count, layout: layout, height: share.clips)
+                        }
                     }
                     // Its own height, which leaves the list what `share` gave it: a stack in a stack
                     // handed the clipboard its least and left the rest empty.
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(width: Self.column)
-                    Divider()
-                    notifications(stacks, shown: shown, height: share.notes).layoutPriority(-1)
-                        .frame(width: Self.column)
+                    if showsNotifications {
+                        if showsClipboard || deviceNeedsDivider || wide { Divider() }
+                        notifications(stacks, shown: shown, height: share.notes).layoutPriority(-1)
+                            .frame(width: Self.column)
+                    }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("panel")).minY - Theme.panelInset } action: { aboveHeight = $0 }
             } else {
@@ -301,20 +313,26 @@ struct MenuPanel: View {
                 .foregroundStyle(.orange)
             Text(side == .phone
                  ? String(localized: "The phone runs AndroMac \(phone.description)")
-                 : String(localized: "This Mac runs an older AndroMac than the phone"))
+                 : updates.lastError.map { String(localized: "Could not reach GitHub · \($0)") } ?? String(localized: "This Mac runs an older AndroMac than the phone"))
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Button("Update") {
+            Button(updateAsked ? "Sent" : "Update") {
                 if side == .mac {
                     Task { await UpdateCheck.shared.checkNow(manual: true) }
                 } else {
                     let id = device.id
-                    Task { await Server.shared.send(["t": "update_now"], to: id) }
+                    updateAsked = true
+                    Task {
+                        await Server.shared.send(["t": "update_now"], to: id)
+                        try? await Task.sleep(for: .seconds(10))
+                        updateAsked = false
+                    }
                 }
             }
             .controlSize(.small)
+            .disabled(updateAsked || (side == .mac && updates.checking))
         }
         .help(side == .phone ? "Update AndroMac on the phone" : "Update AndroMac on this Mac")
     }
@@ -365,9 +383,7 @@ struct MenuPanel: View {
 
     private var notificationsOff: some View {
         Button {
-            if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
-                NSWorkspace.shared.open(url)
-            }
+            SystemPermissions.openSettings(.notifications)
         } label: {
             HStack(spacing: Theme.Space.small) {
                 Image(systemName: "bell.slash")
@@ -824,7 +840,8 @@ struct MenuPanel: View {
         } else if let id = state.focusedDeviceID ?? Store.shared.pairedDevices.first?.id {
             items = [
                 .header(Store.shared.pairedDevices.first { $0.id == id }?.name ?? String(localized: "Phone")),
-                .action(String(localized: "Connect"), symbol: "arrow.clockwise") { Task { await Server.shared.connect(id) } },
+                .action(state.connecting.contains(id) ? String(localized: "Connecting…") : String(localized: "Connect"), symbol: "arrow.clockwise",
+                        enabled: !state.connecting.contains(id)) { state.connect(id) },
             ]
         }
         return items + [.header("AndroMac")] + appMenuItems(state)
@@ -835,9 +852,8 @@ struct MenuPanel: View {
         let mirror = ScreenMirror.shared, id = live.id, mirroring = mirror.isMirroring(id)
         return [
             .header([live.name, live.battery.map { String(localized: "\($0.level)%") }].compactMap { $0 }.joined(separator: " · ")),
-            .action(String(localized: "Ring this phone"), symbol: "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) {
-                Task { await Server.shared.send(["t": "find_phone"], to: id) }
-            },
+            .action(state.ringing.contains(id) ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
+                    symbol: state.ringing.contains(id) ? "stop.circle" : "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) { state.ring(id) },
             .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
         ] + (calls ? [.action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) }] : []) + [
             .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
@@ -974,13 +990,13 @@ private struct GrownList<Header: View, Rows: View>: View {
 struct FadedText: View {
     let text: String
     let height: CGFloat
+    /// A click that selects nothing.
+    let onClick: () -> Void
     @State private var edges = ScrollEdges.Hidden()
 
     var body: some View {
         ScrollView {
-            LinkedText(text: text)
-                .font(Theme.Font.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            SelectableText(text: text, onClick: onClick)
         }
         // Text that fits leaves the scroll to the list around it.
         .scrollBounceBehavior(.basedOnSize)

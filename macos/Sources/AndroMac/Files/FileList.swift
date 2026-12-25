@@ -22,6 +22,9 @@ struct FileList: View {
     /// The page has the keyboard: after a click on it or a Tab, never while the search field is typed in.
     @FocusState private var focused: Bool
 
+    /// What the question on screen is about.
+    @State private var clearing: [FileHistory.Entry]?
+
     private var matches: [FileHistory.Entry] {
         let key = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
         guard !key.isEmpty else { return history.entries }
@@ -40,14 +43,16 @@ struct FileList: View {
             }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
             ForEach(days, id: \.day) { group in
-                DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the list of files? The files stay where they are." : nil) { remove(group.entries) }
+                DayHeading(day: group.day, asks: { clearing = group.entries }) { }
                 ForEach(group.entries) { entry in
                     FileRow(entry: entry, url: history.found[entry.id], selected: selected == entry.id,
                             focused: focused || DemoMode.selectedFile != nil) {
                         selected = entry.id
                         focused = true
                         if $0 { open(entry) } else { preview = history.found[entry.id] }
-                    } onRemove: { remove([entry]) }
+                    } onRemove: {
+                        if history.canTrash(entry) { clearing = [entry] } else { remove([entry]) }
+                    }
                         .swipeToRemove(pointer: false) { remove([entry]) }
                         .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
                         .transition(.row())
@@ -86,8 +91,11 @@ struct FileList: View {
         .overlay {
             if matches.isEmpty, !query.isEmpty { EmptyState(symbol: "magnifyingglass", message: String(localized: "No files match your search.")) }
         }
+        .fileRemoval($clearing)
         .quickLookPreview($preview, in: matches.compactMap { history.found[$0.id] })
         .task(id: history.entries.count) { await history.locate() }
+        // A file may have been moved or deleted in Finder.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await history.locate() } }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
@@ -97,6 +105,42 @@ struct FileList: View {
 
     private func remove(_ entries: [FileHistory.Entry]) {
         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { history.remove(Set(entries.map(\.id))) }
+    }
+}
+
+extension View {
+    /// Asks what goes: the lines in the list, or the files from the phone too.
+    func fileRemoval(_ entries: Binding<[FileHistory.Entry]?>) -> some View { modifier(FileRemoval(entries: entries)) }
+}
+
+private struct FileRemoval: ViewModifier {
+    @Binding var entries: [FileHistory.Entry]?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let one = entries.flatMap { $0.count == 1 ? $0[0].name : nil }
+        content.confirmationDialog(
+            one.map { "Remove “\($0)”?" } ?? "Clear the list of files?",
+            isPresented: Binding(get: { entries != nil }, set: { if !$0 { entries = nil } }), presenting: entries
+        ) { entries in
+            let files = entries.filter(FileHistory.shared.canTrash)
+            Button(one == nil ? "Clear List" : "Remove from List") { remove(entries) }
+            if !files.isEmpty {
+                Button(one == nil ? "Clear and Move Files to Trash" : "Move to Trash", role: .destructive) {
+                    FileHistory.shared.trash(files)
+                    remove(entries.filter { !files.contains($0) })
+                }
+            }
+        } message: { entries in
+            if entries.contains(where: FileHistory.shared.canTrash) {
+                Text(one == nil ? "The files can stay where they are. The Trash takes only the ones that came from the phone."
+                     : "The file can stay where it is, or go to the Trash.")
+            } else { Text("The files stay where they are.") }
+        }
+    }
+
+    private func remove(_ entries: [FileHistory.Entry]) {
+        withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { FileHistory.shared.remove(Set(entries.map(\.id))) }
     }
 }
 
@@ -189,9 +233,7 @@ private struct FileRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let url {
                 IconButton(symbol: "magnifyingglass", label: String(localized: "Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                if !entry.sent {
-                    IconButton(symbol: "trash", label: String(localized: "Move to Trash")) { FileHistory.shared.trash(entry) }
-                }
+                if !entry.sent { IconButton(symbol: "trash", label: String(localized: "Remove…"), action: onRemove) }
             }
         }
         // White buttons on the selection colour, in light mode too.
@@ -206,7 +248,8 @@ private struct FileRow: View {
         .onTapGesture { onClick(false) }
         .modifier(DragOut(url: url))
         .overlay(alignment: .topLeading) {
-            if hovered { ClearCorner(all: false, action: onRemove).transition(ClearCorner.pop).offset(ClearCorner.corner) }
+            // A file the phone sent has the trash can, which asks what to do with the file.
+            if hovered, entry.sent || url == nil { ClearCorner(all: false, action: onRemove).transition(ClearCorner.pop).offset(ClearCorner.corner) }
         }
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
@@ -221,9 +264,11 @@ private struct FileRow: View {
                 Button("Send to phone", systemImage: "paperplane") { FileSending.send([url]) }
                 Divider()
             }
-            Button("Remove from List", systemImage: "xmark", action: onRemove)
+            Button("Remove from List", systemImage: "xmark") {
+                withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { FileHistory.shared.remove([entry.id]) }
+            }
             if url != nil, !entry.sent {
-                Button("Move to Trash", systemImage: "trash", role: .destructive) { FileHistory.shared.trash(entry) }
+                Button("Move to Trash", systemImage: "trash", role: .destructive) { FileHistory.shared.trash([entry]) }
             }
         }
         .accessibilityElement(children: .contain)

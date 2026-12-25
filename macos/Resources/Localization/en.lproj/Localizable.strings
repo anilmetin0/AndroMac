@@ -91,6 +91,7 @@
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
+"Apps used last" = "Apps used last";
 "ask for Touch ID less often" = "ask for Touch ID less often";
 "Ask for Touch ID or password" = "Ask for Touch ID or password";
 "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it.";
@@ -140,10 +141,12 @@
 "Clear" = "Clear";
 "Clear All" = "Clear All";
 "Clear all from %@" = "Clear all from %@";
+"Clear and Move Files to Trash" = "Clear and Move Files to Trash";
 "Clear everything from %@" = "Clear everything from %@";
+"Clear List" = "Clear List";
 "Clear notification history" = "Clear notification history";
 "Clear the clipboard history?" = "Clear the clipboard history?";
-"Clear the list of files? The files stay where they are." = "Clear the list of files? The files stay where they are.";
+"Clear the list of files?" = "Clear the list of files?";
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
@@ -319,11 +322,12 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
+"Layout" = "Layout";
 "Let this Mac take connections" = "Let this Mac take connections";
 "Level" = "Level";
 "Licenses" = "Licenses";
@@ -558,6 +562,8 @@
 "Reject" = "Reject";
 "Release notes" = "Release notes";
 "Remove from List" = "Remove from List";
+"Remove “%@”?" = "Remove “%@”?";
+"Remove…" = "Remove…";
 "Reply" = "Reply";
 "Report a problem" = "Report a problem";
 "Report a Problem…" = "Report a Problem…";
@@ -688,6 +694,9 @@
 "The download is not signed like this copy of AndroMac." = "The download is not signed like this copy of AndroMac.";
 "The download is not the version the release announced." = "The download is not the version the release announced.";
 "The downloaded file is not the same as the published one." = "The downloaded file is not the same as the published one.";
+"The file can stay where it is, or go to the Trash." = "The file can stay where it is, or go to the Trash.";
+"The files can stay where they are. The Trash takes only the ones that came from the phone." = "The files can stay where they are. The Trash takes only the ones that came from the phone.";
+"The files stay where they are." = "The files stay where they are.";
 "The Google Play version of the phone app does not show messages yet" = "The Google Play version of the phone app does not show messages yet";
 "The keys are only on this Mac and the phone. A phone that is not paired is turned away." = "The keys are only on this Mac and the phone. A phone that is not paired is turned away.";
 "The message is shown here." = "The message is shown here.";
@@ -703,6 +712,7 @@
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The phone turns it on here" = "The phone turns it on here";
 "The phones paired with this Mac, at home and away" = "The phones paired with this Mac, at home and away";
+"The phone’s sound" = "The phone’s sound";
 "The report could not be saved." = "The report could not be saved.";
 "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings." = "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";

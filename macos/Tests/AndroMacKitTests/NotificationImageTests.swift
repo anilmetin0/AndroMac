@@ -127,4 +127,14 @@ struct NotificationImageTests {
         padded.append(Data(count: NotificationImage.maxBytes))
         #expect(NotificationImage.sanitize(base64: padded.base64EncodedString(), kind: "picture") == nil)
     }
+
+    @Test func aCoverIsMadeSmallForThePhone() throws {
+        let cover = try #require(NotificationImage.cover(try encoded(.png, width: 1400, height: 1400, gps: true)))
+        #expect(cover.count <= 32 * 1024)
+        let source = try #require(CGImageSourceCreateWithData(cover as CFData, nil))
+        let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 256)
+        #expect(properties[kCGImagePropertyGPSDictionary] == nil)
+        #expect(NotificationImage.cover(Data("not a picture".utf8)) == nil)
+    }
 }

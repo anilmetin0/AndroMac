@@ -950,7 +950,7 @@ struct LiveCard: View {
         VStack(alignment: .leading, spacing: island ? 0 : Theme.Space.small) {
             HStack(spacing: Theme.Space.small) {
                 if let window {
-                    Button { PhoneApps.open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
+                    Button { PhoneApps.open(window.app, on: window.phone, fromMenu: true) } label: { header.contentShape(Rectangle()) }
                         .buttonStyle(PressDown())
                         .help("Open \(activity.app) in a window")
                 } else {

@@ -55,15 +55,20 @@ final class FileHistory: ObservableObject {
     }
 
     /// Only what a phone sent: a file sent from here is the user's own original.
-    func trash(_ entry: Entry) {
-        guard !entry.sent, let file = found[entry.id] else { return }
-        NSWorkspace.shared.recycle([file]) { [weak self] _, error in
+    func trash(_ entries: [Entry]) {
+        let files = Dictionary(uniqueKeysWithValues: entries.filter(canTrash).compactMap { entry in found[entry.id].map { (entry.id, $0) } })
+        guard !files.isEmpty else { return }
+        NSWorkspace.shared.recycle(Array(Set(files.values))) { [weak self] moved, error in
             Task { @MainActor in
-                if let error { return AppState.outsideTask { NSAlert(error: error).runModal() } }
-                withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) { self?.remove([entry.id]) }
+                withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) {
+                    self?.remove(Set(files.filter { moved[$0.value] != nil }.keys))
+                }
+                if let error { AppState.outsideTask { NSAlert(error: error).runModal() } }
             }
         }
     }
+
+    func canTrash(_ entry: Entry) -> Bool { !entry.sent && found[entry.id] != nil }
 
     func clear() {
         entries.removeAll()

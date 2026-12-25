@@ -31,9 +31,21 @@ struct MacTrackTests {
         #expect(MacTrack(["Player State": "Stopped"], after: last) == nil)
     }
 
+    @Test func theSameSongKeepsItsCover() {
+        func song(_ name: String, _ state: String) -> MacTrack? { MacTrack(["Name": name, "Artist": "Hozier", "Player State": state]) }
+        #expect(song("Sunlight", "Playing")!.sameSong(as: song("Sunlight", "Paused")!))
+        #expect(!song("Sunlight", "Playing")!.sameSong(as: song("Shrike", "Playing")!))
+    }
+
     @Test func aStoppedPlayerHasNoTrack() {
         #expect(MacTrack(["Name": "Sunlight", "Player State": "Stopped"]) == nil)
         #expect(MacTrack(["Player State": "Playing"]) == nil)
         #expect(MacTrack(nil) == nil)
+    }
+
+    @Test func repeatGoesRoundAsInThePlayer() {
+        typealias Repeat = MacTrack.Order.Repeat
+        #expect([Repeat.off, .all, .one].map { $0.next(one: true) } == [.all, .one, .off])
+        #expect([Repeat.off, .all].map { $0.next(one: false) } == [.all, .off])
     }
 }

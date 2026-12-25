@@ -135,6 +135,7 @@ struct UpdateView: View {
                     Button("Done") { dismiss() }
                         .prominentAction()
                         .keyboardShortcut(.defaultAction)
+                        .onEscape { dismiss() }
                 } else {
                     progress
                     Spacer(minLength: 0)

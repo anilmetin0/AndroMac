@@ -200,14 +200,13 @@ struct DeviceCard: View {
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
     @ObservedObject private var wallpaper = PhoneWallpaper.shared
-    /// While the phone rings: a second `find_phone` stops it, so the tile turns into Stop.
-    // shortcut: the phone does not report a ring it stopped itself (Found it, 30 s); the tile
-    // drops back after the same 30 s, so a tap within them can start a new ring.
-    @State private var ringing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dropping) private var dropping
+    @AppStorage(PanelPart.apps.key) private var hidesApps = false
+    @AppStorage(PanelPart.sound.key) private var hidesSound = false
 
     private var connected: Bool { live != nil }
+    private var ringing: Bool { state.ringing.contains(device.id) }
 
     static func name(_ device: PairedDevice, _ live: AppState.DeviceState?) -> String {
         AppState.displayName(live?.name ?? device.name) ?? String(localized: "Phone")
@@ -225,7 +224,7 @@ struct DeviceCard: View {
             if connected {
                 if !inWindow {
                     actions
-                    if let live { RecentApps(phone: live) }
+                    if let live, !hidesApps { RecentApps(phone: live) }
                 }
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
@@ -239,7 +238,7 @@ struct DeviceCard: View {
                 if let media {
                     NowPlaying(media: media, deviceID: device.id).transition(.section)
                 }
-                if let system = live?.controls.system {
+                if let system = live?.controls.system, inWindow || !hidesSound {
                     SoundModule(deviceID: device.id, system: system, inWindow: inWindow)
                 }
                 MirrorStatus(deviceID: device.id, name: title,
@@ -286,7 +285,8 @@ struct DeviceCard: View {
             .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             if device.paused {
-                Button("Connect", action: connect)
+                Button("Connect") { state.connect(device.id) }
+                    .disabled(state.connecting.contains(device.id))
                     .prominentAction()
                     .controlSize(.small)
                     .fixedSize()
@@ -395,7 +395,7 @@ struct DeviceCard: View {
     /// switch turned off mid-session), so being connected is said first.
     private var statusLine: String {
         if connected { return String(localized: "Connected") }
-        return String(localized: "Offline")
+        return state.connecting.contains(device.id) ? String(localized: "Connecting…") : String(localized: "Offline")
     }
 
     /// The four shortcuts, always in the same place; one the phone cannot do is dimmed rather
@@ -405,16 +405,7 @@ struct DeviceCard: View {
             ActionCircle(symbol: ringing ? "stop.fill" : "bell.and.waves.left.and.right.fill",
                          help: ringing ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
                          name: String(localized: "Ring Phone"),
-                         active: ringing) {
-                Task { await Server.shared.send(["t": "find_phone"], to: device.id) }
-                ringing.toggle()
-                if ringing {
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .seconds(30))
-                        ringing = false
-                    }
-                }
-            }
+                         active: ringing) { state.ring(device.id) }
             .disabled(live?.caps.contains("find_phone") != true)
             if !inWindow { Spacer(minLength: 0) }
             mirrorButton
@@ -501,7 +492,7 @@ struct DeviceCard: View {
         if canDisconnect, !inWindow {
             items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle", run: disconnect))
         } else if !connected {
-            items.append(.action(String(localized: "Connect"), symbol: "arrow.clockwise", run: connect))
+            items.append(.action(String(localized: "Connect"), symbol: "arrow.clockwise", enabled: !state.connecting.contains(device.id)) { state.connect(device.id) })
         }
         items.append(.action(String(localized: "Forget…"), symbol: "trash", destructive: true, run: { Self.confirmForget(device, title: title) }))
         return items + [.separator, .header("AndroMac")] + MenuPanel.appMenuItems(state, settings: !inWindow)
@@ -525,11 +516,6 @@ struct DeviceCard: View {
 
     private func disconnect() {
         Task { await Server.shared.hangUp(device.id) }
-    }
-
-    /// The Mac only listens (PROTOCOL §1), so this knocks: the phone ends its Disconnect and dials in.
-    private func connect() {
-        Task { await Server.shared.connect(device.id) }
     }
 }
 
@@ -565,6 +551,7 @@ struct MirrorStatus: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.detail)
                         .accessibilityLabel("Dismiss")
+                        .help("Dismiss")
                     }
                 }
                 actions(phase)
@@ -762,7 +749,7 @@ struct PhoneControls: View {
             .action(String(localized: option.label), symbol: option.symbol,
                     checked: system.ringer == option.mode,
                     enabled: option.mode != "silent" || system.canSilence) {
-                send("ringer", mode: option.mode, to: deviceID)
+                AppState.shared.setRinger(option.mode, on: deviceID)
             }
         }
         if !system.canSilence {

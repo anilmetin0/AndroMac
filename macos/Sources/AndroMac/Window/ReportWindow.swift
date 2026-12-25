@@ -14,6 +14,8 @@ enum ReportWindow {
 
     private static var window: NSWindow?
 
+    static func close() { window?.close() }
+
     @discardableResult
     static func show() -> NSWindow {
         NotificationCenter.default.post(name: AppState.closePanel, object: nil)
@@ -89,6 +91,7 @@ enum ReportWindow {
 private struct ReportView: View {
     @State private var file: URL?
     @State private var failed = false
+    @State private var saving = false
     @State private var opened = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -103,10 +106,16 @@ private struct ReportView: View {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
                     }
                 } else {
-                    Button("Save") {
-                        Task {
-                            do { file = try await ReportWindow.save(); failed = false } catch { failed = true }
+                    HStack(spacing: Theme.Space.small) {
+                        Button("Save") {
+                            saving = true
+                            Task {
+                                do { file = try await ReportWindow.save(); failed = false } catch { failed = true }
+                                saving = false
+                            }
                         }
+                        .disabled(saving)
+                        if saving { ProgressView().controlSize(.small) }
                     }
                     if failed { Text("The report could not be saved.").font(Theme.Font.label).foregroundStyle(.red) }
                 }
@@ -129,6 +138,7 @@ private struct ReportView: View {
         .padding(Theme.Space.xxlarge)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
+        .onEscape { ReportWindow.close() }
     }
 
     private func fileLabel(_ file: URL) -> some View {

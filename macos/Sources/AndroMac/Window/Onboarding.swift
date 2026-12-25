@@ -106,7 +106,7 @@ struct OnboardingView: View {
     @State private var forward = true
 
     private static let width: CGFloat = 480
-    private static let height: CGFloat = 500
+    private static let height: CGFloat = 540
     private static let welcomeIcon: CGFloat = 72
 
     var body: some View {
@@ -144,13 +144,12 @@ struct OnboardingView: View {
 
     /// What it does, as the system's own welcome sheets list it.
     private var features: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.large) {
-            FeatureRow("bell.badge.fill", .red, "Notifications", "Read and answer them here, and copy codes with a click")
-            FeatureRow("doc.on.clipboard.fill", .blue, "Clipboard and files", "Copy on one and paste on the other, or drag files to the menu bar")
-            FeatureRow("phone.fill", .green, "Calls and apps", "See who is calling, and open the phone's apps in windows")
-        }
-        .padding(.top, Theme.Space.small)
-        .frame(maxWidth: 360)
+        FeatureTour(features: [
+            Feature(symbol: "bell.badge.fill", tint: .red, title: "Notifications", text: "Read and answer them here, and copy codes with a click", scene: .banner),
+            Feature(symbol: "doc.on.clipboard.fill", tint: .blue, title: "Clipboard and files", text: "Copy on one and paste on the other, or drag files to the menu bar", way: .both),
+            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "See who is calling, and open the phone's apps in windows", scene: .call),
+        ])
+        .frame(maxWidth: 376)
     }
 
     private var header: some View {
@@ -316,6 +315,7 @@ struct OnboardingView: View {
                 .prominentAction()
                 .keyboardShortcut(.defaultAction)
             }
+            if step == .done { Color.clear.frame(width: 0, height: 0).onEscape(finish) }
         }
         .controlSize(.regular)
         .padding(Theme.Space.large)

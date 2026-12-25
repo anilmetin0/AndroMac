@@ -593,6 +593,46 @@ struct AppearancePicker: View {
     }
 }
 
+/// The panel's parts that can be left out. The phone itself always shows.
+enum PanelPart: String, CaseIterable {
+    case apps, sound, clipboard, notifications
+
+    var key: String { "panelHides." + rawValue }
+
+    var symbol: String {
+        switch self {
+        case .apps: "square.grid.2x2"
+        case .sound: "speaker.wave.2"
+        case .clipboard: "list.clipboard"
+        case .notifications: "bell"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .apps: String(localized: "Apps used last")
+        case .sound: String(localized: "The phone’s sound")
+        case .clipboard: String(localized: "Clipboard")
+        case .notifications: String(localized: "Notifications")
+        }
+    }
+}
+
+/// Whether the panel shows one of its parts.
+struct PanelPartToggle: View {
+    let part: PanelPart
+    @AppStorage private var hidden: Bool
+
+    init(part: PanelPart) {
+        self.part = part
+        _hidden = AppStorage(wrappedValue: false, part.key)
+    }
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { !hidden }, set: { hidden = !$0 })) { SettingLabel(symbol: part.symbol, title: part.title) }
+    }
+}
+
 /// The menu bar panel in one column or two, each drawn small.
 struct PanelLayoutPicker: View {
     static let key = "panelWide"
@@ -605,7 +645,7 @@ struct PanelLayoutPicker: View {
                 PickerTile(title: String(localized: "Two columns"), on: wide) { wide = true } sketch: { PanelSketch(wide: true) }
             }
         } label: {
-            SettingLabel(symbol: "rectangle.split.2x1", title: String(localized: "Menu bar panel"),
+            SettingLabel(symbol: "rectangle.split.2x1", title: String(localized: "Layout"),
                          detail: String(localized: "Two columns put the notifications beside the phone."))
         }
     }
@@ -662,6 +702,7 @@ private struct PickerTile<Sketch: View>: View {
                     .font(Theme.Font.label.weight(on ? .semibold : .regular))
                     .foregroundStyle(on ? .primary : .secondary)
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -718,6 +759,15 @@ enum DockIcon {
         let name = UserDefaults.standard.string(forKey: key) ?? ""
         NSApp.applicationIconImage = name.isEmpty ? nil : image(name)
     }
+
+    /// The Dock takes seconds to draw the app's own icon again, so its picture stands there until then.
+    @MainActor static func change() {
+        guard !DemoMode.isOn else { return }
+        let name = UserDefaults.standard.string(forKey: key) ?? ""
+        NSApp.applicationIconImage = image(name)
+        guard name.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { apply() }
+    }
 }
 
 /// AndroMac's own icon in its windows. Drawn small from a large picture, it has jagged edges without `.high`.
@@ -749,6 +799,7 @@ struct DockIconPicker: View {
                                 .font(Theme.Font.label.weight(on ? .semibold : .regular))
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(item.title))
@@ -759,7 +810,8 @@ struct DockIconPicker: View {
             SettingLabel(symbol: "app.badge.checkmark", title: String(localized: "App icon"),
                          detail: String(localized: "Navy follows the icon style chosen in macOS."))
         }
-        .onChange(of: icon) { DockIcon.apply() }
+        // The ring moves first: setting the icon takes longer than a frame.
+        .onChange(of: icon) { Task { DockIcon.change() } }
     }
 }
 

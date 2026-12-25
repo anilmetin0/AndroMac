@@ -487,11 +487,12 @@ struct SoundModule: View {
                 ForEach(PhoneControls.modes, id: \.mode) { option in
                     RingerToggle(symbol: option.symbol, title: String(localized: option.label),
                                  on: system.ringer == option.mode) {
-                        PhoneControls.send("ringer", mode: option.mode, to: deviceID)
+                        state.setRinger(option.mode, on: deviceID)
                     }
                     .frame(maxWidth: .infinity)
                     // Android refuses a silent ringer without Do Not Disturb access.
                     .disabled(option.mode == "silent" && !system.canSilence && system.ringer != "silent")
+                    .help(option.mode == "silent" && !system.canSilence ? Text("Allow Do Not Disturb access on the phone to silence it") : Text(verbatim: ""))
                 }
             }
             if !inWindow {

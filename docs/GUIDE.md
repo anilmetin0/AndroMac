@@ -215,7 +215,7 @@ To stop using a phone with this Mac, forget it in Settings → Phones.
 | Live Activities | Phone to Mac | Timers, directions and deliveries under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
 | Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
-| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays and for a minute after a pause. A song from Music or Spotify on the Mac shows in the phone's own media controls, with the same buttons and its position. Turn that off under Settings → Live Activities. |
+| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays and for a minute after a pause. A song from Music or Spotify on the Mac shows in the phone's own media controls, with the same buttons, shuffle and repeat, its position and, from Music, its cover. While it plays, the phone's volume buttons change the Mac's volume. **Settings → Media** on the phone has a switch for each of these. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
 | Calls | Both ways | Recent calls, contacts and a keypad on the Calls page of the Mac's window (⌘⇧K). The last 200 calls and up to 5,000 contacts. Off until you turn it on in the phone's Settings → Calls. Nothing is stored on the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Phone controls | Mac to phone | Ringer (ring, vibrate, silent) and media volume from the panel, plus a test notification. Silencing needs Do Not Disturb access on the phone. |
@@ -387,7 +387,7 @@ turn its display off and lock it, the song that plays there, a trackpad and a ke
   click. To drag something, tap, then touch again and move.
 - The keyboard button types into whatever is active on the Mac.
 
-Music and Spotify show their song here and on the home screen, with play, skip and a bar to seek. The first press
+Music and Spotify show their song here and on the home screen, with play, skip, shuffle, repeat and a bar to seek. The first press
 makes macOS ask on the Mac whether AndroMac may control that player: click **Allow**. While the player runs you can also
 allow it under **Settings → Screen & control**. If you said no before, that row opens the right list in System Settings.
 
@@ -452,7 +452,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 
 | Screen | What is on it |
 |---|---|
-| Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files and the **Live activities** and **Media** switches. **General**: Language (Android 13 and later), Theme (Android 12 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
+| Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files, Media and the **Live activities** switch. **General**: Language (Android 13 and later), Theme (Android 12 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The **Clipboard** tab. The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. **Show all** opens a long text in place, and **Open link** opens the web address in it. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. The phone always reconnects by itself. Addresses are in Connection help. |
@@ -462,6 +462,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Connection help | Live diagnostics and common problems. Open it with the **?** button or **I can't connect**. |
 | Updates | See [Updates](#updates). |
 | Files | **File transfer** and **Accept files automatically** (on by default). Files go to Downloads. To send, use any app's share sheet. |
+| Media | **Share what is playing**, and what comes from the Mac: **Show the Mac’s song here** and **Volume buttons change the Mac’s volume**. |
 | Messages | Turns Messages on the Mac on or off (off by default) and asks for SMS access. Contacts access is optional and only puts names to numbers. |
 | Calls | **Recent calls and contacts** for the Mac's Calls page (off by default), and the two accesses: call log and contacts for those lists, Nearby devices to talk through the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Away from home | Whether the Mac can be reached from anywhere, and the three steps for a VPN of your own, each marked when it is done. See [Away from home](#away-from-home). |
@@ -472,7 +473,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 
 ### On the Mac
 
-The menu bar panel gives you a quick look. **Settings → General → Menu bar panel** makes it one column or two. With more than one phone paired, tabs at the top
+The menu bar panel gives you a quick look. **Settings → General → Menu bar panel** makes it one column or two and hides the parts you do not use. With more than one phone paired, tabs at the top
 switch between them. The phone's name, state and battery come first, with a **⋯** menu for
 **Send my clipboard here**, **Settings…**, **Disconnect** and **Forget…**. Below are four round buttons:
 **Ring**, **Screen** (mirroring), **Messages** and **Send files**. Then what the phone is playing, with

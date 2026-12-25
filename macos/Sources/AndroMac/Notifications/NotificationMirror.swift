@@ -466,7 +466,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             await MainActor.run {
                 guard let app = PhoneApp(pkg: pkg, label: label),
                       let phone = AppState.shared.devices.first(where: { $0.id == peer }) else { return }
-                PhoneApps.open(app, on: phone)
+                PhoneApps.open(app, on: phone, fromMenu: true)
             }
 
         case Self.muteIdentifier:
