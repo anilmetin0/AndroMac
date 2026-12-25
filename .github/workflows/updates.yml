@@ -1,7 +1,8 @@
-# Weekly: looks for a new scrcpy release (which also brings its adb) and opens a pull request that
-# bundles it, made by scripts/bump-scrcpy.sh's own steps. A pull request opened with GITHUB_TOKEN
-# starts no workflow; merging it is a push to main, which runs the build and the nightly.
-name: scrcpy
+# Weekly: looks for new releases of the two things Dependabot cannot follow, scrcpy (which also brings
+# its adb) and iroh, and opens a pull request for each, made by scripts/bump-scrcpy.sh's and
+# scripts/bump-iroh.sh's own steps. A pull request opened with GITHUB_TOKEN starts no workflow until
+# somebody closes and reopens it; merging it is a push to main, which runs the build and the nightly.
+name: Updates
 
 on:
   schedule:
@@ -12,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  scrcpy:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -25,13 +26,11 @@ jobs:
       - name: Bundle the latest release
         id: bump
         run: |
-          gh api repos/Genymobile/scrcpy/releases/latest > "$RUNNER_TEMP/release.json"
-          tag="$(jq -r .tag_name "$RUNNER_TEMP/release.json")"
-          [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::unexpected tag '$tag'"; exit 1; }
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/SHA256SUMS.txt" \
-            "https://github.com/Genymobile/scrcpy/releases/download/$tag/SHA256SUMS.txt"
-          version="$(python3 .github/scripts/bump-scrcpy.py "$RUNNER_TEMP/SHA256SUMS.txt" < "$RUNNER_TEMP/release.json")"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          scripts/bump-scrcpy.sh
+          if ! git diff --quiet; then
+            version="$(sed -nE 's/^VERSION="([0-9.]+)"$/\1/p' macos/scripts/fetch-scrcpy.sh)"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
       - name: Open a pull request
         if: steps.bump.outputs.version != ''
         env:
@@ -45,7 +44,50 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git commit -am "fix(macos): bundle scrcpy $VERSION"
+          # The branch may be left over from a closed pull request: the push below has to know what is there.
+          git fetch --quiet origin "+refs/heads/$branch:refs/remotes/origin/$branch" || true
           git push --force-with-lease origin "$branch"
           gh pr create --head "$branch" --title "fix(macos): bundle scrcpy $VERSION" --body "scrcpy $VERSION is out: https://github.com/Genymobile/scrcpy/releases/tag/v$VERSION
 
-          The pinned version and hash in macos/scripts/fetch-scrcpy.sh and THIRD-PARTY-NOTICES.md are updated. The build checks the hash again when it downloads the bundle."
+          The pinned version and hash in macos/scripts/fetch-scrcpy.sh and licenses/THIRD-PARTY-NOTICES.md are updated. The build checks the hash again when it downloads the bundle."
+
+  iroh:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The next step reads iroh's own source tree, so it runs without a token in reach.
+          persist-credentials: false
+      - name: Take the latest release
+        id: bump
+        run: |
+          scripts/bump-iroh.sh
+          if ! git diff --quiet; then
+            version="$(sed -nE 's|.*iroh-ffi/releases/download/v([0-9.]+)/.*|\1|p' macos/Package.swift)"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open a pull request
+        if: steps.bump.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          branch="iroh-$VERSION"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]]; then
+            exit 0
+          fi
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "build: iroh $VERSION in both apps"
+          # The branch may be left over from a closed pull request: the push below has to know what is there.
+          git fetch --quiet origin "+refs/heads/$branch:refs/remotes/origin/$branch" || true
+          git push --force-with-lease origin "$branch"
+          gh pr create --head "$branch" --title "build: iroh $VERSION in both apps" --body "iroh $VERSION is out: https://github.com/n0-computer/iroh-ffi/releases/tag/v$VERSION
+
+          The Mac's library with its checksum and Swift file, the phone's library and the license texts are updated together. Close and reopen this pull request to run the build and the tests on it before you merge."

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additional terms under GPLv3 section 7: see NOTICE.
 """Moves the bundled scrcpy to its latest release: the pinned version and hash in
-macos/scripts/fetch-scrcpy.sh, and the versions THIRD-PARTY-NOTICES.md names. Reads the release
+macos/scripts/fetch-scrcpy.sh, and the versions licenses/THIRD-PARTY-NOTICES.md names. Reads the release
 JSON on stdin and SHA256SUMS.txt from argv[1]. Prints the new version, or nothing when current."""
 import json, re, sys
 from pathlib import Path
@@ -22,7 +22,7 @@ text = re.sub(r'^VERSION=".*"', f'VERSION="{new}"', text, flags=re.M)
 text = re.sub(r'^SHA256=".*"', f'SHA256="{sha}"', text, flags=re.M)
 script.write_text(text)
 
-notices = Path("THIRD-PARTY-NOTICES.md")
+notices = Path("licenses/THIRD-PARTY-NOTICES.md")
 n = notices.read_text().replace(f"scrcpy {old}", f"scrcpy {new}").replace(f"/v{old}/", f"/v{new}/")
 n = n.replace(f"/tree/v{old}", f"/tree/v{new}")
 body = release.get("body") or ""
@@ -30,6 +30,7 @@ body = release.get("body") or ""
 for component, link in [
     ("FFmpeg", r"(ffmpeg-)[\d.]+(\.tar\.xz)"),
     ("SDL", r"(release-)[\d.]+()"),
+    ("dav1d", r"(dav1d[/-])\d[\d.]*\d()"),
     ("libusb", r"(libusb/tree/v)[\d.]+()"),
 ]:
     m = re.search(rf"Upgrade {component} to ([\d.]+)", body)
