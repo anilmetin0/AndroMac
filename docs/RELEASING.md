@@ -20,7 +20,8 @@ every push and pull request; only a push to `main` publishes at the end.
    checks every shell script; both at warning level. `.github/actionlint.yaml` names the runner
    labels newer than actionlint's own list. A release waits for this job too.
 
-A pull request, or a push to any other branch, stops there. A push to `main` continues to the
+A pull request, or a push to any other branch, stops there. A Dependabot branch is built once, by its
+pull request. A push to `main` continues to the
 release job, on one of two channels.
 
 ## Two channels
@@ -32,7 +33,7 @@ release job, on one of two channels.
 | Title | `AndroMac <VERSION>` | `AndroMac nightly <YYYY-MM-DD> (<sha>)` |
 | Marked | Latest | Pre-release, never latest |
 | Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `nightly` for the version |
-| Notes | The `## <VERSION>` section of `CHANGELOG.md`, then the features and fixes since the previous version's tag | The features and fixes since `v<VERSION>` |
+| Notes | The downloads, the `## <VERSION>` section of both changelogs, then a link to every commit since the previous version | The features and fixes since `v<VERSION>` |
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
 Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
@@ -54,17 +55,20 @@ A nightly is built after its version, so its title has none (`AndroMac nightly 2
 read the version from the title only, so they see the stable releases but not these nightlies.
 
 The notes are in English, with the same section of `CHANGELOG.tr.md` folded under them; an app in
-Turkish shows that one. Both sections must exist, or the release fails. The commit list has New (`feat`) and Fixed (`fix`), with the scope shown as the platform
+Turkish shows that one. Both sections must exist, or the release fails. The downloads are one line of
+links because the apps show the notes too, and those up to 1.12.0 leave out only lines that start with
+`**Install:**` or `<sub>`: a table would show up in their update window. A nightly has a commit list
+instead, New (`feat`) and Fixed (`fix`), with the scope shown as the platform
 (`fix(macos):` becomes **Mac:**); docs, CI and other housekeeping commits are left out.
 
 Every release body ends with the install line, which carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
 The apps read the build number from it, and a nightly's version. The build number is the
-workflow run number plus 100, which is also the Android `versionCode`, so a newer build always installs
+workflow run number plus 200, which is also the Android `versionCode`, so a newer build always installs
 over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a nightly after
 1.2.0 reads `nightly 67 (abc1234)` in the update offer. Local builds show build 1, commit `local`.
 
-A stable release fails, and publishes nothing, if `CHANGELOG.md` lacks a `## <VERSION>`
+A stable release fails, and publishes nothing, if either changelog lacks a `## <VERSION>`
 section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version is matched.
 
 ## Releasing a version
@@ -76,7 +80,9 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
    cask's `sha256` to `:no_check`.
 4. Commit as `chore(release): <version>` and push to `main`. That push publishes the stable
    release as Latest; the pushes after it publish nightly builds until the next version.
-5. Watch the run with `gh run watch`, then check the release page.
+5. Watch the run with `gh run watch`, then check the release page. A newer push to `main` waits until it
+   has finished. Until then `brew upgrade` finds the new version in the cask but
+   no download for it.
 6. Run `scripts/pin-cask.sh`, commit as `chore(cask): pin the <version> checksum` and push to
    `main`.
 
@@ -178,16 +184,77 @@ handover cannot be taken back.
 
 Both take their build number from the same count, so it is one app with one key and one set of data, and
 the newer build wins whichever store it comes from. Going from GitHub to Google Play gives up what Play's
-rules forbid (the list above). From Android 14 on, a copy that has updated itself from GitHub makes
-Android ask before another store replaces it.
+rules forbid (the list above). Android does not ask before that: only the store that installed an app
+first can claim its updates, not an app that updates itself.
 
 Remote access needs iroh's 5 MB library, which only the arm64 build carries. On the few phones with a
 32-bit processor, and on Chromebooks, the rest of AndroMac works.
 
 ## If something goes wrong
 
+### How a build gets there
+
+`build.yml` sends every published build to Google Play after the GitHub release is out, with the same
+version, build number and key:
+
+| Build | Track | Text |
+|---|---|---|
+| stable | the closed test (`alpha`), or the track in `PLAY_STABLE_TRACK`; also the internal test | the opening paragraph of the version's section in both changelogs |
+| nightly | the internal test | "Test build after `<VERSION>`" and the new features and fixes for the phone |
+
+`play-bundle` builds the bundle without any key. `play` signs it (`scripts/sign-aab.sh`), asks Google for
+a token that lasts 15 minutes and publishes (`scripts/play.py`). Google's answer is in the run's summary.
+A refusal does not fail the run or touch the GitHub release. `.github/scripts/test-play.py` runs the script
+against a local stand-in that takes only what Google's API description allows.
+
+- **A review is under way.** A stable release cancels it and starts over with the newer build. A nightly
+  stops and leaves it alone; the next one tries again.
+- **Google Play still counts the app as a draft.** The release is saved as a draft: roll it out in Play Console.
+- **An earlier change was rejected.** The release is saved but not sent: press **Send for review** under
+  Publishing overview in Play Console. Nightlies stop until then.
+- **Uploading by hand** uses up the build number. A number above the workflow's own blocks every build up to
+  it, so take the bundle from the run (`play-debug-key`, signed with `scripts/sign-aab.sh`).
+
+When Google grants production access, give the service account the production permission in Play Console and
+run `gh variable set PLAY_STABLE_TRACK --body production`.
+
+### Setting it up once
+
+No Google key is stored on GitHub: Google trusts GitHub's word that the run belongs to this repository's
+`main` (Workload Identity Federation). Until `PLAY_SERVICE_ACCOUNT` is set, both jobs are skipped.
+
+```sh
+PROJECT=<project id>    # an own Google Cloud project; `gcloud projects create <id>` makes one
+REPO_ID="$(gh api repos/anilmetin0/AndroMac --jq .id)"
+ACCOUNT="play-publisher@$PROJECT.iam.gserviceaccount.com"
+
+gcloud services enable androidpublisher.googleapis.com iam.googleapis.com \
+  iamcredentials.googleapis.com sts.googleapis.com --project "$PROJECT"
+gcloud iam service-accounts create play-publisher --project "$PROJECT"
+gcloud iam workload-identity-pools create github --project "$PROJECT" --location global
+gcloud iam workload-identity-pools providers create-oidc andromac --project "$PROJECT" \
+  --location global --workload-identity-pool github \
+  --issuer-uri https://token.actions.githubusercontent.com \
+  --attribute-mapping "google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref" \
+  --attribute-condition "assertion.repository_id == '$REPO_ID' && assertion.ref == 'refs/heads/main'"
+POOL="$(gcloud iam workload-identity-pools describe github --project "$PROJECT" --location global --format 'value(name)')"
+gcloud iam service-accounts add-iam-policy-binding "$ACCOUNT" --project "$PROJECT" \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/$POOL/attribute.repository_id/$REPO_ID"
+
+gh variable set PLAY_IDENTITY_PROVIDER --body "$POOL/providers/andromac"
+gh variable set PLAY_SERVICE_ACCOUNT --body "$ACCOUNT"    # last: this one turns the jobs on
+```
+
+Before that last line, invite the service account's address in Play Console under **Users and permissions**,
+for AndroMac only, with **View app information (read-only)** and **Release apps to testing tracks**. The
+account needs no role in the Google Cloud project itself.
+
 - If the release job failed: a stable re-publish deletes the old release before creating the new
   one, so a failure after that point leaves no release for the version until the next
+- If the macOS job was cancelled without a single step, GitHub had no Mac for it within 15 minutes.
+  `.github/workflows/retry.yml` starts it again up to three times, as long as the commit is still the
+  newest on `main`. After that: `gh run rerun <run id> --failed`.
   successful run. Fix the cause, then re-run the workflow.
 - If the changelog section is missing, the stable job stops before touching the release; add the
   section and run it again.
@@ -196,12 +263,15 @@ Remote access needs iroh's 5 MB library, which only the arm64 build carries. On 
 ## Dependencies
 
 Dependabot opens weekly pull requests for the workflow actions and the Gradle setup.
-`.github/workflows/dependabot.yml` merges one as soon as the build has passed on its head commit.
-`.github/workflows/scrcpy.yml` checks every Tuesday for a new scrcpy release, which also brings
-its adb, and opens a pull request that bundles it. `scripts/bump-scrcpy.sh` does the same by hand:
-it updates the pinned version and hash in `macos/scripts/fetch-scrcpy.sh` and the versions in
-`THIRD-PARTY-NOTICES.md`. Merging either is a push to `main`, so the nightly carries it; a stable
-release with it still takes a raised `VERSION`.
+`.github/workflows/dependabot.yml` merges one by itself when it is a minor or patch update of the Android
+build and every check passed. A major version, and any update of the workflow actions, waits for you: the
+actions run in the jobs that hold the signing keys. Read the release notes, then `gh pr merge <number> --squash`.
+
+GitHub cannot read the APK's libraries from Gradle files, so `.github/workflows/dependencies.yml` sends it
+the list whenever they change. A published vulnerability in one of them then raises an alert, and
+Dependabot opens the pull request with the fixed version without waiting for the weekly round. For a
+library that only came along with another one there is an alert but no pull request. iroh and scrcpy get
+theirs from the workflow below, and a vulnerability in scrcpy or its adb raises no alert here.
 
 `.github/workflows/updates.yml` follows the two that Dependabot cannot. Every Tuesday it looks for a new
 release of each and opens a pull request:
@@ -211,11 +281,25 @@ release of each and opens a pull request:
 | scrcpy, with its adb | the pinned version and hash in `macos/scripts/fetch-scrcpy.sh`, the versions in `licenses/THIRD-PARTY-NOTICES.md` | `scripts/bump-scrcpy.sh` |
 | iroh, in both apps at once | the library, checksum and Swift file on the Mac, `iroh-android` on the phone, the license texts | `scripts/bump-iroh.sh` |
 
-GitHub runs no checks on a pull request that a workflow opened. Close and reopen it to start them. For
-iroh do that before you merge, as a new version can change its functions. Only iroh's latest minor version
+The checks of a pull request that a workflow opened wait until you press **Approve workflows to run** on
+its page. Do that before you merge; a new iroh version can change its functions. Only iroh's latest minor version
 gets security fixes.
 
 Merging any of these is a push to `main`, so the nightly carries it; a stable release with it still takes
 a raised `VERSION`.
 
 `main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.
+
+## A security fix
+
+1. A report arrives as a private advisory (Security → Advisories). Answer there, and accept it or close it.
+   For a vulnerability you found yourself, open a draft advisory in the same place.
+2. Write the fix on your own machine, not on a pushed branch, which everybody can read. GitHub's private
+   fork for the advisory runs no checks, so run `scripts/verify-crypto.sh`, `scripts/verify-handshake.sh`
+   and the unit tests yourself.
+3. Release it as a patch version with the steps above, the fix and `chore(release)` in one push: the fix is
+   public from that moment, and a nightly alone does not reach most people.
+4. When the release is out, name the fixed version in the advisory and publish it. Ask for a CVE there if
+   other projects need to refer to it.
+
+An alert for a library goes the same way from step 3 on, once its pull request is merged.

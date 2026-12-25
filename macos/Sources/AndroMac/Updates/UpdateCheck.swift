@@ -246,25 +246,40 @@ final class UpdateCheck: ObservableObject {
     nonisolated static func newest(beta: Bool) async throws -> Release? {
         let release: Release?
         if beta {
-            release = try await fetch("?per_page=10").flatMap { Release.newestBuild(Release.parseList($0)) }
+            release = try await api("\(Release.repo)/releases?per_page=10").flatMap { Release.newestBuild(Release.parseList($0)) }
         } else {
-            release = try await fetch("/latest").flatMap(Release.parse)
+            release = try await api("\(Release.repo)/releases/latest").flatMap(Release.parse)
         }
         guard let release, Release.isNewer(release, than: current, build: currentBuild,
                                             commit: currentCommit, beta: beta) else { return nil }
         return release
     }
 
+    /// Until then GitHub is asked nothing, by hand or on schedule, for AndroMac or for scrcpy.
+    private static var pausedUntil = Date.distantPast
+
     /// The response body, `nil` for 404, throws for anything else. Bounded: 1 MiB is far more
     /// than ten release objects need.
-    private nonisolated static func fetch(_ path: String) async throws -> Data? {
-        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(Release.repo)/releases\(path)")!)
+    static func api(_ path: String) async throws -> Data? {
+        let busy = URLError(.badServerResponse, userInfo: [
+            NSLocalizedDescriptionKey: String(localized: "Too many requests from this network. Try again in an hour."),
+        ])
+        // Further away than an hour, the clock was set back.
+        if (0...3600).contains(pausedUntil.timeIntervalSinceNow) { throw busy }
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(path)")!)
         request.timeoutInterval = 10
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         request.setValue("AndroMac/\(current)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
-        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let http = response as? HTTPURLResponse
+        let code = http?.statusCode ?? 0
+        if let pause = GitHubLimit.pause(status: code, remaining: http?.value(forHTTPHeaderField: "x-ratelimit-remaining"),
+                                         reset: http?.value(forHTTPHeaderField: "x-ratelimit-reset"),
+                                         retryAfter: http?.value(forHTTPHeaderField: "retry-after"), now: Date()) {
+            pausedUntil = Date(timeIntervalSinceNow: pause)
+            throw busy
+        }
         switch code {
         case 404: return nil
         case 200: return data.count <= 1024 * 1024 ? data : nil

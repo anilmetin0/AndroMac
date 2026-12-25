@@ -1,0 +1,151 @@
+{
+ "source": "https://androidpublisher.googleapis.com/$discovery/rest?version=v3, the parts scripts/play.py uses",
+ "revision": "20261216",
+ "methods": {
+  "insert": {
+   "httpMethod": "POST",
+   "path": "androidpublisher/v3/applications/{packageName}/edits",
+   "query": {},
+   "request": "AppEdit"
+  },
+  "delete": {
+   "httpMethod": "DELETE",
+   "path": "androidpublisher/v3/applications/{packageName}/edits/{editId}",
+   "query": {}
+  },
+  "commit": {
+   "httpMethod": "POST",
+   "path": "androidpublisher/v3/applications/{packageName}/edits/{editId}:commit",
+   "query": {
+    "changesNotSentForReview": {
+     "type": "boolean"
+    },
+    "changesInReviewBehavior": {
+     "type": "string",
+     "enum": [
+      "CHANGES_IN_REVIEW_BEHAVIOR_TYPE_UNSPECIFIED",
+      "CANCEL_IN_REVIEW_AND_SUBMIT",
+      "ERROR_IF_IN_REVIEW"
+     ]
+    }
+   }
+  },
+  "tracks.list": {
+   "httpMethod": "GET",
+   "path": "androidpublisher/v3/applications/{packageName}/edits/{editId}/tracks",
+   "query": {}
+  },
+  "tracks.update": {
+   "httpMethod": "PUT",
+   "path": "androidpublisher/v3/applications/{packageName}/edits/{editId}/tracks/{track}",
+   "query": {},
+   "request": "Track"
+  },
+  "bundles.upload": {
+   "httpMethod": "POST",
+   "path": "upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/bundles",
+   "query": {
+    "ackBundleInstallationWarning": {
+     "type": "boolean"
+    },
+    "deviceTierConfigId": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "schemas": {
+  "AppEdit": {
+   "properties": {
+    "expiryTimeSeconds": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "Track": {
+   "properties": {
+    "track": {
+     "type": "string"
+    },
+    "releases": {
+     "type": "array",
+     "items": {
+      "$ref": "TrackRelease"
+     }
+    }
+   },
+   "type": "object"
+  },
+  "TrackRelease": {
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "statusUnspecified",
+      "draft",
+      "inProgress",
+      "halted",
+      "completed"
+     ]
+    },
+    "versionCodes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "int64"
+     }
+    },
+    "userFraction": {
+     "type": "number",
+     "format": "double"
+    },
+    "inAppUpdatePriority": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "releaseNotes": {
+     "type": "array",
+     "items": {
+      "$ref": "LocalizedText"
+     }
+    },
+    "countryTargeting": {
+     "$ref": "CountryTargeting"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "LocalizedText": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "language": {
+     "type": "string"
+    }
+   }
+  },
+  "CountryTargeting": {
+   "type": "object",
+   "properties": {
+    "countries": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "includeRestOfWorld": {
+     "type": "boolean"
+    }
+   }
+  }
+ }
+}

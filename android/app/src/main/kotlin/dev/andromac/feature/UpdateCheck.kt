@@ -10,6 +10,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URI
+import java.util.Locale
 import javax.net.ssl.HttpsURLConnection
 
 /**
@@ -45,6 +46,7 @@ object UpdateCheck {
     private const val API = "https://api.github.com/repos/$REPO/releases"
     private const val TIMEOUT_MS = 10_000
     private const val MAX_BODY = 1024 * 1024
+    private const val HOUR_MS = 3_600_000L
     /** 20 000 characters: a long changelog is a few thousand. */
     const val MAX_NOTES = 40_000
     private val COMMIT = Regex("""\(([0-9a-fA-F]{7,40})\)""")
@@ -211,30 +213,34 @@ object UpdateCheck {
     /**
      * The body as the update dialog shows it: Markdown, without the HTML the release page uses
      * (`<details>`, `<summary>`, the `<sub>` footer) or the install links. The body has the
-     * English notes, the Turkish ones folded in `<details>`, then "Changes in this build".
-     * English drops the folded block; Turkish drops what comes before it, and falls back to
-     * English when there is no folded block. Mirrors `Release.notes(turkish:)` on the Mac.
+     * English notes, those of another language folded in `<details>` under its own name
+     * ("Türkçe"), then "Changes in this build". English drops the folded blocks; a language drops
+     * what comes before its own, and falls back to English when it has none. Mirrors
+     * `Release.notes(language:)` on the Mac.
      */
-    fun notes(body: String, turkish: Boolean): String {
+    fun notes(body: String, language: Locale): String {
+        val name = language.getDisplayLanguage(language)
         val english = ArrayList<String>()
         val folded = ArrayList<String>()
         var inside = false
+        var own = false
         var seen = false
         for (raw in body.take(MAX_NOTES).split('\n')) {
             val t = raw.trim()
+            if (t.startsWith("<details")) { inside = true; own = false }
+            if (inside && "<summary" in t && t.contains(name, ignoreCase = true)) { own = true; seen = true }
             when {
-                t.startsWith("<details") -> { inside = true; seen = true; continue }
                 t.startsWith("</details") -> { inside = false; continue }
-                t.startsWith("<summary") || t.startsWith("<sub>") ||
+                t.startsWith("<details") || t.startsWith("<summary") || t.startsWith("<sub>") ||
                     t.startsWith("**Install:**") || t.startsWith("**Kurulum:**") -> continue
             }
             val line = if (t.isEmpty()) "" else raw.trimEnd('\r').replace(TAG, "")
             if (!inside) english += line
-            if (seen) folded += line
+            if (seen && (own || !inside)) folded += line
         }
         // Runs of blank lines collapse into one, and none at either end.
         val out = ArrayList<String>()
-        for (line in if (turkish && seen) folded else english) {
+        for (line in if (seen) folded else english) {
             if (line.isEmpty() && (out.lastOrNull()?.isEmpty() != false)) continue
             out += line
         }
@@ -283,7 +289,23 @@ object UpdateCheck {
             .start()
     }
 
+    /** Until then GitHub is asked nothing, by hand or on its own. */
+    @Volatile
+    private var pausedUntil = 0L
+
+    /**
+     * How long to ask nothing more once GitHub refused: it names the moment in `Retry-After` or
+     * `X-RateLimit-Reset`, else a minute is the least it asks for. Never past the hour the limit
+     * counts in, which a wrong clock here could make of the second one. Mirrors `GitHubLimit` on the Mac.
+     */
+    fun pause(remaining: String?, reset: String?, retryAfter: String?, now: Long): Long =
+        (retryAfter?.toIntOrNull()?.times(1000L)
+            ?: reset?.takeIf { remaining == "0" }?.toIntOrNull()?.let { it * 1000L - now }
+            ?: 0L).coerceIn(60_000L, HOUR_MS)
+
     private fun https(url: String, userAgent: String): String? {
+        // Further away than an hour, the clock was set back.
+        if (pausedUntil - System.currentTimeMillis() in 0..HOUR_MS) throw Busy()
         val conn = URI(url).toURL().openConnection() as HttpsURLConnection
         conn.connectTimeout = TIMEOUT_MS
         conn.readTimeout = TIMEOUT_MS
@@ -296,7 +318,14 @@ object UpdateCheck {
                 200 -> Unit
                 // GitHub allows 60 unsigned requests an hour per address, shared by every device
                 // on the network: past that it answers 403 or 429, which is not a dead connection.
-                403, 429 -> throw Busy()
+                403, 429 -> {
+                    val now = System.currentTimeMillis()
+                    pausedUntil = now + pause(
+                        conn.getHeaderField("x-ratelimit-remaining"), conn.getHeaderField("x-ratelimit-reset"),
+                        conn.getHeaderField("retry-after"), now,
+                    )
+                    throw Busy()
+                }
                 else -> throw IOException("HTTP $code")
             }
             // Bounded read: the response is trusted for its content, not for its size.

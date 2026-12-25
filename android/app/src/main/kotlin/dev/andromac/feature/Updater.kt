@@ -18,6 +18,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.system.ErrnoException
+import android.system.OsConstants
 import android.util.Log
 import dev.andromac.BuildConfig
 import dev.andromac.R
@@ -149,10 +151,11 @@ object Updater {
                 }
             } catch (e: Exception) {
                 Log.i(Link.TAG, "update failed: $e")
-                publish(Step.Failed(when (e) {
-                    is Mismatch -> Problem.CHECKSUM
-                    is OtherApp -> Problem.CONFLICT
-                    is IOException -> Problem.NETWORK
+                publish(Step.Failed(when {
+                    e is Mismatch -> Problem.CHECKSUM
+                    e is OtherApp -> Problem.CONFLICT
+                    isFull(e) -> Problem.STORAGE
+                    e is IOException -> Problem.NETWORK
                     else -> Problem.INSTALL
                 }))
             } finally {
@@ -168,13 +171,17 @@ object Updater {
     /** The verified download is another package, which Android will not install over this one. */
     private class OtherApp : Exception("another package")
 
+    /** The phone has no room left, which a write reports as an ordinary [IOException]. */
+    private fun isFull(e: Throwable) =
+        generateSequence(e) { it.cause }.any { it is ErrnoException && it.errno == OsConstants.ENOSPC }
+
     private fun commitAndDelete(ctx: Context, file: File) {
         try {
             publish(Step.Installing)
             commit(ctx, file)
         } catch (e: Exception) {
             Log.i(Link.TAG, "update failed: $e")
-            publish(Step.Failed(Problem.INSTALL))
+            publish(Step.Failed(if (isFull(e)) Problem.STORAGE else Problem.INSTALL))
         } finally {
             // The session copied the bytes it needs; ours are of no use to anyone afterwards.
             file.delete()
@@ -376,9 +383,6 @@ object Updater {
         if (Build.VERSION.SDK_INT >= 31) {
             params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
-        // Google Play has AndroMac too, under the same key and numbers. A copy that updates itself is
-        // not swapped for Play's behind its owner's back: Android asks first.
-        if (Build.VERSION.SDK_INT >= 34) params.setRequestUpdateOwnership(true)
         val id = installer.createSession(params)
         sessionId = id
         try {

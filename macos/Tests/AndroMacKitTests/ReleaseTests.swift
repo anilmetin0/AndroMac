@@ -32,6 +32,21 @@ struct ReleaseTests {
         #expect(!Release.signerRequirement.contains("\n"))
     }
 
+    @Test func gitHubsRefusalSaysHowLongToWait() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        func pause(_ status: Int, _ remaining: String? = nil, _ reset: String? = nil, _ after: String? = nil) -> TimeInterval? {
+            GitHubLimit.pause(status: status, remaining: remaining, reset: reset, retryAfter: after, now: now)
+        }
+        #expect(pause(200, "0", "1000900") == nil)
+        #expect(pause(500) == nil)
+        #expect(pause(403, "0", "1000900") == 900)
+        #expect(pause(429, "0", "1000900", "120") == 120)
+        #expect(pause(403, "12", "1000900") == 60)      // the second limit, without a time
+        #expect(pause(403, "0", "999000") == 60)        // this clock is ahead
+        #expect(pause(403, "0", "9000000") == 3600)     // or behind
+        #expect(pause(429, nil, nil, "soon") == 60)
+    }
+
     private func release(_ version: AppVersion, build: Int?, beta: Bool = false) -> Release {
         Release(version: version, commit: "fd7d47a", url: url, build: build, prerelease: beta)
     }
@@ -79,7 +94,7 @@ struct ReleaseTests {
         let hidden = "### New\n\n- A change\n\n**Install:** see the [README](https://x). <!-- Build 214 · commit fd7d47a -->"
         #expect(Release.build(body: hidden, tag: "v1.2.0") == 214)
         #expect(!Release(version: AppVersion(1, 2, 0), commit: nil, url: URL(string: "https://x")!, assets: [],
-                         build: 214, prerelease: true, body: hidden).notes(turkish: false).contains("Build"))
+                         build: 214, prerelease: true, body: hidden).notes(language: "en").contains("Build"))
         #expect(Release.build(body: "", tag: "beta-213-fd7d47a") == 213)
         #expect(Release.build(body: "Build 1234567890 · commit x", tag: "v1.0.0") == nil)
         #expect(Release.build(body: "", tag: "v1.0.0") == nil)
@@ -119,7 +134,7 @@ struct ReleaseTests {
         #expect(r.build == 67)
         #expect(r.label == "nightly 67 (0964ea0)")
         #expect(r.macImage?.name == "AndroMac-nightly-67-macOS-arm64.dmg")
-        #expect(!r.notes(turkish: false).contains("version"))
+        #expect(!r.notes(language: "en").contains("version"))
         // Without a version anywhere a release is not offered at all.
         #expect(Release.baseVersion(body: "<!-- Build 67 · commit 0964ea0 -->") == nil)
     }
@@ -150,7 +165,7 @@ struct ReleaseTests {
     """
 
     @Test func englishNotesDropTheTurkishBlockAndTheHTML() {
-        let notes = Release(version: v100, commit: nil, url: url, body: Self.body).notes(turkish: false)
+        let notes = Release(version: v100, commit: nil, url: url, body: Self.body).notes(language: "en")
         #expect(notes == """
         ## What's new
 
@@ -164,7 +179,7 @@ struct ReleaseTests {
     }
 
     @Test func turkishNotesKeepTheFoldedBlockAndTheBuildChanges() {
-        let notes = Release(version: v100, commit: nil, url: url, body: Self.body).notes(turkish: true)
+        let notes = Release(version: v100, commit: nil, url: url, body: Self.body).notes(language: "tr")
         #expect(notes == """
         ## Yenilikler
 
@@ -174,8 +189,16 @@ struct ReleaseTests {
 
         - fix(macos): run one copy at a time
         """)
-        // No folded block: English is better than nothing.
-        #expect(Release(version: v100, commit: nil, url: url, body: "- one\n").notes(turkish: true) == "- one")
+        // A language takes only its own block, and English when it has none.
+        let two = "- one\n<details><summary>Türkçe</summary>\n- bir\n</details>\n<details><summary>Deutsch</summary>\n- eins\n</details>\n- end"
+        func own(_ language: String) -> String { Release(version: v100, commit: nil, url: url, body: two).notes(language: language) }
+        #expect(own("tr") == "- bir\n- end")
+        #expect(own("de") == "- eins\n- end")
+        #expect(own("pt-BR") == "- one\n- end")
+        #expect(Release.privacyURL(language: "de").path().hasSuffix("/privacy/"))
+        #expect(Release.changelogURL(language: "tr").lastPathComponent == "CHANGELOG.tr.md")
+        #expect(Release.changelogURL(language: "de").lastPathComponent == "CHANGELOG.md")
+        #expect(Release(version: v100, commit: nil, url: url, body: "- one\n").notes(language: "tr") == "- one")
     }
 
     @Test func macOfferKeepsIdentityButHidesCommitAndAndroidSections() {
@@ -189,7 +212,7 @@ struct ReleaseTests {
         """)
         #expect(release.displayName == "Nightly 354")
         #expect(release.label.contains("6d1201a"))
-        #expect(release.notes(turkish: true) == "### Fixed\n- Pairing\n- Clipboard")
+        #expect(release.notes(language: "tr") == "### Fixed\n- Pairing\n- Clipboard")
     }
 
     @Test func notesAreBounded() {

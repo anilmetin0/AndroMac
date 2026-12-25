@@ -100,7 +100,7 @@ struct UpdateView: View {
         self.release = release
         self.installed = installed
         self.dismiss = dismiss
-        notes = release.notes(turkish: Bundle.main.preferredLocalizations.first == "tr")
+        notes = release.notes(language: Bundle.main.preferredLocalizations.first ?? "en")
     }
 
     var body: some View {

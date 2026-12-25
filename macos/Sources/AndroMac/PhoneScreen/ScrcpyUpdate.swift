@@ -64,7 +64,7 @@ final class ScrcpyUpdate: ObservableObject {
             let body: String?
             let assets: [Asset]
         }
-        let data = try await fetch("https://api.github.com/repos/Genymobile/scrcpy/releases/latest")
+        guard let data = try await UpdateCheck.api("Genymobile/scrcpy/releases/latest") else { throw Scrcpy.Failure.invalid }
         let release = try JSONDecoder().decode(Release.self, from: data)
         let version = String(release.tag_name.dropFirst())
         guard release.tag_name.hasPrefix("v"), Scrcpy.version(version) != nil else { throw Scrcpy.Failure.invalid }
@@ -156,7 +156,7 @@ struct ScrcpySettings: View {
                     Button("Install") { update.install(offer) }
                         .disabled(mirror.inUse || update.installation != nil)
                 } label: {
-                    SettingLabel(symbol: "arrow.down.circle", title: String(localized: "scrcpy \(offer.version) available"),
+                    SettingLabel(symbol: "arrow.down.circle", title: String(localized: "Screen mirroring update: scrcpy \(offer.version)"),
                                  detail: update.installation != nil ? String(localized: "Installing…")
                                      : mirror.inUse ? String(localized: "Stop mirroring to install.")
                                      : update.failed ? String(localized: "Installation failed. Check for updates and try again.") : nil)

@@ -7,8 +7,8 @@
 # commit the change as "chore(cask): pin the <VERSION> checksum".
 #
 # The hash comes from the release's SHA256SUMS.txt and is checked against the DMG the release
-# serves. CI cannot do this itself: main only takes commits whose checks ran on a push, and a
-# push made with GITHUB_TOKEN starts no workflow.
+# serves. CI does not do this itself: its commit would be unsigned, start no workflow and put main
+# ahead of the maintainer's copy.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -13,21 +13,25 @@
 #     AndroMac-<VERSION>-macOS-arm64.dmg (the same app for the updater of 1.x, which takes no
 #     other signature), AndroMac-<VERSION>-android.apk, SHA256SUMS.txt, published as latest: the nightlies are where
 #     a version is tested, so raising VERSION is the decision to ship. The notes are the "## <VERSION>" section
-#     of CHANGELOG.md plus the features and fixes since the previous version.
+#     of CHANGELOG.md and CHANGELOG.tr.md, and a link to every commit since the previous version.
 #   • nightly: every other push. One prerelease tagged nightly, re-created on every push and
 #     titled "AndroMac nightly <YYYY-MM-DD> (<sha>)", assets AndroMac-nightly-macOS.dmg,
 #     AndroMac-nightly-macOS-arm64.dmg, AndroMac-nightly-android.apk, SHA256SUMS.txt; the notes list the features and fixes since
 #     v<VERSION>. The asset names never change, so the andromac@nightly cask has one URL. A stable
 #     release refreshes it with its own build, so nightly is always the newest build there is.
 #     A nightly is built after its version, so its title has none; the hidden last line has it.
-# The apps report version <VERSION>, build = run number + 100 (the Android versionCode), commit sha.
+# Both also go to Google Play once the GitHub release is out, when the PLAY_* repository variables are
+# set: stable to the closed test (or the track PLAY_STABLE_TRACK names), a nightly to the internal test.
+#
+# The apps report version <VERSION>, build = run number + 200 (the Android versionCode), commit sha.
 #
 # See docs/RELEASING.md for the whole picture.
 name: build
 
 on:
   push:
-    branches: ["**"]
+    # A Dependabot branch is built by its pull request; twice would take two of the scarce Mac runners.
+    branches: ["**", "!dependabot/**"]
     tags-ignore: ["**"]
   pull_request:
   workflow_dispatch:
@@ -44,7 +48,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # On main a newer push waits: a run cancelled halfway through a release would leave it unfinished.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   JAVA_VERSION: "25"
@@ -74,6 +79,10 @@ jobs:
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
       - name: translations
         run: python3 scripts/translations.py --check
+      - name: Google Play texts and upload
+        run: |
+          python3 scripts/play.py check
+          python3 .github/scripts/test-play.py
 
   version:
     runs-on: ubuntu-26.04
@@ -102,8 +111,9 @@ jobs:
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$version'"; exit 1; }
-          # Ahead of the numbers the test builds of 2.0 were installed with: Android refuses an older one.
-          build="$((GITHUB_RUN_NUMBER + 100))"; commit="${GITHUB_SHA::7}"
+          # Ahead of the numbers the test builds of 2.0 were installed with and the Google Play upload
+          # has (472): Android refuses an older one. Never lower it.
+          build="$((GITHUB_RUN_NUMBER + 200))"; commit="${GITHUB_SHA::7}"
           current="$(git rev-parse -q --verify "refs/tags/v$version^{commit}" 2>/dev/null || true)"
           if [[ "$ON_MAIN" != "true" ]]; then
             channel=none
@@ -131,11 +141,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, build $build, commit $commit, channel $channel, notes from ${previous:-the start}"
 
-  macos:
-    name: macOS · verify + .app
+  # On a runner of its own: Gradle runs code of its plugins and libraries, and the job below holds
+  # the signing keys.
+  crypto:
+    name: macOS · crypto
     needs: version
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -167,6 +179,22 @@ jobs:
       - name: Handshake (real Session code over loopback)
         run: scripts/verify-handshake.sh
 
+  macos:
+    name: macOS · verify + .app
+    needs: version
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Newest Xcode
+        run: |
+          latest="$(printf '%s\n' /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$latest"
+          swift --version
+
       - name: Unit tests (Swift Testing)
         working-directory: macos
         run: swift test
@@ -190,7 +218,7 @@ jobs:
             exit 1
           fi
 
-      # Every .lproj must be complete; a missing key means a translation PR is unfinished.
+      # English and Turkish must be complete; other languages may lag behind.
       - name: Localization files complete
         run: macos/scripts/update-strings.sh --check
 
@@ -386,7 +414,7 @@ jobs:
   release:
     name: GitHub Release
     if: needs.version.outputs.channel != 'none'
-    needs: [version, lint, macos, sign-android]
+    needs: [version, lint, crypto, macos, sign-android]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -413,8 +441,8 @@ jobs:
         working-directory: dist
         run: sha256sum -- * > SHA256SUMS.txt
 
-      # Stable: the "## <version>" section of CHANGELOG.md, then the commits since the previous
-      # version. Nightly: the features and fixes since v<VERSION>, in English.
+      # Stable: the "## <version>" section of both changelogs, then a link to the commits since the
+      # previous version. Nightly: the features and fixes since v<VERSION>, in English.
       - name: Release notes
         run: |
           section() { awk -v v="$2" '/^## /{p = ($2 == v)} p && !/^## /' "$1" | sed -e '1{/^$/d;}'; }
@@ -464,7 +492,9 @@ jobs:
               echo "## What's new"; echo; echo "$en"; echo
               # Folded on the page; an app in Turkish shows this block instead of the English one.
               echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo
-              echo "## Changes in this release"; echo; commits; echo
+              if [ -n "$PREVIOUS" ]; then
+                echo "[Every change since ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION})"; echo
+              fi
             else
               commits; echo
             fi
@@ -474,7 +504,9 @@ jobs:
             echo "**Install:** see the [README](https://github.com/${GITHUB_REPOSITORY}#install). On a Mac, take the file ending in \`-macOS.dmg\`; the \`-arm64\` one is for updates from 1.x. <!-- Build ${BUILD} · commit ${COMMIT} · version ${VERSION} -->"
           } > notes.md
 
-      # Stable: one release per version, re-created on a re-publish, and marked latest.
+      # Stable: one release per version, re-created on a re-publish, and marked latest. The text after
+      # "#" is what the release page shows for the file; its name, which the updater of 1.x looks for,
+      # stays. That page lists the -arm64 image first, and nobody should pick it by hand.
       - name: Publish stable release
         if: env.CHANNEL == 'stable'
         run: |
@@ -484,7 +516,10 @@ jobs:
             --latest \
             --title "AndroMac ${VERSION}" \
             --notes-file notes.md \
-            dist/*
+            "dist/AndroMac-${VERSION}-macOS.dmg" \
+            "dist/AndroMac-${VERSION}-macOS-arm64.dmg#AndroMac-${VERSION}-macOS-arm64.dmg (for the updater of 1.x)" \
+            "dist/AndroMac-${VERSION}-android.apk" \
+            dist/SHA256SUMS.txt
           # The nightly release follows: the same build under the nightly names, so the
           # andromac@nightly cask and the Nightly builds channel get it too.
           mkdir nightly
@@ -515,6 +550,97 @@ jobs:
             --title "AndroMac nightly $(git show -s --format=%cd --date=format:%Y-%m-%d HEAD) (${COMMIT})" \
             --notes-file notes.md \
             dist/*
+
+  # Google Play gets its own build of the same version, number and key. What Google answers is in the
+  # run's summary. The GitHub release is out by then and does not depend on it, so a failure in these
+  # two jobs does not fail the run. Without the PLAY_* variables both are skipped.
+  play-bundle:
+    name: Google Play · bundle
+    if: needs.version.outputs.channel != 'none' && vars.PLAY_SERVICE_ACCOUNT != ''
+    needs: version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: ${{ env.ANDROID_PACKAGES }}
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - name: Bundle
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon --console=plain :app:bundleRelease -Pplay \
+            -PandromacVersion="${{ needs.version.outputs.version }}" \
+            -PandromacBuild="${{ needs.version.outputs.build }}" \
+            -PandromacCommit="${{ needs.version.outputs.commit }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-debug-key
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  play:
+    name: Google Play
+    needs: [version, release, play-bundle]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write # Google takes GitHub's word for who is asking, so no Google key is stored here.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # a nightly's text lists the commits since the last version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: play-debug-key
+          path: dist
+      - name: Sign
+        env:
+          PLAY_KEYSTORE_B64: ${{ secrets.ANDROID_PLAY_KEYSTORE_BASE64 }}
+          ANDROID_PLAY_KEYSTORE_PATH: ${{ runner.temp }}/play.keystore
+          ANDROID_PLAY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          # The key must not outlive this step, not even a failed one.
+          trap 'rm -f "$ANDROID_PLAY_KEYSTORE_PATH"' EXIT
+          base64 -d <<<"$PLAY_KEYSTORE_B64" > "$ANDROID_PLAY_KEYSTORE_PATH"
+          scripts/sign-aab.sh dist/app-release.aab
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+      - id: upload
+        name: Upload and release
+        env:
+          PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
+          PLAY_STABLE_TRACK: ${{ vars.PLAY_STABLE_TRACK }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+          VERSION: ${{ needs.version.outputs.version }}
+          BUILD: ${{ needs.version.outputs.build }}
+          PREVIOUS: ${{ needs.version.outputs.previous }}
+        run: python3 scripts/play.py publish dist/app-release.aab
+      # play.py writes its own line; this is for a stop before it.
+      - name: Say that it did not get there
+        if: failure() && steps.upload.outcome == 'skipped'
+        run: |
+          printf '### Google Play\n\nNot on Google Play: the job stopped before the upload, see its log.\n' >> "$GITHUB_STEP_SUMMARY"
 
   # The website serves the stable DMG and APK itself, so it is redeployed with each one.
   pages:
