@@ -72,6 +72,10 @@ Out of scope:
   design accepts a dropped connection as normal, since it reconnects on a backoff ladder.
 - Traffic analysis that reveals that two devices are talking, or roughly how often. The frame
   length is visible on the wire by design.
+- What a device you paired may do by design. The switches the two apps share (notifications, clipboard,
+  media, live activities, battery) follow the last change on either side, so a paired Mac can turn one back on
+  that you turned off on the phone, and the other way round. The switch shows it. Forget a device you no
+  longer trust.
 - Findings from an automated scanner with no demonstrated impact.
 
 ## Design notes a report should account for
