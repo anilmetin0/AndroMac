@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 
 /**
- * A drop of glass over the [TabBar] while its pill moves or is held: the icons under it are a little
- * larger, bend at its rim, and the rim catches the light. Needs Android 13's shaders.
+ * A drop of glass that rises out of the [TabBar] while its pill moves or is held: what lies under it is a
+ * sixth larger, bends at its rim, and the rim catches the light. Needs Android 13's shaders.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class Lens {
@@ -35,13 +35,18 @@ class Lens {
             // How far inside the capsule's edge, and which way that edge faces.
             float2 q = p - clamp(p, -(extent - r), extent - r);
             float depth = r - length(q);
-            if (depth <= 0.0) return content.eval(at);
-            float rim = 1.0 - smoothstep(0.0, r * 0.22, depth);
-            half4 color = content.eval(center + p * (1.0 - lift * 0.08) - q * lift * rim * rim * 0.16);
+            if (depth <= 0.0) {
+                // It stands above the bar, so it throws a soft shadow on it.
+                half4 under = content.eval(at);
+                half shade = half(exp(depth * 6.0 / r) * 0.16 * lift);
+                return under * (1.0 - shade) + half4(0.0, 0.0, 0.0, shade);
+            }
+            float rim = 1.0 - smoothstep(0.0, r * 0.3, depth);
+            half4 color = content.eval(center + p * (1.0 - lift * 0.14) - q * lift * rim * rim * 0.2);
             float2 face = q / max(length(q), 0.001);
-            float light = pow(rim, 3.0) * (0.2 + 0.8 * abs(dot(face, float2(0.6, 0.8))));
+            float light = pow(1.0 - smoothstep(0.0, r * 0.13, depth), 2.0) * (0.25 + 0.75 * abs(dot(face, float2(0.6, 0.8))));
             // Premultiplied: light adds to what is there and never beyond white.
-            return min(color + half4(half(light * lift * 0.4)), half4(1.0));
+            return min(color + half4(half(lift * (light * 0.6 + 0.03))), half4(1.0));
         }
         """,
     )
