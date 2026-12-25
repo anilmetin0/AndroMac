@@ -161,7 +161,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                         NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_privacy, outside = true) {
                             // A language without a page of its own opens the English one.
                             val page = mapOf("tr" to "gizlilik")[resources.configuration.locales[0].language] ?: "privacy"
-                            val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
+                            val _ = activity.openOutside(Intent(Intent.ACTION_VIEW, Uri.parse("https://andromac.dev/$page/")))
                         }
                     }
                 }

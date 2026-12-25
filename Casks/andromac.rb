@@ -14,7 +14,7 @@ cask "andromac" do
   url "https://github.com/anilmetin0/AndroMac/releases/download/v#{version}/AndroMac-#{version}-macOS.dmg"
   name "AndroMac"
   desc "Sync battery, clipboard, notifications, media and files with Android phones"
-  homepage "https://github.com/anilmetin0/AndroMac"
+  homepage "https://andromac.dev/"
 
   livecheck do
     url :url

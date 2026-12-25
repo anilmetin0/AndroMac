@@ -4,13 +4,13 @@
 <h1 align="center">AndroMac</h1>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=release" alt="release"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanilmetin0.github.io%2FAndroMac%2Fstats.json&query=%24.downloads&style=for-the-badge&label=downloads&color=blue" alt="GitHub downloads"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=downloads&color=blue" alt="GitHub downloads"></a>
   <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=stars" alt="GitHub stars"></a>
   <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
 </p>
-<p align="center">Reply to Android notifications, transfer files and mirror your phone on your Mac.</p>
+<p align="center">Your Android phone and your Mac, one ecosystem: notifications, texts, calls, clipboard, music, files and phone apps, in sync over Wi-Fi.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -78,7 +78,7 @@ home they can reconnect too, once you turn it on.
 
 ## Install
 
-Official builds come only from this repository and [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/).
+Official builds come only from this repository and [andromac.dev](https://andromac.dev/).
 
 AndroMac is two apps, one on the Mac and one on the phone. Start with either: the Mac shows a QR
 code for the phone app, and the phone shows the address of the Mac app and can send you the link.
@@ -105,10 +105,10 @@ and drag AndroMac to Applications.
 
 ### Android
 
-Android 10 or later. Scan the QR code with your phone's camera, or [download the latest APK](https://anilmetin0.github.io/AndroMac/apk/).
+Android 10 or later. Scan the QR code with your phone's camera, or [download the latest APK](https://andromac.dev/apk/).
 AndroMac is coming to Google Play soon.
 
-<a href="https://anilmetin0.github.io/AndroMac/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="Scan to download the latest AndroMac APK"></a>
+<a href="https://andromac.dev/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="Scan to download the latest AndroMac APK"></a>
 
 Open the downloaded APK and allow installs from your browser if Android asks.
 [Obtainium](https://github.com/ImranR98/Obtainium) can also install and update it from

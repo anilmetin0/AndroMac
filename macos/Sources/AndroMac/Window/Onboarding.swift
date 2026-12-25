@@ -230,7 +230,7 @@ struct OnboardingView: View {
         VStack(spacing: Theme.Space.medium) {
             QRCode(Release.phoneAppURL, maxSize: 190)
             // For a camera that does not read codes, and for VoiceOver.
-            Text(verbatim: "anilmetin0.github.io/AndroMac/apk")
+            Text(verbatim: "andromac.dev/apk")
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
