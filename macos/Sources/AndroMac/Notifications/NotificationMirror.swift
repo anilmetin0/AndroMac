@@ -137,14 +137,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         let content = UNMutableNotificationContent()
         let privateBanner = UserDefaults.standard.bool(forKey: "appNameOnly")
-        // The app's name once: as the title when there is none of its own, else as the subtitle
-        // (e-Devlet's title is "e-Devlet", and it showed twice).
-        content.title = privateBanner || redacted || title.isEmpty ? app : title
-        content.subtitle = content.title.caseInsensitiveCompare(app) == .orderedSame ? "" : app
+        (content.title, content.subtitle, content.body) =
+            Self.words(app: app, title: title, text: text, redacted: redacted, nameOnly: privateBanner)
         // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
         content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
-        content.body = privateBanner ? "" : redacted ? String(localized: "Content hidden") : text
-        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : AlertSound.chosen
+        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : AlertSound.chosen(for: pkg)
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
@@ -180,7 +177,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
            let ticket = BannerTicket.seal(info, buttons: buttons, key: key) {
             let banner = AppBanner(
                 id: historyID, title: content.title, body: content.body, thread: peer,
-                sound: content.sound == nil ? nil : Store.shared.alertSound, quiet: silent || quiet, picture: picture()?.path,
+                sound: content.sound == nil ? nil : AlertSound.name(for: pkg), quiet: silent || quiet, picture: picture()?.path,
                 category: content.categoryIdentifier, buttons: buttons, send: String(localized: "Send"), ticket: ticket)
             if AppBanners.shared.show(banner, pkg: pkg, label: app, otherwise: { [self] in present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture()) }) { return }
             if let unused = banner.picture { try? FileManager.default.removeItem(atPath: unused) }
@@ -218,7 +215,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
     /// Communication notifications need an entitlement that only a build with a provisioning
     /// profile carries (build.sh).
-    private static let showsSender: Bool = {
+    static let showsSender: Bool = {
         guard let task = SecTaskCreateFromSelf(nil) else { return false }
         return SecTaskCopyValueForEntitlement(
             task, "com.apple.developer.usernotifications.communication" as CFString, nil) as? Bool == true
@@ -265,6 +262,14 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         ) { error in
             if let error { NSLog("AndroMac: could not present the battery warning — %@", error.localizedDescription) }
         }
+    }
+
+    /// What a banner says. The app's name once: as the title when there is none of its own, else as
+    /// the subtitle (e-Devlet's title is "e-Devlet", and it showed twice).
+    static func words(app: String, title: String, text: String, redacted: Bool, nameOnly: Bool) -> (title: String, subtitle: String, body: String) {
+        let heading = nameOnly || redacted || title.isEmpty ? app : title
+        return (heading, heading.caseInsensitiveCompare(app) == .orderedSame ? "" : app,
+                nameOnly ? "" : redacted ? String(localized: "Content hidden") : text)
     }
 
     /// Dismissed on the phone — remove it on the Mac too.
@@ -508,9 +513,17 @@ enum AlertSound {
         return found.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
-    static var chosen: UNNotificationSound {
-        let name = Store.shared.alertSound
-        return name.isEmpty ? .default : UNNotificationSound(named: .init(name))
+    /// Stored for an app that is to make no sound; no file has a slash in its name.
+    static let none = "/"
+
+    /// The file an app's notifications play, empty for the system's own sound, nil for none at all.
+    static func name(for pkg: String) -> String? {
+        let own = AppModes.shared.sounds[pkg]
+        return own == none ? nil : own ?? Store.shared.alertSound
+    }
+
+    static func chosen(for pkg: String) -> UNNotificationSound? {
+        name(for: pkg).map { $0.isEmpty ? .default : UNNotificationSound(named: .init($0)) }
     }
 
     private static var playing: NSSound?

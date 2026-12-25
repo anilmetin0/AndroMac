@@ -223,7 +223,8 @@ final class Updater: ObservableObject {
     /// count.
     private static var isIdle: Bool {
         !NSApp.windows.contains { $0.isVisible && !String(describing: type(of: $0)).contains("StatusBarWindow") }
-            && FileTransfer.shared.progress == nil
+            // One that waits for an absent phone is kept over a restart.
+            && FileTransfer.shared.progress?.waiting != false
             && !ScreenMirror.shared.inUse
             && AppState.shared.pairing == nil
             && !BluetoothCalls.shared.active && !BluetoothCalls.shared.incoming

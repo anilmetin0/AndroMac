@@ -148,7 +148,7 @@ struct NowPlaying: View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
             // The cover steps back while the music is paused, as in Music.
             .scaleEffect(media.playing ? 1 : 0.9)
-            .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: media.playing)
+            .animation(reduceMotion ? nil : .bouncy(duration: 0.45), value: media.playing)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 

@@ -45,14 +45,13 @@ struct DeviceList: View {
         state.devices.first { $0.id == device.id }
     }
 
-    /// Up to three phones: segments under a glass thumb that can be held and dragged across them,
-    /// as the system's own on macOS 26. More would not fit a readable name, so they become a menu.
+    /// Up to three phones: the system's tabs, whose glass can be held and dragged across them, as in
+    /// Activity Monitor. More would not fit a readable name, so they become a menu.
     @ViewBuilder
     private func switcher(_ paired: [PairedDevice], selected: PairedDevice?) -> some View {
-        // The segmented picker snaps between phones even on macOS 27. Keep the lens under
-        // the pointer and commit the new device only when the user releases it.
+        let selection = Binding(get: { selected?.id ?? "" }, set: { select($0) })
         if paired.count > 3 {
-            Picker("Phone", selection: Binding(get: { selected?.id ?? "" }, set: { select($0) })) {
+            Picker("Phone", selection: selection) {
                 ForEach(paired) { device in
                     Text(DeviceCard.name(device, live(device))).tag(device.id)
                 }
@@ -60,14 +59,37 @@ struct DeviceList: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
+        } else if #available(macOS 27.0, *) {
+            Picker("Phone", selection: selection) {
+                ForEach(paired) { device in
+                    Text(Self.fitted(DeviceCard.name(device, live(device)), phones: paired.count)).tag(device.id)
+                }
+            }
+            .labelsHidden()
+            .tabs()
+            .controlSize(.large)
+            .buttonSizing(.flexible)
         } else {
             PhoneSwitcher(phones: paired.map { ($0.id, DeviceCard.name($0, live($0))) },
                           selected: selected?.id ?? "", select: select)
         }
     }
+
+    /// The system's tabs grow with their longest name, past the panel's edge, instead of shortening it.
+    private static func fitted(_ name: String, phones: Int) -> String {
+        let room = (Theme.panelWidth - 2 * Theme.panelInset) / CGFloat(phones) - 26
+        func fits(_ text: String) -> Bool {
+            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize(for: .large))]).width <= room
+        }
+        guard !fits(name) else { return name }
+        return (1..<name.count).lazy.map { cut in
+            let kept = name.count - cut
+            return name.prefix((kept + 1) / 2) + "…" + name.suffix(kept / 2)
+        }.first(where: fits) ?? "…"
+    }
 }
 
-/// The phone segments. The thumb follows the pointer while it is held, then settles on the phone
+/// The phone segments before macOS 27. The thumb follows the pointer while it is held, then settles on the phone
 /// under it; a click on a name moves it there. Only the release changes the phone below, so a
 /// drag across does not flash every card on the way.
 private struct PhoneSwitcher: View {
@@ -308,7 +330,7 @@ struct DeviceCard: View {
             .buttonStyle(.plain)
             .padding(.vertical, -Theme.highlightBleed)
             // The address only on hover: it tells two phones apart without crowding the line.
-            .help(address.map { Text("Open this phone") + Text(verbatim: " · \($0)") } ?? Text("Open this phone"))
+            .help(address.map { Text(verbatim: "\(String(localized: "Open this phone")) · \($0)") } ?? Text("Open this phone"))
             .accessibilityElement(children: .combine)
             // Settings one click away, beside More, as the gear in a System Settings pane.
             HStack(spacing: 0) {

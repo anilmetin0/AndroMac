@@ -34,6 +34,8 @@ enum Theme {
         static let hover = Animation.easeInOut(duration: 0.12)
         /// A control that changes size or place.
         static let move = Animation.snappy(duration: 0.24)
+        /// × opening into its word: glass that gives a little at the end.
+        static let pill = Animation.spring(duration: 0.32, bounce: 0.22)
         /// Rows and sections that open, close or leave.
         static let unfold = Animation.spring(duration: 0.28, bounce: 0.05)
     }
@@ -107,6 +109,8 @@ enum Theme {
     /// A row under the pointer: the system fill, which lifts the dark panel by 20 levels as the
     /// Battery menu's highlight does. A vibrant `.primary.opacity(0.1)` was washed out to 4.
     static let hover = Color(nsColor: .systemFill)
+    /// A key of the keypad or of a call where it is not glass.
+    static let key = Color(nsColor: .tertiarySystemFill)
     /// The window content inset.
     static let inset: CGFloat = Space.medium
     /// The menu bar panel's inset: every row starts this far from the edge, on all four sides.
@@ -137,6 +141,16 @@ extension View {
             }
         } else {
             safeAreaInset(edge: .top, spacing: 0) { bar().frame(maxWidth: .infinity).background(.bar) }
+        }
+    }
+
+    /// Segments that switch what is shown below them. Values in Settings stay `.segmented`.
+    @ViewBuilder
+    func tabs() -> some View {
+        if #available(macOS 27.0, *) {
+            pickerStyle(.tabs).buttonBorderShape(.capsule)
+        } else {
+            pickerStyle(.segmented)
         }
     }
 
@@ -171,7 +185,7 @@ extension View {
     /// The plain colour, not `.fill.quaternary`: that one blends with the window's material, and
     /// under a mask, as while a row is swiped, it has none behind it and turned black.
     func contentSurface<S: Shape>(in shape: S) -> some View {
-        background(Color(nsColor: .quaternarySystemFill), in: shape)
+        background(ContentSurface(shape: shape))
     }
 
     /// A surface in Liquid Glass on 26+; a thin material with a hairline before it. `tint` colours
@@ -187,6 +201,49 @@ extension View {
                 .background(tint.map { AnyShapeStyle($0.opacity(0.25)) } ?? AnyShapeStyle(.thinMaterial), in: shape)
                 .overlay(shape.stroke(Color.primary.opacity(0.08), lineWidth: 1))
         }
+    }
+}
+
+/// A key of the keypad or of a call: the system's glass button on 26+, which lights up and swells
+/// under the press. `flat` where glass would lie on glass (the island).
+struct GlassKey<Label: View>: View {
+    let shape: ButtonBorderShape
+    var flat = false
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        if #available(macOS 26.0, *), !flat {
+            // The style adds 4 points around its label.
+            Button(action: action) { label.padding(-4) }
+                .buttonStyle(.glass)
+                .buttonBorderShape(shape)
+        } else {
+            Button(action: action) {
+                label.background(shape.fill(Theme.key)).contentShape(shape)
+            }
+            .buttonStyle(PressDown())
+        }
+    }
+}
+
+extension View {
+    /// Several pieces of glass drawn together, as Apple asks for them; none melts into its neighbour.
+    @ViewBuilder
+    func glassGroup() -> some View {
+        if #available(macOS 26.0, *) { GlassEffectContainer(spacing: 0) { self } } else { self }
+    }
+}
+
+/// Edged when Increase Contrast is on, as the system then edges its glass.
+struct ContentSurface<S: Shape>: View {
+    let shape: S
+    var fill = Color(nsColor: .quaternarySystemFill)
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        shape.fill(fill)
+        if contrast == .increased { shape.stroke(.primary.opacity(0.5), lineWidth: 1) }
     }
 }
 
@@ -558,8 +615,7 @@ private struct PanelSketch: View {
     let wide: Bool
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 0.98), Color(red: 0.35, green: 0.55, blue: 0.9)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Desktop.colors(dark: false)
             Rectangle().fill(.white.opacity(0.55)).frame(height: 4)
             HStack(alignment: .top, spacing: 3) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -613,14 +669,21 @@ private struct PickerTile<Sketch: View>: View {
     }
 }
 
+/// The desktop behind the little pictures in the settings.
+enum Desktop {
+    static func colors(dark: Bool) -> LinearGradient {
+        LinearGradient(colors: dark ? [Color(red: 0.16, green: 0.2, blue: 0.45), Color(red: 0.08, green: 0.1, blue: 0.25)]
+                                    : [Color(red: 0.55, green: 0.75, blue: 0.98), Color(red: 0.35, green: 0.55, blue: 0.9)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
 /// A desktop with a small window on it, the window light or dark.
 private struct WindowSketch: View {
     let dark: Bool
     var body: some View {
         ZStack(alignment: .topLeading) {
-            LinearGradient(colors: dark ? [Color(red: 0.16, green: 0.2, blue: 0.45), Color(red: 0.08, green: 0.1, blue: 0.25)]
-                                        : [Color(red: 0.55, green: 0.75, blue: 0.98), Color(red: 0.35, green: 0.55, blue: 0.9)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Desktop.colors(dark: dark)
             RoundedRectangle(cornerRadius: 4, style: .continuous)
                 .fill(dark ? Color(white: 0.17) : .white)
                 .overlay(alignment: .topLeading) {

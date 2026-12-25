@@ -980,8 +980,8 @@ struct NotificationRow: View {
         .overlay(alignment: .topLeading) {
             if hovered || cornerHovered {
                 ClearCorner(all: stacked > 0 && !open, action: onRemove) { cornerHovered = $0 }
-                .offset(ClearCorner.corner)
-                .transition(.opacity)
+                    .transition(ClearCorner.pop)
+                    .offset(ClearCorner.corner)
             }
         }
         .contextMenu {
@@ -1013,7 +1013,7 @@ struct NotificationRow: View {
     /// A flat system fill, not glass: the card is content on the panel's own glass, and glass on
     /// glass read as a glossy white pill in light mode. A shade stronger under the pointer.
     private func card(_ fill: Color) -> some View {
-        RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous).fill(fill)
+        ContentSurface(shape: RoundedRectangle(cornerRadius: Self.cardRadius, style: .continuous), fill: fill)
     }
 
     /// One click unfolds the row and the next folds it, however quick: copying has its own button.
@@ -1115,7 +1115,7 @@ struct NotificationRow: View {
             if let quickAction {
                 NotificationActions(entry: entry, lines: [[quickAction]])
             } else if let link = layout.link {
-                Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
+                OpenLinkButton(url: link)
             } else {
                 // The phone no longer has it, so nothing can be done there any more.
                 copyText
@@ -1145,9 +1145,7 @@ struct NotificationRow: View {
     private var ownActions: some View {
         HStack(spacing: Theme.Space.tight) {
             copyText
-            if let link = layout.link {
-                Button("Open link") { NSWorkspace.shared.open(link) }.cardAction().help(link.absoluteString)
-            }
+            if let link = layout.link { OpenLinkButton(url: link) }
         }
         .frame(height: NotificationActions.rowHeight)
     }
@@ -1477,13 +1475,10 @@ struct NotificationAppMenu: View {
                     Button("Unmute", systemImage: "bell") { modes.mute(pkg, until: nil) }
                 } else {
                     Button("Mute for 1 Hour", systemImage: "clock") { modes.mute(pkg, until: Date().addingTimeInterval(3600)) }
-                    Button("Mute for Today", systemImage: "calendar") {
-                        let calendar = Calendar.current
-                        modes.mute(pkg, until: calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())))
-                    }
+                    Button("Mute for Today", systemImage: "calendar") { modes.mute(pkg, until: AppModes.endOfToday) }
                 }
                 Toggle("Deliver Quietly", systemImage: "speaker.slash", isOn: Binding(
-                    get: { modes.quiet.contains(pkg) }, set: { modes.setQuiet($0, for: pkg) }
+                    get: { modes.alert(of: pkg) == .quiet }, set: { modes.setAlert($0 ? .quiet : .banner, for: pkg) }
                 ))
                 if modes.showsBanner(pkg) {
                     Button("Turn Off", systemImage: "bell.slash") { modes.setBanner(false, for: pkg) }
@@ -1495,7 +1490,10 @@ struct NotificationAppMenu: View {
         Divider()
         Button("Clear", systemImage: "trash", action: onClear)
         Divider()
-        Button("Notification Settings…", systemImage: "gearshape") { AppState.shared.showMainWindow(.appNotifications) }
+        Button("Notification Settings…", systemImage: "gearshape") {
+            AppState.shared.focusedDeviceID = entry.peer       // its page is about one phone
+            AppState.shared.showMainWindow(entry.pkg.isEmpty ? .appNotifications : .appNotification(entry.pkg))
+        }
     }
 }
 
@@ -1644,22 +1642,22 @@ struct ClearCorner: View {
             .frame(width: hovered ? nil : 20, alignment: Alignment(horizontal: pinned, vertical: .center))
             .foregroundStyle(hovered ? .primary : .secondary)
             .clearPill()
-            // The word shows as the pill opens, not beside it.
-            .clipShape(Capsule())
             // A bigger target than the glyph.
             .padding(.horizontal, Self.reach)
             .padding(.vertical, 3)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressDown())
         .onHover { hovered = $0; onHover($0) }
-        .animation(reduceMotion ? nil : Theme.Motion.move, value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.pill, value: hovered)
         .help(title)
         .accessibilityLabel(title)
     }
 
     /// How far the target reaches past the pill on either side.
     static let reach: CGFloat = 4
+    /// It comes out of the card's corner and goes back into it.
+    static let pop = AnyTransition.scale(scale: 0.5).combined(with: .opacity)
 }
 
 /// The rest of a closed stack, set behind its top card: the edges of the cards under it, narrower
@@ -1761,7 +1759,6 @@ struct FoldAndClear: View {
                 }
                 .frame(width: clearing ? 20 : nil, alignment: .trailing)
                 .clearPill()
-                .clipShape(Capsule())
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -1771,18 +1768,22 @@ struct FoldAndClear: View {
                 // The pill's own edge on the cards' edge below it.
                 .padding(.trailing, -ClearCorner.reach)
         }
-        .animation(reduceMotion ? nil : Theme.Motion.move, value: clearing)
+        .animation(reduceMotion ? nil : Theme.Motion.pill, value: clearing)
     }
 }
 
-/// A pill's glyph and its word in one place: one is gone before the other comes, never both at once.
+/// A pill's glyph and its word in one place, changed as the system's blurReplace does: one goes out of
+/// focus as the other comes into it. Not that transition itself, which takes the views out and lays them
+/// out again on the way.
 private struct TakingTurns: ViewModifier {
     let shown: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content.opacity(shown ? 1 : 0)
-            .animation(reduceMotion ? nil : shown ? .easeIn(duration: 0.14).delay(0.08) : .easeOut(duration: 0.08), value: shown)
+            .blur(radius: shown || reduceMotion ? 0 : 4)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.8)
+            .animation(reduceMotion ? nil : shown ? .smooth(duration: 0.24).delay(0.05) : .smooth(duration: 0.14), value: shown)
     }
 }
 
@@ -1796,11 +1797,9 @@ extension View {
         font(.system(size: 11, weight: .medium))
             .foregroundStyle(.secondary)
             .frame(minWidth: 20, minHeight: 20, maxHeight: 20)
-            // A shade lighter than what is under it, as in Notification Center.
-            .background(.primary.opacity(0.08), in: Capsule())
-            .background(.regularMaterial, in: Capsule())
-            // A word that is still wider than its capsule stays inside it.
+            // The word shows as the pill opens, not beside it.
             .clipShape(Capsule())
-            .overlay { Capsule().strokeBorder(.primary.opacity(0.1), lineWidth: 0.5) }
+            // Glass, as in Notification Center: it follows the transparency chosen in System Settings.
+            .glassSurface(in: Capsule())
     }
 }

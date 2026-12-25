@@ -72,7 +72,7 @@ struct HistoryList: View {
     @Binding var query: String
     @State private var highlighted: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.appearsActive) private var active
     /// The app the list is narrowed to; nil is every app.
     @State private var app: String?
     /// The stacks opened with a click, as in the panel. A closed one shows its newest card.
@@ -179,8 +179,8 @@ struct HistoryList: View {
         // Seen while the window is in front; behind another app the sidebar goes on counting.
         // Its last notification is gone: All is the marked chip again.
         .onChange(of: options) { _, now in if let app, !now.contains(app) { self.app = nil } }
-        .onChange(of: activeState == .inactive ? -1 : history.unseen, initial: true) {
-            if activeState != .inactive { history.markSeen() }
+        .onChange(of: active ? history.unseen : -1, initial: true) {
+            if active { history.markSeen() }
         }
         .onDisappear { history.endSearch() }
         // A count says something only while a search narrows the list.
@@ -206,7 +206,6 @@ struct HistoryList: View {
         }
     }
 
-    /// Filters stay in the content layer below the window toolbar.
     private func chips(_ apps: [String]) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: Theme.Space.small) {
@@ -215,6 +214,7 @@ struct HistoryList: View {
                     chip(name, selected: app == name) { app = name }
                 }
             }
+            .glassGroup()
             .padding(.horizontal, Theme.pageInset)
         }
         .scrollIndicators(.never)
@@ -227,17 +227,29 @@ struct HistoryList: View {
 
     @ViewBuilder
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(verbatim: title)
-                .font(Theme.Font.label.weight(.medium))
-                .lineLimit(1)
-                .frame(maxWidth: Self.chipLabelWidth, minHeight: Theme.Size.sectionTitle)
-                .padding(.horizontal, Theme.Space.medium)
-                .background(selected ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: Capsule())
-                .overlay { if selected { Capsule().strokeBorder(.tint) } }
-                .contentShape(Capsule())
+        let label = Text(verbatim: title)
+            .font(Theme.Font.label.weight(.medium))
+            .lineLimit(1)
+            .frame(maxWidth: Self.chipLabelWidth)
+        Group {
+            if #available(macOS 26.1, *) {
+                Button(action: action) { label.padding(.horizontal, Theme.Space.tight) }
+                    .buttonStyle(.glass(selected ? .regular.tint(Color.accentColor.opacity(0.35)) : .regular))
+                    .buttonBorderShape(.capsule)
+                    // Tinted glass loses its colour in a window behind others.
+                    .overlay { if selected { Capsule().strokeBorder(.tint).allowsHitTesting(false) } }
+            } else {
+                Button(action: action) {
+                    label
+                        .frame(minHeight: Theme.Size.sectionTitle)
+                        .padding(.horizontal, Theme.Space.medium)
+                        .background(selected ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: Capsule())
+                        .overlay { if selected { Capsule().strokeBorder(.tint) } }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
         }
-        .buttonStyle(.plain)
         .fixedSize(horizontal: true, vertical: false)
         .help(Text(verbatim: title))
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -298,6 +310,7 @@ struct HistoryRow: View, Equatable {
     var body: some View {
         let text = NotificationText.tidy(entry.text)
         let large = largePicture
+        let link = NotificationHistory.link(entry)
         let foldable = stacked == 0 && (large != nil || NotificationText.isLong(text, foldedLines: Self.foldedLines))
         HStack(alignment: .top, spacing: Theme.Space.medium) {
             AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
@@ -325,14 +338,15 @@ struct HistoryRow: View, Equatable {
                 }
                 .font(Theme.Font.label)
                 .foregroundStyle(Theme.detail)
-                HStack(alignment: .center, spacing: Theme.Space.medium) {
+                // The picture stays beside the title: in the middle of a long mail it hung in the air.
+                HStack(alignment: expanded ? .top : .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 if !entry.title.isEmpty {
                     Text(entry.title).font(.headline).lineLimit(2)
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
                 if !entry.text.isEmpty {
-                    Text(text)
+                    Text(link != nil && (expanded || !foldable && stacked == 0) ? WebLink.linked(text) : AttributedString(text))
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)
@@ -346,11 +360,17 @@ struct HistoryRow: View, Equatable {
                         .padding(.top, Theme.Space.small)
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
-                if stacked == 0, !entry.buttons.isEmpty { NotificationActions(entry: entry) }
+                if stacked == 0, !entry.buttons.isEmpty || code == nil && link != nil {
+                    HStack(spacing: Theme.Space.tight) {
+                        if !entry.buttons.isEmpty { NotificationActions(entry: entry) }
+                        if code == nil, let link {
+                            OpenLinkButton(url: link).padding(.top, Theme.Space.tight)
+                        }
+                    }
+                }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let code { CodeCopyPill(code: code, copied: copied, wide: true) { copy(code) } }
-                else if let link = NotificationHistory.link(entry) { OpenLinkButton(url: link) }
                 if entry.image != nil, large == nil {
                     NotificationPicture(entry: entry, size: Theme.Size.rowPicture)
                 } else if entry.image != nil, !expanded {
@@ -387,8 +407,8 @@ struct HistoryRow: View, Equatable {
         .overlay(alignment: .topLeading) {
             if hovered {
                 ClearCorner(all: stacked > 0, action: onRemove)
+                    .transition(ClearCorner.pop)
                     .offset(ClearCorner.corner)
-                    .transition(.opacity)
             }
         }
         .background { if stacked > 0 { StackEdges(count: stacked, radius: Theme.Radius.large).onTapGesture(perform: onOpenStack).transition(.opacity) } }

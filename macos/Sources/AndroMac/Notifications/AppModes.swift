@@ -18,25 +18,49 @@ final class AppModes: ObservableObject {
     static let shared = AppModes()
 
     enum Mode: Int, CaseIterable, Identifiable, Sendable {
-        case off = 0
-        case titleOnly = 1
+        // In the order they are offered, the most first.
         case full = 2
+        case titleOnly = 1
+        case off = 0
 
         var id: Int { rawValue }
 
         var label: String {
             switch self {
-            case .off: return String(localized: "Off")
-            case .titleOnly: return String(localized: "Title only")
-            case .full: return String(localized: "Full")
+            case .off: return String(localized: "Nothing")
+            case .titleOnly: return String(localized: "App name only")
+            case .full: return String(localized: "Everything")
             }
         }
 
-        var symbol: String {
+        var meaning: String {
             switch self {
-            case .off: return "bell.slash"
-            case .titleOnly: return "eye.slash"
-            case .full: return "bell"
+            case .off: return String(localized: "This app’s notifications stay on the phone")
+            case .titleOnly: return String(localized: "You see that something came. What it says stays on the phone")
+            case .full: return String(localized: "Title, text, picture and buttons")
+            }
+        }
+    }
+
+    /// How a notification shows up on this Mac, Notification Center's three ways.
+    enum Alert: CaseIterable, Identifiable {
+        case banner, quiet, none
+
+        var id: Self { self }
+
+        var label: String {
+            switch self {
+            case .banner: return String(localized: "Banner")
+            case .quiet: return String(localized: "Quietly")
+            case .none: return String(localized: "No alert")
+            }
+        }
+
+        var meaning: String {
+            switch self {
+            case .banner: return String(localized: "Appears in the corner of the screen, with a sound")
+            case .quiet: return String(localized: "Goes to Notification Center without a banner or a sound")
+            case .none: return String(localized: "Only in AndroMac, if it is kept in the history")
             }
         }
     }
@@ -109,6 +133,43 @@ final class AppModes: ObservableObject {
     /// notification still goes to the list and the history.
     func isQuiet(_ pkg: String) -> Bool {
         quiet.contains(pkg) || (mutedUntil[pkg].map { $0 > Date() } ?? false)
+    }
+
+    /// Each app's own sound; an app without one has the sound of all notifications.
+    @Published private(set) var sounds = Store.shared.appSounds
+
+    func setSound(_ name: String, for pkg: String) {
+        sounds[pkg] = name.isEmpty ? nil : name
+        Store.shared.appSounds = sounds
+    }
+
+    func mode(of app: App) -> Binding<Mode> {
+        Binding(get: { app.mode }, set: { self.set($0, for: app.pkg) })
+    }
+
+    func alert(of pkg: String) -> Alert { !showsBanner(pkg) ? .none : quiet.contains(pkg) ? .quiet : .banner }
+
+    func setAlert(_ alert: Alert, for pkg: String) {
+        setBanner(alert != .none, for: pkg)
+        setQuiet(alert == .quiet, for: pkg)
+    }
+
+    func history(of pkg: String) -> Binding<Bool> {
+        Binding(get: { self.keepsHistory(pkg) }, set: { self.setHistory($0, for: pkg) })
+    }
+
+    /// What is set for an app, in one line.
+    func summary(_ app: App) -> String {
+        guard app.mode != .off else { return String(localized: "Nothing is sent") }
+        var parts = [app.mode.label, alert(of: app.pkg).label]
+        if !keepsHistory(app.pkg) { parts.append(String(localized: "No history")) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Where "Mute for Today" ends.
+    static var endOfToday: Date {
+        let calendar = Calendar.current
+        return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())) ?? Date()
     }
 
     func isMuted(_ pkg: String) -> Bool { mutedUntil[pkg].map { $0 > Date() } ?? false }

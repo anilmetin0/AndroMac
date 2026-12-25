@@ -24,9 +24,10 @@ final class LiveActivities {
 
     /// The switch in Settings. What the phones sent is kept while it is off: a running timer is a
     /// single message, so nothing would bring it back when the switch is turned on again.
-    var enabled = Store.shared.syncLive { didSet { Store.shared.syncLive = enabled; draw(); SystemPlayer.shared.refresh() } }
+    var enabled: Bool { SharedSettings.shared[.live] }
+    func switched() { draw(); SystemPlayer.shared.refresh() }
     /// Off keeps them in the panel only.
-    var inMenuBar = Store.shared.liveInMenuBar { didSet { Store.shared.liveInMenuBar = inMenuBar; draw(); SystemPlayer.shared.refresh() } }
+    var inMenuBar = Store.shared.liveInMenuBar { didSet { Store.shared.liveInMenuBar = inMenuBar; switched() } }
     /// Every app that has shown one, by package, and the ones switched off in Settings.
     private(set) var apps = Store.shared.liveApps { didSet { Store.shared.liveApps = apps } }
     var off = Store.shared.liveOff { didSet { Store.shared.liveOff = off; draw() } }
@@ -52,7 +53,7 @@ final class LiveActivities {
         let title: String
         let art: Data?
     }
-    var musicOn = Store.shared.liveMusic { didSet { Store.shared.liveMusic = musicOn; draw(); SystemPlayer.shared.refresh() } }
+    var musicOn = Store.shared.liveMusic { didSet { Store.shared.liveMusic = musicOn; switched() } }
     private var playing: Music?
     private var musicHidden = false
     /// From macOS 27.3 the menu bar has a capsule of its own for what plays (`SystemPlayer`).
@@ -150,6 +151,10 @@ final class LiveActivities {
             if all.count(where: { $0.peer == peer }) > Self.perPhone,
                let last = all.lastIndex(where: { $0.peer == peer }) { hidden.remove(all.remove(at: last).id) }
             if !DemoMode.isOn { _ = IconCache.shared.cachedURLOrRequest(activity.pkg, from: peer) }
+            // It may have begun as an ordinary notification ("Order received"). A ringing call stays one too.
+            if activity.call == nil, items.contains(where: { $0.id == item.id }) {
+                NotificationMirror.shared.remove(activity.id, from: peer)
+            }
         }
         if activity.call == .ongoing, let start = callStart { BluetoothCalls.shared.began(start) }
         draw()
@@ -254,6 +259,10 @@ private struct LiveCapsule {
             && second === other.second && more == other.more
     }
 
+    /// A name or an app's own words longer than this end in "…": the menu bar has other things in it.
+    private static let textRoom: CGFloat = 72
+    /// Open it holds only the arrow, in a capsule as wide as the Mac's own.
+    private static let openWidth: CGFloat = 59
     /// The progress ring's outer width.
     private static let ring: CGFloat = 12.5
 
@@ -267,7 +276,7 @@ private struct LiveCapsule {
         let icon = Self.inset + Self.side
         if wave { return icon + Self.gap + 16 + 7 }
         if progress != nil { return icon + Self.gap + Self.ring / 2 + Self.height / 2 }
-        if !text.isEmpty { return icon + Self.gap + ceil(Self.string(text, 13, .white).size().width) + 8 }
+        if !text.isEmpty { return icon + Self.gap + min(ceil(Self.string(text, 13, .white).size().width), Self.textRoom) + 8 }
         return Self.height
     }
 
@@ -275,7 +284,10 @@ private struct LiveCapsule {
         let height = Self.height, main = mainWidth
         let extra = !both ? 0
             : second != nil ? height : max(height, ceil(Self.string(more, 11, .white).size().width) + 10)
-        let size = NSSize(width: main + (extra > 0 ? (4 + extra) * joined : 0), height: height)
+        let beside = extra > 0 ? (4 + extra) * joined : 0
+        let size = NSSize(width: main + beside, height: height)
+        // Narrower while it is open, about the middle: the menu bar around it stays still.
+        let width = main - max(main - Self.openWidth, 0) * open, start = (main - width) / 2
         return NSImage(size: size, flipped: false) { [self] rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             func layer(_ alpha: CGFloat, scale: CGFloat, about middle: CGPoint, _ draw: () -> Void) {
@@ -295,20 +307,20 @@ private struct LiveCapsule {
                     // A drop leaving the main capsule: whole all the way, hidden only where that one covers it.
                     context.saveGState()
                     let outside = NSBezierPath(rect: rect)
-                    outside.append(NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: main, height: height), xRadius: height / 2, yRadius: height / 2))
+                    outside.append(NSBezierPath(roundedRect: NSRect(x: start, y: 0, width: width, height: height), xRadius: height / 2, yRadius: height / 2))
                     outside.windingRule = .evenOdd
                     outside.addClip()
-                    self.bubble(in: NSRect(x: main + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height))
+                    self.bubble(in: NSRect(x: start + width + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height))
                     context.restoreGState()
                 }
-                let box = NSRect(x: 0, y: 0, width: main, height: height)
+                let box = NSRect(x: start, y: 0, width: width, height: height)
                 NSColor.black.withAlphaComponent(0.75 * (1 - open)).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
                 NSColor.labelColor.withAlphaComponent(0.14 * open).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
                 let middle = CGPoint(x: box.midX, y: box.midY)
                 // One after the other: the arrow never lies over the text.
-                layer(1 - 2 * open, scale: 1 - 0.3 * open, about: middle) { content(in: box) }
+                layer(1 - 2 * open, scale: 1 - 0.3 * open, about: middle) { content(in: NSRect(x: 0, y: 0, width: main, height: height)) }
                 layer(2 * open - 1, scale: 0.7 + 0.3 * open, about: middle) {
                     Self.symbol("chevron.up", .labelColor, centeredIn: box)
                 }
@@ -347,7 +359,9 @@ private struct LiveCapsule {
             }
         } else if !text.isEmpty {
             let label = Self.string(text, 13, call ? .systemGreen : timed ? Self.orange : .white)
-            label.draw(at: NSPoint(x: x, y: (box.height - label.size().height) / 2))
+            let height = label.size().height
+            label.draw(with: NSRect(x: x, y: (box.height - height) / 2, width: Self.textRoom, height: height),
+                       options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
         }
     }
 
@@ -376,7 +390,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     private var item: NSStatusItem?
     private var face = LiveCapsule()
-    private var motions: [PartialKeyPath<LiveCapsule>: Task<Void, Never>] = [:]
+    private var motions: [WritableKeyPath<LiveCapsule, CGFloat>: Motion] = [:]
+    private var link: CADisplayLink?
     /// The small capsule is on its way back behind the main one, with what it held.
     private var parting = false
     private let island = IslandState()
@@ -390,24 +405,69 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     private static var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
-    /// The capsule's own motion, a picture per frame and only for these few hundred milliseconds.
-    private func move(_ part: WritableKeyPath<LiveCapsule, CGFloat>, to end: CGFloat, then: @escaping () -> Void = {}) {
-        motions[part]?.cancel()
-        let start = face[keyPath: part], begun = ContinuousClock.now
-        guard start != end, !Self.still else { face[keyPath: part] = end; draw(); return then() }
-        // As often as the display it is on draws: 120 times a second on a ProMotion screen.
-        let frame = Duration.seconds(1 / Double(item?.button?.window?.screen?.maximumFramesPerSecond ?? 60))
-        motions[part] = Task {
-            while true {
-                let t = min((ContinuousClock.now - begun) / .milliseconds(280), 1)
-                face[keyPath: part] = start + (end - start) * t * t * (3 - 2 * t)      // ease in and out
-                draw()
-                if t == 1 { break }
-                try? await Task.sleep(for: frame, tolerance: .zero)
-                if Task.isCancelled { return }
-            }
-            then()
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(settle), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    }
+
+    /// A part of the capsule on its way. Turned round halfway it keeps its speed, as every SwiftUI spring does.
+    private struct Motion {
+        static let spring = Spring(duration: 0.28)
+        let start, end, speed: CGFloat
+        let then: () -> Void
+        /// Its first frame, not the moment it was asked for: a busy main thread cut its beginning off.
+        var begun: CFTimeInterval?
+
+        private func passed(_ time: CFTimeInterval) -> TimeInterval { max(time - (begun ?? time), 0) }
+        func value(at time: CFTimeInterval) -> CGFloat {
+            min(max(start + Self.spring.value(target: end - start, initialVelocity: speed, time: passed(time)), 0), 1)
         }
+        func speed(at time: CFTimeInterval) -> CGFloat {
+            Self.spring.velocity(target: end - start, initialVelocity: speed, time: passed(time))
+        }
+        func over(at time: CFTimeInterval) -> Bool { passed(time) >= Self.spring.duration && abs(value(at: time) - end) < 0.005 }
+    }
+
+    /// The capsule's own motion: a picture per frame of the display it is on, and only until it is there.
+    private func move(_ part: WritableKeyPath<LiveCapsule, CGFloat>, to end: CGFloat, then: @escaping () -> Void = {}) {
+        let now = CACurrentMediaTime(), start = face[keyPath: part]
+        let speed = motions.removeValue(forKey: part)?.speed(at: now) ?? 0
+        // The screen's link, not the button's: the menu bar is drawn by another process. It rests while
+        // the display sleeps, where nobody would see the way there.
+        guard start != end, !Self.still, CGDisplayIsAsleep(CGMainDisplayID()) == 0,
+              let screen = item?.button?.window?.screen ?? NSScreen.main else {
+            face[keyPath: part] = end
+            draw()
+            return then()
+        }
+        motions[part] = Motion(start: start, end: end, speed: speed, then: then)
+        guard link == nil else { return }
+        link = screen.displayLink(target: self, selector: #selector(step))
+        link?.add(to: .main, forMode: .common)
+    }
+
+    @objc private func step(_ sender: CADisplayLink) {
+        let time = sender.targetTimestamp
+        for part in motions.keys where motions[part]?.begun == nil { motions[part]?.begun = time }
+        let over = motions.filter { $0.value.over(at: time) }
+        for (part, motion) in motions { face[keyPath: part] = over[part] == nil ? motion.value(at: time) : motion.end }
+        draw()
+        over.keys.forEach { motions[$0] = nil }
+        over.values.forEach { $0.then() }
+        if motions.isEmpty { link?.invalidate(); link = nil }
+    }
+
+    /// Straight to the end: a display that is unplugged takes its link with it, which then never fires again.
+    @objc private func settle() {
+        guard link != nil else { return }
+        link?.invalidate()
+        link = nil
+        let left = motions
+        motions = [:]
+        for (part, motion) in left { face[keyPath: part] = motion.end }
+        draw()
+        left.values.forEach { $0.then() }
     }
 
     private func draw() { item?.button?.image = face.image }
@@ -417,11 +477,11 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         if let call {
             var next = LiveCapsule()
             next.call = true
-            next.text = call.label(at: Date())
+            next.text = call.ringing && !call.name.isEmpty ? call.name : call.label(at: Date())
             let others = shown.count + (music == nil ? 0 : 1)
             next.second = others != 1 ? nil : cover ?? shown.first.flatMap { IconCache.shared.image(for: $0.activity.pkg) }
             next.more = others > 0 ? "+\(others)" : ""
-            return put(next, name: call.name)
+            return put(next, name: call.ringing ? String(localized: "Incoming call") + ": " + call.name : call.name)
         }
         guard let activity = shown.first?.activity else {
             guard let music else { return leave() }
@@ -431,7 +491,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             return put(next, name: music.title)
         }
         var next = LiveCapsule()
-        next.text = activity.label(at: Date())
+        let who = activity.title.isEmpty ? activity.app : activity.title
+        // Who is calling fits where "Incoming call" did not; the island under it says the rest.
+        next.text = activity.call == .ringing && !who.isEmpty ? who : activity.label(at: Date())
         next.call = activity.call != nil
         next.timed = activity.timer != nil && !next.call
         next.progress = activity.timer == nil && activity.short.isEmpty ? activity.progress : nil
@@ -441,7 +503,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         next.second = others != 1 ? nil : music != nil ? cover
             : shown[1].activity.pkg != activity.pkg ? IconCache.shared.image(for: shown[1].activity.pkg) : nil
         next.more = others > 0 ? "+\(others)" : ""
-        put(next, name: activity.title.isEmpty ? activity.app : "\(activity.app): \(activity.title)")
+        put(next, name: activity.call == .ringing ? String(localized: "Incoming call") + ": " + who
+            : activity.title.isEmpty ? activity.app : "\(activity.app): \(activity.title)")
     }
 
     private func put(_ content: LiveCapsule, name: String) {
@@ -501,28 +564,34 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         item.autosaveName = "live"
         guard let button = item.button else { return item }
         button.imagePosition = .imageOnly
-        button.target = self
-        button.action = #selector(clicked)
-        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         (button.cell as? NSButtonCell)?.highlightsBy = []       // the capsule is its own highlight
+        if #available(macOS 27, *) {
+            // The menu bar there says itself when the island is asked for, by the pointer or the
+            // keyboard, and when it is to go.
+            item.expandedInterfaceDelegate = self
+        } else {
+            button.target = self
+            button.action = #selector(clicked)
+        }
+        let secondary = NSClickGestureRecognizer(target: self, action: #selector(menu))
+        secondary.buttonMask = 0x2
+        button.addGestureRecognizer(secondary)
         return item
     }
 
-    @objc private func clicked() {
+    @objc private func menu() {
         guard let button = item?.button else { return }
-        if NSApp.currentEvent?.type == .rightMouseUp {
-            close()
-            let menu = NSMenu()
-            menu.addItem(withTitle: String(localized: "Hide"), action: #selector(hide), keyEquivalent: "").target = self
-            menu.items[0].showSymbol("eye.slash")
-            menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: "").target = self
-            menu.items[1].showSymbol("gearshape")
-            menu.drop(under: button)
-        } else if panel != nil {
-            close()
-        } else {
-            open()
-        }
+        close()
+        let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Hide"), action: #selector(hide), keyEquivalent: "").target = self
+        menu.items[0].showSymbol("eye.slash")
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: "").target = self
+        menu.items[1].showSymbol("gearshape")
+        menu.drop(under: button)
+    }
+
+    @objc private func clicked() {
+        if panel != nil { close() } else { open() }
     }
 
     // MARK: The island
@@ -553,7 +622,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         // The panel is clear, and reaches from the capsule's own place in the menu bar to the bottom of
         // the screen: the island comes out of the capsule and goes back into it.
         let width = Theme.panelWidth + 2 * LiveCards.margin
-        let x = min(max(capsule.midX - width / 2, screen.minX + Theme.Space.small - LiveCards.margin),
+        // The arrow's middle, not the item's: that one also has the small capsule beside it.
+        let middle = capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2
+        let x = min(max(middle - width / 2, screen.minX + Theme.Space.small - LiveCards.margin),
                     screen.maxX - width - Theme.Space.small + LiveCards.margin)
         let top = min(capsule.minY, screen.maxY)
         let panel = Island(contentRect: NSRect(x: x, y: screen.minY, width: width, height: capsule.maxY - screen.minY),
@@ -570,7 +641,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         island.open = false
         island.start = CGSize(width: face.mainWidth, height: LiveCapsule.height)
         island.top = capsule.maxY - top + Theme.Space.hair
-        island.offset = CGSize(width: capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2 - (x + width / 2),
+        island.offset = CGSize(width: middle - (x + width / 2),
                                height: (capsule.height - LiveCapsule.height) / 2 - island.top)
         let host = NSHostingView(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
         host.sizingOptions = []
@@ -594,7 +665,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             // A frame later: opened in the same update as the measuring, it took that one's animation.
             if new { try? await Task.sleep(for: .milliseconds(16)) }
             if Task.isCancelled { return }
-            withAnimation(Self.still ? nil : .spring(duration: 0.34, bounce: 0.18)) { island.open = true }
+            withAnimation(Self.still ? nil : .snappy(duration: 0.34)) { island.open = true }
             try? await Task.sleep(for: .milliseconds(500))
             if !Task.isCancelled { island.settled = true }
         }
@@ -607,6 +678,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         outside = nil
         panel.delegate = nil
         panel.ignoresMouseEvents = true
+        if #available(macOS 27, *) { item?.expandedInterfaceSession?.cancel() }
         move(\.open, to: 0)
         island.settled = false
         withAnimation(Self.still ? nil : .smooth(duration: 0.24)) { island.open = false }
@@ -637,6 +709,19 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
 
     @objc private func hide() { LiveActivities.shared.hide() }
     @objc private func settings() { AppState.shared.showMainWindow(.setting(.live)) }
+}
+
+@available(macOS 27, *)
+extension LiveMenuItem: @MainActor NSStatusItemExpandedInterfaceDelegate {
+    func statusItem(_ statusItem: NSStatusItem, didBegin session: NSStatusItemExpandedInterfaceSession) {
+        // A secondary click begins one too, around its menu. One that opened by itself has no session,
+        // so the click that closes it begins one.
+        if NSEvent.pressedMouseButtons & 0x2 != 0 { return session.cancel() }
+        clicked()
+        if panel == nil { session.cancel() }
+    }
+
+    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) { close() }
 }
 
 private extension Color {

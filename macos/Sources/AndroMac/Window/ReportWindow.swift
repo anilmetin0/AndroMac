@@ -36,7 +36,7 @@ enum ReportWindow {
     /// Writes the report into Downloads.
     static func save() async throws -> URL {
         let state = AppState.shared, phones = Store.shared.pairedDevices
-        let names = [NSUserName(), NSFullUserName(), Host.current().localizedName ?? "", ProcessInfo.processInfo.hostName]
+        let names = [NSUserName(), NSFullUserName(), Store.computerName ?? "", ProcessInfo.processInfo.hostName]
             + phones.map(\.name) + state.devices.map(\.name)
         let link = switch state.status {
         case .stopped: "stopped"

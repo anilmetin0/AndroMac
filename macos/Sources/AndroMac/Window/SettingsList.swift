@@ -32,9 +32,7 @@ struct SettingsList: View {
     let section: SettingsSection
     @State private var fileTransfer = Store.shared.fileTransfer
     @State private var fileAutoAccept = Store.shared.fileAutoAccept
-    @State private var syncBattery = Store.shared.syncBattery
-    @State private var syncClipboard = Store.shared.syncClipboard
-    @State private var syncNotifications = Store.shared.syncNotifications
+    private let shared = SharedSettings.shared
     @State private var openSharedLinks = Store.shared.openSharedLinks
     @State private var quietInMeetings = Store.shared.quietInMeetings
     @State private var shareFocus = Store.shared.shareFocus
@@ -188,12 +186,8 @@ struct SettingsList: View {
 
     private var clipboard: some View {
         Section {
-            Toggle(isOn: $syncClipboard) {
+            Toggle(isOn: shared.binding(.clipboard)) {
                 SettingLabel(symbol: "doc.on.clipboard", title: String(localized: "Sync clipboard"))
-            }
-            .onChange(of: syncClipboard) { _, v in
-                Store.shared.syncClipboard = v
-                Task { await ClipboardWatcher.shared.refresh() }
             }
             VStack(alignment: .leading, spacing: Theme.Space.tight) {
                 SettingLabel(symbol: "paperplane", title: String(localized: "Send to phone"))
@@ -204,7 +198,7 @@ struct SettingsList: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            .disabled(!syncClipboard)
+            .disabled(!shared[.clipboard])
             .onChange(of: clipboardAutoSend) { _, v in
                 Store.shared.clipboardAutoSend = v
                 Task { await ClipboardWatcher.shared.refresh() }
@@ -213,20 +207,20 @@ struct SettingsList: View {
             Toggle(isOn: $clipboardSkipSensitive) {
                 SettingLabel(symbol: "eye.slash", title: String(localized: "Never send sensitive content"))
             }
-            .disabled(!syncClipboard)
+            .disabled(!shared[.clipboard])
             .onChange(of: clipboardSkipSensitive) { _, v in Store.shared.clipboardSkipSensitive = v }
 
             Toggle(isOn: $clipboardPull) {
                 SettingLabel(symbol: "arrow.down.doc", title: String(localized: "Get the phone’s clipboard when opening the panel"))
             }
-            .disabled(!syncClipboard)
+            .disabled(!shared[.clipboard])
             .onChange(of: clipboardPull) { _, v in Store.shared.clipboardPull = v }
 
             Toggle(isOn: $openSharedLinks) {
                 SettingLabel(symbol: "safari", title: String(localized: "Open links shared from the phone"),
                              detail: String(localized: "A page you share to this Mac opens in the browser."))
             }
-            .disabled(!syncClipboard)
+            .disabled(!shared[.clipboard])
             .onChange(of: openSharedLinks) { _, v in Store.shared.openSharedLinks = v }
 
             Picker(selection: $clipboardDays) {
@@ -247,11 +241,10 @@ struct SettingsList: View {
 
     private var notifications: some View {
         Section {
-            Toggle(isOn: $syncNotifications) {
+            Toggle(isOn: shared.binding(.notifications)) {
                 SettingLabel(symbol: "bell", title: String(localized: "Show phone notifications"))
             }
-            .onChange(of: syncNotifications) { _, v in Store.shared.syncNotifications = v }
-            if syncNotifications, state.notificationsAuthorized == false {
+            if shared[.notifications], state.notificationsAuthorized == false {
                 LabeledContent {
                     Button("Open Settings") { SystemPermissions.openSettings(.notifications) }
                 } label: {
@@ -290,26 +283,26 @@ struct SettingsList: View {
             }
             if Store.shared.pairedDevices.count > 1 {
                 ForEach(Store.shared.pairedDevices) { phone in
-                    PhoneAlerts(phone: phone).disabled(!syncNotifications)
+                    PhoneAlerts(phone: phone).disabled(!shared[.notifications])
                 }
             }
             Toggle(isOn: $quietWhileInUse) {
                 SettingLabel(symbol: "smartphone", title: String(localized: "Silence alerts while using the phone"),
                              detail: String(localized: "Calls and verification codes still alert you."))
             }
-            .disabled(!syncNotifications)
+            .disabled(!shared[.notifications])
             .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
             Toggle(isOn: $appNameOnly) {
                 SettingLabel(symbol: "eye.slash", title: String(localized: "Show only the app name in banners"),
                              detail: String(localized: "The panel and history still show the whole notification."))
             }
-            .disabled(!syncNotifications)
+            .disabled(!shared[.notifications])
             if AppBanners.shared.available || DemoMode.isOn {
                 Toggle(isOn: $ownNames) {
                     SettingLabel(symbol: "square.stack.3d.up", title: String(localized: "Show each app under its own name"),
                                  detail: String(localized: "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app."))
                 }
-                .disabled(!syncNotifications)
+                .disabled(!shared[.notifications])
                 .onChange(of: ownNames) { _, on in
                     Store.shared.ownNames = on
                     if !on { Task { await AppBanners.shared.clear(forgotten: false) } }
@@ -322,12 +315,12 @@ struct SettingsList: View {
                 SettingLabel(symbol: "hand.tap", title: String(localized: "Button on a banner"),
                              detail: String(localized: "A click on the banner itself shows every action."))
             }
-            .disabled(!syncNotifications || appNameOnly)
+            .disabled(!shared[.notifications] || appNameOnly)
             .onChange(of: bannerMenu) { _, v in Store.shared.bannerMenu = v }
             Toggle(isOn: $notificationSound) {
                 SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Play notification sounds"))
             }
-            .disabled(!syncNotifications)
+            .disabled(!shared[.notifications])
             .onChange(of: notificationSound) { _, v in Store.shared.notificationSound = v }
             Picker(selection: $alertSound) {
                 Text("Default sound").tag("")
@@ -337,7 +330,7 @@ struct SettingsList: View {
                 SettingLabel(symbol: "music.note", title: String(localized: "Notification sound"),
                              detail: String(localized: "Your own go in the Sounds folder of your Library."))
             }
-            .disabled(!syncNotifications || !notificationSound)
+            .disabled(!shared[.notifications] || !notificationSound)
             .onAppear { alertSounds = AlertSound.files }
             .onChange(of: alertSound) { _, v in
                 Store.shared.alertSound = v
@@ -475,33 +468,30 @@ struct SettingsList: View {
                             Text("Every phone has to pair again. The notification and clipboard histories are cleared.")
                         }
                 }
+            } footer: {
+                if Store.shared.pairedDevices.count > 1 { Text("While several phones are paired, the main switches are not synced.") }
             }
         }
 
         Section("Battery") {
-            Toggle(isOn: $syncBattery) {
+            Toggle(isOn: shared.binding(.battery)) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
-            }
-            .onChange(of: syncBattery) { _, v in
-                Store.shared.syncBattery = v
-                // No reading arrives to replace the last one, which would stay in the menu bar.
-                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.battery = nil } } }
             }
             Toggle(isOn: $showBatteryInMenuBar) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"))
             }
-            .disabled(!syncBattery)
+            .disabled(!shared[.battery])
             .onChange(of: showBatteryInMenuBar) { _, v in
                 state.showBatteryInMenuBar = v
             }
             Toggle(isOn: $fullAlert) {
                 SettingLabel(symbol: "battery.100percent.bolt", title: String(localized: "Alert me when fully charged"))
             }
-            .disabled(!syncBattery)
+            .disabled(!shared[.battery])
             Toggle(isOn: $lowBatteryAlert) {
                 SettingLabel(symbol: "battery.25percent", title: String(localized: "Alert me on low battery"))
             }
-            .disabled(!syncBattery)
+            .disabled(!shared[.battery])
             .onChange(of: lowBatteryAlert) { _, v in Store.shared.lowBatteryAlert = v }
             Picker(selection: $lowBatteryThreshold) {
                 ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
@@ -510,7 +500,7 @@ struct SettingsList: View {
             }
             .pickerStyle(.segmented)
             .controlSize(.small)
-            .disabled(!syncBattery || !lowBatteryAlert)
+            .disabled(!shared[.battery] || !lowBatteryAlert)
             .onChange(of: lowBatteryThreshold) { _, v in Store.shared.lowBatteryThreshold = v }
         }
 
@@ -1368,13 +1358,12 @@ private struct AwaySettings: View {
 /// The phone's timers, routes and deliveries: whether they show, where, and from which apps.
 private struct LiveSettings: View {
     private let live = LiveActivities.shared
-    @EnvironmentObject private var state: AppState
-    @State private var syncMedia = Store.shared.syncMedia
+    private let shared = SharedSettings.shared
 
     var body: some View {
         @Bindable var live = live
         Section {
-            Toggle(isOn: $live.enabled) {
+            Toggle(isOn: shared.binding(.live)) {
                 SettingLabel(symbol: "timer", title: String(localized: "Show the phone’s Live Activities"),
                              detail: String(localized: "Timers, recordings, directions, workouts and deliveries, for as long as they last"))
             }
@@ -1384,22 +1373,17 @@ private struct LiveSettings: View {
             }
             .disabled(!live.enabled)
         } footer: {
-            Text("Hide one from the menu bar with a right click. The phone has its own switch under Settings → Live activities.").formNote()
+            Text("Hide one from the menu bar with a right click.").formNote()
         }
         Section("Media") {
-            Toggle(isOn: $syncMedia) {
+            Toggle(isOn: shared.binding(.media)) {
                 SettingLabel(symbol: "music.note", title: String(localized: "Show what’s playing on the phone"))
-            }
-            .onChange(of: syncMedia) { _, v in
-                Store.shared.syncMedia = v
-                // What was playing is not kept: turned on again, the card waits for the phone's word.
-                if !v { for device in state.devices { state.update(deviceID: device.id, name: device.name) { $0.controls.media = nil } } }
             }
             Toggle(isOn: $live.musicOn) {
                 SettingLabel(symbol: "music.note.list", title: String(localized: "Show music in the menu bar"),
                              detail: String(localized: "The cover in the menu bar; a click opens the player. The media keys control it too."))
             }
-            .disabled(!live.enabled || !live.inMenuBar || !syncMedia)
+            .disabled(!live.enabled || !live.inMenuBar || !shared[.media])
         }
         Section("Apps") {
             if live.apps.isEmpty {
