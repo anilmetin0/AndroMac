@@ -40,13 +40,26 @@ actor RemoteAccess {
                 endpoint = new
                 Task { await self.accept(on: new) }
                 // The relay is known once it is online; without internet the phones hear of it later.
-                Task { await new.online(); await Server.shared.announceRemote() }
+                Task {
+                    await new.online()
+                    await Server.shared.announceRemote()
+                    await Self.leaveSpareRelays(new)
+                }
             } catch {
                 NSLog("AndroMac: remote access could not start — %@", error.localizedDescription)
             }
         }
         // Moved again while this one was starting or closing.
         if Store.shared.remoteAccess != (endpoint != nil), !starting, !DemoMode.isOn, on != Store.shared.remoteAccess { await apply() }
+    }
+
+    /// iroh asks all four of its relays about the network again and again, some 200 MB a day at rest. The one
+    /// it settled on and a second, in case that one goes away, are enough.
+    private static func leaveSpareRelays(_ endpoint: Endpoint) async {
+        try? await Task.sleep(for: .seconds(60))        // by then it has compared them
+        guard let home = endpoint.addr().relayUrl() else { return }
+        let all = ["euc1-1", "use1-1", "usw1-1", "aps1-1"].map { "https://\($0).relay.n0.iroh.link./" }
+        for url in all.filter({ $0 != home }).dropFirst() { _ = try? await endpoint.removeRelay(url: url) }
     }
 
     /// Where a phone finds this Mac, or nil while off.
