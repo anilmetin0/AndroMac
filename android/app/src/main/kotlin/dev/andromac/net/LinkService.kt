@@ -620,6 +620,7 @@ class LinkService : Service() {
         Link.setState(Link.State.Connected(peerName))
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
+        SettingsSync.push(store)
         battery.start()
         media.start()
         system.start()
@@ -700,7 +701,10 @@ class LinkService : Service() {
                 noteConnected()
             }
             Protocol.T_MAC_SYSTEM -> Link.macSystem = Protocol.readMacSystem(msg)
-            Protocol.T_PONG -> Link.pongReceived()
+            Protocol.T_PONG -> {
+                Link.pongReceived()
+                NotificationRelay.arrived()
+            }
             Protocol.T_PING -> {
                 // The ping already woke the Wi-Fi radio: a held-back battery report rides along.
                 battery.flush()
@@ -737,6 +741,7 @@ class LinkService : Service() {
             // The Mac's user asked to update this phone: check now and install as the daily check
             // would, confirming through the notification when the system asks.
             Protocol.T_UPDATE_NOW -> mainExecutor.execute { updateNow(store) }
+            Protocol.T_SETTINGS -> SettingsSync.merge(store, msg)
             Protocol.T_UPDATE_CHANNEL -> (msg.opt("nightly") as? Boolean)?.let {
                 mainExecutor.execute { followUpdateChannel(it, store) }
             }

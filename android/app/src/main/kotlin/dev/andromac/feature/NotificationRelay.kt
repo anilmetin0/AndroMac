@@ -50,6 +50,8 @@ import java.util.concurrent.ConcurrentHashMap
 class NotificationRelay : NotificationListenerService() {
 
     private lateinit var store: Store
+    /** When each app last posted. */
+    private val heard = ConcurrentHashMap<String, Long>()
     private val power by lazy { getSystemService(android.os.PowerManager::class.java) }
     private val keyguard: KeyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
 
@@ -81,22 +83,37 @@ class NotificationRelay : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!store.syncNotifications && !store.syncLive) return
+        heard[sbn.packageName] = sbn.postTime
+        stayAwake(sbn)
         handler.post {
             if (isLive(sbn)) {
                 scheduleLive(sbn)
-                if (sbn.notification.category == Notification.CATEGORY_CALL) ring(sbn)
+                if (sbn.notification.category == Notification.CATEGORY_CALL) ring(sbn) else if (store.syncLive) {
+                    // It may have begun as an ordinary one ("Order received"). The Mac clears that one itself,
+                    // if it shows live activities of this app; the next ordinary one is new to it either way (no tier is -1).
+                    cancelPending(sbn.key)
+                    lastSent.computeIfPresent(sbn.key) { _, sent -> sent.copy(mode = -1) }
+                }
             } else {
                 endLive(sbn.key)             // a finished download turns into an ordinary notification
                 schedule(sbn)
             }
+            letSleep()
         }
     }
 
     /** A ringing call is an alert too, until somebody picks up here or there. */
     private fun ring(sbn: StatusBarNotification) {
-        if (isRinging(sbn)) return schedule(sbn)
-        cancelPending(sbn.key)
-        if (lastSent.remove(sbn.key) != null) Link.send(Protocol.notificationRemove(sbn.key))
+        if (isRinging(sbn)) schedule(sbn) else takeBack(sbn.key)
+    }
+
+    /**
+     * No removal for a notification that was never sent (app turned off, silent, lock filter): the
+     * Mac has no counterpart for it and it would wake the radio for nothing.
+     */
+    private fun takeBack(key: String) {
+        cancelPending(key)
+        if (lastSent.remove(key) != null) Link.send(Protocol.notificationRemove(key))
     }
 
     private fun isRinging(sbn: StatusBarNotification) =
@@ -106,13 +123,11 @@ class NotificationRelay : NotificationListenerService() {
         if (!store.syncNotifications && !store.syncLive) return
         handler.post {
             endLive(sbn.key)
-            cancelPending(sbn.key)
             sentImages.forget(sbn.key)
             postedAt.remove(sbn.key)
-            // Do not send a removal for a notification we never sent (app turned off, silent,
-            // lock filter): the Mac has no counterpart for it and it would wake the radio for nothing.
-            if (lastSent.remove(sbn.key) == null) return@post
-            Link.send(Protocol.notificationRemove(sbn.key))
+            missed.remove(sbn.key)
+            takeBack(sbn.key)
+            letSleep()
         }
     }
 
@@ -120,31 +135,43 @@ class NotificationRelay : NotificationListenerService() {
      * Delays the send by [FIRST_MS], and by [COALESCE_MS] while an app updates one notification
      * several times per second (download percentage, typing indicator); repeats that land inside
      * this window collapse into a single send, and ones removed inside it are never sent. Saves
-     * both noise and radio time.
+     * both noise and radio time. A repeat pushes back only the longer wait: an app that posts a
+     * message two or three times at once does not hold it up.
      */
     private fun schedule(sbn: StatusBarNotification) {
         if (!store.syncNotifications) return
         val now = SystemClock.elapsedRealtime()
         val before = postedAt.put(sbn.key, now)
-        val wait = if (before != null && now - before < COALESCE_MS) COALESCE_MS else FIRST_MS
+        pending[sbn.key]?.takeIf { it.first }?.let { it.newest = sbn; return }
+        val repeated = before != null && now - before < COALESCE_MS
         cancelPending(sbn.key)
-        stayAwake(sbn, wait)
-        val task = Runnable {
-            pending.remove(sbn.key)
-            send(sbn, forceSilent = false)
-        }
+        val task = Due(sbn, first = !repeated)
         pending[sbn.key] = task
-        handler.postDelayed(task, wait)
+        handler.postDelayed(task, if (repeated) COALESCE_MS else FIRST_MS)
+    }
+
+    private inner class Due(var newest: StatusBarNotification, val first: Boolean) : Runnable {
+        override fun run() {
+            pending.remove(newest.key)
+            send(newest)
+            letSleep()
+        }
     }
 
     /**
      * With the screen off the phone may go back to sleep as soon as an app has posted, and the
-     * waiting notification then left with whatever woke it next. Let go by itself, right after the send.
+     * waiting notification then left with whatever woke it next. Taken before the hop to the relay
+     * thread, let go once the Mac has answered ([letSleep]) and at the latest after [AWAKE_MS].
      */
-    private fun stayAwake(sbn: StatusBarNotification, wait: Long) {
-        if (power.isInteractive || !Link.isConnected || !isRelayable(sbn) || store.modeFor(sbn.packageName) == Store.MODE_OFF) return
+    private fun stayAwake(sbn: StatusBarNotification) {
+        if (power.isInteractive || !Link.isConnected || !store.syncNotifications) return
+        if (!isRelayable(sbn) || store.modeFor(sbn.packageName) == Store.MODE_OFF) return
         if (!store.syncSilentNotifications && importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT) return   // send() drops it
-        awake.acquire(wait + SEND_MS)
+        awake.acquire(AWAKE_MS)
+    }
+
+    private fun letSleep() {
+        if (pending.isEmpty() && !asked) awake.release()
     }
 
     private val awake by lazy {
@@ -155,7 +182,8 @@ class NotificationRelay : NotificationListenerService() {
         pending.remove(key)?.let(handler::removeCallbacks)
     }
 
-    private fun send(sbn: StatusBarNotification, forceSilent: Boolean) {
+    /** [replay] is one that was already up when the link came. It arrives silently, unless the Mac [missed] it. */
+    private fun send(sbn: StatusBarNotification, replay: Boolean = false) {
         if (!isRelayable(sbn)) return
 
         // Record the app BEFORE the silence filter. Otherwise an app that only ever posts
@@ -166,7 +194,11 @@ class NotificationRelay : NotificationListenerService() {
 
         // Earliest point that still records the app: nothing below this line can produce a
         // message, so with no Mac present a notification costs only the two lines above.
-        if (!Link.isConnected) return
+        val now = SystemClock.elapsedRealtime()
+        if (!Link.isConnected) {
+            missed[sbn.key] = now
+            return
+        }
 
         val mode = store.modeFor(sbn.packageName)
         if (mode == Store.MODE_OFF) return
@@ -174,7 +206,7 @@ class NotificationRelay : NotificationListenerService() {
         // without it the Mac takes the notification for gone and drops its buttons.
         if (!store.syncSilentNotifications &&
             importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT &&
-            !(forceSilent && sbn.key in lastSent)
+            !(replay && isShown(sbn.key))
         ) {
             return
         }
@@ -182,7 +214,7 @@ class NotificationRelay : NotificationListenerService() {
         // "Only when locked": there is no point seeing the same notification again on the Mac
         // while looking at the phone. With the screen off, the keyguard counts as locked.
         // One the Mac already shows goes again on a reconnect, for the same reason as above.
-        if (store.onlyWhenLocked && !keyguard.isKeyguardLocked && !(forceSilent && sbn.key in lastSent)) return
+        if (store.onlyWhenLocked && !keyguard.isKeyguardLocked && !(replay && isShown(sbn.key))) return
 
         val n = sbn.notification
         val extras = n.extras
@@ -210,7 +242,8 @@ class NotificationRelay : NotificationListenerService() {
         // that arrived late (a contact photo loaded after the first post) goes out, silently.
         val signature = Content(mode, title, text, actions)
         val unchanged = lastSent.put(sbn.key, signature) == signature
-        if (unchanged && !forceSilent && image == null) return
+        if (unchanged && !replay && image == null) return
+        val late = replay && missed[sbn.key]?.let { now - it < MISSED_MS } == true
 
         // TITLE_ONLY: the content NEVER LEAVES the phone. The redaction happens here, not on the Mac.
         val redacted = mode == Store.MODE_TITLE_ONLY
@@ -222,7 +255,7 @@ class NotificationRelay : NotificationListenerService() {
                 pkg = sbn.packageName,
                 title = if (redacted) "" else title,
                 text = if (redacted) "" else text,
-                silent = forceSilent || unchanged ||
+                silent = !late && (replay || unchanged) ||
                     importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT,
                 redacted = redacted,
                 actions = if (redacted) emptyList() else actions,
@@ -231,6 +264,10 @@ class NotificationRelay : NotificationListenerService() {
                 call = n.category == Notification.CATEGORY_CALL,
             )
         )
+        if (replay && !late) return
+        missed[sbn.key] = now
+        asked = true
+        Link.askArrived()
     }
 
     /** Android's own word for "Delete" in the phone's language: not every app says what its button means. */
@@ -420,8 +457,11 @@ class NotificationRelay : NotificationListenerService() {
 
     private val worker = HandlerThread("notification-relay").apply { start() }
     private val handler = Handler(worker.looper)
-    private val pending = HashMap<String, Runnable>()
+    private val pending = HashMap<String, Due>()
     private val lastSent = HashMap<String, Content>()
+
+    /** On the Mac as an ordinary notification: one that has turned live since is not. */
+    private fun isShown(key: String) = (lastSent[key]?.mode ?: -1) >= 0
     private val sentImages = NotificationImage.Sent()
     /** What the Mac shows as under way, and when each was last sent (uptime clock). */
     private val live = HashMap<String, Pair<LiveActivity, Long>>()
@@ -430,13 +470,19 @@ class NotificationRelay : NotificationListenerService() {
     private val liveShapes = HashMap<String, Any>()
     /** When each notification was last posted, to tell a second message from a redraw. */
     private val postedAt = HashMap<String, Long>()
+    /** Posted without a link, or sent and not answered for yet, and when. */
+    private val missed = HashMap<String, Long>()
+    /** The Mac was asked whether they arrived. */
+    private var asked = false
 
     companion object {
         private const val COALESCE_MS = 300L
         /** Long enough for an app that posts twice at once, too short to notice. */
-        private const val FIRST_MS = 100L
-        /** Time to read, seal and write one notification with its picture. */
-        private const val SEND_MS = 400L
+        private const val FIRST_MS = 60L
+        /** The longest wait, the send, and the time [Link] gives the Mac to answer. */
+        private const val AWAKE_MS = 5_000L
+        /** One the Mac missed is news for this long. */
+        private const val MISSED_MS = 60_000L
         private const val PICTURE_EDGE = NotificationImage.PICTURE_EDGE
         private const val AVATAR_EDGE = NotificationImage.AVATAR_EDGE
 
@@ -471,8 +517,27 @@ class NotificationRelay : NotificationListenerService() {
                 self.refreshLive(posted)
                 if (!self.store.syncNotifications) return@post
                 AppModeSync.push(self.store)
-                posted.forEach { self.send(it, forceSilent = true) }
+                self.asked = false
+                posted.forEach { self.send(it, replay = true) }
+                self.missed.keys.retainAll(posted.mapTo(HashSet()) { it.key })
             }
+        }
+
+        /** The Mac has answered: what was sent before is there. */
+        fun arrived() {
+            val self = instance ?: return
+            self.handler.post {
+                self.asked = false
+                self.missed.clear()
+                self.letSleep()
+            }
+        }
+
+        /** The apps heard from since this service started, or with a notification still up, the newest first. */
+        fun heardLast(): List<String> {
+            val self = instance ?: return emptyList()
+            return (self.posted().map { it.packageName to it.postTime } + self.heard.map { it.key to it.value })
+                .sortedByDescending { it.second }.map { it.first }.distinct()
         }
 
         /** A mode change coming from the Mac. */

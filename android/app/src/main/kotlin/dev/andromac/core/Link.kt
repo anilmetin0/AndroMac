@@ -248,6 +248,15 @@ object Link {
         probe(s, SystemClock.elapsedRealtime(), "a knock")
     }
 
+    /** After a notification, as after a copy: a dead link would swallow it for minutes. One question at a time. */
+    fun askArrived() {
+        val s = session ?: return
+        if (asking === s) return
+        asking = s
+        probe(s, SystemClock.elapsedRealtime(), "a notification")
+    }
+    @Volatile private var asking: Session? = null
+
     private fun probe(s: Session, sentAt: Long, after: String, copy: Protocol.Clipboard? = null) {
         // Keep the copy and its ping together on the session that owns the retry.
         enqueue(s) {
@@ -269,7 +278,10 @@ object Link {
     fun heard() { lastHeardAt = SystemClock.elapsedRealtime() }
 
     /** The Mac answered: everything sent before the ping arrived. */
-    fun pongReceived() { unconfirmed = null }
+    fun pongReceived() {
+        unconfirmed = null
+        asking = null
+    }
 
     private inline fun write(s: Session, send: (Session) -> Unit) {
         try {
