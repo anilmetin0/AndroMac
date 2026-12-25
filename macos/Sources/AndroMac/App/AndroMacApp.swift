@@ -283,6 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        closeWhenEnded()
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
         AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
         // A window the system restores at launch comes up while the app is still an accessory, so
@@ -403,6 +404,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppState.shared.showMainWindow(.notifications)
         }
         return true
+    }
+
+    /// `kill` and an installer end the app this way: closed properly, its phone windows go with it.
+    private var ended: DispatchSourceSignal?
+    private func closeWhenEnded() {
+        signal(SIGTERM, SIG_IGN)
+        ended = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        ended?.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        ended?.resume()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

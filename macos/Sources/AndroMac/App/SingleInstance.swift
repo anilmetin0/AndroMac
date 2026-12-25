@@ -18,9 +18,12 @@ enum SingleInstance {
     static func claim() -> Bool {
         guard let id = Bundle.main.bundleIdentifier else { return true }
         let me = ProcessInfo.processInfo.processIdentifier
+        // The phone's window runs from inside the app and answers to the same name. One left behind by a
+        // crash kept AndroMac from starting again, and nothing in the app could close it any more.
+        let mirror = Bundle.main.bundleURL.appending(path: "Contents/MacOS/scrcpy").standardizedFileURL
         let other = {
             NSRunningApplication.runningApplications(withBundleIdentifier: id)
-                .contains { $0.processIdentifier != me && !$0.isTerminated }
+                .contains { $0.processIdentifier != me && !$0.isTerminated && $0.executableURL?.standardizedFileURL != mirror }
         }
         var running = other()
         if running {
@@ -30,6 +33,10 @@ enum SingleInstance {
         if running {
             DistributedNotificationCenter.default()
                 .postNotificationName(showRequest, object: nil, deliverImmediately: true)
+        }
+        if !running {
+            for left in NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            where left.executableURL?.standardizedFileURL == mirror { kill(left.processIdentifier, SIGTERM) }
         }
         return !running
     }

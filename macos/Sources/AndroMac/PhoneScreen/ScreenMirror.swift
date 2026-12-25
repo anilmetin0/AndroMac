@@ -294,7 +294,7 @@ final class ScreenMirror: ObservableObject {
         let locksItself = PhonePIN.isSaved(for: deviceID) == true
         process.arguments = ["--serial=\(serial)"] + Scrcpy.darkArguments
             + (locksItself ? ["--power-off-on-close"] : [])
-        process.environment = tools.environment()
+        process.environment = tools.environment(hidden: true)
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output
         process.standardError = output
@@ -623,7 +623,8 @@ final class ScreenMirror: ObservableObject {
         let process = Process()
         process.executableURL = session.tools.scrcpy
         process.arguments = args
-        process.environment = session.tools.environment(icon: session.app.flatMap { IconCache.shared.dockIconFolder(for: $0.pkg) })
+        process.environment = session.tools.environment(icon: session.app.flatMap { IconCache.shared.dockIconFolder(for: $0.pkg) },
+                                                        hidden: session.sound)
         let output = Pipe()
         process.standardOutput = output
         process.standardError = output
@@ -835,8 +836,10 @@ final class ScreenMirror: ObservableObject {
 
         /// scrcpy takes the Dock icon, `scrcpy.png`, from a folder. Its own is next to its server;
         /// an app's window has the app's (`IconCache.dockIconFolder`).
-        func environment(icon: URL? = nil) -> [String: String] {
+        /// `hidden` for one without a window: it took a second AndroMac icon in the Dock.
+        func environment(icon: URL? = nil, hidden: Bool = false) -> [String: String] {
             var env = Tools.baseEnvironment
+            if hidden { env["SDL_MAC_BACKGROUND_APP"] = "1" }
             env["ADB"] = adb.path
             if let server { env["SCRCPY_SERVER_PATH"] = server.path }
             if let folder = icon ?? server?.deletingLastPathComponent() { env["SCRCPY_ICON_DIR"] = folder.path }
