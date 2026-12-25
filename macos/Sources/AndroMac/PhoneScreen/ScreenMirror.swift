@@ -42,14 +42,17 @@ final class ScreenMirror: ObservableObject {
         /// The phone is on another network, where adb does not reach it.
         case away
         case failed(String)
+        /// Something to know about what is open.
+        case note(String)
 
         var busy: Bool { self == .starting }
+        var isNote: Bool { if case .note = self { true } else { false } }
     }
 
     @Published private(set) var phases: [String: Phase] = [:] {
         didSet {
             // A start from a menu has nothing on screen to say why it failed: the phone's page opens and does.
-            for (id, phase) in phases where phase != oldValue[id] && phase != .idle && !phase.busy && requests[id]?.fromMenu == true {
+            for (id, phase) in phases where phase != oldValue[id] && phase != .idle && !phase.busy && !phase.isNote && requests[id]?.fromMenu == true {
                 requests[id]?.fromMenu = false
                 Task { AppState.shared.showPhone(id) }
             }
@@ -102,6 +105,8 @@ final class ScreenMirror: ObservableObject {
         let tools: Tools
         /// Which place on the display an app window takes, so that several stand side by side.
         var slot = 0
+        /// Its scrcpy listens through the phone's microphone.
+        var hears = false
     }
     private var sessions = [String: Session]()
     private var restarts = [String: [String]]()
@@ -134,52 +139,27 @@ final class ScreenMirror: ObservableObject {
     /// once on one phone replace each other's server file, and both end with an error.
     private var launching: [String: String] = [:]
     /// What to say once the window that is starting is open.
-    private var notes: [String: String] = [:]
+    /// A warning is `.failed`: that one also opens the phone's page when the start came from a menu.
+    private var notes: [String: Phase] = [:]
     /// What the Wi-Fi to a phone carried when its first window opened, in megabits a second.
     private var links: [String: Double] = [:]
     /// Phones whose slow Wi-Fi has been mentioned: once is enough.
     private var slowSaid: Set<String> = []
+    /// Phones whose old Android has been mentioned (`AdbOutput.letsStrangersIn`).
+    private var holeSaid: Set<String> = []
     /// The adb server this app started, if it started one. adb daemonizes and outlives both scrcpy
     /// and AndroMac, keeping its USB and mDNS watchers and its link to the phone; one this app
     /// started is stopped when the last mirror ends. A server someone else started is left alone.
-    private var ownedServer: URL?
+    private var ownedServers: Set<Adb> = []
     /// Phones whose screen was off when their first window opened, and the session that keeps it off.
     private struct Dark {
         let process: Process
         /// Reads the phone's touchscreen and buttons, to notice somebody picking it up.
         let hands: Process
         let serial: String
-        let adb: URL
+        let adb: Adb
         /// The phone's own screen was open too, so it may have been unlocked from here.
         var mirrored: Bool
-        /// It was: whoever picks it up gets the lock screen.
-        var unlocked = false
-        /// The phone turns itself off, and so locks, should the connection break.
-        let locksItself: Bool
-        /// The PIN on its way.
-        var typing: Shell?
-    }
-
-    /// A running shell that can be ended before, or while, it gets its input.
-    final class Shell: @unchecked Sendable {
-        private let lock = NSLock()
-        private var process: Process?
-        private var ended = false
-
-        func write(_ input: String, to pipe: FileHandle, of process: Process) {
-            lock.withLock {
-                guard !ended else { return }
-                self.process = process
-                try? pipe.write(contentsOf: Data(input.utf8))
-            }
-        }
-
-        func end() {
-            lock.withLock {
-                ended = true
-                if let process, process.isRunning { process.terminate() }
-            }
-        }
     }
     private var dark = [String: Dark]()
 
@@ -193,28 +173,56 @@ final class ScreenMirror: ObservableObject {
         ) { _ in
             MainActor.assumeIsolated {
                 ScreenMirror.shared.stopAll()
-                ScreenMirror.shared.releaseServer()
+                ScreenMirror.shared.releaseServer(quitting: true)
             }
         }
     }
 
     /// Start the adb server if none is running, and remember that it is ours.
-    private func ensureServer(_ adb: URL) async {
+    private func ensureServer(_ adb: Adb) async {
         let (_, out) = await Self.run(adb, ["start-server"])
-        if out.contains("daemon started successfully") { ownedServer = adb }
+        // The one on a port of its own is this app's in any case, also when it outlived a crash.
+        if adb.port != nil || out.contains("daemon started successfully") { ownedServers.insert(adb) }
     }
 
-    /// Stop the adb server this app started once nothing uses it.
-    private func releaseServer() {
-        guard let adb = ownedServer, processes.isEmpty, dark.isEmpty, !phases.values.contains(.starting) else { return }
-        ownedServer = nil
-        let process = Process()
-        process.executableURL = adb
-        process.arguments = ["kill-server"]
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try? process.run()
+    /// Where a phone's windows go over Wi-Fi. adb waits for an answer after every packet unless its server
+    /// was started with `ADB_BURST_MODE`: at 8 Mb/s that lost every fifth picture and fell a second behind.
+    /// A server somebody else started, Android Studio for one, has it off and stays as it is; the phone is
+    /// then reached through a second one.
+    private func withoutWaiting(_ serial: String, host: String?, adb: Adb) async -> (serial: String, adb: Adb) {
+        guard AdbOutput.isWireless(serial),
+              await Self.run(adb, ["server-status"], timeout: .seconds(3)).out.contains("burst_mode: false") else { return (serial, adb) }
+        // Known by its name on the network, and adb's list of those is often empty: the port is the one that
+        // server is connected to.
+        var found = serial.contains(":") ? serial : nil
+        if found == nil, let host {
+            found = AdbOutput.address(of: host, lsof: await Self.run(URL(filePath: "/usr/sbin/lsof"),
+                ["-nP", "-a", "-c", "adb", "-iTCP@\(host)", "-sTCP:ESTABLISHED", "-Fn"], timeout: .seconds(3)).out)
+        }
+        guard let address = found else { return (serial, adb) }
+        let own = Adb(url: adb.url, port: Adb.ownPort)
+        await ensureServer(own)
+        guard await Self.run(own, ["connect", address], timeout: .seconds(5)).out.contains("connected to") else { return (serial, adb) }
+        return (address, own)
     }
+
+    /// Stop the adb servers this app started once nothing uses them.
+    private func releaseServer(quitting: Bool = false) {
+        // At quit the windows have been told to close, but not yet heard of here.
+        guard quitting || processes.isEmpty && dark.isEmpty && !phases.values.contains(.starting) else { return }
+        for adb in ownedServers {
+            let process = Process()
+            process.executableURL = adb.url
+            process.arguments = ["kill-server"]
+            process.environment = adb.environment
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            try? process.run()
+        }
+        ownedServers = []
+    }
+
+    private static let notSure = Phase.failed(String(localized: "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable."))
 
     func phase(_ deviceID: String) -> Phase { phases[deviceID] ?? .idle }
 
@@ -246,39 +254,56 @@ final class ScreenMirror: ObservableObject {
         }
         phases[deviceID] = .starting
         let source = quality.source
+        let before = stops[deviceID]
         Task {
             // The sound a phone plays shows nothing and controls nothing. Its microphone listens.
-            let proof = LAContext()
-            if !sound || source != "output", await !confirmed(for: deviceID, with: proof) {
+            if !sound || source != "output", await !confirmed(for: deviceID) {
                 phases[deviceID] = nil
                 return settle(deviceID)
             }
             await ScrcpyUpdate.shared.installation?.value
-            guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
+            guard let installed = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
                 phases[deviceID] = .notInstalled
                 return settle(deviceID)
             }
-            await ensureServer(tools.adb)
-            switch await Self.resolve(host: host, adb: tools.adb) {
-            case .success(let serial):
+            await ensureServer(installed.adb)
+            switch await Self.resolve(host: host, adb: installed.adb) {
+            case .success(let found):
+                let (serial, adb) = await withoutWaiting(found, host: host, adb: installed.adb)
+                let tools = Tools(scrcpy: installed.scrcpy, adb: adb, server: installed.server)
                 guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else {
-                    phases[deviceID] = .failed(String(localized: "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable."))
+                    phases[deviceID] = Self.notSure
                     return settle(deviceID)
                 }
-                // Asked for before anything on the phone changes.
-                let secret = app == nil && !sound ? await pin(of: deviceID, serial: serial, tools: tools, proof: proof) : nil
                 if !sound { await wake(deviceID, serial: serial, tools: tools, mirror: app == nil) }
-                if let secret { await unlock(deviceID, with: secret) }
+                // Side by side: none of them waits for another's answer.
+                let ownScreen = !sound && app == nil
                 // Beside a window that is open it would measure what that one leaves, and disturb it.
-                if !sound, !sessions.values.contains(where: { $0.deviceID == deviceID }) {
-                    links[deviceID] = AdbOutput.isWireless(serial) ? await Self.speed(adb: tools.adb, serial: serial) : nil
+                let first = !sound && !sessions.values.contains { $0.deviceID == deviceID }
+                async let link = first && AdbOutput.isWireless(serial) ? Self.speed(adb: tools.adb, serial: serial) ?? 0 : nil
+                async let keyguard = ownScreen ? Self.run(tools.adb, ["-s", serial, "shell", "dumpsys window | grep -m1 -o isKeyguardShowing=true"],
+                                                          timeout: .seconds(3)).out : ""
+                async let display = ownScreen ? Self.run(tools.adb, ["-s", serial, "shell", "dumpsys display | grep supportedModes"],
+                                                         timeout: .seconds(3)).out : ""
+                if ownScreen || capabilities[deviceID] == nil {
+                    // A phone's encoders change with its Android at most, and asking takes two seconds.
+                    let android = Store.shared.device(id: deviceID)?.about?.os ?? ""
+                    var codecs = Store.shared.phoneCodecs[deviceID].flatMap { $0.first == android ? Array($0.dropFirst()) : nil } ?? []
+                    if codecs.isEmpty, !sound {
+                        codecs = Scrcpy.Capabilities.codecs(await Self.run(tools.scrcpy, ["--serial=\(serial)", "--list-encoders"],
+                                                                           environment: tools.environment()).out)
+                        if !codecs.isEmpty { Store.shared.phoneCodecs[deviceID] = [android] + codecs }
+                    }
+                    capabilities[deviceID] = await Scrcpy.Capabilities(display: display, codecs: codecs)
                 }
-                // A phone's encoders do not change; an app window need not wait for them again.
-                if !sound, app == nil || capabilities[deviceID] == nil {
-                    async let display = Self.run(tools.adb, ["-s", serial, "shell", "dumpsys", "display"])
-                    let list = await Self.run(tools.scrcpy, ["--serial=\(serial)", "--list-encoders"],
-                                              environment: tools.environment())
-                    capabilities[deviceID] = await Scrcpy.Capabilities(display: display.out, encoders: list.out)
+                if await keyguard.contains("isKeyguardShowing=true"), notes[deviceID] == nil {
+                    notes[deviceID] = .note(String(localized: "Your phone is locked. Unlock it on the phone to use its screen here. Its apps open in their own windows even while it is locked."))
+                }
+                let carried = await link
+                if first { links[deviceID] = carried }
+                guard stops[deviceID] == before else {
+                    phases[deviceID] = nil
+                    return settle(deviceID)
                 }
                 let taken = Set(sessions.values.filter { $0.app != nil }.map(\.slot))
                 launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial,
@@ -303,9 +328,7 @@ final class ScreenMirror: ObservableObject {
         guard out.contains("Dozing") || out.contains("Asleep") else { return }
         let process = Process(), output = Pipe(), log = LastLine()
         process.executableURL = tools.scrcpy
-        let locksItself = PhonePIN.isSaved(for: deviceID) == true
         process.arguments = ["--serial=\(serial)"] + Scrcpy.darkArguments
-            + (locksItself ? ["--power-off-on-close"] : [])
         process.environment = tools.environment(hidden: true)
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output
@@ -320,15 +343,14 @@ final class ScreenMirror: ObservableObject {
             signal.finish()
             Task { @MainActor in
                 guard let phone = ScreenMirror.shared.dark[deviceID], phone.process === process else { return }
-                // Nothing keeps the screen dark or watches for a hand any more.
-                if phone.unlocked { return ScreenMirror.shared.light(deviceID, wake: false) }
                 if phone.hands.isRunning { phone.hands.terminate() }
                 ScreenMirror.shared.dark[deviceID] = nil
             }
         }
         // What a window sends to the phone does not show up here, only the phone's own hardware.
         let hands = Process(), events = Pipe()
-        hands.executableURL = tools.adb
+        hands.executableURL = tools.adb.url
+        hands.environment = tools.adb.environment
         hands.arguments = ["-s", serial, "shell", "-tt", "getevent", "-lq"]
         hands.standardInput = FileHandle.nullDevice
         hands.standardOutput = events
@@ -337,16 +359,14 @@ final class ScreenMirror: ObservableObject {
             let data = handle.availableData
             let touched = Scrcpy.isTouch(String(decoding: data, as: UTF8.self))
             if data.isEmpty || touched { handle.readabilityHandler = nil }
-            guard touched || data.isEmpty else { return }
+            guard touched else { return }
             Task { @MainActor in
-                guard let phone = ScreenMirror.shared.dark[deviceID], phone.hands === hands else { return }
-                // An unlocked phone nobody watches is locked too.
-                if touched || phone.unlocked { ScreenMirror.shared.light(deviceID, wake: touched) }
+                if ScreenMirror.shared.dark[deviceID]?.hands === hands { ScreenMirror.shared.light(deviceID) }
             }
         }
         guard (try? process.run()) != nil else { return }
         try? hands.run()
-        dark[deviceID] = Dark(process: process, hands: hands, serial: serial, adb: tools.adb, mirrored: mirror, locksItself: locksItself)
+        dark[deviceID] = Dark(process: process, hands: hands, serial: serial, adb: tools.adb, mirrored: mirror)
         let limit = Task { try? await Task.sleep(for: .seconds(8)); signal.finish() }
         for await _ in started {}
         limit.cancel()
@@ -354,109 +374,44 @@ final class ScreenMirror: ObservableObject {
         try? await Task.sleep(for: .milliseconds(700))
     }
 
-    /// adb takes any device at the phone's address for the phone. Only the real one can print what goes
-    /// to it over AndroMac's own session (PROTOCOL.md, `adb_proof`).
-    private func prove(_ deviceID: String, wifi: Bool) async -> String {
+    /// Before a phone's screen opens over Wi-Fi: adb takes any device at the phone's address for the phone,
+    /// and what the user types in the window would go there. Only the real one can print what goes to it
+    /// over AndroMac's own session (PROTOCOL.md, `adb_proof`). A device on a cable can claim the address too. A
+    /// phone before 2.0 has no proof to give (`apps`). One that has not said what it can do since AndroMac started has proved nothing.
+    private func isThisPhone(_ deviceID: String, serial: String, adb: Adb) async -> Bool {
+        let wireless = AdbOutput.isWireless(serial)
+        let caps = AppState.shared.devices.first { $0.id == deviceID }?.caps ?? []
+        guard caps.contains("apps") else { return !wireless || !caps.isEmpty }
         let proof = Data(SymmetricKey(size: .bits256).withUnsafeBytes(Array.init)).lowercaseHex
-        _ = await Server.shared.send(["t": "adb_proof", "proof": proof, "wifi": wifi], to: deviceID)
-        return proof
-    }
-
-    /// Before its screen opens: another device at that address could show a lock screen of its own and
-    /// get the PIN typed into it. A cable needs no proof, and a phone before 2.0 has none (`apps`). One
-    /// that has not said what it can do since AndroMac started has proved nothing.
-    private func isThisPhone(_ deviceID: String, serial: String, adb: URL) async -> Bool {
-        guard AdbOutput.isWireless(serial) else { return true }
-        guard let caps = AppState.shared.devices.first(where: { $0.id == deviceID })?.caps, !caps.isEmpty else { return false }
-        guard caps.contains("apps") else { return true }
-        let proof = await prove(deviceID, wifi: false)
-        let (_, out) = await Self.run(adb, ["-s", serial, "shell"], input: "exit\n", asking: AdbOutput.askPlain,
-                                      onceItSays: { $0.contains(proof) })
-        // `adb tcpip`, which the user has turned on: the screen opens, but others on the network can read along.
-        if out.contains(proof), !AdbOutput.refusesPlain(out, serial: serial) {
-            notes[deviceID] = String(localized: "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off.")
+        _ = await Server.shared.send(["t": "adb_proof", "proof": proof], to: deviceID)
+        // Again for a moment: the proof is on its way to the phone at the same time.
+        let start = ContinuousClock.now
+        while start.duration(to: .now) < .seconds(5) {
+            let (_, out) = await Self.run(adb, ["-s", serial, "shell", "\(AdbOutput.askPlain); dumpsys activity service dev.andromac/.net.LinkService"],
+                                          timeout: .seconds(3))
+            if out.contains(proof) {
+                if !wireless { return true }
+                // `adb tcpip`, which the user has turned on: the screen opens, but others on the network can read along.
+                if AdbOutput.takesPlain(out, serial: serial) {
+                    notes[deviceID] = .failed(String(localized: "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off."))
+                } else if AdbOutput.letsStrangersIn(out), holeSaid.insert(deviceID).inserted {
+                    notes[deviceID] = .failed(String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable."))
+                }
+                return true
+            }
+            try? await Task.sleep(for: .milliseconds(100))
         }
-        return out.contains(proof)
-    }
-
-    /// The saved PIN of a phone that is locked now. A locked phone whose screen is on goes to sleep
-    /// first: it is unlocked only in the dark, with `Dark.hands` watching for somebody picking it up.
-    private func pin(of deviceID: String, serial: String, tools: Tools, proof: LAContext) async -> String? {
-        guard let saved = PhonePIN.isSaved(for: deviceID), saved || !Store.shared.unlockDeclined.contains(deviceID),
-              dark[deviceID]?.locksItself != false,
-              AdbOutput.isPrivate(serial, services: await Self.services(adb: tools.adb)),
-              await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys window | grep -m1 -o isKeyguardShowing=true"],
-                             timeout: .seconds(3)).out.contains("isKeyguardShowing=true") else { return nil }
-        proof.localizedReason = String(localized: "unlock your phone", comment: "Touch ID prompt: “AndroMac” is trying to …")
-        let phone = AppState.shared.devices.first { $0.id == deviceID }?.name ?? ""
-        let secret: String?
-        if saved {
-            secret = await PhonePIN.read(for: deviceID, context: proof)
-        } else {
-            let kind = await Self.run(tools.adb, ["-s", serial, "shell", "dumpsys lock_settings | grep -m1 CredentialType"],
-                                      timeout: .seconds(3)).out
-            secret = await PINWindow.ask(for: deviceID, name: AppState.displayName(phone) ?? phone, pattern: kind.contains("PATTERN"))
-        }
-        if !saved, secret == nil { Store.shared.unlockDeclined.append(deviceID) }
-        guard let secret else { return nil }
-        // Anybody can type something; only the saved PIN came out through Touch ID.
-        if saved { lastConfirmed = Date() }
-        if dark[deviceID] == nil {
-            _ = await Self.run(tools.adb, ["-s", serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"], timeout: .seconds(3))
-            try? await Task.sleep(for: .milliseconds(300))
-        }
-        return secret
-    }
-
-    private func unlock(_ deviceID: String, with secret: String) async {
-        guard let phone = dark[deviceID], phone.hands.isRunning, let script = Scrcpy.unlockScript(secret) else { return }
-        // Before the first key: a finger on the phone meanwhile must already lock it again.
-        dark[deviceID]?.unlocked = true
-        let typing = Shell()
-        dark[deviceID]?.typing = typing
-        let proof = await prove(deviceID, wifi: AdbOutput.isWireless(phone.serial))
-        let (_, out) = await Self.run(phone.adb, ["-s", phone.serial, "shell"], timeout: .seconds(15),
-                                      input: script, through: typing, asking: AdbOutput.askPlain,
-                                      onceItSays: { $0.contains(proof) && AdbOutput.refusesPlain($0, serial: phone.serial) })
-        // Somebody picked the phone up meanwhile, and `light` has locked it.
-        guard dark[deviceID]?.process === phone.process else { return }
-        dark[deviceID]?.typing = nil
-        let said = out.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard AdbOutput.refusesPlain(out, serial: phone.serial) else {
-            dark[deviceID]?.unlocked = false
-            notes[deviceID] = String(localized: "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.")
-            return
-        }
-        guard said.contains(proof) else {
-            dark[deviceID]?.unlocked = false
-            notes[deviceID] = String(localized: "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself.")
-            return
-        }
-        if said.last == "nogrid" {
-            dark[deviceID]?.unlocked = false
-            notes[deviceID] = String(localized: "AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself.")
-            return
-        }
-        guard said.last == "locked" else { return }
-        dark[deviceID]?.unlocked = false
-        PhonePIN.forget(deviceID)
-        notes[deviceID] = String(localized: "The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings.")
+        return false
     }
 
     /// Somebody touched a phone whose screen is kept off, or pressed its power button: it is theirs
     /// again. The windows stay open.
-    private func light(_ deviceID: String, wake: Bool = true) {
+    private func light(_ deviceID: String) {
         guard let phone = dark.removeValue(forKey: deviceID) else { return }
-        phone.typing?.end()
         if phone.hands.isRunning { phone.hands.terminate() }
         Task {
-            // Whoever holds it now need not be the one who unlocked it from here.
-            if phone.unlocked {
-                _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"], timeout: .seconds(3))
-            }
             phone.process.terminate()
             await Task.detached { phone.process.waitUntilExit() }.value
-            guard wake else { return }
             // The power button has put a phone that was awake to sleep.
             try? await Task.sleep(for: .milliseconds(500))
             _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"],
@@ -471,11 +426,10 @@ final class ScreenMirror: ObservableObject {
         guard let phone = dark[deviceID], !phase(deviceID).busy,
               !sessions.values.contains(where: { $0.deviceID == deviceID && !$0.sound }) else { return releaseServer() }
         dark[deviceID] = nil
-        phone.typing?.end()
         if phone.hands.isRunning { phone.hands.terminate() }
         Task {
             let sleep = "input keyevent KEYCODE_SLEEP"
-            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", phone.mirrored || phone.unlocked ? sleep
+            _ = await Self.run(phone.adb, ["-s", phone.serial, "shell", phone.mirrored ? sleep
                 : "dumpsys window | grep -q isKeyguardShowing=true && \(sleep)"], timeout: .seconds(3))
             phone.process.terminate()
             await Task.detached { phone.process.waitUntilExit() }.value
@@ -502,12 +456,12 @@ final class ScreenMirror: ObservableObject {
 
     /// Touch ID or the Mac's password, when `Scrcpy.Check` wants it. A courtesy between people who
     /// share a Mac: adb on this Mac reaches the phone without it.
-    private func confirmed(for deviceID: String, with proof: LAContext) async -> Bool {
+    private func confirmed(for deviceID: String) async -> Bool {
         let phone = AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.unlocked
         guard Store.shared.mirrorCheck.due(confirmed: lastConfirmed, macUnlocked: macUnlocked,
                                            phoneUnlocked: phone, now: Date()) else { return true }
         let reason = String(localized: "open your phone’s screen", comment: "Touch ID prompt: “AndroMac” is trying to …")
-        guard await authenticated(reason, with: proof) else { return false }
+        guard await Self.authenticated(reason) else { return false }
         lastConfirmed = Date()
         return true
     }
@@ -515,10 +469,12 @@ final class ScreenMirror: ObservableObject {
     /// Whether the user may set `check`: asking less often takes the same proof as opening the phone.
     func mayChange(from old: Scrcpy.Check, to check: Scrcpy.Check) async -> Bool {
         if check == .always || old == .never { return true }
-        return await authenticated(String(localized: "ask for Touch ID less often", comment: "Touch ID prompt: “AndroMac” is trying to …"))
+        return await Self.authenticated(String(localized: "ask for Touch ID less often", comment: "Touch ID prompt: “AndroMac” is trying to …"))
     }
 
-    private func authenticated(_ reason: String, with context: LAContext = LAContext()) async -> Bool {
+    /// Touch ID, or the Mac's password.
+    static func authenticated(_ reason: String) async -> Bool {
+        let context = LAContext()
         var problem: NSError?
         // A Mac without a password has nothing to ask for.
         if !context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem),
@@ -543,8 +499,12 @@ final class ScreenMirror: ObservableObject {
         processes[key]?.terminate()
     }
 
+    /// Counts them, so that a window still on its way when everything was to close does not open after it.
+    private var stops: [String: Int] = [:]
+
     /// Everything open from this phone.
     func stopAll(of deviceID: String) {
+        stops[deviceID, default: 0] += 1
         for (key, session) in sessions where session.deviceID == deviceID {
             restarts[key] = nil
             processes[key]?.terminate()
@@ -556,18 +516,8 @@ final class ScreenMirror: ObservableObject {
         restarts.removeAll()
         processes.values.forEach { $0.terminate() }
         // On quit there is no time to put the phone to sleep first: its lock screen shows until the
-        // phone's own timeout. One unlocked from here is locked all the same.
+        // phone's own timeout.
         for phone in dark.values {
-            phone.typing?.end()
-            if phone.unlocked {
-                let lock = Process()
-                lock.executableURL = phone.adb
-                lock.arguments = ["-s", phone.serial, "shell", "input", "keyevent", "KEYCODE_SLEEP"]
-                if (try? lock.run()) != nil {
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 2) { lock.terminate() }
-                    lock.waitUntilExit()
-                }
-            }
             phone.process.terminate()
             if phone.hands.isRunning { phone.hands.terminate() }
         }
@@ -645,13 +595,16 @@ final class ScreenMirror: ObservableObject {
             let chosen = quality.mbps
             quality = quality.fitted(to: links[deviceID], displayPixels: Self.displayPixels)
             if quality.mbps < min(chosen, 16), slowSaid.insert(deviceID).inserted, notes[deviceID] == nil {
-                notes[deviceID] = String(localized: "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.")
+                let slow = Phase.note(String(localized: "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth."))
+                if geometry.isEmpty { notes[deviceID] = slow } else { phases[deviceID] = slow }
             }
         }
         // The phone's panel is off already, and closing this window must not turn it on.
         if dark[deviceID] != nil { quality.screenOff = false }
         // Every window would play all of the phone's sound, one over the other.
         if sessions.values.contains(where: { $0.deviceID == deviceID }) { quality.audio = false }
+        var started = session
+        started.hears = session.sound ? session.source == "mic" : quality.audio && quality.source == "mic"
         var args = ["--serial=\(session.serial)"]
         if session.sound {
             quality.source = session.source
@@ -660,7 +613,7 @@ final class ScreenMirror: ObservableObject {
             args.append("--window-title=\(session.title)")
             args += geometry
             args += quality.arguments(displayPixels: Self.displayPixels,
-                                      capabilities: capabilities[deviceID] ?? .init(display: "", encoders: ""),
+                                      capabilities: capabilities[deviceID] ?? .init(display: "", codecs: []),
                                       app: session.app != nil)
             if let app = session.app {
                 // Nearly as tall as the display, with room to see that it is a window.
@@ -709,9 +662,11 @@ final class ScreenMirror: ObservableObject {
         }
         do {
             try process.run()
-            sessions[key] = session
+            sessions[key] = started
+            tellPhone(deviceID)
             processes[key] = process
             launching[deviceID] = key
+            keepUp(key, process, mbps: quality.mbps)
             // A phone that never answers must not keep the button off.
             Task {
                 try? await Task.sleep(for: .seconds(15))
@@ -742,10 +697,34 @@ final class ScreenMirror: ObservableObject {
         AXUIElementSetAttributeValue(AXUIElementCreateApplication(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
+    /// The phone sends far ahead (`withoutWaiting`), so once the Wi-Fi carries less than it did, the picture
+    /// comes later and later. The answer to a command waits in the same line: late twice in a row, the
+    /// window opens again in its place with half the data.
+    /// shortcut: an app's window would lose what is open in it, so it keeps its quality until it is opened again.
+    private func keepUp(_ key: String, _ process: Process, mbps: Int) {
+        guard let session = sessions[key], session.app == nil, !session.sound, AdbOutput.isWireless(session.serial) else { return }
+        let less = Double(mbps) / 2 / 0.6
+        guard quality.fitted(to: less, displayPixels: Self.displayPixels).mbps < mbps else { return }
+        Task {
+            var late = 0
+            while late < 2 {
+                try? await Task.sleep(for: .seconds(late == 0 ? 3 : 0.2))
+                guard processes[key] === process else { return }
+                let asked = ContinuousClock.now
+                _ = await Self.run(session.tools.adb, ["-s", session.serial, "shell", ":"], timeout: .seconds(4))
+                late = asked.duration(to: .now) > .milliseconds(700) ? late + 1 : 0
+            }
+            guard processes[key] === process, restarts[key] == nil else { return }
+            links[session.deviceID] = less
+            restarts[key] = Self.geometry(pid: process.processIdentifier)
+            process.terminate()
+        }
+    }
+
     private func launched(_ key: String) {
         guard let deviceID = launching.first(where: { $0.value == key })?.key else { return }
         launching[deviceID] = nil
-        if phase(deviceID) == .starting { phases[deviceID] = notes.removeValue(forKey: deviceID).map(Phase.failed) }
+        if phase(deviceID) == .starting { phases[deviceID] = notes.removeValue(forKey: deviceID) }
         // Only a start that failed opens the window; what ends hours later must not take the keyboard.
         if processes[key] != nil { requests[deviceID]?.fromMenu = false }
     }
@@ -756,13 +735,48 @@ final class ScreenMirror: ObservableObject {
         launched(key)
         guard let session = sessions.removeValue(forKey: key) else { return }
         if let geometry = restarts.removeValue(forKey: key) {
-            launch(session, geometry: geometry)
+            let deviceID = session.deviceID
+            let before = stops[deviceID]
+            phases[deviceID] = .starting
+            Task {
+                // The address may be somebody else's by now.
+                let sure = await isThisPhone(deviceID, serial: session.serial, adb: session.tools.adb)
+                guard sure, stops[deviceID] == before else {
+                    phases[deviceID] = sure ? nil : Self.notSure
+                    settle(deviceID)
+                    return tellPhone(deviceID)
+                }
+                launch(session, geometry: geometry)
+            }
             return
+        }
+        if phase(session.deviceID).isNote, !sessions.values.contains(where: { $0.deviceID == session.deviceID }) {
+            phases[session.deviceID] = nil
         }
         if status != 0, status != 2, reason != .uncaughtSignal, !phase(session.deviceID).busy {
             phases[session.deviceID] = .failed(error ?? String(localized: "Screen mirroring stopped unexpectedly."))
         }
         settle(session.deviceID)
+        tellPhone(session.deviceID)
+    }
+
+    /// What each phone was last told is open here.
+    private var told = [String: String]()
+
+    /// The phone says so in a notification of its own, whose Stop comes back as `stopAll(of:)`.
+    private func tellPhone(_ deviceID: String) {
+        let open = sessions.values.filter { $0.deviceID == deviceID }
+        let shows = open.isEmpty ? "" : open.contains { $0.hears } ? "mic" : open.contains { $0.app == nil && !$0.sound } ? "screen"
+            : open.contains { $0.app != nil } ? "app" : "sound"
+        guard shows != told[deviceID, default: ""] else { return }
+        told[deviceID] = shows
+        Task { await Server.shared.send(["t": "mirror", "shows": shows], to: deviceID) }
+    }
+
+    /// A new session: the phone took its notice down when the last one ended.
+    func reconnected(_ deviceID: String) {
+        told[deviceID] = nil
+        tellPhone(deviceID)
     }
 
     // MARK: finding the phone in adb
@@ -784,11 +798,17 @@ final class ScreenMirror: ObservableObject {
     /// phone for its own address. With no address to go on, a single device is taken as it.
     /// The adb server is already running (`ensureServer`).
     /// With `asking: false` only the ways that cannot bring up a question on the phone are tried.
-    nonisolated static func resolve(host: String?, adb: URL, asking: Bool = true) async -> Result<String, Problem> {
+    nonisolated static func resolve(host: String?, adb: Adb, asking: Bool = true) async -> Result<String, Problem> {
         var devices = AdbOutput.devices(await run(adb, ["devices"]).out)
         let services = await self.services(adb: adb)
 
+        let cabled = devices.filter { $0.state == "device" }
         if let host {
+            // A cable first: it carries far more than any Wi-Fi.
+            for device in cabled where !AdbOutput.isWireless(device.serial) {
+                let (_, out) = await run(adb, ["-s", device.serial, "shell", "ip", "-4", "-o", "addr"], timeout: .seconds(3))
+                if out.contains("inet \(host)/") { return .success(device.serial) }
+            }
             if let serial = AdbOutput.ready(devices, at: host, services: services) { return .success(serial) }
 
             // `_adb._tcp` is a phone left in `adb tcpip` mode that announces itself; it still asks
@@ -803,6 +823,11 @@ final class ScreenMirror: ObservableObject {
             if services.contains(where: { $0.type == "_adb-tls-pairing._tcp" && $0.host == host }) {
                 return .failure(.pairing)
             }
+            // Known by its name on the network while adb's list of names is empty, as it often is.
+            for device in cabled where AdbOutput.isWireless(device.serial) {
+                let (_, out) = await run(adb, ["-s", device.serial, "shell", "ip", "-4", "-o", "addr"], timeout: .seconds(3))
+                if out.contains("inet \(host)/") { return .success(device.serial) }
+            }
             guard asking else { return .failure(.debugging) }
             // `adb tcpip 5555`, the pre-Android 11 way, survives until the phone reboots.
             let (_, out) = await run(adb, ["connect", "\(host):5555"], timeout: .seconds(3))
@@ -812,13 +837,6 @@ final class ScreenMirror: ObservableObject {
             }
         }
 
-        let cabled = devices.filter { $0.state == "device" }
-        if let host {
-            for device in cabled {
-                let (_, out) = await run(adb, ["-s", device.serial, "shell", "ip", "-4", "-o", "addr"])
-                if out.contains("inet \(host)/") { return .success(device.serial) }
-            }
-        }
         // Only when the phone's address is unknown. With a known address that matched nothing,
         // the one device adb does have is some other phone, and mirroring it under this phone's
         // name would hand the user control of the wrong device.
@@ -827,22 +845,22 @@ final class ScreenMirror: ObservableObject {
         return .failure(.debugging)
     }
 
-    nonisolated static func services(adb: URL) async -> [AdbOutput.Service] {
+    nonisolated static func services(adb: Adb) async -> [AdbOutput.Service] {
         AdbOutput.services(await run(adb, ["mdns", "services"]).out)
     }
 
     /// Runs an adb command and returns its combined output. A command that hangs, which `connect`
     /// to a silent address can, is killed after `timeout`.
     ///
-    /// `input` goes to the shell only once what the device has printed satisfies `onceItSays`.
-    ///
     /// The output goes to a temporary file rather than a pipe: any adb command may fork the adb
     /// server, which inherits the descriptor and lives on, and a pipe read would then wait for
     /// the daemon forever. A file is simply read once the command itself has exited.
+    nonisolated static func run(_ adb: Adb, _ args: [String], timeout: Duration = .seconds(15)) async -> (status: Int32, out: String) {
+        await run(adb.url, args, timeout: timeout, environment: adb.environment)
+    }
+
     nonisolated static func run(_ tool: URL, _ args: [String], timeout: Duration = .seconds(15),
-                                environment: [String: String] = Tools.baseEnvironment,
-                                input: String? = nil, through shell: Shell? = nil, asking question: String = "",
-                                onceItSays proven: @escaping @Sendable (String) -> Bool = { _ in true }) async -> (status: Int32, out: String) {
+                                environment: [String: String] = Tools.baseEnvironment) async -> (status: Int32, out: String) {
         await Task.detached {
             let file = FileManager.default.temporaryDirectory
                 .appendingPathComponent("andromac-adb-\(UUID().uuidString).txt")
@@ -856,25 +874,10 @@ final class ScreenMirror: ObservableObject {
             process.executableURL = tool
             process.arguments = args
             process.environment = environment
-            let typed = input.map { _ in Pipe() }
-            process.standardInput = typed ?? FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
             process.standardOutput = output
             process.standardError = output
             do { try process.run() } catch { return (-1, error.localizedDescription) }
-            if let typed, let input {
-                let pipe = typed.fileHandleForWriting
-                _ = fcntl(pipe.fileDescriptor, F_SETNOSIGPIPE, 1)
-                var said = ""
-                // Again for a moment: the proof is on its way to the phone at the same time.
-                for turn in 0..<100 where process.isRunning && !proven(said) {
-                    if turn % 8 == 0 { try? pipe.write(contentsOf: Data("\(question); dumpsys activity service dev.andromac/.net.LinkService\n".utf8)) }
-                    usleep(50_000)
-                    said = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-                }
-                // In the same shell: another connection could end somewhere else.
-                if proven(said) { shell?.write(input, to: pipe, of: process) }
-                try? pipe.close()
-            }
             let kill = DispatchWorkItem { process.terminate() }
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout.seconds, execute: kill)
             process.waitUntilExit()
@@ -884,41 +887,62 @@ final class ScreenMirror: ObservableObject {
         }.value
     }
 
-    /// What reaches this Mac from the phone, tried for a second and a half, in megabits a second; nil when nothing does.
-    private nonisolated static func speed(adb: URL, serial: String) async -> Double? {
+    /// What reaches this Mac from the phone in megabits a second, tried with one megabyte; nil when it does
+    /// not arrive. No more than that: without `withoutWaiting` a phone sends far ahead, and all of it would
+    /// still be on its way when the window opens.
+    private nonisolated static func speed(adb: Adb, serial: String) async -> Double? {
         await Task.detached {
             let process = Process(), output = Pipe()
-            process.executableURL = adb
+            process.executableURL = adb.url
             // Random, so that nothing on the way can squeeze it.
-            process.arguments = ["-s", serial, "exec-out", "timeout 3 dd if=/dev/urandom bs=32768 2>/dev/null"]
+            process.arguments = ["-s", serial, "exec-out", "head -c 1000000 /dev/urandom"]
+            process.environment = adb.environment
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             process.standardInput = FileHandle.nullDevice
             guard (try? process.run()) != nil else { return nil }
-            defer { process.terminate() }
-            guard !output.fileHandleForReading.availableData.isEmpty else { return nil }
-            // The middle one of five quarters of a second. The first is left out: it starts slowly, and then
-            // comes at once what had piled up, which looked like twice the speed.
-            var quarters = [Double]()
-            for _ in 0..<6 {
-                let start = ContinuousClock.now
-                var bytes = 0
-                while start.duration(to: .now) < .milliseconds(250) {
-                    let data = output.fileHandleForReading.availableData
-                    if data.isEmpty { return nil }
-                    bytes += data.count
-                }
-                quarters.append(Double(bytes) * 8 / 1_000_000 / start.duration(to: .now).seconds)
+            // What has come by then tells enough about a slow network.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2.5) { process.terminate() }
+            let handle = output.fileHandleForReading
+            var arrived = [(at: Double, bytes: Int)]()
+            var data = handle.availableData
+            let start = ContinuousClock.now
+            while !data.isEmpty {
+                arrived.append((start.duration(to: .now).seconds, data.count))
+                data = handle.availableData
             }
-            return quarters.dropFirst().sorted()[2]
+            return Scrcpy.megabits(arrived)
         }.value
     }
 
     // MARK: tools
 
+    /// adb, and the server it talks to.
+    struct Adb: Hashable {
+        /// Beside adb's usual 5037.
+        static let ownPort = 5137
+        let url: URL
+        /// Nil for the usual one.
+        var port: Int?
+
+        var environment: [String: String] {
+            var env = Tools.baseEnvironment
+            // Read by a server when it starts.
+            env["ADB_BURST_MODE"] = "1"
+            if let port {
+                env["ANDROID_ADB_SERVER_PORT"] = String(port)
+                // Cables, emulators and other phones belong to the usual server.
+                env["ADB_USB"] = "0"
+                env["ADB_EMU"] = "0"
+                env["ADB_MDNS_AUTO_CONNECT"] = "0"
+            }
+            return env
+        }
+    }
+
     struct Tools {
         let scrcpy: URL
-        let adb: URL
+        let adb: Adb
         /// Set for the bundled copy; a Homebrew scrcpy knows where its own server and icon are.
         let server: URL?
 
@@ -926,9 +950,9 @@ final class ScreenMirror: ObservableObject {
         /// an app's window has the app's (`IconCache.dockIconFolder`).
         /// `hidden` for one without a window: it took a second AndroMac icon in the Dock.
         func environment(icon: URL? = nil, hidden: Bool = false) -> [String: String] {
-            var env = Tools.baseEnvironment
+            var env = adb.environment
             if hidden { env["SDL_MAC_BACKGROUND_APP"] = "1" }
-            env["ADB"] = adb.path
+            env["ADB"] = adb.url.path
             if let server { env["SCRCPY_SERVER_PATH"] = server.path }
             if let folder = icon ?? server?.deletingLastPathComponent() { env["SCRCPY_ICON_DIR"] = folder.path }
             return env
@@ -964,18 +988,18 @@ final class ScreenMirror: ObservableObject {
                 .map(URL.init(fileURLWithPath:)).first { files.isExecutableFile(atPath: $0.path) && isGoogles($0) }
             if let downloaded {
                 return Tools(scrcpy: downloaded.appendingPathComponent("scrcpy"),
-                             adb: systemAdb ?? downloaded.appendingPathComponent("adb"),
+                             adb: Adb(url: systemAdb ?? downloaded.appendingPathComponent("adb")),
                              server: downloaded.appendingPathComponent("scrcpy-server"))
             }
             if let scrcpy = Bundle.main.url(forAuxiliaryExecutable: "scrcpy"),
                let bundledAdb = Bundle.main.url(forAuxiliaryExecutable: "adb"),
                let server = Bundle.main.url(forResource: "scrcpy-server", withExtension: nil) {
-                return Tools(scrcpy: scrcpy, adb: systemAdb ?? bundledAdb, server: server)
+                return Tools(scrcpy: scrcpy, adb: Adb(url: systemAdb ?? bundledAdb), server: server)
             }
             guard let scrcpy = first(["/opt/homebrew/bin/scrcpy", "/usr/local/bin/scrcpy"]),
                   let adb = systemAdb
             else { return nil }
-            return Tools(scrcpy: scrcpy, adb: adb, server: nil)
+            return Tools(scrcpy: scrcpy, adb: Adb(url: adb), server: nil)
         }
     }
 }

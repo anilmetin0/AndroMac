@@ -70,10 +70,7 @@
 "AndroMac" = "AndroMac";
 "AndroMac %@ is available" = "AndroMac %@ is available";
 "AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac can't update itself in this folder. Move it to Applications and try again.";
-"AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself." = "AndroMac could not find the pattern on the phone’s lock screen. Unlock the phone itself.";
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable.";
-"AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself." = "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself.";
-"AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "AndroMac enters it after Touch ID each time you open the phone’s screen here. It is kept in this Mac’s keychain and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.";
 "AndroMac Help" = "AndroMac Help";
 "AndroMac is in the menu bar" = "AndroMac is in the menu bar";
 "AndroMac is not allowed to type yet" = "AndroMac is not allowed to type yet";
@@ -100,7 +97,6 @@
 "Apps used last" = "Apps used last";
 "ask for Touch ID less often" = "ask for Touch ID less often";
 "Ask for Touch ID or password" = "Ask for Touch ID or password";
-"Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it." = "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it.";
 "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself." = "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself.";
 "Audio source" = "Audio source";
 "Auto" = "Auto";
@@ -221,7 +217,6 @@
 "Do Not Disturb" = "Do Not Disturb";
 "document" = "document";
 "Done" = "Done";
-"Dot %lld" = "Dot %lld";
 "Downloading… %lld%%" = "Downloading… %lld%%";
 "Downloads" = "Downloads";
 "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone." = "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone.";
@@ -271,8 +266,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -317,7 +312,6 @@
 "Installing…" = "Installing…";
 "Invalid number" = "Invalid number";
 "IP address" = "IP address";
-"It could not be saved. A PIN has at least 4 digits, a pattern at least 4 dots, and this Mac needs a password of its own." = "It could not be saved. A PIN has at least 4 digits, a pattern at least 4 dots, and this Mac needs a password of its own.";
 "It waits in Notification Center, without a banner or a sound." = "It waits in Notification Center, without a banner or a sound.";
 "Its notifications are removed from this Mac. To use it again, pair it again." = "Its notifications are removed from this Mac. To use it again, pair it again.";
 "Keep AndroMac inside the VPN" = "Keep AndroMac inside the VPN";
@@ -376,8 +370,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"Mute" = "Mute";
 "mute" = "mute";
+"Mute" = "Mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -507,6 +501,7 @@
 "Outgoing" = "Outgoing";
 "Override System Protections" = "Override System Protections";
 "Pair" = "Pair";
+"pair a phone with this Mac" = "pair a phone with this Mac";
 "Pair a phone…" = "Pair a phone…";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Pair once on Wi-Fi. The phone then reconnects by itself.";
 "Pair only if the phone shows the same code." = "Pair only if the phone shows the same code.";
@@ -521,7 +516,6 @@
 "Pairing code" = "Pairing code";
 "Pairing did not finish. Try again, or pair in Bluetooth settings." = "Pairing did not finish. Try again, or pair in Bluetooth settings.";
 "Pairing, battery and alerts" = "Pairing, battery and alerts";
-"Pattern" = "Pattern";
 "Pause" = "Pause";
 "Permissions" = "Permissions";
 "Phone" = "Phone";
@@ -545,7 +539,6 @@
 "Phones" = "Phones";
 "Phone’s native resolution" = "Phone’s native resolution";
 "photo" = "photo";
-"PIN or password" = "PIN or password";
 "Pink" = "Pink";
 "Play" = "Play";
 "Play notification sounds" = "Play notification sounds";
@@ -613,8 +606,6 @@
 "Scan with the phone's camera, then open the downloaded file" = "Scan with the phone's camera, then open the downloaded file";
 "Screen" = "Screen";
 "Screen & control" = "Screen & control";
-"Screen lock" = "Screen lock";
-"Screen lock of %@" = "Screen lock of %@";
 "Screen mirroring" = "Screen mirroring";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Screen mirroring needs scrcpy: brew install scrcpy";
 "Screen Mirroring Settings…" = "Screen Mirroring Settings…";
@@ -737,7 +728,6 @@
 "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
 "The open source project that makes this connection" = "The open source project that makes this connection";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
-"The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.";
 "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off.";
 "The phone as a remote" = "The phone as a remote";
 "The phone connects only when you click Connect" = "The phone connects only when you click Connect";
@@ -750,7 +740,6 @@
 "The phones paired with this Mac, at home and away" = "The phones paired with this Mac, at home and away";
 "The phone’s sound" = "The phone’s sound";
 "The report could not be saved." = "The report could not be saved.";
-"The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings." = "The saved PIN, password or pattern did not unlock the phone, so AndroMac deleted it. Unlock the phone itself, then enter the new one in Settings.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
 "The text or link to send, exactly as it should be pasted" = "The text or link to send, exactly as it should be pasted";
 "The trackpad and keyboard do not work until macOS allows this" = "The trackpad and keyboard do not work until macOS allows this";
@@ -804,9 +793,6 @@
 "Two columns put the notifications beside the phone." = "Two columns put the notifications beside the phone.";
 "Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
 "unknown" = "unknown";
-"Unlock the phone from here" = "Unlock the phone from here";
-"Unlock the phone when its screen opens here" = "Unlock the phone when its screen opens here";
-"unlock your phone" = "unlock your phone";
 "Unmute" = "Unmute";
 "Unmute microphone" = "Unmute microphone";
 "Up to %lld px on the long edge" = "Up to %lld px on the long edge";
@@ -863,7 +849,9 @@
 "You, %@: %@" = "You, %@: %@";
 "Your choices" = "Your choices";
 "Your password or Touch ID" = "Your password or Touch ID";
+"Your phone is locked. Unlock it on the phone to use its screen here. Its apps open in their own windows even while it is locked." = "Your phone is locked. Unlock it on the phone to use its screen here. Its apps open in their own windows even while it is locked.";
 "Your phone's battery is low" = "Your phone's battery is low";
 "Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";
+"Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.";
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.";
 "⌥B or right click" = "⌥B or right click";

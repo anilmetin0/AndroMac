@@ -353,16 +353,11 @@ people who share your Mac out of the phone's screen; it does not close Wireless 
 
 A phone app opens in its own window even while the phone is locked: Android gives a computer you allowed
 to debug the phone a display of its own, without the lock screen. The phone's own screen, shown here,
-stays locked. If others use your Mac, choose **Every time**.
+stays locked until you unlock it on the phone. If others use your Mac, choose **Every time**.
 
-**Unlock the phone when its screen opens here** (off by default) saves you the walk to a phone that is
-locked and charging in another room. AndroMac offers it the first time you open the screen of a locked
-phone. Enter the phone's PIN or password, or draw its pattern, once. It is kept in this Mac's
-keychain behind Touch ID, and each time you open the phone's screen AndroMac asks for Touch ID and enters
-it for you. The phone's own display stays dark, and the phone locks again when you close the window or
-somebody touches it. AndroMac first makes sure that it is talking to your phone, sends the PIN only over
-an encrypted connection or a cable, and tries it once: if it is wrong, it is deleted. Android's own Extend Unlock is different: it only keeps a phone open that you have already
-unlocked.
+To unlock the phone less often at your desk, use Android's own **Extend Unlock**: search for it in the phone's
+settings, choose **Trusted devices** and pick your Mac, which has to be paired over Bluetooth. Once you have
+unlocked the phone it stays open near the Mac, for up to four hours. Android lets no app open a locked phone.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is

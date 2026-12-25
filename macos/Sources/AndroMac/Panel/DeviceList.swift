@@ -575,7 +575,7 @@ struct MirrorStatus: View {
         case .needsApproval: return String(localized: "Allow USB debugging on the phone.")
         case .notInstalled: return String(localized: "Screen mirroring needs scrcpy: brew install scrcpy")
         case .away: return String(localized: "Screen mirroring works when the phone is on this Mac’s network.")
-        case .failed(let reason): return reason
+        case .failed(let reason), .note(let reason): return reason
         }
     }
 
@@ -606,7 +606,7 @@ struct MirrorStatus: View {
             }
         case .needsApproval, .away, .failed:
             QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
-        case .idle, .starting, .notInstalled:
+        case .idle, .starting, .notInstalled, .note:
             EmptyView()
         }
     }

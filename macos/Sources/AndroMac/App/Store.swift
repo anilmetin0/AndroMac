@@ -349,12 +349,6 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "liveMusic") }
     }
 
-    /// Phones whose PIN the user would rather not give; Settings still takes it.
-    var unlockDeclined: [String] {
-        get { defaults.stringArray(forKey: "unlockDeclined") ?? [] }
-        set { write(newValue, "unlockDeclined") }
-    }
-
     /// The apps last opened from this Mac, newest first, as [package, name] by phone.
     var recentApps: [String: [[String]]] {
         get { defaults.dictionary(forKey: "recentApps") as? [String: [[String]]] ?? [:] }
@@ -552,7 +546,11 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "clipboardPull") }
     }
 
-    // MARK: screen mirroring (scrcpy flags, ScreenMirror.swift)
+    /// The video codecs of each phone, after the Android version they were read on.
+    var phoneCodecs: [String: [String]] {
+        get { defaults.dictionary(forKey: "phoneCodecs") as? [String: [String]] ?? [:] }
+        set { write(newValue, "phoneCodecs") }
+    }
 
     // MARK: updates
 
@@ -682,7 +680,6 @@ final class Store: @unchecked Sendable {
             try? FileManager.default.removeItem(at: folder)
         }
         forgetIdentity()
-        PhonePIN.forget(nil)
         if [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) {
             try? await SMAppService.mainApp.unregister()
         }

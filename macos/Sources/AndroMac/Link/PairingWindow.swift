@@ -97,6 +97,8 @@ struct PairingView: View {
     /// A queued request opens under the pointer that just answered the one before it, and the
     /// second half of a double click must not approve it.
     @State private var ready = false
+    /// Touch ID is being asked for.
+    @State private var asking = false
 
     var body: some View {
         VStack(spacing: Theme.Space.large) {
@@ -136,9 +138,9 @@ struct PairingView: View {
                 Button { decide(false) } label: { Text("Reject").frame(maxWidth: .infinity) }
                     .secondaryAction()
                     .keyboardShortcut(.defaultAction)
-                Button { decide(true) } label: { Text("Pair").frame(maxWidth: .infinity) }
+                Button { pair() } label: { Text("Pair").frame(maxWidth: .infinity) }
                     .prominentAction()
-                    .disabled(!ready)
+                    .disabled(!ready || asking)
             }
             .controlSize(.large)
         }
@@ -151,6 +153,19 @@ struct PairingView: View {
             ready = false
             guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
             ready = true
+        }
+    }
+
+    /// Whoever finds this Mac unlocked could add a phone of their own, and read along from then on.
+    private func pair() {
+        asking = true
+        let approved = sas
+        Task {
+            let isOwner = await ScreenMirror.authenticated(
+                String(localized: "pair a phone with this Mac", comment: "Touch ID prompt: “AndroMac” is trying to …"))
+            asking = false
+            // The phone may have started over, or gone, while the question was up.
+            if isOwner, sas == approved, PairingWindow.key == request.peerKey { decide(true) }
         }
     }
 

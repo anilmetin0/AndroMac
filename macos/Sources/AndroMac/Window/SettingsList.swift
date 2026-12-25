@@ -1052,7 +1052,7 @@ struct MirrorOptions: View {
         Binding(get: { q[keyPath: key] }, set: { value in
             var next = q
             next[keyPath: key] = value
-            next.profile = nil
+            if !next.samePicture(as: q) { next.profile = nil }
             mirror.quality = next
         })
     }
@@ -1194,41 +1194,12 @@ struct MirrorOptions: View {
                     if await mirror.mayChange(from: old, to: new) { Store.shared.mirrorCheck = new } else { check = old }
                 }
             }
-            if let phone = AppState.shared.focusedDevice { UnlockSetting(phone: phone).id(phone.id) }
         }
     }
 
     private var keyboard: some View {
         Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {
             label("keyboard", "Type with the phone's keyboard layout")
-        }
-    }
-}
-
-/// Whether opening the phone's screen here also unlocks it, with the PIN the user saved for that.
-private struct UnlockSetting: View {
-    let phone: AppState.DeviceState
-    /// Nil where the PIN has no safe place to be (`PhonePIN.isSaved`).
-    @State private var saved: Bool?
-    @State private var asking = false
-
-    var body: some View {
-        Group {
-            if let saved {
-                Toggle(isOn: Binding(get: { saved }, set: { on in
-                    if on { asking = true } else { PhonePIN.forget(phone.id); self.saved = false }
-                })) {
-                    SettingLabel(symbol: "lock.open", title: String(localized: "Unlock the phone when its screen opens here"),
-                                 detail: String(localized: "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it."))
-                }
-            }
-        }
-        .onAppear { saved = PhonePIN.isSaved(for: phone.id) }
-        .sheet(isPresented: $asking) {
-            PINForm(phone: phone.id, name: AppState.displayName(phone.name) ?? phone.name, cancel: "Cancel") { typed in
-                if typed != nil { saved = true }
-                asking = false
-            }
         }
     }
 }

@@ -44,7 +44,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// macOS asks the first time and answers from memory afterwards.
     func askToNotify() async {
         do {
-            if try await !center.requestAuthorization(options: [.alert, .sound, .badge]) {
+            if try await !center.requestAuthorization(options: [.alert, .sound, .badge, .providesAppNotificationSettings]) {
                 NSLog("AndroMac: notification permission was not granted")
             }
         } catch { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
@@ -371,6 +371,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let request = response.notification.request
         await answer(response.actionIdentifier, typed: (response as? UNTextInputNotificationResponse)?.userText,
                      userInfo: request.content.userInfo, id: request.identifier, shown: request.content)
+    }
+
+    /// macOS's own button for this, in System Settings and in a notification's menu.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, openSettingsFor notification: UNNotification?) {
+        Task { @MainActor in AppState.shared.showMainWindow(.setting(.notifications)) }
     }
 
     /// The answer to a notification shown under the phone app's own name (AppBanners). Any program can

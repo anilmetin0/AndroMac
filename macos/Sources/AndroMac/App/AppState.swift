@@ -545,8 +545,7 @@ final class AppState: ObservableObject {
     private static func forgetTraces(of id: String) {
         FileTransfer.shared.forget(id)
         ScreenMirror.shared.stopAll(of: id)
-        PhonePIN.forget(id)
-        Store.shared.unlockDeclined.removeAll { $0 == id }
+        Store.shared.phoneCodecs[id] = nil
         PhoneApps.shared.forget(id)
         PhoneWallpaper.shared.forget(id)
         LiveActivities.shared.sessionEnded(id)

@@ -348,16 +348,13 @@ mikrofonunu burada dinlemek de aynı onayı ister. Mac'ini paylaştığın kişi
 Kablosuz hata ayıklamayı kapatmaz.
 
 Telefon uygulaması, telefon kilitliyken de kendi penceresinde açılır: Android, hata ayıklama izni verdiğin
-bilgisayara kilit ekranı olmayan ayrı bir ekran verir. Telefonun kendi ekranını açarsan kilitli kalır.
+bilgisayara kilit ekranı olmayan ayrı bir ekran verir. Telefonun kendi ekranı, sen telefondan açana kadar kilitli kalır.
 Mac'ini başkaları da kullanıyorsa **Her seferinde** seçeneğini seç.
 
-**Ekranı burada açılınca telefonun kilidini aç** (başta kapalı), kilitli ve başka odada şarj olan telefonun
-yanına gitmekten kurtarır. Kilitli telefonun ekranını ilk açtığında AndroMac bunu önerir. Telefonun PIN'ini ya da parolasını bir kez gir ya da desenini çiz. Bu Mac'in anahtar zincirinde
-Touch ID arkasında durur. Telefonun ekranını her açtığında AndroMac Touch ID ister ve PIN'i senin yerine
-girer. Telefonun kendi ekranı karanlık kalır; pencereyi kapattığında ya da biri telefona dokunduğunda
-telefon yeniden kilitlenir. AndroMac önce karşısındakinin senin telefonun olduğundan emin olur, PIN'i
-yalnızca şifreli bağlantıdan ya da kablodan gönderir ve bir kez dener: yanlışsa siler.
-Android'in kendi Extend Unlock özelliği farklıdır: yalnızca senin zaten açtığın telefonu açık tutar.
+Masandayken telefonun kilidini daha az açmak için Android'in kendi **Extend Unlock** özelliğini kullan: telefonun
+ayarlarında bu adı ara, **Güvenilen cihazlar**'dan Mac'ini seç. Mac'in telefonla Bluetooth'tan eşleşmiş olmalı.
+Telefonun kilidini bir kez açtıktan sonra Mac'in yanında dört saate kadar açık kalır. Android, kilitli bir telefonu
+hiçbir uygulamaya açtırmaz.
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`

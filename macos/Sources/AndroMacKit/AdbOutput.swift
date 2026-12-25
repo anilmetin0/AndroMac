@@ -53,22 +53,28 @@ public enum AdbOutput {
         }?.serial
     }
 
-    /// Whether nobody on the network can read what goes to this device: a cable, or Wireless
-    /// debugging, which is TLS. The older `adb tcpip` sends everything in the open.
-    public static func isPrivate(_ serial: String, services: [Service]) -> Bool {
-        if serial.contains(":") { return services.contains { $0.type == "_adb-tls-connect._tcp" && $0.address == serial } }
-        return !serial.contains("._adb._tcp")
+    /// The other end of adb's connection to `host`, from `lsof -Fn`: `n192.168.1.5:5678->192.168.1.7:38937`.
+    public static func address(of host: String, lsof: String) -> String? {
+        lsof.split(whereSeparator: \.isNewline).compactMap { $0.components(separatedBy: "->").last }
+            .first { $0.hasPrefix("\(host):") && $0.dropFirst(host.count + 1).allSatisfy(\.isNumber) }
     }
 
     public static func isWireless(_ serial: String) -> Bool { serial.contains(":") || serial.contains("._adb") }
 
-    /// What the phone's shell prints about its own adb, for `refusesPlain`.
-    public static let askPlain = "echo adb-plain=[$(getprop service.adb.tcp.port)$(getprop persist.adb.tcp.port)]"
+    /// What `takesPlain` and `letsStrangersIn` read.
+    public static let askPlain = "echo adb-plain=[$(getprop service.adb.tcp.port)$(getprop persist.adb.tcp.port)]; "
+        + "echo adb-patch=[$(getprop ro.build.version.sdk) $(getprop ro.build.version.security_patch)]"
 
-    /// `isPrivate` over Wi-Fi rests on what the network announces, and anybody there can announce a
-    /// phone's `adb tcpip` port as an encrypted one. So the phone itself has to say that it has none.
-    public static func refusesPlain(_ said: String, serial: String) -> Bool {
-        guard isWireless(serial) else { return true }
-        return ["", "0", "-1", "00", "-1-1", "0-1", "-10"].contains { said.contains("adb-plain=[\($0)]") }
+    /// CVE-2026-0073: Android 14 to 16 before the patch of May 2026 takes anybody on the network for a computer
+    /// it was paired with. A Google Play system update can have fixed it too, which nothing here shows.
+    public static func letsStrangersIn(_ said: String) -> Bool {
+        guard let found = said.firstMatch(of: /adb-patch=\[(\d+) (\d{4}-\d{2}-\d{2})\]/), let sdk = Int(found.1) else { return false }
+        return (34...36).contains(sdk) && found.2 < "2026-05-01"
+    }
+
+    /// `adb tcpip`, which sends everything in the open. Its usual port alone says so: over such a connection
+    /// somebody in between could change what the phone `said`.
+    public static func takesPlain(_ said: String, serial: String = "") -> Bool {
+        serial.hasSuffix(":5555") || serial.contains("._adb._tcp") || !["", "0", "-1", "00", "-1-1", "0-1", "-10"].contains { said.contains("adb-plain=[\($0)]") }
     }
 }
