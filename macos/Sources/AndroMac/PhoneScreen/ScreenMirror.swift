@@ -884,22 +884,23 @@ final class ScreenMirror: ObservableObject {
         }.value
     }
 
-    /// What reaches this Mac from the phone, tried for a second, in megabits a second; nil when nothing does.
+    /// What reaches this Mac from the phone, tried for a second and a half, in megabits a second; nil when nothing does.
     private nonisolated static func speed(adb: URL, serial: String) async -> Double? {
         await Task.detached {
             let process = Process(), output = Pipe()
             process.executableURL = adb
             // Random, so that nothing on the way can squeeze it.
-            process.arguments = ["-s", serial, "exec-out", "timeout 2 dd if=/dev/urandom bs=32768 2>/dev/null"]
+            process.arguments = ["-s", serial, "exec-out", "timeout 3 dd if=/dev/urandom bs=32768 2>/dev/null"]
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             process.standardInput = FileHandle.nullDevice
             guard (try? process.run()) != nil else { return nil }
             defer { process.terminate() }
             guard !output.fileHandleForReading.availableData.isEmpty else { return nil }
-            // The best quarter of the second: the connection starts slowly, and so does a phone that slept.
-            var best = 0.0
-            for _ in 0..<4 {
+            // The middle one of five quarters of a second. The first is left out: it starts slowly, and then
+            // comes at once what had piled up, which looked like twice the speed.
+            var quarters = [Double]()
+            for _ in 0..<6 {
                 let start = ContinuousClock.now
                 var bytes = 0
                 while start.duration(to: .now) < .milliseconds(250) {
@@ -907,9 +908,9 @@ final class ScreenMirror: ObservableObject {
                     if data.isEmpty { return nil }
                     bytes += data.count
                 }
-                best = max(best, Double(bytes) * 8 / 1_000_000 / start.duration(to: .now).seconds)
+                quarters.append(Double(bytes) * 8 / 1_000_000 / start.duration(to: .now).seconds)
             }
-            return best
+            return quarters.dropFirst().sorted()[2]
         }.value
     }
 
