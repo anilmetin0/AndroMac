@@ -104,11 +104,17 @@ public struct LiveActivity: Equatable, Sendable {
     }
 
     /// The chip's text repeats what the open card says beside it: the same words in the title or the
-    /// text, or the count the title starts with ("2 live" next to "2 working").
+    /// text, the app's own name, or the count the title starts with ("2 live" next to "2 working").
     public var shortRepeats: Bool {
         guard !short.isEmpty else { return false }
+        if short.localizedCaseInsensitiveCompare(app) == .orderedSame { return true }
         if " \(title) \(text)".localizedCaseInsensitiveContains(" " + short) { return true }
         let count = { (s: String) in s.split(separator: " ").first.flatMap { Int($0) } }
         return count(short) != nil && count(short) == count(title)
+    }
+
+    /// The text only says the title's end again: "Torch on" over "On".
+    public var textRepeats: Bool {
+        !text.isEmpty && (" " + title).lowercased().hasSuffix(" " + text.lowercased())
     }
 }

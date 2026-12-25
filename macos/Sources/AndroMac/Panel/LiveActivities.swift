@@ -244,6 +244,8 @@ private struct LiveCapsule {
     var open: CGFloat = 0
     var visible: CGFloat = 0
     var joined: CGFloat = 1
+    /// Open, macOS 27 lays its own plate under the whole item; one of ours in it made two.
+    var ownPlate = true
 
     var both: Bool { second != nil || !more.isEmpty }
 
@@ -262,7 +264,7 @@ private struct LiveCapsule {
     /// A name or an app's own words longer than this end in "…": the menu bar has other things in it.
     private static let textRoom: CGFloat = 72
     /// Open it holds only the arrow, in a capsule as wide as the Mac's own.
-    private static let openWidth: CGFloat = 59
+    private static let openWidth: CGFloat = 46
     /// The progress ring's outer width.
     private static let ring: CGFloat = 12.5
 
@@ -287,7 +289,7 @@ private struct LiveCapsule {
         let beside = extra > 0 ? (4 + extra) * joined : 0
         let size = NSSize(width: main + beside, height: height)
         // Narrower while it is open, about the middle: the menu bar around it stays still.
-        let width = main - max(main - Self.openWidth, 0) * open, start = (main - width) / 2
+        let width = ownPlate ? main - max(main - Self.openWidth, 0) * open : main, start = (main - width) / 2
         return NSImage(size: size, flipped: false) { [self] rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             func layer(_ alpha: CGFloat, scale: CGFloat, about middle: CGPoint, _ draw: () -> Void) {
@@ -310,19 +312,22 @@ private struct LiveCapsule {
                     outside.append(NSBezierPath(roundedRect: NSRect(x: start, y: 0, width: width, height: height), xRadius: height / 2, yRadius: height / 2))
                     outside.windingRule = .evenOdd
                     outside.addClip()
-                    self.bubble(in: NSRect(x: start + width + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height))
+                    layer(ownPlate ? 1 : 1 - open, scale: 1, about: .zero) {
+                        self.bubble(in: NSRect(x: start + width + 4 - (1 - joined) * (4 + extra), y: 0, width: extra, height: height))
+                    }
                     context.restoreGState()
                 }
                 let box = NSRect(x: start, y: 0, width: width, height: height)
                 NSColor.black.withAlphaComponent(0.75 * (1 - open)).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
-                NSColor.labelColor.withAlphaComponent(0.14 * open).setFill()
+                NSColor.labelColor.withAlphaComponent(ownPlate ? 0.14 * open : 0).setFill()
                 NSBezierPath(roundedRect: box, xRadius: height / 2, yRadius: height / 2).fill()
                 let middle = CGPoint(x: box.midX, y: box.midY)
                 // One after the other: the arrow never lies over the text.
                 layer(1 - 2 * open, scale: 1 - 0.3 * open, about: middle) { content(in: NSRect(x: 0, y: 0, width: main, height: height)) }
-                layer(2 * open - 1, scale: 0.7 + 0.3 * open, about: middle) {
-                    Self.symbol("chevron.up", .labelColor, centeredIn: box)
+                let plate = ownPlate ? box : rect
+                layer(2 * open - 1, scale: 0.7 + 0.3 * open, about: CGPoint(x: plate.midX, y: plate.midY)) {
+                    Self.symbol("chevron.up", .labelColor, centeredIn: plate)
                 }
             }
             return true
@@ -513,6 +518,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         self.item = item
         var next = content
         next.open = face.open
+        next.ownPlate = face.ownPlate
         next.visible = face.visible
         next.joined = new || leaving ? 1 : face.joined
         var after: () -> Void = {}
@@ -607,7 +613,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     func openSoon() {
         Task {
             try? await Task.sleep(for: .milliseconds(350))
-            if panel == nil, item != nil, !leaving { open() }
+            if panel == nil, item != nil, !leaving { face.ownPlate = true; open() }
         }
     }
 
@@ -621,9 +627,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         guard let capsule, let screen = item?.button?.window?.screen?.visibleFrame else { return }
         // The panel is clear, and reaches from the capsule's own place in the menu bar to the bottom of
         // the screen: the island comes out of the capsule and goes back into it.
-        let width = Theme.panelWidth + 2 * LiveCards.margin
+        let width = LiveCards.width + 2 * LiveCards.margin
         // The arrow's middle, not the item's: that one also has the small capsule beside it.
-        let middle = capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2
+        let middle = face.ownPlate ? capsule.minX + (capsule.width - face.image.size.width + face.mainWidth) / 2 : capsule.midX
         let x = min(max(middle - width / 2, screen.minX + Theme.Space.small - LiveCards.margin),
                     screen.maxX - width - Theme.Space.small + LiveCards.margin)
         let top = min(capsule.minY, screen.maxY)
@@ -717,6 +723,7 @@ extension LiveMenuItem: @MainActor NSStatusItemExpandedInterfaceDelegate {
         // A secondary click begins one too, around its menu. One that opened by itself has no session,
         // so the click that closes it begins one.
         if NSEvent.pressedMouseButtons & 0x2 != 0 { return session.cancel() }
+        if panel == nil { face.ownPlate = false }
         clicked()
         if panel == nil { session.cancel() }
     }
@@ -752,8 +759,13 @@ struct LiveCards: View {
 
     /// Room for the shadow and for the spring to swing.
     static let margin: CGFloat = 32
+    /// The rest is measured on the Mac's own open island: the inset, the rows of 32 points, the corners.
+    static let width: CGFloat = 300
+    static let inset: CGFloat = 14
+    static let row: CGFloat = 32
+    static let detail = Color.white.opacity(0.85)
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: island.open ? 28 : island.start.height / 2, style: .continuous) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: island.open ? 26 : island.start.height / 2, style: .continuous) }
 
     var body: some View {
         content
@@ -761,11 +773,11 @@ struct LiveCards: View {
             .blur(radius: island.open ? 0 : 10)
             .opacity(island.open ? 1 : 0)
             // As wide as the shape around it at every moment, so nothing is cut off while it grows.
-            .scaleEffect(island.open ? 1 : island.start.width / Theme.panelWidth, anchor: .top)
-            .frame(width: island.open ? Theme.panelWidth : island.start.width,
+            .scaleEffect(island.open ? 1 : island.start.width / LiveCards.width, anchor: .top)
+            .frame(width: island.open ? LiveCards.width : island.start.width,
                    height: island.open ? height : island.start.height, alignment: .top)
             .clipShape(shape)
-            .modifier(DarkGlass(shape: shape))
+            .modifier(DarkGlass(shape: shape, dim: height < 90 ? 0.48 : 0.34))
             // The glass is there before it grows and until it has shrunk; the content fades in it.
             .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.14)) {
                 $0.opacity(island.open ? 1 : 0)
@@ -779,31 +791,31 @@ struct LiveCards: View {
 
     private var content: some View {
         let shown = LiveActivities.shared.shown, music = LiveActivities.shared.music
-        return VStack(spacing: Theme.Space.medium) {
+        return VStack(spacing: 0) {
             if LiveActivities.shared.call != nil {
                 CallCard(island: true)
-                if !shown.isEmpty { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+                if !shown.isEmpty { IslandLine() }
             }
             ForEach(shown) { item in
                 LiveCard(item: item, island: true, rolls: island.settled)
-                if item.id != shown.last?.id { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
+                if item.id != shown.last?.id { IslandLine() }
             }
             if let music, let media = state.devices.first(where: { $0.id == music.peer })?.controls.media {
                 // Its own colours reach the island's edges, as the Mac's own player does.
+                if !shown.isEmpty || LiveActivities.shared.call != nil { IslandLine() }
                 NowPlaying(media: media, deviceID: music.peer, island: true)
-                    .padding([.horizontal, .bottom], -Theme.Space.large)
-                    .padding(.top, shown.isEmpty && LiveActivities.shared.call == nil ? -Theme.Space.large : 0)
             }
         }
         .foregroundStyle(.white)        // glass over a white window would turn it black
-        .padding(Theme.Space.large)
-        .frame(width: Theme.panelWidth)
+        .frame(width: LiveCards.width)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Liquid Glass, darkened until white text reads on it over a white window.
+    /// Liquid Glass, darkened only until white text, on the buttons too, reads over a white window.
     private struct DarkGlass: ViewModifier {
         let shape: RoundedRectangle
+        /// The system's glass is lighter on a small shape than on a large one.
+        let dim: Double
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         func body(content: Content) -> some View {
@@ -811,12 +823,17 @@ struct LiveCards: View {
                 content.background(shape.fill(Color(white: 0.11)))
             } else if #available(macOS 26.0, *) {
                 // The fill is dark from the first frame; the glass takes a moment to form.
-                content.background(shape.fill(.black.opacity(0.4))).glassEffect(.regular.tint(.black.opacity(0.5)), in: shape)
+                content.background(shape.fill(.black.opacity(dim))).background { Color.clear.glassEffect(.regular.tint(.black.opacity(0.3)), in: shape) }
             } else {
                 content.background(shape.fill(.black.opacity(0.55))).background(.ultraThickMaterial, in: shape)
             }
         }
     }
+}
+
+/// Between the island's sections, from edge to edge.
+struct IslandLine: View {
+    var body: some View { Rectangle().fill(.white.opacity(0.14)).frame(height: 1) }
 }
 
 /// Thick on the island, as on the Mac's own live activities; thin on the panel, as its other bars.
@@ -839,16 +856,16 @@ private struct ActivityProgress: View {
     }
 }
 
-/// The phone's buttons in the island: larger than in the panel, and light enough for dark glass.
+/// The phone's buttons in the island, as the Mac's own there.
 private struct IslandActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .medium))
+            .font(.system(size: 13))
             .lineLimit(1)
-            .padding(.horizontal, 14)
-            .frame(height: 30)
+            .padding(.horizontal, 12)
+            .frame(height: 24)
             .foregroundStyle(.white)
-            .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.32 : 0.16)))
+            .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.3 : 0.16)))
             .contentShape(Capsule())
             .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
     }
@@ -871,7 +888,7 @@ struct LiveCard: View {
     private var activity: LiveActivity { item.activity }
     private var title: String { activity.title.isEmpty ? activity.app : activity.title }
     private var detail: String {
-        activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty ? activity.text : activity.title.isEmpty ? "" : activity.app
+        activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty && !activity.textRepeats ? activity.text : activity.title.isEmpty ? "" : activity.app
     }
 
     /// The phone and the app, when a click can open it in a window of its own.
@@ -882,7 +899,8 @@ struct LiveCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.small) {
+        let buttons = activity.actions.filter { !$0.reply && $0.call == nil }
+        VStack(alignment: .leading, spacing: island ? 0 : Theme.Space.small) {
             HStack(spacing: Theme.Space.small) {
                 if let window {
                     Button { PhoneApps.open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
@@ -892,21 +910,27 @@ struct LiveCard: View {
                     header
                 }
                 ForEach(activity.actions.filter { $0.call != nil }, id: \.index) { action in
-                    CallButton(ends: action.call == .end, title: Text(verbatim: action.title)) { press(action) }
+                    CallButton(ends: action.call == .end, size: island ? LiveCards.row : 36, title: Text(verbatim: action.title)) { press(action) }
                         .opacity(asked == action.index ? 0.5 : 1)
                 }
             }
-            if let progress = activity.progress {
-                ActivityProgress(value: progress, height: island ? 8 : 4)
-            } else if activity.indeterminate {
-                ProgressView().progressViewStyle(.linear)
-            }
-            let buttons = activity.actions.filter { !$0.reply && $0.call == nil }
-            if !buttons.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Theme.Space.small) { actions(buttons) }
-                    VStack(spacing: Theme.Space.small) { actions(buttons) }
+            .padding(island ? LiveCards.inset : 0)
+            if activity.progress != nil || activity.indeterminate || !buttons.isEmpty {
+                if island { IslandLine() }
+                VStack(spacing: island ? LiveCards.inset : Theme.Space.small) {
+                    if let progress = activity.progress {
+                        ActivityProgress(value: progress, height: island ? 8 : 4)
+                    } else if activity.indeterminate {
+                        ProgressView().progressViewStyle(.linear)
+                    }
+                    if !buttons.isEmpty {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Theme.Space.small) { actions(buttons) }
+                            VStack(spacing: Theme.Space.small) { actions(buttons) }
+                        }
+                    }
                 }
+                .padding(island ? LiveCards.inset : 0)
             }
         }
         .onChange(of: activity) { asked = nil }
@@ -914,20 +938,28 @@ struct LiveCard: View {
 
     private var header: some View {
         HStack(spacing: Theme.Space.small) {
-            AppIcon(pkg: activity.pkg, fallback: activity.app, size: island ? 40 : 34)
+            AppIcon(pkg: activity.pkg, fallback: activity.app, size: island ? LiveCards.row : 34)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(Theme.Font.heading).lineLimit(1)
+                Text(verbatim: title).font(island ? Theme.Font.body : Theme.Font.heading).lineLimit(1)
                 if inCall {
                     // Under the name, as on the card of a call over Bluetooth: the red button has the right side.
                     clock { Text(verbatim: activity.clock(at: $0) ?? "") }
-                        .font(Theme.Font.label.monospacedDigit()).foregroundStyle(Theme.detail)
+                        .font(Theme.Font.label.monospacedDigit()).foregroundStyle(island ? LiveCards.detail : Theme.detail)
                 } else if !detail.isEmpty {
-                    Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(2)
+                    Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(island ? LiveCards.detail : Theme.detail).lineLimit(2)
                 }
             }
             Spacer(minLength: Theme.Space.tight)
-            if activity.call != .ringing, !inCall, activity.timer != nil || !activity.shortRepeats { count }
+            if activity.call != .ringing, !inCall, activity.timer != nil || !activity.shortRepeats {
+                count.frame(height: island ? LiveCards.row : nil)
+            } else if island, activity.call == nil, window != nil {
+                // What a click on the row does, as the Mac's own island marks what it is about.
+                Image(systemName: "macwindow")
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: LiveCards.row, height: LiveCards.row)
+                    .background(Circle().fill(.tint))
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -937,8 +969,8 @@ struct LiveCard: View {
     private var count: some View {
         clock { now in
             Text(verbatim: activity.clock(at: now) ?? activity.label(at: now))
-                .font((island ? Font.system(size: activity.timer == nil ? 22 : 30, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
-                .foregroundStyle(!island || activity.timer == nil ? .primary : Color.liveTimer)
+                .font((island ? Font.system(size: activity.timer == nil ? 20 : 28, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
+                .foregroundStyle(!island ? .primary : activity.timer == nil ? .white : Color.liveTimer)
         }
     }
 

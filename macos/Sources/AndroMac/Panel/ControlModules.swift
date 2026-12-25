@@ -101,7 +101,7 @@ struct NowPlaying: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: island ? 0 : Theme.Radius.large, style: .continuous)
-        let inset = island ? Theme.Space.large : Theme.cardInset
+        let inset = island ? LiveCards.inset : Theme.cardInset
         if let cover, let art = media.art, let backdrop = CoverBackdrop.image(of: cover, key: art) {
             content(cover)
                 .padding(inset)
@@ -125,7 +125,7 @@ struct NowPlaying: View {
     }
 
     /// As tall as what stands beside it.
-    private var artSize: CGFloat { media.progress == nil ? 70 : 100 }
+    private var artSize: CGFloat { media.progress == nil ? 70 : island ? 88 : 100 }
 
     private func content(_ cover: NSImage?) -> some View {
         // As the Mac's own Now Playing: the cover on the left, beside it the track, the controls and
@@ -155,11 +155,11 @@ struct NowPlaying: View {
             VStack(spacing: Theme.Space.tight) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
                     Text(media.title)
-                        .font(Theme.Font.heading)
+                        .font(island ? Theme.Font.body : Theme.Font.heading)
                         .lineLimit(1)
                     Text(byline)
                         .font(Theme.Font.label)
-                        .foregroundStyle(Theme.detail)
+                        .foregroundStyle(island ? LiveCards.detail : Theme.detail)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
