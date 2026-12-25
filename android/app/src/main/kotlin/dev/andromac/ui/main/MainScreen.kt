@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -45,15 +46,12 @@ import dev.andromac.ui.setup.GuideState
 import dev.andromac.ui.setup.Permission
 import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.AndroMacScaffold
-import dev.andromac.ui.components.CardButton
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
-import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -64,7 +62,6 @@ data class MainUiState(
     val card: CardState,
     /** Tapping the card opens the Macs (connected) or connects (not), once any Mac is saved. */
     val cardClickable: Boolean,
-    val connected: Boolean,
     val missingPermissions: List<Permission>,
     val updateBody: String?,
     /** The version this phone was just updated to. */
@@ -75,9 +72,10 @@ data class MainUiState(
     val guide: GuideState?,
     val notifications: Boolean,
     val clipboard: Boolean,
-    /** What the Mac plays, and whether it takes the player's buttons from here. */
+    /** What the Mac plays, and whether it takes the player's buttons from here, or would once allowed there. */
     val track: Protocol.MacTrack?,
     val canPlay: Boolean,
+    val mustAsk: Boolean,
     val canSendClip: Boolean,
     /** Paired with file transfer on; offline the files wait in the queue for the Mac. */
     val canSendFiles: Boolean,
@@ -87,7 +85,6 @@ class MainActions(
     val onHelp: () -> Unit,
     val onCardClick: () -> Unit,
     val onPrimary: () -> Unit,
-    val onDisconnect: () -> Unit,
     val onGrant: (Permission) -> Unit,
     val onDismissPermissions: () -> Unit,
     val onUpdate: () -> Unit,
@@ -96,6 +93,7 @@ class MainActions(
     val onNotifications: (Boolean) -> Unit,
     val onClipboard: (Boolean) -> Unit,
     val onPlayer: (key: String) -> Unit,
+    val onSeek: (Double) -> Unit,
     val onSendClip: () -> Unit,
     val onSendFiles: () -> Unit,
 )
@@ -118,9 +116,6 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         item(key = "connection", contentType = "connection") {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary, modifier = Modifier.animateItem(placementSpec = placement),
-                buttons = listOfNotNull(
-                    CardButton(stringResource(R.string.disconnect), R.drawable.ic_close, onClick = actions.onDisconnect).takeIf { ui.connected },
-                ),
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
             )
         }
@@ -141,18 +136,18 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
                 item { NavRow(stringResource(R.string.version_mismatch_title), subtitle = ui.versionMismatch, icon = R.drawable.ic_update, onClick = actions.onVersionMismatch) }
             }
         }
-        if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { item { PlayerRow(ui.track, ui.canPlay, actions.onPlayer) } } }
+        if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { block { Player(ui.track, ui.canPlay, ui.mustAsk, actions.onPlayer, actions.onSeek) } } }
         item(key = "actions", contentType = "actions") {
             FlowRow(
                 Modifier.animateItem(placementSpec = placement), maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
             ) {
                 ActionTile(
-                    stringResource(R.string.home_clip), R.drawable.ic_send, actions.onSendClip,
+                    stringResource(R.string.home_clip), R.drawable.ic_clipboard, actions.onSendClip,
                     Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
                 )
                 ActionTile(
-                    stringResource(R.string.home_file), R.drawable.ic_folder, actions.onSendFiles,
+                    stringResource(R.string.home_file), R.drawable.ic_file, actions.onSendFiles,
                     Modifier.weight(1f), enabled = ui.canSendFiles, description = stringResource(R.string.home_send_files),
                 )
             }
@@ -175,25 +170,6 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             }
         }
     }
-}
-
-/** What plays on the Mac, with its buttons, as the Mac's panel has the phone's. */
-@Composable
-private fun PlayerRow(track: Protocol.MacTrack, canPlay: Boolean, onPlayer: (String) -> Unit) {
-    SegmentRow(
-        leadingContent = if (compactTextLayout()) null else { { IconBox(R.drawable.ic_music) } },
-        supportingContent = track.artist.ifEmpty { null }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-        trailingContent = if (canPlay) {
-            {
-                Row {
-                    IconButton(onClick = { onPlayer("play") }) {
-                        Icon(painterResource(if (track.playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(R.string.control_play))
-                    }
-                    IconButton(onClick = { onPlayer("next") }) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.control_next)) }
-                }
-            }
-        } else null,
-    ) { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable
@@ -260,11 +236,12 @@ private fun MainScreenPreview() {
         MainScreen(
             MainUiState(
                 card = CardState("MacBook Pro", "Connected · 84%", dev.andromac.ui.theme.LocalStatusColors.current.ok, connected = true),
-                cardClickable = true, connected = true, missingPermissions = emptyList(), updateBody = null, updatedTo = null, versionMismatch = null, guide = null,
+                cardClickable = true, missingPermissions = emptyList(), updateBody = null, updatedTo = null, versionMismatch = null, guide = null,
                 notifications = true, clipboard = true,
-                track = Protocol.MacTrack("Harbour Lights", "The Quiet Coast", true), canPlay = true, canSendClip = true, canSendFiles = false,
+                track = Protocol.MacTrack("Harbour Lights", "The Quiet Coast", false, Protocol.MacTrack.Place(84.0, 212.0, 0)), canPlay = true, mustAsk = false,
+                canSendClip = true, canSendFiles = false,
             ),
-            MainActions(noop, noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, noop, noop),
+            MainActions(noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, {}, noop, noop),
         )
     }
 }

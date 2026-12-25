@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <item>
         <shape>
             <solid android:color="@color/am_widget_action" />
-            <corners android:radius="16dp" />
+            <corners android:radius="@dimen/widget_inner_radius" />
         </shape>
     </item>
 </ripple>

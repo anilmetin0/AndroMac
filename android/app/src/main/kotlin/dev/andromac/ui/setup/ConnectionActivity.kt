@@ -8,7 +8,14 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -26,6 +35,9 @@ import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.CardButton
+import dev.andromac.ui.components.CardState
+import dev.andromac.ui.components.ConnectionCard
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
@@ -33,6 +45,9 @@ import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.settings.ago
+import dev.andromac.ui.stateColor
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 
 /**
@@ -50,7 +65,9 @@ class ConnectionActivity : ComponentActivity() {
 
     private data class Ui(
         val state: String, val lastSeen: String?,
-        val macs: List<MacItem>, val connected: Boolean, val paired: Boolean, val keyChanged: Boolean, val pairing: Boolean,
+        val macs: List<MacItem>, val connected: Boolean, val keyChanged: Boolean, val pairing: Boolean,
+        /** On its way to the Mac right now, not waiting for it. */
+        val busy: Boolean, val dot: Color,
     )
 
     private var ui by mutableStateOf<Ui?>(null)
@@ -71,64 +88,62 @@ class ConnectionActivity : ComponentActivity() {
         store = Store(this)
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
+            val active = state.macs.firstOrNull { it.active }
+            val others = state.macs.filterNot { it.active }
             AndroMacScaffold(stringResource(R.string.connection_title), onBack = ::finish) {
-                item { SectionHeader(stringResource(R.string.connection_section_macs)) }
+                // While a new Mac is dialled it has no name here yet.
+                if (active != null || state.pairing) item(key = "mac") {
+                    ConnectionCard(
+                        CardState(
+                            active?.name ?: stringResource(R.string.tab_mac), if (state.pairing) stringResource(R.string.state_connecting) else state.state, state.dot,
+                            detail = listOfNotNull(state.lastSeen, active?.detail?.ifEmpty { null }).joinToString(" · ").ifEmpty { null },
+                            primaryLabel = when {
+                                active == null || state.connected || state.busy -> null
+                                state.keyChanged -> stringResource(R.string.key_changed_review)
+                                else -> stringResource(R.string.connection_now)
+                            },
+                            connected = state.connected, busy = state.busy,
+                        ),
+                        onPrimary = ::connectNow,
+                        buttons = listOfNotNull(
+                            CardButton(stringResource(R.string.disconnect), R.drawable.ic_close) {
+                                LinkService.start(this@ConnectionActivity, LinkService.ACTION_DISCONNECT)
+                            }.takeIf { state.connected },
+                        ),
+                    )
+                }
+                if (others.isNotEmpty()) item { SectionHeader(stringResource(if (active == null) R.string.connection_section_macs else R.string.connection_section_others)) }
                 item {
                     GroupCard(Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
-                        // The Mac just picked, until it shows its code or does not answer.
-                        if (state.pairing) item {
-                            SegmentRow(leadingContent = { IconBox(R.drawable.ic_laptop) }) { Text(stringResource(R.string.state_connecting)) }
-                        }
-                        for (row in state.macs) item {
-                            // The Mac in use says the link's state under its name: one place, no separate Status.
-                            val detail = if (row.active) listOfNotNull(state.state, state.lastSeen, row.detail.ifEmpty { null }).joinToString(" · ") else row.detail
-                            // The Mac on the line has nothing to tap for.
-                            val idle = row.active && state.connected
+                        for (row in others) item {
                             SegmentRow(
-                                supportingContent = detail.ifEmpty { null }?.let { { Text(it) } },
+                                supportingContent = row.detail.ifEmpty { null }?.let { { Text(it) } },
                                 leadingContent = { IconBox(R.drawable.ic_laptop) },
-                                trailingContent = if (row.active && state.macs.size > 1) {
-                                    { Text(stringResource(R.string.mac_in_use), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
-                                } else null,
-                                modifier = if (idle) Modifier else Modifier.semantics { role = Role.Button },
-                                onClick = if (idle) null else {
-                                    {
-                                        if (row.active) connectNow() else {
-                                            store.activate(row.mac)
-                                            LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
-                                            render()
-                                        }
+                                trailingContent = {
+                                    IconButton(onClick = { forgetting = row.mac }) {
+                                        Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.mac_forget_named, row.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
+                                },
+                                modifier = Modifier.semantics { role = Role.Button },
+                                onClick = {
+                                    store.activate(row.mac)
+                                    LinkService.start(this@ConnectionActivity, LinkService.ACTION_SWITCH)
+                                    render()
                                 },
                             ) { Text(row.name) }
                         }
-                        if (state.paired && !state.connected) item {
-                            NavRow(
-                                stringResource(if (state.keyChanged) R.string.key_changed_review else R.string.connection_now),
-                                icon = R.drawable.ic_replay, chevron = false, onClick = ::connectNow,
-                            )
-                        }
-                        if (state.connected) item {
-                            NavRow(stringResource(R.string.disconnect), icon = R.drawable.ic_close, chevron = false) {
-                                LinkService.start(this@ConnectionActivity, LinkService.ACTION_DISCONNECT)
-                            }
-                        }
                         item {
-                            NavRow(stringResource(R.string.mac_add), icon = R.drawable.ic_add, chevron = false, onClick = ::openPicker)
+                            NavRow(stringResource(if (state.macs.isEmpty()) R.string.mac_add_first else R.string.mac_add), icon = R.drawable.ic_add, chevron = false, onClick = ::openPicker)
                         }
                     }
                 }
                 if (state.macs.size > 1) item { NoteText(stringResource(R.string.macs_switches_note)) }
-                if (state.macs.isNotEmpty()) item {
-                    GroupCard {
-                        for (row in state.macs) item {
-                            NavRow(
-                                stringResource(R.string.unpair), chevron = false,
-                                subtitle = if (state.macs.size > 1) listOf(row.name, row.detail).filter { it.isNotEmpty() }.joinToString(" · ") else null,
-                                titleColor = MaterialTheme.colorScheme.error,
-                            ) { forgetting = row.mac }
-                        }
-                    }
+                if (active != null) item(key = "forget") {
+                    Button(
+                        onClick = { forgetting = active.mac }, shapes = ButtonDefaults.shapes(),
+                        colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth().padding(top = AndroMacSpacing.l).heightIn(min = AndroMacSize.bottomAction),
+                    ) { Text(stringResource(R.string.unpair)) }
                 }
             }
             search?.let { s -> MacPickerDialog(s, onDismiss = { s.close(); search = null }) }
@@ -218,7 +233,7 @@ class ConnectionActivity : ComponentActivity() {
             state = getString(
                 when {
                     state is Link.State.Connected -> R.string.state_connected
-                    state is Link.State.Searching -> R.string.state_waiting_mac
+                    state is Link.State.Searching -> if (Link.waiting) R.string.state_waiting_mac else R.string.state_connecting
                     state is Link.State.KeyChanged -> R.string.state_key_changed
                     !paired -> R.string.state_unpaired
                     Link.restLeft > 0 -> R.string.state_disconnected
@@ -235,8 +250,9 @@ class ConnectionActivity : ComponentActivity() {
                 val host = mac.host.takeIf { macs.count { it.name == mac.name } > 1 && it.isNotEmpty() }
                 MacItem(mac, mac.name.ifEmpty { none }, listOfNotNull(host, lastSeen).joinToString(" · "), isActive)
             },
-            connected = connected, paired = paired, keyChanged = state is Link.State.KeyChanged,
+            connected = connected, keyChanged = state is Link.State.KeyChanged,
             pairing = state is Link.State.Searching && !paired,
+            busy = state is Link.State.Searching && !Link.waiting, dot = stateColor(state),
         )
     }
 }

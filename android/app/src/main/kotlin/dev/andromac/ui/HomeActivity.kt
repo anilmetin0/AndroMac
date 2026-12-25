@@ -17,6 +17,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,6 +47,7 @@ import dev.andromac.core.Store
 import dev.andromac.core.Version
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
+import dev.andromac.feature.MacWidget
 import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
@@ -153,6 +156,7 @@ class HomeActivity : ComponentActivity() {
         tab = savedInstanceState?.getInt(KEY_TAB) ?: intent.place()
         hidePictureOfTexts()
         fakeUpdateIfAsked()
+        MacWidget.setPreviews(this, store)
         onSharedChange(store) { render(Link.state) }
         // onResume builds the first state before the first frame.
         setAndroMacContent {
@@ -165,7 +169,12 @@ class HomeActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalTabBarRoom provides if (upright) PaddingValues(start = TAB_BAR_ROOM + AndroMacSpacing.l) else PaddingValues(bottom = TAB_BAR_ROOM)) {
                     AnimatedContent(
                         tab, Modifier.behindTabBar(behind),
-                        transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }, label = "tab",
+                        transitionSpec = {
+                            // A short way in from the side the place is on in the bar.
+                            val from = if (targetState > initialState) 1 else -1
+                            val enter = if (upright) slideInVertically(tween(220)) { from * it / 24 } else slideInHorizontally(tween(220)) { from * it / 14 }
+                            enter + fadeIn(tween(160)) togetherWith fadeOut(tween(90))
+                        }, label = "tab",
                     ) { shown ->
                         places.SaveableStateProvider(shown) {
                             if (shown == HOME) ui?.let { MainScreen(it, actions) } else pages.getValue(shown).Content()
@@ -249,7 +258,6 @@ class HomeActivity : ComponentActivity() {
                 }
             },
             onPrimary = ::onPairTapped,
-            onDisconnect = { LinkService.start(this, LinkService.ACTION_DISCONNECT) },
             onGrant = ::grant,
             onDismissPermissions = {
                 // Dismissal is remembered against what is missing right now, so the card stays gone
@@ -275,8 +283,11 @@ class HomeActivity : ComponentActivity() {
             onPlayer = { key ->
                 Link.send(Protocol.macControl("media").put("key", key))
                 // The press shows at once; the Mac's own report replaces it.
-                val track = ui?.track
-                if (key == "play" && track != null) ui = ui?.copy(track = track.copy(playing = !track.playing))
+                if (key == "play" && ui?.canPlay == true) ui = ui?.copy(track = ui?.track?.toggled())
+            },
+            onSeek = { to ->
+                Link.send(Protocol.macControl("seek").put("to", to))
+                ui = ui?.copy(track = ui?.track?.movedTo(to))
             },
             onSendClip = ::sendClipboard,
             onSendFiles = ::pick,
@@ -389,12 +400,7 @@ class HomeActivity : ComponentActivity() {
             store.activeMac?.remote != null && getSystemService(ConnectivityManager::class.java).activeNetwork != null)
         // The Mac's name as soon as it is known: the saved one, or the one met while pairing.
         val mac = store.pairedName
-        val dot = Color(getColor(when (state) {
-            is Link.State.Connected -> R.color.am_state_ok
-            is Link.State.Searching, is Link.State.NeedsPairing -> R.color.am_state_pending
-            is Link.State.KeyChanged -> R.color.am_state_alert
-            Link.State.Stopped -> R.color.am_state_idle
-        }))
+        val dot = stateColor(state)
         val forgottenBy = store.forgottenBy.takeIf { state == Link.State.Stopped }
         val macName = if (state is Link.State.Connected) state.peerName else mac.ifEmpty { forgottenBy?.ifEmpty { null } }
         val status = getString(when (state) {
@@ -457,7 +463,7 @@ class HomeActivity : ComponentActivity() {
         val controllable = tab == HOME && state is Link.State.Connected && Link.macControllable
         if (controllable != watchingMac) {
             watchingMac = controllable
-            if (controllable) Link.watchMac(this, true)
+            Link.watchMac(this, controllable)
         }
         val system = if (controllable) Link.macSystem else null
         val player = system?.takeIf { it.allowed }
@@ -478,7 +484,6 @@ class HomeActivity : ComponentActivity() {
                 busy = state is Link.State.Searching && hasNetwork() && !Link.waiting,
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
-            connected = state is Link.State.Connected,
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
             updatedTo = updatedTo,
@@ -487,7 +492,8 @@ class HomeActivity : ComponentActivity() {
             notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),
             clipboard = store.syncClipboard,
             track = if (asked) ui?.track else player?.track,
-            canPlay = if (asked) ui?.canPlay == true else player?.pointer == true,
+            canPlay = if (asked) ui?.canPlay == true else player?.player == true,
+            mustAsk = if (asked) ui?.mustAsk == true else player?.ask == true,
             canSendClip = Link.isConnected,
             canSendFiles = paired && store.fileTransfer,
         )
@@ -615,8 +621,8 @@ class HomeActivity : ComponentActivity() {
         private const val SETTINGS = 3
         private const val KEY_TAB = "tab"
         private val TABS = listOf(
-            Tab(R.string.tab_home, R.drawable.ic_home), Tab(R.string.tab_mac, R.drawable.ic_laptop),
-            Tab(R.string.sync_clipboard, R.drawable.ic_clipboard), Tab(R.string.settings_title, R.drawable.ic_settings),
+            Tab(R.string.tab_home, R.drawable.ic_home, R.drawable.ic_home_on), Tab(R.string.tab_mac, R.drawable.ic_laptop, R.drawable.ic_laptop_on),
+            Tab(R.string.sync_clipboard, R.drawable.ic_clipboard, R.drawable.ic_clipboard_on), Tab(R.string.settings_title, R.drawable.ic_settings, R.drawable.ic_settings_on),
         )
         private fun Intent.place() = if (action == ACTION_CONTROL) CONTROL else HOME
         /** From the widget: straight to the file picker. */
@@ -625,3 +631,11 @@ class HomeActivity : ComponentActivity() {
         private var updateOffered = false
     }
 }
+
+/** The dot beside the link's state, here and on the Connection page. */
+internal fun android.content.Context.stateColor(state: Link.State) = Color(getColor(when (state) {
+    is Link.State.Connected -> R.color.am_state_ok
+    is Link.State.Searching, is Link.State.NeedsPairing -> R.color.am_state_pending
+    is Link.State.KeyChanged -> R.color.am_state_alert
+    Link.State.Stopped -> R.color.am_state_idle
+}))

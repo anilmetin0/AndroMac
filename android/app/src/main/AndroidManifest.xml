@@ -57,7 +57,6 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 12+: an app updating itself may skip the confirmation dialog (Updater.kt). -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-    <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
 
     <!--
         "Display over other apps" (ui/Permissions.kt, ClipboardBridge.kt). Nothing is ever drawn
@@ -101,7 +100,6 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
         android:theme="@style/AppTheme">

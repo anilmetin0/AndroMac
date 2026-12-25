@@ -33,6 +33,18 @@ android {
         ndk { abiFilters += if (play) listOf("arm64-v8a", "armeabi-v7a", "x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
     }
 
+    // Every values-<code>/strings.xml is a language of the app: Android's language picker lists them, and
+    // the libraries' other languages stay out. With those in, a phone set to German and then Turkish got
+    // English, because the APK had some German.
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += "en"
+        localeFilters += file("src/main/res").listFiles { it.name.startsWith("values-") && it.resolve("strings.xml").exists() }!!
+            .map { it.name.removePrefix("values-") }
+    }
+    // Google Play would send only the phone's languages, and AndroMac's own can be another one.
+    bundle { language { enableSplit = false } }
+
     if (play) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
     // Permanent signing key from environment variables (CI secrets or the output of
@@ -101,7 +113,7 @@ val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
         rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
         listOf("THIRD-PARTY-NOTICES.md", "THIRD-PARTY-IROH.txt", "Apache-2.0.txt").map { rootDir.resolveSibling("licenses/$it") },
         // For the Changes page.
-        rootDir.resolveSibling("CHANGELOG.md"), rootDir.resolveSibling("CHANGELOG.tr.md"),
+        rootDir.parentFile.listFiles { it.name.startsWith("CHANGELOG") }!!,
     )
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }

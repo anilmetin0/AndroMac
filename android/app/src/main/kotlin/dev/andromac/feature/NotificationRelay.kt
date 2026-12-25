@@ -18,6 +18,8 @@ import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Icon
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.media.session.MediaSessionManager
 import android.net.Uri
 import android.os.Build
@@ -64,14 +66,27 @@ class NotificationRelay : NotificationListenerService() {
         instance = this
         LinkService.startIfPaired(this)
         pushExisting()
+        if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) audio.registerAudioPlaybackCallback(alarmSound, handler)
         MediaBridge.settingChanged()      // this access opens the media sessions too, also on a live link
         LauncherApps.allowed(this)
     }
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        audio.unregisterAudioPlaybackCallback(alarmSound)
         worker.quitSafely()
         super.onDestroy()
+    }
+
+    private val audio by lazy { getSystemService(AudioManager::class.java) }
+
+    /** One UI's clock posts before it sounds, and only the sound says that it rings ([LiveActivity.rings]). */
+    private val alarmSound = object : AudioManager.AudioPlaybackCallback() {
+        private var on = false
+        override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+            val now = LiveActivities.alarmSounds(configs)
+            if (now != on) { on = now; refreshLive() }
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -240,7 +255,8 @@ class NotificationRelay : NotificationListenerService() {
         // did not change the text, a "seen" state): the Mac already shows exactly this, so the
         // radio is not woken for it. Only the reconnect push sends it again, silently. A picture
         // that arrived late (a contact photo loaded after the first post) goes out, silently.
-        val signature = Content(mode, title, text, actions)
+        val startsAt = LiveActivities.startsAt(this, sbn, title, text)
+        val signature = Content(mode, title, text, actions, startsAt)
         val unchanged = lastSent.put(sbn.key, signature) == signature
         if (unchanged && !replay && image == null) return
         val late = replay && missed[sbn.key]?.let { now - it < MISSED_MS } == true
@@ -262,6 +278,7 @@ class NotificationRelay : NotificationListenerService() {
                 image = image,
                 phoneInUse = power.isInteractive && !keyguard.isKeyguardLocked,
                 call = n.category == Notification.CATEGORY_CALL,
+                startsIn = startsAt?.takeUnless { redacted }?.let { it - System.currentTimeMillis() },
             )
         )
         if (replay && !late) return
@@ -299,7 +316,7 @@ class NotificationRelay : NotificationListenerService() {
         liveWaiting.remove(key)?.let { scheduleLive(it.newest) }
     }
 
-    private fun isLive(sbn: StatusBarNotification) = sbn.packageName != packageName && LiveActivities.isLive(sbn)
+    private fun isLive(sbn: StatusBarNotification) = sbn.packageName != packageName && LiveActivities.isLive(this, sbn)
 
     private fun sendLive(sbn: StatusBarNotification) {
         val mode = store.modeFor(sbn.packageName)
@@ -453,7 +470,7 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     // Compare fields directly. Joining them copies each post and conflates embedded NULs.
-    private data class Content(val mode: Int, val title: String, val text: String, val actions: List<Protocol.Action>)
+    private data class Content(val mode: Int, val title: String, val text: String, val actions: List<Protocol.Action>, val startsAt: Long?)
 
     private val worker = HandlerThread("notification-relay").apply { start() }
     private val handler = Handler(worker.looper)

@@ -42,12 +42,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.andromac.R
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /**
  * What the connection card shows. [dot] is the state colour; [detail] a second line (the Mac's
  * name, or the code to compare). The button is optional: only what there is to do is shown.
+ * A card that opens something ends in a chevron.
  */
 data class CardState(
     val title: String,
@@ -100,6 +102,7 @@ fun ConnectionCard(
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSecondaryContainer.copy(alpha = 0.8f))
                     }
                 }
+                if (onClick != null && !compactTextLayout()) Icon(painterResource(R.drawable.ic_chevron), null, tint = colors.onSecondaryContainer)
             }
             // A full-width action under the status, only while there is something to do.
             state.primaryLabel?.let {
@@ -112,11 +115,10 @@ fun ConnectionCard(
                 for (button in buttons) Button(
                     onClick = button.onClick,
                     shapes = ButtonDefaults.shapes(),
-                    // One alone is as wide as its words: it is not what the card is for.
-                    modifier = if (buttons.size > 1) Modifier.weight(1f) else Modifier,
+                    modifier = Modifier.weight(1f),
                     colors = if (button.main) ButtonDefaults.buttonColors()
                     else ButtonDefaults.buttonColors(colors.onSecondaryContainer.copy(alpha = 0.12f), colors.onSecondaryContainer),
-                    contentPadding = PaddingValues(horizontal = if (buttons.size > 1) AndroMacSpacing.s else AndroMacSpacing.l),
+                    contentPadding = PaddingValues(horizontal = AndroMacSpacing.s),
                 ) {
                     Icon(painterResource(button.icon), null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))

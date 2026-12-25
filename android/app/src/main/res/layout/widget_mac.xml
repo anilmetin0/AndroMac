@@ -3,29 +3,28 @@
 SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- 8dp to the edge: a tile's corner (widget_action) is then concentric with the widget's. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:orientation="vertical"
-    android:padding="14dp"
+    android:padding="8dp"
     android:theme="@style/AppTheme">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_laptop"
-            android:tint="@color/am_primary"
-            tools:ignore="UseAppTint" />
+        <include
+            layout="@layout/widget_ring_box"
+            android:layout_width="44dp"
+            android:layout_height="44dp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -36,123 +35,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
             <TextView
                 android:id="@+id/widget_name"
+                style="@style/WidgetName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:maxLines="1"
-                android:text="@string/app_name"
-                android:textColor="@color/am_on_surface"
-                android:textSize="16sp" />
+                android:text="@string/app_name" />
 
             <TextView
                 android:id="@+id/widget_status"
+                style="@style/WidgetStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/state_connected"
-                android:textColor="@color/am_on_surface_variant"
-                android:textSize="13sp" />
+                android:text="@string/state_connected" />
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/widget_actions"
+    <include
+        layout="@layout/widget_song"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
-        android:layout_weight="1"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:layout_marginBottom="6dp"
+        android:layout_weight="1" />
 
-        <LinearLayout
-            android:id="@+id/widget_clip"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/widget_action"
-            android:gravity="center"
-            android:minHeight="48dp"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_clipboard"
-                android:tint="@color/am_primary"
-                tools:ignore="UseAppTint" />
-
-            <TextView
-                android:id="@+id/widget_clip_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/sync_clipboard"
-                android:textColor="@color/am_on_surface"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_files"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_action"
-            android:gravity="center"
-            android:minHeight="48dp"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_folder"
-                android:tint="@color/am_primary"
-                tools:ignore="UseAppTint" />
-
-            <TextView
-                android:id="@+id/widget_files_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/home_files"
-                android:textColor="@color/am_on_surface"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_control"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_action"
-            android:gravity="center"
-            android:minHeight="48dp"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_volume"
-                android:tint="@color/am_primary"
-                tools:ignore="UseAppTint" />
-
-            <TextView
-                android:id="@+id/widget_control_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/widget_control"
-                android:textColor="@color/am_on_surface"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
+    <include
+        layout="@layout/widget_actions"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 </LinearLayout>

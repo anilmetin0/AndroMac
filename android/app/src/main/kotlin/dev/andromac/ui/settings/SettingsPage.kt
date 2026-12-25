@@ -41,6 +41,7 @@ import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.supportRows
 import dev.andromac.ui.main.Page
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.ConnectionActivity
@@ -89,7 +90,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                     item {
                         SwitchRow(
                             stringResource(R.string.sync_battery), state.battery, { SettingsSync.set(store, SharedSetting.BATTERY, it) },
-                            subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
+                            subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_phone,
                         )
                     }
                     item {
@@ -150,7 +151,8 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                     item { NavRow(stringResource(R.string.permissions_title), subtitle = state.permissions, icon = R.drawable.ic_lock) { open(PermissionsActivity::class.java) } }
                     item {
                         NavRow(stringResource(R.string.settings_privacy), icon = R.drawable.ic_info, outside = true) {
-                            val page = if (resources.configuration.locales[0].language == "tr") "gizlilik" else "privacy"
+                            // A language without a page of its own opens the English one.
+                            val page = mapOf("tr" to "gizlilik")[resources.configuration.locales[0].language] ?: "privacy"
                             val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilmetin0.github.io/AndroMac/$page/"))) }
                         }
                     }
@@ -201,6 +203,8 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                     }
                 }
             }
+            item { SectionHeader(stringResource(R.string.support_title)) }
+            item { GroupCard { supportRows(activity) } }
             item { SectionHeader(stringResource(R.string.settings_advanced)) }
             item {
                 GroupCard {

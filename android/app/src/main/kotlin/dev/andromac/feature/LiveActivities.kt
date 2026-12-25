@@ -5,10 +5,13 @@
 package dev.andromac.feature
 
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.Notification
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Parcelable
 import android.os.SystemClock
@@ -21,6 +24,10 @@ import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import dev.andromac.core.LiveActivity
 import dev.andromac.core.Protocol
+import dev.andromac.core.Upcoming
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /**
  * Tells an activity under way (Android 16's Live Updates, One UI's Now Bar, and the timers and
@@ -28,8 +35,9 @@ import dev.andromac.core.Protocol
  */
 object LiveActivities {
 
-    fun isLive(sbn: StatusBarNotification): Boolean {
+    fun isLive(context: Context, sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
+        if (rings(context, sbn)) return true
         if (n.flags and Notification.FLAG_ONGOING_EVENT == 0 || n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
         if (n.category == Notification.CATEGORY_CALL) return true
         // The player has its own place on the Mac.
@@ -43,6 +51,35 @@ object LiveActivities {
         if (n.category == Notification.CATEGORY_SERVICE) return false
         // A bare progress bar is not enough: downloads, backups and syncs all have one.
         return n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || n.category in FOLLOWED
+    }
+
+    /** An alarm or a timer that rings until somebody stops it. */
+    private fun rings(context: Context, sbn: StatusBarNotification): Boolean {
+        val n = sbn.notification
+        if (n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) == 0) return false
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || n.actions.isNullOrEmpty()) return false
+        return LiveActivity.rings(
+            sbn.packageName, n.category == Notification.CATEGORY_ALARM, n.category == null, n.fullScreenIntent != null,
+            counts = n.extras.containsKey(SAMSUNG + "chronometerRemoteViewTag"),
+        ) { alarmSounds(context.getSystemService(AudioManager::class.java).activePlaybackConfigurations) }
+    }
+
+    fun alarmSounds(playing: List<AudioPlaybackConfiguration>) =
+        playing.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
+
+    /** When the alarm or the event this announces begins; null unless the notification really says so. */
+    fun startsAt(context: Context, sbn: StatusBarNotification, title: String, text: String): Long? {
+        val n = sbn.notification
+        val now = ZonedDateTime.now()
+        val next = context.getSystemService(AlarmManager::class.java).nextAlarmClock
+            ?.takeIf { it.showIntent?.creatorPackage == sbn.packageName }?.triggerTime
+        val at = when {
+            next != null && Upcoming.names("$title\n$text", Instant.ofEpochMilli(next).atZone(ZoneId.systemDefault())) -> next
+            n.category != Notification.CATEGORY_EVENT && n.category != Notification.CATEGORY_REMINDER -> null
+            n.`when` > now.toInstant().toEpochMilli() -> n.`when`
+            else -> Upcoming.start(text, now)
+        }
+        return at?.takeIf { it - now.toInstant().toEpochMilli() in 1..Upcoming.AHEAD_MS }
     }
 
     /** Null when it is not a call. Dialers with a layout of their own do not say which one it is. */
@@ -87,8 +124,9 @@ object LiveActivities {
         } else samsungTimer(context, sbn) ?: callTimer(context, sbn)
         val activity = LiveActivity(
             id = sbn.key, app = label, pkg = sbn.packageName, progress = progress, timer = timer, call = call(context, n),
+            alarm = rings(context, sbn),
         )
-        if (!full) return activity.takeIf { progress != null || timer != null || it.call != null }
+        if (!full) return activity.takeIf { progress != null || timer != null || it.call != null || it.alarm }
 
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
         val title = text(Notification.EXTRA_TITLE).ifEmpty { metric?.label.orEmpty() }.ifEmpty { text(SAMSUNG + "primaryInfo") }
@@ -98,7 +136,7 @@ object LiveActivities {
             .orEmpty().ifEmpty { text(SAMSUNG + "secondaryInfo").trim() }
         val short = (if (Build.VERSION.SDK_INT >= 36) n.shortCriticalText else null) ?: metric?.value
             ?: if (timer == null) text(SAMSUNG + "chipExpandedText") else null
-        if (title.isEmpty() && text.isEmpty() && progress == null && timer == null) return null
+        if (title.isEmpty() && text.isEmpty() && progress == null && timer == null && !activity.alarm) return null
         return activity.copy(
             title = title, text = text, short = short.orEmpty(),
             actions = n.actions.orEmpty().mapIndexed { index, it ->
@@ -173,7 +211,7 @@ object LiveActivities {
 
     /** The extras of One UI's live notifications (Now Bar), which its own apps use instead of Android's. */
     private const val SAMSUNG = "android.ongoingActivityNoti."
-    private val ONE_UI = setOf("com.sec.android.app.clockpackage", "com.sec.android.app.voicenote")
+    private val ONE_UI = setOf(LiveActivity.ONE_UI_CLOCK, "com.sec.android.app.voicenote")
 
     private val STORES = setOf("com.android.vending", "com.sec.android.app.samsungapps", "com.android.providers.downloads")
 
