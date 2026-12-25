@@ -107,6 +107,7 @@ AndroMac'i Uygulamalar'a sürükle.
 ### Android
 
 Android 10 ve üstü. Telefonunun kamerasıyla QR kodunu tara ya da [son APK'yı indir](https://anilmetin0.github.io/AndroMac/apk/).
+AndroMac çok yakında Google Play'de de olacak.
 
 <a href="https://anilmetin0.github.io/AndroMac/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="AndroMac'in son APK'sını indirmek için tara"></a>
 
