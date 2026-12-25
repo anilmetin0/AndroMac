@@ -46,4 +46,15 @@ public enum CallNumber {
         guard (2...20).contains(digits.count), digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
         return bare
     }
+
+    /// The number of a `tel:` link, to be put on the keypad. Any web page can open such a link, so it is
+    /// never dialed by itself, and one with anything but a number in it is nil.
+    public static func inLink(_ url: URL) -> String? {
+        guard url.scheme?.lowercased() == "tel",
+              let link = url.absoluteString.dropFirst("tel:".count).removingPercentEncoding else { return nil }
+        // `tel:+90-555;ext=12`: what follows is not part of the number.
+        let number = link.drop { $0 == "/" }.prefix { $0 != ";" && $0 != "," }
+        guard (1...32).contains(number.count), number.allSatisfy({ "0123456789+*# ()-.".contains($0) }) else { return nil }
+        return String(number)
+    }
 }

@@ -12,6 +12,23 @@ public enum NotificationDelivery {
     public static func quietWhileInUse(enabled: Bool, phoneInUse: Bool?, call: Bool, hasCode: Bool = false) -> Bool {
         enabled && phoneInUse == true && !call && !hasCode
     }
+
+    /// Apps that notify on the Mac by themselves, by the phone's package. Every pair was read from the
+    /// Mac app itself, its Homebrew cask or its maker's help pages; an unsure one costs notifications.
+    static let macApps: [String: [String]] = [
+        "com.whatsapp": ["net.whatsapp.WhatsApp"],
+        "org.telegram.messenger": ["ru.keepcoder.Telegram", "com.tdesktop.Telegram"],
+        "org.thoughtcrime.securesms": ["org.whispersystems.signal-desktop"],
+        "com.discord": ["com.hnc.Discord"],
+        "com.Slack": ["com.tinyspeck.slackmacgap"],
+        "com.microsoft.teams": ["com.microsoft.teams2"],
+        "com.microsoft.office.outlook": ["com.microsoft.Outlook"],
+    ]
+
+    /// Whether the app's own Mac version is open and shows this notification itself.
+    public static func leftToMacApp(enabled: Bool, pkg: String, call: Bool, hasCode: Bool, isRunning: (String) -> Bool) -> Bool {
+        enabled && !call && !hasCode && macApps[pkg]?.contains(where: isRunning) == true
+    }
 }
 
 public struct ChargeCycle: Sendable {

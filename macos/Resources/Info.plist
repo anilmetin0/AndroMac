@@ -47,6 +47,16 @@
 				<string>andromac</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.andromac.tel</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tel</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
@@ -64,6 +74,8 @@
 	<string>© 2026 Anıl Metin · GPLv3 · github.com/anilmetin0/AndroMac</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To find your Android phone on this network and connect to it.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>To play, pause, skip and seek from your paired phone.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>To answer calls from your paired Android phone.</string>
 	<key>NSFocusStatusUsageDescription</key>

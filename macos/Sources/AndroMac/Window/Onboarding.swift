@@ -206,7 +206,7 @@ struct OnboardingView: View {
 
     private var subtitle: LocalizedStringKey {
         switch step {
-        case .welcome: return "Your Android phone on your Mac, end-to-end encrypted"
+        case .welcome: return "Notifications, files, calls and apps from your phone, on your Mac"
         case .install: return "Scan with the phone's camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
         case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."

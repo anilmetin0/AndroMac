@@ -112,6 +112,8 @@ final class AppState: ObservableObject {
         var unlocked: Date?
         /// Do Not Disturb is on; nil from a phone that does not say.
         var dnd: Bool?
+        /// The next alarm set on the phone, however far ahead (`NextAlarm`).
+        var nextAlarm: Date?
 
         struct Level: Equatable {
             var value: Int

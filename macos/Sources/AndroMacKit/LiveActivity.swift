@@ -26,6 +26,10 @@ public struct LiveActivity: Equatable, Sendable {
     public let actions: [NotificationAction]
     public let call: Call?
     public enum Call: String, Sendable { case ringing, ongoing }
+    /// An alarm or a timer that rings on the phone until somebody stops it.
+    public let alarm: Bool
+    /// When the alarm or the event a `notification` announces begins.
+    public let starts: Date?
 
     /// Untrusted: nil without an id and an app, every text clipped, numbers out of range dropped.
     public init?(_ msg: [String: Any], now: Date = Date()) {
@@ -43,6 +47,8 @@ public struct LiveActivity: Equatable, Sendable {
         indeterminate = percent == -1
         actions = NotificationAction.parse(msg["actions"])
         call = (msg["call"] as? String).flatMap(Call.init)
+        alarm = msg["alarm"] as? Bool == true
+        starts = (msg["starts_in"] as? Double).flatMap { (1...86_400_000).contains($0) ? now.addingTimeInterval($0 / 1000) : nil }
 
         let raw = msg["timer"] as? [String: Any]
         let down = raw?["down"] as? Bool ?? false
@@ -59,8 +65,22 @@ public struct LiveActivity: Equatable, Sendable {
 
     public var ticks: Bool { if case .running = timer { true } else { false } }
 
+    /// The minutes until it begins, the one under way included; nil once it has, and for anything else.
+    public func minutesLeft(at now: Date) -> Int? {
+        guard let left = starts?.timeIntervalSince(now), left > 0 else { return nil }
+        return max(Int(((left - 0.05) / 60).rounded(.up)), 1)
+    }
+
+    /// How often what it shows changes while it runs; nil when nothing does.
+    public var step: TimeInterval? { ticks ? 1 : starts != nil ? 60 : nil }
+
     /// How long the running timer keeps showing what it shows at `now`; nil when nothing runs.
     public func nextTick(after now: Date) -> TimeInterval? {
+        if let left = starts?.timeIntervalSince(now) {
+            guard left > 0 else { return nil }
+            let part = left.truncatingRemainder(dividingBy: 60)
+            return part > 0.01 ? part : 60
+        }
         guard case .running(let zero, let down) = timer else { return nil }
         let left = zero.timeIntervalSince(now)
         // A countdown that is over stays at 0:00: nothing left to redraw.
@@ -116,5 +136,13 @@ public struct LiveActivity: Equatable, Sendable {
     /// The text only says the title's end again: "Torch on" over "On".
     public var textRepeats: Bool {
         !text.isEmpty && (" " + title).lowercased().hasSuffix(" " + text.lowercased())
+    }
+}
+
+/// The phone's next alarm, as its page shows it.
+public enum NextAlarm {
+    /// Only within a day: a bare time of day says nothing about one further ahead.
+    public static func shown(_ at: Date?, now: Date = Date()) -> Date? {
+        at.flatMap { (0..<86_400).contains($0.timeIntervalSince(now)) ? $0 : nil }
     }
 }

@@ -17,6 +17,19 @@ import Testing
     }
 }
 
+@Test func leftToTheMacApp() {
+    func left(_ pkg: String, enabled: Bool = true, call: Bool = false, code: Bool = false, open: String = "ru.keepcoder.Telegram") -> Bool {
+        NotificationDelivery.leftToMacApp(enabled: enabled, pkg: pkg, call: call, hasCode: code) { $0 == open }
+    }
+    #expect(left("org.telegram.messenger"))
+    #expect(left("org.telegram.messenger", open: "com.tdesktop.Telegram"))
+    #expect(!left("org.telegram.messenger", open: "net.whatsapp.WhatsApp"))
+    #expect(!left("org.telegram.messenger", enabled: false))
+    #expect(!left("org.telegram.messenger", call: true))
+    #expect(!left("org.telegram.messenger", code: true))
+    #expect(!left("com.example.app"))
+}
+
 @Test func retention() {
     let now = Date()
     #expect(NotificationDelivery.cutoff(days: 0) == nil)

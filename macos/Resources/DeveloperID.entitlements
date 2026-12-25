@@ -6,5 +6,6 @@
     <key>keychain-access-groups</key><array><string>4FHPU4QAXA.dev.andromac</string></array>
     <key>com.apple.developer.usernotifications.communication</key><true/>
     <key>com.apple.security.device.audio-input</key><true/>
+    <key>com.apple.security.automation.apple-events</key><true/>
     <key>com.apple.security.application-groups</key><array><string>4FHPU4QAXA.dev.andromac</string></array>
 </dict></plist>

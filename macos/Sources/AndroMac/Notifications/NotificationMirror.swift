@@ -129,6 +129,10 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
         let summary = redacted ? "" : title + "\n" + text
         let code = redacted ? nil : VerificationCode.find(title: title, text: text)
+        if NotificationDelivery.leftToMacApp(
+            enabled: UserDefaults.standard.bool(forKey: "macAppsFirst"), pkg: pkg, call: call, hasCode: code != nil,
+            isRunning: { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }
+        ) { return }
         let quiet = Snooze.active || AppModes.shared.isQuiet(pkg) || DoNotDisturb.shared.isQuiet(peer) || NotificationDelivery.quietWhileInUse(
             enabled: Store.shared.quietWhileInUse,
             phoneInUse: msg["phoneInUse"] as? Bool,
@@ -141,7 +145,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             Self.words(app: app, title: title, text: text, redacted: redacted, nameOnly: privateBanner)
         // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
         content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
-        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil : AlertSound.chosen(for: pkg)
+        content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil
+            // With Bluetooth the call rings there (BluetoothCalls); two at once would overlap.
+            : call && !BluetoothCalls.shared.connected ? AlertSound.ring(for: pkg) : AlertSound.chosen(for: pkg)
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
@@ -524,6 +530,13 @@ enum AlertSound {
 
     static func chosen(for pkg: String) -> UNNotificationSound? {
         name(for: pkg).map { $0.isEmpty ? .default : UNNotificationSound(named: .init($0)) }
+    }
+
+    /// A call rings on, unless the user chose another sound. The phone takes the notification back when the
+    /// call is answered, declined or over, and the sound goes with it. [pkg]: nil when only Bluetooth tells of it.
+    /// The file comes from Resources/make-ring.swift.
+    static func ring(for pkg: String?) -> UNNotificationSound? {
+        (pkg.map(name) ?? Store.shared.alertSound).map { UNNotificationSound(named: .init($0.isEmpty ? "AndroMac Ring.caf" : $0)) }
     }
 
     private static var playing: NSSound?

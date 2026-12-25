@@ -10,17 +10,27 @@ public struct MacTrack: Equatable, Sendable {
     public let title: String
     public let artist: String
     public let playing: Bool
+    /// Seconds; nil for a stream, which has no end.
+    public let duration: Double?
 
     /// The player's bundle identifier, by the name of its announcement.
     public static let players = ["com.apple.Music.playerInfo": "com.apple.Music",
                                  "com.spotify.client.PlaybackStateChanged": "com.spotify.client"]
 
-    /// nil once the player has stopped.
-    public init?(_ info: [AnyHashable: Any]?) {
-        guard let title = info?["Name"] as? String, !title.isEmpty,
-              let state = info?["Player State"] as? String, state == "Playing" || state == "Paused" else { return nil }
+    /// nil once the player has stopped. Music may name the song only as it starts: a pause after that
+    /// is about `last`, the one the same player announced before.
+    public init?(_ info: [AnyHashable: Any]?, after last: MacTrack? = nil) {
+        guard let state = info?["Player State"] as? String, state == "Playing" || state == "Paused" else { return nil }
+        playing = state == "Playing"
+        guard let title = info?["Name"] as? String, !title.isEmpty else {
+            guard let last else { return nil }
+            (self.title, artist, duration) = (last.title, last.artist, last.duration)
+            return
+        }
         self.title = String(title.prefix(200))
         artist = String((info?["Artist"] as? String ?? "").prefix(200))
-        playing = state == "Playing"
+        // Music's name for it, then Spotify's; both in milliseconds.
+        let length = ((info?["Total Time"] ?? info?["Duration"]) as? NSNumber)?.doubleValue ?? 0
+        duration = (1...86_400_000).contains(length) ? length / 1000 : nil
     }
 }

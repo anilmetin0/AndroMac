@@ -47,4 +47,15 @@ import Testing
             #expect(CallNumber.dialable(bad) == nil, "\(bad)")
         }
     }
+
+    @Test func aLinkOnlyFillsInANumber() throws {
+        for (link, number) in ["tel:+90-555-010-20-30": "+90-555-010-20-30", "TEL://112": "112", "tel:(0212)%20555.0102": "(0212) 555.0102",
+                               "tel:+905550102030;ext=12": "+905550102030", "tel:*%2306%23": "*#06#", "tel:*#06#": "*#06#"] {
+            #expect(CallNumber.inLink(try #require(URL(string: link))) == number, "\(link)")
+        }
+        #expect(CallNumber.dialable("*#06#") == nil)
+        for bad in ["tel:", "tel:;ext=1", "tel:1-800-CALL", "tel:112%0A113", "tel:%D9%A1%D9%A1%D9%A2", "tel:" + String(repeating: "1", count: 33), "andromac:112"] {
+            #expect(CallNumber.inLink(try #require(URL(string: bad))) == nil, "\(bad)")
+        }
+    }
 }

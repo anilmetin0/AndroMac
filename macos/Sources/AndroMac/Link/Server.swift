@@ -940,7 +940,8 @@ actor Server {
                 wirelessDebugging: msg["wireless_debugging"] as? Bool ?? false,
                 streams: Self.streams(msg["streams"]),
                 unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) },
-                dnd: msg["dnd"] as? Bool
+                dnd: msg["dnd"] as? Bool,
+                nextAlarm: (msg["next_alarm"] as? Double).map { Date(timeIntervalSince1970: $0) }
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
@@ -960,7 +961,9 @@ actor Server {
             } else {
                 image = images.notification.sanitize(msg["img"], kind: msg["img_kind"])
             }
+            let id = msg["id"] as? String ?? "", coming = msg["redacted"] as? Bool == true ? nil : LiveActivity(msg)
             await NotificationMirror.shared.show(msg, image: image, from: deviceID, mode: mode)
+            await LiveActivities.shared.expect(coming, id: id, from: deviceID)
 
         case "app_modes":
             let raw = msg["apps"] as? [[String: Any]] ?? []
@@ -987,6 +990,7 @@ actor Server {
         case "notification_remove":
             guard let id = msg["id"] as? String else { break }
             await NotificationMirror.shared.remove(id, from: deviceID)
+            await LiveActivities.shared.expect(nil, id: id, from: deviceID)
 
         case "live":
             guard let activity = LiveActivity(msg) else { break }

@@ -3,6 +3,8 @@
 // Additional terms under GPLv3 section 7: see NOTICE.
 
 import AndroMacKit
+import AppIntents
+import CoreSpotlight
 import SwiftUI
 
 /// The apps each phone's launcher shows. Asked for when the Apps page opens, kept in memory only.
@@ -24,6 +26,7 @@ final class PhoneApps: ObservableObject {
         if byDevice[deviceID] != apps {
             byDevice[deviceID] = apps
             if !DemoMode.isOn { PhoneShortcuts.updateAppShortcutParameters() }     // the names Siri listens for
+            updateSpotlight()
         }
         loadIcons(of: recent(on: deviceID), from: deviceID)
     }
@@ -31,6 +34,29 @@ final class PhoneApps: ObservableObject {
     func forget(_ deviceID: String) {
         byDevice[deviceID] = nil
         opened[deviceID] = nil
+        updateSpotlight()
+    }
+
+    /// For a reset: returns once Spotlight has let go of them.
+    func clear() async {
+        byDevice = [:]
+        updateSpotlight()
+        await spotlight?.value
+    }
+
+    private var spotlight: Task<Void, Never>?
+
+    /// Written anew each time: an app or a phone that went while AndroMac was not running leaves nothing behind.
+    private func updateSpotlight() {
+        guard !DemoMode.isOn, #available(macOS 15, *) else { return }
+        let apps = byDevice.values.joined().map(PhoneAppEntity.init), last = spotlight
+        spotlight = Task {
+            await last?.value
+            do {
+                try await CSSearchableIndex.default().deleteAppEntities(ofType: PhoneAppEntity.self)
+                try await CSSearchableIndex.default().indexAppEntities(apps)
+            } catch { NSLog("AndroMac: Spotlight: %@", error.localizedDescription) }
+        }
     }
 
     /// Asks for the icons this Mac does not have yet, so they are there before the apps are looked at.

@@ -26,7 +26,7 @@ struct ActionCircle: View {
             RoundButton(symbol: symbol, on: active, action: action)
                 .accessibilityLabel(help)
                 .accessibilityAddTraits(active ? .isSelected : [])
-            Text(name).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1).fixedSize()
+            Text(name).font(Theme.Font.label).foregroundStyle(Theme.detail).lineLimit(1).minimumScaleFactor(0.85)
                 .frame(width: Self.nameWidth)
                 .contentShape(Rectangle())
                 .onTapGesture { if enabled { action() } }

@@ -18,6 +18,9 @@ struct FileList: View {
     /// The window's search field, which belongs to the window rather than to the page.
     let query: String
     @State private var preview: URL?
+    @State private var selected = DemoMode.selectedFile
+    /// The page has the keyboard: after a click on it or a Tab, never while the search field is typed in.
+    @FocusState private var focused: Bool
 
     private var matches: [FileHistory.Entry] {
         let key = HistorySearch.key(query.trimmingCharacters(in: .whitespaces))
@@ -28,16 +31,23 @@ struct FileList: View {
 
     var body: some View {
         let matches = matches
+        let days = historyDays(matches, date: \.date)
+        ScrollViewReader { proxy in
         CardColumn {
             VStack(spacing: Theme.Space.small) {
                 SendCard()
                 MenuPanel.TransferRow()
             }
             .padding(EdgeInsets(top: Theme.Space.medium, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
-            ForEach(historyDays(matches, date: \.date), id: \.day) { group in
+            ForEach(days, id: \.day) { group in
                 DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the list of files? The files stay where they are." : nil) { remove(group.entries) }
                 ForEach(group.entries) { entry in
-                    FileRow(entry: entry, url: history.found[entry.id], preview: $preview) { remove([entry]) }
+                    FileRow(entry: entry, url: history.found[entry.id], selected: selected == entry.id,
+                            focused: focused || DemoMode.selectedFile != nil) {
+                        selected = entry.id
+                        focused = true
+                        if $0 { open(entry) } else { preview = history.found[entry.id] }
+                    } onRemove: { remove([entry]) }
                         .swipeToRemove(pointer: false) { remove([entry]) }
                         .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
                         .transition(.row())
@@ -45,12 +55,44 @@ struct FileList: View {
             }
         }
         .softScrollEdges()
+        .focusable(interactions: .edit)
+        .focusEffectDisabled()
+        .focused($focused)
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            guard let next = listStep(days.flatMap { $0.entries.map(\.id) }, from: selected, by: press.key == .upArrow ? -1 : 1)
+            else { return .ignored }
+            selected = next
+            // Quick Look left open shows the new one, as in Finder.
+            if preview != nil, let url = history.found[next] { preview = url }
+            proxy.scrollTo(next)
+            return .handled
+        }
+        .onKeyPress(.space) {
+            guard let url = selected.flatMap({ history.found[$0] }) else { return .ignored }
+            preview = preview == nil ? url : nil
+            return .handled
+        }
+        .onKeyPress(.return) {
+            guard let entry = matches.first(where: { $0.id == selected }), history.found[entry.id] != nil else { return .ignored }
+            open(entry)
+            return .handled
+        }
+        // Quick Look's own arrows move the selection too.
+        .onChange(of: preview) { _, url in
+            if let url, let entry = matches.first(where: { history.found[$0.id] == url }),
+               selected.flatMap({ history.found[$0] }) != url { selected = entry.id }
+        }
+        }
         .overlay {
             if matches.isEmpty, !query.isEmpty { EmptyState(symbol: "magnifyingglass", message: String(localized: "No files match your search.")) }
         }
         .quickLookPreview($preview, in: matches.compactMap { history.found[$0.id] })
         .task(id: history.entries.count) { await history.locate() }
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
+    }
+
+    private func open(_ entry: FileHistory.Entry) {
+        if let url = history.found[entry.id] { NSWorkspace.shared.open(url) }
     }
 
     private func remove(_ entries: [FileHistory.Entry]) {
@@ -112,16 +154,29 @@ private struct FileRow: View {
     let entry: FileHistory.Entry
     /// Nil once the file is gone from where it was.
     let url: URL?
-    @Binding var preview: URL?
+    let selected: Bool
+    let focused: Bool
+    /// A click on the card; true for a double one.
+    let onClick: (_ twice: Bool) -> Void
     let onRemove: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appearsActive) private var active
+    @Environment(\.colorScheme) private var colorScheme
     @State private var hovered = false
 
+    /// The system's selection colour, which is grey while the keyboard is somewhere else.
+    private var strong: Bool { selected && focused && active }
+    private var fill: Color {
+        strong ? Color(nsColor: .selectedContentBackgroundColor)
+            : selected ? Color(nsColor: .unemphasizedSelectedContentBackgroundColor) : Color(nsColor: .quaternarySystemFill)
+    }
+
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous)
         HStack(spacing: Theme.Space.medium) {
             FileThumbnail(name: entry.name, url: url)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                Text(entry.name).font(.body).lineLimit(1).truncationMode(.middle)
+                Text(entry.name).font(.body).foregroundStyle(strong ? .white : .primary).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: Theme.Space.tight) {
                     Text(entry.sent ? "Sent to \(entry.phone)" : "From \(entry.phone)").lineLimit(1)
                     Text(verbatim: "·")
@@ -129,7 +184,7 @@ private struct FileRow: View {
                     Text(verbatim: "·")
                     RelativeTime(date: entry.date).fixedSize()
                 }
-                .font(Theme.Font.caption).foregroundStyle(Theme.detail)
+                .font(Theme.Font.caption).foregroundStyle(strong ? .white : Theme.detail)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let url {
@@ -139,14 +194,16 @@ private struct FileRow: View {
                 }
             }
         }
+        // White buttons on the selection colour, in light mode too.
+        .environment(\.colorScheme, strong ? .dark : colorScheme)
         .padding(.horizontal, Theme.Space.large)
         .padding(.vertical, Theme.Space.medium)
-        .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+        .background(ContentSurface(shape: shape, fill: fill))
         .contentShape(Rectangle())
         .opacity(url == nil ? 0.6 : 1)
         // A look first, as the space bar in Finder; two clicks open it.
-        .onTapGesture(count: 2) { if let url { NSWorkspace.shared.open(url) } }
-        .onTapGesture { preview = url }
+        .onTapGesture(count: 2) { onClick(true) }
+        .onTapGesture { onClick(false) }
         .modifier(DragOut(url: url))
         .overlay(alignment: .topLeading) {
             if hovered { ClearCorner(all: false, action: onRemove).transition(ClearCorner.pop).offset(ClearCorner.corner) }
@@ -170,6 +227,7 @@ private struct FileRow: View {
             }
         }
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityAction(named: Text("Open")) { if let url { NSWorkspace.shared.open(url) } }
     }
 }
@@ -274,7 +332,7 @@ struct DropToSend: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onDrop(of: FileSending.dropTypes, delegate: Target(over: $over))
+            .onDrop(of: FileSending.dropTypes, delegate: FileDrop(over: $over))
             .overlay {
                 if over {
                     VStack(spacing: Theme.Space.small) {
@@ -293,19 +351,22 @@ struct DropToSend: ViewModifier {
             }
             .animation(reduceMotion ? nil : Theme.Motion.hover, value: over)
     }
+}
 
-    private struct Target: DropDelegate {
-        @Binding var over: Bool
+/// A drop of files on the window or the panel. `over` is true while they are held there.
+struct FileDrop: DropDelegate {
+    @Binding var over: Bool
+    /// The panel shows it only for a connected phone; what is dropped for another still waits for it.
+    var shows: () -> Bool = { true }
 
-        func validateDrop(info: DropInfo) -> Bool {
-            FileSending.destination != nil && !DragOut.underway
-        }
-        func dropEntered(info: DropInfo) { over = true }
-        func dropExited(info: DropInfo) { over = false }
-        func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .copy) }
-        func performDrop(info: DropInfo) -> Bool {
-            over = false
-            return FileSending.receive(info.itemProviders(for: [.fileURL]))
-        }
+    func validateDrop(info: DropInfo) -> Bool {
+        FileSending.destination != nil && !DragOut.underway
+    }
+    func dropEntered(info: DropInfo) { over = shows() }
+    func dropExited(info: DropInfo) { over = false }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .copy) }
+    func performDrop(info: DropInfo) -> Bool {
+        over = false
+        return FileSending.receive(info.itemProviders(for: FileSending.dropTypes))
     }
 }

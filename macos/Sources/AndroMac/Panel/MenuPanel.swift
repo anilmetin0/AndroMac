@@ -40,6 +40,8 @@ struct MenuPanel: View {
     @State private var openStacks: Set<String> = []
     /// The panel is kept while it is closed; its clocks rest then.
     @State private var onScreen = true
+    /// Files that the connected phone can take are held over the panel.
+    @State private var dropping = false
     @AppStorage("muteEnd") private var muteEnd = 0.0
     /// The notifications being cleared (see `leave`).
     @State private var leaving: Set<String> = []
@@ -52,6 +54,7 @@ struct MenuPanel: View {
         let history = NotificationHistory.shared
         let newest = ClipboardHistory.shared.entries.first { $0.text == AppState.shared.lastClipboard }?.id.uuidString
         if DemoMode.panelOpen { _openClip = State(initialValue: newest) }
+        _dropping = State(initialValue: ProcessInfo.processInfo.environment["ANDROMAC_DEMO_DROP"] == "over")
         switch ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] {
         case "photo":
             _openRows = State(initialValue: Set([history.entries.first { $0.image != nil }?.id].compactMap { $0 }))
@@ -173,6 +176,7 @@ struct MenuPanel: View {
         .padding(Theme.panelInset)
         .coordinateSpace(.named("panel"))
         .environment(\.onScreen, onScreen)
+        .environment(\.dropping, dropping)
         // Pinned to the top: the window takes its new height at once when a section opens, and
         // centred content jumped down before it animated. Pinned, it unfolds downwards.
         .frame(width: Self.width(wide: wide))
@@ -235,9 +239,16 @@ struct MenuPanel: View {
             if !state.devices.isEmpty { BluetoothCalls.shared.phoneArrived() }
         }
         // Dropping files onto the panel is the second way to send (PROTOCOL §5, sender rules).
-        .onDrop(of: FileSending.dropTypes, isTargeted: nil) { providers in
-            !DragOut.underway && FileSending.receive(providers)
+        .onDrop(of: FileSending.dropTypes, delegate: FileDrop(over: $dropping) {
+            state.focusedDevice?.caps.contains("file") == true
+        })
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Radius.panel - Theme.Space.hair, style: .continuous)
+                .strokeBorder(.tint, lineWidth: 2).padding(Theme.Space.hair)
+                .opacity(dropping ? 1 : 0)
+                .allowsHitTesting(false)
         }
+        .animation(reduceMotion ? nil : Theme.Motion.hover, value: dropping)
     }
 
     // MARK: files
@@ -522,6 +533,7 @@ struct MenuPanel: View {
 
     private func resetPanel() {
         guard !DemoMode.panelOpen else { return }
+        dropping = false
         NotificationCenter.default.post(name: .resetPanelSwipe, object: nil)
         allClips = false
         allNotifications = false
@@ -800,18 +812,7 @@ struct MenuPanel: View {
         if let live = state.focusedDevice {
             let mirror = ScreenMirror.shared, id = live.id, busy = mirror.phase(live.id).busy
             let mirroring = mirror.isMirroring(id), sound = mirror.isPlayingSound(of: id)
-            items = [
-                .header([live.name, live.battery.map { String(localized: "\($0.level)%") }].compactMap { $0 }.joined(separator: " · ")),
-                .action(String(localized: "Ring this phone"), symbol: "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) {
-                    Task { await Server.shared.send(["t": "find_phone"], to: id) }
-                },
-                .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
-                .action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) },
-                .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
-                .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
-                        symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !busy) {
-                    mirror.toggle(deviceID: id, host: live.host, title: live.name, fromMenu: true)
-                },
+            items = quickItems(live, state, calls: true) + [
                 .action(sound ? String(localized: "Stop the phone’s sound") : String(localized: "Play the phone’s sound here"),
                         symbol: sound ? "speaker.slash" : "hifispeaker", enabled: !busy && (sound || !mirroring)) {
                     mirror.toggleSound(of: id, host: live.host, title: live.name, fromMenu: true)
@@ -830,6 +831,24 @@ struct MenuPanel: View {
             ]
         }
         return items + [.header("AndroMac")] + appMenuItems(state)
+    }
+
+    /// What the menu bar icon's menu and the Dock's (without calls) both offer for a connected phone.
+    static func quickItems(_ live: AppState.DeviceState, _ state: AppState, calls: Bool) -> [PanelMenu.Item] {
+        let mirror = ScreenMirror.shared, id = live.id, mirroring = mirror.isMirroring(id)
+        return [
+            .header([live.name, live.battery.map { String(localized: "\($0.level)%") }].compactMap { $0 }.joined(separator: " · ")),
+            .action(String(localized: "Ring this phone"), symbol: "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) {
+                Task { await Server.shared.send(["t": "find_phone"], to: id) }
+            },
+            .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
+        ] + (calls ? [.action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) }] : []) + [
+            .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
+            .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+                    symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !mirror.phase(id).busy) {
+                mirror.toggle(deviceID: id, host: live.host, title: live.name, fromMenu: true)
+            },
+        ]
     }
 
     static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {

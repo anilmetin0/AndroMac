@@ -652,6 +652,7 @@ final class Store: @unchecked Sendable {
         FileHistory.shared.clear()
         IconCache.shared.clear()
         await AppBanners.shared.clear()
+        await PhoneApps.shared.clear()
         AppModes.shared.clear()
         guard !DemoMode.isOn else { return }
 

@@ -7,9 +7,10 @@ import Foundation
 /// One `mac_control` message from a phone (PROTOCOL §5). Untrusted: anything out of range or
 /// unknown is no command at all.
 public enum MacCommand: Equatable, Sendable {
-    case watch(Bool), settings, displayOff, lock
+    /// `songOnly` for a widget: told when the song changes, not at every step of the volume.
+    case watch(Bool, songOnly: Bool = false), settings, displayOff, lock
     case volume(Int), mute(Bool)
-    case media(MediaKey)
+    case media(MediaKey), seek(to: Double)
     case move(x: Double, y: Double), scroll(x: Double, y: Double)
     case click(right: Bool), hold(Bool)
     case key(Key), type(delete: Int, text: String)
@@ -18,10 +19,11 @@ public enum MacCommand: Equatable, Sendable {
     public enum Key: String, Sendable { case escape, tab, left, up, down, right, delete, `return` }
 
     /// These act as this Mac's own mouse and keyboard, so they need the user's explicit yes here.
+    /// A media key does only when the player itself takes no commands (MacControl).
     public var needsPointer: Bool {
         switch self {
-        case .media, .move, .scroll, .click, .hold, .key, .type: true
-        case .watch, .settings, .displayOff, .lock, .volume, .mute: false
+        case .move, .scroll, .click, .hold, .key, .type: true
+        case .watch, .settings, .displayOff, .lock, .volume, .mute, .media, .seek: false
         }
     }
 
@@ -31,7 +33,7 @@ public enum MacCommand: Equatable, Sendable {
             return value
         }
         switch message["cmd"] as? String {
-        case "watch": self = .watch(message["on"] as? Bool ?? false)
+        case "watch": self = .watch(message["on"] as? Bool ?? false, songOnly: message["song"] as? Bool ?? false)
         case "settings": self = .settings
         case "display_off": self = .displayOff
         case "lock": self = .lock
@@ -44,6 +46,9 @@ public enum MacCommand: Equatable, Sendable {
         case "media":
             guard let key = (message["key"] as? String).flatMap(MediaKey.init) else { return nil }
             self = .media(key)
+        case "seek":
+            guard let to = message["to"] as? Double, (0...86400).contains(to) else { return nil }
+            self = .seek(to: to)
         case "move":
             guard let x = distance("x"), let y = distance("y") else { return nil }
             self = .move(x: x, y: y)

@@ -21,9 +21,18 @@ final class MacControl: NSObject, ObservableObject {
 
     private struct Report: Equatable {
         var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool, track: MacTrack?
+        var place: AppState.Media.Progress?, player: Bool, ask: Bool
+
+        /// For a phone that shows it in a widget: the same at every volume, so the phone hears only of the song.
+        var song: Report {
+            var song = self
+            (song.pointer, song.volume, song.muted, song.place) = (false, nil, false, nil)
+            return song
+        }
     }
 
     private var watchers: [String: Report?] = [:]
+    private var songOnly: Set<String> = []
     private var output = AudioObjectID(kAudioObjectUnknown)
     private var listening = false
 
@@ -33,6 +42,11 @@ final class MacControl: NSObject, ObservableObject {
 
     /// The last one announced, and by which player. Kept from launch on: a player says nothing when asked.
     private var track: (track: MacTrack, player: String)?
+    /// Where that song is, read when it changes; this Mac and the phone count on from there.
+    private var place: AppState.Media.Progress?
+    /// What macOS lets AndroMac do with each player that runs.
+    @Published private var grants: [String: SystemPermissions.Grant] = [:]
+    private var asking = false
 
     private override init() {
         super.init()
@@ -58,12 +72,79 @@ final class MacControl: NSObject, ObservableObject {
 
     @objc private func playerChanged(_ note: Notification) {
         guard let player = MacTrack.players[note.name.rawValue] else { return }
-        if let new = MacTrack(note.userInfo) {
+        if let new = MacTrack(note.userInfo, after: track?.player == player ? track?.track : nil) {
             // A second player that is only paused does not take over from the one that plays.
             if let old = track, old.player != player, old.track.playing, !new.playing { return }
             track = (new, player)
         } else if track?.player == player { track = nil }
-        report()
+        place = nil
+        guard !watchers.isEmpty else { return }
+        // With its place in one message, or the phone's seek bar would go and come back.
+        if track.flatMap({ grants[$0.player] }) != .allowed { report() }
+        lookAtPlayers()
+    }
+
+    /// What macOS allows for the players that run, and for a phone that watches, where the song is.
+    func lookAtPlayers() {
+        let players = MacTrack.players.values.compactMap(MacPlayer.init)
+        let current = listening ? track : nil         // a widget shows no position
+        Task {
+            let (found, position) = await MacPlayer.run {
+                let found = Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0.grant(asking: false)) })
+                return (found, players.first { $0.id == current?.player && found[$0.id] == .allowed }?.position())
+            }
+            if grants != found { grants = found }
+            if let current, let track, current == track {
+                place = if let position, let duration = track.track.duration {
+                    .init(position: min(max(0, position), duration), duration: duration)
+                } else { nil }
+            }
+            report()
+        }
+    }
+
+    /// The player a phone cannot control yet, for the row in Settings.
+    var lockedPlayer: (player: MacPlayer, grant: SystemPermissions.Grant)? {
+        for id in [track?.player].compactMap(\.self) + MacTrack.players.values.sorted() {
+            if let grant = grants[id], grant == .notAsked || grant == .denied, let player = MacPlayer(id) { return (player, grant) }
+        }
+        return nil
+    }
+
+    /// macOS asks once for each player; after a no, only System Settings can change it.
+    func allowPlayer() {
+        guard let locked = lockedPlayer else { return }
+        if locked.grant == .denied { SystemPermissions.openPane("com.apple.preference.security?Privacy_Automation") }
+        else { ask(for: locked.player) }
+    }
+
+    /// Whoever is at the Mac answers; what was pressed on the phone follows a yes.
+    private func ask(for player: MacPlayer, then command: MacCommand? = nil) {
+        guard !asking, !DemoMode.isOn else { return }
+        asking = true
+        Task {
+            let grant = await MacPlayer.run { player.grant(asking: true) }
+            asking = false
+            grants[player.id] = grant
+            if grant == .allowed, let command { tell(command) } else { lookAtPlayers() }
+        }
+    }
+
+    /// To the player itself where macOS allows that, or as a media key where the pointer's switch does.
+    private func tell(_ command: MacCommand) {
+        let player = playing == nil ? nil : track.flatMap { MacPlayer($0.player) }
+        let grant = player.flatMap { grants[$0.id] }
+        if let player, grant == .allowed {
+            Task {
+                // The player announces play, pause and another song itself, but not a jump within one.
+                var announced = false
+                if case .media(let key) = command { announced = await MacPlayer.run { player.press(key) } && key != .previous }
+                if case .seek(let to) = command { await MacPlayer.run { player.seek(to: to) } }
+                if !announced { lookAtPlayers() }
+            }
+        } else if pointerOn {
+            if case .media(let key) = command { SystemPlayer.shared.ignoreKeys(); press(key) }
+        } else if let player, grant == .notAsked { ask(for: player, then: command) }
     }
 
     private var playing: MacTrack? {
@@ -110,18 +191,20 @@ final class MacControl: NSObject, ObservableObject {
 
     func handle(_ command: MacCommand, from deviceID: String) {
         switch command {
-        case .watch(let on):
+        case .watch(let on, let song):
             if on { watchers.updateValue(nil, forKey: deviceID) } else { watchers.removeValue(forKey: deviceID) }
+            if on, song { songOnly.insert(deviceID) } else { songOnly.remove(deviceID) }
             if !on, heldBy == deviceID { release() }
-            watchSound(!watchers.isEmpty)
+            watchSound(watchers.count > songOnly.count)
             report()
+            if on { lookAtPlayers() }
         case .settings: AppState.shared.showMainWindow(.setting(.control))
         case _ where !Store.shared.macControl || command.needsPointer && !pointerOn: break
         case .volume(let value): setVolume(value)
         case .mute(let on): setMuted(on)
         case .displayOff: turnDisplayOff()
         case .lock: lock()
-        case .media(let key): SystemPlayer.shared.ignoreKeys(); press(key)
+        case .media, .seek: tell(command)
         case .move(let x, let y): move(x, y)
         case .scroll(let x, let y): scroll(x, y)
         case .click(let right): click(right)
@@ -133,21 +216,31 @@ final class MacControl: NSObject, ObservableObject {
 
     func sessionEnded(_ deviceID: String) {
         if heldBy == deviceID { release() }
+        songOnly.remove(deviceID)
         guard watchers.removeValue(forKey: deviceID) != nil else { return }
-        watchSound(!watchers.isEmpty)
+        watchSound(watchers.count > songOnly.count)
     }
 
     private func report() {
         guard !watchers.isEmpty else { return }
-        let now = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted,
-                         track: Store.shared.macControl ? playing : nil)
-        for (deviceID, last) in watchers where last != now {
+        let playing = Store.shared.macControl ? playing : nil, grant = playing == nil ? nil : track.flatMap { grants[$0.player] }
+        let full = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted, track: playing,
+                          place: playing == nil ? nil : place, player: pointerOn || grant == .allowed, ask: grant == .notAsked)
+        for (deviceID, last) in watchers {
+            let now = songOnly.contains(deviceID) ? full.song : full
+            guard last != now else { continue }
             watchers[deviceID] = now
             Task {
-                var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted]
+                var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted,
+                                              "player": now.player, "ask": now.ask]
                 message["volume"] = now.volume
                 if let track = now.track {
-                    message["track"] = ["title": track.title, "artist": track.artist, "playing": track.playing] as [String: Any]
+                    var song: [String: Any] = ["title": track.title, "artist": track.artist, "playing": track.playing]
+                    if let place = now.place {
+                        song["pos"] = place.position(playing: track.playing, now: Date())
+                        song["dur"] = place.duration
+                    }
+                    message["track"] = song
                 }
                 await Server.shared.send(message, to: deviceID)
             }

@@ -84,7 +84,7 @@
 "Tap \"Pair\" on the phone" = "Telefonda \"Eşleştir\"e dokun";
 "This Mac" = "Bu Mac";
 "This Mac has no local network" = "Bu Mac’in yerel ağı yok";
-"This Mac is visible on the network" = "Bu Mac ağda yayında";
+"This Mac is visible on the network" = "Bu Mac ağda görünüyor";
 "This Mac's address" = "Bu Mac’in adresi";
 "This Mac: %@" = "Bu Mac: %@";
 "Traffic" = "Trafik";
@@ -121,7 +121,7 @@
 "Connect" = "Bağlan";
 "Disconnect" = "Bağlantıyı kes";
 "Downloading… %lld%%" = "İndiriliyor… %%%lld";
-"Ready to install. AndroMac restarts into it when it is not in use." = "Kurulmaya hazır. AndroMac kullanılmadığında yeniden başlayıp güncellenir.";
+"Ready to install. AndroMac updates and restarts when you are not using it." = "Kurulmaya hazır. AndroMac kullanılmadığında yeniden başlayıp güncellenir.";
 "Install %@" = "Kur (%@)";
 "Install now" = "Şimdi kur";
 "Installing and restarting…" = "Kuruluyor ve yeniden başlatılıyor…";
@@ -133,17 +133,16 @@
 "Skip this version" = "Bu sürümü atla";
 "The download could not be started." = "İndirme başlatılamadı.";
 "The download does not contain AndroMac." = "İndirilen dosyada AndroMac yok.";
-"The download does not match the checksum published with the release." = "İndirilen dosya, yayınlanan dosyayla aynı değil.";
+"The downloaded file is not the same as the published one." = "İndirilen dosya, yayınlanan dosyayla aynı değil.";
 "The download is larger than expected." = "İndirilen dosya beklenenden büyük.";
 "The download is not the version the release announced." = "İndirilen dosya, duyurulan sürüm değil.";
-"The release publishes no checksum for this download." = "Sürüm, bu indirme için sağlama toplamı yayınlamıyor.";
-"The release's checksum file could not be read." = "Sürümün sağlama toplamı dosyası okunamadı.";
+"This update could not be checked, so it was not installed. Try again later." = "Bu güncelleme doğrulanamadığı için kurulmadı. Daha sonra yeniden dene.";
 "This release has no macOS build to install." = "Bu sürümde kurulacak bir Mac uygulaması yok.";
 "Vibrate" = "Titreşim";
 
 "Alert me on low battery" = "Düşük pilde uyar";
 "Allowed" = "İzin verildi";
-"Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud." = "Eşitleme her ağda uçtan uca şifrelenir. AndroMac için hesap gerekmez, bulutta bir şey saklanmaz.";
+"What you sync is encrypted. Only your phone and this Mac can read it." = "Eşitlediklerin şifrelidir. Onları yalnızca telefonun ve bu Mac okuyabilir.";
 "Keychain" = "Anahtar Zinciri";
 "Local Network" = "Yerel Ağ";
 "Notifications are off for AndroMac" = "AndroMac için bildirimler kapalı";
@@ -309,6 +308,7 @@
 "Invalid number" = "Geçersiz numara";
 "Messages is off on the phone" = "Telefonda Mesajlar kapalı";
 "New message" = "Yeni mesaj";
+"New notifications" = "Yeni bildirimler";
 "No conversation selected" = "Seçili konuşma yok";
 "No messages" = "Mesaj yok";
 "No service" = "Şebeke yok";
@@ -343,6 +343,7 @@
 "Send files to this phone" = "Bu telefona dosya gönder";
 "All" = "Tümü";
 "Today" = "Bugün";
+"Too many requests from this network. Try again in an hour." = "Bu ağdan çok fazla istek gitti. Bir saat sonra yeniden dene.";
 "Yesterday" = "Dün";
 
 
@@ -351,7 +352,7 @@
 /* macOS settings */
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
 "Phones" = "Telefonlar";
-"Use development builds on this Mac and its paired phones." = "Bu Mac’te ve eşleşmiş telefonlarda geliştirme sürümlerini kullan.";
+"New after every change, and may have bugs. Connected phones switch too." = "Her değişiklikten sonra çıkar, hata içerebilir. Bağlı telefonlar da geçer.";
 
 "Show more" = "Daha fazla";
 
@@ -403,6 +404,9 @@
 "Stop ringing" = "Çalmayı durdur";
 
 "Alarms" = "Alarm";
+"Next alarm: %@" = "Sıradaki alarm: %@";
+"in %lld min" = "%lld dk sonra";
+"Ringing" = "Çalıyor";
 "Collapsed" = "Kapalı";
 "Expanded" = "Açık";
 "Ringtone" = "Zil sesi";
@@ -415,7 +419,7 @@
 "Installing…" = "Kuruluyor…";
 "Licenses" = "Lisanslar";
 "Release notes" = "Sürüm notları";
-"scrcpy %@ available" = "scrcpy %@ hazır";
+"Screen mirroring update: scrcpy %@" = "Ekran yansıtma güncellemesi: scrcpy %@";
 "Show license files" = "Lisans dosyalarını göster";
 "Stop mirroring to install." = "Kurmak için yansıtmayı durdur.";
 
@@ -475,7 +479,6 @@
 "App playback" = "Uygulama sesi";
 "Phone microphone" = "Telefon mikrofonu";
 "Start mirroring to see the phone’s frame rates and codecs." = "Telefonun kare hızlarını ve kodeklerini görmek için yansıtmayı başlat.";
-"Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen." = "Sol ⌘ veya ⌥ tuşuyla birlikte gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R, tam ekran için F tuşuna bas.";
 "Up to %lld px on the long edge" = "Uzun kenarda en fazla %lld piksel";
 
 "No new notifications" = "Yeni bildirim yok";
@@ -514,6 +517,7 @@
 "Disconnected. It connects again by itself within an hour." = "Bağlantı kesildi. Bir saat içinde kendiliğinden yeniden bağlanır.";
 "Get Tailscale…" = "Tailscale’i indir…";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Eşleşmiş telefonlar burada imleci oynatabilir, tıklayabilir ve yazabilir. Yalnızca senin kullandığın telefonlar için aç.";
+"Paired phones can play, pause, skip and seek." = "Eşleşmiş telefonlar oynatabilir, duraklatabilir, parça geçebilir ve sarabilir.";
 "Track position" = "Parçanın konumu";
 "Trackpad and keyboard" = "Trackpad ve klavye";
 "Volume and display" = "Ses ve ekran";
@@ -557,6 +561,7 @@
 "Click + under the list and choose AndroMac under Recently Requested" = "Listenin altındaki + düğmesine tıkla, Son İsteyenler’den AndroMac’i seç";
 "Click Allow System & App Protection Override and enter your password" = "Sistem ve Uygulama Korumasını Geçersiz Kılma’ya İzin Ver’e tıkla ve parolanı gir";
 "Control this Mac" = "Bu Mac’i kontrol et";
+"Control %@" = "%@ uygulamasını kontrol et";
 "For the phone’s trackpad and keyboard, and for Fill code" = "Telefondaki trackpad ve klavye ile Kodu doldur için";
 "Keep this Mac awake on power" = "Güç bağlıyken Mac’i uyanık tut";
 "Open its settings" = "Ayarlarını aç";
@@ -583,12 +588,12 @@
 "Ring Phone" = "Çaldır";
 "Screen" = "Ekran";
 "What is copied between the phone and this Mac" = "Telefon ile bu Mac arasında kopyalananlar";
-"What is under way on the phone, shown on this Mac" = "Telefonda sürenler bu Mac’te görünür";
+"Timers, routes and deliveries from the phone" = "Telefondaki zamanlayıcı, yol tarifi ve teslimatlar";
 "Which notifications come here, and how" = "Hangi bildirimlerin nasıl geleceği";
 
 "Default sound" = "Varsayılan ses";
 "Notification sound" = "Bildirim sesi";
-"Your own go in the Sounds folder of your Library." = "Kendi seslerini Kitaplık içindeki Sounds klasörüne koy.";
+"Put your own sounds in the Sounds folder of your Library." = "Kendi seslerini Kitaplık içindeki Sounds klasörüne koy.";
 
 "Navy follows the icon style chosen in macOS." = "Lacivert, macOS’ta seçtiğin simge stiline uyar.";
 
@@ -626,9 +631,9 @@
 "Time remaining" = "Kalan süre";
 
 "If the VPN does not connect" = "VPN bağlanmıyorsa";
-"On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home." = "Mobil veride ya da başka bir Wi-Fi’da, VPN olmadan. Açtıktan sonra telefon evde bir kez bağlansın.";
+"On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "Mobil veride ya da başka bir Wi-Fi’da. Açtıktan sonra telefon evde bir kez bağlansın.";
 "Use your own VPN instead" = "Bunun yerine kendi VPN’ini kullan";
-"What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content." = "Gönderdiklerin bu Mac ile telefon arasında şifreli kalır. VPN yoksa iroh’un sunucuları iki cihazın birbirini bulmasına yardım eder, doğrudan yol yoksa şifreli veriyi aktarır. İki tarafın internet adresini görür, içeriği göremez.";
+"What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content." = "Gönderdiklerin bu Mac ile telefon arasında şifreli kalır. İki cihaz birbirini iroh adlı bir hizmetin yardımıyla bulur. Doğrudan yol yoksa şifreli veri onun sunucularından geçer. Sunucular iki tarafın internet adresini görür, içeriği göremez.";
 
 "Screen mirroring works when the phone is on this Mac’s network." = "Ekran yansıtma, telefon bu Mac’in ağındayken çalışır.";
 
@@ -765,7 +770,7 @@
 "Copy on one and paste on the other, or drag files to the menu bar" = "Birinde kopyala öbüründe yapıştır, dosyayı menü çubuğuna sürükle";
 "Read and answer them here, and copy codes with a click" = "Burada oku, yanıtla, doğrulama kodunu tek tıkla kopyala";
 "See who is calling, and open the phone's apps in windows" = "Kimin aradığını gör, telefonun uygulamalarını pencerede aç";
-"Your Android phone on your Mac, end-to-end encrypted" = "Android telefonun Mac’inde, uçtan uca şifreli";
+"Notifications, files, calls and apps from your phone, on your Mac" = "Telefonunun bildirimleri, dosyaları, aramaları ve uygulamaları Mac’inde";
 
 "Accept files automatically" = "Dosyaları otomatik kabul et";
 "AndroMac could not make sure that this is your phone, so it did not send the PIN. Do not type it in the phone’s window either: unlock the phone itself." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için PIN’i göndermedi. Telefonun penceresine de yazma, kilidi telefonun kendisinden aç.";
@@ -785,7 +790,7 @@
 "Pair a phone…" = "Telefon eşleştir…";
 "Privacy & permissions" = "Gizlilik ve izinler";
 "Privacy policy" = "Gizlilik politikası";
-"scrcpy comes from GitHub. You choose when to install it." = "scrcpy GitHub’dan gelir. Ne zaman kurulacağını sen seçersin.";
+"Screen mirroring uses scrcpy. Its updates come from GitHub when you install them." = "Ekran yansıtma scrcpy ile çalışır. Güncellemesi, sen kurunca GitHub’dan iner.";
 "Screen & control" = "Ekran ve kontrol";
 "See the phone’s screen here, or control this Mac from it" = "Telefonun ekranını burada gör ya da bu Mac’i telefondan kontrol et";
 "Setup guide" = "Kurulum rehberi";
@@ -794,16 +799,16 @@
 "Waiting for the phone to accept" = "Telefonun kabul etmesi bekleniyor";
 "Which apps, and how much of each" = "Hangi uygulamadan ne kadarının geleceği";
 
-"Drop to send" = "Göndermek için bırak";
+"Drop to send" = "Bırak ve gönder";
 
 "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app." = "Gmail’den gelenler Gmail adıyla, ayrı bir grupta görünür. macOS her uygulama için bir kez izin ister.";
 "Show each app under its own name" = "Her uygulamayı kendi adıyla göster";
 
-"A trackpad and keyboard for your Mac, once you allow it" = "Sen izin verince Mac’in için dokunmatik yüzey ve klavye olur";
+"A trackpad and keyboard for your Mac, once you allow it" = "Sen izin verince Mac’in için trackpad ve klavye olur";
 "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth" = "Wi-Fi’dayken Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten konuş";
 "Open several side by side. The phone's own screen stays free." = "Birkaçını yan yana aç. Telefonun kendi ekranı boşta kalır.";
-"Phone apps in windows" = "Telefon uygulamaları pencerelerde";
-"Reach your Mac from other networks without a VPN. Off until you turn it on." = "Mac’ine başka ağlardan VPN’siz ulaş. Sen açana kadar kapalıdır.";
+"Phone apps in windows" = "Telefon uygulamaları pencerede";
+"Reach your Mac from other networks. Off until you turn it on." = "Mac’ine başka ağlardan ulaş. Sen açana kadar kapalıdır.";
 "See all changes" = "Tüm değişiklikler";
 "The phone as a remote" = "Telefon kumanda olur";
 "Timers, routes, deliveries and music appear in the menu bar by themselves" = "Zamanlayıcı, yol tarifi, teslimat ve müzik kendiliğinden menü çubuğunda görünür";
@@ -887,5 +892,21 @@
 
 "Send files" = "Dosya gönder";
 
-"Drop to send %lld files" = "%lld dosyayı göndermek için bırak";
+"Drop to send %lld files" = "Bırak ve %lld dosyayı gönder";
 "Sent" = "Gönderildi";
+"Full screen" = "Tam ekran";
+"Home" = "Ana ekran";
+"Recent apps" = "Son uygulamalar";
+"Shortcuts" = "Kısayollar";
+"The Google Play version of the phone app does not show messages yet" = "Telefon uygulamasının Google Play sürümü mesajları henüz göstermiyor";
+"Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate." = "Sol ⌥ tuşunu kullan. Gerçek boyut için G, pencereyi sığdırmak için W, döndürmek için R ile de çalışır.";
+"⌥B or right click" = "⌥B ya da sağ tık";
+"A star helps others find it. Rating on Google Play is coming soon." = "Yıldızın başkalarının da bulmasını sağlar. Google Play’de puanlama çok yakında.";
+"Like AndroMac? Star it on GitHub" = "AndroMac’i beğendin mi? GitHub’da yıldız ver";
+"Star on GitHub" = "GitHub’da yıldız ver";
+"Support AndroMac" = "AndroMac’e destek ol";
+"A number you click on a web page goes to the keypad. You start the call." = "Web’de tıkladığın numara tuş takımına yazılır, aramayı sen başlatırsın.";
+"For WhatsApp, Telegram, Signal, Discord, Slack, Teams and Outlook. The phone’s notification goes to the history. Calls and codes still alert you." = "WhatsApp, Telegram, Signal, Discord, Slack, Teams ve Outlook için. Telefondan gelen bildirim geçmişe eklenir. Aramalar ve kodlar yine haber verir.";
+"No banner when the Mac app is open" = "Mac uygulaması açıkken afiş gösterme";
+"Phone number links" = "Numara bağlantıları";
+"Open here" = "Burada aç";

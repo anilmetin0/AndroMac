@@ -120,10 +120,37 @@ final class LiveActivities {
 
     /// Opens the island by itself. False where there is no capsule for it to grow from.
     @discardableResult
-    func openIsland() -> Bool {
-        guard call != nil || shown.contains(where: { $0.activity.call != nil }) else { return false }
-        menuItem.openSoon()
+    func openIsland(for alarm: Bool = false) -> Bool {
+        guard call != nil || shown.contains(where: { $0.activity.call != nil || $0.activity.alarm }) else { return false }
+        menuItem.openSoon(for: alarm)
         return true
+    }
+
+    /// Calendars mostly remind 10 or 15 minutes ahead; a clock announces an alarm hours before, and
+    /// for that long it would only stand in the menu bar.
+    private static let lead: TimeInterval = 15 * 60
+    /// What a phone has announced, until it begins.
+    @ObservationIgnored private var coming: [String: Task<Void, Never>] = [:]
+
+    /// An ordinary notification that says when something begins gets a quiet card for the last minutes
+    /// before it. Nil takes it back.
+    func expect(_ activity: LiveActivity?, id: String, from peer: String) {
+        let key = peer + "\n" + id
+        if let waited = coming.removeValue(forKey: key) {
+            waited.cancel()
+            drop { $0.id == key && $0.activity.starts != nil }
+        }
+        guard let activity, let starts = activity.starts,
+              coming.keys.count(where: { $0.hasPrefix(peer + "\n") }) < Self.perPhone else { return }
+        coming[key] = Task { [weak self] in
+            let wait = starts.timeIntervalSinceNow - Self.lead
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait), tolerance: .seconds(1)) }
+            guard !Task.isCancelled else { return }
+            self?.arrived(activity, from: peer)
+            try? await Task.sleep(for: .seconds(max(starts.timeIntervalSinceNow, 0)))
+            guard !Task.isCancelled else { return }
+            self?.expect(nil, id: id, from: peer)
+        }
     }
 
     @ObservationIgnored private lazy var menuItem = LiveMenuItem()
@@ -143,21 +170,29 @@ final class LiveActivities {
     func arrived(_ activity: LiveActivity, from peer: String) {
         let item = Item(peer: peer, activity: activity)
         if !activity.pkg.isEmpty, apps[activity.pkg] != activity.app, apps.count < Self.maxApps { apps[activity.pkg] = activity.app }
-        if let index = all.firstIndex(where: { $0.id == item.id }) {
+        // The alarm a notification announced rings now.
+        if activity.starts == nil { coming.removeValue(forKey: item.id)?.cancel() }
+        var index = all.firstIndex { $0.id == item.id }
+        // A timer that is over begins to ring under the same id.
+        let rings = activity.alarm && index.map { all[$0].activity.alarm } != true
+        if rings, let old = index { all.remove(at: old); index = nil }
+        if let index {
             all[index] = item
         } else {
-            // Newest first, a call before everything else.
-            all.insert(item, at: activity.call == nil ? all.firstIndex { $0.activity.call == nil } ?? all.count : 0)
+            // Newest first, a call before everything else and an alarm after it. What only comes up is last.
+            all.insert(item, at: activity.call != nil ? 0 : activity.starts != nil ? all.count
+                : all.firstIndex { $0.activity.call == nil && (activity.alarm || !$0.activity.alarm) } ?? all.count)
             if all.count(where: { $0.peer == peer }) > Self.perPhone,
                let last = all.lastIndex(where: { $0.peer == peer }) { hidden.remove(all.remove(at: last).id) }
             if !DemoMode.isOn { _ = IconCache.shared.cachedURLOrRequest(activity.pkg, from: peer) }
             // It may have begun as an ordinary notification ("Order received"). A ringing call stays one too.
-            if activity.call == nil, items.contains(where: { $0.id == item.id }) {
+            if activity.call == nil, activity.starts == nil, items.contains(where: { $0.id == item.id }) {
                 NotificationMirror.shared.remove(activity.id, from: peer)
             }
         }
         if activity.call == .ongoing, let start = callStart { BluetoothCalls.shared.began(start) }
         draw()
+        if rings, !Snooze.active, AppModes.shared.showsBanner(activity.pkg), !AppModes.shared.isQuiet(activity.pkg) { openIsland(for: true) }
     }
 
     func clear() { apps = [:]; off = [] }
@@ -170,6 +205,7 @@ final class LiveActivities {
             musicHidden = false
             draw()
         }
+        for key in coming.keys where key.hasPrefix(peer + "\n") { coming.removeValue(forKey: key)?.cancel() }
         drop { $0.peer == peer }
     }
 
@@ -218,6 +254,7 @@ final class LiveActivities {
 private extension LiveActivity {
     func label(at now: Date) -> String {
         if call == .ringing { return String(localized: "Incoming call") }
+        if let left = minutesLeft(at: now) { return String(localized: "\(left) min") }
         return compact(at: now) { String(localized: "\($0)%") }
     }
 }
@@ -407,6 +444,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var turn: Task<Void, Never>?
     private var outside: Any?
     private var leaving = false
+    /// The island opened by itself for an alarm. Nobody asked for it, so it leaves the keyboard where it is.
+    private var forAlarm = false
 
     private static var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
@@ -478,6 +517,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func draw() { item?.button?.image = face.image }
 
     func show(_ shown: [LiveActivities.Item], music: LiveActivities.Music?, call: LiveActivities.Call?) {
+        // The alarm that opened the island is off.
+        if forAlarm, !shown.contains(where: { $0.activity.alarm }) { close() }
         let cover = music.flatMap { $0.art.flatMap(NowPlaying.decoded) ?? IconCache.shared.image(for: $0.pkg) }
         if let call {
             var next = LiveCapsule()
@@ -498,9 +539,9 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         var next = LiveCapsule()
         let who = activity.title.isEmpty ? activity.app : activity.title
         // Who is calling fits where "Incoming call" did not; the island under it says the rest.
-        next.text = activity.call == .ringing && !who.isEmpty ? who : activity.label(at: Date())
+        next.text = activity.call == .ringing && !who.isEmpty || activity.alarm ? who : activity.label(at: Date())
         next.call = activity.call != nil
-        next.timed = activity.timer != nil && !next.call
+        next.timed = (activity.timer != nil || activity.alarm) && !next.call
         next.progress = activity.timer == nil && activity.short.isEmpty ? activity.progress : nil
         next.icon = next.call ? nil : IconCache.shared.image(for: activity.pkg)
         let others = shown.count - 1 + (music == nil ? 0 : 1)
@@ -609,11 +650,16 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         override func cancelOperation(_ sender: Any?) { onCancel() }
     }
 
+    /// Its buttons take the first click, also while another app has the keyboard.
+    private final class IslandHost<Content: View>: NSHostingView<Content> {
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    }
+
     /// The capsule may be only just on its way into the menu bar, and grows out of its place there.
-    func openSoon() {
+    func openSoon(for alarm: Bool) {
         Task {
             try? await Task.sleep(for: .milliseconds(350))
-            if panel == nil, item != nil, !leaving { face.ownPlate = true; open() }
+            if panel == nil, item != nil, !leaving { face.ownPlate = true; forAlarm = alarm; open() }
         }
     }
 
@@ -649,7 +695,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
         island.top = capsule.maxY - top + Theme.Space.hair
         island.offset = CGSize(width: middle - (x + width / 2),
                                height: (capsule.height - LiveCapsule.height) / 2 - island.top)
-        let host = NSHostingView(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
+        let host = IslandHost(rootView: LiveCards(island: island).environmentObject(AppState.shared).themed())
         host.sizingOptions = []
         host.safeAreaRegions = []
         panel.contentView = host
@@ -660,7 +706,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func raise(_ panel: NSPanel, new: Bool) {
         panel.delegate = self
         self.panel = panel
-        panel.makeKeyAndOrderFront(nil)
+        if forAlarm { panel.orderFrontRegardless() } else { panel.makeKeyAndOrderFront(nil) }
         // Another menu bar item or the desktop takes the click without taking the keyboard.
         outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.clickedOutside() }
@@ -680,6 +726,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func close() {
         guard let panel else { return }
         self.panel = nil
+        forAlarm = false
         if let outside { NSEvent.removeMonitor(outside) }
         outside = nil
         panel.delegate = nil
@@ -888,7 +935,7 @@ struct LiveCard: View {
     private var activity: LiveActivity { item.activity }
     private var title: String { activity.title.isEmpty ? activity.app : activity.title }
     private var detail: String {
-        activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty && !activity.textRepeats ? activity.text : activity.title.isEmpty ? "" : activity.app
+        activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty && !activity.textRepeats ? activity.text : activity.alarm ? String(localized: "Ringing") : activity.title.isEmpty ? "" : activity.app
     }
 
     /// The phone and the app, when a click can open it in a window of its own.
@@ -941,7 +988,7 @@ struct LiveCard: View {
             AppIcon(pkg: activity.pkg, fallback: activity.app, size: island ? LiveCards.row : 34)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(island ? Theme.Font.body : Theme.Font.heading).lineLimit(1)
+                Text(verbatim: title).font(island ? Theme.Font.body : Theme.Font.heading).lineLimit(activity.starts == nil ? 1 : 2)
                 if inCall {
                     // Under the name, as on the card of a call over Bluetooth: the red button has the right side.
                     clock { Text(verbatim: activity.clock(at: $0) ?? "") }
@@ -968,15 +1015,16 @@ struct LiveCard: View {
 
     private var count: some View {
         clock { now in
-            Text(verbatim: activity.clock(at: now) ?? activity.label(at: now))
-                .font((island ? Font.system(size: activity.timer == nil ? 20 : 28, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
+            Text(verbatim: activity.minutesLeft(at: now).map { String(localized: "in \($0) min") } ?? activity.clock(at: now) ?? activity.label(at: now))
+                // Words beside the phone's own title, which needs the room: smaller than a number alone.
+                .font((activity.starts != nil ? Font.system(size: 15) : island ? Font.system(size: activity.timer == nil ? 20 : 28, weight: .regular) : Font.title2.weight(.medium)).monospacedDigit())
                 .foregroundStyle(!island ? .primary : activity.timer == nil ? .white : Color.liveTimer)
         }
     }
 
     /// Redrawn on the second it changes, and only while the card is on screen.
     private func clock(_ text: @escaping (Date) -> some View) -> some View {
-        TimelineView(.periodic(from: lastTick, by: activity.ticks && onScreen ? 1 : 86_400)) { context in
+        TimelineView(.periodic(from: lastTick, by: onScreen ? activity.step ?? 86_400 : 86_400)) { context in
             text(context.date)
                 .lineLimit(1)
                 .contentTransition(rolls ? .numericText(countsDown: activity.countsDown) : .identity)
@@ -987,7 +1035,8 @@ struct LiveCard: View {
 
     private var lastTick: Date {
         let now = Date()
-        return now.addingTimeInterval((activity.nextTick(after: now) ?? 1) - 1)
+        let step = activity.step ?? 1
+        return now.addingTimeInterval((activity.nextTick(after: now) ?? step) - step)
     }
 
     private func actions(_ buttons: [NotificationAction]) -> some View {
