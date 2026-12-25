@@ -205,8 +205,9 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Pano | Mac'ten telefona | Kopyaladıkça gider (Pano sayfasındaki ayarlar düğmesi) ya da pano geçmişindeki Telefona gönder ile elle. Telefon arka planda panoya yazamıyorsa Panoya kopyala düğmeli bir bildirim gösterir. Parola yöneticisinin gizli işaretlediği metin hiç gönderilmez. |
 | Pano | Telefondan Mac'e | Paneli açtığında Mac ister. Telefonda AndroMac'i açtığında da gider. Kendin göndermek için Hızlı Ayarlar karesi, bildirimdeki düğme ve paylaşım menüsü var. Paylaşım menüsünden gönderdiğin bağlantı Mac'in tarayıcısında da açılır; bunu Pano sayfasının ayarlarından kapatabilirsin. Bkz. [neden böyle çalışıyor](#telefonun-panosu-neden-isteniyor). |
 | Pano geçmişi | Mac | İki taraftan son 50 kayıt. Arama, tıklayınca kopyalama, sağ tıkla telefona geri gönderme. × ya da sola kaydırma bir kaydı temizler. |
-| Bildirimler | Telefondan Mac'e | Uygulamanın kendi ikonuyla Bildirim Merkezi'ne düşer. Yanıt dahil eylemlerini Mac'ten kullanabilirsin. Bir cihazda kapatınca diğerinde de kapanır. |
-| Uygulama başına ayar | İki yön | Tam, Sadece başlık ya da Kapalı; iki cihazdan da ayarlanır. Kapalı o uygulama için hiçbir şey göndermez. Sadece başlık, metni göndermeden yalnızca uygulamanın adını gönderir. Uygulamanın çaldığı parça Mac'te yalnızca Tam'da görünür. |
+| Bildirimler | Telefondan Mac'e | Uygulamanın kendi ikonuyla Bildirim Merkezi'ne düşer. Yanıt dahil eylemlerini Mac'ten kullanabilirsin. Telefonda temizlediğin Mac'te de temizlenir; Mac'te temizlediğin telefonda kalır. |
+| Ana anahtarlar | İki yön | Bildirimler, pano, medya, Canlı Etkinlikler ve telefonun pili hangi cihazda açılıp kapatılırsa ötekinde de değişir; öteki o an bağlı değilse bağlanınca. İkinci bir telefon ya da Mac eşleşince her cihaz kendi ayarını korur. |
+| Uygulama başına ayar | İki yön | Tamamı, Yalnız uygulama adı ya da Hiçbir şey; iki cihazdan da ayarlanır. Yalnız uygulama adı, bildirim geldiğini gösterir; başlık ve metin telefonda kalır. Uygulamanın çaldığı parça Mac'te yalnızca Tamamı seçiliyken görünür. |
 | Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
 | Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. İstersen bildirimler yalnızca telefon kilitliyken gönderilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
@@ -350,7 +351,7 @@ Android'in kendi Extend Unlock özelliği farklıdır: yalnızca senin zaten aç
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`
 ile kurulanı kullanır. Uygulamayla neyin hangi lisansla geldiği
-[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) dosyasında.
+[THIRD-PARTY-NOTICES.md](../licenses/THIRD-PARTY-NOTICES.md) dosyasında.
 
 ### Canlı Etkinlikler
 
@@ -362,8 +363,8 @@ Aynı kartlar panelde ve penceredeki Bildirimler sayfasının başında da var.
 
 Menü çubuğundaki öğeyi yenisi başlayana kadar kaldırmak için sağ tıklayıp **Gizle**'yi seç. Özelliği
 kapatmak için Mac'te **Ayarlar → Canlı Etkinlikler** sayfasını, telefonda **Ayarlar → Canlı etkinlikler**
-anahtarını kullan. Mac'teki sayfadan menü çubuğunda görünmelerini ya da tek tek uygulamaları da kapatabilirsin. Uygulama bildirimleri ayarı burada da geçerli: Sadece
-başlık'ta Mac'e metin gitmez, yalnızca süre ya da yüzde gider. Kapalı hiçbir şey göndermez.
+anahtarını kullan. Mac'teki sayfadan menü çubuğunda görünmelerini ya da tek tek uygulamaları da kapatabilirsin. Uygulama bildirimleri ayarı burada da geçerli: Yalnız
+uygulama adı seçiliyken Mac'e metin gitmez, yalnızca süre ya da yüzde gider. Hiçbir şey seçiliyken bir şey gitmez.
 
 Android 16 ve üstünde, Android'in Canlı Güncellemeler özelliğini kullanan bütün uygulamaları kapsar.
 Daha eski sürümlerde zamanlayıcıları ve navigasyonu, Galaxy telefonlarda One UI'ın Now Bar'da
@@ -393,6 +394,22 @@ Düğme o sayfada, karşılama penceresinde ve **Ayarlar → Gizlilik ve izinler
 macOS bir uygulamayı Son İsteyenler'de yalnızca birkaç dakika gösterir. AndroMac orada yoksa **Uygulama Seç…**'e
 tıkla ve rehberdeki simgeyi açılan pencereye sürükle. Daha eski macOS'ta açılan listede AndroMac'i aç. macOS 27.3'ten önce verdiğin izin geçerli kalır.
 
+### Siri ve Kestirmeler
+
+Mac'te Siri'ye söyle ya da Spotlight'a yaz:
+
+- "AndroMac ile telefonumu çaldır"
+- "AndroMac telefonumun şarjı ne kadar"
+- "AndroMac ile telefonuma metin gönder"
+- "AndroMac ile telefonumun ekranını göster"
+- "AndroMac ile WhatsApp aç" ya da telefondaki başka bir uygulama
+
+Aynı beş işlem Kestirmeler uygulamasında da var; bir klavye kısayoluna ya da kendi otomasyonuna
+bağlayabilirsin. Metin göndermek, ekranı göstermek ve uygulama açmak için Mac'in kilidi açık olmalı.
+Telefon bağlı olmalı, ekranı ve uygulamaları için aynı ağda da olmalı.
+
+Telefonda AndroMac simgesine basılı tutarak panoyu ya da dosya gönderebilir, Mac'i kontrol edebilirsin.
+
 ### Telefonun panosu neden isteniyor
 
 Android 10'dan beri bir uygulama panoyu yalnızca ekrandayken okuyabiliyor. Bu yüzden telefon
@@ -402,6 +419,9 @@ ekran açıp panoyu okur. Telefonda AndroMac'i açtığında da pano gider.
 Bu görünmez ekran telefonda **Diğer uygulamaların üzerinde göster** iznini ister. İzin yoksa
 telefon onun yerine "Panoyu gönder" düğmeli bir bildirim gösterir; kare ve paylaşım menüsü de
 çalışmaya devam eder.
+
+**Kopyaları otomatik gönder** açıkken kopyaladığın şey saniyenin onda biri kadar sürede kendiliğinden
+Mac'e gider; o zaman ne görünmez ekran ne de bu izin gerekir.
 
 ## Ayarlar
 
@@ -422,7 +442,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
 | Bildirimler | Hepsinin anahtarı, **Uygulama bildirimleri**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
-| Uygulama bildirimleri | Telefonun gördüğü her uygulama için Tam, Sadece başlık ya da Kapalı. |
+| Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tamamı, Yalnız uygulama adı ya da Hiçbir şey; son bildirim gönderenler üstte. |
 | Pano | Mac'ten telefona: **Panoya otomatik yaz**, **Bildirim göster**. Telefondan Mac'e: **Kopyaları otomatik gönder**, **Hassas içerik hiç gönderilmesin**. |
 | Bağlantı yardımı | Canlı tanı ve sık sorunlar. **?** düğmesinden ya da **Bağlanamıyorum**'dan açılır. |
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
@@ -463,7 +483,7 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 | Genel | **Girişte başlat**, görünüm, vurgu rengi, **Uygulama simgesi** (lacivert, grafit ya da açık; çalışırken Dock'ta ve AndroMac'in kendi pencerelerinde, Finder'da lacivert kalır) ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). **Yardım ve hakkında** kurulum rehberini, geri bildirim formlarını, yenilikleri ve lisansları açar, sürümü gösterir. |
 | Telefonlar | Eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil** telefonun pilini panelde ve menü çubuğunda gösteren anahtarları, tam şarj ve düşük pil uyarılarını ve uyarı düzeyini (%10, %15, %20 ya da %30) taşır. Bir QR kod uygulamayı telefona indirir; telefon eşleşene kadar sayfanın en üstündedir. |
 | Telefonlar, evden uzaktayken | Bu Mac’e her yerden ulaşma, uyanık tutma, kendi VPN’in için adımlar, Tailscale’de bakılacaklar ve bu Mac’in kopyalanabilir adresleri. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
-| Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tam, Sadece başlık ya da Kapalı; bu Mac'te nasıl gösterileceği ve geçmişe yazılıp yazılmayacağı. **Bildirimler** sayfasının ayarlarından açılır. |
+| Uygulama bildirimleri | Bildirim göndermiş bütün uygulamalar, son gönderenler üstte. Birine tıklayınca kendi sayfası açılır ve oradaki resim bir sonraki bildirimin ne yapacağını gösterir: telefondan ne gönderileceği (Tamamı, Yalnız uygulama adı, Hiçbir şey), bu Mac'te nasıl görüneceği (Afiş, Sessizce, Uyarı yok), sesi, bir süre susturma ve geçmişte tutulup tutulmayacağı. Satıra sağ tıklayınca da aynı seçenekler çıkar. Liste **Bildirimler** sayfasının ayarlarından, bir uygulamanın sayfası bildirimine sağ tıklayınca açılır. |
 | Dosyalar | Gönderdiklerin ve aldıkların. Göndermek için dosyaları sayfaya bırak. Ayarları: **Dosya al**, **Dosyaları otomatik kabul et** (varsayılan açık) ve klasör. |
 | Bildirimler, Rahatsız Etmeyin | **Rahatsız Etmeyin’i paylaş** (varsayılan kapalı), bkz. [Rahatsız Etmeyin](#rahatsız-etmeyin). **Bu Mac’te görüşürken telefonu sessize al** (varsayılan kapalı), burada bir uygulama mikrofonu kullanırken telefonu sessize alır, sonra zili eski hâline getirir. Telefonda Rahatsız Etmeyin erişimi yoksa titreşime alır. |
 | Canlı Etkinlikler | Görünüp görünmeyecekleri, menü çubuğunda gösterilip gösterilmeyecekleri ve canlı etkinlik göndermiş her uygulama için bir anahtar. **Medya**’da telefonda çalanı panelde ve menü çubuğunda gösteren anahtarlar var. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
@@ -473,7 +493,7 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
 | Gelişmiş | **Ağ**'da Mac'in adı, adresi ve Yerel Ağ iznine bir kısayol var. **Ölçümler**'de saatlik mesaj, trafik ve yeniden bağlanma. **AndroMac'i sıfırla…** eşleşmiş telefonları, iki geçmişi, bütün ayarları ve bu Mac'in anahtarını silip yeniden başlatır. Her telefonun yeniden eşleşmesi gerekir. |
 
-**Eski kayıtları sil** bildirimler ve pano için ayrı ayrı Hiçbir zaman, 1, 7 ya da 30 gün olabilir. Yalnızca uygulama adı, afişte içeriği, görselleri ve mesaj eylemlerini gizler. Sadece başlık ise geçmişe giden içeriği de telefonda sınırlar.
+**Eski kayıtları sil** bildirimler ve pano için ayrı ayrı Hiçbir zaman, 1, 7 ya da 30 gün olabilir. **Afişlerde yalnızca uygulama adını göster** bütün uygulamalarda afişteki içeriği gizler; panelde ve geçmişte içerik yine görünür. Tek bir uygulama için seçilen Yalnız uygulama adı ise içeriği telefonda tutar.
 
 Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir saatliğine, bu akşam 18.00’e, yarın 08.00’e kadar ya da tekrar açana kadar susturabilirsin. Bu seçenek aramaları ve kodları da kapsar. Birden fazla telefon eşliyse her biri için ortak ayarları, sessiz afişleri, yalnızca geçmişi veya kapalı seçeneğini kullanabilirsin.
 
@@ -512,8 +532,8 @@ Ne nereye gider:
 - Eşitlenen veriler Wi-Fi veya kendi VPN’in üzerinden doğrudan telefonla Mac arasında gider. Yalnız
   **Bu Mac’e her yerden ulaş** açıkken, okunamayacak biçimde şifreli olarak iroh’un sunucularından geçebilir. GitHub’a
   güncelleme denetimi ve güncelleme indirmeleri gider.
-- Telefondan ne çıkacağını her uygulamanın bildirim ayarı belirler: her şey (Tam), yalnızca
-  uygulamanın adı (Sadece başlık) ya da hiçbir şey (Kapalı). Parola yöneticisi gibi uygulamaların
+- Telefondan ne çıkacağını her uygulamanın bildirim ayarı belirler: her şey, yalnızca
+  uygulamanın adı ya da hiçbir şey. Parola yöneticisi gibi uygulamaların
   hassas diye işaretlediği pano metni Mac'e işaretli gider ve iki tarafta da geçmişe yazılmaz;
   telefonda kalsın istersen **Hassas içerik hiç gönderilmesin**'i aç.
 - Bildirim ve pano geçmişi şifreli olarak, yalnızca Mac'te saklanır. Silmek için bütün cihazları
@@ -522,7 +542,7 @@ Ne nereye gider:
   denetlenir, kendiliğinden açılmaz.
 
 Teknik ayrıntılar [PROTOCOL.md](PROTOCOL.md)'de (İngilizce). Güvenlik sorunlarını herkese açık bir
-issue ile değil, [SECURITY.md](../SECURITY.md)'de anlatıldığı gibi gizli olarak bildir.
+issue ile değil, [SECURITY.md](SECURITY.md)'de anlatıldığı gibi gizli olarak bildir.
 
 ## Pil kullanımı
 
@@ -567,7 +587,7 @@ sorun var demektir; bir issue aç. Ayrıntılar [ENERGY.md](ENERGY.md)'de (İngi
 ## Derleme ve katkı
 
 Araç zinciri, derleme, testler, depo yapısı ve yeni bir dilin nasıl ekleneceği
-[CONTRIBUTING.md](../CONTRIBUTING.md)'de (İngilizce). Yayın hattı [RELEASING.md](RELEASING.md)'de,
+[CONTRIBUTING.md](CONTRIBUTING.md)'de (İngilizce). Yayın hattı [RELEASING.md](RELEASING.md)'de,
 ağ protokolü [PROTOCOL.md](PROTOCOL.md)'de, pil kuralları [ENERGY.md](ENERGY.md)'de.
 
 [GNU Genel Kamu Lisansı v3.0](../LICENSE) veya sonraki sürümüyle lisanslanmıştır.

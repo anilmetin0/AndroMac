@@ -207,8 +207,9 @@ It is not permanent, because a phone kept away was the usual reason copies stopp
 | Clipboard | Mac to phone | Sent as you copy (the settings button on the Clipboard page), or by hand with Send to phone in the clipboard history. If the phone cannot write to the clipboard in the background, it shows a notification with a Copy to clipboard button. Text that a password manager marks as hidden is never sent. |
 | Clipboard | Phone to Mac | The Mac asks for it when you open the panel. The phone also sends it whenever you open AndroMac on the phone. You can send it yourself with the Quick Settings tile, the notification button, or the share sheet. A link you share from the share sheet also opens in the Mac's browser; turn that off in the settings of the Clipboard page. See [why it works this way](#why-the-phone-clipboard-is-fetched). |
 | Clipboard history | Mac | The last 50 entries from both sides. Search, click to copy, right-click to send back to the phone. × or a swipe to the left clears an entry. |
-| Notifications | Phone to Mac | They show up in Notification Center with the app's own icon. You can use their actions, including inline reply, from the Mac. Dismissing on one device dismisses on the other. |
-| Per-app setting | Both ways | Full, Title only, or Off, set from either device. Off sends nothing for that app. Title only sends the app name without the text. What an app plays shows on the Mac only on Full. |
+| Notifications | Phone to Mac | They show up in Notification Center with the app's own icon. You can use their actions, including inline reply, from the Mac. Clearing one on the phone clears it on the Mac; clearing it on the Mac leaves it on the phone. |
+| Main switches | Both ways | Notifications, clipboard, media, Live Activities and the phone's battery are switched on or off for both at once, on whichever device you do it, also while the other is away. With a second phone or Mac paired, each keeps its own switches. |
+| Per-app setting | Both ways | Everything, App name only, or Nothing, set from either device. App name only shows that something came; the title and the text stay on the phone. What an app plays shows on the Mac only on Everything. |
 | Live Activities | Phone to Mac | Timers, directions and deliveries under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
 | Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
@@ -353,7 +354,7 @@ unlocked.
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
-bundled, and under which licenses, is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+bundled, and under which licenses, is in [THIRD-PARTY-NOTICES.md](../licenses/THIRD-PARTY-NOTICES.md).
 
 ### Live Activities
 
@@ -365,8 +366,8 @@ and at the top of the window's Notifications page.
 
 Right-click the menu bar item and choose **Hide** to remove it until the next one starts. To turn
 the feature off, use **Settings → Live Activities** on the Mac or **Settings → Live activities** on the
-phone. The Mac's page can also keep them out of the menu bar, or switch off single apps. The setting under App notifications applies here too: with Title only the
-Mac gets the timer or the percentage without any text, and Off sends nothing.
+phone. The Mac's page can also keep them out of the menu bar, or switch off single apps. The setting under App notifications applies here too: with App name only the
+Mac gets the timer or the percentage without any text, and Nothing sends nothing.
 
 On Android 16 and later this covers every app that uses Android's Live Updates. On older versions
 it covers timers and navigation, and on a Galaxy phone what One UI shows in the Now Bar. App
@@ -395,6 +396,22 @@ page, in the welcome window and under **Settings → Privacy & permissions**. On
 macOS lists an app under Recently Requested only for a few minutes. If AndroMac is not there, click **Choose App…** and
 drag the icon from the guide into the window that opens. On an older macOS, turn AndroMac on in the list that opens. A permission given before macOS 27.3 stays.
 
+### Siri and Shortcuts
+
+Say it to Siri on the Mac, or type it in Spotlight:
+
+- "Ring my phone with AndroMac"
+- "How full is my phone in AndroMac"
+- "Send text to my phone with AndroMac"
+- "Show my phone's screen with AndroMac"
+- "Open WhatsApp with AndroMac", or any other app on the phone
+
+The same five are actions in the Shortcuts app, for a keyboard shortcut or an automation of your own. The
+Mac has to be unlocked to send a text, show the screen or open an app. The phone has to be connected, and
+for its screen and apps on the same network.
+
+On the phone, hold the AndroMac icon to send the clipboard or files, or to control the Mac.
+
 ### Why the phone clipboard is fetched
 
 Since Android 10, an app can only read the clipboard while it is on screen. So the phone does not
@@ -404,6 +421,9 @@ AndroMac on the phone.
 
 That invisible screen needs **Display over other apps** on the phone. Without it the phone shows a
 notification with a "Send clipboard" button instead, and the tile and the share sheet still work.
+
+With **Send copies automatically** on, a copy goes to the Mac by itself, in about a tenth of a second,
+and neither the invisible screen nor that permission is needed.
 
 ## Settings
 
@@ -424,7 +444,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. The phone always reconnects by itself. Addresses are in Connection help. |
 | Notifications | The switch for all of them, **App notifications**, **Silent notifications**, and **Only while the phone is locked**, plus a list of what is always skipped. |
-| App notifications | Full, Title only or Off for every app the phone has seen. |
+| App notifications | Everything, App name only or Nothing for every app that has sent a notification, the latest ones on top. |
 | Clipboard | The switch for syncing it. Mac to phone: **Write to the clipboard**, **Show a notification**. Phone to Mac: **Send copies automatically**, **Never send sensitive content**. |
 | Connection help | Live diagnostics and common problems. Open it with the **?** button or **I can't connect**. |
 | Updates | See [Updates](#updates). |
@@ -466,7 +486,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 | General | **Open at login**, the appearance, the accent colour, the **App icon** (navy, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). **Help & about** opens the setup guide, the feedback forms, what’s new and the licenses, and shows the version. |
 | Phones | Every paired phone with its status and when it was last seen, and **Forget**. **Battery** has the switches for the phone's battery and for the menu bar, the full and low battery alerts and the low-battery level (10, 15, 20 or 30 percent). A QR code downloads the app on the phone; it is first on the page until one is paired. |
 | Phones, away from home | Reaching this Mac from anywhere, keeping it awake, the steps for a VPN of your own, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
-| App notifications | Full, Title only or Off for each app that has sent a notification, how it is shown on this Mac, and whether it goes into the history. Open it from the settings of the **Notifications** page. |
+| App notifications | Every app that has sent a notification, the latest on top. Click one for its own page, where a picture shows what its next notification will do: what the phone sends (Everything, App name only, Nothing), how it shows on this Mac (Banner, Quietly, No alert), its sound, a mute for a while, and whether it goes into the history. A right click on a row has the same choices. Open the list from the settings of the **Notifications** page, or an app's page with a right click on its notification. |
 | Files | What you sent and received. Drop files on the page to send them. Its settings: **Receive files**, **Accept files automatically** (on by default) and the folder. |
 | Notifications, Do Not Disturb | **Share Do Not Disturb** (off by default), see [Do Not Disturb](#do-not-disturb). **Silence the phone during calls on this Mac** (off by default) silences the phone while an app here uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |
 | Live Activities | Whether they show, whether they show in the menu bar, and a switch for each app that has sent one. **Media** has the switches for what is playing on the phone, in the panel and in the menu bar. See [Live Activities](#live-activities). |
@@ -476,7 +496,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 | Updates | See [Updates](#updates). |
 | Advanced | **Network** has the Mac's name and address and a shortcut to the Local Network permission. **Metrics** has messages per hour, traffic and reconnects. **Reset AndroMac…** erases the paired phones, both histories, every setting and this Mac's key, then restarts. Every phone has to pair again. |
 
-**Delete old entries** can be Never, 1, 7 or 30 days, separately for notifications and clipboard. App name only hides banner content, pictures and message actions. Title only filters content on the phone, including for history.
+**Delete old entries** can be Never, 1, 7 or 30 days, separately for notifications and clipboard. **Show only the app name in banners** hides the content in banners, for every app; the panel and the history still have it. App name only, set for one app, keeps its content on the phone.
 
 Use **…** in the panel or notification settings to mute all alerts for an hour, until 6 PM today, until 8 AM tomorrow or until you resume them. This includes calls and codes. With several paired phones, each can follow shared settings, show silent banners, keep history only or turn notifications off.
 
@@ -515,8 +535,8 @@ What goes where:
 - Sync data goes directly between your phone and Mac over Wi-Fi or your own VPN. Only with **Reach this Mac from
   anywhere** on, it can pass through iroh’s servers, encrypted so that they cannot read it. The update
   check and update downloads go to GitHub.
-- For each app, the notification setting decides what leaves the phone: everything (Full), only
-  the app name (Title only), or nothing (Off). Clipboard text marked as sensitive, for example by
+- For each app, the notification setting decides what leaves the phone: everything, only
+  the app name, or nothing. Clipboard text marked as sensitive, for example by
   a password manager, reaches the Mac flagged and stays out of the history on both sides; turn on
   **Never send sensitive content** to keep it on the phone.
 - Notification and clipboard history is stored encrypted, and only on the Mac. Forget all devices
@@ -525,7 +545,7 @@ What goes where:
   it arrives and never opened automatically.
 
 The technical details are in [PROTOCOL.md](PROTOCOL.md). Report security problems privately as
-described in [SECURITY.md](../SECURITY.md), not in a public issue.
+described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## Battery use
 
@@ -569,7 +589,7 @@ many more, something is wrong; please open an issue. The details are in [ENERGY.
 
 ## Building and contributing
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) has the toolchain, the build, the tests, the repository
+[CONTRIBUTING.md](CONTRIBUTING.md) has the toolchain, the build, the tests, the repository
 layout. [TRANSLATING.md](TRANSLATING.md) shows how to add a language. [RELEASING.md](RELEASING.md) describes the release pipeline,
 [PROTOCOL.md](PROTOCOL.md) the network protocol and [ENERGY.md](ENERGY.md) the battery rules.
 

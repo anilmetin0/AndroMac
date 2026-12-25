@@ -53,6 +53,10 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Uzun aradan sonra Touch ID.** İki cihazın da kilidini bir süredir açmadıysan telefonun ekranı ve uygulamaları Mac'te ancak Touch ID ya da parolayla açılıyor. İstersen her seferinde sorsun ya da hiç sormasın.
 - **İstediğinde bağlantıyı kes.** Telefonda, bildiriminde ya da Mac'te telefonun sayfasında tek dokunuş telefonu bir saat uzak tutuyor. Bağlan hemen geri getiriyor.
 - **Mac'te bildirimler üzerinde daha çok denetim.** Her telefon için ayrı ayar, istediğin bildirim sesi, bütün uyarıları duraklatma, yalnızca uygulama adını gösteren afişler ve telefonu kullanırken sessizlik. Geçmişler eski kayıtlarını silebiliyor.
+- **Her uygulamanın bildirimleri için ayrı sayfa.** Telefondan ne gönderileceğini, bu Mac'te nasıl görüneceğini ve hangi sesin çalacağını seç; bir sonraki bildirimin ne yapacağını resimde gör. Son bildirim gönderen uygulamalar telefonda da üstte. Eski adı Sadece başlık olan seçenek artık Yalnız uygulama adı, çünkü gönderdiği tam olarak bu.
+- **Birlikte değişen ayarlar.** Bildirimleri, panoyu, medyayı, Canlı Etkinlikleri ya da telefonun pilini bir cihazda açıp kapatınca öteki de değişiyor; o an bağlı değilse bağlanınca. Birden fazla telefon ya da Mac eşleşmişse her cihaz kendi ayarını koruyor.
+- **Siri, Kestirmeler ve Spotlight.** Siri'den telefonu çaldırmasını, pilini söylemesini, telefona metin göndermesini, ekranını göstermesini ya da bir uygulamasını açmasını iste; ya da bunları kendi kestirmelerine ekle. Türkçe ve İngilizce.
+- **Telefondaki simgede kısayollar.** AndroMac simgesine basılı tutunca panoyu ya da dosya gönderebilir, Mac'i kontrol edebilirsin.
 - **Bağlantılar Mac'te açılıyor.** Telefondaki paylaşım menüsünden gönderdiğin sayfa Mac'in tarayıcısında açılıyor.
 - **İkisinde de Rahatsız Etmeyin.** Rahatsız Etmeyin'i paylaş'ı açarsan telefonda ya da Mac'te açtığın öbüründe de açılıyor, kapatınca orada da bitiyor.
 - **Görüşmede sessiz telefon.** Bu Mac'te görüşürken telefonu sessize al'ı açarsan Mac'te bir uygulama mikrofonu kullanırken telefon susuyor, sonra zili eski hâline dönüyor.
@@ -61,9 +65,11 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - Mac'te kopyaladığın en geç 0,65 saniye yerine yaklaşık 0,15 saniyede telefona çıkıyor, bağlantı bir an koptuğunda kopyaladığın da dönünce gidiyor. Telefonda kopya, ikinci bir bildirimin sırasını beklemeden ilk işarette okunuyor.
 - Telefonda duraklatılan zamanlayıcı ya da şarkı Mac'te yaklaşık 0,3 saniyede görünüyor; zamanlayıcıda bu iki saniyeyi bulabiliyordu. Geri sayım iki ekranda aynı saniyeyi gösteriyor.
 - Canlı etkinlikte bastığın düğme, telefon yanıt verene kadar soluklaşıyor.
+- Menü çubuğundaki canlı etkinlik dar kalıyor: uzun yazılar kısalıyor, çalan aramada arayanın adı görünüyor.
 - Yeni bildirim telefondan 0,2 saniye daha erken çıkıyor, ekranı kapalıyken de.
 - Uzun bildirim panelde bütün açılıyor: başlık, metin ve düğmeler hep görünüyor, yalnız metin kayıyor ve kenarında silikleşiyor. Hızlı eylem düğmesi artık metnin üstüne binmiyor.
 - İki uygulamanın ve simgenin köşeleri macOS'taki yumuşak eğriyle çiziliyor.
+- macOS 26 ve sonrasında AndroMac sistemin kendi Liquid Glass camını kullanıyor ve ayarlarına uyuyor: Görünüm'deki cam kaydırıcısı, Saydamlığı azalt ve Kontrastı artır. İki ya da üç telefon varsa macOS 27'de paneldeki sekmeler Etkinlik Monitörü'ndeki gibi parmağının altında kayıyor.
 - İmlecin altında çıkan × bir bildirimi, bir pano kaydını, bir yığını ya da bütün listeyi temizliyor, Bildirim Merkezi'ndeki gibi. Telefonda kaydırmak tek bir kopyayı temizliyor.
 - Telefonun pano geçmişi uzun metni yerinde, bağlantıyı tarayıcıda açıyor.
 - Bir sayfanın ayarlarından ya da bağlantıyla geldiğin sayfadan iki parmakla yana kaydırarak, ⌘[ ve ⌘] ile ya da araç çubuğundaki düğmelerle geri dön. ⌘F listede arıyor. Sayfalar araç çubuğunun altında yumuşakça kayboluyor.
@@ -80,6 +86,10 @@ Canlı Etkinlikler, kod doldurma, bağlantı açma, görüşmede sessiz telefon 
 
 ### Düzeltilenler
 - Telefonda kopyaladıkların, saniyeler arayla kopyalasan ya da bağlantı sessizce kopmuş olsa bile panel açılmadan Mac'e ulaşıyor.
+- Windows Bağlantısı olan Samsung telefonlarda kopyalanan metin, başka bir uygulamanın iletisi kapansın diye yaklaşık dört saniye beklemiyor.
+- Bültenler, fiyatlar, kart numaraları ve sipariş numaraları artık doğrulama kodu sayılmıyor.
+- Bağlantı kısa süre koptuğunda ya da sessizce öldüğünde gelen bildirim de saniyeler içinde Mac'te görünüyor.
+- Bildirimin düğmesi tek başına "Vazgeç" ya da "Reddet" olmuyor: bir soru sorulduğunda iki yanıt da görünüyor.
 - Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanıyor.
 - Büyük bir dosya yavaş ağda bağlantıyı artık koparmıyor. Gönderilemeyen dosya sessizce kaybolmuyor, bildiriliyor.
 - Birden çok telefonda, ağa katılan telefon paneli, Mesajlar'ı ve bırakılan dosyaları kullandığın telefondan artık almıyor.
