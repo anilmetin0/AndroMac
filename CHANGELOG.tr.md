@@ -84,6 +84,9 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
 - Kilitli telefonun ekranını açınca AndroMac kilidi de açmayı önerir. PIN'i bir kez gir ya da deseni bir kez çiz, sonrasında Touch ID yeter.
 - Telefonun ekranı Wi-Fi üzerinden açılmadan önce AndroMac bunun senin telefonun olduğundan emin olur.
+- Aynı Wi-Fi'daki biri, Mac uykuya geçerken ya da bağlantı kesilirken telefona kendi mesajını kabul ettirebiliyordu. Telefon artık biten bir bağlantıdan hiçbir şey almıyor.
+- Kilitli telefonun bağlantısı, kilidi açılmadan hızlı ayarlardan ya da bildirimden kesilemiyor.
+- Tanımadığın üç telefonu reddedince yenileri on dakika soru soramıyor.
 - Yavaş Wi-Fi'da telefonun ekranı geriden gelmez. AndroMac önce ağı ölçer, kaliteyi ona göre seçer.
 - Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
 - AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
