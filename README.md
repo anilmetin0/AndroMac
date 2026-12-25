@@ -106,6 +106,7 @@ and drag AndroMac to Applications.
 ### Android
 
 Android 10 or later. Scan the QR code with your phone's camera, or [download the latest APK](https://anilmetin0.github.io/AndroMac/apk/).
+AndroMac is coming to Google Play soon.
 
 <a href="https://anilmetin0.github.io/AndroMac/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="Scan to download the latest AndroMac APK"></a>
 
