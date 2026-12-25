@@ -40,7 +40,8 @@ final class LinkStats: ObservableObject {
     func recordReceived(_ type: String, bytes: Int) {
         received += 1
         bytesReceived += bytes
-        byType[type, default: 0] += 1
+        // The phone makes these names up, and they stay until AndroMac quits.
+        byType[type.utf8.count <= 40 && (byType[type] != nil || byType.count < 80) ? type : "other", default: 0] += 1
     }
 
     /// The phones seen since launch: one of them starting a session again is a reconnect.

@@ -12,6 +12,8 @@ package struct PairingAttempts: Sendable {
     /// Phones that were paired here and prove it are counted apart: one that has not heard yet that it
     /// was forgotten must not use up a new phone's attempts, nor may it go on for free.
     private var forgotten: [Date] = []
+    /// When the user last turned phones away. Somebody with a new key each time is muted by none of them.
+    private var turnedAway: [Date] = []
 
     package init() {}
 
@@ -19,6 +21,15 @@ package struct PairingAttempts: Sendable {
     package mutating func believes(_ showing: WireError.Showing, at now: Date) -> WireError.Showing {
         let allowed = showing == .paired ? Self.allows(&forgotten, at: now) : Self.allows(&strangers, at: now)
         return allowed ? showing : .unknown
+    }
+
+    package mutating func rejected(at now: Date) { turnedAway.append(now) }
+    package mutating func approved() { turnedAway = [] }
+
+    /// Whether a phone never seen before may ask: not for ten minutes once three were turned away.
+    package mutating func mayAsk(at now: Date) -> Bool {
+        turnedAway.removeAll { now.timeIntervalSince($0) > 600 }
+        return turnedAway.count < 3
     }
 
     private static func allows(_ times: inout [Date], at now: Date) -> Bool {

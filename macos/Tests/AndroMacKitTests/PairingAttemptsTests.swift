@@ -17,6 +17,18 @@ import Testing
         #expect(attempts.believes(showing, at: start.addingTimeInterval(601)) == showing)
     }
 
+    @Test func threeTurnedAwayAndNobodyNewAsksForTenMinutes() {
+        var attempts = PairingAttempts()
+        for _ in 0..<2 { attempts.rejected(at: start) }
+        let afterTwo = attempts.mayAsk(at: start)
+        attempts.rejected(at: start)
+        let afterThree = [599.0, 601].map { attempts.mayAsk(at: start.addingTimeInterval($0)) }
+        for _ in 0..<3 { attempts.rejected(at: start) }
+        attempts.approved()
+        let approved = attempts.mayAsk(at: start)
+        #expect(afterTwo && afterThree == [false, true] && approved)
+    }
+
     @Test func aForgottenPhoneLeavesANewOneItsAttempts() {
         var attempts = PairingAttempts()
         for _ in 0..<20 { _ = attempts.believes(.paired, at: start) }

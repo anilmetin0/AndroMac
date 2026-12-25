@@ -211,11 +211,13 @@ actor Server {
     func rearm(key: Data, approved: Bool) async {
         if approved {
             rejectedKeys[key] = nil
+            pairingAttempts.approved()
             // The wait between prompts is for strangers: the next phone may ask at once.
             lastPairingPrompt = nil
             // The phone may be between two attempts; it need not wait for the next one.
             if let device = Store.shared.pairedDevices.first(where: { $0.key == key }) { knock(device.id) }
         } else {
+            pairingAttempts.rejected(at: Date())
             let count = (rejectedKeys[key]?.count ?? 0) + 1
             let minutes = min(60, 1 << (count - 1))
             rejectedKeys[key] = (count, Date().addingTimeInterval(TimeInterval(minutes * 60)))
@@ -616,6 +618,7 @@ actor Server {
         // It has this Mac paired and shows no code to compare. It has just been told (PROTOCOL §3).
         if showing == .nothing || showing == .paired { return }
         if let muted = rejectedKeys[key], Date() < muted.until { return }
+        guard pairingAttempts.mayAsk(at: Date()) else { return }
         // The prompt shows the fingerprint so the user can recognise the device later. A new key
         // that shows the same 8 digits as a paired phone would borrow that phone's face, and
         // nothing legitimate produces one by chance (one in four billion), so it is never shown.
@@ -850,7 +853,8 @@ actor Server {
             await MainActor.run { SharedSettings.shared.merge(theirs) }
 
         case "update_channel":
-            guard let nightly = msg["nightly"] as? Bool else { break }
+            // As with `settings`: one of several phones does not decide for this Mac.
+            guard Store.shared.sharesSettings, let nightly = msg["nightly"] as? Bool else { break }
             await MainActor.run { UpdateCheck.shared.follow(nightly: nightly) }
 
         case "battery":
