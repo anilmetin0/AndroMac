@@ -292,7 +292,11 @@ fun StepRow(number: Int, done: Boolean, title: String, subtitle: String?, modifi
 
 /** One of a few, chosen in place: the current one is marked and a tap picks. */
 @Composable
-fun ChoiceDialog(title: String, choices: List<Int>, selected: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+fun ChoiceDialog(
+    title: String, choices: List<Int>, selected: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit,
+    /** A line under each choice that says what it does. */
+    details: List<Int>? = null,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -305,7 +309,10 @@ fun ChoiceDialog(title: String, choices: List<Int>, selected: Int, onPick: (Int)
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = index == selected, onClick = null)
-                        Text(stringResource(label), Modifier.padding(start = AndroMacSpacing.l))
+                        Column(Modifier.padding(start = AndroMacSpacing.l)) {
+                            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                            details?.let { Text(stringResource(it[index]), style = MaterialTheme.typography.bodyMedium) }
+                        }
                     }
                 }
             }

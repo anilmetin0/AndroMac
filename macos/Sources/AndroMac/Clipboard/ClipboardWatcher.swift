@@ -148,11 +148,13 @@ actor ClipboardWatcher {
     private var lastRequest: Date?
 
     /// Send a text from the history to the phone manually (works even when auto-send is off).
-    func sendManually(_ text: String) async {
+    @discardableResult
+    func sendManually(_ text: String) async -> Bool {
         let message = ClipboardMessage(text)
         rememberWritten(message.text)          // echo breaker: reading it back must not send it again
-        await Server.shared.sendToClipboardTargets(message)
+        let sent = await Server.shared.sendToClipboardTargets(message)
         await MainActor.run { ClipboardHistory.shared.record(message.text, direction: .sent) }
+        return sent
     }
 
     /// Put an item from the history back on the clipboard. It is NOT SENT AGAIN to the phone: the

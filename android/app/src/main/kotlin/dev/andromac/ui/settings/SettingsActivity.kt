@@ -69,6 +69,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        onSharedChange(store, ::refresh)
         icon = LauncherIcon.current(this)
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
@@ -90,7 +91,7 @@ class SettingsActivity : ComponentActivity() {
                         }
                         item {
                             SwitchRow(
-                                stringResource(R.string.sync_battery), state.battery, { store.syncBattery = it; BatteryReporter.settingChanged(); ui = ui?.copy(battery = it) },
+                                stringResource(R.string.sync_battery), state.battery, { SettingsSync.set(store, SharedSetting.BATTERY, it) },
                                 subtitle = stringResource(R.string.settings_battery_note), icon = R.drawable.ic_battery,
                             )
                         }
@@ -122,19 +123,12 @@ class SettingsActivity : ComponentActivity() {
                         item {
                             SwitchRow(
                                 stringResource(R.string.settings_live), state.live,
-                                { store.syncLive = it; NotificationRelay.liveChanged(); ui = ui?.copy(live = it) },
+                                { SettingsSync.set(store, SharedSetting.LIVE, it) },
                                 subtitle = stringResource(R.string.settings_live_note), icon = R.drawable.ic_timer,
                             )
                         }
                         item {
-                            SwitchRow(stringResource(R.string.sync_media), state.media, {
-                                // refresh() moving the switch to a value set on the other screen is no change made here.
-                                if (it != store.syncMedia) {
-                                    store.syncMedia = it
-                                    MediaBridge.settingChanged()      // apply immediately if connected, do not wait for a reconnect
-                                }
-                                ui = ui?.copy(media = it)
-                            }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
+                            SwitchRow(stringResource(R.string.sync_media), state.media, { SettingsSync.set(store, SharedSetting.MEDIA, it) }, subtitle = stringResource(R.string.settings_media_note), icon = R.drawable.ic_music)
                         }
                     }
                 }

@@ -118,6 +118,7 @@ class ConnectionActivity : ComponentActivity() {
                         }
                     }
                 }
+                if (state.macs.size > 1) item { NoteText(stringResource(R.string.macs_switches_note)) }
                 if (state.macs.isNotEmpty()) item {
                     GroupCard {
                         for (row in state.macs) item {

@@ -287,6 +287,14 @@ actor Server {
         _ = await send(json: json, to: deviceID)
     }
 
+    /// PROTOCOL §5 `settings`: the switches the phone has too. Only between one phone and one Mac.
+    func announceSettings() async {
+        guard Store.shared.sharesSettings else { return }
+        var message: [String: Any] = ["t": "settings"]
+        for (setting, state) in Store.shared.sharedSettings { message[setting.rawValue] = state.json }
+        _ = await send(message)
+    }
+
     private func announceAddresses(to deviceID: String) async {
         guard let addressAnnouncement, let json = try? JSONEncoder().encode(addressAnnouncement) else { return }
         _ = await send(json: json, to: deviceID)
@@ -643,6 +651,7 @@ actor Server {
         await startReportingBattery(to: deviceID)
         await announceAddresses(to: deviceID)
         await announceRemote(to: deviceID)
+        await announceSettings()
         // A send that failed closed the session; going on would bring back a phone that has left.
         guard sessions[deviceID] === session else { return }
         var images = SessionImages()
@@ -831,6 +840,10 @@ actor Server {
         case "update_now":
             Task { @MainActor in await UpdateCheck.shared.checkNow(manual: true) }
 
+        case "settings":
+            let theirs = SharedSetting.allCases.reduce(into: [SharedSetting: SettingState]()) { $0[$1] = SettingState(msg[$1.rawValue]) }
+            await MainActor.run { SharedSettings.shared.merge(theirs) }
+
         case "update_channel":
             guard let nightly = msg["nightly"] as? Bool else { break }
             await MainActor.run { UpdateCheck.shared.follow(nightly: nightly) }
@@ -938,7 +951,7 @@ actor Server {
             }
 
         case "notification":
-            let mode = Store.shared.pairedDevices.count > 1 ? UserDefaults.standard.string(forKey: "alerts." + deviceID) : nil
+            let mode = Store.shared.alerts(from: deviceID)
             guard Store.shared.syncNotifications, mode != "off" else { images.notification.clear(); break }
             let image: NotificationImage.Clean?
             if msg["redacted"] as? Bool == true {

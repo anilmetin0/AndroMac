@@ -42,6 +42,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         store = Store(this)
         on = store.syncClipboard
+        onSharedChange(store) { on = store.syncClipboard }
         autoPaste = store.clipboardAutoPaste
         notify = store.clipboardNotify
         sensitive = store.clipboardSkipSensitive
@@ -50,7 +51,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
             AndroMacScaffold(stringResource(R.string.clip_title), onBack = ::finish) {
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.sync_clipboard), on, { on = it; store.syncClipboard = it }, subtitle = stringResource(R.string.home_clipboard_note)) }
+                        item { SwitchRow(stringResource(R.string.sync_clipboard), on, { SettingsSync.set(store, SharedSetting.CLIPBOARD, it) }, subtitle = stringResource(R.string.home_clipboard_note)) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.clip_section_incoming)) }

@@ -338,6 +338,23 @@ Sent when the user moves the **Nightly builds** switch. The receiver sets its ow
 and checks that channel; it does not answer. Nothing is sent at connect, so a switch moved while
 the link was down stays as it is on the other side.
 
+### `settings`, bidirectional
+```json
+{"t":"settings","notifications":{"on":false,"ts":1766650000000},"clipboard":{"on":true,"ts":0},
+ "media":{"on":true,"ts":0},"live":{"on":true,"ts":0},"battery":{"on":true,"ts":0}}
+```
+The switches both apps have, so that one moved on the phone moves on the Mac too, and the other way
+round. `ts` is when the user last moved it, in ms, and 0 if never. Each side sends all of them after
+its hello and whenever one moves, and never as an answer.
+
+For each switch the higher `ts` counts, and with equal ones off does: a switch that is off on either
+side already kept the thing from showing. A switch moved by hand gets a `ts` above the one it had, even
+if this device's clock is behind the other's. An entry that is missing or malformed is skipped.
+
+Only a phone and a Mac that have no other partner do this: each sends and applies `settings` only while
+exactly one device is paired with it. With a second one, switching something off for one would silence
+the other as well. Which apps may send what is separate and always shared (`app_modes`).
+
 ### `battery`, Android → macOS
 ```json
 {"t":"battery","level":72,"charging":true,"status":"charging","temp":29.4,"ts":1750000000000}
@@ -391,8 +408,8 @@ and sends on change. For Android → macOS, since Android 10 an app that is not 
 the active keyboard cannot read the clipboard at all. The phone therefore sends when it is asked:
 from its Quick Settings tile, the share sheet, the in-app button, when the app is opened, or in
 answer to `clipboard_request` below. The optional copy watcher, an accessibility service that is
-off until the user turns it on, notices that a copy happened and takes focus for a moment to read
-it. That is the only way a copy on the phone goes out by itself.
+off until the user turns it on, notices that a copy happened and lets a window of one pixel take
+focus for a moment to read it. That is the only way a copy on the phone goes out by itself.
 
 ### `clipboard_request`, macOS → Android
 ```json
@@ -401,8 +418,8 @@ it. That is the only way a copy on the phone goes out by itself.
 "Send me what you have copied." The Mac sends it when the menu bar panel opens (a setting, on by
 default) and when the user presses the pull button next to the clipboard line.
 
-The phone cannot answer from its service, so it raises an invisible helper activity that takes
-focus, reads the clipboard and replies with `clipboard`. This needs "Display over other apps" on
+With the copy watcher on, the phone answers through its window. Otherwise its service cannot read
+the clipboard, so it raises an invisible helper activity that takes focus, reads the clipboard and replies with `clipboard`. This needs "Display over other apps" on
 the phone, the one exemption from the background-activity-start rule that an ordinary app can
 hold. Without that permission the phone posts a notification with a single "Send clipboard"
 button instead. A phone that has granted neither answers nothing, and this protocol has no path
@@ -466,8 +483,8 @@ runs scrcpy over adb, and adb has its own pairing and encryption.
 typed. `actions[i].deletes` (optional, only when `true`) marks one that deletes what the notification
 is about. macOS shows replying first and deleting last, and never offers deleting in one click;
 `notification_action` still sends the phone's own index. With `silent=true` macOS shows no banner and plays no sound, and the notification only
-lands in the history and in Notification Center. `redacted=true` means the app is on the "title
-only" tier. In that case `title`, `text` and `actions` are sent empty, so the content never leaves
+lands in the history and in Notification Center. `redacted=true` means the app is on the "app
+name only" tier. In that case `title`, `text` and `actions` are sent empty, so the content never leaves
 the phone.
 
 Optional booleans: `phoneInUse` samples an interactive screen with the keyguard unlocked at
@@ -547,16 +564,18 @@ everything still under way again. Empty fields are left out.
   `actions[i].call` is `end` or `answer` for the two buttons Android's `CallStyle` adds, which the Mac
   draws in red and green. Answering, declining and hanging up need no Bluetooth. While
   the phone is connected for calls over Bluetooth the Mac shows that one instead, which brings the sound.
+- One that began as an ordinary `notification` keeps its `id`. The Mac clears the ordinary one when it
+  shows the live one, and leaves it when it does not (switched off for that app).
 - `short` is the text of Android's own status bar chip, at most 24 characters.
 - `actions` work as in `notification`: the index goes back in `notification_action`.
-- **Title only** sends `app`, `pkg`, `progress`, `timer` and `call`, and nothing else. **Off** sends nothing.
+- **App name only** sends `app`, `pkg`, `progress`, `timer` and `call`, and nothing else. **Nothing** sends nothing.
   The silent and lock filters do not apply: this is a state, not an alert.
 
 ### `app_modes`, Android → macOS
 ```json
 {"t":"app_modes","apps":[{"pkg":"com.whatsapp","label":"WhatsApp","mode":2}]}
 ```
-Sent on connect and on every tier change. `mode`: `0` off, `1` title only, `2` full.
+Sent on connect and on every tier change. `mode`: `0` nothing, `1` app name only, `2` everything.
 The phone owns this list. macOS displays it and can ask for another tier with `app_mode`.
 
 ### `app_mode`, macOS → Android
@@ -979,7 +998,9 @@ These rules are part of the protocol, and both implementations must follow them:
    window closes is never sent.
 9. Existing notifications sent when the connection comes up are marked `silent=true`, so a
    connect does not flood the Mac with banners. Notifications re-posted with identical content
-   are sent `silent` as well.
+   are sent `silent` as well. The exception is one the Mac missed: posted within the last 60 s, while
+   there was no link or on one that had died. The phone sends a `ping` after a notification and
+   closes the link when nothing comes back within 4 s.
 10. Media state is event driven. `MediaController.Callback` fires only when the track or the
     playback state changes. The position goes along with those messages and after a seek; the Mac
     counts the seconds itself, and only while its panel is open.
@@ -1011,7 +1032,8 @@ between two devices behind their routers, and falls back to a relay.
   reading a byte of it.
 - One bidirectional stream carries one session: the bytes of §2 to §5, unchanged. The Mac passes them to its
   own listener on the loopback address. The pinned handshake runs inside iroh's encryption, so iroh, a
-  relay or a stolen iroh key can neither read a session nor take part in one.
+  relay or a stolen iroh key can neither read a session nor take part in one. Since 1.7 iroh's own key
+  exchange prefers X25519 with ML-KEM-768.
 - The phone dials this way after the direct addresses have failed: before browsing on a network that is not the
   Mac's, after it on the Mac's own. It loads and starts iroh for that dial only. Back on the Mac's LAN it
   closes the session and dials the short way.
