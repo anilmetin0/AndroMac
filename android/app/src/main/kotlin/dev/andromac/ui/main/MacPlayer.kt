@@ -1,0 +1,151 @@
+// SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms under GPLv3 section 7: see NOTICE.
+
+package dev.andromac.ui.main
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import dev.andromac.R
+import dev.andromac.core.Protocol
+import dev.andromac.ui.components.compactTextLayout
+import dev.andromac.ui.theme.AndroMacSpacing
+import kotlinx.coroutines.delay
+
+/** What plays on the Mac and its buttons: the same on the home screen and on the Mac's own page. */
+@Composable
+internal fun Player(track: Protocol.MacTrack?, canPlay: Boolean, mustAsk: Boolean, onPlayer: (key: String) -> Unit, onSeek: (Double) -> Unit) {
+    var pressed by remember { mutableStateOf(false) }
+    val name: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.semantics(mergeDescendants = true) {}) {
+            Text(track?.title ?: stringResource(R.string.control_player), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!track?.artist.isNullOrEmpty()) Text(
+                track.artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    val buttons: @Composable () -> Unit = {
+        if (canPlay || mustAsk) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
+            val press = { key: String -> pressed = !canPlay; onPlayer(key) }
+            IconButton(onClick = { press("previous") }) { Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.control_previous)) }
+            FilledTonalIconButton(onClick = { press("play") }, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                    painterResource(when (track?.playing) {
+                        true -> R.drawable.ic_pause
+                        false -> R.drawable.ic_play
+                        null -> R.drawable.ic_play_pause
+                    }),
+                    stringResource(R.string.control_play),
+                )
+            }
+            IconButton(onClick = { press("next") }) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.control_next)) }
+        }
+    }
+    Column(Modifier.padding(horizontal = AndroMacSpacing.inCard, vertical = AndroMacSpacing.m), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
+        val place = track?.place
+        // Without a bar the buttons sit beside the name; large text needs the whole line for it.
+        if (place == null && !compactTextLayout()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+            name(Modifier.weight(1f))
+            buttons()
+        } else {
+            name(Modifier)
+            if (place != null) SeekBar(track, place, onSeek, between = buttons) else buttons()
+        }
+        if (pressed && !canPlay && mustAsk) AllowOnMac()
+    }
+}
+
+/** Where the Mac's song is, to drag, with the time gone and the time left around [between]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SeekBar(
+    track: Protocol.MacTrack, place: Protocol.MacTrack.Place, onSeek: (Double) -> Unit, modifier: Modifier = Modifier,
+    between: @Composable () -> Unit = {},
+) {
+    val bar = remember(place.dur) { SliderState((track.position() ?: 0.0).toFloat(), trackRange = 0f..place.dur.toFloat()) }
+    var dragging by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Once a second, as each new second begins, and only while someone can see it.
+    LaunchedEffect(track, dragging) {
+        if (!dragging) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            do {
+                val now = track.position() ?: 0.0
+                bar.value = now.toFloat()
+                delay(1_000 - (now * 1_000).toLong() % 1_000)
+            } while (track.playing && now < place.dur)
+        }
+    }
+    val gone = minutes(bar.value.toLong())
+    val label = stringResource(R.string.control_seek)
+    val state = stringResource(R.string.control_seek_state, gone, minutes(place.dur.toLong()))
+    val touch = remember { MutableInteractionSource() }
+    Column(modifier) {
+        Slider(
+            state = bar,
+            onValueChange = { dragging = true; bar.value = it },
+            onValueChangeFinished = { onSeek(bar.value.toDouble()); dragging = false },
+            modifier = Modifier.semantics { contentDescription = label; stateDescription = state },
+            interactionSource = touch,
+            thumb = { SliderDefaults.Thumb(touch, thumbSize = DpSize(4.dp, 20.dp)) },
+            track = { SliderDefaults.Track(it, Modifier.height(4.dp), drawStopIndicator = null) },
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Time(gone, Modifier.weight(1f), TextAlign.Start)
+            between()
+            Time("−" + minutes(place.dur.toLong() - bar.value.toLong()), Modifier.weight(1f), TextAlign.End)
+        }
+    }
+}
+
+/** 3:08, as players write it. */
+private fun minutes(seconds: Long) = DateUtils.formatElapsedTime(seconds).removePrefix("0")
+
+@Composable
+private fun Time(text: String, modifier: Modifier, align: TextAlign) =
+    Text(text, modifier, textAlign = align, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+
+/** After a press the Mac cannot follow yet: macOS asks there. */
+@Composable
+internal fun AllowOnMac(modifier: Modifier = Modifier) = Text(
+    stringResource(R.string.control_allow_on_mac), modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center,
+)

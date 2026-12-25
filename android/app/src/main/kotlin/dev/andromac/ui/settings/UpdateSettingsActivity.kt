@@ -581,12 +581,11 @@ fun Activity.offerOrInstallUpdate(store: Store, onOffer: (UpdateCheck.Release) -
 /**
  * The release notes as text: headings bold, bullets with a hanging indent, inline Markdown reduced
  * to its text, a blank line as half a line. The "What's new" heading goes: the dialog and the
- * card already say it. The Turkish block when the app runs in Turkish and the release has one,
- * the English notes otherwise.
+ * card already say it. In the app's language when the release has them in it,
+ * in English otherwise.
  */
 fun Activity.releaseNotes(release: UpdateCheck.Release): AnnotatedString {
-    val turkish = resources.configuration.locales[0].language == "tr"
-    return notesText(UpdateCheck.notes(release.body, turkish))
+    return notesText(UpdateCheck.notes(release.body, resources.configuration.locales[0]))
 }
 
 /** [releaseNotes] for any Markdown of ours. */
@@ -612,7 +611,7 @@ internal fun notesText(markdown: String): AnnotatedString = buildAnnotatedString
     }
 }
 
-private val LEAD = Regex("""\*\*(.+?)\*\*""")
+internal val LEAD = Regex("""\*\*(.+?)\*\*""")
 
 /** The release page, never anything else: [UpdateCheck.parse] already pinned the host. */
 fun Activity.openReleasePage(url: String) {

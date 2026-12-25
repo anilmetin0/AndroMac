@@ -4,6 +4,7 @@
 
 package dev.andromac.feature
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -55,7 +56,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
     private val handler = Handler(thread.looper)
 
     /**
-     * Ringer, Do Not Disturb and its access change with a broadcast; volume and Wireless debugging
+     * Ringer, Do Not Disturb, its access and the next alarm change with a broadcast; volume and Wireless debugging
      * only through settings observers.
      */
     private val ringerWatcher = object : BroadcastReceiver() {
@@ -116,6 +117,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
                 IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION).apply {
                     addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
                     addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)
+                    addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
                 },
                 null, handler,
             )
@@ -175,6 +177,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             },
             unlocked = unlocked,
             dnd = doNotDisturb() && !store.silentFromMac,
+            nextAlarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.let { it.triggerTime / 1000 },
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }

@@ -391,6 +391,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
         set(v) = prefs.edit().putBoolean(K_SHOW_MAC_BATTERY, v).apply()
 
+    /** Which version and language the launcher's list of widgets has its pictures from. */
+    var widgetPreviews: String?
+        get() = prefs.getString(K_WIDGET_PREVIEWS, null)
+        set(v) = prefs.edit().putString(K_WIDGET_PREVIEWS, v).apply()
+
     fun macBatteryLabel(state: Link.State.Connected, includeName: Boolean = true): String? {
         val battery = state.macBattery?.takeIf { showMacBattery } ?: return null
         val locale = app.resources.configuration.locales[0]
@@ -764,6 +769,7 @@ class Store(context: Context) {
         const val K_SAVED_MACS = "saved_macs"
         const val K_PREVIOUS_MAC = "previous_mac"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
+        const val K_WIDGET_PREVIEWS = "widget_previews"
         const val K_BLOCKED = "blocked_apps"
         const val K_SEEN = "seen_apps"
         const val K_SYNC_SILENT = "sync_silent"

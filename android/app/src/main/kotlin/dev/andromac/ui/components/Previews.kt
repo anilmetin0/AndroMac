@@ -30,8 +30,8 @@ private fun ComponentsPreview() {
                     onPrimary = {},
                 )
                 Row(Modifier.padding(vertical = AndroMacSpacing.l)) {
-                    ActionTile("Clipboard", R.drawable.ic_send, {}, Modifier.weight(1f).padding(end = AndroMacSpacing.s))
-                    ActionTile("Files", R.drawable.ic_folder, {}, Modifier.weight(1f), enabled = false)
+                    ActionTile("Clipboard", R.drawable.ic_clipboard, {}, Modifier.weight(1f).padding(end = AndroMacSpacing.s))
+                    ActionTile("Files", R.drawable.ic_file, {}, Modifier.weight(1f), enabled = false)
                 }
                 GroupCard {
                     item { SwitchRow("Notifications", true, {}, subtitle = "Mirror them on the Mac", icon = R.drawable.ic_bell) }

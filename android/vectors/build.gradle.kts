@@ -53,6 +53,8 @@ kotlin {
         // Messages: what the Mac may send, and the limits on what goes back.
         "dev/andromac/core/CallBook.kt",
         "dev/andromac/core/Sms.kt",
+        // What the home screen widget shows at which size.
+        "dev/andromac/core/WidgetSize.kt",
         // What is taken out of a problem report.
         "dev/andromac/core/ProblemReport.kt",
     )

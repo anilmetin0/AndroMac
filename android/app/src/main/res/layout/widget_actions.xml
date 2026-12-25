@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_actions"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:theme="@style/AppTheme">
+
+    <LinearLayout
+        android:id="@+id/widget_clip"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clipboard"
+            android:tint="@color/am_primary"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/widget_clip_label"
+            style="@style/WidgetLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sync_clipboard" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_files"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_file"
+            android:tint="@color/am_primary"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/widget_files_label"
+            style="@style/WidgetLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/home_files" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_control"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_volume"
+            android:tint="@color/am_primary"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/widget_control_label"
+            style="@style/WidgetLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_control" />
+    </LinearLayout>
+</LinearLayout>

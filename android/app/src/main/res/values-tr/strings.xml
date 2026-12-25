@@ -12,7 +12,7 @@
     <string name="state_searching">Mac aranıyor…</string>
     <string name="state_unpaired">Eşleştirilmemiş</string>
     <string name="state_offline">Çevrimdışı</string>
-    <string name="state_key_changed">Mac anahtarı değişti</string>
+    <string name="state_key_changed">Mac tanınmadı</string>
     <string name="state_waiting_approval">Onay bekleniyor</string>
     <string name="state_waiting_mac">Mac bekleniyor</string>
 
@@ -55,14 +55,14 @@
     <string name="help_section_state">Şu anki durum</string>
     <string name="help_section_how">Nasıl çalışır</string>
     <string name="help_mac_missing">Mac bulunamıyor</string>
-    <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağı ya da cihaz izolasyonu açık olabilir; bu ağlarda cihazlar birbirini göremez.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
+    <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağları ve ortak ağlar çoğu zaman cihazların birbirini görmesini engeller. Başka bir Wi-Fi dene.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
     <string name="help_link_drops">Bağlantı kopuyor</string>
-    <string name="help_link_drops_steps">• Sınırsız pil kullanımına izin ver (Ayarlar → İzinler).\n• Router’da \"AP izolasyonu\" kapalı olmalı.</string>
+    <string name="help_link_drops_steps">• Sınırsız pil kullanımına izin ver (Ayarlar → İzinler).\n• Modeminde “AP izolasyonu” diye bir ayar varsa kapat.</string>
     <string name="help_notifications_missing">Bildirimler gelmiyor</string>
-    <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• O uygulama, Uygulama bildirimleri’nde Kapalı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
+    <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• O uygulama, Uygulama bildirimleri’nde Hiçbir şey olarak ayarlı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
-    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi veya Tailscale gibi kendi VPN’in üzerinden doğrudan bağlanır. Açarsan evden uzaktayken VPN olmadan da bağlanır: o zaman iroh’un sunucuları yardım eder, hiçbir şeyi okuyamaz. AndroMac için hesap gerekmez, bulutta bir şey saklanmaz.\n\nEşleştirmede iki ekranda 6 haneli bir kod belirir. Kodlar aynıysa araya giren yoktur. Onaydan sonra Mac’in anahtarı telefona kaydedilir; anahtar değişirse bağlantı reddedilir ve uyarı gösterilir.\n\nTrafik uçtan uca şifrelidir; her oturumda yeni anahtar üretilir.</string>
+    <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi ağında doğrudan bağlanır. Evden uzaktayken, açarsan internet üzerinden ya da Tailscale gibi kendi VPN’inle de bağlanabilir.\n\nEşleştirirken iki ekranda altı haneli bir kod görünür. Kodlar aynıysa telefon senin Mac’inle konuşuyordur. Telefon o Mac’i hatırlar, onun yerine başka bir cihaz yanıt verirse seni uyarır.\n\nBirbirlerine gönderdikleri her şey şifrelidir, yalnızca ikisi okuyabilir.</string>
 
     <!-- header -->
     <string name="back">Geri</string>
@@ -72,7 +72,7 @@
     <string name="home_clip">Panoyu gönder</string>
     <string name="home_file">Dosya gönder</string>
     <string name="section_sync">Eşitleme</string>
-    <string name="home_files">Dosyalar</string>
+    <string name="home_files">Gönder</string>
     <string name="home_send_files">Mac’e dosya gönder</string>
     <string name="home_notifications_note">Mac’te görünür</string>
     <string name="home_clipboard_note">İki yönde kopyala, yapıştır</string>
@@ -123,8 +123,10 @@
     <string name="connection_title">Bağlantı</string>
     <string name="connection_section_macs">Mac’ler</string>
     <string name="macs_switches_note">Birden fazla Mac eşleşmişken ana anahtarlar eşitlenmez.</string>
+    <string name="connection_section_others">Diğer Mac’ler</string>
+    <string name="mac_forget_named">%1$s cihazını unut</string>
+    <string name="mac_add_first">Mac eşleştir</string>
     <string name="mac_add">Başka bir Mac eşleştir</string>
-    <string name="mac_in_use">Kullanımda</string>
     <string name="mac_last_seen">Son görülme %1$s</string>
     <string name="mac_forget_confirm">%1$s bu telefondan kaldırılacak. Yeniden kullanmak için tekrar eşleştirmen gerekir.</string>
     <string name="connection_now">Şimdi bağlan</string>
@@ -161,7 +163,7 @@
     <string name="settings_mac_address_invalid">Bir adres ve geçerli bir bağlantı noktası gir. Bağlantı noktası zaten biliniyorsa boş bırakabilirsin.</string>
     <string name="settings_mac_address_save">Kaydet</string>
     <string name="help_away">Evden uzaktayken</string>
-    <string name="help_away_steps">Evdeyken Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç ve telefon bir kez bağlansın. Sonra mobil veride ya da başka bir Wi-Fi’da Mac’i VPN olmadan bulur. Bunun yerine kendi VPN’ini kullanıyorsan ve telefon bağlanamıyorsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac’in adresi alanına gir.</string>
+    <string name="help_away_steps">Evdeyken Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç ve telefon bir kez bağlansın. Sonra mobil veride ya da başka bir Wi-Fi’da Mac’i bulur. Bunun yerine kendi VPN’ini kullanıyorsan ve telefon bağlanamıyorsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac’in adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Mac’ten oynatma kontrolü</string>
     <string name="settings_live">Canlı etkinlikler</string>
@@ -194,7 +196,7 @@
     <string name="update_status_checking">Denetleniyor…</string>
     <string name="update_status_uptodate">Güncel · %1$s denetlendi</string>
     <string name="update_status_available">%1$s mevcut · %2$s denetlendi</string>
-    <string name="update_status_busy">GitHub şu an yoğun. Birkaç dakika sonra yeniden dene.</string>
+    <string name="update_status_busy">Bu ağdan GitHub’a çok fazla istek gitti. Bir saat sonra yeniden dene.</string>
     <string name="update_status_error">GitHub’a ulaşılamadı. Bağlantını kontrol et.</string>
     <string name="update_downloading">İndiriliyor…</string>
     <string name="update_verifying">İndirilen dosya doğrulanıyor…</string>
@@ -296,7 +298,7 @@
     <string name="notif_title">Bildirimler</string>
     <string name="notif_section_apps">Uygulamalar</string>
     <string name="notif_section_which">Hangi bildirimler</string>
-    <string name="notif_always_filtered">Kalıcı bildirimlerden yalnızca canlı etkinlikler gönderilir.</string>
+    <string name="notif_always_filtered">Kalıcı bildirimler gönderilmez, canlı etkinlikler hariç.</string>
     <string name="sync_silent">Sessiz bildirimler</string>
     <string name="silent_note">Düşük öncelikli, sessiz bildirimler</string>
     <string name="only_when_locked">Sadece telefon kilitliyken</string>
@@ -341,8 +343,8 @@
     <string name="apps_all">Tüm uygulamalar</string>
 
     <plurals name="apps_hint">
-        <item quantity="one">%d uygulama bildirim gönderdi. Mac\'e ne gideceğini seçmek için birine dokun.</item>
-        <item quantity="other">%d uygulama bildirim gönderdi. Mac\'e ne gideceğini seçmek için birine dokun.</item>
+        <item quantity="one">%d uygulama bildirim gönderdi. Mac’e ne gideceğini seçmek için birine dokun.</item>
+        <item quantity="other">%d uygulama bildirim gönderdi. Mac’e ne gideceğini seçmek için birine dokun.</item>
     </plurals>
 
     <plurals name="apps_summary">
@@ -353,13 +355,13 @@
 
     <!-- pairing -->
     <string name="pairing_title">%1$s ile eşleştirilsin mi?</string>
-    <string name="pairing_question">Mac’inde de bir kod görünür. Yalnızca ikisi aynıysa Eşleştir’e dokun. Farklıysa araya giren biri olabilir.</string>
-    <string name="pairing_same_name">%1$s adlı bir Mac’i daha önce eşleştirdin. Bunun anahtarı farklı; ikinci bir Mac’se ya da AndroMac’i yeniden kurduysan bu normaldir.</string>
+    <string name="pairing_question">Mac’inde de bir kod görünür. Yalnızca ikisi aynıysa Eşleştir’e dokun. Farklıysa başka bir cihaz Mac’inin yerine geçmeye çalışıyor olabilir, Reddet’e dokun.</string>
+    <string name="pairing_same_name">%1$s adlı bir Mac’i daha önce eşleştirdin. Bu ikinci bir Mac’se ya da AndroMac’i yeniden kurduysan bu normaldir.</string>
     <string name="pair_finish_on_mac">Mac’te de Eşleştir’e tıkla</string>
     <string name="pairing_reject">Reddet</string>
     <string name="pairing_review">Kodu karşılaştır</string>
-    <string name="key_changed_title">Anahtar değişti</string>
-    <string name="key_changed_body">%1$s bu telefonda kayıtlı olandan farklı bir anahtar kullanıyor.\n\nMac’e uygulamayı yeniden kurduysan normaldir. Aksi hâlde araya giren biri olabilir.</string>
+    <string name="key_changed_title">Mac tanınmadı</string>
+    <string name="key_changed_body">%1$s bu telefonda kayıtlı Mac’le uyuşmuyor.\n\nMac’e AndroMac’i yeniden kurduysan bu normaldir. Kurmadıysan başka bir cihaz onun yerine geçmeye çalışıyor olabilir, Yeniden eşleştir’e dokunma.</string>
     <string name="key_changed_reset">Yeniden eşleştir</string>
 
     <!-- find my phone -->
@@ -380,7 +382,7 @@
     <string name="fgs_starting">Başlatılıyor…</string>
     <string name="fgs_no_pair">Eşleştirilmiş Mac yok</string>
     <string name="mac_forgot_phone">Bu Mac artık bu telefonu tanımıyor</string>
-    <string name="fgs_key_changed">UYARI: Mac anahtarı değişti</string>
+    <string name="fgs_key_changed">UYARI: Mac tanınmadı</string>
     <string name="fgs_waiting">Onay bekleniyor: %1$s</string>
     <string name="fgs_connected">%1$s bağlı</string>
 
@@ -422,7 +424,7 @@
     <string name="diag_yes">evet</string>
     <string name="diag_no">hayır</string>
     <string name="diag_none">yok</string>
-    <string name="diag_up">kurulu</string>
+    <string name="diag_up">bağlı</string>
 
     <!-- settings screen -->
     <string name="tab_home">Ana sayfa</string>
@@ -513,6 +515,11 @@
     <string name="control_previous">Önceki parça</string>
     <string name="control_play">Oynat ya da duraklat</string>
     <string name="control_next">Sonraki parça</string>
+    <string name="control_player">Mac’te çalan</string>
+    <string name="control_muted">Sessiz</string>
+    <string name="control_seek">Şarkıdaki yer</string>
+    <string name="control_seek_state">%1$s / %2$s</string>
+    <string name="control_allow_on_mac">Mac’te izin ver</string>
     <string name="control_keyboard">Klavye</string>
     <string name="control_type">Mac’e yaz</string>
     <string name="control_display_off">Ekranı kapat</string>
@@ -523,7 +530,7 @@
     <string name="away_remote_off">Kapalı. Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç, sonra telefon evde bir kez bağlansın</string>
     <string name="away_remote_on">Açık. Mac uyanıkken telefon onu kendisi bulur</string>
     <string name="away_remote_connected">Başka bir ağdan bağlı</string>
-    <string name="away_remote_note">iroh’un sunucuları iki cihazın birbirini bulmasına yardım eder, doğrudan yol yoksa şifreli veriyi aktarır. İki tarafın internet adresini görür, içeriği göremez.</string>
+    <string name="away_remote_note">İki cihaz birbirini iroh adlı bir hizmetin yardımıyla bulur. Doğrudan yol yoksa şifreli veri onun sunucularından geçer. Sunucular iki tarafın internet adresini görür, içeriği göremez.</string>
     <string name="away_vpn">Bunun yerine kendi VPN’ini kullan</string>
     <string name="away_step_app">İki cihazda da VPN</string>
     <string name="away_step_app_note">Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.</string>
@@ -545,7 +552,6 @@
     <string name="away_help_split_note">Tailscale → “App-based split tunneling” listesinde AndroMac seçili olmamalı</string>
     <string name="away_help_expiry">Uzun bir yolculuktan önce</string>
     <string name="away_help_expiry_note">Tailscale’in Machines sayfasında iki cihaz için de “Disable Key Expiry” seç, yoksa bir süre sonra oturumları kapatır</string>
-    <string name="away_help_new">Yeni bir Tailscale hesabında başka ayar gerekmez.</string>
 
     <!-- Home screen widget -->
     <string name="widget_title">Mac</string>
@@ -562,16 +568,16 @@
     <string name="changes_open">Açık</string>
     <string name="changes_closed">Kapalı</string>
     <string name="whats_new_title">AndroMac %1$s yenilikleri</string>
-    <string name="whats_new_windows">Uygulamalar pencerelerde</string>
+    <string name="whats_new_windows">Uygulamalar pencerede</string>
     <string name="whats_new_windows_body">Bu telefonun uygulamalarını Mac’te aç, birkaçını yan yana kullan</string>
     <string name="whats_new_live">Canlı Etkinlikler</string>
     <string name="whats_new_live_body">Zamanlayıcı, yol tarifi ve teslimatlar Mac’in menü çubuğunda görünür</string>
     <string name="whats_new_calls">Aramalar</string>
     <string name="whats_new_calls_body">Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten konuş</string>
     <string name="whats_new_remote">Mac’i kontrol et</string>
-    <string name="whats_new_remote_body">Mac’te izin verince bu telefon dokunmatik yüzey ve klavye olur</string>
+    <string name="whats_new_remote_body">Mac’te izin verince bu telefon trackpad ve klavye olur</string>
     <string name="whats_new_away">Evden uzakta</string>
-    <string name="whats_new_away_body">Mac’ine başka ağlardan VPN’siz ulaş. Sen açana kadar kapalıdır.</string>
+    <string name="whats_new_away_body">Mac’ine başka ağlardan ulaş. Sen açana kadar kapalıdır.</string>
     <string name="whats_new_all">Tüm değişiklikler</string>
     <string name="whats_new_continue">Devam</string>
     <string name="onboarding_feature_notifications">Bildirimler</string>
@@ -580,4 +586,9 @@
     <string name="onboarding_feature_clipboard_body">Birinde kopyala, ötekinde yapıştır, iki yöne dosya gönder</string>
     <string name="onboarding_feature_calls">Aramalar ve uygulamalar</string>
     <string name="onboarding_feature_calls_body">Kimin aradığını gör, uygulamalarını Mac’te aç</string>
+    <string name="support_title">AndroMac’e destek ol</string>
+    <string name="support_star">GitHub’da yıldız ver</string>
+    <string name="support_star_note">AndroMac ücretsiz ve açık kaynak. Yıldızın başkalarının da bulmasını sağlar.</string>
+    <string name="support_play">Google Play’de puan ver</string>
+    <string name="support_play_soon">Çok yakında</string>
 </resources>

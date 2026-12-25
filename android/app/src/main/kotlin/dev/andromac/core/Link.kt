@@ -70,20 +70,20 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
-    /** The screens showing what the Mac plays and how loud. It reports that only while one is open. */
-    private val macWatchers = mutableSetOf<Any>()
+    /** Who shows what the Mac plays, and whether only that and not how loud. It reports either only while someone does. */
+    private val macWatchers = mutableMapOf<Any, Boolean>()
 
     /** Each new link needs its own call: the Mac forgets who asked when one ends. */
-    fun watchMac(screen: Any, on: Boolean) {
-        val last = synchronized(macWatchers) {
-            if (on) macWatchers += screen else macWatchers -= screen
-            macWatchers.isEmpty()
+    fun watchMac(watcher: Any, on: Boolean, songOnly: Boolean = false) {
+        // Null for nobody, false once somebody wants all of it.
+        val (before, now) = synchronized(macWatchers) {
+            val before = macWatchers.values.minOrNull()
+            if (on) macWatchers[watcher] = songOnly else macWatchers.remove(watcher)
+            before to macWatchers.values.minOrNull()
         }
-        if (on && macControllable) send(Protocol.macControl("watch").put("on", true))
-        else if (last) {
-            macSystem = null
-            send(Protocol.macControl("watch").put("on", false))
-        }
+        // The song alone is no answer for a screen that shows the volume too.
+        if (now == null || before == true && now == false) macSystem = null
+        if (now != before || on && now == songOnly) send(Protocol.macControl("watch").put("on", now != null).put("song", now == true))
     }
 
     /** The Mac's sound and what it allows, while such a screen is open; null before it answered. */
@@ -91,8 +91,14 @@ object Link {
     var macSystem: Protocol.MacSystem? = null
         internal set(value) {
             field = value
+            if (value != null) macSong = value.song
             listeners.forEach { val _ = runCatching { it(state) } }
         }
+
+    /** What this Mac played when last told: it stays while the screen is off and nobody asks. */
+    @Volatile
+    var macSong: Protocol.MacSong? = null
+        private set
 
     @Volatile
     var discoveredMacs: Map<String, String> = emptyMap()
@@ -150,7 +156,10 @@ object Link {
             if (key.contentEquals(s.peerStaticPub) && SystemClock.elapsedRealtime() - at < RESEND_MS) sendConfirmed(s, msg)
         }
     }
-    internal fun detach() { session = null }
+    internal fun detach() {
+        session = null
+        macSong = null
+    }
 
     val isConnected: Boolean get() = session != null
 

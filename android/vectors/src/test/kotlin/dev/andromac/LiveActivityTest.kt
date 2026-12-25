@@ -85,6 +85,25 @@ class LiveActivityTest {
     }
 
     @Test
+    fun onlyWhatRingsNowIsAnAlarm() {
+        val google = "com.google.android.deskclock"
+        val samsung = LiveActivity.ONE_UI_CLOCK
+        fun rings(pkg: String, alarm: Boolean, none: Boolean = false, full: Boolean = false, counts: Boolean = false, sound: Boolean = false) =
+            LiveActivity.rings(pkg, alarm, none, full, counts) { sound }
+        assertTrue(rings(google, alarm = true, full = true))
+        assertTrue(rings("org.other.clock", alarm = true, full = true))
+        // DeskClock gives a timer that is over no category, and one that still runs the alarm's.
+        assertTrue(rings(google, alarm = false, none = true, full = true))
+        assertFalse(rings(google, alarm = true, sound = true))
+        assertFalse(rings("org.other", alarm = false, none = true, full = true))
+        // One UI has no full-screen notification: the sound says it, except beside a running stopwatch.
+        assertTrue(rings(samsung, alarm = false, sound = true))
+        assertFalse(rings(samsung, alarm = true))
+        assertFalse(rings(samsung, alarm = false, counts = true, sound = true))
+        assertTrue(LiveActivity("k", "Clock", google, alarm = true).json(0).getBoolean("alarm"))
+    }
+
+    @Test
     fun emptyFieldsStayOffTheWireAndLongOnesAreCut() {
         val json = LiveActivity("k", "Clock", "com.clock").json(0)
         assertEquals(setOf("t", "id", "app", "pkg"), json.keySet())

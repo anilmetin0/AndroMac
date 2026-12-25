@@ -13,10 +13,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,10 +27,9 @@ import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemGestures
@@ -41,13 +42,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -69,12 +71,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -83,10 +86,12 @@ import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
+import dev.andromac.ui.components.ActionTile
+import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.LocalTabBarRoom
 import dev.andromac.ui.components.compactTextLayout
-import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import org.json.JSONObject
@@ -157,7 +162,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     override fun onHide() {
         Link.removeListener(listener)
         pad.release()
-        if (watching) Link.watchMac(this, false)
+        Link.watchMac(this, false)       // also after a dropped link, or this page would count as open forever
         watching = false
     }
 
@@ -181,8 +186,9 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             },
         ) { inner ->
             // A swipe that starts at the very edge is Android's Back, not the trackpad's.
-            val sides = WindowInsets.systemGestures.exclude(WindowInsets.safeDrawing)
-                .union(WindowInsets(left = AndroMacSpacing.screen, right = AndroMacSpacing.screen)).only(WindowInsetsSides.Horizontal)
+            val margin = WindowInsets(left = AndroMacSpacing.screen, right = AndroMacSpacing.screen)
+            val sides = (if (state?.pointer == true) WindowInsets.systemGestures.exclude(WindowInsets.safeDrawing).union(margin) else margin)
+                .only(WindowInsetsSides.Horizontal)
             // Typing, the keyboard is where the bar was.
             val room = if (WindowInsets.isImeVisible) PaddingValues(0.dp) else LocalTabBarRoom.current
             Column(
@@ -202,8 +208,12 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterVertically),
                             ) { if (typing && state.pointer) Keyboard() else Controls(state) }
                         }
+                    !state.pointer -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                        Controls(state)
+                        PadOrNotice(state, Modifier)
+                    }
                     else -> {
-                        PadOrNotice(state, Modifier.weight(1f))
+                        Pad(Modifier.weight(1f))
                         if (typing && state.pointer) Keyboard() else Controls(state)
                     }
                 }
@@ -294,33 +304,41 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
 
     @Composable
     private fun Controls(state: Protocol.MacSystem) {
-        state.track?.let { track ->
-            Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (track.artist.isNotEmpty()) Text(
-                    track.artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+        GroupCard {
+            if (state.track != null || state.player) block {
+                Player(
+                    state.track, state.player, state.ask,
+                    onPlayer = { key ->
+                        tick()
+                        send("media") { put("key", key) }
+                        if (key == "play" && state.player) expect { copy(track = track?.toggled()) }
+                    },
+                    onSeek = { to ->
+                        tick()
+                        send("seek") { put("to", to) }
+                        expect { copy(track = track?.movedTo(to)) }
+                    },
                 )
             }
+            block { Volume(state) }
         }
-        if (state.pointer) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(AndroMacSpacing.s)) {
-            for ((key, icon, label) in listOf(
-                Triple("previous", R.drawable.ic_skip_previous, R.string.control_previous),
-                Triple("play", when (state.track?.playing) {
-                    true -> R.drawable.ic_pause
-                    false -> R.drawable.ic_play
-                    null -> R.drawable.ic_play_pause
-                }, R.string.control_play),
-                Triple("next", R.drawable.ic_skip_next, R.string.control_next),
-            )) FilledTonalIconButton(onClick = {
-                tick()
-                send("media") { put("key", key) }
-                if (key == "play") expect { copy(track = track?.copy(playing = !track.playing)) }
-            }, Modifier.weight(1f).heightIn(min = AndroMacSize.bottomAction)) {
-                Icon(painterResource(icon), stringResource(label))
-            }
+        FlowRow(
+            maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+        ) {
+            ActionTile(stringResource(R.string.control_display_off), R.drawable.ic_bedtime, { send("display_off") }, Modifier.weight(1f))
+            ActionTile(stringResource(R.string.control_lock), R.drawable.ic_lock, { send("lock") }, Modifier.weight(1f))
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+    }
+
+    /** The Mac's own volume, whatever plays there: named and with its value, so it is not taken for the song's. */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun Volume(state: Protocol.MacSystem) {
+        Row(
+            Modifier.padding(start = AndroMacSpacing.xs, end = AndroMacSpacing.inCard, top = AndroMacSpacing.m, bottom = AndroMacSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs),
+        ) {
             IconButton(onClick = {
                 tick()
                 send("mute") { put("on", !state.muted) }
@@ -332,7 +350,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                 )
             }
             val volume = state.volume
-            if (volume == null) Text(stringResource(R.string.control_no_volume), style = MaterialTheme.typography.bodyMedium)
+            if (volume == null) Text(stringResource(R.string.control_no_volume), Modifier.padding(vertical = AndroMacSpacing.m), style = MaterialTheme.typography.bodyMedium)
             else {
                 // The finger leads while it is down, and a moment longer: the Mac's answers to the values
                 // it passed are still on their way, and would pull the thumb back.
@@ -346,31 +364,35 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                 }
                 val label = stringResource(R.string.control_volume)
                 val shown by animateFloatAsState(volume.toFloat(), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "volume")
-                Slider(
-                    value = dragged ?: shown, valueRange = 0f..100f,
-                    onValueChange = { value ->
-                        if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
-                        dragged = value
-                        released = false
-                    },
-                    onValueChangeFinished = {
-                        dragged?.let { expect { copy(volume = it.roundToInt()) } }
-                        released = true
-                    },
-                    modifier = Modifier.weight(1f).semantics { contentDescription = label },
-                )
-            }
-        }
-        FlowRow(
-            maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
-            horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
-        ) {
-            for ((cmd, icon, label) in listOf(
-                Triple("display_off", R.drawable.ic_bedtime, R.string.control_display_off),
-                Triple("lock", R.drawable.ic_lock, R.string.control_lock),
-            )) FilledTonalButton(onClick = { send(cmd) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = AndroMacSize.bottomAction)) {
-                Icon(painterResource(icon), null, Modifier.padding(end = AndroMacSpacing.s))
-                Text(stringResource(label), textAlign = TextAlign.Center)
+                val percent = remember(LocalConfiguration.current) { NumberFormat.getPercentInstance() }
+                val touch = remember { MutableInteractionSource() }
+                val bar = remember { SliderState(volume.toFloat(), trackRange = 0f..100f) }
+                bar.value = dragged ?: shown
+                Column(Modifier.weight(1f)) {
+                    Row(Modifier.clearAndSetSemantics {}) {
+                        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            if (state.muted) stringResource(R.string.control_muted) else percent.format((dragged ?: volume.toFloat()).roundToInt() / 100.0),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Slider(
+                        state = bar,
+                        onValueChange = { value ->
+                            if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
+                            dragged = value
+                            released = false
+                        },
+                        onValueChangeFinished = {
+                            dragged?.let { expect { copy(volume = it.roundToInt()) } }
+                            released = true
+                        },
+                        modifier = Modifier.semantics { contentDescription = label },
+                        interactionSource = touch,
+                        thumb = { SliderDefaults.Thumb(touch, thumbSize = DpSize(4.dp, 28.dp)) },
+                        track = { SliderDefaults.Track(it, Modifier.height(12.dp), drawStopIndicator = null) },
+                    )
+                }
             }
         }
     }

@@ -64,4 +64,26 @@ class MacBatteryTest {
         assertNull(Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).track)
         assertNull(Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"artist":"Hozier"}}""")).track)
     }
+
+    @Test fun readsWhatThePlayerTakes() {
+        fun read(json: String) = Protocol.readMacSystem(JSONObject(json)).let { it.player to it.ask }
+        assertEquals(true to false, read("""{"allowed":true,"pointer":false,"player":true}"""))
+        assertEquals(false to true, read("""{"allowed":true,"pointer":false,"player":false,"ask":true}"""))
+        // An older Mac sends neither.
+        assertEquals(true to false, read("""{"allowed":true,"pointer":true}"""))
+        assertEquals(false to false, read("""{"allowed":true,"pointer":false}"""))
+    }
+
+    @Test fun countsOnFromTheMacsPlace() {
+        fun track(rest: String) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight",$rest}}"""), now = 1_000).track!!
+        val song = track(""""playing":true,"pos":10,"dur":200.5""")
+        assertEquals(12.5, song.position(3_500))
+        assertEquals(200.5, song.position(999_000))
+        val paused = song.toggled(3_500)
+        assertEquals(12.5, paused.position(9_000))
+        assertEquals(13.5, paused.toggled(9_000).position(10_000))
+        assertEquals(101.0, song.movedTo(100.0, 5_000).position(6_000))
+        for (bad in listOf(""""playing":true""", """"pos":10""", """"pos":-1,"dur":200""", """"pos":0,"dur":0""", """"pos":"x","dur":200""", """"pos":0,"dur":1e9"""))
+            assertNull(track(bad).place)
+    }
 }

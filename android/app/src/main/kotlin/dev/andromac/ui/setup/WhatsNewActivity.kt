@@ -22,6 +22,8 @@ import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.FeatureRow
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.supportRows
 import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
@@ -46,6 +48,8 @@ class WhatsNewActivity : ComponentActivity() {
                         item { FeatureRow(R.drawable.ic_wifi, R.string.whats_new_away, R.string.whats_new_away_body) }
                     }
                 }
+                item { SectionHeader(stringResource(R.string.support_title)) }
+                item { GroupCard { supportRows(this@WhatsNewActivity) } }
                 item {
                     Row(Modifier.fillMaxWidth().padding(top = AndroMacSpacing.l), horizontalArrangement = Arrangement.SpaceBetween) {
                         TextButton(onClick = {

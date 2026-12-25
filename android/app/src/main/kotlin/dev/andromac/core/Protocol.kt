@@ -204,19 +204,45 @@ object Protocol {
     /** What the phone may control on the Mac. [volume] is null for an output without one (HDMI). */
     data class MacSystem(
         val allowed: Boolean, val pointer: Boolean, val volume: Int?, val muted: Boolean, val track: MacTrack?,
-    )
+        /** The player's buttons work from here; or [ask], they do once someone at the Mac allows it. */
+        val player: Boolean, val ask: Boolean,
+    ) {
+        /** The part a widget shows: the same at every volume and every second of the song. */
+        val song: MacSong? get() = track?.takeIf { allowed }?.let { MacSong(it.title, it.artist, it.playing, player) }
+    }
 
-    /** What Music or Spotify plays on the Mac. */
-    data class MacTrack(val title: String, val artist: String, val playing: Boolean)
+    data class MacSong(val title: String, val artist: String, val playing: Boolean, val buttons: Boolean)
 
-    fun readMacSystem(message: JSONObject) = MacSystem(
+    /** What Music or Spotify plays on the Mac. [place] only when the Mac can read it, and then it can also move it. */
+    data class MacTrack(val title: String, val artist: String, val playing: Boolean, val place: Place? = null) {
+        /** [pos] of [dur] seconds at [at] on this phone's clock; from there the phone counts on by itself. */
+        data class Place(val pos: Double, val dur: Double, val at: Long)
+
+        fun position(now: Long = clock()): Double? =
+            place?.run { if (playing) (pos + (now - at) / 1000.0).coerceAtMost(dur) else pos }
+
+        fun toggled(now: Long = clock()) = copy(playing = !playing, place = place?.copy(pos = position(now)!!, at = now))
+        fun movedTo(pos: Double, now: Long = clock()) = copy(place = place?.copy(pos = pos, at = now))
+    }
+
+    private fun clock() = System.nanoTime() / 1_000_000
+
+    fun readMacSystem(message: JSONObject, now: Long = clock()) = MacSystem(
         allowed = message.optBoolean("allowed"),
         pointer = message.optBoolean("pointer"),
         volume = message.optInt("volume", -1).takeIf { it in 0..100 },
         muted = message.optBoolean("muted"),
         track = message.optJSONObject("track")?.let {
-            MacTrack(it.optString("title").take(200), it.optString("artist").take(200), it.optBoolean("playing"))
+            val pos = it.optDouble("pos")
+            val dur = it.optDouble("dur")
+            MacTrack(
+                it.optString("title").take(200), it.optString("artist").take(200), it.optBoolean("playing"),
+                if (pos in 0.0..86_400.0 && dur in 1.0..86_400.0) MacTrack.Place(pos.coerceAtMost(dur), dur, now) else null,
+            )
         }?.takeIf { it.title.isNotEmpty() },
+        // A Mac from before this field took the buttons as media keys, with the trackpad.
+        player = message.optBoolean("player", message.optBoolean("pointer")),
+        ask = message.optBoolean("ask"),
     )
 
     fun macControl(cmd: String) = JSONObject().put("t", T_MAC_CONTROL).put("cmd", cmd)
@@ -256,6 +282,8 @@ object Protocol {
         val unlocked: Long? = null,
         /** Do Not Disturb, by whatever turned it on: the user, a schedule or a mode. */
         val dnd: Boolean = false,
+        /** The next alarm any app has set, in seconds since 1970. */
+        val nextAlarm: Long? = null,
     ) {
         fun json() = JSONObject()
             .put("t", T_SYSTEM)
@@ -266,6 +294,7 @@ object Protocol {
             .put("can_silence", canSilence)
             .put("wireless_debugging", wirelessDebugging)
             .put("dnd", dnd)
+            .put("next_alarm", nextAlarm)
             .apply {
                 if (streams.isNotEmpty()) put("streams", JSONObject().apply {
                     streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }
@@ -296,7 +325,7 @@ object Protocol {
     fun notification(
         id: String, app: String, pkg: String, title: String, text: String,
         silent: Boolean, redacted: Boolean, actions: List<Action>, image: Image? = null,
-        phoneInUse: Boolean = false, call: Boolean = false,
+        phoneInUse: Boolean = false, call: Boolean = false, startsIn: Long? = null,
     ) = JSONObject()
         .put("t", T_NOTIFICATION)
         .put("id", id.take(MAX_NOTIFICATION_ID))
@@ -307,6 +336,7 @@ object Protocol {
         .put("silent", silent)
         .put("phoneInUse", phoneInUse)
         .apply { if (call) put("call", true) }
+        .put("starts_in", startsIn)
         .put("redacted", redacted)
         .put("actions", JSONArray(actions.map { it.json() }))
         .put("ts", System.currentTimeMillis())

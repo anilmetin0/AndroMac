@@ -4,6 +4,7 @@
 
 package dev.andromac.ui
 
+import android.app.NotificationManager
 import android.content.ClipDescription
 import android.content.Intent
 import android.net.Uri
@@ -159,16 +160,18 @@ class ShareActivity : ComponentActivity() {
             val (noRoom, unusable) = FileTransfer.enqueue(this, files) { (isFinishing || isDestroyed).also { left = it } }
             if (!left) opening = false
             val queued = files.size - noRoom - unusable
+            // Picked in AndroMac, which is still in front: the notification says it, and the toast would cover the bar.
+            val said = names == null && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 done(
                     listOfNotNull(
                         if (queued == 0) null
-                        else if (Link.isConnected) resources.getQuantityString(R.plurals.file_queued, queued, queued)
+                        else if (Link.isConnected) if (said) null else resources.getQuantityString(R.plurals.file_queued, queued, queued)
                         else resources.getQuantityString(R.plurals.file_waiting, queued, queued, mac),
                         if (noRoom > 0) getString(R.string.file_dropped, noRoom) else null,
                         if (unusable > 0) getString(R.string.file_unusable, unusable) else null,
-                    ).joinToString("\n"),
+                    ).joinToString("\n").ifEmpty { null },
                     if (queued < files.size) Toast.LENGTH_LONG else Toast.LENGTH_SHORT,
                 )
             }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Base language. To add a language: copy this file to res/values-<code>/strings.xml,
-    translate, and add the code to res/xml/locales_config.xml.
+    Base language. To add a language: scripts/translations.py add <code>, see docs/TRANSLATING.md.
 
     Every translation must keep the same keys and the same placeholders, or the
     format calls break at runtime.
@@ -18,7 +17,7 @@
     <string name="state_searching">Looking for your Mac…</string>
     <string name="state_unpaired">Not paired</string>
     <string name="state_offline">Offline</string>
-    <string name="state_key_changed">Mac key changed</string>
+    <string name="state_key_changed">Mac not recognized</string>
     <string name="state_waiting_approval">Waiting for approval</string>
     <string name="state_waiting_mac">Waiting for Mac</string>
 
@@ -36,7 +35,7 @@
     <string name="onboarding_step3">Tap Pair, then compare the code</string>
     <string name="onboarding_step3_ready">Ready</string>
     <string name="onboarding_step3_waiting">Finish the steps above</string>
-    <string name="onboarding_help">I can\'t connect</string>
+    <string name="onboarding_help">I can’t connect</string>
 
     <!-- setup flow -->
     <string name="onboarding_skip">Skip</string>
@@ -49,11 +48,11 @@
     <string name="onboarding_welcome_title">Your phone, on your Mac</string>
     <string name="onboarding_welcome_body">Notifications, clipboard, files and calls, at home and away</string>
     <string name="onboarding_required_title">Required permissions</string>
-    <string name="onboarding_required_body">Without these, notifications don\'t reach your Mac</string>
+    <string name="onboarding_required_body">Without these, notifications don’t reach your Mac</string>
     <string name="onboarding_recommended_title">Stay connected</string>
     <string name="onboarding_recommended_body">Android can close AndroMac in the background to save power</string>
     <string name="onboarding_optional_title">Optional</string>
-    <string name="onboarding_optional_body">Turn on only what you\'ll use</string>
+    <string name="onboarding_optional_body">Turn on only what you’ll use</string>
     <string name="onboarding_connect_title">Connect to your Mac</string>
 
     <!-- help screen -->
@@ -61,14 +60,14 @@
     <string name="help_section_state">Current state</string>
     <string name="help_section_how">How it works</string>
     <string name="help_mac_missing">Mac not found</string>
-    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• A guest network or client isolation may be on; devices cannot see each other on those.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
+    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
     <string name="help_link_drops">Connection keeps dropping</string>
-    <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• \"AP isolation\" must be off on your router.</string>
+    <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• If your router has a setting called “AP isolation”, turn it off.</string>
     <string name="help_notifications_missing">Notifications are missing</string>
-    <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Off in App notifications.\n• Silent notifications are not sent by default.</string>
+    <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Nothing in App notifications.\n• Silent notifications are not sent by default.</string>
     <string name="help_notification_access">Notification access is greyed out</string>
     <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
-    <string name="help_how_it_works">The phone and Mac connect directly over Wi-Fi or your own VPN, such as Tailscale. Away from home they can also connect without a VPN, if you turn that on: iroh’s servers then help, and cannot read anything. AndroMac uses no account and stores nothing in a cloud.\n\nPairing shows a six-digit code on both screens. If the codes match, nobody is in the middle. After you approve, the phone remembers the Mac\'s key. If it ever changes, the connection is refused and you are warned.\n\nTraffic is end-to-end encrypted, with fresh keys for every session.</string>
+    <string name="help_how_it_works">The phone and the Mac connect directly over your Wi-Fi. Away from home they can connect over the internet if you turn that on, or over your own VPN, such as Tailscale.\n\nWhen you pair, both screens show a six-digit code. If the codes match, the phone is talking to your Mac. The phone remembers that Mac and warns you if another device answers in its place.\n\nEverything they send each other is encrypted, and only the two of them can read it.</string>
 
     <!-- header -->
     <string name="back">Back</string>
@@ -78,7 +77,7 @@
     <string name="home_clip">Send clipboard</string>
     <string name="home_file">Send files</string>
     <string name="section_sync">Sync</string>
-    <string name="home_files">Files</string>
+    <string name="home_files">Send</string>
     <string name="home_send_files">Send files to Mac</string>
     <string name="home_notifications_note">Shown on your Mac</string>
     <string name="home_clipboard_note">Copy here, paste there</string>
@@ -93,7 +92,7 @@
     <string name="setup_local_network_title">Local network access</string>
     <string name="setup_local_network_note">Finds and reaches your Mac. Android lists it under Nearby devices</string>
     <string name="setup_post_notif_title">AndroMac notifications</string>
-    <string name="setup_post_notif_note">For the connection status and the Mac\'s clipboard</string>
+    <string name="setup_post_notif_note">For the connection status and the Mac’s clipboard</string>
     <string name="setup_battery_title">Unrestricted battery</string>
     <string name="setup_battery_note">Keeps the connection from dropping</string>
     <string name="setup_dnd_title">Do Not Disturb access</string>
@@ -131,15 +130,17 @@
     <string name="connection_title">Connection</string>
     <string name="connection_section_macs">Macs</string>
     <string name="macs_switches_note">While several Macs are paired, the main switches are not synced.</string>
+    <string name="connection_section_others">Other Macs</string>
+    <string name="mac_forget_named">Forget %1$s</string>
+    <string name="mac_add_first">Pair a Mac</string>
     <string name="mac_add">Pair another Mac</string>
-    <string name="mac_in_use">In use</string>
     <string name="mac_last_seen">Last seen %1$s</string>
     <string name="mac_forget_confirm">%1$s will be removed from this phone. To use it again, pair again.</string>
     <string name="connection_now">Connect now</string>
 
     <!-- sync switches -->
-    <string name="sync_battery">Show the phone\'s battery</string>
-    <string name="settings_show_mac_battery">Show the Mac\'s battery</string>
+    <string name="sync_battery">Show the phone’s battery</string>
+    <string name="settings_show_mac_battery">Show the Mac’s battery</string>
     <string name="mac_battery_charging">charging</string>
     <string name="mac_battery_full_in">full in %1$s</string>
     <string name="mac_battery_left">%1$s left</string>
@@ -161,7 +162,7 @@
     <string name="settings_setup">Setup guide</string>
     <string name="settings_devices">Macs</string>
     <string name="settings_sync_sharing">Sync &amp; sharing</string>
-    <string name="settings_mac_address">Mac\'s address</string>
+    <string name="settings_mac_address">Mac’s address</string>
     <string name="settings_mac_address_auto">Automatic</string>
     <string name="settings_mac_address_pair">Pair a Mac first</string>
     <string name="settings_mac_address_label">IP address or hostname</string>
@@ -169,7 +170,7 @@
     <string name="settings_mac_address_invalid">Enter an address and a valid port. You can omit the port if it is already known.</string>
     <string name="settings_mac_address_save">Save</string>
     <string name="help_away">Away from home</string>
-    <string name="help_away_steps">At home, turn on Settings → Phones → Reach this Mac from anywhere on the Mac and let the phone connect once. After that it finds the Mac on mobile data or another Wi-Fi, without a VPN. If you use your own VPN instead and the phone cannot connect, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac’s address.</string>
+    <string name="help_away_steps">At home, turn on Settings → Phones → Reach this Mac from anywhere on the Mac and let the phone connect once. After that it finds the Mac on mobile data or another Wi-Fi. If you use your own VPN instead and the phone cannot connect, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac’s address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Control playback from Mac</string>
     <string name="settings_live">Live activities</string>
@@ -180,7 +181,7 @@
     <string name="calls_title">Calls</string>
     <string name="calls_intro">Answering from the Mac works without these.</string>
     <string name="calls_enable">Recent calls and contacts</string>
-    <string name="calls_enable_note">On the Mac\'s Calls page</string>
+    <string name="calls_enable_note">On the Mac’s Calls page</string>
     <string name="version_mismatch_title">Versions differ</string>
     <string name="version_mismatch_mac_older">%1$s runs AndroMac %2$s. Tap to update it on the Mac</string>
     <string name="version_mismatch_phone_older">The Mac runs a newer AndroMac. Tap to update this phone</string>
@@ -202,7 +203,7 @@
     <string name="update_status_checking">Checking…</string>
     <string name="update_status_uptodate">Up to date · checked %1$s</string>
     <string name="update_status_available">%1$s available · checked %2$s</string>
-    <string name="update_status_busy">GitHub is busy right now. Try again in a few minutes.</string>
+    <string name="update_status_busy">Too many requests to GitHub from this network. Try again in an hour.</string>
     <string name="update_status_error">Could not reach GitHub. Check the connection.</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_verifying">Checking the download…</string>
@@ -228,7 +229,7 @@
     <string name="update_downloading_percent">Downloading… %1$d%%</string>
     <string name="update_permission">Allow AndroMac to install apps, then tap the button again.</string>
     <string name="update_failed_network">The download stopped. Check the connection.</string>
-    <string name="update_failed_checksum">The download does not match the release checksum.</string>
+    <string name="update_failed_checksum">The downloaded file is not the same as the published one.</string>
     <string name="update_failed_no_asset">This release has no Android download.</string>
     <string name="update_failed_cancelled">Install cancelled.</string>
     <string name="update_failed_conflict">This build cannot replace the installed app. Install it from the release page.</string>
@@ -307,7 +308,7 @@
     <string name="notif_title">Notifications</string>
     <string name="notif_section_apps">Apps</string>
     <string name="notif_section_which">Which notifications</string>
-    <string name="notif_always_filtered">Of the ongoing notifications, only live activities are sent.</string>
+    <string name="notif_always_filtered">Permanent notifications are not sent, except live activities.</string>
     <string name="sync_silent">Silent notifications</string>
     <string name="silent_note">Low priority, no sound or banner</string>
     <string name="only_when_locked">Only while the phone is locked</string>
@@ -364,13 +365,13 @@
 
     <!-- pairing -->
     <string name="pairing_title">Pair with %1$s?</string>
-    <string name="pairing_question">Your Mac shows a code too. Tap Pair only if both are the same. If they differ, someone may be in the middle.</string>
-    <string name="pairing_same_name">You already paired a Mac called %1$s. This one has a different key, which is normal for a second Mac or after reinstalling AndroMac on it.</string>
+    <string name="pairing_question">Your Mac shows a code too. Tap Pair only if both are the same. If they differ, another device may be posing as your Mac: tap Reject.</string>
+    <string name="pairing_same_name">You already paired a Mac called %1$s. This is normal if it is a second Mac, or if you reinstalled AndroMac on it.</string>
     <string name="pair_finish_on_mac">Click Pair on the Mac too</string>
     <string name="pairing_reject">Reject</string>
     <string name="pairing_review">Compare the code</string>
-    <string name="key_changed_title">Key changed</string>
-    <string name="key_changed_body">%1$s has a different key than the one saved on this phone.\n\nThat is normal if you reinstalled the app on your Mac. Otherwise someone may be in the middle.</string>
+    <string name="key_changed_title">Mac not recognized</string>
+    <string name="key_changed_body">%1$s does not match the Mac saved on this phone.\n\nThat is normal if you reinstalled AndroMac on the Mac. Otherwise another device may be posing as it, so do not pair again.</string>
     <string name="key_changed_reset">Pair again</string>
 
     <!-- find my phone -->
@@ -391,7 +392,7 @@
     <string name="fgs_starting">Starting…</string>
     <string name="fgs_no_pair">No paired Mac</string>
     <string name="mac_forgot_phone">This Mac no longer knows this phone</string>
-    <string name="fgs_key_changed">WARNING: the Mac key changed</string>
+    <string name="fgs_key_changed">WARNING: Mac not recognized</string>
     <string name="fgs_waiting">Waiting for approval: %1$s</string>
     <string name="fgs_connected">%1$s connected</string>
 
@@ -433,7 +434,7 @@
     <string name="diag_yes">yes</string>
     <string name="diag_no">no</string>
     <string name="diag_none">none</string>
-    <string name="diag_up">up</string>
+    <string name="diag_up">connected</string>
 
     <!-- settings screen -->
     <string name="tab_home">Home</string>
@@ -452,7 +453,7 @@
     <string name="reset_confirm">This erases the pairing with your Mac, all settings, app notification choices, clipboard history and any pending update. The Mac will have to pair again.</string>
     <string name="reset_action">Reset</string>
 
-    <!-- main screen: status with the Mac\'s name -->
+    <!-- main screen: status with the Mac’s name -->
     <string name="pair_code_with">%1$s · code %2$s</string>
     <string name="macs_found">Found: %1$s</string>
     <string name="pairing_others">Also on this network: %1$s</string>
@@ -479,7 +480,7 @@
     <string name="bt_pair_channel">Bluetooth pairing</string>
     <string name="bt_pair_title">Pair with %1$s</string>
     <string name="bt_pair_text">Tap to pair for calls on your Mac</string>
-    <string name="share_text_title">Copy this to your Mac\'s clipboard?</string>
+    <string name="share_text_title">Copy this to your Mac’s clipboard?</string>
     <plurals name="share_files_title">
         <item quantity="one">Send %d file to your Mac?</item>
         <item quantity="other">Send %d files to your Mac?</item>
@@ -526,6 +527,11 @@
     <string name="control_previous">Previous track</string>
     <string name="control_play">Play or pause</string>
     <string name="control_next">Next track</string>
+    <string name="control_player">Mac player</string>
+    <string name="control_muted">Muted</string>
+    <string name="control_seek">Position in the song</string>
+    <string name="control_seek_state">%1$s of %2$s</string>
+    <string name="control_allow_on_mac">Allow it on the Mac</string>
     <string name="control_keyboard">Keyboard</string>
     <string name="control_type">Type on the Mac</string>
     <string name="control_display_off">Display off</string>
@@ -536,7 +542,7 @@
     <string name="away_remote_off">Off. On the Mac, turn on Settings → Phones → Reach this Mac from anywhere, then let the phone connect once at home</string>
     <string name="away_remote_on">On. The phone finds the Mac by itself while the Mac is awake</string>
     <string name="away_remote_connected">Connected from another network</string>
-    <string name="away_remote_note">iroh’s servers help the two devices find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.</string>
+    <string name="away_remote_note">A service called iroh helps the two devices find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content.</string>
     <string name="away_vpn">Use your own VPN instead</string>
     <string name="away_step_app">A VPN on both devices</string>
     <string name="away_step_app_note">Install Tailscale on the phone and the Mac and sign in with the same account. Another VPN of yours works too.</string>
@@ -558,7 +564,6 @@
     <string name="away_help_split_note">AndroMac must not be selected under Tailscale → App-based split tunneling</string>
     <string name="away_help_expiry">Before a long trip</string>
     <string name="away_help_expiry_note">Choose Disable Key Expiry for both devices on Tailscale’s Machines page, or it signs them out after a while</string>
-    <string name="away_help_new">A new Tailscale account needs no other setting.</string>
 
     <!-- Home screen widget -->
     <string name="widget_title">Mac</string>
@@ -584,7 +589,7 @@
     <string name="whats_new_remote">Control your Mac</string>
     <string name="whats_new_remote_body">This phone becomes a trackpad and keyboard, once you allow it on the Mac</string>
     <string name="whats_new_away">Away from home</string>
-    <string name="whats_new_away_body">Reach your Mac from other networks without a VPN. Off until you turn it on.</string>
+    <string name="whats_new_away_body">Reach your Mac from other networks. Off until you turn it on.</string>
     <string name="whats_new_all">All changes</string>
     <string name="whats_new_continue">Continue</string>
     <string name="onboarding_feature_notifications">Notifications</string>
@@ -593,4 +598,9 @@
     <string name="onboarding_feature_clipboard_body">Copy on one, paste on the other, and send files both ways</string>
     <string name="onboarding_feature_calls">Calls and apps</string>
     <string name="onboarding_feature_calls_body">See who is calling, and open your apps on the Mac</string>
+    <string name="support_title">Support AndroMac</string>
+    <string name="support_star">Star it on GitHub</string>
+    <string name="support_star_note">AndroMac is free and open source. A star helps others find it.</string>
+    <string name="support_play">Rate it on Google Play</string>
+    <string name="support_play_soon">Coming soon</string>
 </resources>

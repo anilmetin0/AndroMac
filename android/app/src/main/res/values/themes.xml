@@ -49,4 +49,24 @@
     <style name="ShareTheme" parent="TransparentTheme">
         <item name="android:backgroundDimEnabled">true</item>
     </style>
+
+    <!-- The home screen widgets' texts -->
+    <style name="WidgetName">
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/am_on_surface</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="WidgetStatus" parent="WidgetName">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/am_on_surface_variant</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="WidgetLabel" parent="WidgetName">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">12sp</item>
+    </style>
 </resources>

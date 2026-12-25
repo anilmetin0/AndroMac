@@ -164,14 +164,16 @@ class LinkService : Service() {
         Link.addListener(widgetRefresh)
     }
 
-    /** The widgets show the name, the battery and whether it is connected; the Mac's volume and track call this too. */
+    /** The widgets show the name, the battery, whether it is connected and the song; the Mac's volume calls this too. */
     private val widgetRefresh: (Link.State) -> Unit = {
-        if (it !is Link.State.Connected || it != drawn) {
-            drawn = it
+        MacWidget.watchSong(this)
+        val now = it to Link.macSong
+        if (it !is Link.State.Connected || now != drawn) {
+            drawn = now
             MacWidget.update(this)
         }
     }
-    @Volatile private var drawn: Link.State? = null
+    @Volatile private var drawn: Pair<Link.State, Protocol.MacSong?>? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (refused) {
@@ -876,6 +878,8 @@ class LinkService : Service() {
         // common case, and the user should not wait out a 300 s ceiling with the phone in hand.
         val screen = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                MacWidget.watchSong(context)
+                if (intent.action == Intent.ACTION_SCREEN_OFF) return
                 // Connected: a battery report held back while the screen was off goes out now.
                 if (current != null) battery.flush()
                 // Only where the Mac was last seen: at the office every unlock would otherwise
@@ -886,6 +890,7 @@ class LinkService : Service() {
         screenReceiver = screen
         registerReceiver(screen, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         })
     }
