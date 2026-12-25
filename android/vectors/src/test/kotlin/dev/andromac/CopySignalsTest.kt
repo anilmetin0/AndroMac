@@ -6,6 +6,7 @@ package dev.andromac
 
 import dev.andromac.core.CopySignals
 import dev.andromac.core.CopySignals.Sign.APP_TOAST
+import dev.andromac.core.CopySignals.Sign.READER_TOAST
 import dev.andromac.core.CopySignals.Sign.SYSTEM_TOAST
 import dev.andromac.core.CopySignals.Sign.TAP
 import kotlin.test.Test
@@ -36,6 +37,18 @@ class CopySignalsTest {
         signals.foundNothing()
         assertEquals(listOf(true), reads(SYSTEM_TOAST to 400))
     }
+
+    @Test fun `the system's reader is the first sign and the toast queued behind it is not another`() =
+        assertEquals(listOf(true, false, true), reads(READER_TOAST to 0, SYSTEM_TOAST to 4_000, READER_TOAST to 6_500))
+
+    @Test fun `after a tap neither the reader's toast nor the system's is read again`() =
+        assertEquals(listOf(true, false, false), reads(TAP to 0, READER_TOAST to 60, SYSTEM_TOAST to 4_000))
+
+    @Test fun `the reader taking the Mac's own text is not a copy but its next one is`() =
+        assertEquals(
+            listOf(false, false, true),
+            reads(READER_TOAST to 10_050, SYSTEM_TOAST to 14_000, READER_TOAST to 15_000, mac = 10_000),
+        )
 
     @Test fun `without system toasts the app's is the only sign`() =
         assertEquals(listOf(true, false, true), reads(APP_TOAST to 0, APP_TOAST to 2_000, APP_TOAST to 9_000))

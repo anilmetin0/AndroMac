@@ -70,8 +70,8 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     /**
      * The Mac asked for this phone's clipboard (`clipboard_request`).
      *
-     * The service cannot read the clipboard itself, so the read happens in the invisible
-     * [ClipHelperActivity], which takes focus for a moment. Starting an activity from the
+     * [CopyWatcher] reads it when the user has turned that on. The service cannot read the clipboard
+     * itself, so otherwise the invisible [ClipHelperActivity] does, which takes focus for a moment. Starting an activity from the
      * background is itself restricted (Android 10+), and the one exemption an ordinary app can
      * hold is "Display over other apps" — so with that permission the copy simply appears on the
      * Mac, and without it the user gets a notification with one button that does the same thing.
@@ -83,8 +83,8 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         // Nobody copied anything on a phone whose screen is off, and answering would mean an
         // activity launch or a notification, plus a reply, for every time the panel opens.
         if (!context.getSystemService(android.os.PowerManager::class.java).isInteractive) return
-        // A bound accessibility service also lets the app start an activity from the background.
-        if (Settings.canDrawOverlays(context) || CopyWatcher.running) {
+        if (CopyWatcher.readForMac()) return
+        if (Settings.canDrawOverlays(context)) {
             // Nobody tapped anything on the phone, so no toast ("Nothing new to send") either.
             runCatching { context.startActivity(ClipHelperActivity.getIntent(context, quiet = true)) }
                 .onFailure { Log.i(Link.TAG, "clipboard request could not take focus: ${it.message}") }
@@ -132,9 +132,12 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
      * The app itself came to the front, which is the one moment Android lets it read the
      * clipboard unasked. Sends what is there unless the Mac already has it; no toast, no
      * notification, because nothing was tapped. False when there was nothing new.
+     * One put there before [since], in wall-clock milliseconds, is not new either.
      */
-    fun sendCurrentClipIfNew(): Boolean {
+    fun sendCurrentClipIfNew(since: Long = 0): Boolean {
         if (!Link.isConnected || !store.syncClipboard) return false
+        // Asked first, on its own: the clip can be large, and taking it may show Android's paste toast.
+        if (since > 0 && (cm.primaryClipDescription?.timestamp ?: 0) in 1..<since) return false
         val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return false
         if (sensitiveBlocked(clip.description)) return false
         val text = clip.text()

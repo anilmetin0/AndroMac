@@ -53,14 +53,19 @@ internal object Remote {
             IrohAndroid.installAndroidContext(context.applicationContext)
             runBlocking {
                 val endpoint = Endpoint.bind(EndpointOptions(preset = presetN0(), secretKey = secret(identity)))
-                val connection = withTimeoutOrNull(DIAL_TIMEOUT_MS) {
-                    runCatching { endpoint.connect(EndpointAddr(EndpointId.fromString(id), mac.relay, emptyList()), ALPN) }.getOrNull()
+                var socket: Socket? = null
+                try {
+                    socket = withTimeoutOrNull(DIAL_TIMEOUT_MS) {
+                        runCatching { endpoint.connect(EndpointAddr(EndpointId.fromString(id), mac.relay, emptyList()), ALPN) }.getOrNull()
+                    }?.let { carry(endpoint, it) }
+                } finally {
+                    // Without a socket nothing holds the endpoint, and one left open keeps its sockets and its relay.
+                    if (socket == null) {
+                        endpoint.shutdown()
+                        endpoint.close()
+                    }
                 }
-                if (connection == null) {
-                    endpoint.shutdown()
-                    endpoint.close()
-                    null
-                } else carry(endpoint, connection)
+                socket
             }
         } catch (e: Exception) {
             Log.i(Link.TAG, "no way in from this network (${e.javaClass.simpleName})")
