@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
@@ -153,8 +154,9 @@ enum class Permission(
         override fun granted(ctx: Context): Boolean =
             ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
 
+        /** AndroMac's own page; Android has it without a public name, and [grant] falls back when it is missing. */
         override fun settingsIntent(ctx: Context): Intent =
-            Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", Uri.parse("package:${ctx.packageName}"))
     },
 
     OVERLAY(R.string.setup_overlay_title, R.string.setup_overlay_note, Kind.OPTIONAL) {
@@ -174,7 +176,7 @@ enum class Permission(
 
         override fun stopped(ctx: Context): Boolean = CopyWatcher.isStuck(ctx)
 
-        override fun settingsIntent(ctx: Context): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        override fun settingsIntent(ctx: Context): Intent = accessibility(ctx)
     };
 
     /** Whether this Android version has the permission at all. */
@@ -221,6 +223,16 @@ enum class Permission(
             return if (n == 0) ctx.getString(R.string.permissions_all_granted)
             else ctx.resources.getQuantityString(R.plurals.permissions_missing, n, n)
         }
+
+        /** The list scrolled to AndroMac, whose line lights up; only system apps may open the page behind it. */
+        fun accessibility(ctx: Context): Intent {
+            val service = ComponentName(ctx, CopyWatcher::class.java).flattenToString()
+            return Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .putExtra(FRAGMENT_KEY, service)
+                .putExtra(":settings:show_fragment_args", Bundle().apply { putString(FRAGMENT_KEY, service) })
+        }
+
+        private const val FRAGMENT_KEY = ":settings:fragment_args_key"
 
         fun appDetails(ctx: Context): Intent =
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))

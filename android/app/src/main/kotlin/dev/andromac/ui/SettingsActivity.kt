@@ -175,6 +175,11 @@ class SettingsActivity : ComponentActivity() {
                             }
                         }
                         item {
+                            NavRow(stringResource(R.string.whats_new), icon = R.drawable.ic_update) {
+                                open(WhatsNewActivity::class.java)
+                            }
+                        }
+                        item {
                             NavRow(stringResource(R.string.report_title), subtitle = stringResource(R.string.settings_report_note), icon = R.drawable.ic_warning) {
                                 open(ReportActivity::class.java)
                             }

@@ -503,6 +503,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "onboardingDone") }
     }
 
+    /// The release whose highlights were shown (`WhatsNewWindow`).
+    var whatsNewSeen: String {
+        get { defaults.string(forKey: "whatsNewSeen") ?? "" }
+        set { write(newValue, "whatsNewSeen") }
+    }
+
     /// Ask the phone for its clipboard when the panel opens. Default ON: it is the only way a copy
     /// made on the phone reaches the Mac without the user tapping something there, and the phone
     /// still answers only when it is unlocked and allowed to (see `ClipboardBridge` on Android).

@@ -29,6 +29,7 @@
 "A new version of AndroMac is available" = "A new version of AndroMac is available";
 "A page you share to this Mac opens in the browser." = "A page you share to this Mac opens in the browser.";
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep.";
+"A trackpad and keyboard for your Mac, once you allow it" = "A trackpad and keyboard for your Mac, once you allow it";
 "About this phone" = "About this phone";
 "Accept" = "Accept";
 "Accept files automatically" = "Accept files automatically";
@@ -45,6 +46,7 @@
 "Allow" = "Allow";
 "Allow access" = "Allow access";
 "Allow AndroMac in System Settings" = "Allow AndroMac in System Settings";
+"Allow control of this Mac" = "Allow control of this Mac";
 "Allow Do Not Disturb access on the phone to silence it" = "Allow Do Not Disturb access on the phone to silence it";
 "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions" = "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions";
 "Allow microphone access in System Settings to use call audio on your Mac" = "Allow microphone access in System Settings to use call audio on your Mac";
@@ -70,6 +72,7 @@
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
 "Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
+"Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth" = "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth";
 "App" = "App";
 "App icon" = "App icon";
 "App notifications" = "App notifications";
@@ -352,6 +355,7 @@
 "not charging" = "not charging";
 "Not connected" = "Not connected";
 "Not connected for calls" = "Not connected for calls";
+"Not in the list? Click Choose App… there and drag this icon into the window that opens." = "Not in the list? Click Choose App… there and drag this icon into the window that opens.";
 "Not installed" = "Not installed";
 "Not Now" = "Not Now";
 "Not paired" = "Not paired";
@@ -406,6 +410,7 @@
 "Open Notification settings" = "Open Notification settings";
 "Open on phone" = "Open on phone";
 "Open Settings" = "Open Settings";
+"Open several side by side. The phone's own screen stays free." = "Open several side by side. The phone's own screen stays free.";
 "Open Tailscale" = "Open Tailscale";
 "Open the form" = "Open the form";
 "Open the form on GitHub" = "Open the form on GitHub";
@@ -419,6 +424,7 @@
 "Options menu" = "Options menu";
 "Orange" = "Orange";
 "Outgoing" = "Outgoing";
+"Override System Protections" = "Override System Protections";
 "Pair" = "Pair";
 "Pair a phone…" = "Pair a phone…";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Pair once on Wi-Fi. The phone then reconnects by itself.";
@@ -437,6 +443,7 @@
 "Permissions" = "Permissions";
 "Phone" = "Phone";
 "Phone and window" = "Phone and window";
+"Phone apps in windows" = "Phone apps in windows";
 "Phone Battery" = "Phone Battery";
 "Phone fully charged" = "Phone fully charged";
 "Phone microphone" = "Phone microphone";
@@ -465,6 +472,7 @@
 "Quietly" = "Quietly";
 "Quit AndroMac" = "Quit AndroMac";
 "Reach this Mac from anywhere" = "Reach this Mac from anywhere";
+"Reach your Mac from other networks without a VPN. Off until you turn it on." = "Reach your Mac from other networks without a VPN. Off until you turn it on.";
 "Read and answer them here, and copy codes with a click" = "Read and answer them here, and copy codes with a click";
 "Read it" = "Read it";
 "Ready" = "Ready";
@@ -517,6 +525,7 @@
 "Search files" = "Search files";
 "Search name or number" = "Search name or number";
 "Security update" = "Security update";
+"See all changes" = "See all changes";
 "See the phone’s screen here, or control this Mac from it" = "See the phone’s screen here, or control this Mac from it";
 "See what’s new" = "See what’s new";
 "See what’s new and install" = "See what’s new and install";
@@ -601,6 +610,7 @@
 "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.";
+"The phone as a remote" = "The phone as a remote";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
 "The phone turns it on here" = "The phone turns it on here";
 "The phones paired with this Mac, at home and away" = "The phones paired with this Mac, at home and away";
@@ -625,6 +635,7 @@
 "This release has no macOS build to install." = "This release has no macOS build to install.";
 "Time remaining" = "Time remaining";
 "Timers, recordings, directions, workouts and deliveries, for as long as they last" = "Timers, recordings, directions, workouts and deliveries, for as long as they last";
+"Timers, routes, deliveries and music appear in the menu bar by themselves" = "Timers, routes, deliveries and music appear in the menu bar by themselves";
 "Title only" = "Title only";
 "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds." = "Title only hides the message. Quietly sends notifications to Notification Center without banners or sounds.";
 "To" = "To";
@@ -691,6 +702,7 @@
 "What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content." = "What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.";
 "What’s new" = "What’s new";
 "What’s new in AndroMac" = "What’s new in AndroMac";
+"What’s new in AndroMac %@" = "What’s new in AndroMac %@";
 "When I copy" = "When I copy";
 "When off, they are only in the panel." = "When off, they are only in the panel.";
 "Which apps, and how much of each" = "Which apps, and how much of each";
@@ -702,5 +714,6 @@
 "You, %@: %@" = "You, %@: %@";
 "Your Android phone on your Mac, end-to-end encrypted" = "Your Android phone on your Mac, end-to-end encrypted";
 "Your own go in the Sounds folder of your Library." = "Your own go in the Sounds folder of your Library.";
+"Your password or Touch ID" = "Your password or Touch ID";
 "Your phone's battery is low" = "Your phone's battery is low";
 "Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";

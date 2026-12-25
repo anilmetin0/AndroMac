@@ -224,6 +224,7 @@ struct MenuPanel: View {
             }
             onScreen = true
             guard !DemoMode.isOn else { return }
+            WhatsNewWindow.showIfDue()
             // Nothing redraws a closed panel when a timed mute ends.
             if muteEnd > 0, !Snooze.active { muteEnd = 0 }
             NotificationMirror.shared.refreshAuthorization()

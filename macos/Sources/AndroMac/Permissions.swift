@@ -185,7 +185,7 @@ struct PermissionList: View {
         ForEach(SystemPermissions.Kind.allCases) { kind in
             PermissionRow(kind: kind, grant: permissions.grant(kind))
         }
-        if showsKeychain { ControlAccess() }
+        ControlAccess()
         if showsKeychain || Store.shared.keychainDenied {
             LabeledContent {
                 if Store.shared.keychainDenied {
@@ -204,8 +204,8 @@ struct PermissionList: View {
     }
 }
 
-/// The access behind the trackpad, the keyboard and Fill code, with the way to it: macOS 27.3 took the
-/// switch away and has a list to add the app from. Settings only; nothing at first launch needs it.
+/// The access behind the trackpad, the keyboard and Fill code. macOS keeps it apart from the others:
+/// it has no prompt, so Allow opens System Settings with a guide beside it.
 struct ControlAccess: View {
     @ObservedObject private var control = MacControl.shared
 
@@ -217,21 +217,6 @@ struct ControlAccess: View {
             SettingLabel(symbol: "cursorarrow.rays", title: String(localized: "Control this Mac"),
                          detail: String(localized: "For the phone’s trackpad and keyboard, and for Fill code"))
         }
-        if !control.trusted {
-            if #available(macOS 27.3, *) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    SettingLabel(symbol: "\(index + 1).circle", title: step)
-                }
-            } else {
-                SettingLabel(symbol: "1.circle", title: String(localized: "Turn AndroMac on in the list that opens"))
-            }
-        }
-    }
-
-    private var steps: [String] {
-        [String(localized: "Click + under the list and choose AndroMac under Recently Requested"),
-         String(localized: "Choose Override System Protections and confirm each line"),
-         String(localized: "Click Allow System & App Protection Override and enter your password")]
     }
 }
 

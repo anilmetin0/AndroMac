@@ -442,6 +442,10 @@ enum DemoMode {
         let state = AppState.shared
         if env["ANDROMAC_DEMO_UPDATE"] == "1" {
             UpdateView(release: UpdateWindow.demoRelease) {}
+        } else if env["ANDROMAC_DEMO_WHATSNEW"] == "1" {
+            WhatsNewView {}
+        } else if let kind = env["ANDROMAC_DEMO_ACCESS"] {
+            AccessGuideView(close: {}, adds: kind == "add")
         } else if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {

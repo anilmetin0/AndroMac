@@ -152,6 +152,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.WhatsNewActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />

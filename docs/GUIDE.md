@@ -385,13 +385,15 @@ Volume and display work right away. The trackpad, the keyboard and the media key
 Screen & control → Trackpad and keyboard** on the Mac and give AndroMac macOS's permission. A phone with that
 access can do what you can at the Mac, so turn it on only for phones you alone use.
 
-**Allow…** on that page asks macOS and opens the right list in System Settings. On macOS 27.3 and later:
+**Allow…** asks macOS, opens the right list in System Settings and shows these steps beside it. The button is on that
+page, in the welcome window and under **Settings → Privacy & permissions**. On macOS 27.3 and later:
 
 1. Click **+** under the list and choose AndroMac under **Recently Requested**.
 2. Choose **Override System Protections** and confirm each line.
 3. Click **Allow System & App Protection Override** and enter your password.
 
-On an older macOS, turn AndroMac on in the list that opens. A permission given before macOS 27.3 stays.
+macOS lists an app under Recently Requested only for a few minutes. If AndroMac is not there, click **Choose App…** and
+drag the icon from the guide into the window that opens. On an older macOS, turn AndroMac on in the list that opens. A permission given before macOS 27.3 stays.
 
 ### Why the phone clipboard is fetched
 

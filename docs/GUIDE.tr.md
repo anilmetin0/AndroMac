@@ -383,14 +383,15 @@ Ses ve ekran hemen çalışır. Trackpad, klavye ve medya tuşları, Mac'te **Ay
 klavye**'yi açıp AndroMac'e macOS iznini verene kadar kapalıdır. Bu izni alan telefon, Mac başında
 senin yapabildiklerini yapabilir. Yalnızca kendi kullandığın telefonlar için aç.
 
-O sayfadaki **İzin Ver…** düğmesi izni macOS'tan ister ve Sistem Ayarları'nda doğru listeyi açar. macOS 27.3 ve
-sonrasında:
+**İzin ver…** düğmesi izni macOS'tan ister, Sistem Ayarları'nda doğru listeyi açar ve bu adımları yanında gösterir.
+Düğme o sayfada, karşılama penceresinde ve **Ayarlar → Gizlilik ve izinler**'de var. macOS 27.3 ve sonrasında:
 
 1. Listenin altındaki **+** düğmesine tıkla, **Son İsteyenler**'den AndroMac'i seç.
 2. **Sistem Korumalarını Geçersiz Kıl**'ı seç ve her satırı onayla.
 3. **Sistem ve Uygulama Korumasını Geçersiz Kılma'ya İzin Ver**'e tıkla ve parolanı gir.
 
-Daha eski macOS'ta açılan listede AndroMac'i aç. macOS 27.3'ten önce verdiğin izin geçerli kalır.
+macOS bir uygulamayı Son İsteyenler'de yalnızca birkaç dakika gösterir. AndroMac orada yoksa **Uygulama Seç…**'e
+tıkla ve rehberdeki simgeyi açılan pencereye sürükle. Daha eski macOS'ta açılan listede AndroMac'i aç. macOS 27.3'ten önce verdiğin izin geçerli kalır.
 
 ### Telefonun panosu neden isteniyor
 
