@@ -66,7 +66,7 @@ class ClipHelperActivity : Activity() {
                 done = true
                 if (intent.getBooleanExtra(EXTRA_QUIET, false)) {
                     // Nothing was tapped, so nothing is shown, and a copy the Mac already has is not sent again.
-                    if (!bridge.sendCurrentClipIfNew()) CopyWatcher.foundNothing()
+                    bridge.sendCurrentClipIfNew()
                     finishWithoutToast()
                 } else {
                     finishQuietly(bridge.sendCurrentClip())

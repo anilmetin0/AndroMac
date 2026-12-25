@@ -36,15 +36,19 @@ import dev.andromac.ui.setup.Permission
  * Notices a copy on the phone so it reaches the Mac without the user asking.
  *
  * Android 10+ still lets no background app read the clipboard, this service included. It only
- * sees that a copy probably happened: a tap on a "Copy" button or a "Copied" toast. Then the invisible [ClipHelperActivity] takes focus for a moment and
- * reads it, the same path the Mac's request uses. A bound accessibility service is allowed to
- * start that activity from the background. It reads no window content (see the config xml).
+ * sees that a copy probably happened: a tap on a "Copy" button or a toast about it. Then a window
+ * of one pixel takes focus for a moment and reads it ([Reader]). It reads no window content (see
+ * the config xml).
  */
 class CopyWatcher : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     /** When a copy was seen with no link up; it is read once the link comes back. 0 when none. */
     @Volatile private var missedAt = 0L
+
+    /** The tap is the sign being read for: an app may still be about to write its copy. */
+    private var tapped = false
+    private var reader: Reader? = null
 
     private val read = Runnable {
         if (!Store(this).syncClipboard) return@Runnable
@@ -56,8 +60,63 @@ class CopyWatcher : AccessibilityService() {
             return@Runnable
         }
         missedAt = 0L
-        runCatching { startActivity(ClipHelperActivity.getIntent(this, quiet = true)) }
+        readNow(if (tapped) WRITE_MS else 0L)
+    }
+
+    /** Reads the clipboard and sends it if it is new; for [wait] ms more when nothing new is there yet. */
+    private fun readNow(wait: Long) {
+        reader?.close()
+        val next = Reader(wait)
+        val params = LayoutParams(
+            1, 1, LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            LayoutParams.FLAG_ALT_FOCUSABLE_IM or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        )
+        runCatching { getSystemService(WindowManager::class.java).addView(next, params) }
+            .onSuccess { reader = next }
             .onFailure { Log.i(Link.TAG, "copy watcher could not take focus: ${it.message}") }
+    }
+
+    /**
+     * Android gives the clipboard to the app whose window has focus. An accessibility service may add
+     * a window of its own, which is quicker than an activity and leaves the app underneath running;
+     * with the flag for it, the keyboard stays open too.
+     */
+    private inner class Reader(private val wait: Long) : View(this), ClipboardManager.OnPrimaryClipChangedListener {
+        /** Right after a tap the clipboard may still hold the copy before this one, which is not what was meant. */
+        private val since = if (wait > 0) System.currentTimeMillis() - TAP_MS else 0L
+        private val clipboard = getSystemService(ClipboardManager::class.java)
+        // View's own postDelayed and removeCallbacks: its `handler` is null until the window is attached.
+        private val giveUp = Runnable { if (hasWindowFocus()) signals.foundNothing(); close() }
+        private var asked = false
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            // Focus never comes while a screen that allows no windows over it is in front.
+            postDelayed(giveUp, FOCUS_MS)
+        }
+
+        override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+            super.onWindowFocusChanged(hasWindowFocus)
+            if (!hasWindowFocus || asked) return
+            asked = true
+            if (sent()) return close()
+            removeCallbacks(giveUp)
+            clipboard.addPrimaryClipChangedListener(this)
+            postDelayed(giveUp, wait)
+        }
+
+        override fun onPrimaryClipChanged() { if (sent()) close() }
+
+        private fun sent() = ClipboardBridge(this@CopyWatcher, Store(this@CopyWatcher)).sendCurrentClipIfNew(since)
+
+        fun close() {
+            if (reader !== this) return
+            reader = null
+            removeCallbacks(giveUp)
+            clipboard.removePrimaryClipChangedListener(this)
+            getSystemService(WindowManager::class.java).removeView(this)
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -65,16 +124,18 @@ class CopyWatcher : AccessibilityService() {
         val click = event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
         val sign = when {
             click -> CopySignals.Sign.TAP
+            event.packageName == ANDROID -> CopySignals.Sign.READER_TOAST
             event.packageName == SYSTEM_UI -> CopySignals.Sign.SYSTEM_TOAST
             else -> CopySignals.Sign.APP_TOAST
         }
         if (!signals.shouldRead(sign, SystemClock.elapsedRealtime(), ClipboardBridge.lastFromMacAt)) return
         // Which signal fired, never what it said or in which app: enough to tell a missed copy from a stray read.
         Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)}")
-        // The app writes the clip right after the tap; a toast already follows the write. A burst
-        // of events is one read. An app that writes later than this is read at its toast.
+        // Android reports a tap once the app has dealt with it, so most copies are there already.
+        // A burst of events is one read.
+        tapped = click
         handler.removeCallbacks(read)
-        handler.postDelayed(read, if (click) 200 else 0)
+        handler.post(read)
     }
 
     private fun looksLikeCopy(event: AccessibilityEvent): Boolean {
@@ -82,21 +143,44 @@ class CopyWatcher : AccessibilityService() {
         // Not Android 13+'s "Copied" overlay: it reports only a bare FrameLayout, and on a Galaxy
         // S24 other SystemUI windows did too, several times an hour, each read taking focus.
         if (!click && event.className?.contains("Toast") != true) return false
+        if (!click && event.packageName == ANDROID) return systemReaders().any { name -> event.text.any { it?.contains(name) == true } }
         // Chrome's toolbar sends the label twice, as text and as description: each is checked alone.
         val words = (event.text.filterNotNull() + listOfNotNull(event.contentDescription)).map { it.toString().lowercase().trim() }
         if (!click) return words.any { copied.containsMatchIn(it) }
         val copyLabel = getString(android.R.string.copy).lowercase()
-        return words.any { isCopyLabel(it) || it == copyLabel }
+        val button = event.className?.let { it.endsWith("Button") || it.endsWith("ImageView") } == true
+        return words.any { isCopyLabel(it, button) || it == copyLabel }
+    }
+
+    private var readers: Pair<LocaleList, List<String>>? = null
+
+    /**
+     * The names of the system's own apps that read every copy in the background. A Galaxy has one, Link to Windows:
+     * Android says "Link to Windows pasted from your clipboard" at once, and SystemUI's "Copied" waits the
+     * 4 seconds that toast is up. An app the user pastes into gets the same words, so the name decides.
+     */
+    private fun systemReaders(): List<String> {
+        if (Build.VERSION.SDK_INT < 33) return emptyList()
+        // Android's words are in the phone's language, which need not be this app's.
+        val language = getSystemService(android.app.LocaleManager::class.java).systemLocales
+        readers?.takeIf { it.first == language }?.let { return it.second }
+        val phone = Configuration().apply { setLocales(language) }
+        return packageManager.getPackagesHoldingPermissions(arrayOf("android.permission.READ_CLIPBOARD_IN_BACKGROUND"), 0)
+            .filter { it.packageName != ANDROID && it.packageName != SYSTEM_UI }
+            .mapNotNull { info ->
+                val app = info.applicationInfo?.takeIf { it.labelRes != 0 } ?: return@mapNotNull null
+                runCatching { packageManager.getResourcesForApplication(app, phone).getString(app.labelRes) }.getOrNull()
+            }.filter { it.isNotBlank() }.also { readers = language to it }
     }
 
     private val onLink: (Link.State) -> Unit = { state ->
         if (state is Link.State.Connected && missedAt != 0L &&
             SystemClock.elapsedRealtime() - missedAt < MISSED_MS
-        ) handler.post(read)
+        ) handler.post { tapped = false; read.run() }
     }
 
     override fun onServiceConnected() {
-        running = true
+        bound = this
         Link.addListener(onLink)
         getSystemService(NotificationManager::class.java).cancel(STUCK_ID)
         LinkService.startIfPaired(this)
@@ -105,7 +189,8 @@ class CopyWatcher : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
-        running = false
+        bound = null
+        reader?.close()
         // Still on in Settings means Android dropped it, not the user: on a Galaxy S24 (Android
         // 17) it unbound this and another sideloaded app's service at once, with no update.
         val app = applicationContext
@@ -118,18 +203,29 @@ class CopyWatcher : AccessibilityService() {
     companion object {
         private val signals = CopySignals()
 
-        /** The read found nothing new. */
-        fun foundNothing() = signals.foundNothing()
+        /** The Mac asked for the clipboard. False while the service is not on. */
+        fun readForMac(): Boolean {
+            val service = bound ?: return false
+            service.handler.post { service.readNow(0L) }
+            return true
+        }
+
+        /** How long an app gets to write its copy after the tap, and Android to give focus. */
+        private const val WRITE_MS = 600L
+        private const val FOCUS_MS = 1_000L
+        /** An app writes its copy before Android reports the tap, by less than this. */
+        private const val TAP_MS = 1_500L
 
         /** A copy missed while offline still goes if the link is back within this. */
         private const val MISSED_MS = 60_000L
         private const val STUCK_ID = 12
         private const val SYSTEM_UI = "com.android.systemui"
+        private const val ANDROID = "android"
+
+        @Volatile private var bound: CopyWatcher? = null
 
         /** True while Android has this service bound in this process. */
-        @Volatile
-        var running = false
-            private set
+        val running get() = bound != null
 
         /**
          * On in Settings but not bound. After an app update a Galaxy S24 (Android 17) left the
@@ -191,13 +287,14 @@ class CopyWatcher : AccessibilityService() {
             Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
                 .contains(ComponentName(ctx, CopyWatcher::class.java).flattenToString())
 
-
         /**
          * A button that copies: "Copy", "Copy link address", "Kodu kopyala", "Copy 123456". Long
          * labels are left out: a clicked list row reports all its text, and a chat message that
-         * mentions copying is not a copy.
+         * mentions copying is not a copy. A [button] may have one: Chrome's reads "Copy link to
+         * webpage", the page's title and its site.
          */
-        internal fun isCopyLabel(label: String): Boolean = label.length <= 40 && copyWord.containsMatchIn(label)
+        internal fun isCopyLabel(label: String, button: Boolean = false): Boolean =
+            (button || label.length <= 40) && copyWord.containsMatchIn(label)
 
         // shortcut: English and Turkish words only, plus the system's own "Copy"; add a locale when someone needs it.
         private val copyWord = Regex("""(?<![\p{L}\d])(copy|kopyala)(?![\p{L}\d])""")
