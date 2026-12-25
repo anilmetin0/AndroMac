@@ -17,9 +17,11 @@ import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.feature.SettingsSync
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.Scene
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.onSharedChange
@@ -47,13 +49,14 @@ class NotificationSettingsActivity : ComponentActivity() {
         onSharedChange(store) { on = mirrored() }
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.notif_title), onBack = ::finish) {
+                item { FeatureIntro(R.drawable.ic_bell, R.string.notif_intro, Scene.BANNER) }
                 item {
                     GroupCard {
                         item { SwitchRow(stringResource(R.string.sync_notifications), on, {
                             SettingsSync.set(store, SharedSetting.NOTIFICATIONS, it)
                             if (it) grant(Permission.NOTIFICATION_ACCESS)
                             on = mirrored()
-                        }, subtitle = stringResource(R.string.home_notifications_note)) }
+                        }) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.sms_access)) }

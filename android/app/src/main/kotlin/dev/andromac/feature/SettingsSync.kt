@@ -49,7 +49,7 @@ object SettingsSync {
         SharedSetting.REMOTE -> Unit           // the Mac opens the way and says where it is
         SharedSetting.MEDIA -> {
             MediaBridge.settingChanged()
-            Link.setState(Link.state)          // the Mac's song in this phone's controls follows the same switch
+            Link.refresh()          // the Mac's song in this phone's controls follows the same switch
         }
         SharedSetting.LIVE -> NotificationRelay.liveChanged()
         SharedSetting.BATTERY -> BatteryReporter.settingChanged()

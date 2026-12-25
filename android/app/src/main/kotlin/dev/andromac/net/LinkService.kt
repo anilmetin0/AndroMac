@@ -706,7 +706,7 @@ class LinkService : Service() {
                 store.keepMacBattery(battery)
                 noteConnected()
             }
-            Protocol.T_MAC_SYSTEM -> Link.macSystem = Protocol.readMacSystem(msg)
+            Protocol.T_MAC_SYSTEM -> Link.heardSystem(Protocol.readMacSystem(msg))
             Protocol.T_PONG -> {
                 Link.pongReceived()
                 NotificationRelay.arrived()

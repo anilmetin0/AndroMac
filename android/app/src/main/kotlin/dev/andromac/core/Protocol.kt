@@ -219,7 +219,23 @@ object Protocol {
     data class MacSong(val title: String, val artist: String, val playing: Boolean, val buttons: Boolean)
 
     /** What Music or Spotify plays on the Mac. [place] only when the Mac can read it, and then it can also move it. */
-    data class MacTrack(val title: String, val artist: String, val playing: Boolean, val place: Place? = null) {
+    data class MacTrack(
+        val title: String, val artist: String, val playing: Boolean, val place: Place? = null,
+        /** The cover, a small JPEG that comes once for each song. */
+        val art: ByteArray? = null,
+        /** How the player goes on after this song; null from a Mac that does not say. */
+        val order: Order? = null,
+    ) {
+        data class Order(val shuffle: Boolean, val repeat: Repeat)
+        enum class Repeat { OFF, ALL, ONE }
+
+        fun sameSong(other: MacTrack) = title == other.title && artist == other.artist
+
+        /** Nothing new to show: [next] is this song going on as it was, give or take the time the message took. */
+        fun goesOn(next: MacTrack, now: Long = clock()) =
+            sameSong(next) && playing == next.playing && art === next.art && order == next.order && place?.dur == next.place?.dur &&
+                kotlin.math.abs((position(now) ?: 0.0) - (next.position(now) ?: 0.0)) < 1.5
+
         /** [pos] of [dur] seconds at [at] on this phone's clock; from there the phone counts on by itself. */
         data class Place(val pos: Double, val dur: Double, val at: Long)
 
@@ -227,10 +243,20 @@ object Protocol {
             place?.run { if (playing) (pos + (now - at) / 1000.0).coerceAtMost(dur) else pos }
 
         fun toggled(now: Long = clock()) = copy(playing = !playing, place = place?.copy(pos = position(now)!!, at = now))
+        /** What a press on [key] will most likely make of it; the Mac's own report replaces it. */
+        fun pressed(key: String) = when (key) {
+            "play" -> toggled()
+            "shuffle" -> copy(order = order?.copy(shuffle = !order.shuffle))
+            "repeat" -> copy(order = order?.copy(repeat = Repeat.entries[(order.repeat.ordinal + 1) % Repeat.entries.size]))
+            else -> this
+        }
         fun movedTo(pos: Double, now: Long = clock()) = copy(place = place?.copy(pos = pos, at = now))
     }
 
     private fun clock() = System.nanoTime() / 1_000_000
+
+    /** 32 KiB as base64 (PROTOCOL §5 `mac_system`). */
+    private const val MAC_ART_MAX = 44_000
 
     fun readMacSystem(message: JSONObject, now: Long = clock()) = MacSystem(
         allowed = message.optBoolean("allowed"),
@@ -243,6 +269,8 @@ object Protocol {
             MacTrack(
                 it.optString("title").take(200), it.optString("artist").take(200), it.optBoolean("playing"),
                 if (pos in 0.0..86_400.0 && dur in 1.0..86_400.0) MacTrack.Place(pos.coerceAtMost(dur), dur, now) else null,
+                it.optString("art").takeIf { art -> art.length in 1..MAC_ART_MAX }?.let { art -> runCatching { java.util.Base64.getDecoder().decode(art) }.getOrNull() },
+                MacTrack.Repeat.entries.find { mode -> mode.name.lowercase() == it.optString("repeat") }?.let { mode -> MacTrack.Order(it.optBoolean("shuffle"), mode) },
             )
         }?.takeIf { it.title.isNotEmpty() },
         // A Mac from before this field took the buttons as media keys, with the trackpad.

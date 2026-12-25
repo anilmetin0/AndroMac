@@ -8,7 +8,9 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
@@ -123,24 +125,28 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     var sliding by remember { mutableStateOf(false) }
     // Where the finger is. [at] follows it a moment later, and moves of one frame added to that lost each other.
     var finger by remember { mutableFloatStateOf(0f) }
-    val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    LaunchedEffect(selected, sliding) { if (!sliding) at.animateTo(selected.toFloat(), spring) }
+    val move = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val touches = remember { List(tabs.size) { MutableInteractionSource() } }
+    val pressed = touches.map { it.collectIsPressedAsState().value }.indexOf(true)
+    // The pill sets out as the finger lands, not when it lifts and the page opens.
+    val goal = if (pressed >= 0) pressed else selected
+    LaunchedEffect(goal, sliding) { if (!sliding) at.animateTo(goal.toFloat(), move) }
     // The place under the pill: its icon fills as the finger passes, before anything opens.
-    val shown = if (sliding) at.value.roundToInt() else selected
+    val shown = if (sliding) finger.roundToInt() else goal
     // A narrow screen or a large display size leaves less than four full places across.
     val room = LocalWindowInfo.current.containerDpSize.width - (AndroMacSpacing.l + INSET) * 2
     val item = if (upright) ITEM else DpSize(minOf(ITEM.width, room / tabs.size), ITEM.height)
     val step = with(LocalDensity.current) { (if (upright) item.height else item.width).toPx() }
+    val insetPx = with(LocalDensity.current) { INSET.toPx() }
     val slide = rememberDraggableState { moved ->
         val before = finger.roundToInt()
         val to = (finger + moved / step).coerceIn(0f, tabs.lastIndex.toFloat())
         finger = to
         if (to.roundToInt() != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        scope.launch { at.snapTo(to) }
+        // A finger that set out from another tab than the pill's is caught up with, not jumped to.
+        scope.launch { at.animateTo(to, spring(stiffness = Spring.StiffnessHigh)) }
     }
-    val touches = remember { List(tabs.size) { MutableInteractionSource() } }
-    val held = touches.map { it.collectIsPressedAsState().value }.any { it }
-    val lift = animateFloatAsState(if (sliding || held || at.isRunning) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "lift")
+    val lift = animateFloatAsState(if (sliding || pressed >= 0 || at.isRunning) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "lift")
     val lens = remember { if (Build.VERSION.SDK_INT >= 33) Lens() else null }
     val mirrored = !upright && LocalLayoutDirection.current == LayoutDirection.Rtl
     val rim = Brush.verticalGradient(listOf(colors.onSurface.copy(alpha = if (dark) 0.22f else 0.10f), colors.onSurface.copy(alpha = 0.06f)))
@@ -169,7 +175,12 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
             .draggable(
                 slide, if (upright) Orientation.Vertical else Orientation.Horizontal,
                 reverseDirection = mirrored,
-                onDragStarted = { finger = at.value; sliding = true },
+                onDragStarted = { from ->
+                    val along = if (upright) from.y else from.x
+                    val place = (along - insetPx) / step - 0.5f
+                    finger = (if (mirrored) tabs.lastIndex - place else place).coerceIn(0f, tabs.lastIndex.toFloat())
+                    sliding = true
+                },
                 onDragStopped = { onSelect(finger.roundToInt()); sliding = false },
             )
             .graphicsLayer {

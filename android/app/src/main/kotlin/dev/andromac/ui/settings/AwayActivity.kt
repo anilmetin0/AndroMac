@@ -26,13 +26,14 @@ import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.feature.SettingsSync
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
-import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.StepRow
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.ValueRow
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.hasVpn
 import dev.andromac.ui.setup.lanIpv4
@@ -72,7 +73,7 @@ class AwayActivity : ComponentActivity() {
         setAndroMacContent {
             val away = state ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.help_away), onBack = ::finish) {
-                item { NoteText(stringResource(R.string.away_intro)) }
+                item { FeatureIntro(R.drawable.ic_away, R.string.away_intro, way = Way.BOTH) }
                 item {
                     GroupCard {
                         item {
@@ -152,11 +153,11 @@ class AwayActivity : ComponentActivity() {
         if (app == null) return view("https://play.google.com/store/apps/details?id=$TAILSCALE")
         // Tailscale's own switch for other apps. It connects if it was set up before; its screen shows the rest.
         sendBroadcast(Intent("$TAILSCALE.CONNECT_VPN").setClassName(TAILSCALE, "$TAILSCALE.IPNReceiver"))
-        val _ = runCatching { startActivity(app) }
+        val _ = openOutside(app)
     }
 
     private fun view(page: String) {
-        val _ = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) }
+        val _ = openOutside(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
     }
 
     override fun onResume() {

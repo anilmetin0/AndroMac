@@ -18,11 +18,13 @@ import dev.andromac.core.Store
 import dev.andromac.feature.CopyWatcher
 import dev.andromac.feature.SettingsSync
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.Permission
 import dev.andromac.ui.theme.setAndroMacContent
@@ -49,9 +51,10 @@ class ClipboardSettingsActivity : ComponentActivity() {
         setAndroMacContent {
             val autoSend = tick.let { autoSendSummary() }
             AndroMacScaffold(stringResource(R.string.clip_title), onBack = ::finish) {
+                item { FeatureIntro(R.drawable.ic_clipboard, R.string.clip_intro, way = Way.BOTH) }
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.sync_clipboard), on, { SettingsSync.set(store, SharedSetting.CLIPBOARD, it) }, subtitle = stringResource(R.string.home_clipboard_note)) }
+                        item { SwitchRow(stringResource(R.string.sync_clipboard), on, { SettingsSync.set(store, SharedSetting.CLIPBOARD, it) }) }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.clip_section_incoming)) }
@@ -67,7 +70,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
                     GroupCard {
                         if (!BuildConfig.FROM_PLAY) item {
                             NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
-                                startActivity(Permission.accessibility(this@ClipboardSettingsActivity))
+                                val _ = openOutside(Permission.accessibility(this@ClipboardSettingsActivity))
                             }
                         }
                         item { SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note), enabled = on) }

@@ -88,6 +88,7 @@ import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
+import dev.andromac.net.LinkService
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.LocalTabBarRoom
 import dev.andromac.ui.components.TileAction
@@ -107,6 +108,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     private var mac by mutableStateOf<Protocol.MacSystem?>(null)
     private var name by mutableStateOf("")
     private var watching = false
+    private var connected by mutableStateOf(false)
     private val listener: (Link.State) -> Unit = { activity.runOnUiThread { linkChanged() } }
 
     private fun send(cmd: String, fill: JSONObject.() -> Unit = {}) {
@@ -140,18 +142,19 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     /** Asks for the Mac's state once per link: a reconnect starts a new session there. */
     private fun linkChanged() {
         paired = store.isPaired
-        val connected = Link.state as? Link.State.Connected
-        if (connected == null) {
+        val link = Link.state as? Link.State.Connected
+        connected = link != null
+        if (link == null) {
             watching = false
             mac = null
             return
         }
-        name = connected.peerName
-        mac = if (watching) Link.macSystem else null
+        name = link.peerName
         if (!watching && Link.macControllable) {
             watching = true
             Link.watchMac(this, true)
         }
+        mac = if (watching) Link.macSystem else null
     }
 
     private val store = Store(activity)
@@ -199,7 +202,10 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             ) {
                 when {
                     !paired -> Notice(stringResource(R.string.state_unpaired), Modifier.weight(1f), button = R.string.pair, onButton = onPair)
-                    state == null -> Notice(stringResource(R.string.control_waiting), Modifier.weight(1f))
+                    !connected -> Notice(stringResource(R.string.state_waiting_mac), Modifier.weight(1f), button = R.string.connection_now) {
+                        LinkService.start(activity, LinkService.ACTION_CONNECT)
+                    }
+                    state == null -> Notice(stringResource(if (Link.macControllable) R.string.control_waiting else R.string.version_mismatch_mac), Modifier.weight(1f))
                     !state.allowed -> Notice(stringResource(R.string.control_off), Modifier.weight(1f), openOnMac = true)
                     // On its side the phone has no height for both: the trackpad beside the controls.
                     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE ->
@@ -322,7 +328,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                     onPlayer = { key ->
                         tick()
                         send("media") { put("key", key) }
-                        if (key == "play" && state.player) expect { copy(track = track?.toggled()) }
+                        if (state.player) expect { copy(track = track?.pressed(key)) }
                     },
                     onSeek = { to ->
                         tick()

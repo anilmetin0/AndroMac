@@ -187,7 +187,8 @@ class ConnectionActivity : ComponentActivity() {
     private fun connectNow() {
         // Connecting again changes nothing while the key is another one; the home screen asks about it.
         if (Link.state is Link.State.KeyChanged) {
-            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_REVIEW, true)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             return
         }
         if (!needsLocalNetwork()) LinkService.start(this, LinkService.ACTION_CONNECT)

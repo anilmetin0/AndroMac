@@ -82,7 +82,7 @@ internal class ClipboardPage(activity: ComponentActivity) : Page(activity) {
         // A list keeps its first row in place, so a copy that arrives would land above the screen's edge.
         val list = rememberLazyListState()
         SideEffect { if (!list.canScrollBackward) list.requestScrollToItem(0) }
-        var confirmClear by remember { mutableStateOf(false) }
+        var confirmClear by rememberSaveable { mutableStateOf(false) }
         if (confirmClear) AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.history_clear_confirm)) },

@@ -15,9 +15,10 @@ import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.feature.SettingsSync
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.theme.setAndroMacContent
 
@@ -34,10 +35,10 @@ class FileSettingsActivity : ComponentActivity() {
         onSharedChange(store) { enabled = store.fileTransfer }
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.file_title), onBack = ::finish) {
-                item { NoteText(stringResource(R.string.file_intro)) }
+                item { FeatureIntro(R.drawable.ic_folder, R.string.file_intro, way = Way.BOTH) }
                 item {
                     GroupCard {
-                        item { SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; SettingsSync.set(store, SharedSetting.FILES, it) }, subtitle = stringResource(R.string.file_enable_note)) }
+                        item { SwitchRow(stringResource(R.string.file_enable), enabled, { enabled = it; SettingsSync.set(store, SharedSetting.FILES, it) }) }
                         item {
                             SwitchRow(
                                 stringResource(R.string.file_auto_accept), auto, { auto = it; store.fileAutoAccept = it },

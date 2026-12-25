@@ -61,9 +61,12 @@ import dev.andromac.feature.CallBridge
 import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
 import dev.andromac.ui.HomeActivity
-import dev.andromac.ui.components.FeatureRow
+import dev.andromac.ui.components.Feature
+import dev.andromac.ui.components.FeatureTour
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.Scene
 import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.settings.HelpActivity
 import dev.andromac.ui.settings.autoInstallUpdates
 import dev.andromac.ui.theme.AndroMacSize
@@ -217,11 +220,11 @@ class OnboardingActivity : ComponentActivity() {
             }
             if (s == Step.WELCOME) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) {
-                    GroupCard {
-                        item { FeatureRow(R.drawable.ic_bell, R.string.onboarding_feature_notifications, R.string.onboarding_feature_notifications_body) }
-                        item { FeatureRow(R.drawable.ic_clipboard, R.string.onboarding_feature_clipboard, R.string.onboarding_feature_clipboard_body) }
-                        item { FeatureRow(R.drawable.ic_call, R.string.onboarding_feature_calls, R.string.onboarding_feature_calls_body) }
-                    }
+                    FeatureTour(listOf(
+                        Feature(R.drawable.ic_bell, R.string.onboarding_feature_notifications, R.string.onboarding_feature_notifications_body, Scene.BANNER),
+                        Feature(R.drawable.ic_clipboard, R.string.onboarding_feature_clipboard, R.string.onboarding_feature_clipboard_body, way = Way.BOTH),
+                        Feature(R.drawable.ic_call, R.string.onboarding_feature_calls, R.string.onboarding_feature_calls_body, Scene.CALL),
+                    ))
                 }
             }
             if (s.kind != null) {

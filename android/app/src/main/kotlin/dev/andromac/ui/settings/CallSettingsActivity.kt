@@ -16,8 +16,10 @@ import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.CallBridge
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.NoteText
+import dev.andromac.ui.components.Scene
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.setup.Permission
@@ -42,6 +44,7 @@ class CallSettingsActivity : ComponentActivity() {
         enabled = store.calls
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.calls_title), onBack = ::finish) {
+                item { FeatureIntro(R.drawable.ic_call, R.string.calls_feature_intro, Scene.CALL) }
                 // Google Play's build has no call log: what is left is Bluetooth, for talking.
                 if (!BuildConfig.FROM_PLAY) item { NoteText(stringResource(R.string.calls_intro)) }
                 if (!BuildConfig.FROM_PLAY) item {

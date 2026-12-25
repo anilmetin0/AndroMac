@@ -196,7 +196,7 @@ class UpdateSettingsActivity : ComponentActivity() {
 
     /** "Check now" works even while the automatic check is off: an explicit tap is consent. */
     private fun check() {
-        if (checking) return
+        if (checking) return refresh()
         checking = true
         refresh()
         runUpdateCheck(store) {
@@ -238,7 +238,7 @@ class UpdateSettingsActivity : ComponentActivity() {
         permissionRefused = false
         if (!Updater.canInstall(this)) {
             awaitingPermission = true
-            startActivity(Updater.installPermissionIntent(this))
+            val _ = openOutside(Updater.installPermissionIntent(this))
             return
         }
         Updater.install(this, release)
@@ -616,5 +616,11 @@ internal val LEAD = Regex("""\*\*(.+?)\*\*""")
 /** The release page, never anything else: [UpdateCheck.parse] already pinned the host. */
 fun Activity.openReleasePage(url: String) {
     if (!url.startsWith("https://github.com/")) return
-    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    val _ = openOutside(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+}
+
+/** A page the user comes back from: a new icon or a held update waits for that, as both close the app. */
+fun Activity.openOutside(page: Intent): Boolean {
+    Updater.holdForResult()
+    return runCatching { startActivity(page) }.onFailure { Updater.holdForResult(false) }.isSuccess
 }

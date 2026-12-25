@@ -151,6 +151,15 @@
     <string name="sync_clipboard">Clipboard</string>
     <string name="sync_notifications">Notifications</string>
     <string name="sync_media">Media</string>
+    <string name="media_volume_note">While a song plays on the Mac</string>
+    <string name="media_volume">Volume buttons change the Mac’s volume</string>
+    <string name="media_mac_song_note">In Android’s media controls, with its buttons</string>
+    <string name="media_mac_song">Show the Mac’s song here</string>
+    <string name="media_share">Share what is playing</string>
+    <string name="media_intro">See what plays on one device and control it from the other</string>
+    <string name="calls_feature_intro">See who is calling on the Mac, answer there and talk through it</string>
+    <string name="clip_intro">What you copy on one device is ready to paste on the other</string>
+    <string name="notif_intro">Your phone’s notifications also appear on the Mac, where you can answer or clear them</string>
 
     <!-- settings entries -->
     <string name="settings_notifications">Notifications</string>
@@ -245,7 +254,7 @@
 
     <string name="settings_files">Files</string>
     <string name="sms_title">Messages</string>
-    <string name="sms_intro">SMS only, no MMS or chat apps.</string>
+    <string name="sms_intro">Read and send your texts from the Mac. SMS only, no MMS or chat apps.</string>
     <string name="sms_enable">Messages on your Mac</string>
     <string name="sms_enable_note">Conversations and replies on the Mac</string>
     <string name="sms_access">Access</string>
@@ -258,9 +267,8 @@
 
     <!-- File transfer screen and notifications -->
     <string name="file_title">Files</string>
-    <string name="file_intro">Files go to Downloads.</string>
+    <string name="file_intro">Send files either way. They arrive in Downloads.</string>
     <string name="file_enable">File transfer</string>
-    <string name="file_enable_note">Send and receive files</string>
     <string name="file_auto_accept">Accept files automatically</string>
     <string name="file_auto_accept_note">Save without asking</string>
     <string name="share_target">Send to Mac</string>
@@ -535,6 +543,8 @@
     <string name="control_unmute">Unmute</string>
     <string name="control_previous">Previous track</string>
     <string name="control_play">Play or pause</string>
+    <string name="control_shuffle">Shuffle</string>
+    <string name="control_repeat">Repeat</string>
     <string name="control_next">Next track</string>
     <string name="control_player">Mac player</string>
     <string name="control_muted">Muted</string>

@@ -20,9 +20,12 @@ import androidx.compose.ui.res.stringResource
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.ui.components.AndroMacScaffold
-import dev.andromac.ui.components.FeatureRow
+import dev.andromac.ui.components.Feature
+import dev.andromac.ui.components.FeatureTour
 import dev.andromac.ui.components.GroupCard
+import dev.andromac.ui.components.Scene
 import dev.andromac.ui.components.SectionHeader
+import dev.andromac.ui.components.Way
 import dev.andromac.ui.components.supportRows
 import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -40,13 +43,13 @@ class WhatsNewActivity : ComponentActivity() {
         setAndroMacContent {
             AndroMacScaffold(stringResource(R.string.whats_new_title, VERSION), onBack = ::finish) {
                 item {
-                    GroupCard {
-                        item { FeatureRow(R.drawable.ic_open, R.string.whats_new_windows, R.string.whats_new_windows_body) }
-                        item { FeatureRow(R.drawable.ic_timer, R.string.whats_new_live, R.string.whats_new_live_body) }
-                        item { FeatureRow(R.drawable.ic_call, R.string.whats_new_calls, R.string.whats_new_calls_body) }
-                        item { FeatureRow(R.drawable.ic_mouse, R.string.whats_new_remote, R.string.whats_new_remote_body) }
-                        item { FeatureRow(R.drawable.ic_away, R.string.whats_new_away, R.string.whats_new_away_body) }
-                    }
+                    FeatureTour(listOf(
+                        Feature(R.drawable.ic_open, R.string.whats_new_windows, R.string.whats_new_windows_body, Scene.WINDOW),
+                        Feature(R.drawable.ic_timer, R.string.whats_new_live, R.string.whats_new_live_body, Scene.LIVE),
+                        Feature(R.drawable.ic_call, R.string.whats_new_calls, R.string.whats_new_calls_body, Scene.CALL),
+                        Feature(R.drawable.ic_mouse, R.string.whats_new_remote, R.string.whats_new_remote_body, Scene.POINTER),
+                        Feature(R.drawable.ic_away, R.string.whats_new_away, R.string.whats_new_away_body, way = Way.BOTH),
+                    ))
                 }
                 item { SectionHeader(stringResource(R.string.support_title)) }
                 item { GroupCard { supportRows(this@WhatsNewActivity) } }
