@@ -4,13 +4,13 @@
 <h1 align="center">AndroMac</h1>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=s%C3%BCr%C3%BCm" alt="sürüm"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanilmetin0.github.io%2FAndroMac%2Fstats.json&query=%24.downloads&style=for-the-badge&label=indirme&color=blue" alt="GitHub indirme sayısı"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=indirme&color=blue" alt="GitHub indirme sayısı"></a>
   <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
   <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
 </p>
-<p align="center">Android bildirimlerini Mac’te yanıtla, dosya paylaş ve telefon ekranını yansıt.</p>
+<p align="center">Android telefonun ve Mac’in, tek ekosistem: bildirimler, mesajlar, aramalar, pano, müzik, dosyalar ve telefon uygulamaları Wi-Fi ile eşit.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -78,7 +78,7 @@ Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, ar
 
 ## Kurulum
 
-Resmî sürümler yalnızca bu depoda ve [anilmetin0.github.io/AndroMac](https://anilmetin0.github.io/AndroMac/tr/) adresinde yayınlanır.
+Resmî sürümler yalnızca bu depoda ve [andromac.dev](https://andromac.dev/tr/) adresinde yayınlanır.
 
 AndroMac biri Mac'te, biri telefonda iki uygulamadan oluşur. Hangisinden istersen başla: Mac,
 telefon uygulaması için bir QR kod gösterir; telefon da Mac uygulamasının adresini gösterir ve
@@ -106,10 +106,10 @@ AndroMac'i Uygulamalar'a sürükle.
 
 ### Android
 
-Android 10 ve üstü. Telefonunun kamerasıyla QR kodunu tara ya da [son APK'yı indir](https://anilmetin0.github.io/AndroMac/apk/).
+Android 10 ve üstü. Telefonunun kamerasıyla QR kodunu tara ya da [son APK'yı indir](https://andromac.dev/apk/).
 AndroMac çok yakında Google Play'de de olacak.
 
-<a href="https://anilmetin0.github.io/AndroMac/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="AndroMac'in son APK'sını indirmek için tara"></a>
+<a href="https://andromac.dev/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="AndroMac'in son APK'sını indirmek için tara"></a>
 
 İndirilen APK'yı aç ve Android sorarsa tarayıcından kuruluma izin ver.
 [Obtainium](https://github.com/ImranR98/Obtainium) da [yayınlar](https://github.com/anilmetin0/AndroMac/releases/latest)

@@ -108,7 +108,7 @@ public struct Release: Equatable, Sendable {
 
     /// What the Mac's QR codes open on the phone: the project's own page, which starts the download of
     /// the current APK. The release page left finding the right file to the user.
-    public static let phoneAppURL = URL(string: "https://anilmetin0.github.io/AndroMac/apk/")!
+    public static let phoneAppURL = URL(string: "https://andromac.dev/apk/")!
 
     /// The page that always points at the current stable build, whatever the version is.
     public static let latestURL = URL(string: "https://github.com/\(repo)/releases/latest")!
@@ -116,7 +116,7 @@ public struct Release: Equatable, Sendable {
     /// The site's page and the changelog in the app's language, or in English when that language has none.
     /// One that gets a page or a CHANGELOG.<code>.md is added here.
     public static func privacyURL(language: String) -> URL {
-        URL(string: "https://anilmetin0.github.io/AndroMac/\(["tr": "gizlilik"][language] ?? "privacy")/")!
+        URL(string: "https://andromac.dev/\(["tr": "gizlilik"][language] ?? "privacy")/")!
     }
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
     public static func changelogURL(language: String) -> URL {

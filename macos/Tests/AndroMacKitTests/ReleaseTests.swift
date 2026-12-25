@@ -14,7 +14,7 @@ struct ReleaseTests {
 
     /// The QR codes encode this and nothing else, so it has to stay on the project's own site.
     @Test func phoneAppURLPointsAtTheProjectsSite() {
-        #expect(Release.phoneAppURL.absoluteString == "https://anilmetin0.github.io/AndroMac/apk/")
+        #expect(Release.phoneAppURL.absoluteString == "https://andromac.dev/apk/")
     }
 
     /// The repository's own releases page: the same rule `parse` enforces for links that arrive over

@@ -99,7 +99,7 @@ private fun Context.networks(match: (NetworkCapabilities) -> Boolean): List<Netw
 }
 
 /** The page that has the Mac app: short enough to type on the Mac. */
-private const val MAC_APP_PAGE = "anilmetin0.github.io/AndroMac"
+private const val MAC_APP_PAGE = "andromac.dev"
 
 /** Sends the page's address to the Mac by whatever the phone has: mail, a note, a message to oneself. */
 private fun Context.shareMacApp() = startActivity(

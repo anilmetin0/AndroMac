@@ -12,7 +12,7 @@ cask "andromac@nightly" do
   url "https://github.com/anilmetin0/AndroMac/releases/download/nightly/AndroMac-nightly-macOS.dmg"
   name "AndroMac Nightly"
   desc "Nightly build of AndroMac, the Android phone companion"
-  homepage "https://github.com/anilmetin0/AndroMac"
+  homepage "https://andromac.dev/"
 
   auto_updates true
   conflicts_with cask: "andromac"
