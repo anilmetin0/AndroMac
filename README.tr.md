@@ -208,10 +208,9 @@ Bu projelere, belirli bir sıra olmadan teşekkürler:
 - [LocalSend](https://github.com/localsend/localsend), önce teklif sonra kabul eden dosya akışı için
 - [Syncthing](https://github.com/syncthing/syncthing), cihaz kimliği ve dosya denetimi yaklaşımı için
 - [Noise Protokol Çerçevesi](https://noiseprotocol.org/), Trevor Perrin; AndroMac'in eşleştirmesi buna dayanır
+- [iroh](https://github.com/n0-computer/iroh), n0; telefonla Mac'i farklı ağlardan bağlar
 - [Shizuku](https://github.com/RikkaApps/Shizuku), Android'in Kablosuz hata ayıklama anahtarını doğrudan açmanın yolunu gösterdiği için
 - [Obtainium](https://github.com/ImranR98/Obtainium) ve [Homebrew](https://brew.sh), mağaza dışında kurmayı ve güncellemeyi kolaylaştırdıkları için
-- [nsozturk](https://github.com/nsozturk), fikirleri 2.0'da Canlı Etkinliklere, kod doldurmaya ve birkaç özelliğe daha dönüştüğü için
-- AndroMac'i deneyen, sorun bildiren ve kullanan herkese
 
 ## Ticari markalar
 

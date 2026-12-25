@@ -85,14 +85,15 @@ adımda bırakır; atladığın izinler Ayarlar'da durur.
 Mac'te ekranın ortasında bir karşılama penceresi açılır. Uygulamayı telefona indiren bir QR koduyla
 başlar, sonra sırasıyla **Erişime izin ver**
 (Bildirimler, Yerel Ağ, aramalar için Bluetooth ve Mikrofon),
-**Telefonunu bağla**, **Aramalar Mac'te** ve bir özet gelir. macOS bu sayfadan önce bir şey sormaz: alttaki
+**Tercihlerin** (her yerden erişim, oturum açınca başlama, otomatik güncelleme), **Telefonunu bağla**,
+**Aramalar Mac'te** ve bir özet gelir. macOS bu sayfadan önce bir şey sormaz: alttaki
 **İzin ver** soruları sırayla getirir, satırdaki yalnızca o izni ister ya da ilgili Sistem Ayarları
 bölmesini açar. Yeniden açmak için Ayarlar → Genel →
 **Kurulum rehberi**.
 
 Telefonda kurulum bir karşılamayla başlar, sonra **Gerekli izinler**, **Bağlantı açık kalsın** ve **İsteğe
 bağlı** (aramalar, SMS, son aramalar ve kişiler, Rahatsız Etmeyin erişimi, Diğer uygulamaların üzerinde
-göster, Erişilebilirlik) gelir, en sonda **Mac'ine bağlan** var. **İzin ver** sayfadaki izinleri sırayla ister,
+göster, Erişilebilirlik) ve **Tercihlerin** gelir, en sonda **Mac'ine bağlan** var. **İzin ver** sayfadaki izinleri sırayla ister,
 bitince sonraki sayfaya geçer; bir ayar ekranından açmadan dönersen orada durur. Tüm izinleri verilmiş bir adım atlanır. Yeniden açmak için
 Ayarlar → Yardım ve hakkında → **Kurulum rehberi**.
 
@@ -140,8 +141,8 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 ### Evden uzaktayken
 
-Önce aynı Wi-Fi ağında eşleştir. Sonra Mac’te **Ayarlar → Telefonlar → Evden uzaktayken → Bu Mac’e her yerden
-ulaş**’ı aç ve telefon evde bir kez bağlansın. Bundan sonra telefon mobil veride ya da başka bir Wi-Fi’da Mac’i
+Önce aynı Wi-Fi ağında eşleştir. Sonra her yerden erişimi aç ve telefon evde bir kez bağlansın: Mac’te
+**Ayarlar → Telefonlar → Evden uzaktayken** altında ya da telefonda. Öteki cihaz da aynı ayara geçer. Bundan sonra telefon mobil veride ya da başka bir Wi-Fi’da Mac’i
 bulur. Bunun için macOS 14.5 ya da üstü ve 64 bit işlemcili bir telefon gerekir;
 telefonların neredeyse hepsi öyledir.
 
@@ -201,17 +202,17 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 
 | Özellik | Yön | Ne yapar |
 |---|---|---|
-| Pil | Telefondan Mac'e | Seviye, şarj durumu ve sıcaklık. Menü çubuğunda isteğe bağlı yüzde; seviye Ayarlar → Telefonlar'da seçtiğin eşiğin altına düşünce bir uyarı. |
+| Pil | Telefondan Mac'e | Seviye, şarj durumu, kalan süre ve sıcaklık. Telefon uzaktayken son seviye ve sürenin geri kalanı görünmeye devam eder. Menü çubuğunda isteğe bağlı yüzde; seviye Ayarlar → Telefonlar'da seçtiğin eşiğin altına düşünce bir uyarı. |
 | Pano | Mac'ten telefona | Kopyaladıkça gider (Pano sayfasındaki ayarlar düğmesi) ya da pano geçmişindeki Telefona gönder ile elle. Telefon arka planda panoya yazamıyorsa Panoya kopyala düğmeli bir bildirim gösterir. Parola yöneticisinin gizli işaretlediği metin hiç gönderilmez. |
 | Pano | Telefondan Mac'e | Paneli açtığında Mac ister. Telefonda AndroMac'i açtığında da gider. Kendin göndermek için Hızlı Ayarlar karesi, bildirimdeki düğme ve paylaşım menüsü var. Paylaşım menüsünden gönderdiğin bağlantı Mac'in tarayıcısında da açılır; bunu Pano sayfasının ayarlarından kapatabilirsin. Bkz. [neden böyle çalışıyor](#telefonun-panosu-neden-isteniyor). |
 | Pano geçmişi | Mac | İki taraftan son 50 kayıt. Arama, tıklayınca kopyalama, sağ tıkla telefona geri gönderme. × ya da sola kaydırma bir kaydı temizler. |
 | Bildirimler | Telefondan Mac'e | Uygulamanın kendi simgesiyle Bildirim Merkezi'ne düşer. Yanıt dahil eylemlerini Mac'ten kullanabilirsin. Telefonda temizlediğin Mac'te de temizlenir; Mac'te temizlediğin telefonda kalır. |
-| Ana anahtarlar | İki yön | Bildirimler, pano, medya, Canlı Etkinlikler ve telefonun pili hangi cihazda açılıp kapatılırsa ötekinde de değişir; öteki o an bağlı değilse bağlanınca. İkinci bir telefon ya da Mac eşleşince her cihaz kendi ayarını korur. |
+| Ana anahtarlar | İki yön | Bildirimler, pano, medya, Canlı Etkinlikler, telefonun pili, dosyalar ve her yerden erişim hangi cihazda açılıp kapatılırsa ötekinde de değişir; öteki o an bağlı değilse bağlanınca. İkinci bir telefon ya da Mac eşleşince her cihaz kendi ayarını korur. |
 | Uygulama başına ayar | İki yön | Tamamı, Yalnız uygulama adı ya da Hiçbir şey; iki cihazdan da ayarlanır. Yalnız uygulama adı, bildirim geldiğini gösterir; başlık ve metin telefonda kalır. Uygulamanın çaldığı parça Mac'te yalnızca Tamamı seçiliyken görünür. |
 | Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
 | Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. İstersen bildirimler yalnızca telefon kilitliyken gönderilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
-| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalınan bölümünde de görünür; çalarken ve duraklattıktan sonra bir dakika boyunca Denetim Merkezi ve medya tuşları onu kontrol eder. Ayarlar → Canlı Etkinlikler'den kapatabilirsin. |
+| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalınan bölümünde de görünür; çalarken ve duraklattıktan sonra bir dakika boyunca Denetim Merkezi ve medya tuşları onu kontrol eder. Mac'te Müzik ya da Spotify'da çalan şarkı da telefonun kendi medya denetimlerinde aynı düğmelerle ve süresiyle görünür. Ayarlar → Canlı Etkinlikler'den kapatabilirsin. |
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
 | Aramalar | İki yönlü | Mac penceresinin Aramalar sayfasında (⌘⇧K) son aramalar, kişiler ve tuş takımı. Son 200 arama, en çok 5.000 kişi. Telefonda Ayarlar → Aramalar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Telefon denetimleri | Mac'ten telefona | Panelden zil modu (zil, titreşim, sessiz) ve medya ses düzeyi, bir de test bildirimi. Sessize almak telefonda Rahatsız Etmeyin erişimi ister. |
@@ -221,7 +222,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Birden fazla Mac | Telefon | Telefon birden fazla Mac'i hatırlar. Ağ değişince kendiliğinden, istersen Ayarlar → Bağlantı'dan geçiş yapar. |
 | Doğrulama kodları | Mac | Bildirimde tek kullanımlık kod varsa Mac bildiriminde **Kodu doldur** düğmesi çıkar, panel de kod için bir kopyalama düğmesi gösterir. **Bildirimdeki düğme** Seçenekler menüsüne ayarlıysa bildirimde **Kodu kopyala** da olur. Kodu doldur, kodu imlecin bulunduğu alana yazar. [Trackpad ve klavyeyle](#maci-telefondan-kontrol-etme) aynı macOS iznini ister; izin verene kadar kod kopyalanır ve AndroMac izne giden yolu gösterir. Düğmeye basmadan önce kodun yazılacağı alana tıkla. Kodun yanında kod, şifre, OTP ya da code gibi bir sözcük olmalı. Kopyalanan kodlar pano geçmişine girmez. |
 | Pil araç takımı | Mac | Masaüstüne sağ tıkla, **Araç Takımlarını Düzenle**'yi seç ve AndroMac'i ara. En çok dört eşleşmiş telefonun pilini, şarj olurken ne zaman dolacağını, bağlı değilse en son ne zaman görüldüğünü gösterir. Büyük boyda her zaman, orta boyda en çok iki telefon varken sayfalara kısayollar da olur; zildeki nokta yeni bildirim demektir. Saydam cam görünüm için Sistem Ayarları → Görünüş'te simge ve araç takımı stilini **Saydam** yap (macOS 26 ve sonrası). |
-| Mac widget'ı | Telefon | Ana ekrana basılı tut, **Widget'lar**'ı seç ve AndroMac'i ara. **Mac** adını, pilini ve çalan parçayı gösterir; pano, dosya ve kumanda düğmeleri vardır. **Mac pili** pili halka olarak gösterir. Boyutunu değiştirmek için widget'a basılı tut: en küçüğü yalnız halkadır, yaklaşık iki satır yükseklikten sonra **Mac** şarkıyı ve düğmelerini de gösterir. |
+| Mac widget'ı | Telefon | Ana ekrana basılı tut, **Widget'lar**'ı seç ve AndroMac'i ara. **Mac** adını, pilini (Mac uzaktayken son bilineni) ve çalan parçayı gösterir; pano, dosya ve kumanda düğmeleri vardır. **Mac pili** pili halka olarak gösterir. Boyutunu değiştirmek için widget'a basılı tut: en küçüğü yalnız halkadır, yaklaşık iki satır yükseklikten sonra **Mac** şarkıyı ve düğmelerini de gösterir. |
 | Ölçümler | Mac | Saatlik mesaj, trafik, yeniden bağlanma ve en sık mesaj tipleri. |
 | Telefon uygulamaları | Telefondan Mac'e | Telefondaki bir uygulama, kendi penceresinde. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Ekran yansıtma | Telefondan Mac'e | Telefonun ekranı bir pencerede; fare, klavye ve sesle. Kablosuz hata ayıklama ya da USB üzerinden. Bkz. [Ekran yansıtma](#ekran-yansıtma). |

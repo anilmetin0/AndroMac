@@ -448,6 +448,8 @@ jobs:
           section() { awk -v v="$2" '/^## /{p = ($2 == v)} p && !/^## /' "$1" | sed -e '1{/^$/d;}'; }
           # Release notes render every newline as a line break, so the 100-column wrapping of
           # the changelog is joined back into one line per paragraph and list item.
+          # Pictures go in <sub>, whose lines the update windows of 1.x leave out, at this version's own files.
+          pictures() { sed -E "s#^(!\[.*/AndroMac/)main(/.*\))\$#<sub>\1v${VERSION}\2</sub>#"; }
           unwrap() { awk '
             { q = ""; b = $0; if (b ~ /^>/) { q = ">"; sub(/^> ?/, "", b) } }
             b ~ /^```/ { fence = !fence }
@@ -477,9 +479,9 @@ jobs:
                 for (g = 1; g <= 2; g++) if (out[g] != "") printf "### %s\n\n%s\n", name[g], out[g] }'
           }
           if [ "$CHANNEL" = "stable" ]; then
-            en="$(section CHANGELOG.md "$VERSION" | unwrap)"
+            en="$(section CHANGELOG.md "$VERSION" | unwrap | pictures)"
             [ -n "$en" ] || { echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1; }
-            tr="$(section CHANGELOG.tr.md "$VERSION" | unwrap)"
+            tr="$(section CHANGELOG.tr.md "$VERSION" | unwrap | pictures)"
             [ -n "$tr" ] || { echo "::error::CHANGELOG.tr.md has no '## $VERSION' section"; exit 1; }
           fi
           {
@@ -488,7 +490,6 @@ jobs:
               # **Install:** or <sub>, so their update windows show the notes alone.
               files="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/AndroMac-${VERSION}"
               echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew and first steps](https://github.com/${GITHUB_REPOSITORY}#install)"; echo
-              echo "<sub><img src=\"https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/v${VERSION}/docs/images/macos-apps-en.webp\" width=\"720\" alt=\"The phone's apps in the AndroMac window on the Mac\"></sub>"; echo
               echo "## What's new"; echo; echo "$en"; echo
               # Folded on the page; an app in Turkish shows this block instead of the English one.
               echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo
