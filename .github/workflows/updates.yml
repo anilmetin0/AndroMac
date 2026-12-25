@@ -51,40 +51,67 @@ jobs:
 
           The pinned version and hash in macos/scripts/fetch-scrcpy.sh and licenses/THIRD-PARTY-NOTICES.md are updated. The build checks the hash again when it downloads the bundle."
 
+  # Two jobs: the first runs cargo in iroh's own source tree, which may bring settings that start programs
+  # of its choice. So it has no token that can write, and hands over nothing but a patch.
   iroh:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The next step reads iroh's own source tree, so it runs without a token in reach.
           persist-credentials: false
       - name: Take the latest release
         id: bump
         run: |
           scripts/bump-iroh.sh
           if ! git diff --quiet; then
-            version="$(sed -nE 's|.*iroh-ffi/releases/download/v([0-9.]+)/.*|\1|p' macos/Package.swift)"
-            echo "version=$version" >> "$GITHUB_OUTPUT"
+            git diff --binary > "$RUNNER_TEMP/iroh.patch"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      - if: steps.bump.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iroh-patch
+          path: ${{ runner.temp }}/iroh.patch
+          retention-days: 1
+
+  iroh-pull-request:
+    needs: iroh
+    if: needs.iroh.outputs.changed == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: iroh-patch
+          path: ${{ runner.temp }}
       - name: Open a pull request
-        if: steps.bump.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.bump.outputs.version }}
         run: |
+          git apply --index "$RUNNER_TEMP/iroh.patch"
+          # Only the files the script writes, and none of them made, removed or turned into something else.
+          allowed='^(macos/Package\.swift|macos/Sources/IrohLib/IrohLib\.swift|android/app/build\.gradle\.kts|licenses/THIRD-PARTY-(IROH\.txt|NOTICES\.md))$'
+          if git diff --cached --name-only | grep -vE "$allowed" || [[ -n "$(git diff --cached --summary)" ]]; then
+            echo "::error::The patch changes more than iroh's version."
+            exit 1
+          fi
+          VERSION="$(sed -nE 's|.*iroh-ffi/releases/download/v([0-9.]+)/.*|\1|p' macos/Package.swift)"
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]
           branch="iroh-$VERSION"
           if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]]; then
             exit 0
           fi
-          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git commit -am "build: iroh $VERSION in both apps"
+          git commit -m "build: iroh $VERSION in both apps"
           # The branch may be left over from a closed pull request: the push below has to know what is there.
           git fetch --quiet origin "+refs/heads/$branch:refs/remotes/origin/$branch" || true
           git push --force-with-lease origin "$branch"
