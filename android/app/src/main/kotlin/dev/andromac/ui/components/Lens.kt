@@ -6,11 +6,15 @@ package dev.andromac.ui.components
 
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
+import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 
 /**
  * A drop of glass over the [TabBar] while its pill moves or is held: the icons under it are a little
@@ -47,5 +51,57 @@ class Lens {
         shader.setFloatUniform("extent", pill.width / 2, pill.height / 2)
         shader.setFloatUniform("lift", lift)
         return RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+    }
+}
+
+/**
+ * The sheet of glass the [TabBar] lies on: the page behind it blurred and a little more colourful, bent
+ * along the edge as in a thick pane, with light on the two edges that face it. What is behind is kept
+ * dark enough, or light enough, for the labels to be read over a white or a black picture.
+ */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+class Pane {
+    private val shader = RuntimeShader(
+        """
+        uniform shader content;
+        uniform float2 size;
+        uniform float band;
+        uniform float dark;
+        layout(color) uniform half4 tint;
+
+        half4 main(float2 at) {
+            float2 middle = size * 0.5;
+            float2 p = at - middle;
+            float r = min(middle.x, middle.y);
+            float2 q = p - clamp(p, -(middle - r), middle - r);
+            float depth = r - length(q);
+            float2 face = q / max(length(q), 0.001);
+            float rim = 1.0 - smoothstep(0.0, band, depth);
+            half3 color = content.eval(at - face * rim * rim * band * 1.6).rgb;
+            half level = dot(color, half3(0.2126, 0.7152, 0.0722));
+            color = clamp(mix(half3(level), color, 1.5), 0.0, 1.0);
+            if (dark > 0.5) color *= min(1.0, 0.4 / max(level, 0.001));
+            else color = mix(color, half3(1.0), clamp((0.72 - level) / max(1.0 - level, 0.001), 0.0, 1.0));
+            color = mix(color, tint.rgb, tint.a);
+            float light = pow(1.0 - smoothstep(0.0, band * 0.3, depth), 2.0) * pow(abs(dot(face, float2(0.5, 0.866))), 2.0);
+            return half4(min(color + half3(light * (dark > 0.5 ? 0.28 : 0.5)), half3(1.0)), 1.0);
+        }
+        """,
+    )
+    private var made: Triple<Size, Color, Float>? = null
+    private var effect: androidx.compose.ui.graphics.RenderEffect? = null
+
+    /** [dp] is one dp in pixels. Built again only for another size or theme. */
+    fun effect(size: Size, tint: Color, dp: Float): androidx.compose.ui.graphics.RenderEffect {
+        val key = Triple(size, tint, dp)
+        effect?.takeIf { made == key }?.let { return it }
+        shader.setFloatUniform("size", size.width, size.height)
+        shader.setFloatUniform("band", 12 * dp)
+        shader.setFloatUniform("dark", if (tint.luminance() < 0.5f) 1f else 0f)
+        shader.setColorUniform("tint", tint.toArgb())
+        val blur = RenderEffect.createBlurEffect(14 * dp, 14 * dp, Shader.TileMode.CLAMP)
+        made = key
+        return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"), blur)
+            .asComposeRenderEffect().also { effect = it }
     }
 }

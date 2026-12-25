@@ -381,7 +381,7 @@ class Store(context: Context) {
     val sharesSettings: Boolean get() = savedMacs.size == 1
 
     fun shared(setting: SharedSetting) =
-        SettingState(prefs.getBoolean(setting.pref, true), prefs.getLong(setting.pref + CHANGED, 0))
+        SettingState(prefs.getBoolean(setting.pref, setting.byDefault), prefs.getLong(setting.pref + CHANGED, 0))
 
     /** Through `SettingsSync`, which also applies the change and tells the Mac. */
     fun setShared(setting: SharedSetting, state: SettingState) =
@@ -403,15 +403,31 @@ class Store(context: Context) {
         get() = prefs.getString(K_WIDGET_PREVIEWS, null)
         set(v) = prefs.edit().putString(K_WIDGET_PREVIEWS, v).apply()
 
-    fun macBatteryLabel(state: Link.State.Connected, includeName: Boolean = true): String? {
-        val battery = state.macBattery?.takeIf { showMacBattery } ?: return null
+    /** The active Mac's battery when it was last here, for while it is away. */
+    fun keepMacBattery(battery: Protocol.MacBattery) {
+        val key = activeMacKey ?: return
+        prefs.edit().putString(K_MAC_BATTERY, battery.json().put("mac", key).put("at", System.currentTimeMillis()).toString()).apply()
+    }
+
+    /** The Mac's battery now, or what it had last. Null with it switched off. */
+    fun macBattery(state: Link.State): Protocol.MacBattery? {
+        if (!showMacBattery) return null
+        if (state is Link.State.Connected) return state.macBattery
+        val kept = prefs.getString(K_MAC_BATTERY, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        if (kept.optString("mac") != activeMacKey) return null
+        return Protocol.readMacBattery(kept)?.aged(System.currentTimeMillis() - kept.optLong("at"))
+    }
+
+    fun macBatteryLabel(state: Link.State, includeName: Boolean = true): String? {
+        val battery = macBattery(state) ?: return null
+        val name = (state as? Link.State.Connected)?.peerName
         val locale = app.resources.configuration.locales[0]
         val time = battery.minutesLeft?.let { minutes ->
             val parts = listOf(Measure(minutes / 60, MeasureUnit.HOUR), Measure(minutes % 60, MeasureUnit.MINUTE)).filter { it.number != 0 }
             MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT).formatMeasures(*parts.toTypedArray())
         }
         val charging = time?.let { app.getString(R.string.mac_battery_full_in, it) } ?: app.getString(R.string.mac_battery_charging)
-        val label = battery.label(state.peerName.takeIf { includeName }, locale, charging, app.getString(R.string.mac_battery_plugged_in))
+        val label = battery.label(name.takeIf { includeName }, locale, charging, app.getString(R.string.mac_battery_plugged_in))
         return if (time != null && !battery.onAC) "$label · ${app.getString(R.string.mac_battery_left, time)}" else label
     }
 
@@ -589,6 +605,9 @@ class Store(context: Context) {
         get() = prefs.getLong(K_AUTO_CONNECT_CHANGED, 0)
         set(v) = prefs.edit().putLong(K_AUTO_CONNECT_CHANGED, v).apply()
 
+    /** Where the Mac is found from another network, while that is on. With several Macs the switch is only theirs. */
+    val remoteMac: Protocol.Remote? get() = activeMac?.remote?.takeIf { !sharesSettings || shared(SharedSetting.REMOTE).on }
+
     /** This phone's iroh key as hex, kept so that a link at home does not load iroh to say it. */
     var remoteId: String?
         get() = prefs.getString(K_REMOTE_ID, null)
@@ -597,9 +616,7 @@ class Store(context: Context) {
     // --- file transfer ---
 
     /** Accept `file_offer` from the Mac and show the share-sheet target. Default ON. */
-    var fileTransfer: Boolean
-        get() = prefs.getBoolean(K_FILE_TRANSFER, true)
-        set(v) = prefs.edit().putBoolean(K_FILE_TRANSFER, v).apply()
+    val fileTransfer: Boolean get() = shared(SharedSetting.FILES).on
 
     /**
      * Skip the Accept/Decline notification. Default ON. Only the pinned Mac can reach the
@@ -776,7 +793,8 @@ class Store(context: Context) {
         const val K_SAVED_MACS = "saved_macs"
         const val K_PREVIOUS_MAC = "previous_mac"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
-        const val K_WIDGET_PREVIEWS = "widget_previews"
+        private const val K_MAC_BATTERY = "mac_battery"
+        private const val K_WIDGET_PREVIEWS = "widget_previews"
         const val K_THEME = "theme"
         const val K_BLOCKED = "blocked_apps"
         const val K_SEEN = "seen_apps"
@@ -808,7 +826,6 @@ class Store(context: Context) {
         const val K_WHATS_NEW_SEEN = "whats_new_seen"
         const val K_REMOTE_ID = "remote_id"
         const val K_AUTO_CONNECT_CHANGED = "auto_connect_changed"
-        const val K_FILE_TRANSFER = "file_transfer"
         const val K_FILE_AUTO_ACCEPT = "file_auto_accept"
         const val K_SMS = "sms"
         const val K_CALLS = "calls"

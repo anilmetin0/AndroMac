@@ -90,6 +90,7 @@ android {
         jniLibs.excludes += listOf("lib/armeabi-v7a/libiroh_ffi.so", "lib/x86_64/libiroh_ffi.so")
         // Compressed in the APK: a download from GitHub is a third of the size. Play compresses its own.
         jniLibs.useLegacyPackaging = !play
+        dex.useLegacyPackaging = !play
     }
 
     buildFeatures {
@@ -103,18 +104,26 @@ android {
 // the Mac app does in Contents/Resources/Licenses.
 abstract class LicenseAssets : DefaultTask() {
     @get:InputFiles abstract val texts: ConfigurableFileCollection
+    @get:InputFiles abstract val pictures: ConfigurableFileCollection
     @get:OutputDirectory abstract val output: DirectoryProperty
 
-    @TaskAction fun copy() = texts.forEach { it.copyTo(output.file("licenses/${it.nameWithoutExtension}.txt").get().asFile, overwrite = true) }
+    @TaskAction fun copy() {
+        texts.forEach { it.copyTo(output.file("licenses/${it.nameWithoutExtension}.txt").get().asFile, overwrite = true) }
+        pictures.forEach { it.copyTo(output.file("changes/${it.name}").get().asFile, overwrite = true) }
+    }
 }
 
+val changelogs = rootDir.parentFile.listFiles { it.name.startsWith("CHANGELOG") }!!.toList()
 val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
     texts.from(
         rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
         listOf("THIRD-PARTY-NOTICES.md", "THIRD-PARTY-IROH.txt", "Apache-2.0.txt").map { rootDir.resolveSibling("licenses/$it") },
         // For the Changes page.
-        rootDir.parentFile.listFiles { it.name.startsWith("CHANGELOG") }!!,
+        changelogs,
     )
+    // The pictures it shows, so that nothing is fetched for them.
+    pictures.from(changelogs.flatMap { Regex("""/docs/images/([\w-]+\.webp)\)""").findAll(it.readText()).map { m -> m.groupValues[1] } }.distinct()
+        .map { rootDir.resolveSibling("docs/images/$it") })
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }
 

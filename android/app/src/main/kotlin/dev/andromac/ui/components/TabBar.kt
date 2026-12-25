@@ -116,7 +116,8 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     val blur = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Zero) }
     val glass = Build.VERSION.SDK_INT >= 31
-    val tint = colors.surfaceContainerHigh.copy(alpha = if (!glass) 1f else if (dark) 0.72f else 0.78f)
+    val pane = remember { if (Build.VERSION.SDK_INT >= 33) Pane() else null }
+    val tint = colors.surfaceContainerHigh.copy(alpha = if (!glass) 1f else if (pane != null) { if (dark) 0.5f else 0.55f } else if (dark) 0.72f else 0.78f)
     val scope = rememberCoroutineScope()
     val at = remember { Animatable(selected.toFloat()) }
     var sliding by remember { mutableStateOf(false) }
@@ -143,19 +144,25 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     val lens = remember { if (Build.VERSION.SDK_INT >= 33) Lens() else null }
     val mirrored = !upright && LocalLayoutDirection.current == LayoutDirection.Rtl
     val rim = Brush.verticalGradient(listOf(colors.onSurface.copy(alpha = if (dark) 0.22f else 0.10f), colors.onSurface.copy(alpha = 0.06f)))
+    val edge = Brush.verticalGradient(listOf(colors.onSurface.copy(alpha = if (dark) 0.16f else 0.02f), colors.onSurface.copy(alpha = 0.04f)))
     Box(
         modifier
+            .graphicsLayer {
+                scaleX = 1f + 0.015f * lift.value
+                scaleY = 1f + 0.04f * lift.value
+            }
             .shadow(10.dp, CircleShape, ambientColor = colors.scrim.copy(alpha = 0.4f), spotColor = colors.scrim.copy(alpha = 0.4f))
             .clip(CircleShape)
             .onGloballyPositioned { origin = it.positionInRoot() }
             .drawBehind {
                 if (glass) {
                     val radius = 24.dp.toPx()
-                    blur.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
+                    blur.renderEffect = if (Build.VERSION.SDK_INT >= 33 && pane != null) pane.effect(size, tint, 1.dp.toPx())
+                    else BlurEffect(radius, radius, TileMode.Clamp)
                     blur.record { translate(-origin.x, -origin.y) { drawLayer(behind) } }
                     drawLayer(blur)
                 }
-                drawRect(tint)
+                if (pane == null) drawRect(tint)
             }
             .border(1.dp, rim, CircleShape)
             // A finger between two tabs is the bar's too, not the row's underneath.
@@ -185,7 +192,7 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                 scaleX = grown(lift.value, at.velocity, !upright)
                 scaleY = grown(lift.value, at.velocity, upright)
                 alpha = 1f - 0.35f * lift.value
-            }.background(colors.secondaryContainer, CircleShape),
+            }.background(colors.secondaryContainer.copy(alpha = if (pane != null) 0.86f else 1f), CircleShape).border(1.dp, edge, CircleShape),
         )
         val items = @Composable {
             tabs.forEachIndexed { index, tab ->

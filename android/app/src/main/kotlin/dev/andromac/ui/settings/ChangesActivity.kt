@@ -4,23 +4,33 @@
 
 package dev.andromac.ui.settings
 
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -81,13 +91,39 @@ class ChangesActivity : ComponentActivity() {
                     if (open) items(release.lines.size, key = { "${release.name} $it" }, contentType = { release.lines[it].take(1) }) { at ->
                         val line = release.lines[at]
                         when {
-                            line.startsWith("#") -> SectionHeader(line.trimStart('#').trim(), Modifier.animateItem().padding(bottom = AndroMacSpacing.xs))
+                            line.startsWith("#") -> Heading(line.trimStart('#').trim(), Modifier.animateItem())
+                            line.startsWith("![") -> Picture(line, Modifier.animateItem())
                             line.startsWith("- ") -> Change(line, release.place(at), Modifier.animateItem())
                             else -> NoteText(notesText(line).text, Modifier.animateItem().padding(top = AndroMacSpacing.m))
                         }
                     }
                 }
             }
+        }
+    }
+
+    /** The heading, with a sign for the ones every release uses. */
+    @Composable
+    private fun Heading(text: String, modifier: Modifier) = Row(
+        modifier.padding(start = AndroMacSpacing.inCard, top = AndroMacSpacing.l, bottom = AndroMacSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+    ) {
+        HEADINGS.entries.firstOrNull { text in it.value }?.let {
+            Icon(painterResource(it.key), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+        Text(text, Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+    }
+
+    /** "![What it shows](https://…/apps-en.webp)", from the copy in the APK. */
+    @Composable
+    private fun Picture(line: String, modifier: Modifier) {
+        val (label, name) = PICTURE.matchEntire(line)?.destructured ?: return
+        val picture by produceState<ImageBitmap?>(null, name) {
+            value = withContext(Dispatchers.IO) { runCatching { assets.open("changes/$name").use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull() }
+        }
+        Surface(modifier.fillMaxWidth().padding(vertical = AndroMacSpacing.xs), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            // Its place is kept, so that the page does not move when it comes.
+            Box(Modifier.aspectRatio(1.6f)) { picture?.let { Image(it, label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } }
         }
     }
 
@@ -121,7 +157,20 @@ class ChangesActivity : ComponentActivity() {
             if (name == "Unreleased") getString(R.string.changes_next) else name,
             date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(resources.configuration.locales[0])),
             // Older entries are hard-wrapped.
-            body.replace(Regex("""\n *(?=[^\s#*-])"""), " ").lines().map { it.trim() }.filter { it.isNotEmpty() },
+            body.replace(Regex("""\n *(?=[^\s#*!-])"""), " ").lines().map { it.trim() }.filter { it.isNotEmpty() },
         )
     }
 }
+
+private val PICTURE = Regex("""!\[([^]]*)]\(\S*/([\w-]+\.webp)\)""")
+
+/** The headings every release uses. */
+private val HEADINGS = mapOf(
+    R.drawable.ic_star to setOf("Highlights", "Öne çıkanlar"),
+    R.drawable.ic_laptop to setOf("On the Mac", "Mac'te"),
+    R.drawable.ic_phone to setOf("On the phone", "Telefonda"),
+    R.drawable.ic_tune to setOf("Both", "İkisinde de"),
+    R.drawable.ic_timer to setOf("Faster", "Daha hızlı"),
+    R.drawable.ic_info to setOf("Changed", "Değişenler"),
+    R.drawable.ic_check to setOf("Fixed", "Düzeltilenler"),
+)

@@ -65,6 +65,14 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <style name="WidgetPreviewButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/widget_action</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">@color/am_primary</item>
+    </style>
     <style name="WidgetLabel" parent="WidgetName">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">12sp</item>

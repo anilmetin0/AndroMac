@@ -178,6 +178,9 @@ object Protocol {
             .put("on_ac", onAC)
             .apply { if (minutesLeft != null) put("minutes_left", minutesLeft) }
 
+        /** [ago] ms later, with what is left of the estimate; none once it has run out, as nobody knows what came after. */
+        fun aged(ago: Long) = copy(minutesLeft = minutesLeft?.let { it - maxOf(0, ago) / 60_000 }?.takeIf { it > 0 }?.toInt())
+
         fun label(name: String?, locale: Locale, chargingLabel: String, pluggedInLabel: String): String {
             val percent = NumberFormat.getPercentInstance(locale).format(level / 100.0)
             val power = when {
@@ -206,6 +209,8 @@ object Protocol {
         val allowed: Boolean, val pointer: Boolean, val volume: Int?, val muted: Boolean, val track: MacTrack?,
         /** The player's buttons work from here; or [ask], they do once someone at the Mac allows it. */
         val player: Boolean, val ask: Boolean,
+        /** The trackpad is switched on there and waits for macOS's own permission. */
+        val pointerAsk: Boolean = false,
     ) {
         /** The part a widget shows: the same at every volume and every second of the song. */
         val song: MacSong? get() = track?.takeIf { allowed }?.let { MacSong(it.title, it.artist, it.playing, player) }
@@ -243,6 +248,7 @@ object Protocol {
         // A Mac from before this field took the buttons as media keys, with the trackpad.
         player = message.optBoolean("player", message.optBoolean("pointer")),
         ask = message.optBoolean("ask"),
+        pointerAsk = message.optBoolean("pointer_ask"),
     )
 
     fun macControl(cmd: String) = JSONObject().put("t", T_MAC_CONTROL).put("cmd", cmd)

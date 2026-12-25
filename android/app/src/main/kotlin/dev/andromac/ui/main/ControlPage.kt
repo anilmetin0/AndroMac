@@ -234,8 +234,8 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     private fun PadOrNotice(state: Protocol.MacSystem, modifier: Modifier) {
         if (state.pointer) Pad(modifier)
         else Notice(
-            stringResource(R.string.control_trackpad_off), modifier,
-            note = stringResource(R.string.control_trackpad_off_note), openOnMac = true,
+            stringResource(if (state.pointerAsk) R.string.control_trackpad_ask else R.string.control_trackpad_off), modifier,
+            note = stringResource(if (state.pointerAsk) R.string.control_trackpad_ask_note else R.string.control_trackpad_off_note), openOnMac = true,
         )
     }
 

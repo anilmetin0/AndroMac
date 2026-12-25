@@ -86,4 +86,18 @@ class MacBatteryTest {
         for (bad in listOf(""""playing":true""", """"pos":10""", """"pos":-1,"dur":200""", """"pos":0,"dur":0""", """"pos":"x","dur":200""", """"pos":0,"dur":1e9"""))
             assertNull(track(bad).place)
     }
+
+    /** The Mac's `KeptBatteryTests` checks the same rule. */
+    @Test fun `an estimate runs on while the Mac is away and ends`() {
+        val kept = Protocol.MacBattery(64, charging = false, onAC = false, minutesLeft = 90)
+        assertEquals(60, kept.aged(30 * 60_000L).minutesLeft)
+        assertNull(kept.aged(90 * 60_000L).minutesLeft)
+        assertEquals(90, kept.aged(-1).minutesLeft)
+        assertNull(kept.aged(Long.MAX_VALUE).minutesLeft)
+    }
+
+    @Test fun `the Mac says when only its own permission is missing`() {
+        assertEquals(true, Protocol.readMacSystem(JSONObject("""{"allowed":true,"pointer_ask":true}""")).pointerAsk)
+        assertEquals(false, Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).pointerAsk)
+    }
 }
