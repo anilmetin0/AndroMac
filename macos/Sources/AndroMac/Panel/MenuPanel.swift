@@ -188,9 +188,10 @@ struct MenuPanel: View {
             PanelAnchor(box: panelAnchor).frame(width: 0, height: 0)
         }
         .onReceive(NotificationCenter.default.publisher(for: AppState.closePanel)) { _ in
-            // A MenuBarExtra window is owned by AppKit, outside SwiftUI's dismiss presentation.
+            // A MenuBarExtra window is owned by AppKit, outside SwiftUI's dismiss presentation. Closed
+            // by itself, its icon stayed pressed and the next click on it did nothing.
             if let window = panelAnchor.view?.window, !window.styleMask.contains(.titled) {
-                window.close()
+                if let button = AppDelegate.statusButton, button.state == .on { button.performClick(nil) } else { window.close() }
             } else {
                 dismiss()
             }
