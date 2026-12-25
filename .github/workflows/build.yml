@@ -20,7 +20,7 @@
 #     v<VERSION>. The asset names never change, so the andromac@nightly cask has one URL. A stable
 #     release refreshes it with its own build, so nightly is always the newest build there is.
 #     A nightly is built after its version, so its title has none; the hidden last line has it.
-# The apps report version <VERSION>, build = run number (the Android versionCode), commit sha.
+# The apps report version <VERSION>, build = run number + 100 (the Android versionCode), commit sha.
 #
 # See docs/RELEASING.md for the whole picture.
 name: build
@@ -102,7 +102,8 @@ jobs:
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$version'"; exit 1; }
-          build="$GITHUB_RUN_NUMBER"; commit="${GITHUB_SHA::7}"
+          # Ahead of the numbers the test builds of 2.0 were installed with: Android refuses an older one.
+          build="$((GITHUB_RUN_NUMBER + 100))"; commit="${GITHUB_SHA::7}"
           current="$(git rev-parse -q --verify "refs/tags/v$version^{commit}" 2>/dev/null || true)"
           if [[ "$ON_MAIN" != "true" ]]; then
             channel=none
