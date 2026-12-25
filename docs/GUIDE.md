@@ -88,14 +88,15 @@ the permissions you skipped stay in Settings.
 On the Mac, a welcome window opens in the middle of the screen. It starts with a QR code
 that downloads the app on the phone, then goes through **Allow access**
 (Notifications, Local Network, and Bluetooth and Microphone for calls),
-**Connect your phone**, **Calls on your Mac** and a summary. macOS asks nothing before that page: **Allow**
+**Your choices** (remote access, opening at login, automatic updates), **Connect your phone**,
+**Calls on your Mac** and a summary. macOS asks nothing before that page: **Allow**
 at the bottom goes through its questions one after another, and the one on a row asks for that row or
 opens the matching System Settings pane. Open it again with Settings →
 General → **Setup guide**.
 
 On the phone, the setup goes through a welcome, **Required permissions**, **Stay connected** and
 **Optional** (calls, SMS, recent calls and contacts, Do Not Disturb access, Display over other apps,
-Accessibility), then **Connect to your Mac**. **Allow** asks for a page's permissions one after another and
+Accessibility), then **Your choices** and **Connect to your Mac**. **Allow** asks for a page's permissions one after another and
 turns the page when they are done; come back from a settings screen without turning it on and it stops there. A step whose permissions are all granted is skipped. Open it again with Settings →
 Help & about → **Setup guide**.
 
@@ -143,8 +144,8 @@ click **Pair**.
 
 ### Away from home
 
-Pair on the same Wi-Fi first. Then, on the Mac, turn on **Settings → Phones → Away from home → Reach this Mac
-from anywhere** and let the phone connect once at home. From then on it finds the Mac on mobile data or any
+Pair on the same Wi-Fi first. Then turn on remote access and let the phone connect once at home: on the Mac under
+**Settings → Phones → Away from home**, or on the phone. The other device follows. From then on it finds the Mac on mobile data or any
 other Wi-Fi. This needs macOS 14.5 or later and a phone with a 64-bit processor,
 as nearly all have.
 
@@ -204,17 +205,17 @@ To stop using a phone with this Mac, forget it in Settings → Phones.
 
 | Feature | Direction | What it does |
 |---|---|---|
-| Battery | Phone to Mac | Level, charging state and temperature. Optional percentage in the menu bar, and a warning when the level drops below the threshold you set in Settings → Phones. |
+| Battery | Phone to Mac | Level, charging state, time left and temperature. While the phone is away the last level stays, with what is left of the time. Optional percentage in the menu bar, and a warning when the level drops below the threshold you set in Settings → Phones. |
 | Clipboard | Mac to phone | Sent as you copy (the settings button on the Clipboard page), or by hand with Send to phone in the clipboard history. If the phone cannot write to the clipboard in the background, it shows a notification with a Copy to clipboard button. Text that a password manager marks as hidden is never sent. |
 | Clipboard | Phone to Mac | The Mac asks for it when you open the panel. The phone also sends it whenever you open AndroMac on the phone. You can send it yourself with the Quick Settings tile, the notification button, or the share sheet. A link you share from the share sheet also opens in the Mac's browser; turn that off in the settings of the Clipboard page. See [why it works this way](#why-the-phone-clipboard-is-fetched). |
 | Clipboard history | Mac | The last 50 entries from both sides. Search, click to copy, right-click to send back to the phone. × or a swipe to the left clears an entry. |
 | Notifications | Phone to Mac | They show up in Notification Center with the app's own icon. You can use their actions, including inline reply, from the Mac. Clearing one on the phone clears it on the Mac; clearing it on the Mac leaves it on the phone. |
-| Main switches | Both ways | Notifications, clipboard, media, Live Activities and the phone's battery are switched on or off for both at once, on whichever device you do it, also while the other is away. With a second phone or Mac paired, each keeps its own switches. |
+| Main switches | Both ways | Notifications, clipboard, media, Live Activities, the phone's battery, files and remote access are switched on or off for both at once, on whichever device you do it, also while the other is away. With a second phone or Mac paired, each keeps its own switches. |
 | Per-app setting | Both ways | Everything, App name only, or Nothing, set from either device. App name only shows that something came; the title and the text stay on the phone. What an app plays shows on the Mac only on Everything. |
 | Live Activities | Phone to Mac | Timers, directions and deliveries under way on the phone, in the menu bar for as long as they last. See [Live Activities](#live-activities). |
 | Filtering | Phone | Group summaries, other ongoing notifications and silent ones are skipped. Mirroring can be limited to when the phone is locked. |
 | Notification history | Mac | The last 200 entries, searchable, kept only on the Mac. |
-| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays and for a minute after a pause. Turn that off under Settings → Live Activities. |
+| Media | Both ways | Title, artist and app of what is playing on the phone, with previous, play/pause and next on the Mac. It is also in the Mac's own Now Playing, so Control Center and the media keys control it while it plays and for a minute after a pause. A song from Music or Spotify on the Mac shows in the phone's own media controls, with the same buttons and its position. Turn that off under Settings → Live Activities. |
 | Find my phone | Mac to phone | The phone rings at alarm volume and vibrates for up to 30 seconds. Found it, a second press, or the timeout stops it. |
 | Calls | Both ways | Recent calls, contacts and a keypad on the Calls page of the Mac's window (⌘⇧K). The last 200 calls and up to 5,000 contacts. Off until you turn it on in the phone's Settings → Calls. Nothing is stored on the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Phone controls | Mac to phone | Ringer (ring, vibrate, silent) and media volume from the panel, plus a test notification. Silencing needs Do Not Disturb access on the phone. |
@@ -224,7 +225,7 @@ To stop using a phone with this Mac, forget it in Settings → Phones.
 | Several Macs | Phone | A phone can remember more than one Mac. It switches by itself between networks, or in Settings → Connection. |
 | Verification codes | Mac | When a notification contains a one-time code, the Mac notification gets a **Fill code** button, and the panel shows a copy button for it. With **Button on a banner** set to the Options menu, the notification has **Copy code** too. Fill code types the code into the field you are in. It needs the same macOS permission as the [trackpad and keyboard](#control-the-mac-from-the-phone); until you allow that, the code is copied and AndroMac shows you the way to the permission. Click into the field before you press the button. A code needs a word such as code, OTP, kod or şifre near it. Copied codes do not go into the clipboard history. |
 | Battery widget | Mac | Right-click the desktop, choose **Edit Widgets** and search for AndroMac. It shows up to four paired phones with their battery, the time until full while charging, and when a phone that is away was last here. The large size always has shortcuts to the pages, the medium one with up to two phones; a dot on the bell means new notifications. For the clear glass look, set the icon and widget style to **Clear** in System Settings → Appearance (macOS 26 and later). |
-| Mac widget | Phone | Hold the home screen, choose **Widgets** and search for AndroMac. **Mac** shows its name, battery and what it plays, with buttons for the clipboard, files and the remote. **Mac battery** shows the battery as a ring. Hold a widget to resize it: the smallest is only the ring, and from a height of about two rows **Mac** also shows the song with its buttons. |
+| Mac widget | Phone | Hold the home screen, choose **Widgets** and search for AndroMac. **Mac** shows its name, battery (the last one while the Mac is away) and what it plays, with buttons for the clipboard, files and the remote. **Mac battery** shows the battery as a ring. Hold a widget to resize it: the smallest is only the ring, and from a height of about two rows **Mac** also shows the song with its buttons. |
 | Metrics | Mac | Messages per hour, traffic, reconnects and the most common message types. |
 | Phone apps | Phone to Mac | A phone app in its own window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | Screen mirroring | Phone to Mac | The phone's screen in a window, with mouse, keyboard and sound, over Wireless debugging or USB. See [Screen mirroring](#screen-mirroring). |

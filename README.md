@@ -206,10 +206,9 @@ Thanks to these projects, in no particular order:
 - [LocalSend](https://github.com/localsend/localsend) for the offer-then-accept file flow
 - [Syncthing](https://github.com/syncthing/syncthing) for its approach to device IDs and file checks
 - [The Noise Protocol Framework](https://noiseprotocol.org/) by Trevor Perrin, which AndroMac's pairing is based on
+- [iroh](https://github.com/n0-computer/iroh) by n0, which connects the phone and the Mac from different networks
 - [Shizuku](https://github.com/RikkaApps/Shizuku) for showing how to open Android's Wireless debugging switch directly
 - [Obtainium](https://github.com/ImranR98/Obtainium) and [Homebrew](https://brew.sh), which make installing and updating outside the stores easy
-- [nsozturk](https://github.com/nsozturk), whose ideas became Live Activities, code filling and several more features in 2.0
-- Everyone who tests AndroMac, reports problems and uses it
 
 ## Trademarks
 

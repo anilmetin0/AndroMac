@@ -341,7 +341,8 @@ the link was down stays as it is on the other side.
 ### `settings`, bidirectional
 ```json
 {"t":"settings","notifications":{"on":false,"ts":1766650000000},"clipboard":{"on":true,"ts":0},
- "media":{"on":true,"ts":0},"live":{"on":true,"ts":0},"battery":{"on":true,"ts":0}}
+ "media":{"on":true,"ts":0},"live":{"on":true,"ts":0},"battery":{"on":true,"ts":0},
+ "files":{"on":true,"ts":0},"remote":{"on":false,"ts":0}}
 ```
 The switches both apps have, so that one moved on the phone moves on the Mac too, and the other way
 round. `ts` is when the user last moved it, in ms, and 0 if never. Each side sends all of them after
@@ -350,6 +351,9 @@ its hello and whenever one moves, and never as an answer.
 For each switch the higher `ts` counts, and with equal ones off does: a switch that is off on either
 side already kept the thing from showing. A switch moved by hand gets a `ts` above the one it had, even
 if this device's clock is behind the other's. An entry that is missing or malformed is skipped.
+
+`remote` is remote access (§7), the only one that is off until somebody turns it on. A Mac below macOS
+14.5 has none and leaves the entry out.
 
 Only a phone and a Mac that have no other partner do this: each sends and applies `settings` only while
 exactly one device is paired with it. With a second one, switching something off for one would silence
@@ -789,13 +793,16 @@ Automation is not allowed, `media` is sent as a media key while **Trackpad and k
 ### `mac_system`, macOS → Android
 ```json
 {"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,"player":true,"ask":false,
- "track":{"title":"Song","artist":"Artist","playing":true,"pos":42.5,"dur":212}}
+ "pointer_ask":false,"track":{"title":"Song","artist":"Artist","playing":true,"pos":42.5,"dur":212}}
 ```
 The answer to `watch`, and again on every change until `watch` is off or the session ends. With `song` true
-in the `watch`, only a change of the song counts, and `volume`, `pos` and `dur` are missing: the phone's
-widget asks this way while its screen is on. `volume` is also missing for an output that has none, such as
+in the `watch`, only a change of the song counts and `volume` is missing: the phone's widget and its
+media controls ask this way while its screen is on. `volume` is also missing for an output that has none, such as
 a display over HDMI. `track` is what Music or Spotify plays, and is missing for other players, which do
 not announce it.
+
+`pointer_ask` says that **Trackpad and keyboard** is on and macOS has not allowed it yet, so that the
+phone can say what is left to do.
 
 `player` says that `media` works, `ask` that macOS would still ask for it on the Mac. A Mac from before
 these two fields sends neither; its `pointer` then stands for `player`. `pos` and `dur` are seconds and
@@ -1048,7 +1055,7 @@ These rules are part of the protocol, and both implementations must follow them:
 
 ## 7. From another network
 
-Off by default; the switch is on the Mac (macOS 14.5 or later) and needs no VPN. The Mac then runs an
+Off by default. The switch is on both devices (§5 `settings`), and the Mac needs macOS 14.5 or later. No VPN is needed. The Mac then runs an
 [iroh](https://github.com/n0-computer/iroh) endpoint with the ALPN `andromac/1`. iroh finds a direct path
 between two devices behind their routers, and falls back to a relay.
 
