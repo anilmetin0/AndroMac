@@ -10,6 +10,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
@@ -47,6 +48,14 @@ object BluetoothPair {
     fun granted(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 31 ||
             ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
+    /** The address of the paired Mac, by its name when more than one computer is paired. */
+    @SuppressLint("MissingPermission")      // asked first, in [granted]
+    fun bondedMac(ctx: Context, name: String?): String? {
+        val computers = runCatching { ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices }.getOrNull().orEmpty()
+            .filter { it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER }
+        return (computers.firstOrNull { it.name == name } ?: computers.singleOrNull())?.address
+    }
 
     /** Called from LinkService's read thread. [macName] is the paired Mac, shown on the notification. */
     @SuppressLint("MissingPermission")      // asked first, in [granted]

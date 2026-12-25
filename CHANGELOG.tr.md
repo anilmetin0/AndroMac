@@ -81,6 +81,8 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Telefonda kopyaladıkların, saniyeler arayla kopyalasan da panel açılmadan Mac'e ulaşır. Windows Bağlantısı olan Samsung telefonlarda artık dört saniye beklemez.
 - Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür, yeniden bağlanınca düğmelerini korur.
 - Bültenler, fiyatlar, kart ve sipariş numaraları artık doğrulama kodu sayılmıyor.
+- Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
+- AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
 - Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanır.
 - Büyük dosya yavaş ağda bağlantıyı koparmaz, bekleyen dosyalar yeniden başlatmadan sonra da gider, bozulan ya da gönderilemeyen dosya bildirilir.
 - APFS olmayan harici disklere dosya alınabilir; Fotoğraflar'dan, Mail'den ya da tarayıcıdan sürüklenen dosyalar gönderilebilir.
