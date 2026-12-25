@@ -49,10 +49,12 @@ struct NotificationActions: View {
     }
 
     /// In the window they go once the phone no longer has the notification, as in the panel: a button
-    /// that cannot work is only grey. Not while one is in use.
+    /// that cannot work is only grey. Not while one is in use. What can still be done is to open its app.
     var body: some View {
         if lines != nil || available || sending || sentIndex != nil || replying != nil || failed {
             buttons.padding(.top, lines == nil ? Theme.Space.tight : 0)
+        } else {
+            OpenAppButton(entry: entry).padding(.top, Theme.Space.tight)
         }
     }
 

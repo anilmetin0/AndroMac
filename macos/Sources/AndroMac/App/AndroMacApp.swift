@@ -94,6 +94,7 @@ struct AndroMacApp: App {
 private struct PhoneCommands: View {
     @EnvironmentObject private var state: AppState
     @ObservedObject private var mirror = ScreenMirror.shared
+    private let shared = SharedSettings.shared
 
     var body: some View {
         let live = state.focusedDevice
@@ -168,6 +169,9 @@ private struct PhoneCommands: View {
                 if let id { state.connect(id) }
             }
             .disabled(id.map(state.connecting.contains) != false)
+        }
+        if Store.shared.sharesSettings {
+            Toggle("Connect automatically", systemImage: "arrow.triangle.2.circlepath", isOn: shared.binding(.autoConnect))
         }
         Button("Phone Settings…", systemImage: "gearshape") { state.showMainWindow(.setting(.devices)) }
     }

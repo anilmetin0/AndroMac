@@ -239,6 +239,21 @@ private struct HandedText: View {
     }
 }
 
+/// The notification's app in its own window, while the phone is on this network.
+struct OpenAppButton: View {
+    let entry: NotificationHistory.Entry
+    @ObservedObject private var state = AppState.shared
+
+    var body: some View {
+        if let app = PhoneApp(pkg: entry.pkg, label: entry.app),
+           let phone = state.devices.first(where: { $0.id == entry.peer }), !phone.remote {
+            Button("Open in window") { PhoneApps.open(app, on: phone, fromMenu: true) }
+                .cardAction()
+                .help("Open \(entry.app) in a window")
+        }
+    }
+}
+
 struct OpenLinkButton: View {
     let url: URL
 
