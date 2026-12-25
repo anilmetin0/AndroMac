@@ -148,15 +148,15 @@
 
         <!-- The setup flow: once on first launch, then from Settings. -->
         <activity
-            android:name=".ui.OnboardingActivity"
+            android:name=".ui.setup.OnboardingActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.WhatsNewActivity"
+            android:name=".ui.setup.WhatsNewActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ui.SettingsActivity"
+            android:name=".ui.settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
 
@@ -166,42 +166,42 @@
             android:label="@string/history_title" />
 
         <activity
-            android:name=".ui.HelpActivity"
+            android:name=".ui.settings.HelpActivity"
             android:exported="false"
             android:label="@string/help_title" />
 
         <activity
-            android:name=".ui.ReportActivity"
+            android:name=".ui.settings.ReportActivity"
             android:exported="false"
             android:label="@string/report_title" />
 
         <activity
-            android:name=".ui.LicensesActivity"
+            android:name=".ui.settings.LicensesActivity"
             android:exported="false"
             android:label="@string/licenses_title" />
 
         <activity
-            android:name=".ui.NotificationSettingsActivity"
+            android:name=".ui.settings.NotificationSettingsActivity"
             android:exported="false"
             android:label="@string/notif_title" />
 
         <activity
-            android:name=".ui.ClipboardSettingsActivity"
+            android:name=".ui.settings.ClipboardSettingsActivity"
             android:exported="false"
             android:label="@string/clip_title" />
 
         <activity
-            android:name=".ui.UpdateSettingsActivity"
+            android:name=".ui.settings.UpdateSettingsActivity"
             android:exported="false"
             android:label="@string/update_title" />
 
         <activity
-            android:name=".ui.AppsActivity"
+            android:name=".ui.settings.AppsActivity"
             android:exported="false"
             android:label="@string/apps_title" />
 
         <activity
-            android:name=".ui.FileSettingsActivity"
+            android:name=".ui.settings.FileSettingsActivity"
             android:exported="false"
             android:label="@string/file_title" />
 
@@ -212,27 +212,27 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ui.AwayActivity"
+            android:name=".ui.settings.AwayActivity"
             android:exported="false"
             android:label="@string/help_away" />
 
         <activity
-            android:name=".ui.SmsSettingsActivity"
+            android:name=".ui.settings.SmsSettingsActivity"
             android:exported="false"
             android:label="@string/sms_title" />
 
         <activity
-            android:name=".ui.CallSettingsActivity"
+            android:name=".ui.settings.CallSettingsActivity"
             android:exported="false"
             android:label="@string/calls_title" />
 
         <activity
-            android:name=".ui.PermissionsActivity"
+            android:name=".ui.settings.PermissionsActivity"
             android:exported="false"
             android:label="@string/permissions_title" />
 
         <activity
-            android:name=".ui.ConnectionActivity"
+            android:name=".ui.setup.ConnectionActivity"
             android:exported="false"
             android:label="@string/connection_title" />
 
@@ -268,7 +268,7 @@
         </activity>
 
         <activity
-            android:name=".ui.BluetoothPairActivity"
+            android:name=".ui.setup.BluetoothPairActivity"
             android:exported="false"
             android:theme="@style/TransparentTheme"
             android:excludeFromRecents="true"

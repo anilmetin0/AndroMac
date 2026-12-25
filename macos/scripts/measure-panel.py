@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 SCALE = 2.0
-SPEC = {  # measured from Control Center on macOS 27 (images/95.png), in pt
+SPEC = {  # measured from Control Center on macOS 27, in pt
     "module": (62.5, 1.0),
     "gap": (13.5, 1.0),
     "track": (138.5, 1.5),  # two modules and the gap between them
@@ -60,7 +60,7 @@ def modules(lum, x0, x1, bg, threshold=3):
 def corner(lum, a, w, bg):
     """pt from a module's top (row a, where its straight top edge starts) down its right edge until
     the outline, the darkest pixel of the row in the panel's right sixth, is within 1 px of where
-    it ends up. On 95.png, with each module's top found the same way: Display 19, Sound 22.5,
+    it ends up. On that picture, with each module's top found the same way: Display 19, Sound 22.5,
     Wi-Fi 24.5. Not on the media module: its artwork has no outline to follow."""
     x0 = int(w * 0.83)
     edges = []

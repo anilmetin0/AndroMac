@@ -60,6 +60,7 @@ import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.components.Segment
 import dev.andromac.ui.components.SegmentRow
+import dev.andromac.ui.settings.ago
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 

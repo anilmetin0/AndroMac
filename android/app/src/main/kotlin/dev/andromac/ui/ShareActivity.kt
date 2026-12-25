@@ -39,6 +39,7 @@ import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.SharePreview
 import dev.andromac.net.LinkService
+import dev.andromac.ui.setup.GuardApproval
 import dev.andromac.ui.theme.AndroMacTheme
 import kotlinx.coroutines.delay
 

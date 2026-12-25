@@ -29,6 +29,8 @@ kotlin {
         "dev/andromac/core/ContinuousCorner.kt",
         // Which signs of a copy are worth reading the clipboard for.
         "dev/andromac/core/CopySignals.kt",
+        // Which device's change to a shared switch counts.
+        "dev/andromac/core/SharedSetting.kt",
         // The trackpad's gesture rules.
         "dev/andromac/core/TouchPad.kt",
         // Notification picture rules: size, format choice, change detection.

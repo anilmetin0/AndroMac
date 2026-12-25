@@ -13,7 +13,6 @@ import android.widget.Toast
 import dev.andromac.R
 import dev.andromac.core.Store
 import dev.andromac.feature.ClipboardBridge
-import dev.andromac.feature.CopyWatcher
 
 // The share-sheet target used to live here as ClipActivity; it is now ShareActivity, which
 // handles both text (→ clipboard) and files (→ FileTransfer). The clipboard read/write modes

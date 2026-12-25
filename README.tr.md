@@ -140,7 +140,7 @@ android/gradlew -p android :app:assembleDebug     # → APK
 ```
 
 Xcode 27 ya da sonrası, JDK 25 ve platform 37'li Android SDK gerekir. Araç zincirinin tamamı, testler ve
-değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de.
+değişiklik kuralları [CONTRIBUTING.md](docs/CONTRIBUTING.md)'de.
 
 | Klasör | İçinde ne var |
 | --- | --- |
@@ -148,9 +148,10 @@ değişiklik kuralları [CONTRIBUTING.md](CONTRIBUTING.md)'de.
 | [`android/`](android) | Android uygulaması ve testleri, Kotlin ile |
 | [`docs/`](docs) | [rehber](docs/GUIDE.tr.md), [ağ protokolü](docs/PROTOCOL.md), [pil kuralları](docs/ENERGY.md) ve [yayınlama adımları](docs/RELEASING.md) |
 | [`scripts/`](scripts) | imzalama, çeviri ve iki uygulamanın aynı protokolü konuştuğunu sınayan denetimler |
+| [`licenses/`](licenses) | iki uygulamanın içinde gelenler ve lisans metinleri |
 | [`Casks/`](Casks) | Homebrew paketleri |
 
-[Düzenin tamamı](CONTRIBUTING.md#repository-layout) her parçayı anlatır. Web sitesi
+[Düzenin tamamı](docs/CONTRIBUTING.md#repository-layout) her parçayı anlatır. Web sitesi
 [`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) dalında.
 
 ## Diller
@@ -173,9 +174,9 @@ kullanılabilir.
 kaynağını yanlış tanıtma, değiştirilmiş sürümü farklı olarak belirt. AndroMac adı ve simgesi lisansa
 dahil değildir.
 
-Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygulaması ise Apache Lisansı
-2.0 ile sunulan AndroidX ve Kotlin kitaplıklarını içerir. Hepsi kaynaklarıyla birlikte
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)'de listelenir. Ekran yansıtma şunları kullanır:
+Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygulaması ise AndroidX,
+Kotlin, Bouncy Castle ve iroh kitaplıklarını içerir. Hepsi kaynaklarıyla birlikte
+[THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md)'de listelenir. Ekran yansıtma şunları kullanır:
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), [Apache Lisansı 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE) ile
 - Android Açık Kaynak Projesi'nin [adb](https://android.googlesource.com/platform/packages/modules/adb/)'si, Apache Lisansı 2.0 ile
@@ -187,14 +188,14 @@ Mac paketi kendi lisanslarıyla dağıtılan programlar da taşır, Android uygu
 
 - Bir hata mı buldun? İki uygulamadan birinde **Sorun bildir**'i seç. Kişisel bilgi
   içermeyen bir rapor kaydeder ve GitHub'daki formu açar. Adımlar
-  [CONTRIBUTING.md](CONTRIBUTING.md#reporting-a-bug)'de.
+  [CONTRIBUTING.md](docs/CONTRIBUTING.md#reporting-a-bug)'de.
 - Başka bir dil mi biliyorsun? [TRANSLATING.md](docs/TRANSLATING.md)'ye bak.
 - Bir fikrin mi var? Özellik isteği formunu kullan. Projeye neyin uyduğu
-  [CONTRIBUTING.md](CONTRIBUTING.md)'de anlatılıyor.
+  [CONTRIBUTING.md](docs/CONTRIBUTING.md)'de anlatılıyor.
 - Kodu mu değiştirmek istiyorsun? Fork'la, `main`'den bir dal aç,
-  [CONTRIBUTING.md](CONTRIBUTING.md#making-a-change)'deki kontrolleri çalıştır ve pull request aç.
+  [CONTRIBUTING.md](docs/CONTRIBUTING.md#making-a-change)'deki kontrolleri çalıştır ve pull request aç.
   CI'ın geçmesi gerekir.
-- Bir güvenlik açığı mı buldun? Issue'da değil, [SECURITY.md](SECURITY.md)'de anlatıldığı gibi
+- Bir güvenlik açığı mı buldun? Issue'da değil, [SECURITY.md](docs/SECURITY.md)'de anlatıldığı gibi
   gizli olarak bildir.
 
 ## Teşekkürler
@@ -217,4 +218,4 @@ Bu projelere, belirli bir sıra olmadan teşekkürler:
 Android, Google LLC'nin ticari markasıdır. Mac ve macOS, Apple Inc.'in ABD'de ve diğer ülke ve
 bölgelerde tescilli ticari markalarıdır. AndroMac bağımsız bir projedir; bu şirketlerle bağlantısı
 yoktur ve onlar tarafından desteklenmez. AndroMac adının ve simgesinin ne için kullanılabileceği
-[TRADEMARKS.md](TRADEMARKS.md) dosyasında yazar.
+[TRADEMARKS.md](docs/TRADEMARKS.md) dosyasında yazar.

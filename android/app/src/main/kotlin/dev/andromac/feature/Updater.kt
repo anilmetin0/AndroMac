@@ -24,7 +24,7 @@ import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.feature.UpdateCheck.Problem
 import dev.andromac.feature.UpdateCheck.Step
-import dev.andromac.ui.LauncherIcon
+import dev.andromac.ui.settings.LauncherIcon
 import java.io.File
 import java.io.IOException
 import java.net.URL

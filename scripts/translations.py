@@ -134,6 +134,8 @@ def add(code):
     folder.mkdir()
     english = (MAC / "en.lproj/Localizable.strings").read_text(encoding="utf-8")
     (folder / "Localizable.strings").write_text(f"/* {TODO} */\n" + english[english.index("\n") + 1:], encoding="utf-8")
+    (folder / "AppShortcuts.strings").write_text(
+        (MAC / "en.lproj/AppShortcuts.strings").read_text(encoding="utf-8"), encoding="utf-8")
     info = plistlib.loads((ROOT / "macos/Resources/Info.plist").read_bytes())
     (folder / "InfoPlist.strings").write_text(
         "/* What macOS shows when it asks for a permission. */\n\n"
