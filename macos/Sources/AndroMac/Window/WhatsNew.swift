@@ -60,14 +60,14 @@ struct WhatsNewView: View {
                 OwnIcon(size: 72)
                 Text("What’s new in AndroMac \(WhatsNewWindow.version)").font(Theme.Font.pageTitle)
             }
-            VStack(alignment: .leading, spacing: Theme.Space.large) {
-                FeatureRow("macwindow.on.rectangle", .indigo, "Phone apps in windows", "Open several side by side. The phone's own screen stays free.")
-                FeatureRow("timer", .orange, "Live Activities", "Timers, routes, deliveries and music appear in the menu bar by themselves")
-                FeatureRow("phone.fill", .green, "Calls", "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth")
-                FeatureRow("cursorarrow.motionlines", .blue, "The phone as a remote", "A trackpad and keyboard for your Mac, once you allow it")
-                FeatureRow("globe", .purple, "Away from home", "Reach your Mac from other networks. Off until you turn it on.")
-            }
-            .frame(maxWidth: 380)
+            FeatureTour(features: [
+                Feature(symbol: "macwindow.on.rectangle", tint: .indigo, title: "Phone apps in windows", text: "Open several side by side. The phone's own screen stays free.", scene: .window),
+                Feature(symbol: "timer", tint: .orange, title: "Live Activities", text: "Timers, routes, deliveries and music appear in the menu bar by themselves", scene: .live),
+                Feature(symbol: "phone.fill", tint: .green, title: "Calls", text: "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth", scene: .call),
+                Feature(symbol: "cursorarrow.motionlines", tint: .blue, title: "The phone as a remote", text: "A trackpad and keyboard for your Mac, once you allow it", scene: .pointer),
+                Feature(symbol: "globe", tint: .purple, title: "Away from home", text: "Reach your Mac from other networks. Off until you turn it on.", way: .both),
+            ])
+            .frame(maxWidth: 396)
             Link(destination: Release.repositoryURL) {
                 Label("Like AndroMac? Star it on GitHub", systemImage: "star")
             }
@@ -89,30 +89,6 @@ struct WhatsNewView: View {
         .padding([.horizontal, .bottom], Theme.Space.large)
         .padding(.top, Theme.Space.xxlarge)
         .frame(width: 480)
-    }
-}
-
-/// One line of what the app does, as the system's own welcome sheets list it.
-struct FeatureRow: View {
-
-    private let symbol: String
-    private let tint: Color
-    private let title: LocalizedStringKey
-    private let text: LocalizedStringKey
-
-    init(_ symbol: String, _ tint: Color, _ title: LocalizedStringKey, _ text: LocalizedStringKey) {
-        (self.symbol, self.tint, self.title, self.text) = (symbol, tint, title, text)
-    }
-
-    var body: some View {
-        HStack(spacing: Theme.Space.medium) {
-            AppIconSquare(systemImage: symbol, tint: tint, size: 36)
-            VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                Text(title).font(Theme.Font.heading)
-                Text(text).font(Theme.Font.body).foregroundStyle(.secondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+        .onEscape { dismiss() }
     }
 }

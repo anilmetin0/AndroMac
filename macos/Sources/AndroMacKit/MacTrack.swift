@@ -13,9 +13,23 @@ public struct MacTrack: Equatable, Sendable {
     /// Seconds; nil for a stream, which has no end.
     public let duration: Double?
 
+    /// How the player goes on after this song. Spotify repeats all or nothing.
+    public struct Order: Equatable, Sendable {
+        public enum Repeat: String, Sendable {
+            case off, all, one
+            /// The next one a press on the button gives, as in Music.
+            public func next(one: Bool) -> Repeat { switch self { case .off: .all; case .all: one ? .one : .off; case .one: .off } }
+        }
+        public var shuffle: Bool
+        public var repeats: Repeat
+        public init(shuffle: Bool, repeats: Repeat) { (self.shuffle, self.repeats) = (shuffle, repeats) }
+    }
+
     /// The player's bundle identifier, by the name of its announcement.
     public static let players = ["com.apple.Music.playerInfo": "com.apple.Music",
                                  "com.spotify.client.PlaybackStateChanged": "com.spotify.client"]
+
+    public func sameSong(as other: MacTrack) -> Bool { title == other.title && artist == other.artist }
 
     /// nil once the player has stopped. Music may name the song only as it starts: a pause after that
     /// is about `last`, the one the same player announced before.

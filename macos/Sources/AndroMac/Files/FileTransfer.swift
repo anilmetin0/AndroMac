@@ -43,8 +43,12 @@ final class FileTransfer: ObservableObject {
     private let maxQueue = 50
     @Published private(set) var folderPath = UserDefaults.standard.string(forKey: "receivePath") ?? ""
 
+    private weak var folderPicker: NSOpenPanel?
+
     func chooseFolder() {
+        if let folderPicker { return folderPicker.makeKeyAndOrderFront(nil) }
         let panel = NSOpenPanel()
+        folderPicker = panel
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.begin { response in

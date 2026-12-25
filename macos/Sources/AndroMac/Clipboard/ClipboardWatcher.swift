@@ -153,7 +153,7 @@ actor ClipboardWatcher {
         let message = ClipboardMessage(text)
         rememberWritten(message.text)          // echo breaker: reading it back must not send it again
         let sent = await Server.shared.sendToClipboardTargets(message)
-        await MainActor.run { ClipboardHistory.shared.record(message.text, direction: .sent) }
+        if sent { await MainActor.run { ClipboardHistory.shared.record(message.text, direction: .sent) } }
         return sent
     }
 

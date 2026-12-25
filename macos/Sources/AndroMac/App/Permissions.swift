@@ -101,6 +101,7 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
         }
         set(\.microphone, microphone)
         set(\.bluetooth, bluetooth)
+        MacControl.shared.refresh()
         MacControl.shared.lookAtPlayers()
     }
 

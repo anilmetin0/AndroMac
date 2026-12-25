@@ -60,6 +60,18 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
     private var dialedAt: Date?
     var busy: Bool { incoming || active || dialing }
+    /// The phone was given a number and has not begun to call it: a second click would call twice.
+    @Published private(set) var asking = false {
+        didSet {
+            askingEnds?.cancel()
+            guard asking else { return }
+            askingEnds = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(10))
+                if !Task.isCancelled { self?.asking = false }
+            }
+        }
+    }
+    private var askingEnds: Task<Void, Never>?
     /// When this call was picked up: the phone's own count, else as far as this Mac saw it.
     @Published private(set) var startedAt: Date?
     /// The phone's count of a call that was already under way when this Mac joined it.
@@ -205,6 +217,12 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     /// address goes over the encrypted link; both screens then show the system pairing code.
     func pair(with deviceID: String) {
         guard !DemoMode.isOn else { return }
+        guard let host = IOBluetoothHostController.default(),
+              host.powerState == kBluetoothHCIPowerStateON,
+              let raw = host.addressAsString() else {
+            error = String(localized: "Turn on Bluetooth on your Mac, then try again.")
+            return
+        }
         // Paired already, by hand or before AndroMac was installed: nothing to confirm on the phone.
         refresh()
         if fallback == nil, let name = AppState.shared.devices.first(where: { $0.id == deviceID })?.name,
@@ -214,12 +232,6 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             return connect()
         }
         fallback = nil
-        guard let host = IOBluetoothHostController.default(),
-              host.powerState == kBluetoothHCIPowerStateON,
-              let raw = host.addressAsString() else {
-            error = String(localized: "Turn on Bluetooth on your Mac, then try again.")
-            return
-        }
         let address = raw.replacingOccurrences(of: "-", with: ":").uppercased()
         pairedBefore = Set(pairedAddresses())
         pairingDeviceID = deviceID
@@ -286,8 +298,13 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 
     /// [quietly]: nobody asked just now, so a phone that is away is not an error.
     func connect(quietly: Bool = false) {
-        guard !DemoMode.isOn, let phone = phones.first(where: { $0.id == selectedID }),
-              let device = IOBluetoothDevice(addressString: phone.id), device.isPaired() else { return }
+        guard !DemoMode.isOn, let phone = phones.first(where: { $0.id == selectedID }) else { return }
+        guard quietly || IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else {
+            error = String(localized: "Turn on Bluetooth on your Mac, then try again.")
+            return
+        }
+        // Forgotten in Bluetooth settings meanwhile: the list says so, and offers to pair.
+        guard let device = IOBluetoothDevice(addressString: phone.id), device.isPaired() else { return refresh() }
         disconnect()
         guard dial(device) else {
             error = String(localized: "This phone does not support Bluetooth call control")
@@ -386,10 +403,12 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     func endCall() { guard connected else { return }; handsFree?.endCall() }
 
     func dial(_ typed: String) {
-        guard connected, !busy, let number = CallNumber.dialable(typed) else { return }
+        guard connected, !busy, !asking, let number = CallNumber.dialable(typed) else { return }
         let device = handsFree
+        asking = true
         Task {
-            guard await microphoneAllowed(), connected, !busy, handsFree === device else { return }
+            guard await microphoneAllowed(), connected, !busy, handsFree === device else { return asking = false }
+            asking = true          // the question about the microphone may have taken a while
             ending?.cancel()
             error = nil
             audio.useMac()
@@ -516,6 +535,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             if mode == 1, !busy { audio.callEnded(); caller = "" }
             incoming = mode == 1
             dialing = mode > 1 && !active
+            asking = false
             // Setup can clear before the call-active indicator arrives after Answer. Keep the user's
             // audio request and the caller for that gap; without a call there is nothing to keep.
             if !busy {

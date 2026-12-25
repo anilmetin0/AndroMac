@@ -91,9 +91,10 @@ final class PhoneApps: ObservableObject {
         opened[deviceID] = Array(([[app.pkg, app.label]] + (opened[deviceID] ?? []).filter { $0.first != app.pkg }).prefix(Self.recentCount))
     }
 
-    static func open(_ app: PhoneApp, on phone: AppState.DeviceState) {
+    /// [fromMenu]: from where nothing would say why it did not open, so the phone's page does.
+    static func open(_ app: PhoneApp, on phone: AppState.DeviceState, fromMenu: Bool = false) {
         shared.note(app, on: phone.id)
-        ScreenMirror.shared.start(deviceID: phone.id, host: phone.host, title: phone.name, app: app)
+        ScreenMirror.shared.start(deviceID: phone.id, host: phone.host, title: phone.name, app: app, fromMenu: fromMenu)
     }
 }
 

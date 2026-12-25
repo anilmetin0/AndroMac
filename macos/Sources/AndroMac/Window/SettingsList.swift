@@ -115,12 +115,16 @@ struct SettingsList: View {
         // No header: the first row already says Appearance.
         Section {
             AppearancePicker()
-            PanelLayoutPicker()
             AccentPicker()
             DockIconPicker()
             Toggle(isOn: $colorIcons) {
                 SettingLabel(symbol: "paintpalette", title: String(localized: "Use colored icons"))
             }
+        }
+
+        Section("Menu bar panel") {
+            PanelLayoutPicker()
+            ForEach(PanelPart.allCases, id: \.self) { PanelPartToggle(part: $0) }
         }
 
         Section("Help & about") {
@@ -872,7 +876,28 @@ private struct SettingsHeader: View {
 
     private var tab: MainWindow.Tab { .setting(section) }
 
+    /// Which way it goes, for a page about something the two devices do together.
+    private var picture: (scene: FeatureArt.Scene, way: FeatureArt.Way)? {
+        switch section {
+        case .notifications: (.banner, .toMac)
+        case .live: (.live, .toMac)
+        case .calls: (.call, .toMac)
+        case .control: (.window, .toMac)
+        case .clipboard, .files: (.thing, .both)
+        default: nil
+        }
+    }
+
     var body: some View {
+        VStack(spacing: Theme.Space.medium) {
+            line
+            if let picture {
+                FeatureArt(symbol: tab.tileSymbol, tint: tab.tint, scene: picture.scene, way: picture.way).id(section).padding(.bottom, Theme.Space.tight)
+            }
+        }
+    }
+
+    private var line: some View {
         HStack(spacing: Theme.Space.medium) {
             AppIconSquare(systemImage: tab.tileSymbol, tint: tab.tint, size: Theme.Size.headerIcon)
             VStack(alignment: .leading, spacing: 2) {
@@ -1271,6 +1296,8 @@ struct LaunchAtLoginToggle: View {
                 launchError = nil
             }
         }
+        // It may have been changed in System Settings.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in launchAtLogin = Store.shared.launchAtLogin }
         if let launchError {
             Text(launchError)
                 .font(Theme.Font.label)
@@ -1293,6 +1320,8 @@ struct RemoteAccessToggle: View {
 /// Using AndroMac outside the home network: the steps, what Tailscale itself can get in the way
 /// with, and the address to type on the phone when nothing else helps.
 private struct AwaySettings: View {
+    /// The address that was just copied, for its check mark.
+    @State private var copiedEndpoint: String?
     @EnvironmentObject private var state: AppState
     @State private var stayAwake = Store.shared.stayAwake
 
@@ -1377,8 +1406,13 @@ private struct AwaySettings: View {
                             Button {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(endpoint, forType: .string)
+                                copiedEndpoint = endpoint
+                                Task {
+                                    try? await Task.sleep(for: .seconds(1.5))
+                                    if copiedEndpoint == endpoint { copiedEndpoint = nil }
+                                }
                             } label: {
-                                Label("Copy address", systemImage: "doc.on.doc").labelStyle(.iconOnly)
+                                Label("Copy address", systemImage: copiedEndpoint == endpoint ? "checkmark" : "doc.on.doc").labelStyle(.iconOnly)
                             }
                             .help("Copy address")
                         } label: {

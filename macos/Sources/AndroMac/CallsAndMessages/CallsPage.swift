@@ -255,7 +255,7 @@ private struct CallRow: View {
     @State private var hovering = DemoMode.pointed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var canCall: Bool { calls.connected && !calls.busy }
+    private var canCall: Bool { calls.connected && !calls.busy && !calls.asking }
     /// Its number is on the keypad.
     private var chosen: Bool { !number.isEmpty && numbers.contains { $0.number == number } }
 

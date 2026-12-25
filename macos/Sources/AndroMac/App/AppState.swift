@@ -274,6 +274,54 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// The ringer mode, shown at once in the same way.
+    func setRinger(_ mode: String, on deviceID: String) {
+        PhoneControls.send("ringer", mode: mode, to: deviceID)
+        guard let device = devices.first(where: { $0.id == deviceID }), let before = device.controls.system?.ringer, before != mode else { return }
+        update(deviceID: deviceID, name: device.name) { $0.controls.system?.ringer = mode }
+        ringerSet[deviceID]?.cancel()
+        ringerSet[deviceID] = Task {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            ringerSet[deviceID] = nil
+            guard devices.contains(where: { $0.id == deviceID }) else { return }
+            update(deviceID: deviceID, name: device.name) { $0.controls.system?.ringer = before }
+        }
+    }
+    /// Until the phone says what its ringer is.
+    private var ringerSet: [String: Task<Void, Never>] = [:]
+    func heardRinger(from deviceID: String) { ringerSet.removeValue(forKey: deviceID)?.cancel() }
+
+    /// Phones Connect was just clicked for. The Mac only knocks, so one that stays away says nothing.
+    @Published private(set) var connecting: Set<String> = []
+
+    func connect(_ deviceID: String) {
+        guard connecting.insert(deviceID).inserted else { return }
+        Task {
+            await Server.shared.connect(deviceID)
+            try? await Task.sleep(for: .seconds(10))
+            connecting.remove(deviceID)
+        }
+    }
+
+    /// Phones that ring because Ring was pressed here: a second `find_phone` stops them, so Ring turns into Stop.
+    // shortcut: the phone does not report a ring it stopped itself (Found it, 30 s); Stop turns back
+    // after the same 30 s, so a click within them can start a new ring.
+    @Published private(set) var ringing: Set<String> = []
+    private var ringEnds: [String: Task<Void, Never>] = [:]
+
+    func ring(_ deviceID: String) {
+        Task { await Server.shared.send(["t": "find_phone"], to: deviceID) }
+        ringEnds.removeValue(forKey: deviceID)?.cancel()
+        guard ringing.remove(deviceID) == nil else { return }
+        ringing.insert(deviceID)
+        ringEnds[deviceID] = Task {
+            try? await Task.sleep(for: .seconds(30))
+            guard !Task.isCancelled else { return }
+            ringing.remove(deviceID)
+        }
+    }
+
     /// A new song, or a play or pause, on a phone that is otherwise as it was. The player belongs to
     /// `Controls`, so that it redraws one card only, and `devices` says nothing about it.
     let mediaChanged = PassthroughSubject<[DeviceState], Never>()

@@ -95,8 +95,9 @@ private struct PhoneCommands: View {
         let live = state.focusedDevice
         let id = live?.id ?? state.focusedDeviceID ?? Store.shared.pairedDevices.first?.id
         let caps = live?.caps ?? []
-        Button("Ring this phone", systemImage: "bell.and.waves.left.and.right") {
-            if let id { Task { await Server.shared.send(["t": "find_phone"], to: id) } }
+        let ringing = id.map(state.ringing.contains) == true
+        Button(ringing ? "Stop ringing" : "Ring this phone", systemImage: ringing ? "stop.circle" : "bell.and.waves.left.and.right") {
+            if let id { state.ring(id) }
         }
         .disabled(!caps.contains("find_phone"))
         Button("Open messages", systemImage: "message") { if let id { state.showMessages(for: id) } }
@@ -126,9 +127,9 @@ private struct PhoneCommands: View {
                 .disabled(!caps.contains("disconnect"))
         } else {
             Button("Connect", systemImage: "arrow.clockwise") {
-                if let id { Task { await Server.shared.connect(id) } }
+                if let id { state.connect(id) }
             }
-            .disabled(id == nil)
+            .disabled(id.map(state.connecting.contains) != false)
         }
     }
 }

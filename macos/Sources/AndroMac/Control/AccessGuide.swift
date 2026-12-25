@@ -131,6 +131,10 @@ struct AccessGuideView: View {
         .padding([.horizontal, .bottom], Theme.Space.large)
         .padding(.top, Theme.Space.xxlarge)
         .frame(width: AccessGuide.width, alignment: .leading)
+        // The user is in System Settings meanwhile, and macOS does not always say when the answer changes.
+        .task {
+            while !control.trusted, !DemoMode.isOn, (try? await Task.sleep(for: .seconds(1))) != nil { control.refresh() }
+        }
         .task(id: control.trusted) {
             guard control.trusted, !DemoMode.isOn, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
             close()

@@ -15,7 +15,7 @@ public enum MacCommand: Equatable, Sendable {
     case click(right: Bool), hold(Bool)
     case key(Key), type(delete: Int, text: String)
 
-    public enum MediaKey: String, Sendable { case play, next, previous }
+    public enum MediaKey: String, Sendable { case play, next, previous, shuffle, `repeat` }
     public enum Key: String, Sendable { case escape, tab, left, up, down, right, delete, `return` }
 
     /// These act as this Mac's own mouse and keyboard, so they need the user's explicit yes here.

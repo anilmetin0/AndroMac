@@ -212,7 +212,7 @@ artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 | Canlı Etkinlikler | Telefondan Mac'e | Telefonda süren zamanlayıcı, yol tarifi ve teslimatlar, sürdükleri sürece menü çubuğunda. Bkz. [Canlı Etkinlikler](#canlı-etkinlikler). |
 | Eleme | Telefon | Grup özetleri, diğer kalıcı bildirimler ve sessiz bildirimler atlanır. İstersen bildirimler yalnızca telefon kilitliyken gönderilir. |
 | Bildirim geçmişi | Mac | Aranabilir son 200 kayıt, yalnızca Mac'te. |
-| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalınan bölümünde de görünür; çalarken ve duraklattıktan sonra bir dakika boyunca Denetim Merkezi ve medya tuşları onu kontrol eder. Mac'te Müzik ya da Spotify'da çalan şarkı da telefonun kendi medya denetimlerinde aynı düğmelerle ve süresiyle görünür. Ayarlar → Canlı Etkinlikler'den kapatabilirsin. |
+| Medya | İki yön | Telefonda çalanın başlığı, sanatçısı ve uygulaması; Mac'ten önceki, oynat/duraklat ve sonraki. Mac'in kendi Şu An Çalınan bölümünde de görünür; çalarken ve duraklattıktan sonra bir dakika boyunca Denetim Merkezi ve medya tuşları onu kontrol eder. Mac'te Müzik ya da Spotify'da çalan şarkı da telefonun kendi medya denetimlerinde aynı düğmelerle, karıştırma ve yinelemeyle, süresiyle ve Müzik'teyse kapağıyla görünür. Çalarken telefonun ses tuşları Mac'in sesini değiştirir. Telefonda **Ayarlar → Medya**'da her biri için bir anahtar var. |
 | Telefonu bul | Mac'ten telefona | Telefon en fazla 30 saniye alarm sesiyle çalar ve titrer. "Buldum", ikinci bir basış ya da süre dolması durdurur. |
 | Aramalar | İki yönlü | Mac penceresinin Aramalar sayfasında (⌘⇧K) son aramalar, kişiler ve tuş takımı. Son 200 arama, en çok 5.000 kişi. Telefonda Ayarlar → Aramalar'dan açılana kadar kapalı. Mac'te hiçbir şey saklanmaz. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Telefon denetimleri | Mac'ten telefona | Panelden zil modu (zil, titreşim, sessiz) ve medya ses düzeyi, bir de test bildirimi. Sessize almak telefonda Rahatsız Etmeyin erişimi ister. |
@@ -450,7 +450,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar ve **Canlı etkinlikler** ile **Medya** anahtarları. **Genel**: Dil (Android 13 ve üstü), Tema (Android 12 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar, Medya ve **Canlı etkinlikler** anahtarı. **Genel**: Dil (Android 13 ve üstü), Tema (Android 12 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | **Pano** sekmesi. Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. **Tümünü göster** uzun metni yerinde açar, **Bağlantıyı aç** içindeki web adresini açar. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
@@ -460,6 +460,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Bağlantı yardımı | Canlı tanı ve sık sorunlar. **?** düğmesinden ya da **Bağlanamıyorum**'dan açılır. |
 | Güncellemeler | Bkz. [Güncellemeler](#güncellemeler). |
 | Dosyalar | **Dosya aktarımı** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
+| Medya | **Çalanı paylaş** ve Mac'ten gelenler: **Mac’te çalanı burada göster**, **Ses tuşları Mac’in sesini değiştirsin**. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
 | Aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac üzerinden konuşmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve kendi VPN'in için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
@@ -470,7 +471,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 ### Mac'te
 
-Menü çubuğu paneli hızlıca göz atmak içindir. **Ayarlar → Genel → Menü çubuğu paneli** onu tek ya da iki sütun yapar. Birden fazla telefon eşliyse üstteki sekmeler
+Menü çubuğu paneli hızlıca göz atmak içindir. **Ayarlar → Genel → Menü çubuğu paneli** onu tek ya da iki sütun yapar, kullanmadığın bölümleri gizler. Birden fazla telefon eşliyse üstteki sekmeler
 aralarında geçiş yapar. Önce telefonun adı, durumu ve pili gelir; yanındaki **⋯** menüsünde
 **Panomu buraya gönder**, **Ayarlar…**, **Bağlantıyı kes** ve **Unut…** var. Altında dört yuvarlak düğme:
 **Çaldır**, **Ekran** (yansıtma), **Mesajlar** ve **Dosya gönder**. Sonra telefonda çalan ve

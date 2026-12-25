@@ -93,7 +93,7 @@ struct OpenPhoneApp: OpenIntent {
     @MainActor func perform() async throws -> some IntentResult {
         let phone = try await IntentError.phoneNearby()
         guard let app = PhoneApp(pkg: target.id, label: target.name) else { throw IntentError.away }
-        PhoneApps.open(app, on: phone)
+        PhoneApps.open(app, on: phone, fromMenu: true)
         return .result()
     }
 }

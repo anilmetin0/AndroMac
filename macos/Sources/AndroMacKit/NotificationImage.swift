@@ -44,6 +44,20 @@ public enum NotificationImage {
         return reencoded(data, maxEdge: 4096)?.data
     }
 
+    /// A song's cover from a player on this Mac, small enough for `mac_system` (PROTOCOL §5): 256 px, 32 KiB.
+    public static func cover(_ data: Data) -> Data? {
+        guard data.count <= 20_000_000, signature(of: data) != nil, let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 256] as CFDictionary)
+        else { return nil }
+        return [0.7, 0.4].lazy.compactMap { quality -> Data? in
+            let buffer = NSMutableData()
+            guard let out = CGImageDestinationCreateWithData(buffer, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+            CGImageDestinationAddImage(out, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            return CGImageDestinationFinalize(out) && buffer.length <= 32 * 1024 ? buffer as Data : nil
+        }.first
+    }
+
     private static func reencoded(_ data: Data, maxEdge: Int) -> (data: Data, fileExtension: String)? {
         guard let type = signature(of: data),
               let source = CGImageSourceCreateWithData(data as CFData, nil),

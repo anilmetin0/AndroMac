@@ -773,7 +773,7 @@ Sent from the phone's control page, to a Mac with `mac_control` in its `caps`.
 | `volume`, `mute` | `value` 0...100; `on` | Volume and display |
 | `display_off`, `lock` | | Volume and display |
 | `settings` | opens the switches below on the Mac | |
-| `media` | `key`: `play`, `next`, `previous` | Volume and display, and `player` or `ask` in `mac_system` |
+| `media` | `key`: `play`, `next`, `previous`, `shuffle`, `repeat` | Volume and display, and `player` or `ask` in `mac_system` |
 | `seek` | `to` in seconds, 0...86400 | Volume and display, and `pos` in `mac_system` |
 | `move`, `scroll` | `x`, `y` in points, within ±2000 | Trackpad and keyboard |
 | `click`, `hold` | `right`; `down` | Trackpad and keyboard |
@@ -793,13 +793,22 @@ Automation is not allowed, `media` is sent as a media key while **Trackpad and k
 ### `mac_system`, macOS → Android
 ```json
 {"t":"mac_system","allowed":true,"pointer":false,"volume":40,"muted":false,"player":true,"ask":false,
- "pointer_ask":false,"track":{"title":"Song","artist":"Artist","playing":true,"pos":42.5,"dur":212}}
+ "pointer_ask":false,"track":{"title":"Song","artist":"Artist","playing":true,"pos":42.5,"dur":212,
+ "shuffle":false,"repeat":"off","art":"<base64 JPEG>"}}
 ```
 The answer to `watch`, and again on every change until `watch` is off or the session ends. With `song` true
 in the `watch`, only a change of the song counts and `volume` is missing: the phone's widget and its
-media controls ask this way while its screen is on. `volume` is also missing for an output that has none, such as
+media controls ask this way while its screen is on. While a song plays, the media controls ask for the volume
+too, because the phone's volume buttons then turn the Mac's. `volume` is also missing for an output that has none, such as
 a display over HDMI. `track` is what Music or Spotify plays, and is missing for other players, which do
 not announce it.
+
+`shuffle` and `repeat` (`off`, `all`, `one`) are read with the position and come together. A `media` command turns
+shuffle over and moves repeat to the next of the three; Spotify has no `one`.
+
+`art` is the cover, at most 256 pixels wide and 32 KB as a JPEG. The Mac sends it once for each song and phone, and
+a message without it means the cover the phone already has. Only Music gives its cover: Spotify's is an address on
+the internet, which AndroMac does not open.
 
 `pointer_ask` says that **Trackpad and keyboard** is on and macOS has not allowed it yet, so that the
 phone can say what is left to do.

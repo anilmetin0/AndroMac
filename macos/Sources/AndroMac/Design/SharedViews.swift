@@ -99,6 +99,90 @@ extension View {
     }
 }
 
+/// Text to select from inside a card that is itself one button: dragging selects, and a plain click goes
+/// on to the card. SwiftUI's own selectable text keeps every click.
+extension View {
+    /// Escape, where no Cancel button carries it.
+    func onEscape(_ action: @escaping () -> Void) -> some View {
+        background { Button("", action: action).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
+    }
+}
+
+struct SelectableText: NSViewRepresentable {
+    let text: String
+    let onClick: () -> Void
+
+    func makeNSView(context: Context) -> Field {
+        let view = Field(usingTextLayoutManager: false)
+        view.isEditable = false
+        view.drawsBackground = false
+        view.textContainerInset = .zero
+        view.textContainer?.lineFragmentPadding = 0
+        view.textContainer?.widthTracksTextView = true
+        view.isVerticallyResizable = false
+        view.linkTextAttributes = [.foregroundColor: NSColor.linkColor, .cursor: NSCursor.pointingHand]
+        return view
+    }
+
+    func updateNSView(_ view: Field, context: Context) {
+        view.onClick = onClick
+        guard view.string != text else { return }
+        let words = NSMutableAttributedString(string: text, attributes: [
+            .font: NSFont.preferredFont(forTextStyle: .body), .foregroundColor: NSColor.labelColor])
+        let linked = WebLink.linked(text)
+        for run in linked.runs { if let url = run.link { words.addAttribute(.link, value: url, range: NSRange(run.range, in: linked)) } }
+        view.textStorage?.setAttributedString(words)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView view: Field, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > 0, let box = view.textContainer, let layout = view.layoutManager else { return nil }
+        box.size = CGSize(width: width, height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: box)
+        return CGSize(width: width, height: ceil(layout.usedRect(for: box).height))
+    }
+
+    final class Field: NSTextView {
+        var onClick: () -> Void = {}
+        private var opened = false
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            let selected = selectedRange().length > 0
+            opened = false
+            super.mouseDown(with: event)    // returns once the button is up
+            if !selected, !opened, event.clickCount == 1, selectedRange().length == 0 { onClick() }
+        }
+
+        override func clicked(onLink link: Any, at charIndex: Int) {
+            opened = true
+            super.clicked(onLink: link, at: charIndex)
+        }
+
+        /// The card's menu, but for words that are selected.
+        override func rightMouseDown(with event: NSEvent) {
+            if selectedRange().length > 0 { super.rightMouseDown(with: event) } else { nextResponder?.rightMouseDown(with: event) }
+        }
+
+        override func menu(for event: NSEvent) -> NSMenu? {
+            let menu = NSMenu()
+            menu.addItem(withTitle: String(localized: "Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+            return menu
+        }
+
+        /// The panel has no Edit menu of its own while another app is in front.
+        override func performKeyEquivalent(with event: NSEvent) -> Bool {
+            guard window?.firstResponder === self, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return super.performKeyEquivalent(with: event) }
+            switch event.charactersIgnoringModifiers {
+            case "c": copy(nil)
+            case "a": selectAll(nil)
+            default: return super.performKeyEquivalent(with: event)
+            }
+            return true
+        }
+    }
+}
+
 /// Opens the web address a notification carries, in the default browser: one of the card's actions,
 /// drawn as they are. The address is in the tooltip, so what opens is visible before the click.
 /// A text whose web addresses open with a click. SwiftUI leaves the arrow or the text cursor over them, so

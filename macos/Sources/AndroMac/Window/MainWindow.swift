@@ -148,6 +148,7 @@ struct MainWindow: View {
     @State private var query = ""
     /// The list whose Clear was pressed; the dialog acts on it even if the page changes meanwhile.
     @State private var clearTarget: Tab?
+    @State private var clearedFiles: [FileHistory.Entry]?
 
     /// The sidebar selection is `state.requestedTab` itself, one source of truth instead of a copy
     /// kept in sync both ways, and no animation wrapped around the whole split view.
@@ -205,7 +206,7 @@ struct MainWindow: View {
                 if [.notifications, .clipboard, .files].contains(state.requestedTab) {
                     ToolbarItem(placement: .primaryAction) {
                         // Glass fits a word so closely that a short one ends up in a circle.
-                        Button { clearTarget = state.requestedTab } label: { Text("Clear").padding(.horizontal, 4) }
+                        Button { if state.requestedTab == .files { clearedFiles = files.entries } else { clearTarget = state.requestedTab } } label: { Text("Clear").padding(.horizontal, 4) }
                             .disabled(nothingToClear)
                     }
                 }
@@ -213,7 +214,6 @@ struct MainWindow: View {
             .confirmationDialog(
                 clearTarget == .clipboard
                     ? LocalizedStringKey("Clear the clipboard history?")
-                    : clearTarget == .files ? "Clear the list of files? The files stay where they are."
                     : LocalizedStringKey("Clear the notification history?"),
                 isPresented: Binding(get: { clearTarget != nil }, set: { if !$0 { clearTarget = nil } }),
                 presenting: clearTarget
@@ -222,12 +222,12 @@ struct MainWindow: View {
                     withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) {
                         switch target {
                         case .clipboard: state.clearClipboard()
-                        case .files: files.clear()
                         default: notifications.clear()
                         }
                     }
                 }
             }
+            .fileRemoval($clearedFiles)
             .onChange(of: state.requestedTab) { query = "" }
         }
         .modifier(DropToSend())

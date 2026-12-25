@@ -14,6 +14,8 @@ struct DayHeading: View {
     let day: Date
     /// Asked first when the day is all there is, as the toolbar's Clear does.
     var question: LocalizedStringKey?
+    /// Or somebody else asks, and `onClear` is not used.
+    var asks: (() -> Void)?
     let onClear: () -> Void
     @State private var asking = false
 
@@ -22,7 +24,7 @@ struct DayHeading: View {
         HStack(spacing: Theme.Space.small) {
             HeadingText(Text(title))
             Spacer(minLength: 0)
-            ClearCorner(all: true, pinned: .trailing, opensOver: true) { if question == nil { onClear() } else { asking = true } }
+            ClearCorner(all: true, pinned: .trailing, opensOver: true) { if let asks { asks() } else if question == nil { onClear() } else { asking = true } }
                 .accessibilityLabel(String(localized: "Clear everything from \(title)"))
                 // The pill's own edge on the cards' edge below it.
                 .padding(.trailing, -ClearCorner.reach)

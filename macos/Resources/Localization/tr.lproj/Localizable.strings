@@ -16,7 +16,7 @@
 "AndroMac Help" = "AndroMac Yardım";
 "Apps" = "Uygulamalar";
 "Can't connect" = "Bağlanamadı";
-"Cancel" = "İptal";
+"Cancel" = "Vazgeç";
 "Pause" = "Duraklat";
 "charging" = "şarj oluyor";
 "Check now" = "Şimdi denetle";
@@ -694,7 +694,6 @@
 "Two columns put the notifications beside the phone." = "İki sütunda bildirimler telefonun yanında durur.";
 
 "Choose Files…" = "Dosya Seç…";
-"Clear the list of files? The files stay where they are." = "Dosya listesi temizlensin mi? Dosyalar yerinde kalır.";
 "Copy Picture" = "Görseli Kopyala";
 "Drag the picture to a folder or an app" = "Görseli bir klasöre ya da uygulamaya sürükle";
 "Drop files here to send them to %@" = "%@ cihazına göndermek için dosyaları buraya bırak";
@@ -926,3 +925,15 @@
 
 "%@%@" = "%@%@";
 "Last seen" = "Son görülme";
+
+"Apps used last" = "Son kullanılan uygulamalar";
+"Clear and Move Files to Trash" = "Temizle ve Dosyaları Çöp Sepeti’ne Taşı";
+"Clear List" = "Listeyi Temizle";
+"Clear the list of files?" = "Dosya listesi temizlensin mi?";
+"Layout" = "Düzen";
+"Remove “%@”?" = "“%@” kaldırılsın mı?";
+"Remove…" = "Kaldır…";
+"The file can stay where it is, or go to the Trash." = "Dosya olduğu yerde kalabilir ya da Çöp Sepeti’ne taşınabilir.";
+"The files can stay where they are. The Trash takes only the ones that came from the phone." = "Dosyalar olduğu yerde kalabilir. Çöp Sepeti’ne yalnız telefondan gelenler taşınır.";
+"The files stay where they are." = "Dosyalar olduğu yerde kalır.";
+"The phone’s sound" = "Telefonun sesi";

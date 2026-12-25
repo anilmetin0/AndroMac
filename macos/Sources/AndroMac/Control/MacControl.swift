@@ -17,11 +17,22 @@ final class MacControl: NSObject, ObservableObject {
 
     /// macOS lets AndroMac move the pointer and type: Accessibility in Privacy & Security, which
     /// macOS 27.3 calls System & App Protection Override.
-    @Published private(set) var trusted = !DemoMode.isOn && CGPreflightPostEventAccess()
+    @Published private(set) var trusted = allowed
+
+    static var allowed: Bool {
+        guard !DemoMode.isOn else { return false }
+        // This answer stays as it was when AndroMac started; the next one is asked anew each time.
+        if CGPreflightPostEventAccess() { return true }
+        // Without a target it also says yes to an app that may control only some others.
+        if #available(macOS 27.3, *) {
+            return AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionTargetBundleIdentifier: kAXTrustedCheckTargetAllApplications] as CFDictionary)
+        }
+        return AXIsProcessTrusted()
+    }
 
     private struct Report: Equatable {
         var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool, track: MacTrack?
-        var place: AppState.Media.Progress?, player: Bool, ask: Bool, pointerAsk: Bool
+        var place: AppState.Media.Progress?, order: MacTrack.Order?, cover: Data?, player: Bool, ask: Bool, pointerAsk: Bool
 
         /// For a phone that shows only the song: the same at every volume, so the phone hears of nothing else.
         var song: Report {
@@ -33,6 +44,8 @@ final class MacControl: NSObject, ObservableObject {
 
     private var watchers: [String: Report?] = [:]
     private var songOnly: Set<String> = []
+    /// The song each phone has the cover of: it keeps it for as long as that song stays.
+    private var covered: [String: MacTrack] = [:]
     private var output = AudioObjectID(kAudioObjectUnknown)
     private var listening = false
 
@@ -44,6 +57,10 @@ final class MacControl: NSObject, ObservableObject {
     private var track: (track: MacTrack, player: String)?
     /// Where that song is, read when it changes; this Mac and the phone count on from there.
     private var place: AppState.Media.Progress?
+    /// Shuffle and repeat, read with it.
+    private var order: MacTrack.Order?
+    /// That song's cover, for as long as it is the one that plays.
+    private var cover: (song: MacTrack, picture: Data)?
     /// What macOS lets AndroMac do with each player that runs.
     @Published private var grants: [String: SystemPermissions.Grant] = [:]
     private var asking = false
@@ -88,16 +105,20 @@ final class MacControl: NSObject, ObservableObject {
     func lookAtPlayers() {
         let players = MacTrack.players.values.compactMap(MacPlayer.init)
         let current = watchers.isEmpty ? nil : track
+        let known = current.map { cover?.song.sameSong(as: $0.track) == true } ?? true
         Task {
-            let (found, position) = await MacPlayer.run {
+            let (found, position, order, picture) = await MacPlayer.run {
                 let found = Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0.grant(asking: false)) })
-                return (found, players.first { $0.id == current?.player && found[$0.id] == .allowed }?.position())
+                let player = players.first { $0.id == current?.player && found[$0.id] == .allowed }
+                return (found, player?.position(), player?.order(), known ? nil : player?.cover())
             }
             if grants != found { grants = found }
             if let current, let track, current == track {
                 place = if let position, let duration = track.track.duration {
                     .init(position: min(max(0, position), duration), duration: duration)
                 } else { nil }
+                self.order = order
+                if let picture { cover = (track.track, picture) }
             }
             report()
         }
@@ -145,7 +166,7 @@ final class MacControl: NSObject, ObservableObject {
             Task {
                 // The player announces play, pause and another song itself, but not a jump within one.
                 var announced = false
-                if case .media(let key) = command { announced = await MacPlayer.run { player.press(key) } && key != .previous }
+                if case .media(let key) = command { announced = await MacPlayer.run { player.press(key) } && (key == .play || key == .next) }
                 if case .seek(let to) = command { await MacPlayer.run { player.seek(to: to) } }
                 if !announced { lookAtPlayers() }
             }
@@ -160,23 +181,38 @@ final class MacControl: NSObject, ObservableObject {
 
     /// A switch in Settings or the Accessibility access changed.
     func refresh() {
-        let now = !DemoMode.isOn && CGPreflightPostEventAccess()
+        let now = Self.allowed
         if trusted != now { trusted = now }
         if !pointerOn { release() }
         report()
     }
 
-    func askForAccess() {
-        guard !DemoMode.isOn, !CGPreflightPostEventAccess() else { return refresh() }
-        CGRequestPostEventAccess()
-    }
-
     /// The Allow button: macOS lists AndroMac as asking, its pane opens, and the guide beside it.
     func allow() {
-        askForAccess()
+        refresh()
         guard !DemoMode.isOn, !trusted else { return }
-        SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility")
-        AccessGuide.show()
+        Task {
+            await Self.forgetOldAccess()
+            CGRequestPostEventAccess()
+            SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility")
+            AccessGuide.show()
+        }
+    }
+
+    /// macOS keeps the entry of an AndroMac that was signed another way: it stays in the list, allows
+    /// nothing, and adding the app again leaves it as it was. Only AndroMac's own entries go.
+    private static func forgetOldAccess() async {
+        guard let id = Bundle.main.bundleIdentifier else { return }
+        for service in ["Accessibility", "PostEvent"] {
+            let task = Process()
+            task.executableURL = URL(filePath: "/usr/bin/tccutil")
+            task.arguments = ["reset", service, id]
+            task.standardOutput = FileHandle.nullDevice
+            await withCheckedContinuation { done in
+                task.terminationHandler = { _ in done.resume() }
+                do { try task.run() } catch { task.terminationHandler = nil; done.resume() }
+            }
+        }
     }
 
     private func turnDisplayOff() {
@@ -224,6 +260,7 @@ final class MacControl: NSObject, ObservableObject {
     func sessionEnded(_ deviceID: String) {
         if heldBy == deviceID { release() }
         songOnly.remove(deviceID)
+        covered.removeValue(forKey: deviceID)
         guard watchers.removeValue(forKey: deviceID) != nil else { return }
         watchSound(watchers.count > songOnly.count)
     }
@@ -232,13 +269,19 @@ final class MacControl: NSObject, ObservableObject {
         guard !watchers.isEmpty else { return }
         let playing = Store.shared.macControl ? playing : nil, grant = playing == nil ? nil : track.flatMap { grants[$0.player] }
         let full = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted, track: playing,
-                          place: playing == nil ? nil : place, player: pointerOn || grant == .allowed, ask: grant == .notAsked,
+                          place: playing == nil ? nil : place, order: playing == nil ? nil : order,
+                          cover: playing.flatMap { song in cover.flatMap { $0.song.sameSong(as: song) ? $0.picture : nil } }, player: pointerOn || grant == .allowed, ask: grant == .notAsked,
                           pointerAsk: Store.shared.macControl && Store.shared.macPointer && !trusted)
         for (deviceID, last) in watchers {
             let now = songOnly.contains(deviceID) ? full.song : full
             guard last != now else { continue }
             watchers[deviceID] = now
-            Task {
+            var art: Data?
+            if let song = now.track, let cover = now.cover, covered[deviceID]?.sameSong(as: song) != true {
+                art = cover
+                covered[deviceID] = song
+            }
+            Task { [art] in
                 var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted,
                                               "player": now.player, "ask": now.ask, "pointer_ask": now.pointerAsk]
                 message["volume"] = now.volume
@@ -248,6 +291,9 @@ final class MacControl: NSObject, ObservableObject {
                         song["pos"] = place.position(playing: track.playing, now: Date())
                         song["dur"] = place.duration
                     }
+                    song["shuffle"] = now.order?.shuffle
+                    song["repeat"] = now.order?.repeats.rawValue
+                    song["art"] = art?.base64EncodedString()
                     message["track"] = song
                 }
                 await Server.shared.send(message, to: deviceID)
@@ -428,11 +474,13 @@ final class MacControl: NSObject, ObservableObject {
 
     /// The media keys of a keyboard: whatever plays on the Mac answers them.
     private func press(_ key: MacCommand.MediaKey) {
-        let code = switch key {
+        let code: Int? = switch key {
         case .play: 16
         case .next: 17
         case .previous: 18
+        case .shuffle, .repeat: Int?.none // a keyboard has no key for them
         }
+        guard let code else { return }
         for state in [0xA, 0xB] {
             NSEvent.otherEvent(
                 with: .systemDefined, location: .zero, modifierFlags: .init(rawValue: UInt(state << 8)), timestamp: 0,

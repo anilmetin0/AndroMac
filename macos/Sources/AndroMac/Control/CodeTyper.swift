@@ -15,7 +15,7 @@ enum CodeTyper {
     private static var lastApp: NSRunningApplication?
 
     static func followApps() {
-        NSLog("AndroMac: typing is %@", CGPreflightPostEventAccess() ? "allowed" : "not allowed")
+        NSLog("AndroMac: typing is %@", MacControl.allowed ? "allowed" : "not allowed")
         remember()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -36,7 +36,7 @@ enum CodeTyper {
 
     static func fill(_ code: String) async {
         guard VerificationCode.canType(code) else { return await copy(code, because: "it is not one to type") }
-        guard CGPreflightPostEventAccess() else {
+        guard MacControl.allowed else {
             await copy(code, because: "typing is not allowed", tell: false)
             return AppState.outsideTask { explainAccess() }
         }
@@ -84,7 +84,7 @@ enum CodeTyper {
         alert.messageText = String(localized: "AndroMac is not allowed to type yet")
         alert.informativeText = String(localized: "The code is on the clipboard: press ⌘V to paste it. To have codes typed for you, allow AndroMac to control this Mac.")
         alert.addButton(withTitle: String(localized: "Allow…"))
-        alert.addButton(withTitle: String(localized: "Not Now"))
+        alert.addButton(withTitle: String(localized: "Not Now")).keyEquivalent = "\u{1b}"       // AppKit gives Escape to Cancel alone
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         MacControl.shared.allow()

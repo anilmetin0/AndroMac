@@ -970,8 +970,7 @@ struct NotificationRow: View {
             card(Color(nsColor: hovered ? .tertiarySystemFill : .quaternarySystemFill))
         }
         // The whole card is one button, folded or open, as in Notification Center: its text, its edges
-        // and the picture's column too. Text that could be selected took the click and did nothing with
-        // it; Copy text is in the card, its ⋯ menu and the right click.
+        // and the picture's column too. The open text can be selected and passes on a plain click.
         .contentShape(Rectangle())
         .gesture(TapGesture().onEnded(tapped))
         .onHover { hovered = $0; if $0 { visited = true } }
@@ -1054,7 +1053,7 @@ struct NotificationRow: View {
                                     // The two texts are never read through each other.
                                     .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.05)), removal: .identity))
                             } else if !Self.bodyText(entry).isEmpty {
-                                FadedText(text: Self.bodyText(entry), height: layout.bodyHeight)
+                                FadedText(text: Self.bodyText(entry), height: layout.bodyHeight, onClick: tapped)
                                     .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.08))))
                             }
                         }
@@ -1389,7 +1388,7 @@ struct ClipRow: View {
     }
 
     private func openBody(_ layout: Layout) -> some View {
-        FadedText(text: layout.trimmed, height: layout.bodyHeight).padding(.leading, Self.indent)
+        FadedText(text: layout.trimmed, height: layout.bodyHeight, onClick: onToggle).padding(.leading, Self.indent)
     }
 
     /// Copy, and Open link when the text holds one.
@@ -1478,7 +1477,7 @@ struct NotificationAppMenu: View {
             let pkg = entry.pkg
             if let app = PhoneApp(pkg: pkg, label: entry.app),
                let phone = AppState.shared.devices.first(where: { $0.id == entry.peer }) {
-                Button("Open in a Window", systemImage: "macwindow") { PhoneApps.open(app, on: phone) }
+                Button("Open in a Window", systemImage: "macwindow") { PhoneApps.open(app, on: phone, fromMenu: true) }
             }
             Section(String(localized: "\(entry.app) Notifications")) {
                 if modes.isMuted(pkg) {
@@ -1498,7 +1497,7 @@ struct NotificationAppMenu: View {
             }
         }
         Divider()
-        Button("Clear", systemImage: "trash", action: onClear)
+        Button("Clear", systemImage: "trash", role: .destructive, action: onClear)
         Divider()
         Button("Notification Settings…", systemImage: "gearshape") {
             AppState.shared.focusedDeviceID = entry.peer       // its page is about one phone
