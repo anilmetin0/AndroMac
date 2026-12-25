@@ -6,7 +6,6 @@ package dev.andromac.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,7 +63,7 @@ class ClipboardSettingsActivity : ComponentActivity() {
                     GroupCard {
                         if (!BuildConfig.FROM_PLAY) item {
                             NavRow(stringResource(R.string.clip_auto_send), subtitle = stringResource(autoSend)) {
-                                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                startActivity(Permission.accessibility(this@ClipboardSettingsActivity))
                             }
                         }
                         item { SwitchRow(stringResource(R.string.clip_sensitive), sensitive, { sensitive = it; store.clipboardSkipSensitive = it }, subtitle = stringResource(R.string.clip_sensitive_note), enabled = on) }

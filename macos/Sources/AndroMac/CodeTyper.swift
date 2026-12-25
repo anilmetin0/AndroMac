@@ -87,7 +87,6 @@ enum CodeTyper {
         alert.addButton(withTitle: String(localized: "Not Now"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        AppState.shared.showMainWindow(.setting(.privacy))
         MacControl.shared.allow()
     }
 

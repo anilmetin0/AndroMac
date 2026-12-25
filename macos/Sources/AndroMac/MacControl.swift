@@ -17,7 +17,7 @@ final class MacControl: NSObject, ObservableObject {
 
     /// macOS lets AndroMac move the pointer and type: Accessibility in Privacy & Security, which
     /// macOS 27.3 calls System & App Protection Override.
-    @Published private(set) var trusted = CGPreflightPostEventAccess()
+    @Published private(set) var trusted = !DemoMode.isOn && CGPreflightPostEventAccess()
 
     private struct Report: Equatable {
         var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool, track: MacTrack?
@@ -72,7 +72,7 @@ final class MacControl: NSObject, ObservableObject {
 
     /// A switch in Settings or the Accessibility access changed.
     func refresh() {
-        let now = CGPreflightPostEventAccess()
+        let now = !DemoMode.isOn && CGPreflightPostEventAccess()
         if trusted != now { trusted = now }
         if !pointerOn { release() }
         report()
@@ -83,10 +83,12 @@ final class MacControl: NSObject, ObservableObject {
         CGRequestPostEventAccess()
     }
 
-    /// The Allow button: macOS lists AndroMac as asking, and its pane opens on the right page.
+    /// The Allow button: macOS lists AndroMac as asking, its pane opens, and the guide beside it.
     func allow() {
         askForAccess()
-        if !DemoMode.isOn, !trusted { SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility") }
+        guard !DemoMode.isOn, !trusted else { return }
+        SystemPermissions.openPane("com.apple.preference.security?Privacy_Accessibility")
+        AccessGuide.show()
     }
 
     private func turnDisplayOff() {

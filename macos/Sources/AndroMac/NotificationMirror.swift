@@ -403,7 +403,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         if userInfo["updated"] as? Bool == true {
             if action == UNNotificationDefaultActionIdentifier {
                 await MainActor.run {
-                    if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
+                    if WhatsNewWindow.isDue { WhatsNewWindow.show() }
+                    else if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
                     else { AppState.shared.showMainWindow(.setting(.updates)) }
                 }
             }

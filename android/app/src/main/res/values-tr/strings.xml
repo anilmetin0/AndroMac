@@ -547,4 +547,24 @@
     <string name="pair_shared_network">Ortak ağda da güvenli: bu telefondaki kodun aynısını yalnızca senin Mac’in gösterir, gönderilen her şey şifrelidir</string>
     <string name="widget_battery_title">Mac pili</string>
     <string name="widget_battery_note">Mac’inin pili, halka olarak</string>
+    <string name="whats_new">Yenilikler</string>
+    <string name="whats_new_title">AndroMac %1$s yenilikleri</string>
+    <string name="whats_new_windows">Uygulamalar pencerelerde</string>
+    <string name="whats_new_windows_body">Bu telefonun uygulamalarını Mac’te aç, birkaçını yan yana kullan</string>
+    <string name="whats_new_live">Canlı Etkinlikler</string>
+    <string name="whats_new_live_body">Zamanlayıcı, yol tarifi ve teslimatlar Mac’in menü çubuğunda görünür</string>
+    <string name="whats_new_calls">Aramalar</string>
+    <string name="whats_new_calls_body">Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten konuş</string>
+    <string name="whats_new_remote">Mac’i kontrol et</string>
+    <string name="whats_new_remote_body">Mac’te izin verince bu telefon dokunmatik yüzey ve klavye olur</string>
+    <string name="whats_new_away">Evden uzakta</string>
+    <string name="whats_new_away_body">Mac’ine başka ağlardan VPN’siz ulaş. Sen açana kadar kapalıdır.</string>
+    <string name="whats_new_all">Tüm değişiklikler</string>
+    <string name="whats_new_continue">Devam</string>
+    <string name="onboarding_feature_notifications">Bildirimler</string>
+    <string name="onboarding_feature_notifications_body">Mac’te oku ve yanıtla</string>
+    <string name="onboarding_feature_clipboard">Pano ve dosyalar</string>
+    <string name="onboarding_feature_clipboard_body">Birinde kopyala, ötekinde yapıştır, iki yöne dosya gönder</string>
+    <string name="onboarding_feature_calls">Aramalar ve uygulamalar</string>
+    <string name="onboarding_feature_calls_body">Kimin aradığını gör, uygulamalarını Mac’te aç</string>
 </resources>

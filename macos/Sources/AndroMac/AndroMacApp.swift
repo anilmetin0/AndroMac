@@ -279,6 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // The very first launch waits for the welcome window's page about them: macOS asks for
         // notifications and the local network the moment they are used.
+        WhatsNewWindow.skipOnNewInstallation()
         if OnboardingWindow.isDue { SystemPermissions.shared.hold() } else { SystemPermissions.shared.goOnAir() }
         ShareExtension.enable()
         FileTransfer.shared.restore()

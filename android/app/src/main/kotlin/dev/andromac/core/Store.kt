@@ -700,6 +700,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_ONBOARDING_DONE, false)
         set(v) = prefs.edit().putBoolean(K_ONBOARDING_DONE, v).apply()
 
+    /** The release whose highlights were shown (ui/WhatsNewActivity.kt). */
+    var whatsNewSeen: String
+        get() = prefs.getString(K_WHATS_NEW_SEEN, null).orEmpty()
+        set(v) = prefs.edit().putString(K_WHATS_NEW_SEEN, v).apply()
+
     /**
      * What the Mac calls this phone: the name the user gave it in Settings (About phone), then
      * the Bluetooth name, then the model ("SM-S926B") as the last resort. 64 chars, as the Mac clips.
@@ -787,6 +792,7 @@ class Store(context: Context) {
         const val K_PERM_DISMISSED = "permissions_dismissed"
         const val K_PERM_ASKED = "permissions_asked"
         const val K_ONBOARDING_DONE = "onboarding_done"
+        const val K_WHATS_NEW_SEEN = "whats_new_seen"
         const val K_REMOTE_ID = "remote_id"
         const val K_AUTO_CONNECT_CHANGED = "auto_connect_changed"
         const val K_FILE_TRANSFER = "file_transfer"

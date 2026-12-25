@@ -23,6 +23,7 @@ import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import dev.andromac.ui.ClipHelperActivity
+import dev.andromac.ui.Permission
 
 /**
  * Notices a copy on the phone so it reaches the Mac without the user asking.
@@ -164,7 +165,7 @@ class CopyWatcher : AccessibilityService() {
 
         private fun notifyStuck(ctx: Context) {
             val open = PendingIntent.getActivity(
-                ctx, STUCK_ID, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                ctx, STUCK_ID, Permission.accessibility(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = Notification.Builder(ctx, LinkService.CHANNEL_CLIP)

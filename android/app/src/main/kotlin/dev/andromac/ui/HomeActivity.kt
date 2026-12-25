@@ -119,9 +119,10 @@ class HomeActivity : ComponentActivity() {
 
         // The setup flow asks for the permissions, once, on the first launch. A phone paired
         // before the flow existed has been through that already.
-        if (!store.onboardingDone) {
-            if (store.isPaired) store.onboardingDone = true
-            else if (savedInstanceState == null) open(OnboardingActivity::class.java)
+        if (!store.onboardingDone && store.isPaired) store.onboardingDone = true
+        if (savedInstanceState == null) {
+            if (!store.onboardingDone) open(OnboardingActivity::class.java)
+            else if (store.whatsNewSeen != WhatsNewActivity.VERSION) open(WhatsNewActivity::class.java)
         }
         // Local network access is not asked for here: on Android 17 its dialog is a device picker,
         // which only makes sense once the user asks to pair or connect (needsLocalNetwork).

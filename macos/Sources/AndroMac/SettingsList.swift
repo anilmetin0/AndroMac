@@ -164,10 +164,7 @@ struct SettingsList: View {
             }
             LabeledContent {
                 HStack(spacing: Theme.Space.medium) {
-                    QuietButton(String(localized: "What’s new")) {
-                        if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) }
-                        else { NSWorkspace.shared.open(Release.pageURL(UpdateCheck.current)) }
-                    }
+                    QuietButton(String(localized: "What’s new")) { WhatsNewWindow.show() }
                     QuietButton(String(localized: "Licenses")) {
                         if let resources = Bundle.main.resourceURL {
                             NSWorkspace.shared.open(resources.appendingPathComponent("Licenses"))
@@ -537,7 +534,7 @@ struct SettingsList: View {
             .disabled(!macControl)
             .onChange(of: macPointer) { _, v in
                 Store.shared.macPointer = v
-                if v { control.askForAccess() }
+                if v { control.allow() }
                 control.refresh()
             }
             if macControl, macPointer, !control.trusted {

@@ -45,6 +45,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Aramalar Mac'te.** Gelen arama Mac'te Yanıtla ve Reddet ile görünüyor; bunun için Wi-Fi yetiyor. Mac üzerinden konuşmak için tek anahtar, Bluetooth ile eşleştirdiğin telefonu buluyor ya da eşleştiriyor. Arama menü çubuğunda ve panelde kişinin adı, süre, sessize alma, tuş takımı ve sesi Mac ile telefon arasında taşıyan düğmeyle görünüyor. Mac'ten numara da arayabilirsin.
 - **Aramalar sayfası.** Mac penceresinde son aramalar, kişiler ve tuş takımı. Telefonda Son aramalar ve kişiler'i aç; Mac onları sayfayı açtığında ister ve kaydetmez.
 - **İzinler sırayla.** İlk açılışta İzin ver, sayfadaki izinleri tek tek ister ve bitince sonraki sayfaya geçer. macOS, açıklayan sayfadan önce bir şey sormaz.
+- **macOS ayarlarında adım adım rehber.** Bu Mac'i kontrol et'in yanındaki İzin ver… doğru listeyi açar, yanındaki küçük pencere de macOS 27.3'teki yeni yolun her adımını gösterir. Telefonda Erişilebilirlik ve Rahatsız Etmeyin, AndroMac'in satırında açılır.
+- **Güncellemeden sonra yenilikler.** İki uygulama da öne çıkan yenilikleri ilk açılışta bir kez gösterir. Ayarlar'dan yeniden açabilirsin.
 - **Telefonun kilidini Mac'ten aç.** PIN'i Touch ID arkasında saklarsan başka odadaki kilitli telefon, ekranını Mac'te açtığında açılıyor, pencereyi kapattığında yeniden kilitleniyor. Başta kapalı.
 - İki uygulamadaki **Sorun bildir**, kişisel bilgi içermeyen bir rapor kaydedip GitHub'daki formu sürümler dolu olarak açıyor.
 - **Birden fazla Mac.** Telefon evde de işte de bulunduğu ağdaki kayıtlı Mac'e bağlanıyor. Tanıdığı bir Mac için yeniden kod istemiyor, ikinci bir telefon da ilkinin hemen ardından eşleştirilebiliyor.

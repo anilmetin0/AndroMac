@@ -560,4 +560,24 @@
     <string name="pair_shared_network">Safe on a shared network too: only your Mac shows the same code as this phone, and everything sent is encrypted</string>
     <string name="widget_battery_title">Mac battery</string>
     <string name="widget_battery_note">Your Mac’s battery as a ring</string>
+    <string name="whats_new">What’s new</string>
+    <string name="whats_new_title">What’s new in AndroMac %1$s</string>
+    <string name="whats_new_windows">Apps in windows</string>
+    <string name="whats_new_windows_body">Open this phone’s apps on the Mac, several side by side</string>
+    <string name="whats_new_live">Live Activities</string>
+    <string name="whats_new_live_body">Timers, routes and deliveries show in the Mac’s menu bar</string>
+    <string name="whats_new_calls">Calls</string>
+    <string name="whats_new_calls_body">Answer or decline on the Mac, and talk through it over Bluetooth</string>
+    <string name="whats_new_remote">Control your Mac</string>
+    <string name="whats_new_remote_body">This phone becomes a trackpad and keyboard, once you allow it on the Mac</string>
+    <string name="whats_new_away">Away from home</string>
+    <string name="whats_new_away_body">Reach your Mac from other networks without a VPN. Off until you turn it on.</string>
+    <string name="whats_new_all">All changes</string>
+    <string name="whats_new_continue">Continue</string>
+    <string name="onboarding_feature_notifications">Notifications</string>
+    <string name="onboarding_feature_notifications_body">Read and answer them on the Mac</string>
+    <string name="onboarding_feature_clipboard">Clipboard and files</string>
+    <string name="onboarding_feature_clipboard_body">Copy on one, paste on the other, and send files both ways</string>
+    <string name="onboarding_feature_calls">Calls and apps</string>
+    <string name="onboarding_feature_calls_body">See who is calling, and open your apps on the Mac</string>
 </resources>

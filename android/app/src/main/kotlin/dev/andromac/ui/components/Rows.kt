@@ -176,6 +176,15 @@ fun IconBox(icon: Int, tint: Color = MaterialTheme.colorScheme.onSecondaryContai
     ) { Icon(painterResource(icon), null, tint = tint, modifier = Modifier.size(AndroMacSize.icon)) }
 }
 
+/** One thing the app does, in the setup flow and in What's new. */
+@Composable
+fun FeatureRow(icon: Int, title: Int, text: Int) {
+    SegmentRow(
+        supportingContent = { Text(stringResource(text)) },
+        leadingContent = if (compactTextLayout()) null else ({ IconBox(icon) }),
+    ) { Text(stringResource(title)) }
+}
+
 /** A row that opens something: [onClick] runs on tap; a chevron closes the row. */
 @Composable
 fun NavRow(

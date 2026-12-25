@@ -101,6 +101,9 @@ public struct Release: Equatable, Sendable {
         URL(string: "https://anilmetin0.github.io/AndroMac/\(turkish ? "gizlilik" : "privacy")/")!
     }
     public static let repositoryURL = URL(string: "https://github.com/\(repo)")!
+    public static func changelogURL(turkish: Bool) -> URL {
+        repositoryURL.appending(path: "blob/main/CHANGELOG\(turkish ? ".tr" : "").md")
+    }
     /// A stable version's own page, with its notes.
     public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }
 

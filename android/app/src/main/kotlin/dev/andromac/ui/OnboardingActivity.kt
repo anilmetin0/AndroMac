@@ -56,6 +56,7 @@ import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.feature.CallBridge
 import dev.andromac.feature.SmsBridge
+import dev.andromac.ui.components.FeatureRow
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -120,6 +121,7 @@ class OnboardingActivity : ComponentActivity() {
         store = Store(this)
         // Seen once is enough: it never opens on its own again, however it is left.
         store.onboardingDone = true
+        store.whatsNewSeen = WhatsNewActivity.VERSION
         // A paired phone has nothing to connect; its flow ends with the permissions.
         steps = Step.entries.filter { it != Step.CONNECT || !store.isPaired }
         index = savedInstanceState?.getInt(KEY_STEP)?.coerceIn(steps.indices) ?: 0
@@ -183,7 +185,7 @@ class OnboardingActivity : ComponentActivity() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = AndroMacSpacing.l, vertical = AndroMacSpacing.xl)
                 .semantics { paneTitle = getString(s.titleRes) },
             horizontalAlignment = Alignment.CenterHorizontally,
-            // The titles stay in one place as the pages turn; the welcome has nothing below its own.
+            // The titles stay in one place as the pages turn; the welcome stands in the middle.
             verticalArrangement = if (s == Step.WELCOME) Arrangement.Center else Arrangement.Top,
         ) {
             if (s == Step.WELCOME) {
@@ -203,6 +205,15 @@ class OnboardingActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = AndroMacSpacing.s),
                 )
+            }
+            if (s == Step.WELCOME) {
+                Box(Modifier.padding(top = AndroMacSpacing.xl)) {
+                    GroupCard {
+                        item { FeatureRow(R.drawable.ic_bell, R.string.onboarding_feature_notifications, R.string.onboarding_feature_notifications_body) }
+                        item { FeatureRow(R.drawable.ic_clipboard, R.string.onboarding_feature_clipboard, R.string.onboarding_feature_clipboard_body) }
+                        item { FeatureRow(R.drawable.ic_call, R.string.onboarding_feature_calls, R.string.onboarding_feature_calls_body) }
+                    }
+                }
             }
             if (s.kind != null) {
                 Box(Modifier.padding(top = AndroMacSpacing.xl)) { GroupCard { permissionRows(s.permissions, tick) } }
