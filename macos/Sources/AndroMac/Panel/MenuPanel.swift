@@ -978,7 +978,7 @@ struct FadedText: View {
 
     var body: some View {
         ScrollView {
-            Text(text)
+            LinkedText(text: text)
                 .font(Theme.Font.body)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1032,12 +1032,26 @@ private struct PanelAnchor: NSViewRepresentable {
 
     private final class Place: NSView {
         private static let margin: CGFloat = 8
+        private var showing: NSKeyValueObservation?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             let center = NotificationCenter.default
             center.removeObserver(self)
+            showing = nil
             guard let window, !window.styleMask.contains(.titled) else { return }
+            // macOS fades this window out in 0.14 s but shows it at once. It comes in the way it goes.
+            showing = window.observe(\.isVisible, options: .new) { window, change in
+                guard change.newValue == true else { return }
+                MainActor.assumeIsolated {
+                    guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+                    window.alphaValue = 0
+                    NSAnimationContext.runAnimationGroup {
+                        $0.duration = 0.14
+                        window.animator().alphaValue = 1
+                    }
+                }
+            }
             for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
                 center.addObserver(self, selector: #selector(place), name: name, object: window)
             }

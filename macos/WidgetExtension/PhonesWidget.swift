@@ -309,6 +309,7 @@ private struct Level: View {
         if let level = phone.level {
             Text(Double(level) / 100, format: .percent.precision(.fractionLength(0)))
                 .contentTransition(.numericText(value: Double(level)))
+                .foregroundStyle(phone.connected ? .primary : .secondary)      // what it had last
         } else {
             Text(phone.connected ? "Connected" : "Offline").foregroundStyle(.secondary).font(away)
         }

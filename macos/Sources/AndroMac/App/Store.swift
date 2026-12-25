@@ -276,10 +276,20 @@ final class Store: @unchecked Sendable {
     var sharesSettings: Bool { pairedDevices.count == 1 }
 
     var sharedSettings: [SharedSetting: SettingState] {
-        Dictionary(uniqueKeysWithValues: SharedSetting.allCases.map { ($0, state(of: $0)) })
+        Dictionary(uniqueKeysWithValues: SharedSetting.allCases.compactMap { setting in
+            // This Mac cannot offer it, so it has no say in it either.
+            if setting == .remote, #unavailable(macOS 14.5) { return nil }
+            return (setting, state(of: setting))
+        })
     }
 
-    private func key(_ setting: SharedSetting) -> String { "sync" + setting.rawValue.capitalized }
+    private func key(_ setting: SharedSetting) -> String {
+        switch setting {
+        case .files: "fileTransfer"
+        case .remote: "remoteAccess"
+        default: "sync" + setting.rawValue.capitalized
+        }
+    }
 
     /// How this Mac shows that phone's notifications: "history", "silent" or "off". One phone alone has the app's own settings.
     func alerts(from deviceID: String) -> String? {
@@ -287,7 +297,9 @@ final class Store: @unchecked Sendable {
     }
 
     private func state(of setting: SharedSetting) -> SettingState {
-        SettingState(on: flag(key(setting), default: true), changed: defaults.object(forKey: key(setting) + "Changed") as? Int64 ?? 0)
+        let on = flag(key(setting), default: setting.byDefault)
+        // Turned on before the phone had a switch for it: that was by hand too.
+        return SettingState(on: on, changed: defaults.object(forKey: key(setting) + "Changed") as? Int64 ?? (setting == .remote && on ? 1 : 0))
     }
 
     /// Through `SharedSettings`, which also applies the change and tells the phone.
@@ -356,10 +368,7 @@ final class Store: @unchecked Sendable {
     }
 
     /// Off until asked for: reaching this Mac from another network without a VPN. See `RemoteAccess`.
-    var remoteAccess: Bool {
-        get { flag("remoteAccess", default: false) }
-        set { write(newValue, "remoteAccess") }
-    }
+    var remoteAccess: Bool { flag("remoteAccess", default: false) }
 
     /// Do Not Disturb shared with the phones, and who turned it on where. See `DoNotDisturb`.
     var shareFocus: Bool {
@@ -397,10 +406,7 @@ final class Store: @unchecked Sendable {
 
     /// Receive files from the phone (PROTOCOL §5 `file_offer`). Off → every offer is rejected
     /// with `disabled` before the user is asked.
-    var fileTransfer: Bool {
-        get { flag("fileTransfer", default: true) }
-        set { write(newValue, "fileTransfer") }
-    }
+    var fileTransfer: Bool { flag("fileTransfer", default: true) }
 
     /// Skip the consent window. On by default. Only the pinned phone can reach the offer, so this trusts one
     /// device, not the network.

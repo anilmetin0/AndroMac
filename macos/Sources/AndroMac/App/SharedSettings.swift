@@ -13,7 +13,7 @@ final class SharedSettings {
 
     private var states = Store.shared.sharedSettings
 
-    subscript(setting: SharedSetting) -> Bool { states[setting]?.on ?? true }
+    subscript(setting: SharedSetting) -> Bool { states[setting]?.on ?? setting.byDefault }
 
     func binding(_ setting: SharedSetting) -> Binding<Bool> {
         Binding(get: { self[setting] }, set: { self.move(setting, to: $0) })
@@ -41,7 +41,8 @@ final class SharedSettings {
         Store.shared.set(state, for: setting)
         guard moved else { return }
         switch setting {
-        case .notifications: break          // read at every notification
+        case .notifications, .files: break  // read at every notification and every offer
+        case .remote: Task { await Server.shared.applyRemoteAccess() }
         case .clipboard: Task { await ClipboardWatcher.shared.refresh() }
         case .live: LiveActivities.shared.switched()
         // Nothing arrives to replace the last reading, which would stay in the menu bar and the panel.

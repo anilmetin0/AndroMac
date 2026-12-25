@@ -346,7 +346,7 @@ struct HistoryRow: View, Equatable {
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
                 if !entry.text.isEmpty {
-                    Text(link != nil && (expanded || !foldable && stacked == 0) ? WebLink.linked(text) : AttributedString(text))
+                    LinkedText(text: text, linked: link != nil && (expanded || !foldable && stacked == 0))
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
                         .textSelection(.enabled)

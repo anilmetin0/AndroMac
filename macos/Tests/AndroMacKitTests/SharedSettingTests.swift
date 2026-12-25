@@ -26,6 +26,11 @@ struct SharedSettingTests {
         #expect(state(false, 9_000).merged(with: mine) == mine)
     }
 
+    @Test func remoteAccessIsTheOneThatStartsOff() {
+        #expect(SharedSetting.allCases.filter { !$0.byDefault } == [.remote])
+        #expect(SharedSetting(rawValue: "files") == .files && SharedSetting(rawValue: "remote") == .remote)
+    }
+
     @Test func readsOnlyWhatItKnows() throws {
         func read(_ json: String) throws -> SettingState? {
             SettingState(try JSONSerialization.jsonObject(with: Data(json.utf8)))

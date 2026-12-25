@@ -42,7 +42,7 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
     @Published private(set) var asking = false
 
     /// Something macOS has not asked about yet.
-    var canAsk: Bool { !asking && Kind.allCases.contains { grant($0) == .notAsked } }
+    var canAsk: Bool { !asking && (Kind.allCases.contains { grant($0) == .notAsked } || MacControl.shared.lockedPlayer?.grant == .notAsked) }
 
     func hold() { held = true }
 
@@ -68,6 +68,7 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
                 _ = await AVCaptureDevice.requestAccess(for: .audio)
                 refresh()
             }
+            await MacControl.shared.askPlayer()
             asking = false
             goOnAir()
         }
@@ -186,6 +187,7 @@ struct PermissionList: View {
         ForEach(SystemPermissions.Kind.allCases) { kind in
             PermissionRow(kind: kind, grant: permissions.grant(kind))
         }
+        PlayerAccess()
         ControlAccess()
         if showsKeychain || Store.shared.keychainDenied {
             LabeledContent {
@@ -208,6 +210,8 @@ struct PermissionList: View {
 /// The access behind the trackpad, the keyboard and Fill code. macOS keeps it apart from the others:
 /// it has no prompt, so Allow opens System Settings with a guide beside it.
 struct ControlAccess: View {
+    /// The trackpad is on and does nothing without this.
+    var isMissed = false
     @ObservedObject private var control = MacControl.shared
 
     var body: some View {
@@ -216,12 +220,14 @@ struct ControlAccess: View {
             else { Button("Allow…") { control.allow() } }
         } label: {
             SettingLabel(symbol: "cursorarrow.rays", title: String(localized: "Control this Mac"),
-                         detail: String(localized: "For the phone’s trackpad and keyboard, and for Fill code"))
+                         detail: isMissed ? String(localized: "The trackpad and keyboard do not work until macOS allows this")
+                             : String(localized: "For the phone’s trackpad and keyboard, and for Fill code"),
+                         tone: isMissed ? .orange : .secondary)
         }
     }
 }
 
-/// Music's or Spotify's buttons on the phone. Here only until macOS allows it, and while the player runs:
+/// Music's or Spotify's buttons on the phone. Shown only until macOS allows it, and while the player runs:
 /// macOS answers for no other.
 struct PlayerAccess: View {
     @ObservedObject private var control = MacControl.shared

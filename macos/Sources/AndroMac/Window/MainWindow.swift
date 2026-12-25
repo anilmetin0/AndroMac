@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+import AndroMacKit
 import AppKit
 import SwiftUI
 
@@ -331,7 +332,10 @@ struct MainWindow: View {
                         Text(name).font(Theme.Font.heading).lineLimit(2)
                         // The battery goes first when the narrow sidebar has no room for it.
                         ViewThatFits(in: .horizontal) {
-                            Text(cardStatus(live, lastSeen: paired?.lastSeen, now: context.date)).fixedSize()
+                            Text(cardStatus(live, paired, now: context.date)).fixedSize()
+                            if live == nil, let battery = paired.flatMap({ AppState.Battery.shown($0, nil) }) {
+                                Text(verbatim: "\(String(localized: "Offline")) · \(String(localized: "\(battery.level)%"))").fixedSize()
+                            }
                             Text(live == nil ? String(localized: "Offline") : String(localized: "Connected"))
                         }
                         .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
@@ -340,7 +344,7 @@ struct MainWindow: View {
                 }
                 .padding(.vertical, Theme.Space.tight)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, lastSeen: paired?.lastSeen, now: context.date))"))
+                .accessibilityLabel(Text(verbatim: "\(name), \(cardStatus(live, paired, now: context.date))"))
             }
             // A row like the others: the system selects and highlights it.
             .tag(Tab.phone)
@@ -348,10 +352,11 @@ struct MainWindow: View {
         }
     }
 
-    private func cardStatus(_ live: AppState.DeviceState?, lastSeen: Date?, now: Date) -> String {
+    private func cardStatus(_ live: AppState.DeviceState?, _ paired: PairedDevice?, now: Date) -> String {
         guard let live else {
-            guard let lastSeen else { return String(localized: "Offline") }
-            return String(localized: "Last seen \(RelativeTime.string(lastSeen, now: now))")
+            guard let paired, let lastSeen = paired.lastSeen else { return String(localized: "Offline") }
+            let seen = String(localized: "Last seen \(RelativeTime.string(lastSeen, now: now))")
+            return AppState.Battery.shown(paired, nil).map { "\(seen) · \(String(localized: "\($0.level)%"))" } ?? seen
         }
         let connected = String(localized: "Connected")
         guard let battery = live.battery, Store.shared.syncBattery else { return connected }

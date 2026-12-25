@@ -9,6 +9,7 @@
 "%@ wants to pair too" = "%@ wants to pair too";
 "%@ wants to send you a file" = "%@ wants to send you a file";
 "%@ · Currently %@" = "%@ · Currently %@";
+"%@%@" = "%@%@";
 "%@'s battery is low" = "%@'s battery is low";
 "%@, %@: %@" = "%@, %@: %@";
 "%@, unread, %@: %@" = "%@, unread, %@: %@";
@@ -111,6 +112,7 @@
 "Bluetooth" = "Bluetooth";
 "Bluetooth is not allowed" = "Bluetooth is not allowed";
 "Bluetooth settings…" = "Bluetooth settings…";
+"Both internet addresses, and when and how much is sent. Never the content." = "Both internet addresses, and when and how much is sent. Never the content.";
 "Button on a banner" = "Button on a banner";
 "Call" = "Call";
 "Call %@" = "Call %@";
@@ -145,8 +147,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"Clipboard" = "Clipboard";
 "clipboard" = "clipboard";
+"Clipboard" = "Clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -199,6 +201,7 @@
 "Deliver Quietly" = "Deliver Quietly";
 "Device %@" = "Device %@";
 "Device %@ · %@" = "Device %@ · %@";
+"Directly when it can" = "Directly when it can";
 "Disconnect" = "Disconnect";
 "Disconnected. It connects again by itself within an hour." = "Disconnected. It connects again by itself within an hour.";
 "Dismiss" = "Dismiss";
@@ -215,6 +218,7 @@
 "Drop to send" = "Drop to send";
 "Drop to send %lld files" = "Drop to send %lld files";
 "Drop to send to the phone" = "Drop to send to the phone";
+"Encrypted from end to end" = "Encrypted from end to end";
 "End call" = "End call";
 "End-to-end encrypted" = "End-to-end encrypted";
 "Enter the address by hand" = "Enter the address by hand";
@@ -253,8 +257,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -276,6 +280,7 @@
 "Home" = "Home";
 "How AndroMac looks and starts on this Mac" = "How AndroMac looks and starts on this Mac";
 "How files from the phone arrive here" = "How files from the phone arrive here";
+"How it works" = "How it works";
 "How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
@@ -313,6 +318,7 @@
 "Keychain access denied. Restart the app and allow it." = "Keychain access denied. Restart the app and allow it.";
 "Keypad" = "Keypad";
 "Language" = "Language";
+"Last seen" = "Last seen";
 "Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
 "Later" = "Later";
@@ -669,6 +675,7 @@
 "Text" = "Text";
 "Text message" = "Text message";
 "Text you copy on either device appears here." = "Text you copy on either device appears here.";
+"Thanks to iroh" = "Thanks to iroh";
 "The app on the phone" = "The app on the phone";
 "The code did not match. Open a new code on the phone and try again." = "The code did not match. Open a new code on the phone and try again.";
 "The code is on the clipboard" = "The code is on the clipboard";
@@ -682,9 +689,11 @@
 "The download is not the version the release announced." = "The download is not the version the release announced.";
 "The downloaded file is not the same as the published one." = "The downloaded file is not the same as the published one.";
 "The Google Play version of the phone app does not show messages yet" = "The Google Play version of the phone app does not show messages yet";
+"The keys are only on this Mac and the phone. A phone that is not paired is turned away." = "The keys are only on this Mac and the phone. A phone that is not paired is turned away.";
 "The message is shown here." = "The message is shown here.";
 "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again." = "The notification and clipboard histories on this Mac are cleared. To use it again, pair it again.";
 "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here." = "The one that opens its lock screen. It is kept in this Mac’s keychain behind Touch ID and is sent only to this phone. Anyone who knows this Mac’s password can then open the phone from here.";
+"The open source project that makes this connection" = "The open source project that makes this connection";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable." = "The phone also accepts unencrypted wireless debugging, so AndroMac did not send the PIN. Restart the phone to turn that off, or connect it with a cable.";
 "The phone as a remote" = "The phone as a remote";
@@ -698,6 +707,8 @@
 "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings." = "The saved PIN did not unlock the phone, so AndroMac deleted it. Unlock the phone in its window, then enter the new PIN in Settings.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
 "The text or link to send, exactly as it should be pasted" = "The text or link to send, exactly as it should be pasted";
+"The trackpad and keyboard do not work until macOS allows this" = "The trackpad and keyboard do not work until macOS allows this";
+"The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh.";
 "The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "The versions are filled in already. You need a free GitHub account, and everyone can read what you send.";
 "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.";
 "They go out when the phone connects." = "They go out when the phone connects.";
@@ -778,9 +789,10 @@
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Waiting for the phone to accept" = "Waiting for the phone to accept";
+"Website" = "Website";
 "Welcome to AndroMac" = "Welcome to AndroMac";
 "What is copied between the phone and this Mac" = "What is copied between the phone and this Mac";
-"What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content." = "What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content.";
+"What that server sees" = "What that server sees";
 "What you sync is encrypted. Only your phone and this Mac can read it." = "What you sync is encrypted. Only your phone and this Mac can read it.";
 "What’s new" = "What’s new";
 "What’s new in AndroMac" = "What’s new in AndroMac";
@@ -793,9 +805,11 @@
 "While several phones are paired, the main switches are not synced." = "While several phones are paired, the main switches are not synced.";
 "Yellow" = "Yellow";
 "Yesterday" = "Yesterday";
+"You can change them later in Settings" = "You can change them later in Settings";
 "You see that something came. What it says stays on the phone" = "You see that something came. What it says stays on the phone";
 "You're all set" = "You're all set";
 "You, %@: %@" = "You, %@: %@";
+"Your choices" = "Your choices";
 "Your password or Touch ID" = "Your password or Touch ID";
 "Your phone's battery is low" = "Your phone's battery is low";
 "Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";

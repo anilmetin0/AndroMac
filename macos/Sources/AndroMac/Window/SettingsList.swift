@@ -12,8 +12,6 @@ struct SettingsList: View {
 
     @EnvironmentObject private var state: AppState
     @State private var showBatteryInMenuBar = Store.shared.showBatteryInMenuBar
-    @State private var launchAtLogin = Store.shared.launchAtLogin
-    @State private var launchError: String?
     @AppStorage("colorIcons") private var colorIcons = true
     @AppStorage("fullAlert") private var fullAlert = false
     @State private var lowBatteryAlert = Store.shared.lowBatteryAlert
@@ -31,7 +29,6 @@ struct SettingsList: View {
     @State private var alertSounds: [URL] = []
     /// Picked in the main window's sidebar.
     let section: SettingsSection
-    @State private var fileTransfer = Store.shared.fileTransfer
     @State private var fileAutoAccept = Store.shared.fileAutoAccept
     private let shared = SharedSettings.shared
     @State private var openSharedLinks = Store.shared.openSharedLinks
@@ -85,26 +82,7 @@ struct SettingsList: View {
     @ViewBuilder
     private var general: some View {
         Section {
-            Toggle(isOn: $launchAtLogin) {
-                SettingLabel(symbol: "power", title: String(localized: "Open at login"))
-            }
-            .onChange(of: launchAtLogin) { _, v in
-                // Prevents a retry on the rollback pass (below we set the toggle back to
-                // the system's real state).
-                guard v != Store.shared.launchAtLogin else { return }
-                if let error = Store.shared.setLaunchAtLogin(v) {
-                    launchError = error.localizedDescription
-                    launchAtLogin = Store.shared.launchAtLogin
-                } else {
-                    launchError = nil
-                }
-            }
-            if let launchError {
-                Text(launchError)
-                    .font(Theme.Font.label)
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            LaunchAtLoginToggle()
         }
 
         Section {
@@ -363,15 +341,14 @@ struct SettingsList: View {
 
     private var files: some View {
         Section {
-            Toggle(isOn: $fileTransfer) {
+            Toggle(isOn: SharedSettings.shared.binding(.files)) {
                 SettingLabel(symbol: "tray.and.arrow.down", title: String(localized: "Receive files"))
             }
-            .onChange(of: fileTransfer) { _, v in Store.shared.fileTransfer = v }
             Toggle(isOn: $fileAutoAccept) {
                 SettingLabel(symbol: "checkmark.circle", title: String(localized: "Accept files automatically"),
                              detail: String(localized: "From every paired phone, without asking"))
             }
-            .disabled(!fileTransfer)
+            .disabled(!SharedSettings.shared[.files])
             .onChange(of: fileAutoAccept) { _, v in Store.shared.fileAutoAccept = v }
             ReceiveFolderRow()
         }
@@ -541,7 +518,7 @@ struct SettingsList: View {
                 control.refresh()
             }
             if macControl, macPointer, !control.trusted {
-                ControlAccess()
+                ControlAccess(isMissed: true)
             }
             if macControl { PlayerAccess() }
         } header: {
@@ -1274,12 +1251,50 @@ private struct MirrorNumber: View {
     }
 }
 
+/// Here and on the setup's own page. macOS may refuse, and says why.
+struct LaunchAtLoginToggle: View {
+    @State private var launchAtLogin = Store.shared.launchAtLogin
+    @State private var launchError: String?
+
+    var body: some View {
+        Toggle(isOn: $launchAtLogin) {
+            SettingLabel(symbol: "power", title: String(localized: "Open at login"))
+        }
+        .onChange(of: launchAtLogin) { _, v in
+            // Prevents a retry on the rollback pass (below we set the toggle back to
+            // the system's real state).
+            guard v != Store.shared.launchAtLogin else { return }
+            if let error = Store.shared.setLaunchAtLogin(v) {
+                launchError = error.localizedDescription
+                launchAtLogin = Store.shared.launchAtLogin
+            } else {
+                launchError = nil
+            }
+        }
+        if let launchError {
+            Text(launchError)
+                .font(Theme.Font.label)
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Here and on the setup's own page.
+struct RemoteAccessToggle: View {
+    var body: some View {
+        Toggle(isOn: SharedSettings.shared.binding(.remote)) {
+            SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
+                         detail: String(localized: "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home."))
+        }
+    }
+}
+
 /// Using AndroMac outside the home network: the steps, what Tailscale itself can get in the way
 /// with, and the address to type on the phone when nothing else helps.
 private struct AwaySettings: View {
     @EnvironmentObject private var state: AppState
     @State private var stayAwake = Store.shared.stayAwake
-    @State private var remote = Store.shared.remoteAccess
 
     /// Tailscale's two Mac builds, its own site's and the App Store's.
     private var tailscale: URL? {
@@ -1291,14 +1306,7 @@ private struct AwaySettings: View {
         let vpn = NetworkInfo.vpnAddress(), tailscale = tailscale
         Section {
             if #available(macOS 14.5, *) {
-                Toggle(isOn: $remote) {
-                    SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
-                                 detail: String(localized: "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home."))
-                }
-                .onChange(of: remote) { _, on in
-                    Store.shared.remoteAccess = on
-                    Task { await Server.shared.applyRemoteAccess() }
-                }
+                RemoteAccessToggle()
             }
             Toggle(isOn: $stayAwake) {
                 SettingLabel(symbol: "cup.and.saucer", title: String(localized: "Keep this Mac awake on power"),
@@ -1307,6 +1315,22 @@ private struct AwaySettings: View {
             .onChange(of: stayAwake) { _, on in
                 Store.shared.stayAwake = on
                 StayAwake.apply()
+            }
+            if #available(macOS 14.5, *) {
+                TitleDisclosure("How it works") {
+                    SettingLabel(symbol: "lock", title: String(localized: "Encrypted from end to end"),
+                                 detail: String(localized: "The keys are only on this Mac and the phone. A phone that is not paired is turned away."))
+                    SettingLabel(symbol: "arrow.left.arrow.right", title: String(localized: "Directly when it can"),
+                                 detail: String(localized: "The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh."))
+                    SettingLabel(symbol: "eye.slash", title: String(localized: "What that server sees"),
+                                 detail: String(localized: "Both internet addresses, and when and how much is sent. Never the content."))
+                    LabeledContent {
+                        Button("Website") { open("https://www.iroh.computer") }
+                    } label: {
+                        SettingLabel(symbol: "heart", title: String(localized: "Thanks to iroh"),
+                                     detail: String(localized: "The open source project that makes this connection"))
+                    }
+                }
             }
             // Folded: only for those who would rather use a network of their own.
             TitleDisclosure("Use your own VPN instead") {
@@ -1365,8 +1389,6 @@ private struct AwaySettings: View {
             }
         } header: {
             Text("Away from home")
-        } footer: {
-            Text("What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content.").formNote()
         }
     }
 

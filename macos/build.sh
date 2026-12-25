@@ -24,7 +24,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/AndroMac"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-mkdir -p "$APP/Contents/Resources/Licenses"
+mkdir -p "$APP/Contents/Resources/Licenses" "$APP/Contents/Resources/Changes"
+# The pictures of the changelog, for the window that shows what is new.
+grep -ohE 'docs/images/[a-zA-Z0-9-]+\.webp' ../CHANGELOG*.md | sort -u | while read -r picture; do cp "../$picture" "$APP/Contents/Resources/Changes/"; done
 cp ../LICENSE "$APP/Contents/Resources/Licenses/AndroMac-LICENSE.txt"
 cp ../NOTICE "$APP/Contents/Resources/Licenses/AndroMac-NOTICE.txt"
 cp ../licenses/THIRD-PARTY-IROH.txt "$APP/Contents/Resources/Licenses/"

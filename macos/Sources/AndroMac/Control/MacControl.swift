@@ -21,12 +21,12 @@ final class MacControl: NSObject, ObservableObject {
 
     private struct Report: Equatable {
         var allowed: Bool, pointer: Bool, volume: Int?, muted: Bool, track: MacTrack?
-        var place: AppState.Media.Progress?, player: Bool, ask: Bool
+        var place: AppState.Media.Progress?, player: Bool, ask: Bool, pointerAsk: Bool
 
-        /// For a phone that shows it in a widget: the same at every volume, so the phone hears only of the song.
+        /// For a phone that shows only the song: the same at every volume, so the phone hears of nothing else.
         var song: Report {
             var song = self
-            (song.pointer, song.volume, song.muted, song.place) = (false, nil, false, nil)
+            (song.pointer, song.volume, song.muted, song.pointerAsk) = (false, nil, false, false)
             return song
         }
     }
@@ -87,7 +87,7 @@ final class MacControl: NSObject, ObservableObject {
     /// What macOS allows for the players that run, and for a phone that watches, where the song is.
     func lookAtPlayers() {
         let players = MacTrack.players.values.compactMap(MacPlayer.init)
-        let current = listening ? track : nil         // a widget shows no position
+        let current = watchers.isEmpty ? nil : track
         Task {
             let (found, position) = await MacPlayer.run {
                 let found = Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0.grant(asking: false)) })
@@ -120,14 +120,21 @@ final class MacControl: NSObject, ObservableObject {
 
     /// Whoever is at the Mac answers; what was pressed on the phone follows a yes.
     private func ask(for player: MacPlayer, then command: MacCommand? = nil) {
+        Task { await answer(for: player, then: command) }
+    }
+
+    private func answer(for player: MacPlayer, then command: MacCommand? = nil) async {
         guard !asking, !DemoMode.isOn else { return }
         asking = true
-        Task {
-            let grant = await MacPlayer.run { player.grant(asking: true) }
-            asking = false
-            grants[player.id] = grant
-            if grant == .allowed, let command { tell(command) } else { lookAtPlayers() }
-        }
+        let grant = await MacPlayer.run { player.grant(asking: true) }
+        asking = false
+        grants[player.id] = grant
+        if grant == .allowed, let command { tell(command) } else { lookAtPlayers() }
+    }
+
+    /// The setup's Allow asks about the player that runs, so that the question does not come out of nowhere later.
+    func askPlayer() async {
+        if let locked = lockedPlayer, locked.grant == .notAsked { await answer(for: locked.player) }
     }
 
     /// To the player itself where macOS allows that, or as a media key where the pointer's switch does.
@@ -225,14 +232,15 @@ final class MacControl: NSObject, ObservableObject {
         guard !watchers.isEmpty else { return }
         let playing = Store.shared.macControl ? playing : nil, grant = playing == nil ? nil : track.flatMap { grants[$0.player] }
         let full = Report(allowed: Store.shared.macControl, pointer: pointerOn, volume: volume, muted: muted, track: playing,
-                          place: playing == nil ? nil : place, player: pointerOn || grant == .allowed, ask: grant == .notAsked)
+                          place: playing == nil ? nil : place, player: pointerOn || grant == .allowed, ask: grant == .notAsked,
+                          pointerAsk: Store.shared.macControl && Store.shared.macPointer && !trusted)
         for (deviceID, last) in watchers {
             let now = songOnly.contains(deviceID) ? full.song : full
             guard last != now else { continue }
             watchers[deviceID] = now
             Task {
                 var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted,
-                                              "player": now.player, "ask": now.ask]
+                                              "player": now.player, "ask": now.ask, "pointer_ask": now.pointerAsk]
                 message["volume"] = now.volume
                 if let track = now.track {
                     var song: [String: Any] = ["title": track.title, "artist": track.artist, "playing": track.playing]

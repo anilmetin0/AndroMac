@@ -123,7 +123,7 @@ struct UpdateView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Theme.Space.medium)
                 }
-                .frame(height: 252)
+                .frame(height: 360)
                 // Clipped too: scrolled notes would otherwise run past the rounded corners.
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
@@ -221,9 +221,22 @@ struct ReleaseNotes: View {
     private func row(_ line: String, first: Bool) -> some View {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         if trimmed.hasPrefix("#") {
-            Text(Self.inline(String(trimmed.drop { $0 == "#" }).trimmingCharacters(in: .whitespaces)))
-                .font(Theme.Font.heading)
-                .padding(.top, first ? 0 : Theme.Space.small)
+            let title = trimmed.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces)
+            HStack(spacing: Theme.Space.small) {
+                if let symbol = Self.symbols.first(where: { $0.value.contains(title) })?.key {
+                    Image(systemName: symbol).foregroundStyle(.tint).accessibilityHidden(true)
+                }
+                Text(Self.inline(title))
+            }
+            .font(Theme.Font.heading)
+            .padding(.top, first ? 0 : Theme.Space.small)
+        } else if let picture = trimmed.wholeMatch(of: #/!\[([^\]]*)\]\(\S*/([\w-]+)\.webp\)/#) {
+            // From the copy in the app: nothing is fetched, so a release that is not installed yet shows none.
+            if let image = Bundle.main.url(forResource: String(picture.2), withExtension: "webp", subdirectory: "Changes").flatMap(NSImage.init(contentsOf:)) {
+                Image(nsImage: image).resizable().scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                    .accessibilityLabel(Text(verbatim: String(picture.1)))
+            }
         } else if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.small) {
                 Text(verbatim: "•").foregroundStyle(.secondary)
@@ -234,6 +247,17 @@ struct ReleaseNotes: View {
             Text(Self.inline(trimmed)).fixedSize(horizontal: false, vertical: true)
         }
     }
+
+    /// The headings every release uses.
+    private static let symbols = [
+        "star": ["Highlights", "Öne çıkanlar"],
+        "laptopcomputer": ["On the Mac", "Mac'te"],
+        "smartphone": ["On the phone", "Telefonda"],
+        "macbook.and.iphone": ["Both", "İkisinde de"],
+        "gauge.with.dots.needle.67percent": ["Faster", "Daha hızlı"],
+        "arrow.left.arrow.right": ["Changed", "Değişenler"],
+        "checkmark.circle": ["Fixed", "Düzeltilenler"],
+    ]
 
     private static func inline(_ text: String) -> AttributedString {
         (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
