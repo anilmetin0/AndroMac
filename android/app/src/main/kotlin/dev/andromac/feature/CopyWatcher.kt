@@ -8,22 +8,29 @@ import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ClipboardManager
 import android.content.ComponentName
-import android.content.Intent
 import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.PixelFormat
+import android.os.Build
 import android.provider.Settings
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
+import android.view.WindowManager
+import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
 import dev.andromac.R
 import dev.andromac.core.CopySignals
 import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
-import dev.andromac.ui.ClipHelperActivity
-import dev.andromac.ui.Permission
+import dev.andromac.ui.setup.Permission
 
 /**
  * Notices a copy on the phone so it reaches the Mac without the user asking.

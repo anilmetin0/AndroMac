@@ -108,8 +108,8 @@ On an API 37 emulator unless a row says otherwise. In `android/app/src/main/kotl
 | Compare a repeated notification field by field, not as one joined string | long repeat: 79.84 → 47.01 µs, 38.31 → 27.13 µs | `Content` in `feature/NotificationRelay.kt` |
 | Take 120 characters of a copy before looking for its first line | 65,536 characters: 331 → 1.33 µs, 313 → 1.36 µs | `feature/ClipboardBridge.kt` |
 | Share one decoded, sorted app list, with its sort keys, until an app is added or renamed, and rename without decoding it | 1,000 apps: 1923.35 → 2.79 µs, 1322.61 → 2.14 µs; a rename: 1,498 → 395 µs, 2,868 → 1,054 µs | `Store.appsByLabel`, `Store.recordApp` in `core/Store.kt` |
-| Load 32 app icons first, then eight ahead of the scroll | first five of 200: 81.70 → 28.01 ms; a scroll step: 17.08 → 3.34 ms, 17.26 → 3.96 ms | `ui/AppsActivity.kt` |
-| Check only the required permissions on the home screen, and read the saved Macs once per refresh | home, paired and offline: 0.294 → 0.115 ms; list reads on opening Connection: 6 → 1 | `ui/HomeActivity.kt`, `ui/ConnectionActivity.kt` |
+| Load 32 app icons first, then eight ahead of the scroll | first five of 200: 81.70 → 28.01 ms; a scroll step: 17.08 → 3.34 ms, 17.26 → 3.96 ms | `ui/settings/AppsActivity.kt` |
+| Check only the required permissions on the home screen, and read the saved Macs once per refresh | home, paired and offline: 0.294 → 0.115 ms; list reads on opening Connection: 6 → 1 | `ui/HomeActivity.kt`, `ui/setup/ConnectionActivity.kt` |
 | Parse IPv4 addresses by hand | 3.10–3.54 → 0.38–0.48 µs | `core/NetworkInfo.kt` |
 
 ### The connection between them
@@ -155,7 +155,7 @@ Measured between the API 37 emulator and the Mac over `adb reverse`, without Wi-
 ### Pages of the Mac window
 
 An optimized build with the demo's data, before and after flattening the lists (`CardColumn` in
-`macos/Sources/AndroMac/HistoryList.swift`). Main thread time in ms from the click to the drawn page, the lowest and
+`macos/Sources/AndroMac/Notifications/HistoryList.swift`). Main thread time in ms from the click to the drawn page, the lowest and
 highest of the runs. Other pages moved within the noise.
 
 | Page or action | Before | After |

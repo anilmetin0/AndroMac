@@ -4,6 +4,7 @@
 
 package dev.andromac.ui
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
@@ -78,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed

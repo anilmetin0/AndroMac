@@ -37,6 +37,7 @@ import dev.andromac.core.Protocol
 import dev.andromac.core.Store
 import dev.andromac.net.LinkService
 import java.nio.ByteBuffer
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The notification mirror. Fully event-driven — no polling (PROTOCOL §6.3).

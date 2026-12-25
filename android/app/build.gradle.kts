@@ -99,7 +99,7 @@ abstract class LicenseAssets : DefaultTask() {
 val licenseAssets = tasks.register<LicenseAssets>("licenseAssets") {
     texts.from(
         rootDir.resolveSibling("LICENSE"), rootDir.resolveSibling("NOTICE"),
-        rootDir.resolveSibling("THIRD-PARTY-NOTICES.md"), rootDir.resolveSibling("THIRD-PARTY-IROH.txt"), "licenses/Apache-2.0.txt",
+        listOf("THIRD-PARTY-NOTICES.md", "THIRD-PARTY-IROH.txt", "Apache-2.0.txt").map { rootDir.resolveSibling("licenses/$it") },
     )
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(licenseAssets, LicenseAssets::output) }

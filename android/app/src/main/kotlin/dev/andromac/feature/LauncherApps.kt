@@ -9,7 +9,7 @@ import android.content.Intent
 import android.os.LocaleList
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
-import dev.andromac.ui.Permission
+import dev.andromac.ui.setup.Permission
 
 /**
  * The apps the launcher shows, for the Mac's Apps page, where a click opens one in a window

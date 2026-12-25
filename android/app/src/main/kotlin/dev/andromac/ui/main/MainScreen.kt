@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Protocol
 import dev.andromac.feature.ClipHistory
-import dev.andromac.ui.ConnectionGuide
-import dev.andromac.ui.GuideState
-import dev.andromac.ui.Permission
+import dev.andromac.ui.setup.ConnectionGuide
+import dev.andromac.ui.setup.GuideState
+import dev.andromac.ui.setup.Permission
 import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardButton

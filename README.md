@@ -139,7 +139,7 @@ macos/scripts/fetch-scrcpy.sh && macos/build.sh   # → macos/build/AndroMac.app
 android/gradlew -p android :app:assembleDebug     # → the APK
 ```
 
-You need Xcode 27 or later, JDK 25 and the Android SDK with platform 37. [CONTRIBUTING.md](CONTRIBUTING.md)
+You need Xcode 27 or later, JDK 25 and the Android SDK with platform 37. [CONTRIBUTING.md](docs/CONTRIBUTING.md)
 has the full toolchain, the tests and the rules for changes.
 
 | Folder | What is in it |
@@ -148,9 +148,10 @@ has the full toolchain, the tests and the rules for changes.
 | [`android/`](android) | the Android app and its tests, in Kotlin |
 | [`docs/`](docs) | the [guide](docs/GUIDE.md), the [network protocol](docs/PROTOCOL.md), the [battery rules](docs/ENERGY.md) and the [release steps](docs/RELEASING.md) |
 | [`scripts/`](scripts) | signing, translation and the checks that both apps speak the same protocol |
+| [`licenses/`](licenses) | what both apps bundle, with the license texts |
 | [`Casks/`](Casks) | the Homebrew packages |
 
-The [full layout](CONTRIBUTING.md#repository-layout) names every part. The website is on the
+The [full layout](docs/CONTRIBUTING.md#repository-layout) names every part. The website is on the
 [`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) branch.
 
 ## Languages
@@ -174,8 +175,8 @@ do not misrepresent where the code comes from, and mark a modified version as di
 AndroMac name and icon are not covered by the license.
 
 The Mac package also carries programs distributed under their own licenses, and the Android app
-contains AndroidX and Kotlin libraries under the Apache License 2.0. All are listed with their
-sources in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Screen mirroring uses:
+contains the AndroidX, Kotlin, Bouncy Castle and iroh libraries. All are listed with their
+sources in [THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md). Screen mirroring uses:
 
 - [scrcpy](https://github.com/Genymobile/scrcpy), licensed under the [Apache License 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
 - [adb](https://android.googlesource.com/platform/packages/modules/adb/) from the Android Open Source Project, licensed under the Apache License 2.0
@@ -186,13 +187,13 @@ sources in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Screen mirroring us
 <a href="https://github.com/anilmetin0/AndroMac/graphs/contributors"><img src="https://contrib.rocks/image?repo=anilmetin0/AndroMac" alt="Contributors"></a>
 
 - Found a bug? Choose **Report a problem** in either app. It saves a report without personal data and
-  opens the form on GitHub. [CONTRIBUTING.md](CONTRIBUTING.md#reporting-a-bug) has the steps.
+  opens the form on GitHub. [CONTRIBUTING.md](docs/CONTRIBUTING.md#reporting-a-bug) has the steps.
 - Speak another language? See [TRANSLATING.md](docs/TRANSLATING.md).
-- Have an idea? Use the feature request form. [CONTRIBUTING.md](CONTRIBUTING.md) explains what
+- Have an idea? Use the feature request form. [CONTRIBUTING.md](docs/CONTRIBUTING.md) explains what
   fits the project.
 - Want to change code? Fork, branch from `main`, run the checks in
-  [CONTRIBUTING.md](CONTRIBUTING.md#making-a-change), and open a pull request. CI has to pass.
-- Found a security problem? Report it privately, as described in [SECURITY.md](SECURITY.md), not
+  [CONTRIBUTING.md](docs/CONTRIBUTING.md#making-a-change), and open a pull request. CI has to pass.
+- Found a security problem? Report it privately, as described in [SECURITY.md](docs/SECURITY.md), not
   in an issue.
 
 ## Credits
@@ -215,4 +216,4 @@ Thanks to these projects, in no particular order:
 Android is a trademark of Google LLC. Mac and macOS are trademarks of Apple Inc., registered in the
 U.S. and other countries and regions. AndroMac is an independent project and is not affiliated with
 or endorsed by either company. What the AndroMac name and icon may be used for is in
-[TRADEMARKS.md](TRADEMARKS.md).
+[TRADEMARKS.md](docs/TRADEMARKS.md).

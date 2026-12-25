@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Do not report a security vulnerability here. Report it privately through [Security Advisories](https://github.com/anilmetin0/AndroMac/security/advisories/new), as described in [SECURITY.md](https://github.com/anilmetin0/AndroMac/blob/main/SECURITY.md).
+        Do not report a security vulnerability here. Report it privately through [Security Advisories](https://github.com/anilmetin0/AndroMac/security/advisories/new), as described in [SECURITY.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/SECURITY.md).
 
-        The quickest way here is **Report a problem** in either app: it saves the report and fills in the versions. [CONTRIBUTING.md](https://github.com/anilmetin0/AndroMac/blob/main/CONTRIBUTING.md#reporting-a-bug) has the steps. Türkçe yazabilirsin.
+        The quickest way here is **Report a problem** in either app: it saves the report and fills in the versions. [CONTRIBUTING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/CONTRIBUTING.md#reporting-a-bug) has the steps. Türkçe yazabilirsin.
 
   - type: input
     id: android-version

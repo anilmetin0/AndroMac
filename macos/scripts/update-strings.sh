@@ -27,6 +27,9 @@ IROH="$(dirname "$(find "$MACOS/.build/artifacts" -path "*macos-arm64*" -name mo
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
+# The app's sources stand in one folder per area.
+APP_SOURCES=()
+while IFS= read -r -d '' file; do APP_SOURCES+=("$file"); done < <(find "$MACOS/Sources/AndroMac" -name '*.swift' -print0)
 # -c is required: with -typecheck no .stringsdata is written. Let the object files land in TMP.
 cd "$TMP"
 swiftc -c \
@@ -36,7 +39,7 @@ swiftc -c \
     -target "$(uname -m)-apple-macos14.0" \
     -sdk "$(xcrun --show-sdk-path)" \
     -I "$BIN" -I "$BIN/Modules" -I "$IROH" \
-    "$MACOS"/Sources/AndroMac/*.swift
+    "${APP_SOURCES[@]}"
 swiftc -c -application-extension \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \
     -module-name AndroMacShare \
@@ -65,6 +68,7 @@ for path in glob.glob(str(tmp / "*.stringsdata")):
         for entries in json.load(f).get("tables", {}).values():
             keys.update(e["key"] for e in entries)
 keys.discard("")            # a Picker("") with a hidden label — it has no place in .strings
+keys.discard("%@")          # a name shown as it is
 
 base = pathlib.Path("Resources/Localization")
 english = base / "en.lproj/Localizable.strings"

@@ -24,7 +24,7 @@ import android.os.SystemClock
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
-import dev.andromac.ui.BluetoothPairActivity
+import dev.andromac.ui.setup.BluetoothPairActivity
 
 /**
  * `bt_pair` from the Mac: bond with the Mac over Bluetooth so it can act as a hands-free device.

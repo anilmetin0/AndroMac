@@ -15,8 +15,9 @@ it is finished: the apps show English for whatever is not translated yet.
 Edit the files on GitHub or in a fork, then open a pull request:
 
 - Android: `android/app/src/main/res/values-<code>/strings.xml`
-- macOS: `macos/Resources/Localization/<code>.lproj/Localizable.strings`, and `InfoPlist.strings`
-  beside it, which holds what macOS shows when it asks for a permission
+- macOS: `macos/Resources/Localization/<code>.lproj/Localizable.strings`, and beside it
+  `InfoPlist.strings`, what macOS shows when it asks for a permission, and `AppShortcuts.strings`,
+  what people say to Siri
 
 `scripts/translations.py missing <code>` lists the texts that are left.
 
