@@ -53,6 +53,10 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **Touch ID after a long break.** The phone's screen and apps open on the Mac only after Touch ID or the password when you have not unlocked both devices for a while. Ask every time or never, if you prefer.
 - **Disconnect when you want.** One tap on the phone, in its notification or on the phone's page on the Mac keeps it away for an hour. Connect brings it back at once.
 - **More control over notifications on the Mac.** Settings for each phone, a sound of your choice, a pause for all alerts, banners that show only the app's name, and silence while you use the phone. Histories can delete their old entries.
+- **A page for each app's notifications.** Choose what the phone sends, how it shows on this Mac and which sound it plays, and see in a picture what its next notification will do. The apps you heard from last are on top, on the phone as well. What used to be called Title only is now App name only, because that is what it sends.
+- **Settings that move together.** Turn notifications, the clipboard, media, Live Activities or the phone's battery on or off on one device and the other follows, also when it was away at the time. With more than one phone or Mac paired, each keeps its own.
+- **Siri, Shortcuts and Spotlight.** Ask Siri to ring the phone, tell its battery, send it a text, show its screen or open one of its apps, or build these into your own shortcuts. In English and Turkish.
+- **Shortcuts on the phone's icon.** Hold the AndroMac icon to send the clipboard or files, or to control the Mac.
 - **Links open on the Mac.** Share a page from the phone's share sheet and it opens in the Mac's browser.
 - **Do Not Disturb on both.** Turn on Share Do Not Disturb, and what you switch on the phone or the Mac happens on the other too, and ends there with it.
 - **A quiet phone in meetings.** Turn on Silence the phone during calls and it goes silent while an app on the Mac uses a microphone, then gets its ringer back.
@@ -61,9 +65,11 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - What you copy on the Mac leaves for the phone within about 0.15 seconds instead of up to 0.65, and a copy made while the link was down for a moment is sent when it returns. On the phone a copy is read at the first sign of it, not after a second message has had its turn.
 - Pausing a timer or a song on the phone shows on the Mac in about 0.3 seconds, where a timer could take two. Countdowns read the same second on both.
 - A button pressed on a live activity dims until the phone has answered.
+- The live activity in the menu bar stays narrow: long texts are shortened, and a ringing call shows who is calling.
 - A new notification leaves the phone 0.2 seconds sooner, also while its screen is off.
 - A long notification opens whole in the panel: title, text and buttons stay in view, and only the text scrolls, fading at its edge. A quick action no longer covers the text.
 - Corners in both apps and on the icon follow the same smooth curve as macOS.
+- On macOS 26 and later AndroMac uses the system's own Liquid Glass and follows its settings, from the glass slider in Appearance to Reduce Transparency and Increase Contrast. With two or three phones, the panel's tabs slide under the finger as in Activity Monitor on macOS 27.
 - One × under the pointer clears a notification, a clipboard entry, a stack or a whole list, as in Notification Center. On the phone a swipe clears a single copy.
 - The phone's clipboard history opens a long text in place, and a link in the browser.
 - Leave a page's settings or a page you reached through a link by swiping sideways with two fingers, with ⌘[ and ⌘], or with the toolbar buttons. ⌘F searches the list. Pages fade out softly under the toolbar.
@@ -80,6 +86,10 @@ Thanks to [nsozturk](https://github.com/nsozturk), who suggested Live Activities
 
 ### Fixed
 - Copies made on the phone reach the Mac without opening the panel, also when they are seconds apart or the link had silently dropped.
+- A copy on a Samsung phone with Link to Windows no longer waits about four seconds for another app's message to go away.
+- Newsletters, prices, card digits and order numbers are no longer offered as verification codes.
+- A notification that arrives while the link is down for a moment, or has silently died, still shows a banner on the Mac within seconds.
+- The banner's button is never "Cancel" or "Decline" alone: a question shows both answers.
 - After a restart of the Mac, or a new address, the phone reconnects within seconds.
 - A large file no longer drops the connection on a slow network, and a file that could not be sent is reported instead of vanishing.
 - With several phones, one that joins the network no longer takes the panel, Messages and dropped files away from the phone in use.
