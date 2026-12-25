@@ -668,12 +668,19 @@ final class ScreenMirror: ObservableObject {
     /// AndroMac, with its panel closed, is not: scrcpy's own request was refused and its window
     /// opened behind the others.
     private static func bringForward(_ pid: pid_t) async {
-        for _ in 0..<30 where Self.geometry(pid: pid).isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+        // Over Wi-Fi the first picture, and with it the window, can take several seconds.
+        for _ in 0..<200 where Self.geometry(pid: pid).isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         guard let app = NSRunningApplication(processIdentifier: pid) else { return }
-        NSApp.activate()
-        for _ in 0..<10 where !NSApp.isActive { try? await Task.sleep(for: .milliseconds(30)) }
-        NSApp.yieldActivation(to: app)
-        app.activate(from: .current, options: .activateAllWindows)
+        for _ in 0..<4 {
+            NSApp.activate()
+            for _ in 0..<10 where !NSApp.isActive { try? await Task.sleep(for: .milliseconds(30)) }
+            NSApp.yieldActivation(to: app)
+            app.activate(from: .current, options: .activateAllWindows)
+            try? await Task.sleep(for: .milliseconds(150))
+            if app.isActive || app.isTerminated { return }
+        }
+        // macOS may refuse an app that was not in front itself; with "Control this Mac" it does not.
+        AXUIElementSetAttributeValue(AXUIElementCreateApplication(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
     private func launched(_ key: String) {
