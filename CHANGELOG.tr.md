@@ -9,11 +9,11 @@ derlemeler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
-AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda süren işleri menü çubuğunda gösteriyor. İki tarafın da tasarımı yeni, altındaki bağlantı daha hızlı ve daha kararlı.
+Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanlayıcıyı ve siparişini menü çubuğundan izle. İki uygulamanın da tasarımı yeni, bağlantı daha hızlı.
 
 ### Öne çıkanlar
 
-- **Telefon uygulamaları kendi pencerelerinde.** Uygulamalar sayfasından birini seç ya da bildirimde Pencerede aç'a tıkla. Birkaçı yan yana durur, telefonun kendi ekranı olduğu gibi kalır.
+- **Telefon uygulamaları Mac'te.** Uygulamalar sayfasından birini seç ya da bildirimde Pencerede aç'a tıkla, fare ve klavyenle kullan. Birkaçını yan yana koyabilirsin.
 
 ![Mac'te telefon uygulamaları](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/apps-tr.webp)
 
@@ -40,7 +40,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 - **Dosyalar sayfası** gönderdiklerini ve aldıklarını gösterir. Dosyayı oradan dışarı sürükle, göndermek için sayfaya ya da menü çubuğu simgesine bırak.
 - **Telefonun kilidini Mac'ten aç.** PIN, Touch ID arkasında durur. Başta kapalı.
 - **Daha net ekran yansıtma.** Telefonun kendi çözünürlüğü, kare hızı ve sesiyle; ş ve ğ gibi harfleri yazan klavye ayarı ve içindeki scrcpy 5.2 için doğrulanmış güncellemeler var.
-- **Siri, Kestirmeler ve Spotlight** telefonu çaldırır, pilini söyler, telefona metin gönderir ya da bir uygulamasını açar.
+- **Siri, Kestirmeler ve Spotlight** telefonu çaldırır, pilini söyler, sessize alır, müziğini yönetir, metin ya da dosya gönderir, bir uygulamasını açar. Aynıları **Telefon** menüsünde de var.
 - **Pil araç takımı** üç boyda, macOS 26'dan itibaren de sistemin kendi Liquid Glass camı.
 - **Apple onaylı imza** sayesinde macOS uygulamayı ek adım istemeden açar.
 
@@ -48,7 +48,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 
 - **Yeni uygulama.** Alttaki cam çubuk Ana sayfa, Mac, Pano ve Ayarlar arasında geçirir. Tema açık ya da koyu kalabilir; büyük yazı, dar ve geniş ekranlar destekleniyor.
 - **Mac'in müziği telefonun medya denetimlerinde.** Müzik ya da Spotify çalarken düğmeleri, karıştırma ve yinelemesi, süresi ve kapağıyla görünür. Ses tuşları o sırada Mac'in sesini değiştirir.
-- **Mac'in kumandası.** Ses, ekran, kilit, Müzik ya da Spotify'da çalan parça ve Mac'te izin verince trackpad ile klavye.
+- **Mac'in kumandası.** Ses, ekran, kilit, Müzik ya da Spotify'da çalan parça ve Mac'te izin verince istersen tam ekran trackpad ile klavye.
 - **İki ana ekran widget'ı**, uygulama simgesinde kısayollar ve paylaşım menüsünden Mac'te açılan bağlantılar.
 - **Pano geçmişi** uzun metni yerinde, bağlantıyı tarayıcıda açar.
 
@@ -72,7 +72,8 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 
 ### Değişenler
 
-- Otomatik bağlanma anahtarı kalktı. Bağlantıyı kes artık bir saat sürer, Bağlan telefonu hemen geri getirir. İstemediğin telefon için Unut'u kullan.
+- Bağlantıyı kes, sen Bağlan'ı seçene ya da AndroMac'i, telefonu veya Mac'i yeniden başlatana kadar sürer. Otomatik bağlan ayrı bir anahtar.
+- Bildirim resimleri ve albüm kapakları daha net gelir, şarkı çubuğunu sürükleyince yeni yeri hemen görünür.
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
 ### Düzeltilenler

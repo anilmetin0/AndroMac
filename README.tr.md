@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
 </p>
-<p align="center">Android telefonun ve Mac’in, tek ekosistem: bildirimler, mesajlar, aramalar, pano, müzik, dosyalar ve telefon uygulamaları Wi-Fi ile eşit.</p>
+<p align="center">Android telefonun ve Mac’in, tek ekosistem: aramaları ve mesajları Mac’inden yanıtla, dosya gönder, birinde kopyaladığını öbürüne yapıştır.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -42,7 +42,7 @@ Telefondaki zamanlayıcı, yol tarifi ya da teslimat Mac’in menü çubuğunda 
 <td width="50%" valign="top">
 <img src="docs/images/apps-tr.webp" alt="Mac’teki Uygulamalar sayfası, telefonun Saat uygulaması kendi penceresinde açık"><br>
 <b>Telefon uygulamaları Mac’te</b><br>
-Telefondaki bir uygulamayı kendi penceresinde aç, istersen aynı anda birkaçını. Telefonun ekranı bu sırada boşta kalır.
+Telefonundaki uygulamaları fare ve klavyenle kullan, istersen birkaçını yan yana aç.
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/calls-tr.webp" alt="Mac’in menü çubuğunun altında gelen arama, reddetme ve yanıtlama düğmeleriyle"><br>

@@ -197,8 +197,11 @@ you share while a Mac is away waits for that Mac and goes to no other.
 ### Staying connected
 
 The phone connects to the Mac by itself whenever both are on the same network, or on the VPN.
-**Disconnect** keeps it away for an hour: on the phone it is on the home screen, in the notification and
-in Quick Settings, on the Mac in the phone's **…** menu. **Connect** on either side ends that early.
+When the link drops it tries again at once, then less and less often to save battery.
+**Disconnect** keeps it away until you choose **Connect** on either side, or restart AndroMac, the phone or the
+Mac. On the phone it is on the home screen, in the notification and in Quick Settings, on the Mac in the phone's
+**…** menu. To connect only when you ask for it, turn off **Connect automatically**: Settings → Connection on the
+phone, Settings → Phones on the Mac.
 To stop using a phone with this Mac, forget it in Settings → Phones.
 
 ## Features
@@ -386,6 +389,7 @@ turn its display off and lock it, the song that plays there, a trackpad and a ke
 - Drag to move the pointer and tap to click. Drag with two fingers to scroll, tap with two for a right
   click. To drag something, tap, then touch again and move.
 - The keyboard button types into whatever is active on the Mac.
+- The full screen button leaves only the trackpad and the keyboard, upright or sideways.
 
 Music and Spotify show their song here and on the home screen, with play, skip, shuffle, repeat and a bar to seek. The first press
 makes macOS ask on the Mac whether AndroMac may control that player: click **Allow**. While the player runs you can also
@@ -414,11 +418,14 @@ Say it to Siri on the Mac, or type it in Spotlight:
 - "Send text to my phone with AndroMac"
 - "Show my phone's screen with AndroMac"
 - "Open WhatsApp with AndroMac", or any other app on the phone
+- "Set my phone to Silent with AndroMac", or to Vibrate or Ring
+- "Pause my phone's music with AndroMac", or Play, Next or Previous
+- "Send files to my phone with AndroMac"
 
 On macOS 15 and later the phone's apps are in Spotlight too: type an app's name and it opens in its own window.
 
-The same five are actions in the Shortcuts app, for a keyboard shortcut or an automation of your own. The
-Mac has to be unlocked to send a text, show the screen or open an app. The phone has to be connected, and
+They are actions in the Shortcuts app too, for a keyboard shortcut or an automation of your own. The
+Mac has to be unlocked to send a text or files, show the screen or open an app. The phone has to be connected, and
 for its screen and apps on the same network.
 
 On the phone, hold the AndroMac icon to send the clipboard or files, or to control the Mac.
@@ -455,7 +462,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files, Media and the **Live activities** switch. **General**: Language (Android 13 and later), Theme (Android 12 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
 | Clipboard history | The **Clipboard** tab. The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. **Show all** opens a long text in place, and **Open link** opens the web address in it. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
-| Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. The phone always reconnects by itself. Addresses are in Connection help. |
+| Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. **Connect automatically** can be turned off. Addresses are in Connection help. |
 | Notifications | The switch for all of them, **App notifications**, **Silent notifications**, and **Only while the phone is locked**, plus a list of what is always skipped. |
 | App notifications | Everything, App name only or Nothing for every app that has sent a notification, the latest ones on top. |
 | Clipboard | The switch for syncing it. Mac to phone: **Write to the clipboard**, **Show a notification**. Phone to Mac: **Send copies automatically**, **Never send sensitive content**. |
@@ -480,7 +487,8 @@ switch between them. The phone's name, state and battery come first, with a **�
 its controls, and the volume and ringer. Two fingers or the mouse wheel over a slider move it, sideways
 over the song too. Next come the latest clipboard entries, each marked with
 the device it came from and when, and the latest notifications. Drop files
-onto the panel to send them. ⌘, opens Settings. Right-click the menu bar icon for the phone's
+onto the panel to send them. ⌘, opens Settings. The **Phone** menu at the top of the screen has the phone's
+music, ringer, last apps, your clipboard (⌘⇧C) and files (⌘O). Right-click the menu bar icon for its
 actions, the window, Settings, muting and Quit. ⌘Q closes the windows like ⌘W and AndroMac keeps running in the menu bar;
 to quit, use Quit there or the power button in the panel.
 

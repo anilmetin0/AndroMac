@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
 </p>
-<p align="center">Your Android phone and your Mac, one ecosystem: notifications, texts, calls, clipboard, music, files and phone apps, in sync over Wi-Fi.</p>
+<p align="center">Your Android phone and your Mac, one ecosystem: answer calls and texts on your Mac, send files, and copy on one to paste on the other.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -42,7 +42,7 @@ A timer, route or delivery on your phone appears in the Mac’s menu bar by itse
 <td width="50%" valign="top">
 <img src="docs/images/apps-en.webp" alt="The Apps page on the Mac, with the phone’s Clock app open in its own window"><br>
 <b>Phone apps on your Mac</b><br>
-Open an app from your phone in a window of its own, or several at once. The phone’s own screen stays free.
+Use your phone’s apps with your mouse and keyboard, several side by side if you like.
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/calls-en.webp" alt="An incoming call under the Mac’s menu bar, with buttons to decline and answer"><br>
