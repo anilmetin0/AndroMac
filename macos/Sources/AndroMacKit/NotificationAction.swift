@@ -58,10 +58,17 @@ public struct NotificationAction: Hashable, Codable, Sendable {
         return actions.filter(\.reply) + actions.filter { !$0.reply && !$0.deletes } + actions.filter { !$0.reply && $0.deletes }
     }
 
-    /// What one click on the notification itself may do: never deleting, which needs a look first.
+    /// What one click on the notification itself may do: never deleting, which needs a look first. Nor
+    /// one side of a question ("Approve" or "Cancel" a sign-in): both answers are shown, or neither.
     public static func oneClick(_ actions: [NotificationAction]) -> NotificationAction? {
-        actions.first { !$0.deletes }
+        actions.contains(where: \.declines) ? nil : actions.first { !$0.deletes }
     }
+
+    /// Android does not say which button turns something down, so its title does.
+    var declines: Bool {
+        call == .end || (!reply && title.range(of: Self.declining, options: [.regularExpression, .caseInsensitive]) != nil)
+    }
+    private static let declining = #"^\s*(vazge[çc]|[iİı]ptal|reddet|hay[ıiIİ]r|kapat|yoksay|onaylama|[iİı]z[iİı]n verme|[şs][iİı]md[iİı] de[ğg][iİı]l|cancel|decline|deny|reject|dismiss|ignore|no|not now|don['’]t allow)(\s|$)"#
 }
 
 /// Buttons laid out like words: as many on a line as fit, the rest on the next. One wider than the

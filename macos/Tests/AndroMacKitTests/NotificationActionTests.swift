@@ -59,6 +59,16 @@ struct NotificationActionTests {
         #expect(NotificationAction.oneClick(NotificationAction.parse([raw[0]])) == nil)
     }
 
+    /// e-Devlet asks "Vazgeç" or "Onayla": Vazgeç alone was the banner's button.
+    @Test func aQuestionShowsBothAnswers() {
+        for titles in [["Vazgeç", "Onayla"], ["Onayla", "REDDET"], ["No", "Yes"], ["İptal"], ["HAYIR", "EVET"]] {
+            #expect(NotificationAction.oneClick(NotificationAction.parse(titles.map { ["title": $0] })) == nil, "\(titles)")
+        }
+        for titles in [["Okundu", "Yanıtla"], ["Note", "Share"], ["Onayla"], ["İptalleri gör"]] {
+            #expect(NotificationAction.oneClick(NotificationAction.parse(titles.map { ["title": $0] }))?.title == titles[0])
+        }
+    }
+
     @Test func readsAHistoryWrittenBeforeDeletes() throws {
         let old = Data(#"[{"index":1,"title":"Read","reply":false}]"#.utf8)
         #expect(try JSONDecoder().decode([NotificationAction].self, from: old) == [NotificationAction(index: 1, title: "Read", reply: false)])

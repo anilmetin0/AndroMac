@@ -31,6 +31,43 @@ struct VerificationCodeTests {
         #expect(code("Giriş için 5521 kodunu kullanın") == "5521")
     }
 
+    @Test func theCodeAndNotTheNumbersAroundIt() {
+        for text in [
+            "1234 nolu kartinizin internet alisveris sifresi 482910 dir.",
+            "1234 no'lu kartınız için 3D Secure şifreniz: 482910",
+            "1234 ile biten kartınızla ödeme şifreniz 482910",
+            "Your code for card ending in 1234 is 482910",
+            "Order 7731920 confirmation code 482910",
+            "Giriş kodunuz 482910. 5000 TL işlem",
+            "25000 TL ödeme için şifreniz 482910",
+            "482910: Kredi kartı onay şifreniz",
+            "Bu kodla devam et: 482910",
+            "E-posta kodunuz: 482910",
+            "Şifreniz 482910 saat 15:30'a kadar geçerlidir",
+        ] { #expect(code(text) == "482910", "\(text)") }
+    }
+
+    @Test func theSendersNumberIsNoCode() {
+        #expect(VerificationCode.find(title: "2235", text: "Doğrulama kodunuz 481920") == "481920")
+        #expect(VerificationCode.find(title: "Şifre", text: "4821") == "4821")
+    }
+
+    @Test func pricesProgrammesAndOffersAreNoCodes() {
+        for text in [
+            "Şifrenle giriş yap, 25000 TL krediyi kap",
+            "Mobil şifreni kullan, 50000 TL kredi hemen hesabında",
+            "Sign in and get 10000 points",
+            "TÜBİTAK 1501 kodlu çağrı açıldı",
+            "Yarışma kodu 2204",
+            "Vergi kodu 9041",
+            "PNR kodunuz ABC123",
+            "SAVE20 kodunu kullan, 20 TL kazan",
+            "Use code WINTER25 for 25% off",
+            "2027: kod festivali başlıyor",
+            "Güvenlik için 3340 numarasını arayın",
+        ] { #expect(code(text) == nil, "\(text)") }
+    }
+
     @Test func lengthsAndShapes() {
         #expect(code("code 1235") == "1235")
         #expect(code("code 123G5") == "123G5")
@@ -61,6 +98,58 @@ struct VerificationCodeTests {
         #expect(code("your code is4:G-345821") == nil)
     }
 
+    /// Mail that has a number and, somewhere near it, a word that also goes with codes.
+    @Test func newslettersHaveNoCode() {
+        for text in [
+            "BiGGNITE-2027/1 Başvuruları Başladı | TÜBİTAK 1812 BiGG Yatırım Programı. Girişimcilik fikrinle başvur",
+            "TÜBİTAK 1812 programı girişimcilere destek veriyor",
+            "Access to the 2027 programme opens on Monday",
+            "Kodlama kampı 2027 kayıtları açıldı",
+            "Kod festivali bu yıl İstanbul'da, 2027 programı yayında",
+            "Güvenlik zirvesi 2027 kayıtları başladı",
+            "Sign in to see 4500 new jobs",
+            "İndirim kodu 48213 ile alışveriş yap",
+            "Use promo code SAVE20 at checkout",
+            "Şifreni değiştir, 1500 TL kazan",
+            "Posta kodu 06420 olan adresin güncellendi",
+            "Error code 50012 while syncing",
+        ] { #expect(code(text) == nil, "\(text)") }
+    }
+
+    @Test func aYearCanStillBeACode() {
+        #expect(code("Your code is 2027") == "2027")
+        #expect(code("Use 1234 to sign in") == "1234")
+        #expect(code("Doğrulama kodunuz: 1987") == "1987")
+        #expect(code("2045 giriş kodunuz") == "2045")
+        #expect(code("Kodlarınız hazır: 553311") == "553311")
+    }
+
+    @Test func aYearThatIsSaidToBeTheCode() {
+        for text in [
+            "2045 is your verification code", "2045 is your Instagram code", "2045 Acme giriş kodunuz",
+            "Your verification code for Acme is 2045", "Your login code for Google: 2045", "Doğrulama numaranız: 2045",
+        ] { #expect(code(text) == "2045", "\(text)") }
+        for text in [
+            "The code festival of 2027", "Your code for the 2027 summit", "Kod yarışması için 2027 başvuruları",
+            "2027 is your year to learn to code. Join us",
+        ] { #expect(code(text) == nil, "\(text)") }
+    }
+
+    @Test func aCodeCanBeCalledANumber() {
+        for text in [
+            "Doğrulama numaranız: 4821", "Güvenlik numaranız 4821", "Giriş yapmak için 4821 numarasını kullan",
+            "Use verification number 4821", "Your verification number is 4821",
+        ] { #expect(code(text) == "4821", "\(text)") }
+        for text in ["Sign in to see order number 4821", "Güvenlik için sipariş numaranız 4821"] { #expect(code(text) == nil, "\(text)") }
+    }
+
+    @Test func anAmountIsNotACode() {
+        for text in ["Şifreni değiştir, 1500 ₺ kazan", "Use the code, get 1500$ back", "Şifre yenile, 1500 TRY kazan", "code, 1500 € off"] {
+            #expect(code(text) == nil, "\(text)")
+        }
+        #expect(code("Enter code 4821 try again if it fails") == "4821")
+    }
+
     @Test func datesAndPhoneNumbersAreNotCodes() {
         #expect(code("code 01-01-2001") == nil)
         #expect(code("code 1-1-01") == nil)
@@ -78,9 +167,9 @@ struct VerificationCodeTests {
     // MARK: context
 
     @Test func contextWordsAreWholeWords() {
-        #expect(code("login This is a false positive 4543") == "4543")
-        #expect(code("LoGiN This is a false positive 4543") == "4543")
-        #expect(code("two-factor This is a false positive 4543") == "4543")
+        #expect(code("login This is a false positive 45430") == "45430")
+        #expect(code("LoGiN This is a false positive 45430") == "45430")
+        #expect(code("two-factor This is a false positive 45430") == "45430")
         #expect(code("pins This is a false positive 4543") == nil)
         #expect(code("gaping This is a false positive 4543") == nil)
         #expect(code("backspin This is a false positive 4543") == nil)
