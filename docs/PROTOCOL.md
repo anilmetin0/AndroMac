@@ -27,8 +27,11 @@ against it.
   VPN up and no way in from outside (§7), the phone does not retry on a timer; it waits for a network change, a knock, or the app
   being opened.
   The knock is never answered and cannot authenticate a peer.
-  After a click on Connect the Mac also sends `andromac-connect`, which ends a Disconnect (§5) on
-  the phone. Forged, either one costs a single dial, and the phone still checks the saved key.
+  After a click on Connect the Mac also sends a call that ends a Disconnect (§5) on the phone:
+  `andromac-connect`, the time in ms (8 bytes, big-endian), then 32 bytes of HKDF-SHA256 with that time as
+  salt, the pair's secret (§2) as input and `AndroMac connect` as info. The phone takes it only from a time
+  within ten minutes of its own and later than the last call. A forged knock costs a single dial, and the
+  phone still checks the saved key.
 
 Sync traffic stays between the devices over the LAN or the user's own VPN, or goes through iroh when
 the user turned that on (§7). The Mac's inbound
@@ -239,7 +242,8 @@ others are known. An attacker gets exactly one 1-in-a-million guess per attempt.
     be recovered inside the app.
   - Approving a phone never drops another. Unpairing removes one device and leaves the rest. The Mac
     sends `disconnect` first, or the phone would dial again at once and raise a new pairing prompt.
-  - Auto-connect is always on (1.13). The phone still sends `"auto_connect":{"on":true,"ts":…}` in
+  - Auto-connect is a switch of the phone's, shared as one of the `settings` (§5). Off, the phone dials only
+    when somebody asks for it. For 1.x Macs it still sends `"auto_connect":{"on":true,"ts":…}` in
     `hello`; a phone from before 1.13 may send `on:false`. The Mac lets it in anyway and answers
     with `auto_connect` on, dated now, which that phone adopts as the newer switch. `"connect":true` in
     `hello` still marks a dial the user asked for. The Mac checks its list again right before the
@@ -327,8 +331,8 @@ to a Mac that has it on. Each side keeps the other's for the authenticated peer 
 ```json
 {"t":"auto_connect","on":false,"ts":1750000000000}
 ```
-Always `on:true` since 1.13 (§3). The Mac sends it to a phone that still reports off; a phone
-from before 1.13 adopts it, a newer one ignores it. Neither side turns auto-connect off any more.
+Only for phones from before 1.13: always `on:true`, sent to one that still reports off (§3), and ignored by newer
+ones. The switch itself is `auto_connect` in `settings`.
 
 ### `update_channel`, bidirectional
 ```json
@@ -342,7 +346,7 @@ the link was down stays as it is on the other side.
 ```json
 {"t":"settings","notifications":{"on":false,"ts":1766650000000},"clipboard":{"on":true,"ts":0},
  "media":{"on":true,"ts":0},"live":{"on":true,"ts":0},"battery":{"on":true,"ts":0},
- "files":{"on":true,"ts":0},"remote":{"on":false,"ts":0}}
+ "files":{"on":true,"ts":0},"remote":{"on":false,"ts":0},"auto_connect":{"on":true,"ts":0}}
 ```
 The switches both apps have, so that one moved on the phone moves on the Mac too, and the other way
 round. `ts` is when the user last moved it, in ms, and 0 if never. Each side sends all of them after
@@ -511,9 +515,10 @@ Apps on the full tier can also send a picture:
   `EXTRA_PICTURE_ICON`), then the image of the last MessagingStyle message (`EXTRA_MESSAGES`, a
   `uri` with an `image/*` `type`, read only when the app lets the listener open it), then the large
   icon (`getLargeIcon`, usually the contact photo). The first two are `img_kind:"picture"`, scaled
-  to at most 512 px on the long edge; the large icon is `"avatar"`, at most 128 px.
-- JPEG at quality 70, retried once at 40 when over the cap; PNG only for a transparent image of at
-  most 32 KiB. At most 96 KiB encoded; a picture still over that after the retry is not sent.
+  to at most 1024 px on the long edge; the large icon is `"avatar"`, at most 192 px.
+- JPEG at the best quality of 90, 80, 65 and 45 that fits; PNG only for a transparent image of at
+  most 96 KiB. At most 256 KiB encoded, and 96 KiB for a 1.x Mac, which takes no more; a picture that
+  fits at none of them is not sent.
 - It is sent only when it changed for that `id`. The phone keeps a digest of the scaled pixels per
   key. An identical re-post, a text-only update and the reconnect push carry no `img`, and the Mac
   keeps the picture it already has for that `id`. A picture that arrives without a text change
@@ -637,7 +642,7 @@ apps goes through scrcpy on a virtual display, not through this protocol.
 
 The receiver does not rely on the sender's truncation (clipboard 64 KiB) and enforces its own
 limits: frame 1 MiB; `app_icon` 512 KiB plus a PNG signature check; `notification` fields `id` ≤
-256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 96 KiB decoded with `img_kind`
+256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 256 KiB decoded with `img_kind`
 `picture` or `avatar`, a JPEG or PNG signature that ImageIO agrees with, at most 1024 px per side
 (checked before decoding), and re-encoded from its pixels so no metadata is kept (a picture that
 fails any check is dropped and the notification is still shown); `live` texts ≤ 200, `progress` within -1...100, `timer.ms` within 100 days, 8 per phone; `media` fields ≤ 200; `hello.name`
@@ -724,7 +729,7 @@ reports them. The Mac counts on from `position` by itself; the phone sends it ag
 pause, a seek or a new track, when the player is 1.5 s or more from where the Mac's count would be
 (§6.10). `seek` says whether the player can jump to a position.
 
-`art` (optional) is the track's cover: base64 JPEG, at most 256 px on the long side and 32 KiB,
+`art` (optional) is the track's cover: base64 JPEG, at most 640 px on the long side and as large as an `img` (96 KiB for a 1.x Mac),
 from `METADATA_KEY_ART`, `ALBUM_ART` or `DISPLAY_ICON`. It goes once per track (package, title,
 artist and album) and again after a reconnect or after `active:false`; a message without it
 keeps the cover the Mac has for the same title, artist and `pkg`, and drops it for another
@@ -746,11 +751,11 @@ from `media.actions`; the phone sends it only if the session still offers that a
 ```json
 {"t":"disconnect"}
 ```
-Someone chose Disconnect. The side that sends it closes the session, and the phone stays away for an
-hour, then connects again as usual. Connect on either side, a restart of the phone app or a new
-pairing ends that early; a network change or a plain knock does not. It is not a switch: a phone
-kept away for good was the usual reason copies stopped arriving. The Mac offers Disconnect only for a
-phone with `disconnect` in its `caps`.
+Someone chose Disconnect. The side that sends it closes the session, and the phone stays away until
+somebody chooses Connect on either side, pairs again, or either app or device restarts; a network change or a
+plain knock does not end it. After its own restart the Mac calls the phones it had sent away with
+`andromac-connect`, if auto-connect is on. The Mac offers Disconnect only for a phone with `disconnect` in its
+`caps`.
 
 ### `unpaired`, macOS → Android
 ```json
@@ -806,7 +811,7 @@ not announce it.
 `shuffle` and `repeat` (`off`, `all`, `one`) are read with the position and come together. A `media` command turns
 shuffle over and moves repeat to the next of the three; Spotify has no `one`.
 
-`art` is the cover, at most 256 pixels wide and 32 KB as a JPEG. The Mac sends it once for each song and phone, and
+`art` is the cover, at most 640 pixels wide and 256 KiB as a JPEG. The Mac sends it once for each song and phone, and
 a message without it means the cover the phone already has. Only Music gives its cover: Spotify's is an address on
 the internet, which AndroMac does not open.
 
@@ -1034,7 +1039,7 @@ These rules are part of the protocol, and both implementations must follow them:
    `notification_remove` is sent only for notifications that were sent earlier.
 7. App icons are sent once per package for their lifetime (`icon_request` / `app_icon`). A
    notification's picture (`img`) goes only for the full tier, only when it changed for that
-   notification, and never above 96 KiB.
+   notification, and never above 256 KiB.
 8. Sending a notification is delayed by 60 ms, and by 300 ms while it is being updated faster than
    that. Apps can update a notification several times per second (download percentage, a "typing"
    indicator). Repeats inside the window collapse into a single send, and anything deleted before the

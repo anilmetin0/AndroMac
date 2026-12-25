@@ -193,9 +193,12 @@ bekler, başkasına gitmez.
 
 ### Bağlı kalma
 
-Telefon, ikisi aynı ağda ya da VPN'deyken Mac'e kendiliğinden bağlanır. **Bağlantıyı kes**
-telefonu bir saat uzak tutar: telefonda ana ekranda, bildirimde ve Hızlı Ayarlar'da, Mac'te telefonun **…**
-menüsünde bulunur. İki taraftan birinde **Bağlan** bunu erken bitirir. Bir telefonu bu Mac'le
+Telefon, ikisi aynı ağda ya da VPN'deyken Mac'e kendiliğinden bağlanır. Bağlantı
+koparsa hemen yeniden dener, sonra pili korumak için giderek daha seyrek dener. **Bağlantıyı kes** telefonu, iki
+taraftan birinde **Bağlan**'ı seçene ya da AndroMac'i, telefonu veya Mac'i yeniden başlatana kadar uzak tutar.
+Telefonda ana ekranda, bildirimde ve Hızlı Ayarlar'da, Mac'te telefonun **…** menüsünde bulunur. Yalnızca sen
+isteyince bağlansın istiyorsan **Otomatik bağlan**'ı kapat: telefonda Ayarlar → Bağlantı, Mac'te Ayarlar →
+Telefonlar. Bir telefonu bu Mac'le
 artık kullanmayacaksan Ayarlar → Telefonlar'dan unut.
 
 ## Özellikler
@@ -383,6 +386,7 @@ kapatan ve onu kilitleyen düğmeler, Mac'te çalan parça, trackpad ve klavye v
 - İmleci hareket ettirmek için sürükle, tıklamak için dokun. İki parmakla sürüklersen kaydırır, iki parmakla
   dokunursan sağ tıklar. Bir şeyi taşımak için önce dokun, sonra yeniden dokunup sürükle.
 - Klavye düğmesi, Mac'te etkin olan yere yazar.
+- Tam ekran düğmesi yalnızca trackpad'i ve klavyeyi bırakır, telefonu yan da tutabilirsin.
 
 Müzik ve Spotify'da çalan parça burada ve ana sayfada görünür; oynatabilir, parça geçebilir ve çubuktan sarabilirsin.
 İlk basışta macOS, AndroMac'in o uygulamayı kontrol edip edemeyeceğini Mac'te sorar: **İzin Ver**'e tıkla. Uygulama
@@ -412,11 +416,14 @@ Mac'te Siri'ye söyle ya da Spotlight'a yaz:
 - "AndroMac ile telefonuma metin gönder"
 - "AndroMac ile telefonumun ekranını göster"
 - "AndroMac ile WhatsApp aç" ya da telefondaki başka bir uygulama
+- "AndroMac ile telefonumu Sessiz yap" ya da Titreşim, Zil
+- "AndroMac telefonumun müziği Duraklat" ya da Oynat, Sonraki, Önceki
+- "AndroMac ile telefonuma dosya gönder"
 
 macOS 15 ve sonrasında telefonun uygulamaları Spotlight'ta da çıkar: adını yaz, kendi penceresinde açılsın.
 
-Aynı beş işlem Kestirmeler uygulamasında da var; bir klavye kısayoluna ya da kendi otomasyonuna
-bağlayabilirsin. Metin göndermek, ekranı göstermek ve uygulama açmak için Mac'in kilidi açık olmalı.
+Hepsi Kestirmeler uygulamasında da var; bir klavye kısayoluna ya da kendi otomasyonuna
+bağlayabilirsin. Metin ya da dosya göndermek, ekranı göstermek ve uygulama açmak için Mac'in kilidi açık olmalı.
 Telefon bağlı olmalı, ekranı ve uygulamaları için aynı ağda da olmalı.
 
 Telefonda AndroMac simgesine basılı tutarak panoyu ya da dosya gönderebilir, Mac'i kontrol edebilirsin.
@@ -453,7 +460,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar, Medya ve **Canlı etkinlikler** anahtarı. **Genel**: Dil (Android 13 ve üstü), Tema (Android 12 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | **Pano** sekmesi. Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. **Tümünü göster** uzun metni yerinde açar, **Bağlantıyı aç** içindeki web adresini açar. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
-| Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
+| Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. **Otomatik bağlan** kapatılabilir. Adresler Bağlantı yardımı'nda. |
 | Bildirimler | Hepsinin anahtarı, **Uygulama bildirimleri**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
 | Uygulama bildirimleri | Bildirim göndermiş her uygulama için Tamamı, Yalnız uygulama adı ya da Hiçbir şey; son bildirim gönderenler üstte. |
 | Pano | Mac'ten telefona: **Panoya otomatik yaz**, **Bildirim göster**. Telefondan Mac'e: **Kopyaları otomatik gönder**, **Hassas içerik hiç gönderilmesin**. |

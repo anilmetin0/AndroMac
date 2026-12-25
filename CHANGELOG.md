@@ -9,11 +9,11 @@ raised. Nightly builds list their commits instead.
 
 ## Unreleased
 
-AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is under way on the phone in the menu bar. Both sides have a new design, with a faster and steadier link underneath.
+Use your phone's apps on the Mac, answer calls there, and follow timers and deliveries in the menu bar. Both apps have a new design and connect faster.
 
 ### Highlights
 
-- **Phone apps in their own windows.** Pick an app on the Apps page, or Open in a Window on a notification. Several stand side by side, and the phone's own screen stays as it was.
+- **Phone apps on the Mac.** Pick an app on the Apps page, or Open in a Window on a notification, and use it with your mouse and keyboard. Several can stand side by side.
 
 ![Phone apps on the Mac](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/apps-en.webp)
 
@@ -40,7 +40,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 - **A Files page** with what you sent and received. Drag files out of it, or drop them on it or on the menu bar icon to send them.
 - **Unlock the phone from the Mac.** Its PIN is kept behind Touch ID. Off by default.
 - **Sharper mirroring** at the phone's own resolution and frame rate, with the phone's sound, a keyboard for letters such as ş and ğ, and verified updates of the bundled scrcpy 5.2.
-- **Siri, Shortcuts and Spotlight** ring the phone, tell its battery, send it a text or open one of its apps.
+- **Siri, Shortcuts and Spotlight** ring the phone, tell its battery, silence it, control its music, send it a text or files, or open one of its apps. The **Phone** menu has the same.
 - **A battery widget** in three sizes, and the system's own Liquid Glass on macOS 26 and later.
 - **Signed and notarized by Apple**, so macOS opens it without an extra step.
 
@@ -48,7 +48,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 
 - **A new app** with a glass bar for Home, Mac, Clipboard and Settings. The theme can stay light or dark, and large text, narrow and wide screens are supported.
 - **The Mac's music in the phone's media controls**, with its buttons, shuffle, repeat, position and cover, while Music or Spotify plays. The volume buttons then change the Mac's volume.
-- **The Mac's remote.** Volume, display, lock, what Music or Spotify plays, and a trackpad and keyboard once you allow them on the Mac.
+- **The Mac's remote.** Volume, display, lock, what Music or Spotify plays, and a trackpad and keyboard, in full screen if you like, once you allow them on the Mac.
 - **Two home screen widgets**, shortcuts on the app's icon, and links that open on the Mac from the share sheet.
 - **A clipboard history** that opens long texts in place and links in the browser.
 
@@ -72,7 +72,8 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 
 ### Changed
 
-- The auto-connect switch is gone. Disconnect now lasts an hour, and Connect brings the phone back at once. Use Forget for a phone you no longer want.
+- Disconnect lasts until you choose Connect or restart AndroMac, the phone or the Mac. Connect automatically is a switch of its own.
+- Pictures in notifications and album covers arrive sharper, and dragging a song's bar shows the new place at once.
 - AndroMac is licensed under the GNU General Public License v3.0 or later. Everything published before 2.0.0 stays available under the MIT License.
 
 ### Fixed
