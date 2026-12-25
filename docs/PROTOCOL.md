@@ -618,7 +618,8 @@ answer, it may be asked again in the next session.
 ```json
 {"t":"adb_proof","proof":"<64 hex digits, new each time>","wifi":true}
 ```
-Before macOS types a saved PIN into the phone's lock screen over adb, it makes sure that adb has
+Before macOS opens the phone's screen over wireless adb (`wifi` false), and again before it types a saved
+PIN or draws a saved pattern on the lock screen, it makes sure that adb has
 reached this phone: adb encrypts the connection but accepts any device at the address. The phone prints
 the last proof in `dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only
 to adb and the system. macOS reads it in the same adb shell that then takes the PIN, and sends nothing

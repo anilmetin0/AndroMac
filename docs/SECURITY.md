@@ -101,7 +101,7 @@ Out of scope:
   needs Full Disk Access to read that one.
 - If the Android Keystore refuses to wrap the key, which some devices do, the key is stored
   unwrapped in the app's private storage, so the phone can still pair.
-- The phone's PIN, saved only if the user turns on unlocking from the Mac, is in the data protection
+- The phone's PIN, password or pattern, saved only if the user turns on unlocking from the Mac, is in the data protection
   keychain behind `.userPresence`, on this Mac only. It is sent over adb, only
   through USB or adb's own TLS, after the phone has shown a one-time value that went to it over the
   AndroMac session (`adb_proof` in [PROTOCOL.md](PROTOCOL.md)). Over Wi-Fi the phone also has to
@@ -109,7 +109,9 @@ Out of scope:
   value. An `adb tcpip` on another port is only caught by the report, which somebody on the same network
   could forge. The phone locks again when the window closes,
   somebody touches it or the connection breaks. Getting the PIN sent to any other
-  device is a finding. Anyone who can pass the Mac's Touch ID or password prompt can use it, by design.
+  device is a finding, and so is getting its screen opened here: over Wi-Fi the phone shows the same kind of
+  value before a window opens. adb is taken from Homebrew or the Android SDK only when Google has signed it,
+  and a downloaded scrcpy only when its receipt matches the one in the Keychain. Anyone who can pass the Mac's Touch ID or password prompt can use it, by design.
 - With **Show each app under its own name** on, a small helper app per phone app shows its notifications. A
   click or an answer comes back with a sealed, single-use ticket, so a program cannot make one up. One that
   already runs as the same user could take a ticket from a helper it has replaced; the list of used tickets

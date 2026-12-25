@@ -1219,7 +1219,7 @@ private struct UnlockSetting: View {
                     if on { asking = true } else { PhonePIN.forget(phone.id); self.saved = false }
                 })) {
                     SettingLabel(symbol: "lock.open", title: String(localized: "Unlock the phone when its screen opens here"),
-                                 detail: String(localized: "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it."))
+                                 detail: String(localized: "Asks for Touch ID or this Mac’s password, then enters the phone’s PIN, password or pattern for you. The phone’s own display stays dark, and it locks again when you close the window or somebody touches it."))
                 }
             }
         }

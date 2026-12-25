@@ -175,21 +175,24 @@ struct ScrcpyTests {
             try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.appendingPathComponent(name).path)
         }
         try JSONEncoder().encode(Scrcpy.hashes(dir)).write(to: dir.appendingPathComponent(Scrcpy.receipt))
-        #expect(Scrcpy.installed(in: root, bundled: "5.0")?.path == dir.path)
-        #expect(Scrcpy.installed(in: root, bundled: "5.1") == nil)
+        let ours = Scrcpy.digest(try Data(contentsOf: dir.appendingPathComponent(Scrcpy.receipt)))
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { ours }?.path == dir.path)
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { nil } == nil)          // put there by somebody else
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { "sha256:0" } == nil)
+        #expect(Scrcpy.installed(in: root, bundled: "5.1") { ours } == nil)
         let receipt = dir.appendingPathComponent(Scrcpy.receipt)
         let saved = root.appendingPathComponent("saved")
         try fm.moveItem(at: receipt, to: saved)
         try fm.createSymbolicLink(at: receipt, withDestinationURL: saved)
         #expect(!Scrcpy.hasReceipt(dir))
-        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { ours } == nil)
         try fm.removeItem(at: receipt)
         try fm.moveItem(at: saved, to: receipt)
         #expect(Scrcpy.hasReceipt(dir))
         try Data([2]).write(to: dir.appendingPathComponent("adb"))
-        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { ours } == nil)
         try fm.removeItem(at: dir.appendingPathComponent("scrcpy"))
-        #expect(Scrcpy.installed(in: root, bundled: "5.0") == nil)
+        #expect(Scrcpy.installed(in: root, bundled: "5.0") { ours } == nil)
     }
 
     @Test func unlockScriptTypesOnceAndQuotes() throws {
@@ -200,6 +203,18 @@ struct ScrcpyTests {
         #expect(before.hasSuffix("locked || { echo open; exit; }\n"))
         #expect(try #require(Scrcpy.unlockScript("a'; rm b")).contains("input text 'a'\\'';%srm%sb'"))
         for bad in ["", "123", "şifre1234", "12\n34", "a%sbc", String(repeating: "1", count: 65)] { #expect(Scrcpy.unlockScript(bad) == nil) }
+    }
+
+    @Test func patterns() throws {
+        #expect([1, 3, 9].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 2, 3, 6, 9])
+        #expect([2, 1, 3].reduce([]) { Scrcpy.extend($0, to: $1) } == [2, 1, 3])         // passed over, but already used
+        #expect([1, 6, 7, 2, 2].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 6, 7, 2])
+        #expect([1, 9].reduce([]) { Scrcpy.extend($0, to: $1) } == [1, 5, 9])
+        let script = try #require(Scrcpy.unlockScript(Scrcpy.patternMark + "1258"))
+        #expect(script.contains("for d in 0 1 4 7; do") && !script.contains("input text"))
+        // Nothing is drawn after the lock screen has gone, or it would swipe through an app.
+        #expect(try #require(script.components(separatedBy: "motionevent").first).contains("[ $# = 4 ] || { echo nogrid; exit; }"))
+        for bad in ["", "125", "1251", "1250", "12a4", "1258; rm"] { #expect(Scrcpy.unlockScript(Scrcpy.patternMark + bad) == nil) }
     }
 
     @Test func pinGoesOnlyOverPrivateChannels() {

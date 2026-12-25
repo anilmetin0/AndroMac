@@ -43,7 +43,7 @@ final class ScrcpyUpdate: ObservableObject {
 
     nonisolated static func downloaded() async -> URL? {
         guard !DemoMode.isOn, let bundled else { return nil }
-        return await Task.detached { Scrcpy.installed(in: root, bundled: bundled) }.value
+        return await Task.detached { Scrcpy.installed(in: root, bundled: bundled) { Store.scrcpyReceipt } }.value
     }
 
     func refresh() async {
@@ -107,7 +107,7 @@ final class ScrcpyUpdate: ObservableObject {
                       let current, Scrcpy.newer(fresh.version, than: current) else { throw Scrcpy.Failure.invalid }
                 let path = "https://github.com/Genymobile/scrcpy/releases/download/v" + fresh.version + "/" + fresh.folder + ".tar.gz"
                 let data = try await Self.fetch(path)
-                try await Task.detached {
+                Store.scrcpyReceipt = try await Task.detached {
                     try Scrcpy.install(data, digest: fresh.digest, folder: fresh.folder, version: fresh.version, in: Self.root) { dir in
                         for name in ["scrcpy", "adb"] {
                             let process = Process()

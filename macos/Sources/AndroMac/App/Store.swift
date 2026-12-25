@@ -772,6 +772,21 @@ final class Store: @unchecked Sendable {
         return SecItemAdd(query as CFDictionary, nil)
     }
 
+    /// What `Scrcpy.install` returned for the copy the user downloaded. Never from the login keychain where
+    /// the other one works: any program can put an item there, and `keychainRead(_ account:)` would take it over.
+    nonisolated static var scrcpyReceipt: String? {
+        get {
+            guard !DemoMode.isOn, case .found(let data) = shared.keychainRead(shared.receiptQuery) else { return nil }
+            return String(decoding: data, as: UTF8.self)
+        }
+        set { if let newValue { shared.keychainWrite(Data(newValue.utf8), "scrcpy-receipt") } }
+    }
+
+    private var receiptQuery: [String: Any] {
+        let protected = protectedQuery("scrcpy-receipt")
+        return SecItemCopyMatching(protected as CFDictionary, nil) == errSecMissingEntitlement ? baseQuery("scrcpy-receipt") : protected
+    }
+
     private func keychainWrite(_ data: Data, _ account: String) {
         var status = keychainAdd(data, to: protectedQuery(account))
         if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery(account)) }

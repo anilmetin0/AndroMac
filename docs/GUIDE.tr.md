@@ -352,11 +352,11 @@ bilgisayara kilit ekranı olmayan ayrı bir ekran verir. Telefonun kendi ekranı
 Mac'ini başkaları da kullanıyorsa **Her seferinde** seçeneğini seç.
 
 **Ekranı burada açılınca telefonun kilidini aç** (başta kapalı), kilitli ve başka odada şarj olan telefonun
-yanına gitmekten kurtarır. Kilitli telefonun ekranını ilk açtığında AndroMac bunu önerir. Telefonun PIN'ini ya da parolasını bir kez gir. Bu Mac'in anahtar zincirinde
+yanına gitmekten kurtarır. Kilitli telefonun ekranını ilk açtığında AndroMac bunu önerir. Telefonun PIN'ini ya da parolasını bir kez gir ya da desenini çiz. Bu Mac'in anahtar zincirinde
 Touch ID arkasında durur. Telefonun ekranını her açtığında AndroMac Touch ID ister ve PIN'i senin yerine
 girer. Telefonun kendi ekranı karanlık kalır; pencereyi kapattığında ya da biri telefona dokunduğunda
 telefon yeniden kilitlenir. AndroMac önce karşısındakinin senin telefonun olduğundan emin olur, PIN'i
-yalnızca şifreli bağlantıdan ya da kablodan gönderir ve bir kez dener: yanlışsa siler. Desen desteklenmez.
+yalnızca şifreli bağlantıdan ya da kablodan gönderir ve bir kez dener: yanlışsa siler.
 Android'in kendi Extend Unlock özelliği farklıdır: yalnızca senin zaten açtığın telefonu açık tutar.
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
