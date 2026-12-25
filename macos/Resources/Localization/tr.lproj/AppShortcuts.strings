@@ -1,0 +1,12 @@
+/* What people say to Siri (Sources/AndroMac/App/Intents.swift). ${applicationName} is AndroMac and has to stay. */
+"Ring my phone with ${applicationName}" = "${applicationName} ile telefonumu çaldır";
+"Find my phone with ${applicationName}" = "${applicationName} ile telefonumu bul";
+"Get my phone’s battery from ${applicationName}" = "${applicationName} telefonumun şarjı";
+"How full is my phone in ${applicationName}" = "${applicationName} telefonumun şarjı ne kadar";
+"Send text to my phone with ${applicationName}" = "${applicationName} ile telefonuma metin gönder";
+"Show my phone’s screen with ${applicationName}" = "${applicationName} ile telefonumun ekranını göster";
+"Open ${app} with ${applicationName}" = "${applicationName} ile ${app} aç";
+
+/* The actions in Shortcuts. */
+"Send ${text} to the phone" = "${text} telefona gönder";
+"Open ${app} from the phone" = "Telefondan ${app} aç";
