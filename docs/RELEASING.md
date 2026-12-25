@@ -60,7 +60,7 @@ Turkish shows that one. Both sections must exist, or the release fails. The comm
 Every release body ends with the install line, which carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
 The apps read the build number from it, and a nightly's version. The build number is the
-workflow run number, which is also the Android `versionCode`, so a newer build always installs
+workflow run number plus 100, which is also the Android `versionCode`, so a newer build always installs
 over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a nightly after
 1.2.0 reads `nightly 67 (abc1234)` in the update offer. Local builds show build 1, commit `local`.
 
