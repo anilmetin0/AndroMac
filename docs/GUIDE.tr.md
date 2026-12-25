@@ -449,7 +449,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 
 | Ekran | İçinde ne var |
 |---|---|
-| Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar ve **Canlı etkinlikler** ile **Medya** anahtarları. **Genel**: Dil (Android 13 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
+| Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar ve **Canlı etkinlikler** ile **Medya** anahtarları. **Genel**: Dil (Android 13 ve üstü), Tema (Android 12 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
 | Pano geçmişi | **Pano** sekmesi. Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. **Tümünü göster** uzun metni yerinde açar, **Bağlantıyı aç** içindeki web adresini açar. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
@@ -463,6 +463,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac üzerinden konuşmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve kendi VPN'in için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
+| Tema | Sistemle aynı, açık ya da koyu; yalnız AndroMac için. Android 12 ve üstü. |
 | Uygulama simgesi | Lacivert, grafit ya da açık. AndroMac'ten çıkınca değişir. Bazı ana ekranlar kısayolu kaldırır; yeniden ekle. |
 | Dil | Android'in uygulama başına dil seçicisi; İngilizce ve Türkçe. |
 

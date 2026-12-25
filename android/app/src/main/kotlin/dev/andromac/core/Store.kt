@@ -6,9 +6,11 @@ package dev.andromac.core
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -391,6 +393,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SHOW_MAC_BATTERY, true)
         set(v) = prefs.edit().putBoolean(K_SHOW_MAC_BATTERY, v).apply()
 
+    /** Settings › Theme, by name; unset follows the system. */
+    var theme: String?
+        get() = prefs.getString(K_THEME, null)
+        set(v) = prefs.edit().putString(K_THEME, v).apply()
+
     /** Which version and language the launcher's list of widgets has its pictures from. */
     var widgetPreviews: String?
         get() = prefs.getString(K_WIDGET_PREVIEWS, null)
@@ -770,6 +777,7 @@ class Store(context: Context) {
         const val K_PREVIOUS_MAC = "previous_mac"
         const val K_SHOW_MAC_BATTERY = "show_mac_battery"
         const val K_WIDGET_PREVIEWS = "widget_previews"
+        const val K_THEME = "theme"
         const val K_BLOCKED = "blocked_apps"
         const val K_SEEN = "seen_apps"
         const val K_SYNC_SILENT = "sync_silent"
@@ -856,6 +864,8 @@ class Store(context: Context) {
             SystemBridge.giveBackRinger(app)
             ClipHistory.clear()
             Updater.cancel(app)
+            // Android keeps the theme itself, outside the prefs.
+            if (Build.VERSION.SDK_INT >= 31) app.getSystemService(UiModeManager::class.java).setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
             runCatching { KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(WRAP_ALIAS) }
                 .onFailure { Log.w(Link.TAG, "could not delete the wrapping key", it) }
             // Every file, not only "andromac".

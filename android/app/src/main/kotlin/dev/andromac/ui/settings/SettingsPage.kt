@@ -35,6 +35,7 @@ import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.ChoiceDialog
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.IconBox
 import dev.andromac.ui.components.NavRow
@@ -42,6 +43,7 @@ import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.supportRows
+import dev.andromac.ui.theme.ThemeChoice
 import dev.andromac.ui.main.Page
 import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.ConnectionActivity
@@ -64,6 +66,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
     private var ui by mutableStateOf<Ui?>(null)
     private var confirmReset by mutableStateOf(false)
     private var icon by mutableStateOf(LauncherIcon.current(activity))
+    private var theme by mutableStateOf(ThemeChoice.current(store))
     private var activeMac by mutableStateOf<Store.SavedMac?>(null)
 
     init { activity.onSharedChange(store, ::refresh) }
@@ -73,6 +76,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
         val state = ui ?: return
         var editMacAddress by rememberSaveable { mutableStateOf(false) }
         var pickIcon by rememberSaveable { mutableStateOf(false) }
+        var pickTheme by rememberSaveable { mutableStateOf(false) }
         AndroMacScaffold(stringResource(R.string.settings_title), onBack = null) {
             item { SectionHeader(stringResource(R.string.settings_devices)) }
             item {
@@ -138,6 +142,10 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                         NavRow(stringResource(R.string.settings_language), subtitle = state.language, icon = R.drawable.ic_translate) {
                             startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:$packageName")))
                         }
+                    }
+                    // Before Android 12 an app cannot have a theme of its own.
+                    if (Build.VERSION.SDK_INT >= 31) item {
+                        NavRow(stringResource(R.string.settings_theme), subtitle = stringResource(theme.title), icon = R.drawable.ic_theme) { pickTheme = true }
                     }
                     item {
                         NavRow(stringResource(R.string.settings_icon), subtitle = stringResource(icon.title), icon = R.drawable.ic_palette) { pickIcon = true }
@@ -229,6 +237,10 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
             }
         }
         if (editMacAddress) MacAddressDialog { editMacAddress = false }
+        if (Build.VERSION.SDK_INT >= 31 && pickTheme) ChoiceDialog(
+            stringResource(R.string.settings_theme), ThemeChoice.entries.map { it.title }, theme.ordinal,
+            onPick = { pickTheme = false; theme = ThemeChoice.entries[it].also { choice -> choice.use(activity) } }, onDismiss = { pickTheme = false },
+        )
         if (pickIcon) LauncherIconDialog(icon, onPick = {
             pickIcon = false
             icon = it

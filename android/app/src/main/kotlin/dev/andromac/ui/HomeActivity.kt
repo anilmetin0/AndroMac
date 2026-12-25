@@ -184,7 +184,8 @@ class HomeActivity : ComponentActivity() {
                 if (!WindowInsets.isImeVisible) TabBar(
                     TABS, tab, ::go, behind, upright,
                     Modifier.align(if (upright) Alignment.CenterStart else Alignment.BottomCenter).safeDrawingPadding()
-                        .padding(AndroMacSpacing.l, if (upright) 0.dp else AndroMacSpacing.s),
+                        // Beside the page it keeps clear of the title: a phone held sideways is not much taller than the bar.
+                        .then(if (upright) Modifier.padding(start = AndroMacSpacing.l, top = 64.dp) else Modifier.padding(AndroMacSpacing.l, AndroMacSpacing.s)),
                 )
             }
             when (val d = dialog) {
@@ -460,7 +461,8 @@ class HomeActivity : ComponentActivity() {
         val newer = newerRelease(store)
 
         // What the Mac plays is asked for once per link: a reconnect starts a new session there.
-        val controllable = tab == HOME && state is Link.State.Connected && Link.macControllable
+        val answers = state is Link.State.Connected && Link.macControllable
+        val controllable = tab == HOME && answers
         if (controllable != watchingMac) {
             watchingMac = controllable
             Link.watchMac(this, controllable)
@@ -468,7 +470,7 @@ class HomeActivity : ComponentActivity() {
         val system = if (controllable) Link.macSystem else null
         val player = system?.takeIf { it.allowed }
         // Back on this screen, what played before stays until the Mac has answered.
-        val asked = controllable && system == null
+        val asked = answers && system == null
 
         ui = MainUiState(
             card = CardState(

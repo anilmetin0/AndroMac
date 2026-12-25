@@ -257,7 +257,10 @@ class NotificationRelay : NotificationListenerService() {
         // that arrived late (a contact photo loaded after the first post) goes out, silently.
         val startsAt = LiveActivities.startsAt(this, sbn, title, text)
         val signature = Content(mode, title, text, actions, startsAt)
-        val unchanged = lastSent.put(sbn.key, signature) == signature
+        val before = lastSent.put(sbn.key, signature)
+        val unchanged = before == signature
+        // Only its time has passed ("Meeting", once it has begun): the Mac is told, but it does not alert again.
+        val sameWords = before != null && before.copy(startsAt = startsAt) == signature
         if (unchanged && !replay && image == null) return
         val late = replay && missed[sbn.key]?.let { now - it < MISSED_MS } == true
 
@@ -271,7 +274,7 @@ class NotificationRelay : NotificationListenerService() {
                 pkg = sbn.packageName,
                 title = if (redacted) "" else title,
                 text = if (redacted) "" else text,
-                silent = !late && (replay || unchanged) ||
+                silent = !late && (replay || sameWords) ||
                     importanceOf(sbn) < NotificationManager.IMPORTANCE_DEFAULT,
                 redacted = redacted,
                 actions = if (redacted) emptyList() else actions,

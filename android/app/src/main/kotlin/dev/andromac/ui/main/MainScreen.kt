@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -32,19 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Protocol
-import dev.andromac.ui.setup.ConnectionGuide
-import dev.andromac.ui.setup.GuideState
-import dev.andromac.ui.setup.Permission
-import dev.andromac.ui.components.ActionTile
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
@@ -53,7 +45,11 @@ import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.ReleaseNotes
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SwitchRow
-import dev.andromac.ui.components.compactTextLayout
+import dev.andromac.ui.components.TileAction
+import dev.andromac.ui.components.TilePair
+import dev.andromac.ui.setup.ConnectionGuide
+import dev.andromac.ui.setup.GuideState
+import dev.andromac.ui.setup.Permission
 import dev.andromac.ui.theme.AndroMacSpacing
 import kotlinx.coroutines.delay
 
@@ -138,19 +134,11 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
         }
         if (ui.track != null) item(key = "player", contentType = "player") { GroupCard(Modifier.animateItem(placementSpec = placement)) { block { Player(ui.track, ui.canPlay, ui.mustAsk, actions.onPlayer, actions.onSeek) } } }
         item(key = "actions", contentType = "actions") {
-            FlowRow(
-                Modifier.animateItem(placementSpec = placement), maxItemsInEachRow = if (compactTextLayout()) 1 else 2,
-                verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
-            ) {
-                ActionTile(
-                    stringResource(R.string.home_clip), R.drawable.ic_clipboard, actions.onSendClip,
-                    Modifier.weight(1f), enabled = ui.canSendClip, description = stringResource(R.string.clip_send_now),
-                )
-                ActionTile(
-                    stringResource(R.string.home_file), R.drawable.ic_file, actions.onSendFiles,
-                    Modifier.weight(1f), enabled = ui.canSendFiles, description = stringResource(R.string.home_send_files),
-                )
-            }
+            TilePair(
+                TileAction(stringResource(R.string.home_clip), R.drawable.ic_clipboard, ui.canSendClip, stringResource(R.string.clip_send_now), actions.onSendClip),
+                TileAction(stringResource(R.string.home_file), R.drawable.ic_file, ui.canSendFiles, stringResource(R.string.home_send_files), actions.onSendFiles),
+                Modifier.animateItem(placementSpec = placement),
+            )
         }
         item(key = "sync-heading", contentType = "heading") { SectionHeader(stringResource(R.string.section_sync), Modifier.animateItem(placementSpec = placement)) }
         item(key = "sync", contentType = "sync") {
