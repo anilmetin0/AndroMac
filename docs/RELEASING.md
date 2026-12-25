@@ -28,7 +28,7 @@ release job, on one of two channels.
 
 | | Stable | Nightly |
 |---|---|---|
-| When | The first push to `main` after `VERSION` changes, a push whose commit message contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
+| When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
 | Tag | `v<VERSION>` | `nightly`, moved to every new build |
 | Title | `AndroMac <VERSION>` | `AndroMac Nightly · <D Mon YYYY>` |
 | Marked | Latest | Pre-release, never latest |
@@ -37,7 +37,7 @@ release job, on one of two channels.
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
 Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
-whose commit message contains `[stable]`, re-publishes it from that commit and moves the
+whose commit subject contains `[stable]`, re-publishes it from that commit and moves the
 `v<VERSION>` tag there.
 
 A stable release is published as Latest right away: the nightly builds are where a version is
@@ -88,7 +88,7 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
    `main`.
 
 To rebuild a stable release in place, for example after a broken asset, put `[stable]` in the
-commit message of the push, or run the workflow on `main` from the Actions tab with channel
+subject of the pushed commit, or run the workflow on `main` from the Actions tab with channel
 `stable`. The DMG changes with it, so run step 6 again.
 
 ## Homebrew and Obtainium

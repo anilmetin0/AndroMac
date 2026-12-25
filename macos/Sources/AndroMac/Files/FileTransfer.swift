@@ -322,12 +322,15 @@ final class FileTransfer: ObservableObject {
         }
     }
 
+    /// What a phone may say, for the log: anything else it writes stays out of a problem report.
+    private static let reasons: Set<String> = ["declined", "busy", "disabled", "too_large", "no_space", "hash_mismatch", "write_error"]
+
     /// `file_reject` or `file_result`: this file is over either way. A rejection also drops the
     /// rest of the queue — the user on the phone said no, asking again for every file would nag.
     private func finished(_ id: String, type: String, _ msg: [String: Any]) {
         guard let out = outgoing, out.id == id else { return }
         if type == "file_reject" || msg["ok"] as? Bool != true {
-            NSLog("AndroMac: file not delivered — %@", msg["reason"] as? String ?? type)
+            NSLog("AndroMac: file not delivered — %@", (msg["reason"] as? String).flatMap { Self.reasons.contains($0) ? $0 : nil } ?? type)
             let rest = queue.filter { $0.peer == out.peer }.map(\.url)
             queue.removeAll { $0.peer == out.peer }       // that phone said no, not the others
             // Declined on the phone is the user's own answer; anything else needs saying.
@@ -386,7 +389,8 @@ final class FileTransfer: ObservableObject {
         guard size <= FileTransferMath.maxFileSize else { await reject(id, "too_large", to: peer); return }
         let folder = destination()
         let downloads = folder.url
-        guard size <= freeSpace(downloads) else { await reject(id, "no_space", to: peer); return }
+        // A Mac with a full disk stops working: something always stays free.
+        guard size <= freeSpace(downloads) - (1 << 30) else { await reject(id, "no_space", to: peer); return }
 
         let name = FileNames.sanitize(msg["name"] as? String ?? "")
         // `partName` cuts the name so the temp component fits in 255 bytes.

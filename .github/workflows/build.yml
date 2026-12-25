@@ -8,7 +8,7 @@
 #
 # Pushes to main also publish, on one of two channels:
 #   • stable: the first push after VERSION changes (the tag v<VERSION> does not exist yet), a
-#     push whose message has [stable], or a manual run with channel=stable. Tag v<VERSION>, title
+#     push whose subject has [stable], or a manual run with channel=stable. Tag v<VERSION>, title
 #     "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS.dmg (notarized),
 #     AndroMac-<VERSION>-macOS-arm64.dmg (the same app for the updater of 1.x, which takes no
 #     other signature), AndroMac-<VERSION>-android.apk, SHA256SUMS.txt, published as latest: the nightlies are where
@@ -105,7 +105,8 @@ jobs:
       - id: v
         env:
           REQUESTED: ${{ inputs.channel }}
-          # "[stable]" in the pushed commit's message re-publishes the stable release from it.
+          # "[stable]" in the first line of the pushed commit's message re-publishes the stable release from
+          # it. Not further down, and not from a merged pull request, "(#12)": a contributor writes those.
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
           ON_MAIN: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
         run: |
@@ -115,9 +116,11 @@ jobs:
           # has (472): Android refuses an older one. Never lower it.
           build="$((GITHUB_RUN_NUMBER + 200))"; commit="${GITHUB_SHA::7}"
           current="$(git rev-parse -q --verify "refs/tags/v$version^{commit}" 2>/dev/null || true)"
+          subject="${HEAD_MESSAGE%%$'\n'*}"
+          [[ "$subject" == *"(#"* || "$subject" == "Merge "* ]] && subject=""
           if [[ "$ON_MAIN" != "true" ]]; then
             channel=none
-          elif [[ -z "$current" || "$REQUESTED" == "stable" || "$HEAD_MESSAGE" == *"[stable]"* ]]; then
+          elif [[ -z "$current" || "$REQUESTED" == "stable" || "$subject" == *"[stable]"* ]]; then
             channel=stable
           else
             channel=nightly
