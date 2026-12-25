@@ -334,6 +334,7 @@ class MediaBridge(context: Context, private val store: Store) {
                 canvas.drawColor(Color.WHITE)
                 canvas.drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
             }
+            if (soft !== source) soft.recycle()     // full size, and outside the Java heap: not left to the collector
             val bytes = ByteArrayOutputStream()
             scaled.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
             if (bytes.size() > ART_MAX_BYTES) {
