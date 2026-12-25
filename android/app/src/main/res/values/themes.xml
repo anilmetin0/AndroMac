@@ -26,6 +26,8 @@
         <item name="android:windowAnimationStyle">@style/WindowAnimations</item>
     </style>
 
+    <style name="HomeTheme" parent="AppTheme" />
+
     <bool name="am_light_bars">true</bool>
 
     <style name="WindowAnimations" parent="@android:style/Animation.Activity">

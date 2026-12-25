@@ -315,7 +315,7 @@ class MediaBridge(context: Context, private val store: Store) {
         return if (right < 0) null else android.graphics.Rect(left, top, right + 1, bottom + 1)
     }
 
-    /** The track's cover, a small JPEG; null when there is none or it will not fit. */
+    /** The track's cover as a JPEG; null when there is none or it will not fit. */
     private fun artwork(meta: MediaMetadata?): ByteArray? {
         val source = COVERS.firstNotNullOfOrNull { key -> runCatching { meta?.getBitmap(key) }.getOrNull() } ?: return null
         return runCatching {
@@ -336,13 +336,7 @@ class MediaBridge(context: Context, private val store: Store) {
                 canvas.drawBitmap(Bitmap.createScaledBitmap(soft, w, h, true), 0f, 0f, null)
             }
             if (soft !== source) soft.recycle()     // full size, and outside the Java heap: not left to the collector
-            val bytes = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
-            if (bytes.size() > ART_MAX_BYTES) {
-                bytes.reset()
-                scaled.compress(Bitmap.CompressFormat.JPEG, 40, bytes)
-            }
-            if (bytes.size() <= ART_MAX_BYTES) bytes.toByteArray() else null
+            NotificationImage.encode(false, Link.pictureLimit, png = {}, jpeg = { quality, out -> scaled.compress(Bitmap.CompressFormat.JPEG, quality, out) })
         }.getOrNull()
     }
 
@@ -370,9 +364,8 @@ class MediaBridge(context: Context, private val store: Store) {
             PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING, PlaybackState.STATE_SKIPPING_TO_NEXT,
             PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM,
         )
-        /** Big enough for the panel's 2x thumbnail and its blurred backdrop. */
-        private const val ART_EDGE = 256
-        private const val ART_MAX_BYTES = 32 * 1024
+        /** Sharp in the window's player on a 2x screen. */
+        private const val ART_EDGE = 640
         private const val MAX_ACTIONS = 2
         /** A 16 pt glyph on a 2x screen, with room to spare. */
         private const val ACTION_ICON_PX = 48

@@ -526,7 +526,10 @@
     <string name="step_pending">Pending</string>
     <string name="disconnect">Disconnect</string>
     <string name="state_disconnected">Disconnected</string>
-    <string name="disconnected_note">Connects again by itself within an hour</string>
+    <string name="auto_connect">Connect automatically</string>
+    <string name="auto_connect_on">Connects whenever the Mac is in reach</string>
+    <string name="auto_connect_off">Connects only when you tap Connect</string>
+    <string name="disconnected_note">Stays off until you connect or reopen AndroMac</string>
     <string name="control_title">Control Mac</string>
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">Drag to move, tap to click. Two fingers scroll or right-click. Tap, then drag to hold.</string>
@@ -551,6 +554,8 @@
     <string name="control_seek">Position in the song</string>
     <string name="control_seek_state">%1$s of %2$s</string>
     <string name="control_allow_on_mac">Allow it on the Mac</string>
+    <string name="control_full_screen">Full screen</string>
+    <string name="control_full_screen_exit">Leave full screen</string>
     <string name="control_keyboard">Keyboard</string>
     <string name="control_type">Type on the Mac</string>
     <string name="control_display_off">Display off</string>
@@ -609,8 +614,8 @@
     <string name="changes_open">Open</string>
     <string name="changes_closed">Closed</string>
     <string name="whats_new_title">What’s new in AndroMac %1$s</string>
-    <string name="whats_new_windows">Apps in windows</string>
-    <string name="whats_new_windows_body">Open this phone’s apps on the Mac, several side by side</string>
+    <string name="whats_new_windows">Phone apps on the Mac</string>
+    <string name="whats_new_windows_body">Use this phone’s apps with your Mac’s mouse and keyboard</string>
     <string name="whats_new_live">Live Activities</string>
     <string name="whats_new_live_body">Timers, routes and deliveries show in the Mac’s menu bar</string>
     <string name="whats_new_calls">Calls</string>

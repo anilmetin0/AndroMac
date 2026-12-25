@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The system's own splash screen, with the icon putting itself together (HomeActivity lets it finish). -->
+    <style name="HomeTheme" parent="AppTheme">
+        <item name="android:windowSplashScreenBackground">@color/am_surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">580</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#FF1C3A60</item>
+    </style>
+</resources>

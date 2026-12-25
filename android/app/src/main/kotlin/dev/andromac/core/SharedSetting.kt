@@ -14,6 +14,8 @@ enum class SharedSetting(val wire: String, val pref: String, val byDefault: Bool
     LIVE("live", "sync_live"),
     BATTERY("battery", "sync_battery"),
     FILES("files", "file_transfer"),
+    /** The phone dials by itself. Off: only after Connect, on either side. */
+    AUTO_CONNECT("auto_connect", "connects_itself"),
     /** The way in from other networks (§7), the one that has to be asked for. */
     REMOTE("remote", "remote_access", byDefault = false),
 }

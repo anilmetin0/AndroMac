@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
@@ -102,6 +103,8 @@ import dev.andromac.ui.setup.needsLocalNetwork
 import dev.andromac.ui.setup.onPermissionsResult
 import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import org.json.JSONObject
 
 /**
@@ -157,6 +160,7 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Copied texts stay out of the picture Android keeps for the recent apps.
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) finishSplash()
         store = Store(this)
         tab = savedInstanceState?.getInt(KEY_TAB) ?: intent.place()
         hidePictureOfTexts()
@@ -248,7 +252,19 @@ class HomeActivity : ComponentActivity() {
         pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false) || savedInstanceState?.getBoolean(KEY_PICKING) == true
         if (savedInstanceState?.getBoolean(EXTRA_REVIEW) == true) intent.putExtra(EXTRA_REVIEW, true)
         // Any start ends the wait for an answer to the pairing code, and a rotation is no answer.
-        if (Link.state !is Link.State.NeedsPairing) LinkService.start(this)
+        // Closed and opened again: that ends a Disconnect, as it does on the Mac.
+        val again = savedInstanceState == null && Link.resting && store.autoConnect
+        if (Link.state !is Link.State.NeedsPairing) LinkService.start(this, if (again) LinkService.ACTION_RESUME else null)
+    }
+
+    /** The icon gets the few tenths of a second it still needs, then gives way to the app, which is drawn by then. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun finishSplash() = splashScreen.setOnExitAnimationListener { splash ->
+        val start = splash.iconAnimationStart
+        val left = if (start == null) 0
+            else ((splash.iconAnimationDuration?.toMillis() ?: 0) - start.until(Instant.now(), ChronoUnit.MILLIS)).coerceIn(0, 600)
+        splash.iconView?.animate()?.alpha(0f)?.scaleX(0.85f)?.scaleY(0.85f)?.setDuration(110)?.setStartDelay(left)
+        splash.animate().alpha(0f).setDuration(200).setStartDelay(left + 50).withEndAction(splash::remove)
     }
 
     private val actions by lazy {
@@ -431,7 +447,7 @@ class HomeActivity : ComponentActivity() {
             is Link.State.KeyChanged -> R.string.state_key_changed
             Link.State.Stopped -> when {
                 !paired -> R.string.state_unpaired
-                Link.restLeft > 0 -> R.string.state_disconnected
+                Link.resting -> R.string.state_disconnected
                 else -> R.string.state_offline
             }
         })
@@ -448,7 +464,7 @@ class HomeActivity : ComponentActivity() {
             }
             // Unpaired: the Macs the last browse saw, never a prompt for one of them.
             Link.State.Stopped -> when {
-                Link.restLeft > 0 -> getString(R.string.disconnected_note)
+                Link.resting -> getString(if (store.autoConnect) R.string.disconnected_note else R.string.auto_connect_off)
                 paired -> lastSeen()
                 forgottenBy != null -> getString(R.string.mac_forgot_phone)
                 Link.discoveredMacs.isNotEmpty() ->

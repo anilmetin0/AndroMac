@@ -56,7 +56,7 @@ class CopyWatcher : AccessibilityService() {
         // the copy made in between is read then, not lost.
         if (!Link.isConnected) {
             // Disconnected on purpose: what is copied then stays on the phone.
-            missedAt = if (Link.restLeft > 0) 0L else SystemClock.elapsedRealtime()
+            missedAt = if (Link.resting) 0L else SystemClock.elapsedRealtime()
             return@Runnable
         }
         missedAt = 0L

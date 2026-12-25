@@ -514,7 +514,10 @@
     <string name="step_pending">Bekliyor</string>
     <string name="disconnect">Bağlantıyı kes</string>
     <string name="state_disconnected">Bağlantı kesildi</string>
-    <string name="disconnected_note">Bir saat içinde kendiliğinden yeniden bağlanır</string>
+    <string name="auto_connect">Otomatik bağlan</string>
+    <string name="auto_connect_on">Mac erişilebilir olduğunda kendiliğinden bağlanır</string>
+    <string name="auto_connect_off">Yalnızca Bağlan’a dokununca bağlanır</string>
+    <string name="disconnected_note">Sen bağlanana ya da AndroMac’i yeniden açana kadar kapalı kalır</string>
     <string name="control_title">Mac’i kontrol et</string>
     <string name="control_trackpad">Trackpad</string>
     <string name="control_trackpad_help">İmleç için sürükle, tıklamak için dokun. İki parmakla kaydır ya da sağ tıkla. Basılı sürüklemek için önce dokun, sonra sürükle.</string>
@@ -539,6 +542,8 @@
     <string name="control_seek">Şarkıdaki yer</string>
     <string name="control_seek_state">%1$s / %2$s</string>
     <string name="control_allow_on_mac">Mac’te izin ver</string>
+    <string name="control_full_screen">Tam ekran</string>
+    <string name="control_full_screen_exit">Tam ekrandan çık</string>
     <string name="control_keyboard">Klavye</string>
     <string name="control_type">Mac’e yaz</string>
     <string name="control_display_off">Ekranı kapat</string>
@@ -597,8 +602,8 @@
     <string name="changes_open">Açık</string>
     <string name="changes_closed">Kapalı</string>
     <string name="whats_new_title">AndroMac %1$s yenilikleri</string>
-    <string name="whats_new_windows">Uygulamalar pencerede</string>
-    <string name="whats_new_windows_body">Bu telefonun uygulamalarını Mac’te aç, birkaçını yan yana kullan</string>
+    <string name="whats_new_windows">Uygulamaların Mac’te</string>
+    <string name="whats_new_windows_body">Bu telefondaki uygulamaları Mac’in fare ve klavyesiyle kullan</string>
     <string name="whats_new_live">Canlı Etkinlikler</string>
     <string name="whats_new_live_body">Zamanlayıcı, yol tarifi ve teslimatlar Mac’in menü çubuğunda görünür</string>
     <string name="whats_new_calls">Aramalar</string>

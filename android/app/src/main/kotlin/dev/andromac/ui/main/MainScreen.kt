@@ -33,6 +33,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
@@ -103,7 +106,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
     LaunchedEffect(cards) { delay(600); settled = cards }
     val placement = if (cards == settled) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
     AndroMacScaffold(
-        title = stringResource(R.string.app_name),
+        title = wordmark(),
         onBack = null,
         actions = {
             IconButton(onClick = actions.onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help_title)) }
@@ -232,4 +235,11 @@ private fun MainScreenPreview() {
             MainActions(noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, {}, noop, noop),
         )
     }
+}
+
+/** The name as the logo writes it, in two weights. */
+@Composable
+private fun wordmark() = buildAnnotatedString {
+    append(stringResource(R.string.app_name))
+    addStyle(SpanStyle(fontWeight = FontWeight.Bold), "Andro".length, length)
 }

@@ -31,7 +31,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
+import dev.andromac.feature.SettingsSync
 import dev.andromac.net.LinkService
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.components.AndroMacScaffold
@@ -44,6 +46,8 @@ import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.components.SegmentRow
+import dev.andromac.ui.components.SwitchRow
+import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.settings.ago
 import dev.andromac.ui.stateColor
 import dev.andromac.ui.theme.AndroMacSize
@@ -71,6 +75,7 @@ class ConnectionActivity : ComponentActivity() {
     )
 
     private var ui by mutableStateOf<Ui?>(null)
+    private var auto by mutableStateOf(true)
 
     /** A new pairing's code is confirmed on the main screen, so this one steps aside for it. */
     private val listener: (Link.State) -> Unit = { s ->
@@ -86,6 +91,7 @@ class ConnectionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        onSharedChange(store) { render() }
         setAndroMacContent {
             val state = ui ?: return@setAndroMacContent
             val active = state.macs.firstOrNull { it.active }
@@ -111,6 +117,17 @@ class ConnectionActivity : ComponentActivity() {
                             }.takeIf { state.connected },
                         ),
                     )
+                }
+                if (active != null) item(key = "auto") {
+                    GroupCard {
+                        item {
+                            SwitchRow(stringResource(R.string.auto_connect), auto, {
+                                SettingsSync.set(store, SharedSetting.AUTO_CONNECT, it)
+                                auto = store.autoConnect
+                                if (it) LinkService.start(this@ConnectionActivity, LinkService.ACTION_RESUME)
+                            }, subtitle = stringResource(if (auto) R.string.auto_connect_on else R.string.auto_connect_off))
+                        }
+                    }
                 }
                 if (others.isNotEmpty()) item { SectionHeader(stringResource(if (active == null) R.string.connection_section_macs else R.string.connection_section_others)) }
                 item {
@@ -222,6 +239,7 @@ class ConnectionActivity : ComponentActivity() {
     }
 
     private fun render() {
+        auto = store.autoConnect
         val state = Link.state
         val paired = store.isPaired
         val connected = state is Link.State.Connected
@@ -237,7 +255,7 @@ class ConnectionActivity : ComponentActivity() {
                     state is Link.State.Searching -> if (Link.waiting) R.string.state_waiting_mac else R.string.state_connecting
                     state is Link.State.KeyChanged -> R.string.state_key_changed
                     !paired -> R.string.state_unpaired
-                    Link.restLeft > 0 -> R.string.state_disconnected
+                    Link.resting -> R.string.state_disconnected
                     else -> R.string.state_offline
                 }
             ),

@@ -143,14 +143,14 @@ class MacWidget : AppWidgetProvider() {
             val status = when {
                 !store.isPaired -> context.getString(R.string.state_unpaired)
                 state != null -> store.macBatteryLabel(state, includeName = false) ?: context.getString(R.string.state_connected)
-                Link.restLeft > 0 -> context.getString(R.string.state_disconnected)
+                Link.resting -> context.getString(R.string.state_disconnected)
                 else -> context.getString(R.string.state_waiting_mac)
             }
             // One short word where there is little room: a long one would break in the middle.
             val short = when {
                 !store.isPaired -> context.getString(R.string.pair)
                 state != null && battery != null -> percent(context, battery.level)
-                state == null && Link.restLeft > 0 -> context.getString(R.string.state_offline)
+                state == null && Link.resting -> context.getString(R.string.state_offline)
                 else -> status
             }
             return Content(

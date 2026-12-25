@@ -29,13 +29,13 @@ class ConnectionTile : TileService() {
         qsTile?.apply {
             state = when {
                 !store.isPaired -> Tile.STATE_UNAVAILABLE
-                Link.restLeft > 0 -> Tile.STATE_INACTIVE
+                Link.resting -> Tile.STATE_INACTIVE
                 else -> Tile.STATE_ACTIVE
             }
             subtitle = getString(
                 when {
                     !store.isPaired -> R.string.state_unpaired
-                    Link.restLeft > 0 -> R.string.state_disconnected
+                    Link.resting -> R.string.state_disconnected
                     Link.isConnected -> R.string.state_connected
                     else -> R.string.state_waiting_mac
                 }
