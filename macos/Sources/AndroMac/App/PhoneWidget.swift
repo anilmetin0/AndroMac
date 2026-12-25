@@ -21,6 +21,7 @@ enum PhoneWidget {
         endOldWidget()
         let state = AppState.shared
         watching = state.$devices.map { _ in }.merge(with: state.$pairedDevicesChanged.map { _ in })
+            .merge(with: NotificationHistory.shared.$entries.map { _ in }, NotificationHistory.shared.$seen.map { _ in })
             // Published before the change lands, and a connecting phone sends several at once.
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
             .sink { MainActor.assumeIsolated { update() } }
@@ -39,8 +40,10 @@ enum PhoneWidget {
     /// The widget outlives the app; no phone is connected to one that is not running.
     static func quit() {
         guard watching != nil, var now = last else { return }
-        for index in now.phones.indices {
+        for index in now.phones.indices where now.phones[index].connected {
             now.phones[index].connected = false
+            now.phones[index].lastSeen = Date()
+            now.phones[index].fullAt = nil
             now.phones[index].level = nil
             now.phones[index].charging = false
         }
@@ -52,9 +55,13 @@ enum PhoneWidget {
         let live = AppState.shared.devices
         let now = PhoneSnapshot(phones: Store.shared.pairedDevices.map { device in
             let phone = live.first { $0.id == device.id }
-            return .init(id: device.id, name: DeviceCard.name(device, phone), level: phone?.battery?.level,
-                         charging: phone?.battery?.charging ?? false, connected: phone != nil)
-        })
+            let charging = phone?.battery?.charging ?? false
+            let fullAt = charging ? phone?.battery?.minutesLeft.map { minutes in
+                PhoneSnapshot.fullAt(minutesLeft: minutes, last: last?.phones.first { $0.id == device.id }?.fullAt)
+            } : nil
+            return .init(id: device.id, name: DeviceCard.name(device, phone), level: phone?.battery?.level, charging: charging,
+                         connected: phone != nil, fullAt: fullAt, lastSeen: phone == nil ? device.lastSeen : nil)
+        }, news: NotificationHistory.shared.unseen > 0)
         guard now != last else { return }
         do { try now.write() } catch { return NSLog("AndroMac: the widget's data could not be written: %@", error.localizedDescription) }
         last = now

@@ -14,6 +14,23 @@ struct MacTrackTests {
         #expect(MacTrack(["Name": "Podcast", "Player State": "Paused"])?.playing == false)
     }
 
+    @Test func readsHowLongItIsFromEitherPlayer() {
+        #expect(MacTrack(["Name": "Sunlight", "Player State": "Playing", "Total Time": 212_500])?.duration == 212.5)
+        #expect(MacTrack(["Name": "Sunlight", "Player State": "Playing", "Duration": 212_500])?.duration == 212.5)
+        for length in [0, -1, 90_000_000, "long", nil] as [Any?] {
+            #expect(MacTrack(["Name": "Radio", "Player State": "Playing", "Total Time": length as Any])?.duration == nil)
+        }
+    }
+
+    @Test func aPauseWithoutANameIsAboutTheLastSong() {
+        let last = MacTrack(["Name": "Sunlight", "Artist": "Hozier", "Player State": "Playing", "Total Time": 200_000])
+        let paused = MacTrack(["Player State": "Paused"], after: last)
+        #expect(paused?.title == "Sunlight")
+        #expect(paused?.duration == 200)
+        #expect(paused?.playing == false)
+        #expect(MacTrack(["Player State": "Stopped"], after: last) == nil)
+    }
+
     @Test func aStoppedPlayerHasNoTrack() {
         #expect(MacTrack(["Name": "Sunlight", "Player State": "Stopped"]) == nil)
         #expect(MacTrack(["Player State": "Playing"]) == nil)

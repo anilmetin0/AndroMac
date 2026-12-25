@@ -155,6 +155,9 @@ struct CallsPage: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onAppear { model.open() }
         .onDisappear { model.close() }
+        .onChange(of: calls.linkedNumber, initial: true) { _, linked in
+            if let linked { number = linked; calls.linkedNumber = nil }
+        }
     }
 
     private var recents: some View {

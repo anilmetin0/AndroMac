@@ -16,6 +16,12 @@ public enum SMS {
     public static let maxAddress = 32
     public static let maxThreads = 50
     public static let maxMessages = 200
+
+    /// Phones are connected and none of them sends messages, as the app from Google Play does not.
+    /// One that has not said yet what it can do does not count as an answer.
+    public static func unsupported(by phones: [Set<String>]) -> Bool {
+        !phones.isEmpty && phones.allSatisfy { !$0.isEmpty && !$0.contains("sms") }
+    }
     public static let maxSnippet = 160
     public static let maxID = 64
 

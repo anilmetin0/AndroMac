@@ -5,8 +5,8 @@
 "How full is my phone in ${applicationName}" = "How full is my phone in ${applicationName}";
 "Send text to my phone with ${applicationName}" = "Send text to my phone with ${applicationName}";
 "Show my phone’s screen with ${applicationName}" = "Show my phone’s screen with ${applicationName}";
-"Open ${app} with ${applicationName}" = "Open ${app} with ${applicationName}";
+"Open ${target} with ${applicationName}" = "Open ${target} with ${applicationName}";
 
 /* The actions in Shortcuts. */
 "Send ${text} to the phone" = "Send ${text} to the phone";
-"Open ${app} from the phone" = "Open ${app} from the phone";
+"Open ${target} from the phone" = "Open ${target} from the phone";

@@ -33,7 +33,13 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             center.removeDeliveredNotifications(withIdentifiers: [Self.notificationCategoryID])
             center.removePendingNotificationRequests(withIdentifiers: [Self.notificationCategoryID])
             callToken = UUID().uuidString
-            if incoming { announce(sound: .default) }
+            firstBanner?.cancel(); firstBanner = nil
+            guard incoming else { return }
+            firstBanner = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                if !Task.isCancelled { self?.announce() }
+            }
+            if contact != nil { announce() }
         }
     }
     @Published private(set) var active = false {
@@ -73,6 +79,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     private func forgetOldContact() { if let at = contact?.at, Date().timeIntervalSince(at) > 10 { contact = nil } }
     var who: String { contact?.name ?? (caller.isEmpty ? phoneName : caller) }
     @Published private(set) var error: String?
+    /// The number of a `tel:` link, until the keypad takes it over.
+    @Published var linkedNumber: String?
     @Published var selectedID = UserDefaults.standard.string(forKey: "callPhone") ?? ""
     private var handsFree: IOBluetoothHandsFreeDevice?
     private var timeout: Task<Void, Never>?
@@ -97,13 +105,22 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         ], intentIdentifiers: [])
     }
 
-    private func announce(sound: UNNotificationSound?) {
+    /// The call's banner waits up to a second for the contact's name: the same banner sent again
+    /// could cut its ring short.
+    private var firstBanner: Task<Void, Never>?
+
+    /// Rings the first time only.
+    private func announce() {
+        let first = firstBanner != nil
+        firstBanner?.cancel(); firstBanner = nil
         let content = UNMutableNotificationContent()
         content.title = who
         content.body = String(localized: "Incoming call")
         content.categoryIdentifier = Self.notificationCategoryID
         content.userInfo = ["callToken": callToken]
-        content.sound = sound
+        let quiet = contact.map { AppModes.shared.isQuiet($0.pkg) } == true
+            || AppState.shared.devices.contains { isPhone($0.id) && DoNotDisturb.shared.isQuiet($0.id) }
+        content.sound = first && !quiet && Store.shared.notificationSound ? AlertSound.ring(for: contact?.pkg) : nil
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: Self.notificationCategoryID, content: content, trigger: nil))
     }
@@ -122,7 +139,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         let news = contact?.name != name
         contact = (name, pkg, Date())
         if busy { LiveActivities.shared.draw() }
-        if incoming, news { announce(sound: nil) }
+        if incoming, news { announce() }
         return busy
     }
 
@@ -515,7 +532,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             let late = incoming && caller != number
             caller = number
             incoming = true
-            if late { announce(sound: nil) }        // the number comes after the first ring
+            if late, firstBanner == nil { announce() }        // the number comes after the first ring
         case .audioOpened(let status):
             audioTimeout?.cancel(); audioTimeout = nil
             // A late SCO callback must not override a switch back to phone audio.
@@ -566,6 +583,7 @@ struct BluetoothCallSettings: View {
     @ObservedObject private var state = AppState.shared
     @ObservedObject private var permissions = SystemPermissions.shared
     @AppStorage("bluetoothCallsEnabled") private var enabled = false
+    @State private var opensLinks = false
 
     /// A phone with a live session that can bond on its own; older app versions cannot.
     private var pairable: AppState.DeviceState? {
@@ -596,6 +614,7 @@ struct BluetoothCallSettings: View {
                     phone
                 }
                 if showsCall, calls.busy { CallCard(row: true) }
+                if !showsCall { numberLinks }
             }
             if let error = calls.error {
                 Text(error)
@@ -610,6 +629,33 @@ struct BluetoothCallSettings: View {
         .task(id: permissions.bluetooth) {
             if on, permissions.bluetooth == .allowed { calls.refresh() }
         }
+    }
+
+    /// Asked for here, never taken by itself: macOS keeps one app for number links, FaceTime at first.
+    private var numberLinks: some View {
+        LabeledContent {
+            if opensLinks {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel(Text("On"))
+            } else {
+                Button("Open here") {
+                    guard !DemoMode.isOn else { return }
+                    Task {
+                        // macOS may ask first, and a no there is an answer, not an error.
+                        try? await NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpenURLsWithScheme: "tel")
+                        checkLinks()
+                    }
+                }
+            }
+        } label: {
+            SettingLabel(symbol: "link", title: String(localized: "Phone number links"),
+                         detail: String(localized: "A number you click on a web page goes to the keypad. You start the call."))
+        }
+        .onAppear(perform: checkLinks)
+    }
+
+    private func checkLinks() {
+        opensLinks = NSWorkspace.shared.urlForApplication(toOpen: URL(string: "tel:112")!)
+            .flatMap(Bundle.init(url:))?.bundleIdentifier == Bundle.main.bundleIdentifier
     }
 
     /// The phone, how its link is, and the one thing to do about it. With several phones paired, its

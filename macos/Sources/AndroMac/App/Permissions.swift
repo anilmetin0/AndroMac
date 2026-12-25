@@ -100,6 +100,7 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
         }
         set(\.microphone, microphone)
         set(\.bluetooth, bluetooth)
+        MacControl.shared.lookAtPlayers()
     }
 
     /// Published fields notify even when the value is equal; every activation would redraw both lists.
@@ -216,6 +217,23 @@ struct ControlAccess: View {
         } label: {
             SettingLabel(symbol: "cursorarrow.rays", title: String(localized: "Control this Mac"),
                          detail: String(localized: "For the phone’s trackpad and keyboard, and for Fill code"))
+        }
+    }
+}
+
+/// Music's or Spotify's buttons on the phone. Here only until macOS allows it, and while the player runs:
+/// macOS answers for no other.
+struct PlayerAccess: View {
+    @ObservedObject private var control = MacControl.shared
+
+    var body: some View {
+        if let (player, grant) = control.lockedPlayer {
+            LabeledContent {
+                Button(grant == .denied ? "Open Settings" : "Allow") { control.allowPlayer() }
+            } label: {
+                SettingLabel(symbol: "playpause", title: String(localized: "Control \(player.name)"),
+                             detail: String(localized: "Paired phones can play, pause, skip and seek."))
+            }
         }
     }
 }

@@ -205,6 +205,7 @@ struct DeviceCard: View {
     // drops back after the same 30 s, so a tap within them can start a new ring.
     @State private var ringing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dropping) private var dropping
 
     private var connected: Bool { live != nil }
 
@@ -360,6 +361,10 @@ struct DeviceCard: View {
                             }
                         }
                         .foregroundStyle(Theme.detail)
+                        if let alarm = NextAlarm.shown(live?.controls.system?.nextAlarm) {
+                            Text("Next alarm: \(alarm.formatted(date: .omitted, time: .shortened))")
+                                .foregroundStyle(Theme.detail)
+                        }
                     }
                     Spacer(minLength: 0)
                     // The link's own switch stands in the open, across from the state it changes, as tall
@@ -425,7 +430,9 @@ struct DeviceCard: View {
             }
             if !inWindow { Spacer(minLength: 0) }
             ActionCircle(symbol: "folder.fill",
-                         help: String(localized: "Send files to this phone"), name: String(localized: "Send files")) {
+                         help: String(localized: "Send files to this phone"),
+                         name: dropping ? String(localized: "Drop to send") : String(localized: "Send files"),
+                         active: dropping) {
                 FileSending.choose(for: device.id)
             }
             .disabled(live?.caps.contains("file") != true)

@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppIntents
+import CoreSpotlight
 
 // What Siri, Shortcuts and Spotlight can do with the phone. `build.sh` extracts the metadata that Xcode
 // would; the phrases and the two summaries are translated in Resources/Localization/*.lproj/AppShortcuts.strings.
@@ -75,20 +76,23 @@ struct ShowPhoneScreen: AppIntent {
     }
 }
 
-struct OpenPhoneApp: AppIntent {
+/// Also what a click on one of the phone's apps in Spotlight runs, which looks for an `OpenIntent`.
+struct OpenPhoneApp: OpenIntent {
     static let title: LocalizedStringResource = "Open Phone App"
     static let description = IntentDescription(
         "Opens an app that is installed on the Android phone in its own window on this Mac.", searchKeywords: ["launch", "mirror"])
     static let authenticationPolicy = IntentAuthenticationPolicy.requiresLocalDeviceAuthentication
+    /// The app's own window comes to the front by itself.
+    static let openAppWhenRun = false
 
     @Parameter(title: "App", description: "The app on the phone")
-    var app: PhoneAppEntity
+    var target: PhoneAppEntity
 
-    static var parameterSummary: some ParameterSummary { Summary("Open \(\.$app) from the phone", table: "AppShortcuts") }
+    static var parameterSummary: some ParameterSummary { Summary("Open \(\.$target) from the phone", table: "AppShortcuts") }
 
     @MainActor func perform() async throws -> some IntentResult {
         let phone = try await IntentError.phoneNearby()
-        guard let app = PhoneApp(pkg: app.id, label: app.name) else { throw IntentError.away }
+        guard let app = PhoneApp(pkg: target.id, label: target.name) else { throw IntentError.away }
         PhoneApps.open(app, on: phone)
         return .result()
     }
@@ -109,6 +113,9 @@ struct PhoneAppEntity: AppEntity {
         name = app.label
     }
 }
+
+/// Found by name in Spotlight (`PhoneApps.updateSpotlight`).
+@available(macOS 15, *) extension PhoneAppEntity: IndexedEntity {}
 
 struct PhoneAppQuery: EnumerableEntityQuery {
     @MainActor func allEntities() async throws -> [PhoneAppEntity] {
@@ -172,7 +179,7 @@ struct PhoneShortcuts: AppShortcutsProvider {
             "Show my phone’s screen with \(.applicationName)",
         ], shortTitle: "Phone Screen", systemImageName: "macbook.and.iphone")
         AppShortcut(intent: OpenPhoneApp(), phrases: [
-            "Open \(\.$app) with \(.applicationName)",
+            "Open \(\.$target) with \(.applicationName)",
         ], shortTitle: "Phone App", systemImageName: "square.grid.2x2")
     }
 }

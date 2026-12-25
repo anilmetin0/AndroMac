@@ -91,10 +91,11 @@ enum DemoMode {
             ringer: "vibrate", volume: 9, volumeMax: 15, canSilence: true,
             streams: ["ring": .init(value: 5, max: 7),
                       "notification": .init(value: 4, max: 7),
-                      "alarm": .init(value: 6, max: 7)]
+                      "alarm": .init(value: 6, max: 7)],
+            nextAlarm: Date().addingTimeInterval(9 * 3600)
         )
         // ANDROMAC_DEMO_LIVE=1 has a delivery and a timer under way; "card" draws only their cards, "call" one of a call.
-        // "chat" one whose chip repeats its title, "talk" a call under way.
+        // "chat" one whose chip repeats its title, "talk" a call under way, "alarm" one that rings, "soon" what comes up.
         if let demo = ProcessInfo.processInfo.environment["ANDROMAC_DEMO_LIVE"] {
             for live in demo == "chat" ? [
                 ["id": "chat", "app": "Studio", "pkg": "com.example.studio", "title": "2 working", "text": "Working on the holiday photos",
@@ -103,6 +104,15 @@ enum DemoMode {
                 ["id": "call", "app": sample("Phone", "Telefon"), "pkg": "com.google.android.dialer", "call": "ongoing",
                  "title": sample("Alex", "Deniz"), "timer": ["ms": 72_000.0, "down": false],
                  "actions": [["title": sample("Hang up", "Kapat"), "call": "end"]]],
+            ] : demo == "alarm" ? [
+                ["id": "alarm", "app": sample("Clock", "Saat"), "pkg": "com.google.android.deskclock", "alarm": true,
+                 "title": sample("Pick up the kids", "Çocukları al"), "text": "15:30",
+                 "actions": [["title": sample("Snooze", "Ertele")], ["title": sample("Dismiss", "Kapat")]]],
+            ] : demo == "soon" ? [
+                ["id": "event", "app": sample("Calendar", "Takvim"), "pkg": "com.google.android.calendar",
+                 "title": sample("Design review", "Tasarım toplantısı"), "text": "15:30 – 16:30", "starts_in": 590_000.0],
+                ["id": "next", "app": sample("Clock", "Saat"), "pkg": "com.google.android.deskclock", "starts_in": 770_000.0,
+                 "title": sample("Dismiss upcoming alarm?", "Yaklaşan alarm kapatılsın mı?"), "text": "15:33", "actions": [["title": sample("Dismiss", "Kapat")]]],
             ] : demo == "call" ? [
                 ["id": "call", "app": sample("Phone", "Telefon"), "pkg": "com.google.android.dialer", "call": "ringing",
                  "title": sample("Alex", "Deniz"), "actions": [["title": sample("Decline", "Reddet"), "call": "end"],
@@ -128,6 +138,8 @@ enum DemoMode {
             Store.shared.pairedDevices = [phone]
             state.devices.removeAll { $0.id == tablet.id }
         }
+        // ANDROMAC_DEMO_PLAY=1: the phone app from Google Play, which has no messages.
+        if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PLAY"] == "1" { state.devices[0].caps.remove("sms") }
         state.focusedDeviceID = phone.id
         // ANDROMAC_DEMO_UNPAIRED=1 starts with nothing paired: the panel's setup card and the
         // welcome window's pairing steps.
@@ -234,6 +246,11 @@ enum DemoMode {
                 address: "192.168.1.63"
             )
         }
+    }
+
+    /// ANDROMAC_DEMO_SELECT=1 selects the newest file on the Files page.
+    @MainActor static var selectedFile: UUID? {
+        isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SELECT"] == "1" ? FileHistory.shared.entries.first?.id : nil
     }
 
     /// Newest first. The two pictures are drawn in code (`picture`), so no photo is in the repository.
@@ -452,7 +469,7 @@ enum DemoMode {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
             PairingView(request: request, decide: { _ in })
-        } else if ["card", "call", "chat", "talk"].contains(env["ANDROMAC_DEMO_LIVE"] ?? "") {
+        } else if ["card", "call", "chat", "talk", "alarm", "soon"].contains(env["ANDROMAC_DEMO_LIVE"] ?? "") {
             LiveCards(island: { let s = IslandState(); s.open = true; return s }())
                 .frame(width: 394, height: env["ANDROMAC_DEMO_CALL"] == nil ? 200 : 420)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {

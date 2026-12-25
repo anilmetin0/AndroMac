@@ -69,6 +69,30 @@ struct LiveActivityTests {
         #expect(activity(["title": "Your order", "text": "On its way"])?.textRepeats == false)
     }
 
+    @Test func whatComesUpCountsInMinutes() throws {
+        let event = try #require(activity(["starts_in": 750_000.0]))        // 12:30
+        #expect(event.minutesLeft(at: now) == 13)
+        #expect(event.nextTick(after: now) == 30 && event.step == 60 && !event.ticks)
+        #expect(event.minutesLeft(at: now.addingTimeInterval(30)) == 12)
+        #expect(event.minutesLeft(at: now.addingTimeInterval(749)) == 1)
+        #expect(event.minutesLeft(at: now.addingTimeInterval(750)) == nil)
+        #expect(event.nextTick(after: now.addingTimeInterval(750)) == nil)
+        for bad: Any in [0.0, -5.0, 86_400_001.0, 1e300, "60000"] { #expect(activity(["starts_in": bad])?.starts == nil) }
+        #expect(activity([:])?.minutesLeft(at: now) == nil && activity([:])?.step == nil)
+    }
+
+    @Test func anAlarmIsOneOnlyWhenThePhoneSaysSo() {
+        #expect(activity(["alarm": true])?.alarm == true)
+        #expect(activity([:])?.alarm == false && activity(["alarm": "yes"])?.alarm == false)
+    }
+
+    @Test func theNextAlarmShowsWithinADay() {
+        #expect(NextAlarm.shown(now.addingTimeInterval(3600), now: now) != nil)
+        #expect(NextAlarm.shown(now.addingTimeInterval(86_400), now: now) == nil)
+        #expect(NextAlarm.shown(now.addingTimeInterval(-1), now: now) == nil)
+        #expect(NextAlarm.shown(nil, now: now) == nil)
+    }
+
     @Test func malformedFieldsAreDropped() throws {
         #expect(LiveActivity(["app": "Clock"]) == nil)
         #expect(LiveActivity(["id": "", "app": "Clock"]) == nil)

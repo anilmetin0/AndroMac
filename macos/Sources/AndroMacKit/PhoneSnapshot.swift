@@ -14,18 +14,39 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
         public var level: Int?
         public var charging: Bool
         public var connected: Bool
+        /// When it will be charged; nil without an estimate. Optional like every later field: after an
+        /// update the old widget may read the new file, and the new one the old file.
+        public var fullAt: Date?
+        /// Only of a phone that is away: a connected one would change it all the time.
+        public var lastSeen: Date?
 
-        public init(id: String, name: String, level: Int?, charging: Bool, connected: Bool) {
+        public init(id: String, name: String, level: Int?, charging: Bool, connected: Bool, fullAt: Date? = nil, lastSeen: Date? = nil) {
             self.id = id
             self.name = name
             self.level = level
             self.charging = charging
             self.connected = connected
+            self.fullAt = fullAt
+            self.lastSeen = lastSeen
         }
     }
 
     public var phones: [Phone]
-    public init(phones: [Phone]) { self.phones = phones }
+    /// There are notifications not looked at yet. Not how many: every new one would cost a reload of
+    /// the widget, and macOS allows a few dozen a day. The file is not encrypted either.
+    public var news: Bool?
+
+    public init(phones: [Phone], news: Bool? = nil) {
+        self.phones = phones
+        self.news = news
+    }
+
+    /// When a phone will be full. The phone's estimate moves a little each time, and only a move of
+    /// five minutes is worth a reload.
+    public static func fullAt(minutesLeft: Int, last: Date?, now: Date = Date()) -> Date {
+        let date = now.addingTimeInterval(Double(minutesLeft) * 60)
+        return last.flatMap { abs($0.timeIntervalSince(date)) < 300 ? $0 : nil } ?? date
+    }
 
     public static let widgetKind = "phones"
 

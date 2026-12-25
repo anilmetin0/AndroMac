@@ -22,6 +22,7 @@ struct SettingsList: View {
     @AppStorage("muteEnd") private var muteEnd = 0.0
     @AppStorage("notificationDays") private var notificationDays = 0
     @AppStorage("appNameOnly") private var appNameOnly = false
+    @AppStorage("macAppsFirst") private var macAppsFirst = false
     @State private var quietWhileInUse = Store.shared.quietWhileInUse
     @State private var notificationSound = Store.shared.notificationSound
     @State private var alertSound = Store.shared.alertSound
@@ -60,7 +61,7 @@ struct SettingsList: View {
                 remote
                 mirroring
                 Section { ScrcpySettings() } footer: {
-                    Text("scrcpy comes from GitHub. You choose when to install it.").formNote()
+                    Text("Screen mirroring uses scrcpy. Its updates come from GitHub when you install them.").formNote()
                 }
             case .calls: BluetoothCallSettings()
             case .notifications:
@@ -159,6 +160,13 @@ struct SettingsList: View {
             } label: {
                 SettingLabel(symbol: "bubble.left", title: String(localized: "Feedback"),
                              detail: String(localized: "On GitHub, with a report that holds no personal data"))
+            }
+            LabeledContent {
+                QuietButton(String(localized: "Star on GitHub")) { NSWorkspace.shared.open(Release.repositoryURL) }
+            } label: {
+                // Once the phone app is public on Google Play, a button here opens its page there.
+                SettingLabel(symbol: "star", title: String(localized: "Support AndroMac"),
+                             detail: String(localized: "A star helps others find it. Rating on Google Play is coming soon."))
             }
             LabeledContent {
                 HStack(spacing: Theme.Space.medium) {
@@ -292,6 +300,11 @@ struct SettingsList: View {
             }
             .disabled(!shared[.notifications])
             .onChange(of: quietWhileInUse) { _, v in Store.shared.quietWhileInUse = v }
+            Toggle(isOn: $macAppsFirst) {
+                SettingLabel(symbol: "macbook.and.iphone", title: String(localized: "No banner when the Mac app is open"),
+                             detail: String(localized: "For WhatsApp, Telegram, Signal, Discord, Slack, Teams and Outlook. The phone’s notification goes to the history. Calls and codes still alert you."))
+            }
+            .disabled(!shared[.notifications])
             Toggle(isOn: $appNameOnly) {
                 SettingLabel(symbol: "eye.slash", title: String(localized: "Show only the app name in banners"),
                              detail: String(localized: "The panel and history still show the whole notification."))
@@ -328,7 +341,7 @@ struct SettingsList: View {
                 ForEach(alertSounds, id: \.self) { Text($0.deletingPathExtension().lastPathComponent).tag($0.lastPathComponent) }
             } label: {
                 SettingLabel(symbol: "music.note", title: String(localized: "Notification sound"),
-                             detail: String(localized: "Your own go in the Sounds folder of your Library."))
+                             detail: String(localized: "Put your own sounds in the Sounds folder of your Library."))
             }
             .disabled(!shared[.notifications] || !notificationSound)
             .onAppear { alertSounds = AlertSound.files }
@@ -530,6 +543,7 @@ struct SettingsList: View {
             if macControl, macPointer, !control.trusted {
                 ControlAccess()
             }
+            if macControl { PlayerAccess() }
         } header: {
             Text("Control from the phone")
         } footer: {
@@ -566,7 +580,7 @@ struct SettingsList: View {
         Section {
             LabeledContent {
                 Button("Open") {
-                    NSWorkspace.shared.open(Release.privacyURL(turkish: Bundle.main.preferredLocalizations.first == "tr"))
+                    NSWorkspace.shared.open(Release.privacyURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
                 }
             } label: {
                 SettingLabel(symbol: "hand.raised", title: String(localized: "Privacy policy"))
@@ -580,7 +594,7 @@ struct SettingsList: View {
         Section {
             SettingLabel(symbol: "lock.shield",
                          title: String(localized: "End-to-end encrypted"),
-                         detail: String(localized: "Sync is end-to-end encrypted, on every network. AndroMac uses no account and stores nothing in a cloud."))
+                         detail: String(localized: "What you sync is encrypted. Only your phone and this Mac can read it."))
         } footer: {
             Text("Forgetting all phones clears notification and clipboard history on this Mac.").formNote()
         }
@@ -653,7 +667,9 @@ struct SettingsList: View {
     private static var selectedLanguage: String {
         let domain = UserDefaults.standard
             .persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
-        return (domain["AppleLanguages"] as? [String])?.first ?? ""
+        guard let chosen = domain["AppleLanguages"] as? [String], !chosen.isEmpty else { return "" }
+        // System Settings › Language & Region writes the same key, there with a region: "tr-TR".
+        return Bundle.preferredLocalizations(from: languages, forPreferences: chosen).first ?? ""
     }
 
     private static var languages: [String] {
@@ -662,7 +678,8 @@ struct SettingsList: View {
 
     /// The language's own endonym ("English", "Deutsch"); the code itself if the system does not know it.
     private static func languageName(_ code: String) -> String {
-        (Locale.current.localizedString(forIdentifier: code) ?? code).capitalized
+        let locale = Locale(identifier: code)
+        return (locale.localizedString(forIdentifier: code) ?? code).capitalized(with: locale)
     }
 
     /// The new copy starts once this one has exited; SingleInstance would turn it away before.
@@ -754,7 +771,7 @@ private struct UpdateSettings: View {
             }
             Toggle(isOn: $updateBeta) {
                 SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
-                             detail: String(localized: "Use development builds on this Mac and its paired phones."))
+                             detail: String(localized: "New after every change, and may have bugs. Connected phones switch too."))
             }
             .onChange(of: updateBeta) { _, v in
                 // Already stored: the phone moved its switch and this one followed.
@@ -775,7 +792,7 @@ private struct UpdateSettings: View {
         switch updater.phase {
         case .idle:
             guard updater.readyLabel != nil else { return nil }
-            return String(localized: "Ready to install. AndroMac restarts into it when it is not in use.")
+            return String(localized: "Ready to install. AndroMac updates and restarts when you are not using it.")
         case .downloading(let percent): return String(localized: "Downloading… \(percent)%")
         case .verifying: return String(localized: "Checking the download…")
         case .installing: return String(localized: "Installing. AndroMac will restart itself.")
@@ -843,7 +860,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .general: return "How AndroMac looks and starts on this Mac"
         case .devices: return "The phones paired with this Mac, at home and away"
         case .control: return "See the phone’s screen here, or control this Mac from it"
-        case .live: return "What is under way on the phone, shown on this Mac"
+        case .live: return "Timers, routes and deliveries from the phone"
         case .calls: return "Talk on the phone’s calls through this Mac"
         case .updates: return "Keep AndroMac up to date"
         case .privacy: return "How the connection is protected and what macOS allows"
@@ -1070,10 +1087,18 @@ struct MirrorOptions: View {
             } header: {
                 Text("Keyboard")
             } footer: {
-                VStack(alignment: .leading, spacing: Theme.Space.tight) {
-                    Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
-                    Text("Left ⌘ or ⌥ with G for actual size, W to fit the window, R to rotate or F for full screen.").formNote()
-                }
+                Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
+            }
+            // scrcpy takes left ⌘ as well, but its window's own menu hides on ⌘H and closes on ⌘W.
+            Section {
+                LabeledContent { Text(verbatim: "⌥H") } label: { label("house", "Home") }
+                LabeledContent { Text("⌥B or right click") } label: { label("chevron.backward", "Back") }
+                LabeledContent { Text(verbatim: "⌥S") } label: { label("square.stack", "Recent apps") }
+                LabeledContent { Text(verbatim: "⌥F") } label: { label("arrow.up.left.and.arrow.down.right", "Full screen") }
+            } header: {
+                Text("Shortcuts")
+            } footer: {
+                Text("Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate.").formNote()
             }
         }
     }
@@ -1268,7 +1293,7 @@ private struct AwaySettings: View {
             if #available(macOS 14.5, *) {
                 Toggle(isOn: $remote) {
                     SettingLabel(symbol: "globe", title: String(localized: "Reach this Mac from anywhere"),
-                                 detail: String(localized: "On mobile data or another Wi-Fi, without a VPN. After turning it on, let the phone connect once at home."))
+                                 detail: String(localized: "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home."))
                 }
                 .onChange(of: remote) { _, on in
                     Store.shared.remoteAccess = on
@@ -1341,7 +1366,7 @@ private struct AwaySettings: View {
         } header: {
             Text("Away from home")
         } footer: {
-            Text("What you send stays encrypted between this Mac and the phone. Without a VPN, iroh’s servers help the two find each other and pass the encrypted data on when there is no direct way. They see both internet addresses, never the content.").formNote()
+            Text("What you send stays encrypted between this Mac and the phone. A service called iroh helps the two find each other. When there is no direct way, the encrypted data passes through its servers. They see both internet addresses, never the content.").formNote()
         }
     }
 

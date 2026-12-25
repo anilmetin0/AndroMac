@@ -111,7 +111,7 @@ print(f"en.lproj: {len(keys)} keys")
 
 failed = False
 for path in sorted(base.glob("*.lproj/Localizable.strings")):
-    if path == english:
+    if path == english and not check:
         continue
     existing = parse(path)
     missing = [k for k in ordered if k not in existing]
@@ -125,7 +125,7 @@ for path in sorted(base.glob("*.lproj/Localizable.strings")):
     for k in missing:
         print(f"    missing: {k!r}")
     if check:
-        failed = failed or name == "tr.lproj"
+        failed = failed or name in ("en.lproj", "tr.lproj")
     else:
         with path.open("a", encoding="utf-8") as f:
             f.write("\n/* TODO translate */\n")

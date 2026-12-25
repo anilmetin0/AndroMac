@@ -66,13 +66,17 @@ struct WhatsNewView: View {
                 FeatureRow("timer", .orange, "Live Activities", "Timers, routes, deliveries and music appear in the menu bar by themselves")
                 FeatureRow("phone.fill", .green, "Calls", "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth")
                 FeatureRow("cursorarrow.motionlines", .blue, "The phone as a remote", "A trackpad and keyboard for your Mac, once you allow it")
-                FeatureRow("globe", .purple, "Away from home", "Reach your Mac from other networks without a VPN. Off until you turn it on.")
+                FeatureRow("globe", .purple, "Away from home", "Reach your Mac from other networks. Off until you turn it on.")
             }
             .frame(maxWidth: 380)
+            Link(destination: Release.repositoryURL) {
+                Label("Like AndroMac? Star it on GitHub", systemImage: "star")
+            }
+            .font(Theme.Font.body)
             HStack(spacing: Theme.Space.medium) {
                 Button("See all changes") {
                     dismiss()
-                    if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) } else { NSWorkspace.shared.open(Release.changelogURL(turkish: Bundle.main.preferredLocalizations.first == "tr")) }
+                    if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) } else { NSWorkspace.shared.open(Release.changelogURL(language: Bundle.main.preferredLocalizations.first ?? "en")) }
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)

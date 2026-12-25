@@ -13,6 +13,14 @@ struct SMSTests {
         try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
     }
 
+    @Test func aConnectedPhoneWithoutMessagesIsNotAMissingOne() {
+        #expect(SMS.unsupported(by: [["clipboard", "file"]]))
+        #expect(!SMS.unsupported(by: []))
+        #expect(!SMS.unsupported(by: [["clipboard"], ["sms"]]))
+        // Just connected: its capabilities have not arrived.
+        #expect(!SMS.unsupported(by: [[]]))
+    }
+
     @Test func readsTheConversationList() {
         let parsed = SMS.threads(wire("""
             {"t":"sms_threads","state":"ok","threads":[

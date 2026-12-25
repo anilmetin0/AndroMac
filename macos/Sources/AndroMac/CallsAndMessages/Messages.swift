@@ -16,7 +16,7 @@ final class Messages: ObservableObject {
 
     static let shared = Messages()
 
-    enum Phase: Equatable { case disconnected, loading, off, noPermission, ready }
+    enum Phase: Equatable { case disconnected, unsupported, loading, off, noPermission, ready }
 
     /// A text sent from this window, shown before the phone has it in its own store.
     struct Outgoing: Identifiable, Equatable {
@@ -123,11 +123,14 @@ final class Messages: ObservableObject {
     private func follow(_ devices: [AppState.DeviceState], focused: String?) {
         let capable = devices.filter { $0.caps.contains("sms") }
         let target = capable.first { $0.id == focused } ?? capable.first
+        // A connected phone whose app has no messages is not a missing phone.
+        let without: Phase = SMS.unsupported(by: devices.map(\.caps)) ? .unsupported : .disconnected
         guard target?.id != deviceID else {
+            if target == nil, phase != without { phase = without }
             // Every battery reading republishes the list; only a rename is worth a redraw here.
             if let target, let name = AppState.displayName(target.name), name != phoneName { phoneName = name }
             // Back after a short drop: the page picks up where it was.
-            if target != nil, phase == .disconnected {
+            if target != nil, phase == .disconnected || phase == .unsupported {
                 phase = .loading
                 unanswered = Set(outgoing.filter { $0.state == .pending }.map(\.id))
                 request()
@@ -137,11 +140,14 @@ final class Messages: ObservableObject {
         }
         // The phone dropped off and no other can take its place: what was typed and what is still
         // being sent wait for it.
-        if target == nil, let deviceID, Store.shared.device(id: deviceID) != nil { phase = .disconnected; return }
+        if target == nil, let deviceID, Store.shared.device(id: deviceID) != nil {
+            phase = devices.contains { $0.id == deviceID } ? without : .disconnected
+            return
+        }
         keepDraft()
         deviceID = target?.id
         reset()
-        guard let target else { phase = .disconnected; return }
+        guard let target else { phase = without; return }
         phoneName = AppState.displayName(target.name) ?? ""
         phase = .loading
         request()
@@ -454,6 +460,8 @@ struct MessagesView: View {
         switch model.phase {
         case .disconnected:
             EmptyState(symbol: "smartphone", message: String(localized: "Phone not connected"))
+        case .unsupported:
+            EmptyState(symbol: "message", message: String(localized: "The Google Play version of the phone app does not show messages yet"))
         case .loading:
             ProgressView().accessibilityLabel(Text("Messages"))
         case .off:

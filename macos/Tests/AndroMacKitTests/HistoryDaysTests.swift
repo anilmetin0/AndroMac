@@ -7,6 +7,17 @@ import Testing
 @testable import AndroMacKit
 
 struct HistoryDaysTests {
+    @Test func arrowsStepThroughTheRowsAndStopAtTheEnds() {
+        let rows = ["a", "b", "c"]
+        #expect(listStep(rows, from: "a", by: 1) == "b")
+        #expect(listStep(rows, from: "c", by: 1) == "c")
+        #expect(listStep(rows, from: "a", by: -1) == "a")
+        #expect(listStep(rows, from: nil, by: 1) == "a")
+        // The selected row was removed or filtered out.
+        #expect(listStep(rows, from: "gone", by: -1) == "c")
+        #expect(listStep([String](), from: "a", by: 1) == nil)
+    }
+
     @Test func groupingMatchesCalendarAcrossMidnightAndClockChanges() throws {
         for (zone, epoch) in [
             ("UTC", 1_704_067_200), ("America/New_York", 1_710_054_000),

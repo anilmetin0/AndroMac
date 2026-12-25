@@ -551,8 +551,18 @@ final class PanelMenu: NSObject {
 
     /// Kept until the next menu: the items' target must outlive the menu's tracking.
     private static var current: PanelMenu?
+    private static var dock: PanelMenu?
     private var actions: [() -> Void] = []
     private var selection: Int?
+    /// The Dock tracks its menu by itself, so there is no end of tracking here to wait for.
+    private var immediate = false
+
+    static func forDock(_ items: [Item]) -> NSMenu {
+        let target = PanelMenu()
+        target.immediate = true
+        dock = target
+        return target.build(items)
+    }
 
     static func show(_ items: [Item], under anchor: NSView? = nil) {
         let target = PanelMenu()
@@ -604,7 +614,7 @@ final class PanelMenu: NSObject {
     }
 
     @objc private func run(_ sender: NSMenuItem) {
-        selection = sender.tag
+        if immediate { actions[sender.tag]() } else { selection = sender.tag }
     }
 }
 
@@ -1612,6 +1622,8 @@ extension EnvironmentValues {
     @Entry var swiping = false
     /// Whether the panel is open. A clock in it stands still while it is not.
     @Entry var onScreen = true
+    /// Files are held over the panel, and letting go sends them.
+    @Entry var dropping = false
 }
 
 /// Notification Center's ×, the one way anything is cleared: on a card's corner, in the title of an

@@ -65,6 +65,13 @@ if [[ ! -f "$ICNS" || Resources/make-icon.swift -nt "$ICNS" ]]; then
 fi
 cp build/Icon-{navy,graphite,light}.png "$APP/Contents/Resources/"     # Settings > App icon
 
+# The sound of an incoming call, generated the same way.
+if [[ ! -f build/ring.caf || Resources/make-ring.swift -nt build/ring.caf ]]; then
+    swiftc -O Resources/make-ring.swift -o build/make-ring
+    build/make-ring build/ring.caf
+fi
+cp build/ring.caf "$APP/Contents/Resources/AndroMac Ring.caf"
+
 # The same icon in Icon Composer's layers (CFBundleIconName): macOS 26 and later draw it light, dark,
 # clear or tinted, as System Settings says. Notification Center needs it too: it looks the icon up by
 # bundle identifier and finds only Assets.car there. The .icns stays for older systems.
@@ -82,11 +89,12 @@ cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"     # over the one actool writ
     || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$PLIST"
 
 # Languages: English is the base language — the literals in the source code are the keys, so
-# en.lproj maps every key to itself and tr.lproj holds the Turkish translations.
+# en.lproj maps every key to itself and every other .lproj is a translation. The folders decide
+# which languages the app has.
 # Loaded through Bundle.main; the SwiftPM resource bundle (Bundle.module) is not used.
 for lang in Resources/Localization/*.lproj; do
     mkdir -p "$APP/Contents/Resources/$(basename "$lang")"
-    cp "$lang"/*.strings "$APP/Contents/Resources/$(basename "$lang")/"
+    cp "$lang"/*.strings* "$APP/Contents/Resources/$(basename "$lang")/"
 done
 # Intents.swift as Siri, Shortcuts and Spotlight read it. Xcode does this step by itself.
 find "$PWD/Sources/AndroMac" -name '*.swift' > build/intent-sources.txt

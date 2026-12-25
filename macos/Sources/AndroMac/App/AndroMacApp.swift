@@ -59,8 +59,8 @@ struct AndroMacApp: App {
                 Button("Close AndroMac Windows", systemImage: "xmark.rectangle") { AppState.closeAppWindows() }
                     .keyboardShortcut("q", modifiers: .command)
             }
+            SidebarCommands()
             CommandGroup(after: .toolbar) {
-                Divider()
                 ForEach(Array(MainWindow.Tab.pages.enumerated()), id: \.element) { index, tab in
                     Button(tab.title, systemImage: tab.symbol) {
                         state.requestedTab = tab
@@ -68,7 +68,6 @@ struct AndroMacApp: App {
                     }
                         .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
                 }
-                Divider()
             }
             CommandMenu("Phone") { PhoneCommands().environmentObject(state) }
             CommandGroup(replacing: .help) {
@@ -233,6 +232,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         intent is INShareFocusStatusIntent ? DoNotDisturb.shared : nil
     }
 
+    /// A right click on the Dock icon, which is there while a window is open.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let state = AppState.shared
+        return state.focusedDevice.map { PanelMenu.forDock(MenuPanel.quickItems($0, state, calls: false)) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
         AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
@@ -390,6 +395,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppState.shared.showMainWindow(tab)
         }
         for url in urls where url.scheme == "andromac" && url.host() == "banner" { NotificationMirror.shared.answered(url) }
+        if let link = urls.first(where: { $0.scheme?.lowercased() == "tel" }) {
+            BluetoothCalls.shared.linkedNumber = CallNumber.inLink(link)
+            AppState.shared.pageSettingsShown = false      // in a small window they hide the keypad
+            AppState.shared.showMainWindow(.calls)
+        }
         let files = urls.filter(\.isFileURL)
         if !files.isEmpty { FileSending.share(files) }
     }
