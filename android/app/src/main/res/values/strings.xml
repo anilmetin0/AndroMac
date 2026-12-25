@@ -613,6 +613,7 @@
 
     <!-- Home screen widget -->
     <string name="widget_title">Mac</string>
+    <string name="widget_preview_level" formatted="false">80%</string>
     <string name="widget_note">Your Mac’s battery, clipboard, files and volume</string>
     <string name="widget_control">Control</string>
     <string name="pair_known">Paired before</string>
