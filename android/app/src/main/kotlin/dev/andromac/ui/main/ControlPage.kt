@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
-package dev.andromac.ui
+package dev.andromac.ui.main
 
-import android.content.Intent
 import android.content.res.Configuration
-import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.ComponentActivity
@@ -29,6 +27,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemGestures
@@ -83,10 +83,10 @@ import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
+import dev.andromac.ui.components.LocalTabBarRoom
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
-import dev.andromac.ui.theme.setAndroMacContent
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import org.json.JSONObject
@@ -95,12 +95,12 @@ import org.json.JSONObject
  * The Mac from the phone: a trackpad with a keyboard, the volume, the player and the display. The
  * Mac reports its volume only while this page is open, and decides what of this it takes.
  */
-class MacControlActivity : ComponentActivity() {
+internal class ControlPage(activity: ComponentActivity, private val onPair: () -> Unit) : Page(activity) {
 
     private var mac by mutableStateOf<Protocol.MacSystem?>(null)
     private var name by mutableStateOf("")
     private var watching = false
-    private val listener: (Link.State) -> Unit = { runOnUiThread { linkChanged() } }
+    private val listener: (Link.State) -> Unit = { activity.runOnUiThread { linkChanged() } }
 
     private fun send(cmd: String, fill: JSONObject.() -> Unit = {}) {
         Link.send(Protocol.macControl(cmd).apply(fill))
@@ -120,18 +120,19 @@ class MacControlActivity : ComponentActivity() {
      */
     private fun expect(change: Protocol.MacSystem.() -> Protocol.MacSystem) {
         mac = mac?.change()
-        window.decorView.removeCallbacks(settle)
-        window.decorView.postDelayed(settle, 2_500)
+        activity.window.decorView.removeCallbacks(settle)
+        activity.window.decorView.postDelayed(settle, 2_500)
     }
 
     private val settle = Runnable { mac = if (watching) Link.macSystem else null }
 
     private fun tick(kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
-        window.decorView.performHapticFeedback(kind)
+        activity.window.decorView.performHapticFeedback(kind)
     }
 
     /** Asks for the Mac's state once per link: a reconnect starts a new session there. */
     private fun linkChanged() {
+        paired = store.isPaired
         val connected = Link.state as? Link.State.Connected
         if (connected == null) {
             watching = false
@@ -146,31 +147,23 @@ class MacControlActivity : ComponentActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (!Store(this).isPaired) {        // from the icon's shortcut: there is no Mac to wait for
-            startActivity(Intent(this, HomeActivity::class.java))
-            return finish()
-        }
-        setAndroMacContent { ControlScreen() }
-    }
+    private val store = Store(activity)
+    private var paired by mutableStateOf(store.isPaired)
 
-    override fun onStart() {
-        super.onStart()
+    override fun onShow() {
         Link.addListener(listener)
     }
 
-    override fun onStop() {
+    override fun onHide() {
         Link.removeListener(listener)
         pad.release()
         if (watching) Link.watchMac(this, false)
         watching = false
-        super.onStop()
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     @Composable
-    private fun ControlScreen() {
+    override fun Content() {
         var typing by rememberSaveable { mutableStateOf(false) }
         val state = mac
         Scaffold(
@@ -179,9 +172,6 @@ class MacControlActivity : ComponentActivity() {
             topBar = {
                 TopAppBar(
                     title = { Text(name.ifEmpty { stringResource(R.string.control_title) }, Modifier.semantics { heading() }, maxLines = 1) },
-                    navigationIcon = {
-                        IconButton(onClick = ::finish) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
-                    },
                     actions = {
                         if (state?.allowed == true && state.pointer) IconButton(onClick = { typing = !typing }) {
                             Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
@@ -193,11 +183,14 @@ class MacControlActivity : ComponentActivity() {
             // A swipe that starts at the very edge is Android's Back, not the trackpad's.
             val sides = WindowInsets.systemGestures.exclude(WindowInsets.safeDrawing)
                 .union(WindowInsets(left = AndroMacSpacing.screen, right = AndroMacSpacing.screen)).only(WindowInsetsSides.Horizontal)
+            // Typing, the keyboard is where the bar was.
+            val room = if (WindowInsets.isImeVisible) PaddingValues(0.dp) else LocalTabBarRoom.current
             Column(
-                Modifier.padding(inner).fillMaxSize().padding(sides.asPaddingValues()).padding(bottom = AndroMacSpacing.l),
+                Modifier.padding(inner).fillMaxSize().padding(sides.asPaddingValues()).padding(room).padding(bottom = AndroMacSpacing.l),
                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
             ) {
                 when {
+                    !paired -> Notice(stringResource(R.string.state_unpaired), Modifier.weight(1f), button = R.string.pair, onButton = onPair)
                     state == null -> Notice(stringResource(R.string.control_waiting), Modifier.weight(1f))
                     !state.allowed -> Notice(stringResource(R.string.control_off), Modifier.weight(1f), openOnMac = true)
                     // On its side the phone has no height for both: the trackpad beside the controls.
@@ -228,7 +221,7 @@ class MacControlActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Notice(text: String, modifier: Modifier, note: String? = null, openOnMac: Boolean = false) {
+    private fun Notice(text: String, modifier: Modifier, note: String? = null, openOnMac: Boolean = false, button: Int = R.string.control_open_mac, onButton: (() -> Unit)? = { send("settings") }.takeIf { openOnMac }) {
         Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(
                 Modifier.padding(AndroMacSpacing.xl),
@@ -239,7 +232,7 @@ class MacControlActivity : ComponentActivity() {
                 if (note != null) Text(
                     note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                 )
-                if (openOnMac) Button(shapes = ButtonDefaults.shapes(), onClick = { send("settings") }) { Text(stringResource(R.string.control_open_mac)) }
+                if (onButton != null) Button(shapes = ButtonDefaults.shapes(), onClick = onButton) { Text(stringResource(button)) }
             }
         }
     }

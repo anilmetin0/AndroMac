@@ -11,18 +11,38 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.core.Version
-import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FindPhone
 import dev.andromac.feature.SettingsSync
@@ -30,15 +50,23 @@ import dev.andromac.feature.UpdateCheck
 import dev.andromac.feature.Updater
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.CardState
+import dev.andromac.ui.components.LocalTabBarRoom
+import dev.andromac.ui.components.TAB_BAR_ROOM
+import dev.andromac.ui.components.Tab
+import dev.andromac.ui.components.TabBar
+import dev.andromac.ui.components.behindTabBar
+import dev.andromac.ui.main.ClipboardPage
+import dev.andromac.ui.main.ControlPage
 import dev.andromac.ui.main.MainActions
 import dev.andromac.ui.main.MainScreen
 import dev.andromac.ui.main.MainUiState
 import dev.andromac.ui.main.PairingSheet
 import dev.andromac.ui.main.PairingUi
 import dev.andromac.ui.main.UpdateOfferDialog
+import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.settings.FileSettingsActivity
 import dev.andromac.ui.settings.HelpActivity
-import dev.andromac.ui.settings.SettingsActivity
+import dev.andromac.ui.settings.SettingsPage
 import dev.andromac.ui.settings.UpdateSettingsActivity
 import dev.andromac.ui.settings.ago
 import dev.andromac.ui.settings.currentVersion
@@ -49,7 +77,6 @@ import dev.andromac.ui.settings.openReleasePage
 import dev.andromac.ui.settings.releaseNotes
 import dev.andromac.ui.settings.runUpdateCheckIfDue
 import dev.andromac.ui.settings.startUpdateInstall
-import dev.andromac.ui.settings.ChangesActivity
 import dev.andromac.ui.settings.updateCardBody
 import dev.andromac.ui.settings.updatedTo
 import dev.andromac.ui.setup.ConnectionActivity
@@ -65,6 +92,7 @@ import dev.andromac.ui.setup.hasVpn
 import dev.andromac.ui.setup.lanIpv4
 import dev.andromac.ui.setup.needsLocalNetwork
 import dev.andromac.ui.setup.onPermissionsResult
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.setAndroMacContent
 import org.json.JSONObject
 
@@ -73,16 +101,14 @@ import org.json.JSONObject
  *
  * Design rule: the screen shows state, not prose. Status on top (with the Mac's name), the
  * required permissions only while one is missing, the connection guide only while unpaired, what the
- * Mac plays, sending, the last copies, and the two switches people do reach for. What nearly
- * everyone leaves on is behind the Settings icon; the guide and diagnostics stay behind the info
- * icon once paired.
+ * Mac plays, sending, and the two switches people do reach for. The bar leads to the Mac's controls,
+ * the clipboard history and Settings; the guide and diagnostics stay behind the info icon once paired.
  */
 class HomeActivity : ComponentActivity() {
 
     private lateinit var store: Store
 
     private val listener: (Link.State) -> Unit = { state -> runOnUiThread { render(state) } }
-    private val historyChanged: () -> Unit = { runOnUiThread { render(Link.state) } }
     /** The update card follows the install's progress; Updater calls this on the main thread. */
     private val installChanged: (UpdateCheck.Step) -> Unit = { render(Link.state) }
 
@@ -92,22 +118,66 @@ class HomeActivity : ComponentActivity() {
     private var search by mutableStateOf<MacSearch?>(null)
     private var watchingMac = false
 
+    /** The place the bar has selected; the ones besides the home screen are made as the app opens and drawn when first shown. */
+    private var tab by mutableIntStateOf(HOME)
+    private val pages by lazy {
+        mapOf(CONTROL to ControlPage(this) { go(HOME); openPicker() }, CLIPBOARD to ClipboardPage(this), SETTINGS to SettingsPage(this))
+    }
+    private var started = false
+
+    /** Copied texts stay out of the picture Android keeps for the recent apps. */
+    private fun hidePictureOfTexts() {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(tab != CLIPBOARD)
+    }
+
+    private fun go(to: Int) {
+        if (to == tab) return
+        if (started) pages[tab]?.onHide()
+        tab = to
+        hidePictureOfTexts()
+        if (started) { pages[tab]?.onShow(); render(Link.state) }
+    }
+
     private sealed interface MainDialog {
         class Pairing(val peer: String, val sas: String, val key: ByteArray, val hybrid: Boolean) : MainDialog
         class KeyChanged(val peer: String, val sas: String) : MainDialog
         class Update(val release: UpdateCheck.Release) : MainDialog
     }
 
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Copied texts stay out of the picture Android keeps for the recent apps.
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         store = Store(this)
+        tab = savedInstanceState?.getInt(KEY_TAB) ?: intent.place()
+        hidePictureOfTexts()
         fakeUpdateIfAsked()
         onSharedChange(store) { render(Link.state) }
         // onResume builds the first state before the first frame.
         setAndroMacContent {
-            ui?.let { MainScreen(it, actions) }
+            val places = rememberSaveableStateHolder()
+            val behind = rememberGraphicsLayer()
+            val window = LocalWindowInfo.current.containerDpSize
+            val upright = window.width > window.height || window.width >= 600.dp
+            BackHandler(tab != HOME) { go(HOME) }
+            Box(Modifier.fillMaxSize()) {
+                CompositionLocalProvider(LocalTabBarRoom provides if (upright) PaddingValues(start = TAB_BAR_ROOM + AndroMacSpacing.l) else PaddingValues(bottom = TAB_BAR_ROOM)) {
+                    AnimatedContent(
+                        tab, Modifier.behindTabBar(behind),
+                        transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }, label = "tab",
+                    ) { shown ->
+                        places.SaveableStateProvider(shown) {
+                            if (shown == HOME) ui?.let { MainScreen(it, actions) } else pages.getValue(shown).Content()
+                        }
+                    }
+                }
+                if (!WindowInsets.isImeVisible) TabBar(
+                    TABS, tab, ::go, behind, upright,
+                    Modifier.align(if (upright) Alignment.CenterStart else Alignment.BottomCenter).safeDrawingPadding()
+                        .padding(AndroMacSpacing.l, if (upright) 0.dp else AndroMacSpacing.s),
+                )
+            }
             when (val d = dialog) {
                 is MainDialog.Pairing -> PairingSheet(
                     pairingUi(getString(R.string.pairing_title, d.peer), false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
@@ -166,7 +236,6 @@ class HomeActivity : ComponentActivity() {
     private val actions by lazy {
         MainActions(
             onHelp = { open(HelpActivity::class.java) },
-            onSettings = { open(SettingsActivity::class.java) },
             // Connected, the card opens the Macs (switch, forget); not connected, a tap connects,
             // like Connect now there. The Macs stay one step away under Settings → Connection.
             onCardClick = {
@@ -180,7 +249,6 @@ class HomeActivity : ComponentActivity() {
                 }
             },
             onPrimary = ::onPairTapped,
-            onControl = { open(MacControlActivity::class.java) },
             onDisconnect = { LinkService.start(this, LinkService.ACTION_DISCONNECT) },
             onGrant = ::grant,
             onDismissPermissions = {
@@ -210,8 +278,6 @@ class HomeActivity : ComponentActivity() {
                 val track = ui?.track
                 if (key == "play" && track != null) ui = ui?.copy(track = track.copy(playing = !track.playing))
             },
-            onCopy = { ClipboardBridge(this, store).copyHere(it.text) },
-            onHistory = { open(ClipboardHistoryActivity::class.java) },
             onSendClip = ::sendClipboard,
             onSendFiles = ::pick,
         )
@@ -222,12 +288,14 @@ class HomeActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pairRequested = intent.getBooleanExtra(EXTRA_PAIR, false)
+        go(intent.place())
     }
 
     override fun onStart() {
         super.onStart()
+        started = true
         Link.addListener(listener)
-        ClipHistory.addListener(historyChanged)
+        pages[tab]?.onShow()
         Updater.addListener(installChanged)
     }
 
@@ -280,10 +348,11 @@ class HomeActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        started = false
+        pages[tab]?.onHide()
         Link.removeListener(listener)
         if (watchingMac) Link.watchMac(this, false)
         watchingMac = false
-        ClipHistory.removeListener(historyChanged)
         Updater.removeListener(installChanged)
         // A rotation takes the unanswered offer along to the new screen; anything else counts as Later.
         if (dialog is MainDialog.Update && isChangingConfigurations) updateOffered = false
@@ -302,6 +371,7 @@ class HomeActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_PICKING, reopenPicker)
+        outState.putInt(KEY_TAB, tab)
     }
 
     // ---------------------------------------------------------------- rendering
@@ -384,7 +454,7 @@ class HomeActivity : ComponentActivity() {
         val newer = newerRelease(store)
 
         // What the Mac plays is asked for once per link: a reconnect starts a new session there.
-        val controllable = state is Link.State.Connected && Link.macControllable
+        val controllable = tab == HOME && state is Link.State.Connected && Link.macControllable
         if (controllable != watchingMac) {
             watchingMac = controllable
             if (controllable) Link.watchMac(this, true)
@@ -409,7 +479,6 @@ class HomeActivity : ComponentActivity() {
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             connected = state is Link.State.Connected,
-            canControl = controllable,
             missingPermissions = if (showPermissions) missing else emptyList(),
             updateBody = newer?.let { updateCardBody(it) },
             updatedTo = updatedTo,
@@ -417,7 +486,6 @@ class HomeActivity : ComponentActivity() {
             guide = guide,
             notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),
             clipboard = store.syncClipboard,
-            recent = ClipHistory.list().take(3),
             track = if (asked) ui?.track else player?.track,
             canPlay = if (asked) ui?.canPlay == true else player?.pointer == true,
             canSendClip = Link.isConnected,
@@ -538,6 +606,19 @@ class HomeActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_PAIR = "pair"
+        /** From the widget and the icon's shortcut: straight to the trackpad. */
+        const val ACTION_CONTROL = "dev.andromac.CONTROL"
+
+        private const val HOME = 0
+        private const val CONTROL = 1
+        private const val CLIPBOARD = 2
+        private const val SETTINGS = 3
+        private const val KEY_TAB = "tab"
+        private val TABS = listOf(
+            Tab(R.string.tab_home, R.drawable.ic_home), Tab(R.string.tab_mac, R.drawable.ic_laptop),
+            Tab(R.string.sync_clipboard, R.drawable.ic_clipboard), Tab(R.string.settings_title, R.drawable.ic_settings),
+        )
+        private fun Intent.place() = if (action == ACTION_CONTROL) CONTROL else HOME
         /** From the widget: straight to the file picker. */
         const val ACTION_PICK_FILES = "dev.andromac.PICK_FILES"
         /** The launch offer was made (or an automatic install started) in this process. */

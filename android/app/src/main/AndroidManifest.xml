@@ -161,16 +161,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.settings.SettingsActivity"
-            android:exported="false"
-            android:label="@string/settings_title" />
-
-        <activity
-            android:name=".ui.ClipboardHistoryActivity"
-            android:exported="false"
-            android:label="@string/history_title" />
-
-        <activity
             android:name=".ui.settings.HelpActivity"
             android:exported="false"
             android:label="@string/help_title" />
@@ -214,12 +204,6 @@
             android:name=".ui.settings.FileSettingsActivity"
             android:exported="false"
             android:label="@string/file_title" />
-
-        <activity
-            android:name=".ui.MacControlActivity"
-            android:exported="false"
-            android:label="@string/control_title"
-            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.settings.AwayActivity"

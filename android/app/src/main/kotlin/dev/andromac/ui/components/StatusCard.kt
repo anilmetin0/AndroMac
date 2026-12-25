@@ -112,10 +112,11 @@ fun ConnectionCard(
                 for (button in buttons) Button(
                     onClick = button.onClick,
                     shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f),
+                    // One alone is as wide as its words: it is not what the card is for.
+                    modifier = if (buttons.size > 1) Modifier.weight(1f) else Modifier,
                     colors = if (button.main) ButtonDefaults.buttonColors()
                     else ButtonDefaults.buttonColors(colors.onSecondaryContainer.copy(alpha = 0.12f), colors.onSecondaryContainer),
-                    contentPadding = PaddingValues(horizontal = AndroMacSpacing.s),
+                    contentPadding = PaddingValues(horizontal = if (buttons.size > 1) AndroMacSpacing.s else AndroMacSpacing.l),
                 ) {
                     Icon(painterResource(button.icon), null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))

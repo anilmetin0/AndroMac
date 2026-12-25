@@ -69,7 +69,8 @@
     <string name="more">Diğer</string>
 
     <!-- main screen sections -->
-    <string name="home_section_actions">Mac’e gönder</string>
+    <string name="home_clip">Panoyu gönder</string>
+    <string name="home_file">Dosya gönder</string>
     <string name="section_sync">Eşitleme</string>
     <string name="home_files">Dosyalar</string>
     <string name="home_send_files">Mac’e dosya gönder</string>
@@ -424,6 +425,8 @@
     <string name="diag_up">kurulu</string>
 
     <!-- settings screen -->
+    <string name="tab_home">Ana sayfa</string>
+    <string name="tab_mac">Mac</string>
     <string name="settings_title">Ayarlar</string>
     <string name="section_app">Gizlilik ve izinler</string>
     <string name="settings_help_about">Yardım ve hakkında</string>
@@ -444,6 +447,7 @@
 
     <!-- clipboard history -->
     <string name="history_title">Pano geçmişi</string>
+    <string name="history_settings">Pano ayarları</string>
     <string name="history_empty">Henüz bir şey kopyalanmadı</string>
     <string name="history_empty_hint">Mac’te kopyaladığın ya da bu telefondan gönderdiğin metinler burada görünür</string>
     <string name="history_send">Mac’e gönder</string>
@@ -451,9 +455,6 @@
     <string name="history_clear">Temizle</string>
     <string name="history_open_link">Bağlantıyı aç</string>
     <string name="recent_all">Tümünü göster</string>
-    <string name="recent_from_mac">Mac’ten geldi</string>
-    <string name="recent_to_mac">Mac’e gitti</string>
-    <string name="recent_copy">Kopyala</string>
     <string name="history_from_mac">Mac’ten · %1$s</string>
     <string name="history_to_mac">Mac’e · %1$s</string>
     <string name="just_now">az önce</string>

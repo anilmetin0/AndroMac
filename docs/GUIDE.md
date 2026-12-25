@@ -375,7 +375,7 @@ installs and downloads stay out. Calls and music have their own place in the pan
 
 ### Control the Mac from the phone
 
-Tap **Control Mac** on the phone's home screen. The page has the Mac's volume and mute, buttons that
+Open the **Mac** tab at the bottom of the phone app. The page has the Mac's volume and mute, buttons that
 turn its display off and lock it, media keys, a trackpad and a keyboard.
 
 - Drag to move the pointer and tap to click. Drag with two fingers to scroll, tap with two for a right
@@ -429,10 +429,12 @@ and neither the invisible screen nor that permission is needed.
 
 ### On the phone
 
-The main screen shows which Mac the phone is connected to, **Send to Mac** with **Clipboard** and
-**Files**, what the Mac plays, your last copies, and the switches for **Notifications** and **Clipboard**. The
-pairing checklist shows until the phone is paired. After that, the **?** button in the top bar
-opens it with the live diagnostics. Everything else is under **Settings** in the top bar.
+The bar at the bottom has four places: **Home**, **Mac** (trackpad, keyboard, sound), **Clipboard**
+(the history) and **Settings**. On its side or on a wide screen the bar stands at the edge.
+
+Home shows which Mac the phone is connected to, what the Mac plays, **Send clipboard** and **Send
+files**, and the switches for **Notifications** and **Clipboard**. The pairing checklist shows until the
+phone is paired. After that, the **?** button at the top opens it with the live diagnostics.
 
 The version appears as `1.1.0 (12 · abc1234)`: version, build number and commit. It is in
 Settings → Help & about. Copy the whole string into bug reports.
@@ -440,7 +442,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Screen | What is on it |
 |---|---|
 | Settings | **Macs**: Connection, Away from home, **Show the phone's battery** and **Show the Mac's battery**. **Sync & sharing**: Calls, Messages, Notifications, Clipboard, Files and the **Live activities** and **Media** switches. **General**: Language (Android 13 and later), App icon and Updates. **Privacy & permissions**: Permissions and the privacy policy. **Help & about**: Connection help, Setup guide, Report a problem, Suggest an idea, Licenses and the version. **Advanced**: Mac's address and **Reset AndroMac**, which erases the pairings, all settings and the clipboard history after asking first. |
-| Clipboard history | The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. **Show all** opens a long text in place, and **Open link** opens the web address in it. Kept in memory only; sensitive clips are not saved. |
+| Clipboard history | The **Clipboard** tab. The last 20 texts sent to or received from the Mac. Tap to copy, tap the send button to send again, or swipe an entry away. **Show all** opens a long text in place, and **Open link** opens the web address in it. Kept in memory only; sensitive clips are not saved. |
 | Permissions | Every permission this Android version has, grouped as Required, Recommended and Optional, each marked granted or with an **Allow** button. Tap one to open the system screen for it. |
 | Connection | The connection state, **Disconnect**, or **Connect now** while the phone is not connected, the saved Macs with when each was last seen, and **Forget** for each of them. The phone always reconnects by itself. Addresses are in Connection help. |
 | Notifications | The switch for all of them, **App notifications**, **Silent notifications**, and **Only while the phone is locked**, plus a list of what is always skipped. |

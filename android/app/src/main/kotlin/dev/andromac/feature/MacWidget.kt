@@ -18,7 +18,6 @@ import dev.andromac.core.Link
 import dev.andromac.core.Store
 import dev.andromac.ui.ClipHelperActivity
 import dev.andromac.ui.HomeActivity
-import dev.andromac.ui.MacControlActivity
 
 /**
  * The home screen widget: the Mac, its battery, and the three things done from here most. It has
@@ -67,7 +66,7 @@ class MacWidget : AppWidgetProvider() {
                 setOnClickPendingIntent(android.R.id.background, open(20, home))
                 setOnClickPendingIntent(R.id.widget_clip, open(21, ClipHelperActivity.getIntent(context)))
                 setOnClickPendingIntent(R.id.widget_files, open(22, Intent(home).setAction(HomeActivity.ACTION_PICK_FILES)))
-                setOnClickPendingIntent(R.id.widget_control, open(23, Intent(context, MacControlActivity::class.java)))
+                setOnClickPendingIntent(R.id.widget_control, open(23, Intent(home).setAction(HomeActivity.ACTION_CONTROL)))
                 // Files wait for the Mac; the clipboard and the trackpad need it here.
                 setViewVisibility(R.id.widget_actions, if (store.isPaired) View.VISIBLE else View.GONE)
                 for (id in intArrayOf(R.id.widget_clip, R.id.widget_control)) {

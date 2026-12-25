@@ -75,7 +75,8 @@
     <string name="more">More</string>
 
     <!-- main screen sections -->
-    <string name="home_section_actions">Send to Mac</string>
+    <string name="home_clip">Send clipboard</string>
+    <string name="home_file">Send files</string>
     <string name="section_sync">Sync</string>
     <string name="home_files">Files</string>
     <string name="home_send_files">Send files to Mac</string>
@@ -435,6 +436,8 @@
     <string name="diag_up">up</string>
 
     <!-- settings screen -->
+    <string name="tab_home">Home</string>
+    <string name="tab_mac">Mac</string>
     <string name="settings_title">Settings</string>
     <string name="section_app">Privacy &amp; permissions</string>
     <string name="settings_help_about">Help &amp; about</string>
@@ -456,6 +459,7 @@
 
     <!-- clipboard history -->
     <string name="history_title">Clipboard history</string>
+    <string name="history_settings">Clipboard settings</string>
     <string name="history_empty">Nothing copied yet</string>
     <string name="history_empty_hint">Text copied on the Mac or sent from this phone appears here</string>
     <string name="history_send">Send to Mac</string>
@@ -463,9 +467,6 @@
     <string name="history_clear">Clear</string>
     <string name="history_open_link">Open link</string>
     <string name="recent_all">Show all</string>
-    <string name="recent_from_mac">From Mac</string>
-    <string name="recent_to_mac">To Mac</string>
-    <string name="recent_copy">Copy</string>
     <string name="history_from_mac">From Mac · %1$s</string>
     <string name="history_to_mac">To Mac · %1$s</string>
     <!-- A time under a minute ago; the platform would say "0 minutes ago". -->

@@ -373,7 +373,7 @@ Aramaların ve müziğin panelde kendi yeri var.
 
 ### Mac'i telefondan kontrol etme
 
-Telefonun ana ekranında **Mac'i kontrol et**'e dokun. Sayfada Mac'in ses düzeyi ve sessiz düğmesi, ekranını
+Telefonda alttaki **Mac** sekmesini aç. Sayfada Mac'in ses düzeyi ve sessiz düğmesi, ekranını
 kapatan ve onu kilitleyen düğmeler, medya tuşları, trackpad ve klavye var.
 
 - İmleci hareket ettirmek için sürükle, tıklamak için dokun. İki parmakla sürüklersen kaydırır, iki parmakla
@@ -427,10 +427,12 @@ Mac'e gider; o zaman ne görünmez ekran ne de bu izin gerekir.
 
 ### Telefonda
 
-Ana ekran telefonun hangi Mac'e bağlı olduğunu, **Pano** ve **Dosyalar** düğmeleriyle **Mac'e
-gönder**'i, Mac'te çalanı, son kopyalarını ve **Bildirimler** ile **Pano** anahtarlarını gösterir. Eşleştirme listesi telefon
-eşleşene kadar görünür; sonra üst çubuktaki **?** düğmesi onu canlı tanıyla birlikte açar. Geri
-kalan her şey üst çubuktaki **Ayarlar**'da.
+Alttaki çubukta dört yer var: **Ana sayfa**, **Mac** (trackpad, klavye, ses), **Pano** (geçmiş) ve
+**Ayarlar**. Yatay ya da geniş ekranda çubuk yanda durur.
+
+Ana sayfa telefonun hangi Mac'e bağlı olduğunu, Mac'te çalanı, **Panoyu gönder** ve **Dosya gönder**
+düğmelerini, **Bildirimler** ile **Pano** anahtarlarını gösterir. Eşleştirme listesi telefon eşleşene
+kadar görünür; sonra üstteki **?** düğmesi onu canlı tanıyla birlikte açar.
 
 Sürüm `1.1.0 (12 · abc1234)` biçiminde yazılır: sürüm, derleme numarası ve commit. Ayarlar →
 Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
@@ -438,7 +440,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Ekran | İçinde ne var |
 |---|---|
 | Ayarlar | **Mac'ler**: Bağlantı, Evden uzaktayken, **Telefonun pilini göster** ve **Mac'in pil durumunu göster**. **Eşitleme ve paylaşım**: Aramalar, Mesajlar, Bildirimler, Pano, Dosyalar ve **Canlı etkinlikler** ile **Medya** anahtarları. **Genel**: Dil (Android 13 ve üstü), Uygulama simgesi ve Güncellemeler. **Gizlilik ve izinler**: İzinler ve gizlilik politikası. **Yardım ve hakkında**: Bağlantı yardımı, Kurulum rehberi, Sorun bildir, Fikir öner, Lisanslar ve sürüm. **Gelişmiş**: Mac'in adresi ve **AndroMac'i sıfırla**; sıfırlama önce sorar, sonra eşleştirmeleri, bütün ayarları ve pano geçmişini siler. |
-| Pano geçmişi | Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. **Tümünü göster** uzun metni yerinde açar, **Bağlantıyı aç** içindeki web adresini açar. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
+| Pano geçmişi | **Pano** sekmesi. Mac'e giden ya da Mac'ten gelen son 20 metin. Dokununca kopyalanır, gönder düğmesi yeniden gönderir, kaydırınca kayıt temizlenir. **Tümünü göster** uzun metni yerinde açar, **Bağlantıyı aç** içindeki web adresini açar. Yalnızca bellekte tutulur; hassas metinler kaydedilmez. |
 | İzinler | Bu Android sürümündeki her izin; Zorunlu, Önerilir ve İsteğe bağlı diye gruplanmış, her biri verilmiş ya da **İzin ver** düğmesiyle. Birine dokununca ilgili sistem ekranı açılır. |
 | Bağlantı | Bağlantı durumu, **Bağlantıyı kes** ya da telefon bağlı değilken **Şimdi bağlan**, kayıtlı Mac'ler ve en son ne zaman görüldükleri, ve her biri için **Unut**. Telefon her zaman kendiliğinden yeniden bağlanır. Adresler Bağlantı yardımı'nda. |
 | Bildirimler | Hepsinin anahtarı, **Uygulama bildirimleri**, **Sessiz bildirimler** ve **Sadece telefon kilitliyken**; bir de her zaman atlananların listesi. |
