@@ -1154,7 +1154,7 @@ struct NotificationRow: View {
     private var ownActions: some View {
         HStack(spacing: Theme.Space.tight) {
             copyText
-            if let link = layout.link { OpenLinkButton(url: link) }
+            if let link = layout.link { OpenLinkButton(url: link) } else { OpenAppButton(entry: entry) }
         }
         .frame(height: NotificationActions.rowHeight)
     }

@@ -489,6 +489,11 @@ struct DeviceCard: View {
         }
         // What ends the link stands apart from what uses it.
         items.append(.separator)
+        if Store.shared.sharesSettings {
+            let auto = SharedSettings.shared.binding(.autoConnect)
+            items.append(.action(String(localized: "Connect automatically"), symbol: "arrow.triangle.2.circlepath",
+                                 checked: auto.wrappedValue) { auto.wrappedValue.toggle() })
+        }
         if canDisconnect, !inWindow {
             items.append(.action(String(localized: "Disconnect"), symbol: "xmark.circle", run: disconnect))
         } else if !connected {
