@@ -33,7 +33,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 
 ### On the Mac
 
-- **A new menu bar panel** with Ring, Screen, Messages and Send files in one row, the apps you used last, and lists that open in place. It can stand in two columns.
+- **A new menu bar panel** with Ring, Screen, Messages and Send files in one row, the apps you used last, and lists that open in place. It can stand in two columns, and you can hide the parts you do not use.
 - **A new window.** The phone has its own page, each list has its settings beside it, and you can choose light or dark and an accent colour. ⌘F searches, two fingers sideways go back.
 - **The phone's music in the Mac's own player**, with the media keys, Control Center and, on macOS 27.3 and later, its place in the menu bar.
 - **A page for each app's notifications**: what the phone sends, how it shows here and its sound. Mute an app for an hour or a day with a right click.
@@ -47,7 +47,7 @@ AndroMac 2.0 opens your phone's apps in windows on the Mac and shows what is und
 ### On the phone
 
 - **A new app** with a glass bar for Home, Mac, Clipboard and Settings. The theme can stay light or dark, and large text, narrow and wide screens are supported.
-- **The Mac's music in the phone's media controls**, with its buttons and position, while Music or Spotify plays.
+- **The Mac's music in the phone's media controls**, with its buttons, shuffle, repeat, position and cover, while Music or Spotify plays. The volume buttons then change the Mac's volume.
 - **The Mac's remote.** Volume, display, lock, what Music or Spotify plays, and a trackpad and keyboard once you allow them on the Mac.
 - **Two home screen widgets**, shortcuts on the app's icon, and links that open on the Mac from the share sheet.
 - **A clipboard history** that opens long texts in place and links in the browser.

@@ -47,7 +47,7 @@ AndroMac 2.0 telefonundaki uygulamaları Mac'te pencerelerde açıyor, telefonda
 ### Telefonda
 
 - **Yeni uygulama.** Alttaki cam çubuk Ana sayfa, Mac, Pano ve Ayarlar arasında geçirir. Tema açık ya da koyu kalabilir; büyük yazı, dar ve geniş ekranlar destekleniyor.
-- **Mac'in müziği telefonun medya denetimlerinde.** Müzik ya da Spotify çalarken düğmeleri ve süresiyle görünür.
+- **Mac'in müziği telefonun medya denetimlerinde.** Müzik ya da Spotify çalarken düğmeleri, karıştırma ve yinelemesi, süresi ve kapağıyla görünür. Ses tuşları o sırada Mac'in sesini değiştirir.
 - **Mac'in kumandası.** Ses, ekran, kilit, Müzik ya da Spotify'da çalan parça ve Mac'te izin verince trackpad ile klavye.
 - **İki ana ekran widget'ı**, uygulama simgesinde kısayollar ve paylaşım menüsünden Mac'te açılan bağlantılar.
 - **Pano geçmişi** uzun metni yerinde, bağlantıyı tarayıcıda açar.
