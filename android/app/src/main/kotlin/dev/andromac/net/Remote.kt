@@ -18,6 +18,7 @@ import dev.andromac.core.Crypto
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.Store
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -57,7 +58,7 @@ internal object Remote {
                 try {
                     socket = withTimeoutOrNull(DIAL_TIMEOUT_MS) {
                         runCatching { endpoint.connect(EndpointAddr(EndpointId.fromString(id), mac.relay, emptyList()), ALPN) }.getOrNull()
-                    }?.let { carry(endpoint, it) }
+                    }?.let { connection -> carry(endpoint, connection).also { leaveSpareRelays(endpoint, mac.relay) } }
                 } finally {
                     // Without a socket nothing holds the endpoint, and one left open keeps its sockets and its relay.
                     if (socket == null) {
@@ -73,6 +74,27 @@ internal object Remote {
         } catch (e: LinkageError) {
             Log.w(Link.TAG, "iroh is not available", e)
             null
+        }
+    }
+
+    /**
+     * iroh asks all four of its relays about the network again and again, for as long as it is up, and that
+     * keeps the mobile radio busy. This phone's own and the Mac's are the ones the link can use.
+     */
+    private fun leaveSpareRelays(endpoint: Endpoint, macs: String?) {
+        thread(name = "remote-relays", isDaemon = true) {
+            // The link may end meanwhile, and the endpoint with it.
+            val _ = runCatching {
+                runBlocking {
+                    endpoint.online()
+                    delay(30_000)               // by then it has compared them
+                    val home = endpoint.addr().use { it.relayUrl() } ?: return@runBlocking
+                    for (name in listOf("euc1-1", "use1-1", "usw1-1", "aps1-1")) {
+                        val url = "https://$name.relay.n0.iroh.link./"
+                        if (url != home && url != macs) { val _ = endpoint.removeRelay(url) }
+                    }
+                }
+            }
         }
     }
 
