@@ -21,10 +21,10 @@ Every design decision was made against the question "who wakes up, and how often
 | 4 | The mDNS browse is off while connected, because continuous multicast browsing costs measurable battery. Browsing runs only when there is no connection, and for at most 8 s. A paired phone stops 1 s after its own Mac answers, so a neighbour with the same name is seen too. | `Discovery.kt` / `LinkService.PAIRED_SETTLE_MS` |
 | 5 | Reconnection is triggered by events: `ConnectivityManager.NetworkCallback` wakes it when the network returns. The backoff is 1, 2, 5, 15, 60, then 300 s. | `LinkService.kt` |
 | 6 | The last successful `ip:port` is stored and tried before mDNS, so most reconnections take a single TCP SYN. | `Store.lastEndpoint` |
-| 7 | A notification waits 100 ms, or 300 ms while its app updates it faster than that, and what comes in between is coalesced. Rapidly updated notifications collapse into one packet, and deleted ones are never sent. | `NotificationRelay.schedule` |
+| 7 | A notification waits 60 ms, or 300 ms after an update of one just sent, and what comes in between is coalesced. Rapidly updated notifications collapse into one packet, and deleted ones are never sent. | `NotificationRelay.schedule` |
 | 8 | Silent notifications (channel importance < DEFAULT) are not sent at all by default, since a notification that makes no sound on the phone is not worth waking the radio for. | `NotificationRelay.send` (structural filter in `isRelayable`) |
 | 9 | If "only while the phone is locked" is selected, nothing is sent while the phone is in use. | `NotificationRelay.send` |
-| 10 | No wake lock is held for the connection: the foreground service keeps it up and leaves the CPU free to sleep. The one exception is half a second per relayed notification while the screen is off. Without it the phone could fall asleep between an app's post and the send, and the notification reached the Mac with the next thing that woke the phone. | `LinkService.kt`, `NotificationRelay.stayAwake` |
+| 10 | No wake lock is held for the connection: the foreground service keeps it up and leaves the CPU free to sleep. The one exception is a relayed notification while the screen is off: until the Mac has answered, which takes a fraction of a second, and 5 s at most. Without it the phone could fall asleep between an app's post and the send, and the notification reached the Mac with the next thing that woke the phone. | `LinkService.kt`, `NotificationRelay.stayAwake` |
 | 11 | Media state is sent only on change (`MediaController.Callback`), with 100 ms coalescing, and identical content is not sent twice. The position goes with those messages and after a seek; the Mac counts on by itself, once a second and only while the panel shows a playing track. | `MediaBridge.kt` |
 | 12 | "Find my phone" is a single message. The phone stops itself after 30 s, and the Mac sends no second message. | `FindPhone.kt` |
 | 13 | Ringer and volume are reported from a broadcast and a settings observer and never polled: one small `system` message when the link comes up, then one per change the user makes on the phone. | `SystemBridge.kt` |
@@ -100,7 +100,11 @@ adb shell dumpsys batterystats --reset
 adb shell dumpsys batterystats | grep -A4 "dev.andromac"
 ```
 
-Look at the `Wake lock` total (about half a second per notification that arrived with the screen off), the `wifi running` time and `Wakeup alarms`
+Measured on 25 December 2026 with test builds of 2.0 on a Galaxy S24+ in daily use, connected to one
+Mac: 6.6 mAh in 18 h 21 min on battery, 0.2% of what the phone used in that time. On the Mac, the app at
+rest used 0.03 s of processor time in 45 s.
+
+Look at the `Wake lock` total (a fraction of a second per notification that arrived with the screen off), the `wifi running` time and `Wakeup alarms`
 (should be 0). If you see a measurable wakeup, rule 1 or rule 5 has been broken.
 
 ## Upgrade path (not needed yet)
