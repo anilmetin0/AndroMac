@@ -13,6 +13,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class MacBatteryTest {
+    /** An older Mac does not say what it looks like, and a newer one could name a shape this phone does not know. */
+    @Test fun macShape() {
+        assertEquals(Protocol.MacShape.IMAC, Protocol.MacShape.of("imac"))
+        for (unknown in listOf(null, "", "IMAC", "vision")) assertEquals(Protocol.MacShape.NOTCH, Protocol.MacShape.of(unknown))
+    }
+
     @Test fun wireFormat() {
         val json = """{"t":"mac_battery","level":64,"charging":true,"on_ac":true}"""
         val battery = Protocol.MacBattery(64, charging = true, onAC = true)

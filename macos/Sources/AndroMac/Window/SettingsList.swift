@@ -608,7 +608,7 @@ struct SettingsList: View {
             LabeledContent {
                 Text(Store.shared.deviceName).textSelection(.enabled)
             } label: {
-                SettingLabel(symbol: "laptopcomputer", title: String(localized: "This Mac"))
+                SettingLabel(symbol: MacShape.current.symbol, title: String(localized: "This Mac"))
             }
             LabeledContent {
                 Text(NetworkInfo.localIPv4() ?? String(localized: "no local network")).textSelection(.enabled)

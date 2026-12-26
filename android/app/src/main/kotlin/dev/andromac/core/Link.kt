@@ -23,7 +23,7 @@ object Link {
         data object Stopped : State
         data object Searching : State
         data class Connected(val peerName: String, val macBattery: Protocol.MacBattery? = null) : State
-        data class NeedsPairing(val peerKey: ByteArray, val peerName: String, val sas: String, val hybrid: Boolean) : State
+        data class NeedsPairing(val peerKey: ByteArray, val peerName: String, val sas: String, val hybrid: Boolean, val shape: Protocol.MacShape = Protocol.MacShape.NOTCH) : State
         data class KeyChanged(val peerName: String, val sas: String) : State
     }
 

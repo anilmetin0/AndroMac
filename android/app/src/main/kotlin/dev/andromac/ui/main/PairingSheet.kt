@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,19 +28,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.andromac.R
+import dev.andromac.core.Protocol
+import dev.andromac.ui.components.DeviceScene
 import dev.andromac.ui.setup.GuardApproval
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -58,6 +62,7 @@ data class PairingUi(
     val dismiss: String,
     /** The pairing code can only be answered, never dismissed with Back. */
     val cancelable: Boolean,
+    val shape: Protocol.MacShape,
 )
 
 /**
@@ -83,7 +88,7 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
                     verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.l, Alignment.CenterVertically),
                 ) {
                     // On its side the phone has room for the title and the code, which must be seen without scrolling.
-                    if (!landscape) DevicesPair(ui.isWarning)
+                    if (!landscape) DevicesPair(ui.shape, ui.isWarning)
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                         Text(
                             ui.title,
@@ -124,21 +129,12 @@ fun PairingSheet(ui: PairingUi, onConfirm: () -> Unit, onDismiss: () -> Unit, on
     }
 }
 
+/** The two devices as on the home screen, larger: this Mac as it is. With another key than before they stand apart, dark. */
 @Composable
-private fun DevicesPair(warning: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
-        for (icon in listOf(R.drawable.ic_phone, null, R.drawable.ic_laptop)) {
-            if (icon == null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
-                    repeat(4) { Box(Modifier.size(AndroMacSpacing.xs).clip(CircleShape).background(if (warning) colors.error else colors.outline)) }
-                }
-            } else {
-                Box(Modifier.size(AndroMacSize.mark).clip(MaterialTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(icon), null, Modifier.size(AndroMacSize.icon), tint = colors.onPrimaryContainer)
-                }
-            }
-        }
+private fun DevicesPair(shape: Protocol.MacShape, warning: Boolean) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density * 2, density.fontScale)) {
+        DeviceScene(connected = !warning, moved = null, shape = shape, card = MaterialTheme.colorScheme.surface)
     }
 }
 

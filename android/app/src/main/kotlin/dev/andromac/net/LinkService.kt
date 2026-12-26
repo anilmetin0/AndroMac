@@ -430,7 +430,7 @@ class LinkService : Service() {
                     wakeups.drainPermits()       // a wake left from before the question is no answer to it
                     Link.setState(
                         if (e.pinMismatch) Link.State.KeyChanged(e.peerName, e.sas)
-                        else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas, suite == Crypto.Suite.HYBRID)
+                        else Link.State.NeedsPairing(e.peerStaticPub, e.peerName, e.sas, suite == Crypto.Suite.HYBRID, peer?.shape ?: Protocol.MacShape.NOTCH)
                     )
                     note(
                         if (e.pinMismatch) getString(R.string.fgs_key_changed)
@@ -770,6 +770,7 @@ class LinkService : Service() {
                 attempt = 0
                 picked = false
                 store.pairedName = Store.clip(msg.optString("name", store.pairedName), 64)
+                store.macShape = Protocol.MacShape.of(msg.optString("shape"))
                 Link.macVersion = Version.find(msg.optString("app").take(40))
                 if (session.suite == Crypto.Suite.HYBRID) Protocol.readSecret(msg)?.let { store.rememberSecret(session.peerStaticPub, it) }
                 val caps = msg.optJSONArray("caps")

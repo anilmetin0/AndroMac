@@ -127,6 +127,7 @@ actor Server {
         var txt = NWTXTRecord()
         txt["v"] = "3"
         txt["n"] = store.deviceName
+        txt["s"] = MacShape.current.rawValue
 
         let params = NWParameters.tcp
         params.includePeerToPeer = false          // no AWDL/peer-to-peer discovery
@@ -702,6 +703,7 @@ actor Server {
         var hello: [String: Any] = [
             "t": "hello", "name": store.deviceName, "platform": "macos",
             "proto": 3, "handshake": Int(Crypto.Suite.best.rawValue), "app": UpdateCheck.current.description,
+            "shape": MacShape.current.rawValue,
             "caps": ["battery", "clipboard", "notification", "find_phone", "media", "file", "mac_control"],
         ]
         // Only where ML-KEM covers it: somebody recording a session without it could read the secret one day.

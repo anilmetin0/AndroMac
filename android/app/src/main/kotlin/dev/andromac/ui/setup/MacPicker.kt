@@ -37,7 +37,7 @@ import dev.andromac.core.Store
 import dev.andromac.net.Discovery
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.IconBox
+import dev.andromac.ui.components.MacPicture
 import dev.andromac.ui.components.SegmentRow
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -122,7 +122,7 @@ fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
                     for (peer in peers) item {
                         val note = search.note(peer)
                         SegmentRow(
-                            leadingContent = { IconBox(R.drawable.ic_laptop) },
+                            leadingContent = { MacPicture(peer.shape) },
                             supportingContent = note?.let { { Text(it) } },
                             modifier = Modifier.semantics { role = Role.Button },
                             onClick = { search.pick(peer); onDismiss() },

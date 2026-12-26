@@ -12,6 +12,7 @@ import android.os.Build
 import android.util.Log
 import dev.andromac.core.Link
 import dev.andromac.core.MacPick.Peer
+import dev.andromac.core.Protocol.MacShape
 import java.net.InetAddress
 import java.util.ArrayDeque
 import java.util.concurrent.Executor
@@ -137,8 +138,9 @@ class Discovery(context: Context) {
     /** A re-resolve of a known Mac (a new address) replaces it and wakes nobody. */
     private fun offer(host: InetAddress, info: NsdServiceInfo) {
         val name = nameOf(info)
+        val shape = MacShape.of(info.attributes["s"]?.toString(Charsets.UTF_8))
         val fresh = synchronized(this) {
-            found.put(info.serviceName, Peer(host, info.port, info.serviceName, name)) == null
+            found.put(info.serviceName, Peer(host, info.port, info.serviceName, name, shape)) == null
         }
         Link.setDiscovered { it + (info.serviceName to name) }
         if (fresh) resolved.release()

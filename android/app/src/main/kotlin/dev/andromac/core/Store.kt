@@ -33,6 +33,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.KeyStore
 import java.security.PrivateKey
+import java.util.Locale
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -152,6 +153,10 @@ class Store(context: Context) {
         get() = prefs.getString(K_PEER_NAME, "") ?: ""
         set(v) = prefs.edit().putString(K_PEER_NAME, v).apply()
 
+    var macShape: Protocol.MacShape
+        get() = Protocol.MacShape.of(prefs.getString(K_MAC_SHAPE, null))
+        set(v) = prefs.edit().putString(K_MAC_SHAPE, v.name.lowercase(Locale.ROOT)).apply()
+
     /** The LAN the Mac was last reached on (`LinkService.networkKey`). */
     var macNetwork: String?
         get() = prefs.getString(K_MAC_NETWORK, null)
@@ -167,7 +172,7 @@ class Store(context: Context) {
         }.apply()
 
     fun unpair() {
-        prefs.edit().remove(K_PEER_KEY).remove(K_PEER_NAME).remove(K_ENDPOINT).remove(K_MAC_NETWORK).apply()
+        prefs.edit().remove(K_PEER_KEY).remove(K_PEER_NAME).remove(K_MAC_SHAPE).remove(K_ENDPOINT).remove(K_MAC_NETWORK).apply()
     }
 
     val isPaired: Boolean get() = pairedKey != null
@@ -191,6 +196,7 @@ class Store(context: Context) {
         val hybrid: Boolean = false,
         /** What it shares with this phone alone (PROTOCOL §2), wrapped like the static key. */
         val secret: String? = null,
+        val shape: Protocol.MacShape = Protocol.MacShape.NOTCH,
     )
 
     /**
@@ -212,6 +218,7 @@ class Store(context: Context) {
                             optJSONObject("remote")?.let(Protocol::readRemote),
                             optBoolean("hybrid"),
                             optString("secret").ifEmpty { null },
+                            Protocol.MacShape.of(optString("shape")),
                         )
                     }
                 }
@@ -220,9 +227,9 @@ class Store(context: Context) {
             val endpoint = lastEndpoint
             // The Mac may have been renamed: its hello changes the active name only.
             return if (stored.any { it.key == key }) stored.map {
-                if (it.key == key) it.copy(name = pairedName.ifEmpty { it.name }, endpoint = it.endpoint ?: endpoint) else it
+                if (it.key == key) it.copy(name = pairedName.ifEmpty { it.name }, endpoint = it.endpoint ?: endpoint, shape = macShape) else it
             } else stored + SavedMac(
-                key, pairedName, endpoint?.let(NetworkInfo::parseLastEndpoint)?.host.orEmpty(), 0, endpoint,
+                key, pairedName, endpoint?.let(NetworkInfo::parseLastEndpoint)?.host.orEmpty(), 0, endpoint, shape = macShape,
             )
         }
 
@@ -239,7 +246,8 @@ class Store(context: Context) {
             a.put(JSONObject().put("k", it.key).put("n", it.name).put("h", it.host).put("s", it.lastSeen)
                 .put("endpoint", it.endpoint).put("mac_addresses", it.addresses?.json())
                 .put("manual_address", it.manualAddress).put("network", it.network)
-                .put("remote", it.remote?.json()).put("hybrid", it.hybrid).put("secret", it.secret))
+                .put("remote", it.remote?.json()).put("hybrid", it.hybrid).put("secret", it.secret)
+                .put("shape", it.shape.name.lowercase(Locale.ROOT)))
         }
         prefs.edit().putString(K_SAVED_MACS, a.toString()).apply()
     }
@@ -318,6 +326,7 @@ class Store(context: Context) {
         unpair()
         pairedKey = unb64(mac.key)
         pairedName = mac.name
+        macShape = mac.shape
         lastEndpoint = mac.endpoint
         macNetwork = mac.network
     }
@@ -360,10 +369,11 @@ class Store(context: Context) {
     }
 
     /** The user confirmed the code: this Mac is the active one from here on. [hybrid]: it was shown with ML-KEM. */
-    fun pair(key: ByteArray, name: String, hybrid: Boolean) = synchronized(LOCK) {
+    fun pair(key: ByteArray, name: String, hybrid: Boolean, shape: Protocol.MacShape) = synchronized(LOCK) {
         unpairKeepingSaved()     // the link may be back on the Mac in use before while the code was compared
         pairedKey = key
         pairedName = name
+        macShape = shape
         // Both sides start over: the Mac sends its secret again.
         writeMacs(savedMacs.map { if (it.key == b64(key)) it.copy(secret = null) else it })
         if (hybrid) rememberHybrid(key)
@@ -812,6 +822,7 @@ class Store(context: Context) {
         const val K_PUB = "static_pub"
         const val K_PEER_KEY = "peer_key"
         const val K_PEER_NAME = "peer_name"
+        const val K_MAC_SHAPE = "mac_shape"
         const val K_ENDPOINT = "last_endpoint"
         const val K_MAC_NETWORK = "mac_network"
         const val K_SAVED_MACS = "saved_macs"

@@ -170,6 +170,15 @@ object Protocol {
         return MacAddresses(port.toInt(), hosts.distinctBy { it.second }.map { it.first })
     }
 
+    /** What the Mac looks like, for its picture. A Mac that does not say has a notch, as most in use do. */
+    enum class MacShape {
+        ISLAND, NOTCH, AIR, NEO, LAPTOP, WEDGE, IMAC, MINI, FLAT, STUDIO, TOWER, DISPLAY;
+
+        companion object {
+            fun of(name: String?) = entries.firstOrNull { it.name.lowercase(Locale.ROOT) == name } ?: NOTCH
+        }
+    }
+
     /** [minutesLeft] runs until full while it charges, until empty otherwise; null without an estimate. */
     data class MacBattery(val level: Int, val charging: Boolean, val onAC: Boolean, val minutesLeft: Int? = null) {
         fun json() = JSONObject()

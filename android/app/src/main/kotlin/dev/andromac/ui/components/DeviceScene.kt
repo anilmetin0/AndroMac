@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.boundingRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -46,6 +47,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.Protocol.MacShape
+import dev.andromac.ui.theme.AndroMacSize
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.flow.conflate
@@ -57,7 +60,11 @@ import kotlinx.coroutines.flow.filterNotNull
  * other. Otherwise the picture stands still.
  */
 @Composable
-fun DeviceScene(connected: Boolean, moved: Link.Moved?, modifier: Modifier = Modifier) {
+fun DeviceScene(
+    connected: Boolean, moved: Link.Moved?, modifier: Modifier = Modifier, shape: MacShape = MacShape.NOTCH,
+    /** What is behind the picture. */
+    card: Color = MaterialTheme.colorScheme.secondaryContainer,
+) {
     val near by animateFloatAsState(if (connected) 1f else 0f, MaterialTheme.motionScheme.slowSpatialSpec(), label = "near")
     val lit by animateFloatAsState(if (connected) 1f else 0f, MaterialTheme.motionScheme.slowEffectsSpec(), label = "lit")
     val trip = remember { Animatable(1f) }
@@ -82,25 +89,21 @@ fun DeviceScene(connected: Boolean, moved: Link.Moved?, modifier: Modifier = Mod
     val moving = painterResource(icon)
     val landed = painterResource(icon)
     val colors = MaterialTheme.colorScheme
-    val card = colors.secondaryContainer
     val wallpaper = remember(colors.primary) { Wallpaper(colors.primary) }
     Canvas(modifier.size((WIDTH * SHOWN).dp, (HEIGHT * SHOWN).dp).clearAndSetSemantics {}) {
         // Every measure below is in the picture's own units, 108 by 64 from its top left corner.
         scale(density * SHOWN, Offset.Zero) {
-            // The Mac: its base first, then the lid and the notch.
-            drawPath(BASE, ALUMINIUM)
-            drawRoundRect(HINGE, Offset(39f, 55f), Size(14f, 1.6f), CornerRadius(.8f))
-            device(MAC, 6f, MAC_SCREEN, 3.5f, wallpaper, lit)
-            drawRoundRect(BEZEL, Offset(39f, 1f), Size(14f, 5f), CornerRadius(1.6f))
+            val screen = mac(shape, wallpaper, lit)
+            val middle = screen.boundingRect.center
 
             val at = trip.value; val now = thing.takeIf { at < 1f }
             val there = if (now == null) 0f else ((at - .44f) / .1f).coerceIn(0f, 1f) * ((1f - at) / .14f).coerceIn(0f, 1f)
-            if (now?.toMac == true) landed(landed, now.kind, there, wallpaper.ink)
+            if (now?.toMac == true) landed(landed, now.kind, there, wallpaper.ink, screen.boundingRect)
 
             translate(APART * (1 - near), 0f) {
                 // A gap in the card's colour keeps the phone apart from the Mac behind it.
                 drawRoundRect(card, PHONE.topLeft - Offset(2f, 2f), Size(PHONE.width + 4, PHONE.height + 4), CornerRadius(8.5f))
-                device(PHONE, 6.5f, PHONE_SCREEN, 4.8f, wallpaper, lit)
+                device(RoundRect(PHONE, CornerRadius(6.5f)), RoundRect(PHONE_SCREEN, CornerRadius(4.8f)), wallpaper, lit)
                 drawCircle(BEZEL, 1.3f, Offset(PHONE.center.x, PHONE_SCREEN.top + 3.2f))
                 if (now?.toMac == false) tile(landed, PHONE.center, 15f, there, wallpaper.ink)
             }
@@ -108,13 +111,23 @@ fun DeviceScene(connected: Boolean, moved: Link.Moved?, modifier: Modifier = Mod
             val way = at / .5f
             if (now != null && way < 1f) {
                 val along = FastOutSlowInEasing.transform(way).let { if (now.toMac) it else 1 - it }
-                val from = PHONE.center; val to = MAC_SCREEN.center
+                val from = PHONE.center; val to = middle
                 val place = Offset(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along - 8f * sin(way * PI.toFloat()))
                 val seen = (minOf(way, 1 - way) * 7).coerceAtMost(1f)
                 drawCircle(colors.primary, 10f, place, seen)
                 picture(moving, 12f, place, colors.onPrimary, seen)
             }
         }
+    }
+}
+
+/** The Mac alone, beside its name in a list. */
+@Composable
+fun MacPicture(shape: MacShape, modifier: Modifier = Modifier) {
+    val tone = MaterialTheme.colorScheme.primary
+    val wallpaper = remember(tone) { Wallpaper(tone) }
+    Canvas(modifier.size(AndroMacSize.rowIcon, AndroMacSize.rowIcon * MAC_HEIGHT / MAC_WIDTH).clearAndSetSemantics {}) {
+        scale(size.width / MAC_WIDTH, Offset.Zero) { mac(shape, wallpaper, 1f) }
     }
 }
 
@@ -138,19 +151,109 @@ private class Wallpaper(tone: Color) {
     }
 }
 
-private fun DrawScope.device(body: Rect, r: Float, screen: Rect, sr: Float, wallpaper: Wallpaper, lit: Float) {
-    drawRoundRect(BEZEL, body.topLeft, body.size, CornerRadius(r))
-    drawRoundRect(EDGE, body.topLeft, body.size, CornerRadius(r), Stroke(1f))
-    drawRoundRect(OFF, screen.topLeft, screen.size, CornerRadius(sr))
+/**
+ * A MacBook in the picture's units, from Apple's measures and front views: the lid, the black [side]s, [top] and [chin]
+ * around the screen, the radii of the lid and of the screen, and how thick the [base] looks.
+ */
+private class Lid(
+    val wide: Float, val high: Float, val side: Float, val top: Float, val chin: Float, val corner: Float, val glass: Float, val base: Float,
+    val low: Float = .6f,
+)
+
+private fun lid(shape: MacShape) = when (shape) {
+    MacShape.ISLAND -> Lid(76f, 51.8f, 1.8f, 1.8f, 2.5f, 5.5f, 3.7f, 4.6f, 3f)
+    MacShape.NOTCH -> Lid(76f, 51.8f, 1.8f, 1.8f, 3f, 5.5f, 3.7f, 4.6f)
+    MacShape.AIR -> Lid(73.9f, 50.3f, 2f, 2f, 3.2f, 5f, 3f, 3.2f)
+    MacShape.NEO -> Lid(72.3f, 48.4f, 2.6f, 2.6f, 4f, 4.2f, 1.4f, 3.7f)
+    MacShape.LAPTOP -> Lid(73.9f, 49.7f, 2.6f, 3.6f, 4.2f, 3.6f, .5f, 4.3f)
+    MacShape.WEDGE -> Lid(73.9f, 49.7f, 2.6f, 3.8f, 4.2f, 3.6f, .5f, 3.3f)
+    else -> null
+}
+
+/** Draws the Mac as it is, whatever stands under its screen first. Returns the screen. */
+private fun DrawScope.mac(shape: MacShape, wallpaper: Wallpaper, lit: Float): RoundRect {
+    val lid = lid(shape) ?: return desktop(shape, wallpaper, lit)
+    val end = 58.6f - lid.base
+    val left = MIDDLE - lid.wide / 2; val reach = lid.wide * .605f
+    val screen = outline(left + lid.side, end - lid.high + lid.top, left + lid.wide - lid.side, end - lid.chin, lid.glass, lid.low)
+    if (shape == MacShape.WEDGE) {
+        // Thin at the front and at both ends, it lies on the table.
+        drawPath(
+            Path().apply {
+                moveTo(MIDDLE - reach, end); lineTo(MIDDLE + reach, end)
+                cubicTo(MIDDLE + reach - 2, end + 1.6f, MIDDLE + reach - 10, 59.4f, MIDDLE + reach - 21, 59.4f)
+                lineTo(MIDDLE - reach + 21, 59.4f); cubicTo(MIDDLE - reach + 10, 59.4f, MIDDLE - reach + 2, end + 1.6f, MIDDLE - reach, end); close()
+            },
+            ALUMINIUM,
+        )
+    } else {
+        // Two of its four feet can be seen from the front.
+        for (x in listOf(MIDDLE - reach + 9, MIDDLE + reach - 19)) drawPath(box(x, 57.5f, x + 10, 59.6f, 0f, 1f), FOOT)
+        drawPath(box(MIDDLE - reach, end, MIDDLE + reach, 58.6f, .8f, minOf(lid.base * .74f, 3.4f)), ALUMINIUM)
+    }
+    drawPath(box(38.5f, end, 53.5f, end + lid.base * .36f, 0f, 1.5f), HINGE)
+    device(outline(left, end - lid.high, left + lid.wide, end, lid.corner, 1f), screen, wallpaper, lit)
+    if (shape == MacShape.ISLAND) drawPath(box(42.2f, screen.top + 1.2f, 49.8f, screen.top + 3.6f, 1.2f, 1.2f), BEZEL)
+    if (shape == MacShape.NOTCH || shape == MacShape.AIR) drawPath(box(41.2f, screen.top - .5f, 50.8f, screen.top + 2.4f, 0f, 1.2f), BEZEL)
+    return screen
+}
+
+/** iMac 547 x 461 mm, or the Mac beside a Studio Display of 623 x 478. */
+private fun DrawScope.desktop(shape: MacShape, wallpaper: Wallpaper, lit: Float): RoundRect {
+    if (shape == MacShape.IMAC) {
+        drawPath(box(37.5f, 47f, 54.5f, 60f, 0f, 0f), STAND)
+        drawPath(box(37.5f, 59f, 54.5f, 60.6f, 0f, .8f), FEET)
+        val screen = outline(12.2f, 2.3f, 79.8f, 40.3f, .8f, .8f)
+        device(outline(10.4f, .5f, 81.6f, 48f, 2.4f, 2.4f), screen, wallpaper, lit)
+        drawPath(box(10.9f, 41.6f, 81.1f, 47.5f, 0f, 1.9f), CHIN)
+        return screen
+    }
+    // A Mac Pro is taller than the display on its stand, so both are drawn smaller.
+    val tower = shape == MacShape.TOWER
+    val size = if (tower) .83f else 1f
+    val left = if (tower) 27f else 7f; val end = 60.6f
+    fun x(at: Float) = left + at * size
+    fun y(up: Float) = end - up * size
+    drawPath(box(x(31.5f), y(16.6f), x(46.5f), end - .6f, 0f, 0f), STAND)
+    drawPath(box(x(31.5f), y(1.6f), x(46.5f), end, 0f, .8f), FEET)
+    val screen = outline(x(1.6f), y(58.5f), x(76.4f), y(16.4f), 1f, 1f)
+    device(outline(x(0f), y(60.1f), x(78f), y(14.8f), 2.4f, 2.4f), screen, wallpaper, lit)
+    if (tower) {
+        for (foot in listOf(2.6f, 17.4f)) drawRoundRect(HANDLE, Offset(foot, .8f), Size(3f, 59.8f), CornerRadius(1.5f))
+        drawPath(box(1f, 4.2f, 22f, 57.6f, 1.6f, 1.6f), CHIN)
+        for (row in 0..10) for (column in 0..3) drawCircle(BEZEL, 1.75f, Offset(4.3f + column * 4.5f, 8.2f + row * 4.5f), .8f)
+        return screen
+    }
+    val (wide, high) = when (shape) { MacShape.MINI -> 15.9f to 6.3f; MacShape.FLAT -> 24.7f to 4.6f; MacShape.STUDIO -> 24.7f to 11.9f; else -> return screen }
+    drawPath(box(7f, end - high, 7f + wide, end, 1.8f, 1.8f), FEET)
+    // The older mini has nothing in front but its light.
+    if (shape == MacShape.FLAT) drawCircle(BEZEL, .45f, Offset(7f + wide - 2.6f, end - 1.6f))
+    else for (at in listOf(9.6f, 13f)) drawRoundRect(BEZEL, Offset(at, 57.2f), Size(2.2f, .9f), CornerRadius(.45f))
+    return screen
+}
+
+/** [top] and [bottom] are the radii of those corners. */
+private fun outline(left: Float, y: Float, right: Float, end: Float, top: Float, bottom: Float) =
+    RoundRect(left, y, right, end, CornerRadius(top), CornerRadius(top), CornerRadius(bottom), CornerRadius(bottom))
+
+private fun box(left: Float, y: Float, right: Float, end: Float, top: Float, bottom: Float) =
+    Path().apply { addRoundRect(outline(left, y, right, end, top, bottom)) }
+
+private fun DrawScope.device(body: RoundRect, screen: RoundRect, wallpaper: Wallpaper, lit: Float) {
+    val whole = Path().apply { addRoundRect(body) }
+    val glass = Path().apply { addRoundRect(screen) }
+    drawPath(whole, BEZEL)
+    drawPath(whole, EDGE, style = Stroke(1f))
+    drawPath(glass, OFF)
     if (lit <= 0f) return
-    clipPath(Path().apply { addRoundRect(RoundRect(screen, CornerRadius(sr))) }) {
+    clipPath(glass) {
         translate(screen.left, screen.top) { scale(screen.width, screen.height, Offset.Zero) { with(wallpaper) { fill(lit.coerceAtMost(1f)) } } }
     }
 }
 
 /** What it becomes on the Mac: a notification slides in at the corner, a copy or a file is simply on the screen. */
-private fun DrawScope.landed(of: Painter, kind: Link.Moved.Kind, there: Float, tint: Color) {
-    if (kind != Link.Moved.Kind.NOTIFICATION) return tile(of, MAC_SCREEN.center, 21f, there, tint)
+private fun DrawScope.landed(of: Painter, kind: Link.Moved.Kind, there: Float, tint: Color, screen: Rect) {
+    if (kind != Link.Moved.Kind.NOTIFICATION) return tile(of, screen.center, 21f, there, tint)
     translate(8f * (1 - there), 0f) {
         drawRoundRect(Color.White, Offset(33f, 8.5f), Size(37f, 14f), CornerRadius(4f), alpha = there)
         picture(of, 9f, Offset(40.5f, 15.5f), tint, there)
@@ -177,20 +280,28 @@ private fun DrawScope.picture(of: Painter, full: Float, at: Offset, color: Color
 
 private const val WIDTH = 108
 private const val HEIGHT = 64
+/** Across a MacBook. */
+private const val MIDDLE = 46f
+private const val MAC_WIDTH = 92f
+private const val MAC_HEIGHT = 61f
 /** Leaves room for the Mac's name beside it on a narrow phone. */
 private const val SHOWN = .86f
 private const val APART = 7f
 private const val TRIP_MS = 1900
 
-private val MAC = Rect(4.5f, .5f, 87.5f, 54f)
-private val MAC_SCREEN = Rect(7.5f, 3.5f, 84.5f, 51f)
-private val PHONE = Rect(75.5f, 13.5f, 100.5f, 63.5f)
-private val PHONE_SCREEN = Rect(77.5f, 15.5f, 98.5f, 61.5f)
+/** 75.9 x 158.5 mm and a screen of 19.5:9, a quarter larger than beside the Mac, as it stands in front. */
+private val PHONE = Rect(76.5f, 14f, 100.2f, 63.5f)
+private val PHONE_SCREEN = Rect(77.9f, 15.4f, 98.8f, 62.1f)
 
 private val NIGHT = Color(0xFF0A1436)
 private val BEZEL = Color(0xFF14161B)
 private val EDGE = Color(0xFF8D929C)
 private val OFF = Color(0xFF292C34)
 private val HINGE = Color(0xFF868B95)
-private val ALUMINIUM = Brush.verticalGradient(listOf(Color(0xFFD5D8DE), Color(0xFFA0A5AF)), 54f, 59f)
-private val BASE = Path().apply { addRoundRect(RoundRect(0f, 54f, 92f, 59f, CornerRadius(1f), CornerRadius(1f), CornerRadius(4f), CornerRadius(4f))) }
+private val FOOT = Color(0xFF666B76)
+private val ALUMINIUM = Brush.verticalGradient(listOf(Color(0xFFD5D8DE), Color(0xFFA0A5AF)), 54f, 58.6f)
+/** Under a desktop's screen: the neck in the screen's shadow, the plate and the box beside it in the light. */
+private val STAND = Brush.verticalGradient(listOf(Color(0xFF7F848E), Color(0xFFB4B8C1)), 43f, 58f)
+private val FEET = Brush.verticalGradient(listOf(Color(0xFFDDE0E5), Color(0xFFA4A9B3)), 46f, 61f)
+private val HANDLE = Color(0xFFB9BDC6)
+private val CHIN = Brush.verticalGradient(listOf(Color(0xFFD9DCE2), Color(0xFFBFC4CC)), 41.6f, 47.5f)

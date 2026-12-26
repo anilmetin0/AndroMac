@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.Protocol
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -64,6 +65,7 @@ data class CardState(
     val connected: Boolean = false,
     /** Looking for the Mac or signing in: the dot becomes a moving indicator. */
     val busy: Boolean = false,
+    val shape: Protocol.MacShape = Protocol.MacShape.NOTCH,
 )
 
 /** A button on the card, for what can be done while connected. [main] is the one to reach for, the rest stay quiet. */
@@ -92,10 +94,10 @@ fun ConnectionCard(
             verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
         ) {
             // Large text needs the whole line.
-            if (compactTextLayout()) DeviceScene(state.connected, moved())
+            if (compactTextLayout()) DeviceScene(state.connected, moved(), shape = state.shape)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                 // At the top, so that it stays in place when a line comes or goes beside it.
-                if (!compactTextLayout()) DeviceScene(state.connected, moved(), Modifier.align(Alignment.Top))
+                if (!compactTextLayout()) DeviceScene(state.connected, moved(), Modifier.align(Alignment.Top), state.shape)
                 Column(Modifier.weight(1f)) {
                     Text(
                         state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer,

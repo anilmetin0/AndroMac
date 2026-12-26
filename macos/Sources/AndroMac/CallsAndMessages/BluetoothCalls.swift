@@ -857,7 +857,7 @@ struct CallCard: View {
             control(calls.muted ? "mic.slash.fill" : "mic.fill", "Mute", on: calls.muted,
                     help: calls.muted ? "Unmute microphone" : "Mute microphone") { calls.toggleMute() }
                 .disabled(!calls.audioConnected)
-            control("laptopcomputer", "On this Mac", on: calls.audioConnected,
+            control(MacShape.current.symbol, "On this Mac", on: calls.audioConnected,
                     help: calls.audioConnected ? "Use phone audio" : "Use Mac audio") {
                 if calls.audioConnected { calls.usePhoneAudio() } else { calls.useMacAudio() }
             }
