@@ -7,6 +7,7 @@ package dev.andromac.ui.settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -20,7 +21,11 @@ import dev.andromac.ui.components.FeatureIntro
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.SwitchRow
 import dev.andromac.ui.components.Way
+import dev.andromac.ui.components.SectionHeader
 import dev.andromac.ui.onSharedChange
+import dev.andromac.ui.setup.Permission
+import dev.andromac.ui.setup.explainGreyedOut
+import dev.andromac.ui.setup.permissionRows
 import dev.andromac.ui.theme.setAndroMacContent
 
 /** Music between the two: whether it is shared at all, and what the Mac's does on this phone. */
@@ -29,6 +34,7 @@ class MediaSettingsActivity : ComponentActivity() {
     private var on by mutableStateOf(false)
     private var song by mutableStateOf(false)
     private var keys by mutableStateOf(false)
+    private var tick by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +58,15 @@ class MediaSettingsActivity : ComponentActivity() {
                         }
                     }
                 }
+                item { SectionHeader(stringResource(R.string.sms_access)) }
+                item { GroupCard { permissionRows(listOf(Permission.NOTIFICATION_ACCESS), tick) } }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        tick++
+        val _ = explainGreyedOut()
     }
 }

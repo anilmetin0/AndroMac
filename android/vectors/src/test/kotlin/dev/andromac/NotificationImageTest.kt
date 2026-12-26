@@ -39,7 +39,7 @@ class NotificationImageTest {
             qualities += quality
             out.write(jpeg)
         })
-        assertEquals(listOf(90), qualities)
+        assertEquals(listOf(95), qualities)
 
         qualities.clear()
         val retried = NotificationImage.encode(false, png = { error("no png") }) { quality, out ->
@@ -47,7 +47,7 @@ class NotificationImageTest {
             out.write(if (quality > 65) big else jpeg)
         }
         assertContentEquals(jpeg, retried)
-        assertEquals(listOf(90, 80, 65), qualities)
+        assertEquals(listOf(95, 90, 80, 65), qualities)
 
         assertNull(NotificationImage.encode(false, png = { error("no png") }) { _, out -> out.write(big) })
 

@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -152,12 +153,14 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     // Where the finger let go and how fast, until [at] has taken over from there.
     var left by remember { mutableFloatStateOf(Float.NaN) }
     var thrown by remember { mutableFloatStateOf(0f) }
+    // Each time the finger lets go: a drag short enough begins and ends within one frame, and nothing else would tell.
+    var releases by remember { mutableIntStateOf(0) }
     fun place() = if (sliding) finger + gap else if (left.isNaN()) at.value else left
     val touches = remember { List(tabs.size) { MutableInteractionSource() } }
     val pressed = touches.map { it.collectIsPressedAsState().value }.indexOf(true)
     // The pill sets out as the finger lands, not when it lifts and the page opens.
     val goal = if (pressed >= 0) pressed else selected
-    LaunchedEffect(goal, sliding) {
+    LaunchedEffect(goal, sliding, releases) {
         if (sliding) return@LaunchedEffect animate(gap, 0f, animationSpec = spring(1f, 1400f)) { value, _ -> gap = value }
         trail?.cancel()
         if (!left.isNaN()) {
@@ -217,6 +220,7 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                     thrown = speed.coerceIn(-20f, 20f)
                     onSelect(goes)
                     sliding = false
+                    releases++
                 },
             )
             .beyond(PROUD * 3)

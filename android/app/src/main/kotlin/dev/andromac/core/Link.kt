@@ -6,10 +6,12 @@ package dev.andromac.core
 
 import android.os.SystemClock
 import android.util.Log
-import org.json.JSONObject
+import dev.andromac.feature.ClipboardBridge
+import dev.andromac.feature.FileTransfer
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
 /**
  * The single in-process link state. The NotificationListenerService, the QS tile and the
@@ -51,9 +53,9 @@ object Link {
     @Volatile
     var macVersion: Version? = null
 
-    /** The connected Mac takes volume and trackpad commands; an older one does not. */
+    /** The connected Mac takes volume and trackpad commands; an older one does not. Null before its first hello. */
     @Volatile
-    var macControllable = false
+    var macControllable: Boolean? = null
         internal set(value) {
             if (value == field) return
             field = value
@@ -81,6 +83,7 @@ object Link {
             if (on) macWatchers[watcher] = songOnly else macWatchers.remove(watcher)
             before to macWatchers.values.minOrNull()
         }
+        if (before == false && now != false) macSystem?.let { lastSystem = it }
         // The song alone is no answer for a screen that shows the volume too.
         if (now == null || before == true && now == false) macSystem = null
         if (now != before || on && now == songOnly) send(Protocol.macControl("watch").put("on", now != null).put("song", now == true))
@@ -95,8 +98,17 @@ object Link {
             listeners.forEach { val _ = runCatching { it(state) } }
         }
 
-    /** How large a picture this Mac takes. */
-    val pictureLimit: Int get() = if ((macVersion?.major ?: 0) >= 2) NotificationImage.MAX_BYTES else NotificationImage.OLD_MAX_BYTES
+    /** The last whole report over this link: a screen that opens again starts from it instead of from nothing. */
+    @Volatile
+    var lastSystem: Protocol.MacSystem? = null
+        private set
+
+    /** How large a picture this Mac takes; less from away, where it may go over mobile data. */
+    val pictureLimit: Int get() = when {
+        (macVersion?.major ?: 0) < 2 -> NotificationImage.OLD_MAX_BYTES
+        isRemote -> NotificationImage.MAX_BYTES / 4
+        else -> NotificationImage.MAX_BYTES
+    }
 
     /** The song whose cover came last: it stays for as long as it is that song. */
     private var covered: Protocol.MacTrack? = null
@@ -167,14 +179,25 @@ object Link {
         unconfirmed?.let { (key, msg, at) ->
             unconfirmed = null
             if (key.contentEquals(s.peerStaticPub) && SystemClock.elapsedRealtime() - at < RESEND_MS) sendConfirmed(s, msg)
+            else ClipboardBridge.notArrived()
         }
     }
     internal fun detach() {
         session = null
         macSong = null
+        lastSystem = null
     }
 
     val isConnected: Boolean get() = session != null
+
+    /** Something that has just gone over the link. Only the home screen follows it, while it is open ([onMoved]). */
+    class Moved(val kind: Kind, val toMac: Boolean) {
+        enum class Kind { NOTIFICATION, CLIPBOARD, FILE }
+    }
+
+    @Volatile var onMoved: ((Moved) -> Unit)? = null
+
+    fun moved(kind: Moved.Kind, toMac: Boolean) { onMoved?.invoke(Moved(kind, toMac)) }
 
     /** The proven key of the Mac on the other end; null without a link. */
     val macKey: ByteArray? get() = session?.peerStaticPub
@@ -290,7 +313,7 @@ object Link {
                 Log.i(TAG, "silence after $after, the link is half-open; reconnecting")
                 s.close()
             }
-        }, PROBE_MS, TimeUnit.MILLISECONDS)
+        }, if (FileTransfer.busy) BUSY_PROBE_MS else PROBE_MS, TimeUnit.MILLISECONDS)
     }
 
     /**
@@ -317,6 +340,8 @@ object Link {
     private const val HANG_UP_GRACE_MS = 1_000L
     /** A Mac on the same Wi-Fi answers in milliseconds; a phone waking its radio, well under this. */
     private const val PROBE_MS = 4_000L
+    /** With a file on its way the question waits behind what is already queued. The Mac waits as long. */
+    private const val BUSY_PROBE_MS = 20_000L
     /** A copy older than this is not sent again after a reconnect (CopyWatcher uses the same window). */
     private const val RESEND_MS = 60_000L
     const val TAG = "AndroMac"

@@ -218,7 +218,9 @@ object FileTransfer {
     }
 
     private fun onResult(ctx: Context, id: String, ok: Boolean) {
-        if (out?.id == id) endOut(ctx, if (ok) R.string.file_sent else R.string.file_failed_send)
+        if (out?.id != id) return
+        if (ok) Link.moved(Link.Moved.Kind.FILE, toMac = true)
+        endOut(ctx, if (ok) R.string.file_sent else R.string.file_failed_send)
     }
 
     private fun cancelOut(ctx: Context, reason: String) {
@@ -300,8 +302,10 @@ object FileTransfer {
         val mime = msg.optString("mime").takeIf { it.length <= 128 && MIME_TOKEN.matches(it) }
         val offer = Incoming(id, FileNames.sanitize(msg.optString("name")), size, mime)
         if (store.fileAutoAccept) { accept(ctx, offer); return }
-        pending = offer
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        // The question has nowhere to appear: the Mac says so instead of waiting for ever.
+        if (!nm.areNotificationsEnabled()) { Link.send(Protocol.fileReject(id, "disabled")); return }
+        pending = offer
         nm.notify(
             NOTIF_IN,
             builder(ctx)
@@ -390,6 +394,7 @@ object FileTransfer {
         inc = null
         nm.cancel(NOTIF_IN)
         Link.send(Protocol.fileResult(i.id, true))
+        Link.moved(Link.Moved.Kind.FILE, toMac = false)
         Updater.transferEnded()
         Log.d(Link.TAG, "file received")
         // Opened by what the visible name says, not by the sender's MIME type: a file shown as

@@ -50,6 +50,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         // 1 MiB limit would cross Binder into system_server and throw, dropping the session.
         val text = raw.take(Protocol.MAX_CLIPBOARD)
         if (text.isEmpty() || !store.syncClipboard) return
+        Link.moved(Link.Moved.Kind.CLIPBOARD, toMac = false)
         lastFromMac = text
         lastFromMacAt = android.os.SystemClock.elapsedRealtime()
         if (!sensitive) ClipHistory.add(text, fromMac = true)
@@ -90,6 +91,9 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
                 .onFailure { Log.i(Link.TAG, "clipboard request could not take focus: ${it.message}") }
             return
         }
+        // Somebody who never answers it is not asked each time the Mac's panel opens.
+        if (store.clipAsks >= MAX_ASKS) return
+        store.clipAsks++
         val send = PendingIntent.getActivity(
             context, 4, ClipHelperActivity.getIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -124,6 +128,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (text.isEmpty() || text == lastFromMac) return R.string.clip_nothing_to_send   // echo breaker
         val result = sendText(text, clip.description)
         if (result != R.string.clip_sent) return result
+        store.clipAsks = 0
         clipSent(text)
         return R.string.clip_sent_from_clipboard
     }
@@ -161,8 +166,8 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
 
     /** Puts an entry of the history back on this phone's clipboard. */
     fun copyHere(text: String) {
-        // Marked as the Mac's, so returning to the app does not send it straight back.
-        lastFromMac = text
+        // Marked as sent, so returning to the app does not send it by itself; a tap on Send still does.
+        clipSent(text)
         cm.setPrimaryClip(ClipData.newPlainText("AndroMac", text))
         // Android 13+ confirms a copy itself; a toast on top would say it twice.
         if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(context, R.string.clip_pasted, android.widget.Toast.LENGTH_SHORT).show()
@@ -180,6 +185,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         val queued = Link.sendConfirmed(Protocol.Clipboard(text, isSensitive(description), shared))
         // Sent anyway with the protection off, but a password never lands in the history.
         if (queued && !isSensitive(description)) ClipHistory.add(text, fromMac = false)
+        if (queued) Link.moved(Link.Moved.Kind.CLIPBOARD, toMac = true)
         return if (queued) R.string.clip_sent else R.string.clip_offline
     }
 
@@ -260,5 +266,9 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         /** The last clipboard this phone sent, so opening the app twice does not send it twice. */
         @Volatile
         private var lastSent: String? = null
+        private const val MAX_ASKS = 3
+
+        /** The last copy went into a dead link, too long ago to be sent again by itself: it is news to the Mac. */
+        internal fun notArrived() { lastSent = null }
     }
 }

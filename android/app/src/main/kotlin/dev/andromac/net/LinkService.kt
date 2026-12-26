@@ -344,7 +344,9 @@ class LinkService : Service() {
                 await(0)                     // indefinite: wakes when the user starts pairing
                 continue
             }
-            if (store.isPaired && !store.autoConnect && !connectRequested && !pairingRequested) Link.rest()
+            // Paired here and not yet let in: the Mac may still wait for its own click (PROTOCOL §3).
+            val finishing = picked && store.pairedKey?.let(store::secretOf) == null
+            if (store.isPaired && !store.autoConnect && !connectRequested && !pairingRequested && !finishing) Link.rest()
             if (Link.resting && store.isPaired) {
                 Link.setState(Link.State.Stopped)
                 note(getString(R.string.state_disconnected))
@@ -492,7 +494,8 @@ class LinkService : Service() {
         val cached = store.lastEndpoint ?: mac?.endpoint
         // A LAN endpoint on another Wi-Fi may be a stranger's address. A VPN can route it correctly.
         val includeLast = knownLAN || vpn != null
-        val direct = NetworkInfo.dialOrder(mac?.manualAddress, cached, mac?.addresses, includeLast)
+        val direct = NetworkInfo.dialOrder(mac?.manualAddress, cached, mac?.addresses, includeLast, knockedFrom)
+        knockedFrom = null
         val last = cached?.takeIf { includeLast }?.let(NetworkInfo::parseLastEndpoint)
         val useDefaultRoute = vpn != null
         val tried = mutableSetOf<Pair<InetAddress, Int>>()
@@ -578,7 +581,9 @@ class LinkService : Service() {
             socket.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
             socket
         } catch (e: IOException) {
-            Log.i(Link.TAG, "could not connect (${e.javaClass.simpleName})")     // the message holds the address
+            // The message holds the address.
+            val why = (e.cause as? android.system.ErrnoException)?.let { android.system.OsConstants.errnoName(it.errno) }
+            Log.i(Link.TAG, "could not connect (${why ?: e.javaClass.simpleName}, ${if (host is java.net.Inet6Address) "IPv6" else "IPv4"})")
             lastConnectRefused = ReconnectPolicy.isRefusal(e)
             val _ = runCatching { socket.close() }
             if (connection?.socket === socket) connection = null
@@ -704,6 +709,7 @@ class LinkService : Service() {
             }
             Protocol.T_SLEEP -> {
                 macAsleep = true
+                wakeups.drainPermits()       // a wake left from before is no reason to dial a Mac that goes to sleep
                 session.close()              // the read below ends, and the loop parks at the ceiling
             }
             Protocol.T_MAC_BATTERY -> {
@@ -915,6 +921,8 @@ class LinkService : Service() {
     private var lastAwayTry = -AWAY_TRY_MS
 
     private var knockSocket: DatagramSocket? = null
+    /** Where the Mac last called from, for the next dial. Only a hint, as every address: the pin decides. */
+    @Volatile private var knockedFrom: String? = null
 
     /**
      * PROTOCOL §1 knock: the Mac sends one UDP datagram to the phone's last address when its
@@ -951,6 +959,7 @@ class LinkService : Service() {
                 restartLadder()
             }
             val knock = text == Protocol.KNOCK
+            if ((knock || call != null) && NetworkInfo.isKnockSource(packet.address)) knockedFrom = packet.address.hostAddress
             // Connected here, unknown to the Mac: ping it, at most once per guard window.
             if (knock && NetworkInfo.isKnockSource(packet.address) && current != null &&
                 SystemClock.elapsedRealtime() - lastProbeKnock >= FLAP_GUARD_MS) {

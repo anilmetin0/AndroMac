@@ -26,6 +26,8 @@ import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.RingerLoan
 import dev.andromac.core.Store
+import dev.andromac.ui.setup.ScreenSetupActivity
+import dev.andromac.ui.setup.ScreenSetupActivity.Companion.ADB_WIFI_ENABLED
 import org.json.JSONObject
 
 /**
@@ -171,7 +173,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             volume = runCatching { audio.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             volumeMax = runCatching { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0),
             canSilence = canSilence(),
-            wirelessDebugging = wirelessDebugging(),
+            wirelessDebugging = ScreenSetupActivity.wirelessDebugging(context),
             streams = STREAMS.mapValues { (_, stream) ->
                 runCatching { audio.getStreamVolume(stream) to audio.getStreamMaxVolume(stream) }.getOrDefault(0 to 0)
             },
@@ -267,21 +269,14 @@ class SystemBridge(private val context: Context, private val store: Store) {
     }
 
     /**
-     * The Mac asked to mirror the screen and Wireless debugging is off. Android has no public screen
-     * for that one switch, so this opens Developer options scrolled to it, the way Shizuku does, or
-     * About phone when Developer options have not been unlocked yet. Starting an activity from the
-     * background needs "Display over other apps"; without it the same intent rides a notification.
+     * The Mac asked to show the screen and Wireless debugging is off. Where it has shown it before, only
+     * the switch is missing; else (also when the phone wants to be paired again) the steps are explained ([ScreenSetupActivity]). Starting an activity from
+     * the background needs "Display over other apps"; without it the same page rides a notification.
      */
     private fun openDebugging() {
-        val unlocked = runCatching {
-            Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-        }.getOrDefault(false)
-        val intent = if (unlocked) {
-            Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
-        } else {
-            Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
-        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val known = store.shownOnMac && !ScreenSetupActivity.wirelessDebugging(context) && ScreenSetupActivity.developerOptions(context) != false
+        val intent = (if (known) ScreenSetupActivity.switchPage() else Intent(context, ScreenSetupActivity::class.java))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         if (Settings.canDrawOverlays(context) &&
             runCatching { context.startActivity(intent) }.isSuccess
@@ -302,11 +297,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             Notification.Builder(context, CHANNEL_MIRROR)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.mirror_debugging_title))
-                .setContentText(
-                    context.getString(
-                        if (unlocked) R.string.mirror_debugging_body else R.string.mirror_developer_body
-                    )
-                )
+                .setContentText(context.getString(if (known) R.string.mirror_debugging_body else R.string.mirror_steps_body))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setTimeoutAfter(DEBUGGING_TIMEOUT_MS)
@@ -322,11 +313,6 @@ class SystemBridge(private val context: Context, private val store: Store) {
     private fun forgetEndedDnd() {
         if (store.dndFromMac && !doNotDisturb()) store.dndFromMac = false
     }
-
-    /** `Settings.Global.ADB_WIFI_ENABLED` is hidden but marked readable, so any app may read it. */
-    private fun wirelessDebugging(): Boolean = runCatching {
-        Settings.Global.getInt(context.contentResolver, ADB_WIFI_ENABLED, 0) == 1
-    }.getOrDefault(false)
 
     private fun ringer(): Int? = runCatching { audio.ringerMode }.getOrNull()
 
@@ -376,7 +362,6 @@ class SystemBridge(private val context: Context, private val store: Store) {
         @Volatile private var unlocked: Long? = null
         private const val UNLOCK_STEP_S = 3600L
 
-        private const val ADB_WIFI_ENABLED = "adb_wifi_enabled"
         private const val CHANNEL_MIRROR = "andromac.mirror"
         private const val NOTIF_DEBUGGING = 8
         private const val REQ_DEBUGGING = 9

@@ -366,8 +366,8 @@ class MediaBridge(context: Context, private val store: Store) {
             PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING, PlaybackState.STATE_SKIPPING_TO_NEXT,
             PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM,
         )
-        /** Sharp in the window's player on a 2x screen. */
-        private const val ART_EDGE = 640
+        /** What the Mac takes at most: sharp in the window's player and in macOS's own card. */
+        private const val ART_EDGE = 1024
         private const val MAX_ACTIONS = 2
         /** A 16 pt glyph on a 2x screen, with room to spare. */
         private const val ACTION_ICON_PX = 48

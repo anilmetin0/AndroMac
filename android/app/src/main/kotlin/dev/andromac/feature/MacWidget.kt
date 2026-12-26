@@ -91,7 +91,7 @@ class MacWidget : AppWidgetProvider() {
          */
         @Synchronized
         fun watchSong(context: Context) {
-            val on = Link.state is Link.State.Connected && Link.macControllable &&
+            val on = Link.state is Link.State.Connected && Link.macControllable == true &&
                 context.getSystemService(PowerManager::class.java).isInteractive && showsSong(context)
             if (on == watching) return
             watching = on

@@ -77,8 +77,7 @@ import kotlinx.coroutines.delay
 internal fun Player(track: Protocol.MacTrack?, canPlay: Boolean, mustAsk: Boolean, onPlayer: (key: String) -> Unit, onSeek: (Double) -> Unit) {
     val art = remember(track?.art) { track?.art?.macCover() }
     if (track == null || art == null) return Controls(track, null, canPlay, mustAsk, onPlayer, onSeek)
-    // Its cover's own colours behind it: six by six dots drawn large are a soft blur that costs nothing.
-    val colors = remember(art) { Bitmap.createScaledBitmap(art, 6, 6, true).asImageBitmap() }
+    val colors = remember(art) { art.melted().asImageBitmap() }
     val scheme = MaterialTheme.colorScheme
     Box {
         Crossfade(colors, Modifier.matchParentSize(), label = "cover") {
@@ -103,7 +102,9 @@ private fun Controls(
 ) {
     var pressed by remember { mutableStateOf(false) }
     val name: @Composable (Modifier) -> Unit = { modifier -> Row(modifier, Arrangement.spacedBy(AndroMacSpacing.m), Alignment.CenterVertically) {
-        if (cover != null) Image(cover, null, Modifier.size(AndroMacSize.mark).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop)
+        if (cover != null) Crossfade(cover, label = "art") {
+            Image(it, null, Modifier.size(AndroMacSize.mark).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop)
+        }
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             Text(track?.title ?: stringResource(R.string.control_player), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!track?.artist.isNullOrEmpty()) Text(
@@ -217,3 +218,36 @@ internal fun AllowOnMac(modifier: Modifier = Modifier) = Text(
     stringResource(R.string.control_allow_on_mac), modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center,
 )
+
+/**
+ * The cover's own colours, melted into each other. Blurred once while it is only [BLUR] dots wide, so it costs
+ * nothing while it is shown and stays smooth when it is drawn as large as the card.
+ */
+private fun Bitmap.melted(): Bitmap {
+    val soft = Bitmap.createScaledBitmap(this, BLUR, BLUR, true)
+    val dots = IntArray(BLUR * BLUR)
+    soft.getPixels(dots, 0, BLUR, 0, 0, BLUR, BLUR)
+    // Three passes of a box each way come close to a Gaussian.
+    repeat(3) { boxBlur(dots, 1, BLUR); boxBlur(dots, BLUR, 1) }
+    return Bitmap.createBitmap(dots, BLUR, BLUR, Bitmap.Config.ARGB_8888)
+}
+
+/** Averages each dot with its neighbours [step] apart; [line] leads from one line to the next. The edges repeat. */
+private fun boxBlur(dots: IntArray, step: Int, line: Int) {
+    val row = IntArray(BLUR)
+    for (y in 0 until BLUR) {
+        for (x in 0 until BLUR) row[x] = dots[y * line + x * step]
+        for (x in 0 until BLUR) {
+            var r = 0; var g = 0; var b = 0
+            for (i in x - REACH..x + REACH) {
+                val c = row[i.coerceIn(0, BLUR - 1)]
+                r += c shr 16 and 0xFF; g += c shr 8 and 0xFF; b += c and 0xFF
+            }
+            val n = 2 * REACH + 1
+            dots[y * line + x * step] = 0xFF shl 24 or (r / n shl 16) or (g / n shl 8) or b / n
+        }
+    }
+}
+
+private const val BLUR = 48
+private const val REACH = 6

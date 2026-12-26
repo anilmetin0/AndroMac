@@ -4,6 +4,7 @@
 
 package dev.andromac
 
+import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
 import org.json.JSONObject
 import java.util.Locale
@@ -91,7 +92,7 @@ class MacBatteryTest {
         fun art(value: String) = Protocol.readMacSystem(JSONObject("""{"allowed":true,"track":{"title":"Sunlight","playing":true,"art":"$value"}}""")).track!!.art
         assertEquals(listOf<Byte>(1, 2, 3), art("AQID")?.toList())
         assertNull(art("not base64!"))
-        assertNull(art("A".repeat(349_532)))
+        assertNull(art("A".repeat(NotificationImage.MAX_BASE64 + 4)))
     }
 
     @Test fun `a song that only goes on has nothing new to show`() {

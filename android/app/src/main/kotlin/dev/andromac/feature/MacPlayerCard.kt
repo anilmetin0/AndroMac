@@ -55,7 +55,7 @@ internal object MacPlayerCard {
 
     private fun draw(context: Context) {
         val store = Store(context)
-        val linked = Link.state is Link.State.Connected && Link.macControllable && store.syncMedia && store.showMacSong
+        val linked = Link.state is Link.State.Connected && Link.macControllable == true && store.syncMedia && store.showMacSong
         val on = linked && context.getSystemService(PowerManager::class.java).isInteractive
         watch(on, store)
         if (!linked) return hide(context)
@@ -233,10 +233,11 @@ internal object MacPlayerCard {
     private fun press(key: String) { Link.send(Protocol.macControl("media").put("key", key)) }
 }
 
-/** The Mac sends 640 px at most; anything past 1024 is not drawn. */
+/** The Mac sends 1024 px at most; anything larger is not drawn. */
 internal fun ByteArray.macCover(): Bitmap? {
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(this, 0, size, options)
     if (options.outWidth !in 1..1024 || options.outHeight !in 1..1024) return null
-    return BitmapFactory.decodeByteArray(this, 0, size)
+    // Drawn far smaller than it is: without mipmaps its fine lines would break up.
+    return BitmapFactory.decodeByteArray(this, 0, size)?.apply { setHasMipMap(true) }
 }

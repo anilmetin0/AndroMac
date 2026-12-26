@@ -60,7 +60,7 @@
     <string name="help_mac_missing">Mac bulunamıyor</string>
     <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağları ve ortak ağlar çoğu zaman cihazların birbirini görmesini engeller. Başka bir Wi-Fi dene.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
     <string name="help_link_drops">Bağlantı kopuyor</string>
-    <string name="help_link_drops_steps">• Sınırsız pil kullanımına izin ver (Ayarlar → İzinler).\n• Modeminde “AP izolasyonu” diye bir ayar varsa kapat.</string>
+    <string name="help_link_drops_steps">• Sınırsız pil kullanımına izin ver (Ayarlar → İzinler).\n• Xiaomi, Redmi ya da POCO’da telefonun ayarlarından AndroMac için Otomatik başlatmayı aç.\n• Modeminde “AP izolasyonu” diye bir ayar varsa kapat.</string>
     <string name="help_notifications_missing">Bildirimler gelmiyor</string>
     <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• O uygulama, Uygulama bildirimleri’nde Hiçbir şey olarak ayarlı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
@@ -88,9 +88,9 @@
     <string name="setup_local_network_title">Yerel ağ erişimi</string>
     <string name="setup_local_network_note">Mac’ini bulur ve ona bağlanır. Android bunu Yakındaki cihazlar altında gösterir</string>
     <string name="setup_post_notif_title">AndroMac bildirimleri</string>
-    <string name="setup_post_notif_note">Bağlantı durumu ve Mac’in panosu için</string>
+    <string name="setup_post_notif_note">Bağlantı durumu, dosyalar ve Mac’in panosu için</string>
     <string name="setup_greyed_title">Anahtar gri mi görünüyor?</string>
-    <string name="setup_greyed_body">Android, dosyadan kurulan uygulamalarda bu anahtarı kilitler. Önce gri anahtara bir kez dokun ve çıkan mesajı kapat. Ardından uygulama bilgisinde sağ üstteki ⋮ simgesine dokunup “Kısıtlı ayarlara izin ver”i seç. Geri gelip yeniden İzin ver’e dokun.</string>
+    <string name="setup_greyed_body">Android, dosyadan kurulan uygulamalarda bu anahtarı kilitler. Önce gri anahtara bir kez dokun ve çıkan mesajı kapat. Ardından uygulama bilgisinde sağ üstteki ⋮ simgesine dokunup “Kısıtlı ayarlara izin ver”i seç. ⋮ yoksa Ayarlar → Uygulamalar → AndroMac’i kendin aç. Geri gelip yeniden İzin ver’e dokun.</string>
     <string name="setup_greyed_open">Uygulama bilgisini aç</string>
     <string name="setup_codes_title">Bildirimlerdeki kodlar</string>
     <string name="setup_codes_note">Mac’ini cihaz olarak bağlayana kadar Android giriş kodlarını gizler. Önce Mac’in Bluetooth ile eşleşmiş olması gerekir</string>
@@ -118,6 +118,7 @@
         <item quantity="other">%d izin verilmedi</item>
     </plurals>
     <string name="permission_turn_on_again">Yeniden aç</string>
+    <string name="setup_notif_stopped">Android durdurdu. Orada kapatıp yeniden aç</string>
     <string name="permission_granted">Verildi</string>
     <string name="permission_allow">İzin ver</string>
     <string name="disclosure_notifications">AndroMac bildirimlerini metin ve görselleriyle birlikte, telefonundaki uygulamaların listesini de okur ve eşleştirdiğin Mac’e gönderir. Bunu uygulama kapalıyken de yapar. Veriler şifreli gider, onları yalnızca o Mac okuyabilir.</string>
@@ -233,6 +234,7 @@
     <!-- updates -->
     <string name="update_auto">Güncellemeleri otomatik kur</string>
     <string name="update_ready">Uygulamadan çıkınca kurulur</string>
+    <string name="update_auto_ask">Uygulama yükleme iznini bir kez ister</string>
     <string name="update_beta">Nightly sürümler</string>
     <string name="update_beta_hint">Her değişiklikten sonra çıkan deneme sürümleri. Mac bağlıysa o da geçer</string>
     <string name="update_done">AndroMac %1$s sürümüne güncellendi</string>
@@ -423,7 +425,18 @@
     <string name="channel_mirror">Ekran yansıtma</string>
     <string name="mirror_debugging_title">Kablosuz hata ayıklamayı aç</string>
     <string name="mirror_debugging_body">Mac’inin bu ekranı gösterebilmesi için gerekli. Ayarı açmak için dokun.</string>
-    <string name="mirror_developer_body">Mac’inin bu ekranı göstermesi için Kablosuz hata ayıklama gerekli. Önce Geliştirici seçeneklerini açmak için Derleme numarasına 7 kez dokun.</string>
+    <string name="mirror_steps_body">Mac’in bu ekranı göstermek istiyor. Adımlar için dokun.</string>
+    <string name="screen_setup_title">Ekranı Mac’te göster</string>
+    <string name="screen_setup_note">Bir bilgisayarın telefonun ekranını gösterebilmesi için Android bunları bir kez ister.</string>
+    <string name="screen_setup_developer">Geliştirici seçeneklerini aç</string>
+    <string name="screen_setup_developer_note">Yapım numarasına 7 kez dokun ve ekran kilidini gir</string>
+    <string name="screen_setup_developer_samsung">Yazılım bilgilerini aç, Yapım numarasına 7 kez dokun ve ekran kilidini gir</string>
+    <string name="screen_setup_developer_xiaomi">OS sürümüne 7 kez dokun ve ekran kilidini gir</string>
+    <string name="screen_setup_switch_note">“Bu ağda her zaman izin ver”i işaretleyip İzin ver’e dokun</string>
+    <string name="screen_setup_scan">Mac’teki kodu okut</string>
+    <string name="screen_setup_scan_note">Kablosuz hata ayıklamada “Cihazı QR kodu ile eşle”ye dokunup telefonu Mac’e tut</string>
+    <string name="screen_setup_after">Ekran Mac’te kendiliğinden açılır. Bir hafta kullanmazsan telefon kodu yeniden ister.</string>
+    <string name="screen_setup_samsung">Anahtar gri mi? Bunları yaparken Ayarlar → Güvenlik ve gizlilik içinden Otomatik Engelleyici’yi kapat.</string>
     <string name="clip_sent">Mac’e gönderildi</string>
     <string name="clip_sent_from_clipboard">Pano Mac’e gönderildi</string>
     <string name="clip_pasted">Panoya kopyalandı</string>
@@ -481,6 +494,7 @@
     <string name="history_send">Mac’e gönder</string>
     <string name="history_clear_confirm">Pano geçmişi temizlensin mi?</string>
     <string name="history_clear">Temizle</string>
+    <string name="history_copy">Kopyala</string>
     <string name="history_open_link">Bağlantıyı aç</string>
     <string name="recent_all">Tümünü göster</string>
     <string name="history_from_mac">Mac’ten · %1$s</string>
@@ -513,7 +527,7 @@
     <string name="report_save_note">İndirilenler’e metin dosyası olarak</string>
     <string name="report_saved">İndirilenler’de: %1$s</string>
     <string name="report_form">GitHub’daki formu aç</string>
-    <string name="report_form_note">Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.</string>
+    <string name="report_form_note">AndroMac’in bildikleri dolu gelir, boş alanları sen doldurursun. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.</string>
     <string name="report_attach">Dosyayı ekle</string>
     <string name="report_attach_note">Formdaki Report kutusunda dosyayı seç, ne yaptığını ve ne olduğunu yaz, sonra Create’e dokun</string>
     <string name="report_read">Raporu oku</string>

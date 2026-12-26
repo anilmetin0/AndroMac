@@ -17,14 +17,14 @@ object NotificationImage {
     const val AVATAR = "avatar"
 
     /** Encoded size cap. The Mac drops anything larger, so it is never put on the radio. */
-    const val MAX_BYTES = 256 * 1024
+    const val MAX_BYTES = 512 * 1024
     /** What a Mac before 2.0 takes. */
     const val OLD_MAX_BYTES = 96 * 1024
     const val MAX_BASE64 = (MAX_BYTES + 2) / 3 * 4
     const val PICTURE_EDGE = 1024
     const val AVATAR_EDGE = 192
     /** The first one that fits is sent. */
-    val QUALITIES = intArrayOf(90, 80, 65, 45)
+    val QUALITIES = intArrayOf(95, 90, 80, 65, 45)
 
     /** PNG only to keep transparency, and only this small; everything else goes as JPEG. */
     const val SMALL_PNG = 96 * 1024
