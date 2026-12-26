@@ -7,7 +7,8 @@
 # is published.
 #
 # Pushes to main also publish, on one of two channels:
-#   • stable: the first push after VERSION changes (the tag v<VERSION> does not exist yet), a
+#   • stable: the first push after VERSION changes (the tag v<VERSION> does not exist yet; [nightly] in
+#     its subject publishes it as a nightly first, to try it before everybody gets it), a
 #     push whose subject has [stable], or a manual run with channel=stable. Tag v<VERSION>, title
 #     "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS.dmg (notarized),
 #     AndroMac-<VERSION>-macOS-arm64.dmg (the same app for the updater of 1.x, which takes no
@@ -77,6 +78,17 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
       - name: shellcheck
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
+      # Passwords and keys of any kind; GitHub's own scan here knows only those of its partners.
+      - name: gitleaks
+        env:
+          GITLEAKS: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          tarball="gitleaks_${GITLEAKS}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS/$tarball"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --config .github/gitleaks.toml --no-banner --redact -v .
       - name: translations
         run: python3 scripts/translations.py --check
       - name: Google Play texts and upload
@@ -93,7 +105,6 @@ jobs:
       previous: ${{ steps.v.outputs.previous }}
       channel: ${{ steps.v.outputs.channel }}
       name: ${{ steps.v.outputs.name }}
-      released: ${{ steps.v.outputs.released }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,18 +131,20 @@ jobs:
           [[ "$subject" == *"(#"* || "$subject" == "Merge "* ]] && subject=""
           if [[ "$ON_MAIN" != "true" ]]; then
             channel=none
-          elif [[ -z "$current" || "$REQUESTED" == "stable" || "$subject" == *"[stable]"* ]]; then
+          elif [[ "$REQUESTED" == "stable" || "$subject" == *"[stable]"* ]]; then
+            channel=stable
+          elif [[ -z "$current" && "$REQUESTED" != "nightly" && "$subject" != *"[nightly]"* ]]; then
             channel=stable
           else
             channel=nightly
           fi
+          # The previous version's tag, also on a re-publish: the notes list the whole version,
+          # and this version's old target may no longer be an ancestor after a rewrite.
+          previous="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vx "v$version" | head -1 || true)"
+          name="AndroMac-$version"
           if [[ "$channel" == "nightly" ]]; then
-            name="AndroMac-nightly"; previous="$current"
-          else
-            name="AndroMac-$version"
-            # The previous version's tag, also on a re-publish: the notes list the whole version,
-            # and this version's old target may no longer be an ancestor after a rewrite.
-            previous="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vx "v$version" | head -1 || true)"
+            name="AndroMac-nightly"
+            [[ -z "$current" ]] || previous="v$version"
           fi
           {
             echo "version=$version"
@@ -140,7 +153,6 @@ jobs:
             echo "previous=$previous"
             echo "channel=$channel"
             echo "name=$name"
-            echo "released=$([[ -n "$current" ]] && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, build $build, commit $commit, channel $channel, notes from ${previous:-the start}"
 
@@ -205,21 +217,16 @@ jobs:
       - name: Dependency review and merge gate tests
         run: python3 .github/scripts/test-dependency-review.py
 
-      # The cask must stay installable; brew style catches a broken stanza before a user does, and
-      # its version has to follow VERSION or the download URL points at the previous release. Until
-      # v<VERSION> exists the checksum is :no_check: a pinned one would be the previous release's,
-      # and scripts/pin-cask.sh pins the new one once the release is built.
+      # The cask must stay installable at every commit: brew style catches a broken stanza, and it names
+      # a version that is out, with its checksum. scripts/pin-cask.sh moves it on once a release is built.
       - name: Homebrew casks
-        env:
-          RELEASED: ${{ needs.version.outputs.released }}
         run: |
           brew style Casks/*.rb
-          grep -q "^  version \"$(cat VERSION)\"$" Casks/andromac.rb \
-            || { echo "::error::Casks/andromac.rb version does not match VERSION"; exit 1; }
-          if [[ "$RELEASED" != "true" ]] && ! grep -qx '  sha256 :no_check' Casks/andromac.rb; then
-            echo "::error::Casks/andromac.rb pins a checksum for a version that is not released yet; use sha256 :no_check"
-            exit 1
-          fi
+          version="$(sed -nE 's/^  version "([0-9.]+)"$/\1/p' Casks/andromac.rb)"
+          grep -qE '^  sha256 "[0-9a-f]{64}"$' Casks/andromac.rb \
+            || { echo "::error::Casks/andromac.rb has no checksum; run scripts/pin-cask.sh"; exit 1; }
+          git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null \
+            || { echo "::error::Casks/andromac.rb names $version, which is not released; run scripts/pin-cask.sh after the release"; exit 1; }
 
       # English and Turkish must be complete; other languages may lag behind.
       - name: Localization files complete

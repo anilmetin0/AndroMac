@@ -76,7 +76,7 @@ final class Store: @unchecked Sendable {
 
         guard let raw = stored(keychainAccount, new: { Crypto.generateKeyPair().rawRepresentation }),
               let secret = stored(secretAccount, new: { Crypto.randomBytes(32) }) else { return Crypto.generateKeyPair() }
-        let key: P256.KeyAgreement.PrivateKey
+        let key: P256.KeyAgreement.PrivateKey // gitleaks:allow
         if let kept = try? P256.KeyAgreement.PrivateKey(rawRepresentation: raw) {
             key = kept
         } else {

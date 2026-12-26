@@ -1,0 +1,7 @@
+# The rules gitleaks comes with, minus one false alarm: a Swift type name after "key:" is not a key.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "CryptoKit type names"
+regexes = ['^P256\.KeyAgreement\.(PrivateKey|PublicKey)$']

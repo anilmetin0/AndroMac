@@ -13,12 +13,12 @@ every push and pull request; only a push to `main` publishes at the end.
 4. `./gradlew :app:lintDebug`: Android lint.
 5. `macos/scripts/update-strings.sh --check` and `scripts/translations.py --check`: English and
    Turkish are complete, placeholders match, and the percentages are up to date.
-6. `brew style Casks/*.rb`, the cask's version equals `VERSION`, and its checksum is
-   `:no_check` until `v<VERSION>` exists.
+6. `brew style Casks/*.rb`, and the cask names a version that is released, with its checksum.
 7. The macOS bundle and the Android APK are built and uploaded as workflow artifacts.
 8. `actionlint` checks the workflows, with shellcheck on every `run:` block, and `shellcheck`
    checks every shell script; both at warning level. `.github/actionlint.yaml` names the runner
-   labels newer than actionlint's own list. A release waits for this job too.
+   labels newer than actionlint's own list. `gitleaks` looks for passwords and keys in every file; a
+   line it is wrong about ends in `gitleaks:allow`. A release waits for this job too.
 9. `zizmor` looks for security mistakes in the workflows when one changes, and once a week. Its version is
    the `ZIZMOR` line in `.github/workflows/codeql.yml`, raised by hand. `.github/zizmor.yml` names what is
    there on purpose.
@@ -80,15 +80,16 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
 2. Rename `## Unreleased` to `## <version> - <date>` in `CHANGELOG.md` and `CHANGELOG.tr.md`, and open
    each section with a short paragraph. It is also the version's text on Google Play, so it takes at most
    500 characters; `scripts/play.py check` tells, and CI fails without it.
-3. Write the version into `VERSION` (one line, no `v`) and into `Casks/andromac.rb`, and set the
-   cask's `sha256` to `:no_check`.
+3. Write the version into `VERSION` (one line, no `v`).
 4. Commit as `chore(release): <version>` and push to `main`. That push publishes the stable
    release as Latest; the pushes after it publish nightly builds until the next version.
+   To try a big version first, end the subject with `[nightly]`: the same version comes out as the
+   nightly, for phones and Macs with **Nightly builds** on. When it is good, publish that very commit:
+   `gh workflow run build.yml -f channel=stable`. Until then every push needs `[nightly]` too.
 5. Watch the run with `gh run watch`, then check the release page. A newer push to `main` waits until it
-   has finished. Until then `brew upgrade` finds the new version in the cask but
-   no download for it.
-6. Run `scripts/pin-cask.sh`, commit as `chore(cask): pin the <version> checksum` and push to
-   `main`.
+   has finished.
+6. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Until then
+   Homebrew installs the version before.
 
 To rebuild a stable release in place, for example after a broken asset, put `[stable]` in the
 subject of the pushed commit, or run the workflow on `main` from the Actions tab with channel
@@ -97,12 +98,10 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
 ## Homebrew and Obtainium
 
 - `Casks/andromac.rb` carries the version and downloads
-  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS.dmg`. It changes with `VERSION`,
-  and CI fails when the two disagree. Its `sha256` is `:no_check` until `v<VERSION>` is
-  published, and CI fails when a new version carries a pinned one. `scripts/pin-cask.sh` then
-  pins the checksum from the release's `SHA256SUMS.txt`, after checking it against the DMG the
-  release serves. Until the checksum is pinned, the cask installs unverified, so run it right after
-  the release. `andromac@nightly` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
+  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS.dmg`. `scripts/pin-cask.sh` moves it to a
+  version that is out, with the checksum from the release's `SHA256SUMS.txt`, after checking it against
+  the DMG the release serves. So it never names a file that is not there, and never installs one
+  unverified; CI fails otherwise. `andromac@nightly` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
   app updates itself, through `brew upgrade` when Homebrew installed it.
 - Obtainium keys on the tag name, which changes once per version, so it sees each stable release
   without extra options. The nightly release keeps one tag, so Obtainium may not notice a new
