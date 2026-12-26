@@ -130,7 +130,7 @@ struct MenuPanel: View {
             if !isPaired || !state.status.isLive { status }
             if let release = updates.available { update(release) }
             else if let device = state.focusedDevice, let phone = device.appVersion,
-                    let side = Self.older(mac: UpdateCheck.current, phone: phone) {
+                    let side = Self.older(mac: UpdateCheck.current, phone: phone, fromPlay: device.fromPlay) {
                 versionMismatch(side, device: device, phone: phone)
             }
             // Mirroring into a Notification Center that refuses us is the quietest failure the app
@@ -297,11 +297,13 @@ struct MenuPanel: View {
     enum OlderSide { case mac, phone }
 
     /// Which side runs the older AndroMac, by release number alone: two builds of one release
-    /// speak the same protocol.
-    static func older(mac: AppVersion, phone: AppVersion) -> OlderSide? {
+    /// speak the same protocol. A phone behind on Google Play is no news: a version gets there days after
+    /// GitHub has it at times, and then by itself, so Update would find nothing.
+    static func older(mac: AppVersion, phone: AppVersion, fromPlay: Bool) -> OlderSide? {
         let m = (mac.major, mac.minor, mac.patch), p = (phone.major, phone.minor, phone.patch)
         if m == p { return nil }
-        return m < p ? .mac : .phone
+        if m < p { return .mac }
+        return fromPlay ? nil : .phone
     }
 
     /// The two apps ship together; one left behind may lack what the other sends. One click

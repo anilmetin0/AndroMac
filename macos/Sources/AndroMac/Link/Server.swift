@@ -868,6 +868,7 @@ actor Server {
             let name = clip(msg["name"], 64).isEmpty ? "Android" : clip(msg["name"], 64)
             // We show no button in the UI for a capability the peer did not advertise.
             let caps = Set(msg["caps"] as? [String] ?? [])
+            let fromPlay = msg["store"] as? String == "play"
             let appVersion = (msg["app"] as? String).flatMap { AppVersion.find(in: String($0.prefix(40))) }
             // Per device: with two phones, the second one's hello must not rename the first, and
             // its caps must land on its own row, which is what the device card and `refocus` read.
@@ -884,6 +885,7 @@ actor Server {
                     $0.name = name
                     $0.caps = caps
                     $0.appVersion = appVersion
+                    $0.fromPlay = fromPlay
                 }
                 FileTransfer.shared.peerReady()
                 if caps.contains("apps") { PhoneApps.shared.refreshIfUnknown(deviceID) }
