@@ -26,8 +26,8 @@ Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroM
 
 İlk açılışta:
 
-1. Bu Mac'te AndroMac 1.x kullandıysan Anahtar Zinciri sorusuna **Her Zaman İzin Ver** de.
-   Reddedersen uygulama yine çalışır, panel geçici bir anahtar kullandığını söyler.
+1. Bu Mac'te AndroMac 1.x kullandıysan Anahtar Zinciri sorusunda Mac'inin parolasını yazıp **Her Zaman İzin
+   Ver** de. Reddedersen AndroMac'i yeniden başlatıp izin verene kadar telefonlar bağlanamaz.
 2. Yerel Ağ sorusuna **İzin ver** de. Verilmezse telefon Mac'i bulamaz. [Karşılama
    penceresi](#karşılama-ve-kurulum) de bunu ister.
 3. AndroMac Dock'ta değil, menü çubuğunda durur. Paneli açmak için simgesine tıkla: bir Mac ve önünde telefon.
@@ -40,6 +40,11 @@ Telefonda [yayın sayfasını](https://github.com/anilmetin0/AndroMac/releases/l
 `AndroMac-<sürüm>-android.apk` dosyasına dokun ve Android sorduğunda tarayıcından kuruluma izin
 ver. Google Play Protect dosya için uyarabilir, çünkü Google Play dışından gelip bildirimleri ve
 mesajları okuyabilen uygulama azdır. Yalnızca dosyayı bu depodan ya da sitesinden aldıysan devam et.
+Samsung telefon dosyayı kabul etmezse **Ayarlar → Güvenlik ve gizlilik** içinden **Otomatik Engelleyici**'yi
+kapat, kur, sonra yeniden aç.
+
+Google Play sürümünde mesajlar, arama geçmişi, kendiliğinden kopyalama, **Diğer uygulamaların üzerinde göster**
+ve uygulama içinden güncelleme yoktur. Bunlar için sitedeki sürümü üzerine kur; eşleşme kalır.
 
 Mac'ten, telefon adb ile bağlıyken ve [GitHub CLI](https://cli.github.com) kuruluyken:
 
@@ -65,7 +70,7 @@ Sonra AndroMac'i aç. [Kurulum](#karşılama-ve-kurulum) izinleri adım adım is
      bildirime dokunman gerekmesin diye.
 2. Android 13 ve üstünde, dosyadan kurulan uygulamalarda bildirim erişimi anahtarı gri görünür.
    Bir kez açmayı dene, sonra **Ayarlar → Uygulamalar → AndroMac → ⋮ → Kısıtlı ayarlara izin ver**
-   yolunu izleyip tekrar dene.
+   yolunu izleyip tekrar dene. ⋮ yoksa bu sayfayı telefonun Ayarlar'ından kendin aç.
 
 [Obtainium](https://github.com/ImranR98/Obtainium) APK'yı yayın sayfasından kurup güncelleyebilir.
 Uygulama olarak `https://github.com/anilmetin0/AndroMac` adresini ekle ya da telefonda
@@ -307,15 +312,24 @@ Mac uygulamasıyla birlikte, adb ile beraber gelen [scrcpy](https://github.com/G
 yapar. Android'in hata ayıklama bağlantısını kullandığı için telefonda bir ayarı kendin açman
 gerekir:
 
-1. Telefonda **Derleme numarası**na yedi kez dokunarak Geliştirici seçeneklerini aç, sonra
-   **Kablosuz hata ayıklama**yı aç. USB hata ayıklama açıkken USB kablo da olur.
-2. Mac panelinde telefonun kartındaki yansıtma düğmesine bas. İlk seferde panel bir eşleme kodu
-   ister. Telefonda Kablosuz hata ayıklama içinden **Cihazı eşleme koduyla eşle**'yi aç ve altı
-   haneyi panele yaz. Bunu her Mac için bir kez yaparsın.
-3. Telefonun ekranı bir pencerede açılır. Durdurmak için pencereyi kapat.
+1. Mac panelinde telefonun kartındaki **Ekran** düğmesine, sonra **Telefonda aç**'a bas. Telefon sonraki
+   adımları gösterir, her birine dokununca doğru sayfa açılır.
+2. Geliştirici seçeneklerini aç: **Telefon hakkında** içindeki **Yapım numarası**na yedi kez dokun.
+   Samsung'da **Yazılım bilgileri** altındadır; Xiaomi, Redmi ve POCO'da **OS sürümü**ne dokun.
+3. **Kablosuz hata ayıklama**yı aç ve **Bu ağda her zaman izin ver**'i işaretle. Mac bunu kendiliğinden
+   fark eder ve bir QR kodu gösterir.
+4. Kablosuz hata ayıklama içinde **Cihazı QR kodu ile eşle**'ye dokun ve telefonu Mac'e tut. **Bunun yerine
+   kod yaz** dersen **Eşleme kodu ile cihaz eşle** ekranındaki altı haneyi yazarsın.
 
-Kablosuz hata ayıklama kapalıyken panel bunu söyler; **Telefonda aç** o ayarı telefonda açar. Ayar
-açılınca Mac kendiliğinden devam eder. **Ayarlar → Ekran ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. AndroMac önce Wi-Fi'ı ölçer, ağ bunu taşıyamıyorsa daha azını gönderir. Görüntü yine takılırsa 5 GHz ağa ya da USB kabloya geç, **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
+Ardından telefonun ekranı bir pencerede açılır. Durdurmak için pencereyi kapat. USB hata ayıklama açıkken USB
+kablo da olur; Kablosuz hata ayıklaması olmayan Android 10'lu telefonda da kablo kullanılır.
+
+Bundan sonra düğme ekranı hemen açar. Android 17'de Kablosuz hata ayıklama, işaretlediğin ağda kendiliğinden
+yeniden açılır; daha eski sürümlerde yeniden başlatınca elle açman gerekebilir. Telefon, bir hafta bağlanmayan
+bilgisayarı unutur ve Mac kodu yeniden gösterir. Samsung'da anahtar gri mi? Kurarken **Güvenlik ve gizlilik**
+altındaki **Otomatik Engelleyici**'yi kapat.
+
+**Ayarlar → Ekran ve kontrol → Ekran yansıtma** bölümü **Tam** ile başlar: telefonun kendi çözünürlüğü, ekranının çizdiği her kare (saniyede 120'ye kadar), 32 Mb/sn ve telefon destekliyorsa H.265. AndroMac önce Wi-Fi'ı ölçer, ağ bunu taşıyamıyorsa daha azını gönderir. Görüntü yine takılırsa 5 GHz ağa ya da USB kabloya geç, **Otomatik**'i ya da daha hafif bir profili seç ya da **Özel değerler** altına uzun kenarı ve bit hızını yaz. Yansıtma başlayınca telefonun desteklediği kare hızları ve kodekler görünür. Ses kaynağını, telefon ekranının kapanmasını, şarjda uyanık kalmasını ve pencerenin üstte durmasını da seçebilirsin.
 
 Panelde yansıtma düğmesine sağ tıklayarak da ayarları değiştirebilirsin. Son değişiklikten sonra açık yansıtma oturumları kısa süreliğine yeniden başlar. Sol ⌥ ile G gerçek boyutu gösterir, W siyah kenarları kaldırır, R telefonu döndürür, F tam ekranı açar.
 
@@ -340,21 +354,25 @@ Ekran yansıtmayla aynı bağlantıyı ve kalite ayarlarını kullanır, yani Ka
 olmalı. Telefonun sesi ilk pencereden gelir, sonrakiler sessizdir. Banka ve video uygulamaları gibi
 bazıları buna izin vermez; siyah bir pencere gösterir ya da telefonda açılır.
 
-Uzun bir aradan sonra AndroMac, telefonun ekranını ya da bir uygulamasını açmadan önce Touch ID ya da
-Mac'inin parolasını ister: bu Mac'in, telefonun ya da ikisinin kilidini dört saattir açmadıysan.
+Telefon kilitliyken ne ekranı ne de bir uygulaması açılır. Telefonun ekranı yanar, Mac bekler; telefonun
+kilidini açınca pencere kendiliğinden gelir.
+
+Uzun bir aradan sonra AndroMac, telefonun ekranını ya da bir uygulamasını açmadan önce bir kez Touch ID ya da
+Mac'inin parolasını ister: bu Mac'in, telefonun ya da ikisinin kilidini dört saattir açmadıysan. Kilidini son
+bir dakika içinde açtığın telefon için Touch ID istenmez.
 **Ayarlar → Ekran ve kontrol → Touch ID ya da parola iste** ayarıyla bunu her seferinde sorulacak ya da hiç
 sorulmayacak şekilde değiştirebilirsin; daha seyrek sorulması için de Touch ID gerekir. Telefonun
 mikrofonunu burada dinlemek de aynı onayı ister. Mac'ini paylaştığın kişileri telefonunun ekranından uzak tutar,
 Kablosuz hata ayıklamayı kapatmaz.
 
-Telefon uygulaması, telefon kilitliyken de kendi penceresinde açılır: Android, hata ayıklama izni verdiğin
-bilgisayara kilit ekranı olmayan ayrı bir ekran verir. Telefonun kendi ekranı, sen telefondan açana kadar kilitli kalır.
-Mac'ini başkaları da kullanıyorsa **Her seferinde** seçeneğini seç.
+#### Telefonu Mac yanındayken açık tutma
 
 Masandayken telefonun kilidini daha az açmak için Android'in kendi **Extend Unlock** özelliğini kullan: telefonun
 ayarlarında bu adı ara, **Güvenilen cihazlar**'dan Mac'ini seç. Mac'in telefonla Bluetooth'tan eşleşmiş olmalı.
 Telefonun kilidini bir kez açtıktan sonra Mac'in yanında dört saate kadar açık kalır. Android, kilitli bir telefonu
 hiçbir uygulamaya açtırmaz.
+
+#### İşin bitince
 
 Kablosuz hata ayıklama açıkken telefonun daha önce güvendiği her bilgisayar onu kontrol edebilir;
 işin bitince kapat. Uygulamayla gelen kopya olmadan kaynaktan derlenen sürüm `brew install scrcpy`
@@ -436,7 +454,7 @@ panosunu kendiliğinden göndermez; paneli açtığında Mac ister. Telefon da b
 ekran açıp panoyu okur. Telefonda AndroMac'i açtığında da pano gider.
 
 Bu görünmez ekran telefonda **Diğer uygulamaların üzerinde göster** iznini ister. İzin yoksa
-telefon onun yerine "Panoyu gönder" düğmeli bir bildirim gösterir; kare ve paylaşım menüsü de
+telefon, üç kez yanıtsız bırakana kadar onun yerine "Panoyu gönder" düğmeli bir bildirim gösterir; kare ve paylaşım menüsü de
 çalışmaya devam eder.
 
 **Kopyaları otomatik gönder** açıkken kopyaladığın şey saniyenin onda biri kadar sürede kendiliğinden
@@ -528,16 +546,23 @@ Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir 
 |---|---|
 | Telefon Mac'i bulamıyor | Mac'te AndroMac açık mı? İki cihaz da aynı Wi-Fi'da mı, misafir ağı ya da cihaz izolasyonu olan bir ağ değil mi? Mac'te Yerel Ağ izni verildi mi (Ayarlar → Gizlilik ve izinler)? Android 17 ve üstünde telefonda Yerel ağ erişimi verildi mi? |
 | VPN üzerinden yeniden bağlanamıyor | İki cihazın aynı VPN’de olduğunu ve VPN’in telefondan Mac’e erişime izin verdiğini kontrol et. Mac’te **Ayarlar → Telefonlar → Evden uzaktayken** bölümündeki VPN adresini ve bağlantı noktasını dene. |
-| Bağlanıyor, sonra kopuyor | Telefonda **Sınırsız pil kullanımı** izni ve modemdeki AP izolasyonu. |
-| Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Hiçbir şey olarak ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
+| Bağlanıyor, sonra kopuyor | Telefonda **Sınırsız pil kullanımı** izni; Xiaomi, Redmi ya da POCO'da AndroMac için **Otomatik başlatma**; modemdeki AP izolasyonu. |
+| Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Hiçbir şey olarak ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. Xiaomi, Redmi ya da POCO'da AndroMac için **Otomatik başlatma**ya izin ver. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
 | Telefon, Mac'in tanınmadığını söylüyor | Mac uygulamasını yeniden kurduysan normal: telefonda Mac'i unut ve yeniden eşleştir. Hiçbir şeyi yeniden kurmadıysan reddet. Yeniden kurulan bir telefon Mac'te yeni cihaz olarak görünür; eski kaydı Ayarlar → Telefonlar'dan unut. |
-| Anahtar Zinciri 1.x'ten güncelleyince soruyor | AndroMac anahtarını uygulamaya ait bir yere taşır ve eskisini bir kez okuması gerekir. **Her Zaman İzin Ver** de; sonraki güncellemeler sormaz. |
+| Anahtar Zinciri 1.x'ten güncelleyince soruyor | AndroMac anahtarını uygulamaya ait bir yere taşır ve eskisini bir kez okuması gerekir. **Her Zaman İzin Ver** de; bir sonraki güncellemede bir kez daha sorabilir. |
 | Telefonun panosu Mac'e kendiliğinden gelmiyor | [Yukarıda anlatılan](#telefonun-panosu-neden-isteniyor) Android sınırı. Mac panelini aç ya da telefonda AndroMac'i aç. **Diğer uygulamaların üzerinde göster** iznini verirsen dokunmadan çalışır. |
 | Mac'ten telefon sessize alınmıyor | Telefonda **Rahatsız Etmeyin erişimi** ver. |
-| Ekran yansıtma Kablosuz hata ayıklama istiyor | Telefon aynı Wi-Fi'dayken Geliştirici seçeneklerinde **Kablosuz hata ayıklama**'yı aç, ya da USB hata ayıklama açıkken kabloyla bağla. İlk seferde **Cihazı eşleme koduyla eşle** ekranındaki kodu panele yaz. |
+| Ekran yansıtma Kablosuz hata ayıklama istiyor | Telefon aynı Wi-Fi'dayken Geliştirici seçeneklerinde **Kablosuz hata ayıklama**'yı aç, ya da USB hata ayıklama açıkken kabloyla bağla. İlk seferde ve bir hafta kullanmadığında paneldeki QR kodunu okut. Samsung'da anahtar griyse **Otomatik Engelleyici**'yi kapat. |
+| Telefonun ekranı görünüyor ama tıklamalar işlemiyor (Xiaomi, Redmi, POCO) | Geliştirici seçeneklerinde **USB hata ayıklama (Güvenlik ayarları)**'nı aç ve telefonu yeniden başlat. |
 | Müzik çalarken Mac'te parça görünmüyor | Telefonda bildirim erişimini ver ve Medya anahtarının açık olduğuna bak. |
 
 Telefondaki **Bağlanamıyorum**, telefon eşleşmemişken bunların çoğunu senin için denetler.
+
+## AndroMac'i kaldırma
+
+Mac'te önce **Ayarlar → Gelişmiş → AndroMac'i sıfırla**'yı seç: geçmişleri, ayarları ve anahtarı siler. Sonra
+AndroMac'ten çık ve uygulamayı Çöp Sepeti'ne taşı ya da `brew uninstall --zap --cask andromac` komutunu çalıştır.
+Telefondaki uygulamayı diğerleri gibi kaldır.
 
 ## Eşleştirme ve güvenlik nasıl çalışır
 

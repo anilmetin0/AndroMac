@@ -113,7 +113,7 @@ AndroMac çok yakında Google Play'de de olacak.
 
 <a href="https://andromac.dev/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="AndroMac'in son APK'sını indirmek için tara"></a>
 
-İndirilen APK'yı aç ve Android sorarsa tarayıcından kuruluma izin ver.
+İndirilen APK'yı aç ve Android sorarsa tarayıcından kuruluma izin ver. Samsung telefon dosyayı kabul etmezse kurarken **Güvenlik ve gizlilik** altındaki **Otomatik Engelleyici**'yi kapat.
 [Obtainium](https://github.com/ImranR98/Obtainium) da [yayınlar](https://github.com/anilmetin0/AndroMac/releases/latest)
 sayfasından kurup güncelleyebilir. Ya da telefon adb ile bağlıyken Mac'ten kur:
 

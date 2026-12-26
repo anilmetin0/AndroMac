@@ -13,13 +13,14 @@ against it.
 - Android is the client. It browses with `NsdManager`.
 - For an already paired Mac, Android tries the optional manual IP or hostname first, then the
   last successful endpoint on the known LAN or when a VPN is active, then endpoints from
-  `mac_addresses` (§5). It retains these hints across failed attempts and checks the saved key on
+  `mac_addresses` (§5). After a knock it dials the address the knock came
+  from first, and it tries IPv4 before IPv6. It retains these hints across failed attempts and checks the saved key on
   every dial. A manual address without a port uses the last announced port, or the last
   successful port when no announcement is available. An IPv6 literal with a port uses brackets.
 - Bonjour remains available for initial pairing and as a fallback on the LAN. The first
   refusal from the cached endpoint can bring the browse forward, since the port may have changed.
   The browse stops after discovery and stays off while connected.
-- Knock: whenever the Mac's listener becomes ready and after a wake, it sends the ASCII payload
+- Knock: whenever the Mac's listener becomes ready, after a wake and after the Mac moved to another network, it sends the ASCII payload
   `andromac-knock` to UDP port 47391 at the last address of every paired phone that is
   disconnected. Android accepts this
   wake hint from site-local addresses, shared IPv4 space (100.64.0.0/10), and IPv6 ULA (fc00::/7).
@@ -443,9 +444,9 @@ phone (a broadcast and a settings observer, no polling). `ringer` is one of
 `normal|vibrate|silent`.
 `can_silence` reports whether the phone has Do Not Disturb access; without it Android refuses a
 silent ringer, so the Mac disables that button instead of sending a command that can only fail.
-`wireless_debugging` is Android's Wireless debugging switch (`Settings.Global.adb_wifi_enabled`,
-readable by any app). Screen mirroring needs it or a USB cable, and a Mac waiting for it continues
-once the phone reports it on. `streams` (optional) carries the ring, notification and alarm volume
+`wireless_debugging` is Android's Wireless debugging switch (`Settings.Global.adb_wifi_enabled`;
+from Android 17 QPR3 on it reads as off to every app). Screen mirroring needs it or a USB cable. A Mac waiting for it
+continues once the phone reports it on, and looks for it through adb as well. `streams` (optional) carries the ring, notification and alarm volume
 as `[level, max]`; the Mac's Sound module lists them under the media slider and ignores other
 names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Disturb is on, whatever
 turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `next_alarm` (optional, Unix seconds) is the next alarm any
@@ -468,8 +469,8 @@ the phone's own state instead of the last value it asked for. `volume` sets the 
 without Do Not Disturb access, and the fresh `system` then puts the Mac's slider back. `test_notification` posts a
 notification on the phone that travels back through the listener, which tests the whole
 mirroring chain end to end. `open_debugging` (phones with `debugging` in `caps`)
-opens Developer options at the Wireless debugging switch, or About phone while Developer options
-are still locked. It starts the screen directly with "Display over other apps" and posts a
+opens the phone's own page with the steps for it. A phone whose screen was shown before gets Developer options at the
+switch instead. It starts the page directly with "Display over other apps" and posts a
 notification that opens it otherwise. `dnd` turns the phone's Do Not Disturb on or off and is ignored without
 Do Not Disturb access. From Android 15 an app can only end what it turned on itself, so `"on":false` leaves
 the user's own Do Not Disturb and its schedules alone; the Mac sends it only to end what it started. It also
@@ -516,8 +517,8 @@ Apps on the full tier can also send a picture:
   `uri` with an `image/*` `type`, read only when the app lets the listener open it), then the large
   icon (`getLargeIcon`, usually the contact photo). The first two are `img_kind:"picture"`, scaled
   to at most 1024 px on the long edge; the large icon is `"avatar"`, at most 192 px.
-- JPEG at the best quality of 90, 80, 65 and 45 that fits; PNG only for a transparent image of at
-  most 96 KiB. At most 256 KiB encoded, and 96 KiB for a 1.x Mac, which takes no more; a picture that
+- JPEG at the best quality of 95, 90, 80, 65 and 45 that fits; PNG only for a transparent image of at
+  most 96 KiB. At most 512 KiB encoded, 128 KiB from away and 96 KiB for a 1.x Mac, which takes no more; a picture that
   fits at none of them is not sent.
 - It is sent only when it changed for that `id`. The phone keeps a digest of the scaled pixels per
   key. An identical re-post, a text-only update and the reconnect push carry no `img`, and the Mac
@@ -639,7 +640,7 @@ apps goes through scrcpy on a virtual display, not through this protocol.
 
 The receiver does not rely on the sender's truncation (clipboard 64 KiB) and enforces its own
 limits: frame 1 MiB; `app_icon` 512 KiB plus a PNG signature check; `notification` fields `id` ≤
-256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 256 KiB decoded with `img_kind`
+256, `app`/`pkg` ≤ 256; `launcher_apps` ≤ 2000 entries, a `pkg` that is not a package name is dropped; `title`/`text` ≤ 2 KiB; `notification.img` ≤ 512 KiB decoded with `img_kind`
 `picture` or `avatar`, a JPEG or PNG signature that ImageIO agrees with, at most 1024 px per side
 (checked before decoding), and re-encoded from its pixels so no metadata is kept (a picture that
 fails any check is dropped and the notification is still shown); `live` texts ≤ 200, `progress` within -1...100, `timer.ms` within 100 days, 8 per phone; `media` fields ≤ 200; `hello.name`
@@ -735,7 +736,7 @@ reports them. The Mac counts on from `position` by itself; the phone sends it ag
 pause, a seek or a new track, when the player is 1.5 s or more from where the Mac's count would be
 (§6.10). `seek` says whether the player can jump to a position.
 
-`art` (optional) is the track's cover: base64 JPEG, at most 640 px on the long side and as large as an `img` (96 KiB for a 1.x Mac),
+`art` (optional) is the track's cover: base64 JPEG, at most 1024 px on the long side and as large as an `img` (96 KiB for a 1.x Mac),
 from `METADATA_KEY_ART`, `ALBUM_ART` or `DISPLAY_ICON`. It goes once per track (package, title,
 artist and album) and again after a reconnect or after `active:false`; a message without it
 keeps the cover the Mac has for the same title, artist and `pkg`, and drops it for another
@@ -817,7 +818,7 @@ not announce it.
 `shuffle` and `repeat` (`off`, `all`, `one`) are read with the position and come together. A `media` command turns
 shuffle over and moves repeat to the next of the three; Spotify has no `one`.
 
-`art` is the cover, at most 640 pixels wide and 256 KiB as a JPEG. The Mac sends it once for each song and phone, and
+`art` is the cover, at most 1024 pixels wide and 512 KiB as a JPEG. The Mac sends it once for each song and phone, and
 a message without it means the cover the phone already has. Only Music gives its cover: Spotify's is an address on
 the internet, which AndroMac does not open.
 
@@ -988,8 +989,9 @@ Flow, sender S → receiver R:
 5. R checks the byte count and the hash, moves the temporary file into place, then answers
    `file_result` `ok:true`. On a mismatch it deletes the temporary file and answers
    `ok:false` with `reason:"hash_mismatch"` (or `write_error`).
-6. Either side may send `file_cancel` at any time. The other side stops, deletes any
-   temporary file and shows nothing further; the cancel is not acknowledged. If the session
+6. Either side may send `file_cancel` at any time. The other side stops and deletes any
+   temporary file. The cancel is not acknowledged. The phone then says that the transfer failed; the Mac
+   says so only when `reason` is neither `user` nor `declined`. If the session
    drops, the transfer is over: temporary files are deleted and nothing is resumed. Files the
    sender queued but has not started streaming stay queued and are offered again, from the
    start, on the next session with that peer.
@@ -1045,7 +1047,7 @@ These rules are part of the protocol, and both implementations must follow them:
    `notification_remove` is sent only for notifications that were sent earlier.
 7. App icons are sent once per package for their lifetime (`icon_request` / `app_icon`). A
    notification's picture (`img`) goes only for the full tier, only when it changed for that
-   notification, and never above 256 KiB.
+   notification, and never above 512 KiB.
 8. Sending a notification is delayed by 60 ms, and by 300 ms while it is being updated faster than
    that. Apps can update a notification several times per second (download percentage, a "typing"
    indicator). Repeats inside the window collapse into a single send, and anything deleted before the

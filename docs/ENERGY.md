@@ -40,7 +40,7 @@ Every design decision was made against the question "who wakes up, and how often
 | 23 | Turning the screen on triggers a dial only on the Mac’s known LAN, or anywhere with PROTOCOL §7 on. The cached address also gets tried with a VPN active. | `LinkService` screen receiver, `dial` |
 | 24 | Only a volume or Wireless debugging setting wakes `SystemBridge`, and a media update that only changes the position schedules nothing. | `SystemBridge.settingsWatcher`, `MediaBridge.callback` |
 | 25 | A replayed notification the Mac already shows is dropped on the Mac before the icon copy and the history write, so a reconnect costs the Mac almost nothing. The histories are written at most once a second. | `NotificationMirror.show`, `ClipboardHistory.record` |
-| 26 | A notification's picture goes only on the full tier, only when it changed, and never above 256 KiB. There is one picture per notification (the big picture, else the last chat photo, else the large icon), scaled to 1024 px (192 px for an avatar) and JPEG encoded on the relay thread before the send. The phone keeps a digest of the scaled pixels per key, so an identical re-post, a text-only update or a reconnect sends no picture again. The title-only and off tiers never send one. | `NotificationRelay.newPicture`, `NotificationImage.kt` |
+| 26 | A notification's picture goes only on the full tier, only when it changed, and never above 512 KiB (128 KiB from away). There is one picture per notification (the big picture, else the last chat photo, else the large icon), scaled to 1024 px (192 px for an avatar) and JPEG encoded on the relay thread before the send. The phone keeps a digest of the scaled pixels per key, so an identical re-post, a text-only update or a reconnect sends no picture again. The title-only and off tiers never send one. | `NotificationRelay.newPicture`, `NotificationImage.kt` |
 | 27 | SMS is read only when the Mac asks. The phone watches the SMS store only while the link is up and Messages is on, and a burst of changes becomes one `sms_changed` a second later. The Mac asks again only while its Messages page is open. | `SmsBridge.changed`, `Messages.changed` |
 | 27a | Recent calls and contacts are read only when the Calls page opens. The call log is observed only while the link is up and the switch is on; contacts are not observed. | `CallBridge`, `PhoneCalls.changed` |
 | 28 | Bluetooth calls hold one hands-free link to the selected phone while the feature is on; it is idle between calls and nothing polls it. With the feature off no link is opened. | `BluetoothCalls.bootstrap` |
@@ -63,7 +63,8 @@ Every design decision was made against the question "who wakes up, and how often
   only while at least one phone is connected, automatic sending is on, and the display is awake
   and unlocked, so a MacBook on battery is not woken for a clipboard nobody can change. One
   poller feeds every phone, so a second device costs no extra polling. The ping timer carries
-  15 s of tolerance too. As a result, clipboard history only accumulates while a phone is
+  15 s of tolerance too. A copy sent by itself is followed by one ping, so that one a dead connection swallowed
+  goes out again, and after a change of network the Mac asks each phone once whether it is still there. As a result, clipboard history only accumulates while a phone is
   connected, which is the price of not polling when idle.
 - The Mac has the server role, so the phone holds no listening socket.
 
