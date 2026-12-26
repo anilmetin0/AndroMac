@@ -26,8 +26,8 @@ Without Homebrew, download `AndroMac-<version>-macOS.dmg`, open it and drag `And
 
 On first launch:
 
-1. If you used AndroMac 1.x on this Mac, answer **Always Allow** to the Keychain prompt. If you
-   decline, the app still runs and the panel tells you it is using a temporary key.
+1. If you used AndroMac 1.x on this Mac, enter your Mac's password at the Keychain prompt and choose
+   **Always Allow**. If you decline, phones cannot connect until you restart AndroMac and allow it.
 2. Answer **Allow** to the Local Network prompt. Without it the phone cannot find the Mac.
    The [welcome window](#first-launch) asks for it too.
 3. AndroMac lives in the menu bar, not the Dock. Click its icon, a phone in front of a Mac, to open the panel.
@@ -41,6 +41,11 @@ On the phone, open the [releases page](https://github.com/anilmetin0/AndroMac/re
 tap `AndroMac-<version>-android.apk`, and allow installs from your browser when Android asks.
 Google Play Protect may warn about the file, because an app from outside Google Play that can read
 notifications and texts is rare. Go on only if the file came from this repository or its site.
+If a Samsung refuses the file, turn off **Auto Blocker** in its **Settings → Security and privacy**, install,
+then turn it on again.
+
+The Google Play version leaves out messages, call history, automatic copies, **Display over other apps** and
+updates inside the app. For those, install the version from the site over it; the pairing stays.
 
 From a Mac, with the phone connected over adb and [GitHub CLI](https://cli.github.com) installed:
 
@@ -69,7 +74,7 @@ Then open AndroMac. The [setup](#first-launch) walks you through the permissions
      you tapping a notification first.
 2. On Android 13 and later the notification access switch is greyed out for apps installed from a
    file. Try it once, then go to **Settings → Apps → AndroMac → ⋮ → Allow restricted settings**
-   and try again.
+   and try again. If there is no ⋮, open that page from the phone's Settings yourself.
 
 [Obtainium](https://github.com/ImranR98/Obtainium) can install and update the APK from the
 releases page. Add `https://github.com/anilmetin0/AndroMac` as an app, or open
@@ -312,15 +317,24 @@ through. This uses [scrcpy](https://github.com/Genymobile/scrcpy), which comes w
 with adb. It runs over Android's debugging connection, so you need to turn on one setting on the
 phone yourself:
 
-1. On the phone, unlock Developer options by tapping **Build number** seven times, then turn on
-   **Wireless debugging**. A USB cable with USB debugging on works too.
-2. Press the mirror button on the phone's card in the Mac panel. The first time, the panel asks
-   for a pairing code. On the phone open Wireless debugging, then **Pair device with pairing
-   code**, and type the six digits into the panel. You do this once per Mac.
-3. The phone's screen opens in a window. Close the window to stop.
+1. Press **Screen** on the phone's card in the Mac panel, then **Open on phone**. The phone shows the
+   next steps, and a tap on each opens the right page.
+2. Unlock Developer options: tap **Build number** seven times under **About phone**. On a Samsung it is
+   under **Software information**; on a Xiaomi, Redmi or POCO tap **OS version** instead.
+3. Turn on **Wireless debugging** and tick **Always allow on this network**. The Mac notices it by itself
+   and shows a QR code.
+4. In Wireless debugging tap **Pair device with QR code** and point the phone at the Mac. With **Use a code
+   instead** you type the six digits of **Pair device with pairing code**.
 
-While Wireless debugging is off the panel says so, and **Open on phone** opens that setting on
-the phone. Once it is on, the Mac continues by itself. It starts in **Full**: the phone's own resolution, every frame its display draws (up to 120 per second), 32 Mb/s and H.265 where the phone has it. AndroMac measures the Wi-Fi first and sends less when it cannot carry that. If the picture still stutters, use a 5 GHz network or a USB cable, choose **Automatic** or a lighter preset, or enter a long edge and bit rate under **Custom values**, in **Settings → Screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
+The phone's screen then opens in a window. Close the window to stop. A USB cable with USB debugging on
+works too, and so does a phone with Android 10, which has no Wireless debugging.
+
+From then on the button opens the screen at once. On Android 17 Wireless debugging comes back by itself on a
+network you ticked; on older versions you may have to turn it on again after a restart. A computer that has not
+connected for a week is forgotten by the phone, and the Mac shows the code again. Is the switch grey on a
+Samsung? Turn off **Auto Blocker** under **Security and privacy** while you set it up.
+
+It starts in **Full**: the phone's own resolution, every frame its display draws (up to 120 per second), 32 Mb/s and H.265 where the phone has it. AndroMac measures the Wi-Fi first and sends less when it cannot carry that. If the picture still stutters, use a 5 GHz network or a USB cable, choose **Automatic** or a lighter preset, or enter a long edge and bit rate under **Custom values**, in **Settings → Screen & control → Screen mirroring**. Start mirroring to see the phone’s frame rates and codecs. You can also choose an audio source, turn off the phone display, keep it awake while charging and keep the window on top.
 
 Right-click the mirror button in the panel to change settings while mirroring. Active sessions briefly restart after the last change. Hold left ⌥ and press G for actual size, W to remove black borders, R to rotate the phone or F for full screen.
 
@@ -345,19 +359,22 @@ This uses the same connection and quality settings as screen mirroring, so Wirel
 be on. The first window plays the phone's sound and the next ones are silent. Some apps, such as
 banking or video apps, do not allow it and show a black window or open on the phone instead.
 
-After a long break AndroMac asks for Touch ID or your Mac's password before it opens the phone's
+While the phone is locked, neither its screen nor an app opens. The phone lights up and the Mac waits;
+once you unlock the phone, the window opens by itself.
+
+After a long break AndroMac asks once for Touch ID or your Mac's password before it opens the phone's
 screen or an app: when you have unlocked neither this Mac nor the phone for four hours, or only one
-of them. **Settings → Screen & control → Ask for Touch ID or password** makes that every time or never; asking less often
+of them. A phone you have unlocked within the last minute needs no Touch ID. **Settings → Screen & control → Ask for Touch ID or password** makes that every time or never; asking less often
 takes Touch ID too. So does playing the phone's microphone here. It keeps
 people who share your Mac out of the phone's screen; it does not close Wireless debugging itself.
 
-A phone app opens in its own window even while the phone is locked: Android gives a computer you allowed
-to debug the phone a display of its own, without the lock screen. The phone's own screen, shown here,
-stays locked until you unlock it on the phone. If others use your Mac, choose **Every time**.
+#### Keep the phone open near the Mac
 
 To unlock the phone less often at your desk, use Android's own **Extend Unlock**: search for it in the phone's
 settings, choose **Trusted devices** and pick your Mac, which has to be paired over Bluetooth. Once you have
 unlocked the phone it stays open near the Mac, for up to four hours. Android lets no app open a locked phone.
+
+#### When you are done
 
 Wireless debugging lets any computer the phone has trusted before control it, so turn it off when
 you are done. A build from source without the bundled copy uses `brew install scrcpy`. What is
@@ -437,7 +454,7 @@ it by opening an invisible screen for a moment. It also sends the clipboard when
 AndroMac on the phone.
 
 That invisible screen needs **Display over other apps** on the phone. Without it the phone shows a
-notification with a "Send clipboard" button instead, and the tile and the share sheet still work.
+notification with a "Send clipboard" button instead, until you have left it unanswered three times; the tile and the share sheet still work.
 
 With **Send copies automatically** on, a copy goes to the Mac by itself, in about a tenth of a second,
 and neither the invisible screen nor that permission is needed.
@@ -530,16 +547,23 @@ Enable full charge alerts in **Phones → Battery**. Connecting an already full 
 |---|---|
 | The phone does not find the Mac | AndroMac is open on the Mac. Both devices are on the same Wi-Fi, not a guest network or one with client isolation. The Mac has the Local Network permission (Settings → Privacy & permissions). On Android 17 and later, the phone has Local network access. |
 | It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Phones → Away from home**. |
-| It connects, then drops | **Unrestricted battery** on the phone, and AP isolation on the router. |
-| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Nothing. Silent notifications are not sent by default. If macOS notifications are off for AndroMac, the panel tells you. |
+| It connects, then drops | **Unrestricted battery** on the phone, **Autostart** for AndroMac on a Xiaomi, Redmi or POCO, and AP isolation on the router. |
+| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Nothing. Silent notifications are not sent by default. On a Xiaomi, Redmi or POCO, allow **Autostart** for AndroMac. If macOS notifications are off for AndroMac, the panel tells you. |
 | The phone says the Mac is not recognized | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Phones. |
-| The Keychain asks after the update from 1.x | AndroMac moves its key to a place that belongs to the app and needs the old one once. Answer **Always Allow**; later updates do not ask. |
+| The Keychain asks after the update from 1.x | AndroMac moves its key to a place that belongs to the app and needs the old one once. Answer **Always Allow**; it can ask once more at the next update. |
 | The phone's clipboard does not reach the Mac by itself | That is the Android limit [described above](#why-the-phone-clipboard-is-fetched). Open the Mac panel, or open AndroMac on the phone. Granting **Display over other apps** makes it work without a tap. |
 | Silencing the phone from the Mac does nothing | Grant **Do Not Disturb access** on the phone. |
-| Screen mirroring asks for Wireless debugging | Turn on **Wireless debugging** in Developer options with the phone on the same Wi-Fi, or connect a USB cable with USB debugging on. The first time, type the code from **Pair device with pairing code** into the panel. |
+| Screen mirroring asks for Wireless debugging | Turn on **Wireless debugging** in Developer options with the phone on the same Wi-Fi, or connect a USB cable with USB debugging on. The first time, and after a week without use, scan the QR code the panel shows. On a Samsung with a grey switch, turn off **Auto Blocker**. |
+| The phone's screen shows, but clicks do nothing (Xiaomi, Redmi, POCO) | Turn on **USB debugging (Security settings)** in Developer options and restart the phone. |
 | No track shows on the Mac while music plays | Grant notification access on the phone, and check that the Media switch is on. |
 
 **I can't connect** on the phone checks most of these for you while the phone is unpaired.
+
+## Remove AndroMac
+
+On the Mac, choose **Settings → Advanced → Reset AndroMac** first: it erases the histories, the settings and the
+key. Then quit AndroMac and move it to the Trash, or run `brew uninstall --zap --cask andromac`. Uninstall the
+phone app like any other.
 
 ## How pairing and security work
 

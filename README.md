@@ -112,7 +112,7 @@ AndroMac is coming to Google Play soon.
 
 <a href="https://andromac.dev/apk/"><img src="docs/images/qr-apk.svg" width="180" height="180" alt="Scan to download the latest AndroMac APK"></a>
 
-Open the downloaded APK and allow installs from your browser if Android asks.
+Open the downloaded APK and allow installs from your browser if Android asks. If a Samsung refuses the file, turn off **Auto Blocker** under **Security and privacy** while you install it.
 [Obtainium](https://github.com/ImranR98/Obtainium) can also install and update it from
 [releases](https://github.com/anilmetin0/AndroMac/releases/latest). Or install it from a Mac with the phone connected over adb:
 
