@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -560,6 +561,8 @@ class HomeActivity : ComponentActivity() {
         val mac = Link.macVersion ?: return null
         val me = currentVersion()
         if (mac.major == me.major && mac.minor == me.minor && mac.patch == me.patch) return null
+        // Google Play has a new version days after the Mac at times, and brings it by itself.
+        if (BuildConfig.FROM_PLAY && !macIsOlder(mac)) return null
         return getString(if (macIsOlder(mac)) R.string.version_mismatch_mac else R.string.version_mismatch_phone)
     }
 

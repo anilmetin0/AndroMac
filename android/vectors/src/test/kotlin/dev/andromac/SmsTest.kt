@@ -203,9 +203,11 @@ class SmsTest {
         assertFalse(Protocol.smsSent("7c1e", true).has("reason"))
         assertEquals("no_service", Protocol.smsSent("7c1e", false, Sms.REASON_NO_SERVICE).getString("reason"))
         assertEquals("sms_changed", Protocol.smsChanged().getString("t"))
-        fun caps(texts: Boolean) =
-            Protocol.hello("p", "1.0.0", Protocol.Device("samsung", "SM-S926B", "17", "2026-12-05"), true, 0, false, texts).getJSONArray("caps").toList()
-        assertEquals(listOf<Any>("sms", "calls"), caps(texts = true) - caps(texts = false).toSet())      // Google Play's build has neither
+        fun hello(play: Boolean) = Protocol.hello("p", "1.0.0", Protocol.Device("samsung", "SM-S926B", "17", "2026-12-05"), true, 0, false, play)
+        fun caps(play: Boolean) = hello(play).getJSONArray("caps").toList()
+        assertEquals(listOf<Any>("sms", "calls"), caps(play = false) - caps(play = true).toSet())      // Google Play's build has neither
+        assertEquals("play", hello(play = true).getString("store"))
+        assertFalse(hello(play = false).has("store"))
         // A maker that already heads the model is not said twice.
         assertEquals("Samsung SM-S926B", Protocol.Device("samsung", "SM-S926B", "17", "").json().getString("model"))
         assertEquals("[\"#0A2B3C\"]", Protocol.Device("a", "b", "17", "", listOf(0xFF0A2B3C.toInt())).json().getJSONArray("colors").toString())

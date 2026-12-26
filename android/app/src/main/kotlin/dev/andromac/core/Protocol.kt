@@ -114,7 +114,7 @@ object Protocol {
     fun readSecret(hello: JSONObject): ByteArray? =
         runCatching { Base64.decode(hello.optString("secret")) }.getOrNull()?.takeIf { it.size == 32 }
 
-    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean, texts: Boolean) = JSONObject()
+    fun hello(name: String, app: String, device: Device, autoConnect: Boolean, autoConnectChanged: Long, connect: Boolean, play: Boolean) = JSONObject()
         .put("t", T_HELLO)
         .put("name", name)
         .put("platform", "android")
@@ -123,12 +123,14 @@ object Protocol {
         .put("device", device.json())
         .put("auto_connect", JSONObject().put("on", autoConnect).put("ts", autoConnectChanged))
         .apply { if (connect) put("connect", true) }
+        // Google Play updates that copy by itself, often days after GitHub has the version.
+        .apply { if (play) put("store", "play") }
         .put(
             "caps",
             JSONArray(
                 listOfNotNull(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms".takeIf { texts }, "calls".takeIf { texts }, "apps", "live", "disconnect",
+                    "debugging", "bt_pair", "sms".takeUnless { play }, "calls".takeUnless { play }, "apps", "live", "disconnect",
                 )
             ),
         )

@@ -172,6 +172,8 @@ final class AppState: ObservableObject {
         var caps: Set<String> = []
         /// The AndroMac version the phone runs, from its hello; nil from a phone too old to say.
         var appVersion: AppVersion?
+        /// Google Play updates that phone's copy, in its own time.
+        var fromPlay = false
         var lastClipboard: String = ""
         let controls = Controls()
         /// The IPv4 address the session came from. Screen mirroring finds the phone in adb by it.

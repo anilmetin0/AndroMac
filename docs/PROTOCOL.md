@@ -280,7 +280,9 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 ```
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
-says which side is behind and offers to update it; a side that lacks `app` is not compared.
+says which side is behind and offers to update it; a side that lacks `app` is not compared. A phone
+whose copy comes from Google Play adds `"store":"play"`. A version can reach Google Play days after
+GitHub, and arrives there by itself, so nobody is told that such a phone is behind.
 
 The Mac adds `"handshake":4`, the newest handshake it can do (§2).
 
