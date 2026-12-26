@@ -665,14 +665,3 @@ jobs:
         if: failure() && steps.upload.outcome == 'skipped'
         run: |
           printf '### Google Play\n\nNot on Google Play: the job stopped before the upload, see its log.\n' >> "$GITHUB_STEP_SUMMARY"
-
-  # The website serves the stable DMG and APK itself, so it is redeployed with each one.
-  pages:
-    name: Website
-    if: needs.version.outputs.channel == 'stable'
-    needs: [version, release]
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/pages.yml

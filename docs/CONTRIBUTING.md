@@ -256,8 +256,6 @@ scripts/
   workflows/build.yml              verify, test, build both apps, publish the release, on Google Play too
   workflows/codeql.yml             CodeQL on the workflow files
   workflows/updates.yml            weekly: opens a pull request when scrcpy or iroh has a new release
-  workflows/pages.yml              publishes the website from the landing branch, with the newest
-                                   stable downloads and its numbers
   workflows/dependabot.yml         merges a minor or patch update of the Android build once the owner approved it and every check passed
   workflows/dependencies.yml       tells GitHub which libraries the APK ships, for security alerts
   workflows/retry.yml              starts a build again when GitHub had no Mac for it

@@ -12,7 +12,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
 </p>
-<p align="center">Android telefonun ve Mac’in, tek ekosistem: aramaları ve mesajları Mac’inden yanıtla, dosya gönder, birinde kopyaladığını öbürüne yapıştır.</p>
+<p align="center"><b>Android telefonunu Mac’inle eşitle.</b><br>
+Bildirimler, SMS ve aramalar, pano, dosyalar, müzik ve Canlı Etkinlikler, kendi Wi-Fi ağın üzerinden.<br>
+Ücretsiz, açık kaynak ve iki cihazda da yerel uygulama.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -74,7 +76,8 @@ Ayrıca:
 - **Cihazlar ve araç takımları:** Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan ya da araç takımından izle, bulamadığın telefonu çaldır.
 
 Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, aralarındaki her şey uçtan uca
-şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır.
+şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır. Mac uygulaması Swift ile yazıldı, menü
+çubuğunda beklerken yaklaşık 40 MB bellek kullanır.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 
@@ -153,8 +156,8 @@ değişiklik kuralları [CONTRIBUTING.md](docs/CONTRIBUTING.md)'de.
 | [`licenses/`](licenses) | iki uygulamanın içinde gelenler ve lisans metinleri |
 | [`Casks/`](Casks) | Homebrew paketleri |
 
-[Düzenin tamamı](docs/CONTRIBUTING.md#repository-layout) her parçayı anlatır. Web sitesi
-[`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) dalında.
+[Düzenin tamamı](docs/CONTRIBUTING.md#repository-layout) her parçayı anlatır. Son 1.x
+sürümünün kodu [`1.x`](https://github.com/anilmetin0/AndroMac/tree/1.x) dalında.
 
 ## Diller
 
