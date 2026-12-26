@@ -71,9 +71,9 @@ public enum VerificationCode {
         return "\\b((\(turkish)|qr|bar|pnr)\\s?kod\\w*|(\(english))[-\\s]?codes?)\\b"
     }()
     /// What follows an amount. The lira's code only in capitals: "4821 try again" is no amount.
-    private static let unit = #"^\s?([₺€$£%]|((?-i:TRY)|tl|usd|eur|gbp|lira|dolar|euro|dollars?|pounds?|puan|points?|adet|ki[şs]i|people|g[üu]n|days?|saat(?!\s[0-9])|hours?|km|kg|gb|mb)\b)"#
+    private static let unit = #"^\s?([₺€$£%]|((?-i:TRY)|tl|usd|eur|gbp|lira|dolar|euro|dollars?|pounds?|puan|points?|adet|ki[şs]i|people|users?|kullan[iİı]c[iİı]|takip[çc]i|followers?|views?|izlenme|g[üu]n|days?|saat(?!\s[0-9])|hours?|km|kg|gb|mb)\b)"#
     /// Digits that name something else: "card ending in 1234", "Order 7731920", "sonu 1234 olan kart".
-    private static let nameBefore = #"(?i)\b(ending(\s(in|with))?|order|invoice|sipari[şs]|fatura|son[uU]|son\s(4|d[öo]rt)\shanesi)(\s(no|number|numaras\w*))?\W{1,3}$"#
+    private static let nameBefore = #"(?i)\b(ending(\s(in|with))?|order|invoice|ticket|issue|case|bug|build|version|port|talep|s[üu]r[üu]m|sipari[şs]|fatura|son[uU]|son\s(4|d[öo]rt)\shanesi)(\s(no|number|numaras\w*))?\W{1,3}$"#
     /// "1234 nolu kartınız", "1234 ile biten kartınız", "3340 numarasını ara".
     private static let nameAfter = #"(?i)^\s?(no['’]?lu|numaral[ıiI]|ile\s(biten|sonlanan)|numaras[iİı]n(a|[iİı]\s+ara\w*))\b"#
     /// Where a word with a digit in it ("SAVE20") is money off.
@@ -86,6 +86,18 @@ public enum VerificationCode {
     private static let saidToBe = #"(?i)^\s+(is\s+your\s(\S+\s){0,3}|for\s.+(\s+is\s+|:\s*))$"#
     /// "2045 Acme giriş kodunuz".
     private static let yours = #"(?i)n[uüiİı]z$"#
+
+    /// The shape of a product, a standard or a size: "AVX-512", "SHA256", "ISO-27001", "i7-12700K", "x86-64",
+    /// "1080p", "512GB". Mail about computers is full of them, and of the word "code".
+    private static let namedThing = #"^([A-Za-z]{2,}-?[0-9]+[A-Za-z]{0,2}|[A-Za-z][0-9]{1,2}-[0-9]+[A-Za-z]{0,2}|[0-9]{2,4}-?[A-Za-z]{1,3})$"#
+    /// "Your code is AB1234", "code: AB1234", "kodunuzu girin: AB1234": what stands between the two.
+    private static let announces = #"(?i)^(\s+(is|gir\w*|yaz\w*|kullan\w*))?(\s*[:=]\s*|\s+)["'“‘(\[]?$"#
+    /// "your code AB1234", "use code AB1234": what stands before the word.
+    private static let asksFor = #"(?i)\b(your|use|enter)\s+(\S+\s+){0,2}$"#
+    /// "AB1234 giriş kodunuz", not "AVX-512 ile kodunuz".
+    private static let few = #"(?i)^\s+((?!ile\b|i[çc]in\b|with\b|for\b)\S+\s+){0,3}$"#
+    /// "AB1234 kodunu kullan".
+    private static let asked = #"(?i)^\s+\S+\s+(gir|yaz|kullan)"#
 
     /// AOSP reads at most this much of a notification.
     private static let maxLength = 600
@@ -142,8 +154,17 @@ public enum VerificationCode {
                 if has(rest, "(?i)" + unit) || has(rest, nameAfter) || has(ns.substring(to: range.location), nameBefore) { return }
                 if fourDigits, rest.hasPrefix(":") { return }       // "2027: ..." is a heading
             } else if candidate.filter(\.isLetter).count > 2, has(text, offer) { return }
+            let thing = has(candidate, namedThing)
             let found = words.contains { word, names in
                 guard let between = between(word, range, in: ns) else { return false }
+                if thing {
+                    // A word near it says nothing here: the text has to call it the code.
+                    guard names else { return false }
+                    let owned = has(ns.substring(with: word), yours)
+                    if word.location > range.location { return has(between, saidToBe) || (owned && has(between, few)) || has(rest, asked) && between.utf16.count == 1 }
+                    if has(between, saidToBe) { return true }
+                    return has(between, announces) && (owned || between.utf16.count > 1 || has(ns.substring(to: word.location), asksFor))
+                }
                 guard fourDigits else { return true }
                 let gap = between.utf16.count, number = has(between, calledNumber)
                 guard number || names || (gap <= 20 && has(rest, usedAsNumber)) else { return gap <= 6 && !year }

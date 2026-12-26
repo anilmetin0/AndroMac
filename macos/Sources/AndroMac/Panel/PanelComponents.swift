@@ -1050,10 +1050,15 @@ struct NotificationRow: View {
                         ZStack(alignment: .topLeading) {
                             if !open {
                                 // In the label's own colour, as a Notification Center banner's text.
-                                Text(Self.foldedText(entry))
-                                    .font(Theme.Font.body)
-                                    .lineLimit(2)
-                                    .truncationMode(.tail)
+                                // The code beside the text only: the title and the time keep their whole line.
+                                HStack(spacing: Theme.Space.small) {
+                                    Text(Self.foldedText(entry))
+                                        .font(Theme.Font.body)
+                                        .lineLimit(2)
+                                        .truncationMode(.tail)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    if let code { copyCode(code) }
+                                }
                                     // The two texts are never read through each other.
                                     .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.05)), removal: .identity))
                             } else if !Self.bodyText(entry).isEmpty {
@@ -1066,7 +1071,6 @@ struct NotificationRow: View {
                 }
                 .rowActivation { if stacked > 0 { onOpenStack() } else { onToggle() } }
                 .accessibilityHint(open ? Text("Folds the notification") : Text("Shows the whole notification"))
-                if !open, let code { copyCode(code).transition(.opacity) }
                 if entry.image != nil, !(open && large) { Color.clear.frame(width: Self.pictureSize, height: Self.pictureSize) }
             }
             if open {
@@ -1218,7 +1222,7 @@ struct NotificationRow: View {
     /// The code itself on a small button: readable without opening anything, one click
     /// saves retyping it. Fixed at its own size, so the text column is what gives way.
     private func copyCode(_ code: String) -> some View {
-        CodeCopyPill(code: code, copied: copied == code) { put(code) }
+        CodeCopyPill(code: code, copied: copied == code) { put(code) }.controlSize(.small)
     }
 
     /// Put it on the Mac clipboard WITHOUT sending it back to the phone.
