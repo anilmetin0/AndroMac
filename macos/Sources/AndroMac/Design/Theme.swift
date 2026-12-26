@@ -67,7 +67,6 @@ enum Theme {
         static let sectionTitle: CGFloat = 24
         /// The icon square beside a section title or a sidebar label.
         static let sectionIcon: CGFloat = 20
-        static let panelIcon: CGFloat = 26
         static let headerIcon: CGFloat = 34
         static let statusDot: CGFloat = 8
         /// A capsule control: a chip, "Show more".

@@ -698,6 +698,7 @@ actor Server {
         await MainActor.run {
             AppState.shared.connected(deviceID, name: name, host: address, remote: remote)
             LinkStats.shared.sessionStarted(deviceID)
+            NotificationHistory.shared.connected(deviceID)
         }
 
         var hello: [String: Any] = [

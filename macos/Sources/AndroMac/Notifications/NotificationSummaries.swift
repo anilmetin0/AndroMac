@@ -57,6 +57,7 @@ final class NotificationSummaries: ObservableObject {
         let work = Task {
             await before?.value
             guard !Task.isCancelled, let line = await Self.write(app: stack.top.app, input).flatMap(SummaryInput.sentence), on else { return }
+            made = made.filter { !$0.key.hasPrefix(stack.id + "/") }
             made[key] = line
         }
         last = work
