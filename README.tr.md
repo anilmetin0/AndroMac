@@ -199,6 +199,7 @@ Kotlin, Bouncy Castle ve iroh kitaplıklarını içerir. Hepsi kaynaklarıyla bi
 - Bir hata mı buldun? İki uygulamadan birinde **Sorun bildir**'i seç. Kişisel bilgi
   içermeyen bir rapor kaydeder ve GitHub'daki formu açar. Adımlar
   [CONTRIBUTING.md](docs/CONTRIBUTING.md#reporting-a-bug)'de.
+- Sorunun mu var? [Discussions](https://github.com/anilmetin0/AndroMac/discussions/categories/q-a)'ta sor, Türkçe yazabilirsin.
 - Başka bir dil mi biliyorsun? [TRANSLATING.md](docs/TRANSLATING.md)'ye bak.
 - Bir fikrin mi var? Özellik isteği formunu kullan. Projeye neyin uyduğu
   [CONTRIBUTING.md](docs/CONTRIBUTING.md)'de anlatılıyor.

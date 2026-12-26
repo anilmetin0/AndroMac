@@ -1,7 +1,8 @@
 # Contributing
 
 AndroMac is a small project with a narrow scope and a few fixed rules. This page covers reporting
-a bug, suggesting a feature, and sending a change.
+a bug, suggesting a feature, and sending a change. For a question, use
+[Discussions](https://github.com/anilmetin0/AndroMac/discussions/categories/q-a).
 
 The repository language is English: code, comments, commit messages, issues and documentation.
 Turkish exists as a translation, in `README.tr.md`, `docs/GUIDE.tr.md`, `CHANGELOG.tr.md` and
@@ -47,8 +48,13 @@ polling or a wakelock on the phone will not fit. To talk an idea through first, 
 7. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org): `feat:`,
    `fix:`, `docs:`, `ci:`, `build:`, `refactor:`, `perf:` or `chore:`, with an optional scope
    such as `fix(macos):`.
-8. Open a pull request against `main` and fill in the template. CI must be green before it is
-   merged.
+8. Open a pull request against `main` and fill in the template. For a large change, open an issue first,
+   so that nobody writes code that does not fit.
+
+What happens next: CI builds and tests both apps, CodeRabbit leaves an automatic review, and the
+maintainer reads the change and merges it once CI is green. The pull request becomes one commit with its
+title as the message, so write the title as a Conventional Commit too. This is a spare-time project; if
+you hear nothing for two weeks, leave a comment.
 
 After the merge, the push to `main` publishes a nightly build. A stable release is published only
 when `VERSION` is raised; [docs/RELEASING.md](RELEASING.md) describes the pipeline.
@@ -95,10 +101,9 @@ android/gradlew -p android :app:installDebug              # phone attached over 
 `android/gradlew -p android :app:assembleDebug` builds the APK without installing it.
 `macos/build.sh debug` builds the unoptimized macOS binary.
 
-Keep tests and screenshots headless. Skip the manual launch above. Run the built executable
-with a temporary HOME, ANDROMAC_DEMO=1 and ANDROMAC_DEMO_OUTPUT pointing to a PNG.
-It renders the panel offscreen and exits. Set ANDROMAC_DEMO_TAB=settings for the main view.
-Never activate the app or order a test window onscreen.
+For a screenshot with made-up data, run the built executable with a temporary `HOME`, `ANDROMAC_DEMO=1`
+and `ANDROMAC_DEMO_OUTPUT` set to a PNG path. It draws the panel without opening a window and exits.
+`ANDROMAC_DEMO_TAB=settings` draws the window instead.
 
 Unit tests live next to the pure logic they cover and run without a device:
 
@@ -202,9 +207,8 @@ updates the percentages.
 
 ## Releases and the Homebrew cask
 
-[docs/RELEASING.md](RELEASING.md) is the release checklist. To release, rename `## Unreleased`
-in both changelogs to the version, set it in `VERSION` and `Casks/andromac.rb`, and push. CI fails
-when the cask and `VERSION` disagree, and anything in `Casks/` must pass `brew style Casks/*.rb`.
+Only the maintainer releases, with the checklist in [docs/RELEASING.md](RELEASING.md). The cask follows
+after the release, through `scripts/pin-cask.sh`. Anything in `Casks/` must pass `brew style Casks/*.rb`.
 
 ## What fits AndroMac
 
@@ -221,7 +225,7 @@ README.md, README.tr.md            the short front page
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads both
 LICENSE, NOTICE                    GNU GPL v3 from 2.0.0 on, the copyright and the terms added under section 7
 VERSION                            the released version; raising it publishes the next stable release
-Casks/                             the Homebrew casks: andromac.rb follows VERSION, andromac@nightly.rb the nightly
+Casks/                             the Homebrew casks: andromac.rb the latest stable release, andromac@nightly.rb the nightly
 
 docs/
   GUIDE.md, GUIDE.tr.md            the user guide: install, pairing, features, settings, trust model
