@@ -178,6 +178,9 @@
     <string name="theme_dark">Dark</string>
     <string name="settings_icon">App icon</string>
     <string name="icon_navy">Navy</string>
+    <string name="icon_teal">Teal</string>
+    <string name="icon_forest">Forest</string>
+    <string name="icon_sunset">Sunset</string>
     <string name="icon_graphite">Graphite</string>
     <string name="icon_light">Light</string>
     <string name="settings_icon_note">Changes when you leave AndroMac. You may need to add its home screen shortcut again</string>

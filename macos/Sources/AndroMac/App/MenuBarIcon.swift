@@ -17,9 +17,9 @@ enum MenuBarIcon {
 
     static let off = image(fill: 0, slashed: true)
     /// From an empty phone, waiting for one, to a full one.
-    static let phone = [0, 2, 4, 6, 8, 10].map { image(fill: $0) }
+    static let phone = (0...10).map { image(fill: CGFloat($0)) }
     /// The same with a bolt on the phone, as macOS marks its own battery while it charges.
-    static let charging = [0, 2, 4, 6, 8, 10].map { image(fill: $0, bolt: true) }
+    static let charging = (0...10).map { image(fill: CGFloat($0), bolt: true) }
     static var full: Int { phone.count - 1 }
 
     /// How full the phone is drawn for a battery level; one that is there is never drawn empty.
@@ -47,43 +47,53 @@ enum MenuBarIcon {
                 context.clip(using: .evenOdd)
             }
 
-            // Solid, as macOS draws its own battery: full strength up to the level, faint above it.
-            // An outline with a bar inside left both too thin to read at this size.
+            // The Mac, and around the phone in front of it a gap of 1.5, as in the app icon.
             let phone = NSRect(x: 14.5, y: 5, width: 6.5, height: 10)
+            let screen = NSBezierPath()
+            // Beside the slash only whole strokes are left, no crumbs of them.
+            screen.move(to: slashed ? NSPoint(x: 2.25, y: 10) : NSPoint(x: phone.midX, y: 11.25))
+            if !slashed { screen.appendArc(from: NSPoint(x: 2.25, y: 11.25), to: NSPoint(x: 2.25, y: 1.25), radius: 2) }
+            screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 17, y: 1.25), radius: 2)
+            if !slashed { screen.appendArc(from: NSPoint(x: 17, y: 1.25), to: NSPoint(x: 17, y: phone.midY), radius: 1.75) }
+            if !slashed { screen.line(to: NSPoint(x: 17, y: phone.midY)) }
+            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 14.25))
+            screen.line(to: NSPoint(x: phone.midX, y: 14.25))
+            screen.lineWidth = 1.5
+            screen.lineCapStyle = .round
+            screen.stroke()
+            // Straight at the bottom: following the phone's corner there, the base ended in a point.
+            let gap = UnevenRoundedRectangle(cornerRadii: .init(topLeading: 3.25, topTrailing: 3.25), style: .continuous)
+            context.setBlendMode(.clear)
+            context.addPath(gap.path(in: CGRect(x: phone.minX - 1.5, y: phone.minY - 1.5, width: phone.width + 3, height: phone.height + 3)).cgPath)
+            context.fillPath()
+            context.setBlendMode(.normal)
+
+            // A framed screen as in the app icon, solid up to the level and faint above it. The level touches
+            // the frame: with a gap between them both were too thin to read at this size.
             let body = NSBezierPath(cgPath: RoundedRectangle(cornerRadius: 1.75, style: .continuous).path(in: phone).cgPath)
-            NSColor.black.withAlphaComponent(0.4).setFill()
+            NSColor.black.withAlphaComponent(0.3).setFill()
             body.fill()
             NSGraphicsContext.saveGraphicsState()
             body.addClip()
             NSColor.black.setFill()
-            NSRect(x: phone.minX, y: phone.maxY - fill, width: phone.width, height: fill).fill()
+            let level = fill > 0 ? 1 + (fill * 1.6).rounded() / 2 : 0       // on the screen, inside its frame of 1, on whole pixels
+            NSRect(x: phone.minX, y: phone.maxY - level, width: phone.width, height: level).fill()
+            body.lineWidth = 2      // half of it is outside the clip
+            body.stroke()
             NSGraphicsContext.restoreGraphicsState()
             if bolt {
                 // Cut out of the level and solid above it, so it stands out however full the phone is.
-                let shape = Self.bolt(in: NSRect(x: phone.midX - 2.4, y: phone.midY - 3.75, width: 4.8, height: 7.5))
+                let shape = Self.bolt(in: NSRect(x: phone.midX - 2.1, y: phone.midY - 3.3, width: 4.2, height: 6.6))
                 context.setBlendMode(.clear)
                 shape.fill()
                 context.setBlendMode(.normal)
                 NSGraphicsContext.saveGraphicsState()
-                NSRect(x: 0, y: 0, width: rect.width, height: phone.maxY - fill).clip()
+                NSRect(x: 0, y: 0, width: rect.width, height: phone.maxY - level).clip()
                 NSColor.black.setFill()
                 shape.fill()
                 NSGraphicsContext.restoreGraphicsState()
             }
 
-            // The Mac behind it: its lines end round, one gap away from the phone, rather than cut off.
-            let end = phone.minX - 2.25
-            let screen = NSBezierPath()
-            // Beside the slash only whole strokes are left, no crumbs of them.
-            screen.move(to: slashed ? NSPoint(x: 2.25, y: 10) : NSPoint(x: end, y: 11.25))
-            if !slashed { screen.appendArc(from: NSPoint(x: 2.25, y: 11.25), to: NSPoint(x: 2.25, y: 1.25), radius: 2) }
-            screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 17, y: 1.25), radius: 2)
-            if !slashed { screen.appendArc(from: NSPoint(x: 17, y: 1.25), to: NSPoint(x: 17, y: 3), radius: 1.75) }
-            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 14.25))
-            screen.line(to: NSPoint(x: end, y: 14.25))
-            screen.lineWidth = 1.5
-            screen.lineCapStyle = .round
-            screen.stroke()
             return true
         }
         image.isTemplate = true

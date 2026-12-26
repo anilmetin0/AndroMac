@@ -4,12 +4,12 @@
 
 // Generates the app icon from source: the repository keeps no binary image files.
 // build.sh compiles and invokes it:  make-icon <output.iconset directory>
-// and, for the icons to choose from in Settings:  make-icon <output.png> navy|graphite|light
+// and, for the icons to choose from in Settings:  make-icon <output.png> navy|teal|forest|sunset|graphite|light
 //
 // Design: an Android phone in front of a Mac, standing on the same line. The proportions are the
-// devices' own: the screen is 54 x 38 (a MacBook's lid, 1.41), the phone 15.2 x 31.6 (2.09). Lines
-// are 5 thick and everything that does not touch is 3 apart. The mark is 0.72 of the square wide,
-// in its exact middle.
+// devices' own: the lid is 54 x 38 (a MacBook's, 1.41), its screen 1.57, the phone's screen 19.5:9. Lines
+// are 5 thick, and the phone cuts the Mac behind it exactly 3 away from its own outline. The mark
+// is two thirds of the square wide, in its exact middle.
 //
 // The outlines are read from Resources/AppIcon.icon, the icon of macOS 26 and later. docs/images/icon.svg and the Android
 // launcher icon (android/app/src/main/res/drawable/ic_launcher_foreground.xml) have the same paths. Every corner is
@@ -23,12 +23,18 @@ func colour(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: alpha)
 }
 
-/// The square from top to bottom, the Mac, and the phone from top to bottom.
-struct Style { let top, bottom, mac, phoneTop, phoneBottom: Int }
+/// The square, the Mac and the phone, each from top to bottom.
+struct Style {
+    let top, bottom, mac, macBottom, phoneTop, phoneBottom: Int
+    var light: Bool { mac != 0xFFFFFF }
+}
 let styles = [
-    "navy": Style(top: 0x2A5385, bottom: 0x11233A, mac: 0xFFFFFF, phoneTop: 0x5FE8A0, phoneBottom: 0x34D07F),
-    "graphite": Style(top: 0x3A4048, bottom: 0x171A1F, mac: 0xFFFFFF, phoneTop: 0x5FE8A0, phoneBottom: 0x34D07F),
-    "light": Style(top: 0xFFFFFF, bottom: 0xE3E9F1, mac: 0x1D3B62, phoneTop: 0x38CE82, phoneBottom: 0x1FAE66),
+    "navy": Style(top: 0x315E93, bottom: 0x0D1C33, mac: 0xFFFFFF, macBottom: 0xE4EAF2, phoneTop: 0x70F0AC, phoneBottom: 0x3DCD80),
+    "teal": Style(top: 0x1E6774, bottom: 0x022027, mac: 0xFFFFFF, macBottom: 0xE1ECEE, phoneTop: 0x8BF7CF, phoneBottom: 0x5AD9A6),
+    "forest": Style(top: 0x246B4E, bottom: 0x052217, mac: 0xFFFFFF, macBottom: 0xE3ECE7, phoneTop: 0xAEFDC9, phoneBottom: 0x7CE59E),
+    "sunset": Style(top: 0x984357, bottom: 0x26122F, mac: 0xFFFFFF, macBottom: 0xF0E6EB, phoneTop: 0xFECF86, phoneBottom: 0xFBA355),
+    "graphite": Style(top: 0x494D54, bottom: 0x15171B, mac: 0xFFFFFF, macBottom: 0xE5EAF2, phoneTop: 0x70F0AC, phoneBottom: 0x3DCD80),
+    "light": Style(top: 0xFCFDFF, bottom: 0xDCE4EC, mac: 0x274875, macBottom: 0x162A47, phoneTop: 0x48D98D, phoneBottom: 0x2AB36C),
 ]
 let style = styles[CommandLine.arguments.dropFirst(2).first ?? "navy"]!
 
@@ -48,17 +54,29 @@ func bitmap(_ px: Int, draw: (NSRect) -> Void) -> NSBitmapImageRep {
     return rep
 }
 
-/// One layer of the mark, painted by `fill`. The drawings are Icon Composer's own, on a canvas the
-/// size of the square.
-func layer(_ name: String, in rect: NSRect, fill: () -> Void) {
+/// A drawing of the mark, on a canvas the size of the square. They are Icon Composer's own.
+func drawing(_ name: String) -> NSImage {
     let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("AppIcon.icon/Assets/\(name).svg")
-    guard let drawing = NSImage(contentsOf: file) else { fatalError("could not read \(file.path)") }
+    guard let image = NSImage(contentsOf: file) else { fatalError("could not read \(file.path)") }
+    return image
+}
+
+/// One layer of the mark from `top` to `bottom`, which are heights in `rect`. With a `unit`, the mark's
+/// own measure, it casts a soft shadow.
+func layer(_ name: String, in rect: NSRect, _ colours: [NSColor], from top: CGFloat, to bottom: CGFloat, unit: CGFloat = 0) {
     let context = NSGraphicsContext.current!.cgContext
+    context.saveGState()
+    if unit > 0 {
+        context.setShadow(offset: CGSize(width: 0, height: -0.9 * unit), blur: 2.2 * unit,
+                          color: colour(style.light ? style.macBottom : style.bottom, 0.3).cgColor)
+    }
     context.beginTransparencyLayer(auxiliaryInfo: nil)
-    drawing.draw(in: rect)
+    drawing(name).draw(in: rect)
     context.setBlendMode(.sourceIn)
-    fill()
+    NSGradient(colors: colours.count > 1 ? colours : colours + colours)!.draw(from: NSPoint(x: 0, y: rect.maxY - rect.height * top), to: NSPoint(x: 0, y: rect.maxY - rect.height * bottom),
+                                      options: [.drawsBeforeStartingLocation, .drawsAfterEndingLocation])
     context.endTransparencyLayer()
+    context.restoreGState()
 }
 
 func render(_ px: Int) -> Data {
@@ -68,23 +86,25 @@ func render(_ px: Int) -> Data {
         let inset = size * 0.1
         let rect = bounds.insetBy(dx: inset, dy: inset)
         let square = NSBezierPath(cgPath: RoundedRectangle(cornerRadius: rect.width * 0.225, style: .continuous).path(in: rect).cgPath)
+        let context = NSGraphicsContext.current!.cgContext
+        let unit = rect.width * 0.009852
 
         NSGradient(colors: [colour(style.top), colour(style.bottom)])!.draw(in: square, angle: -90)
+        context.saveGState()
+        square.addClip()
+        // Thin inner border, brightest at the top: keeps the edge visible on dark desktops.
+        context.addPath(square.cgPath.copy(strokingWithWidth: max(2, size * 0.007), lineCap: .butt, lineJoin: .round, miterLimit: 1))
+        context.clip()
+        (style.light ? NSGradient(colors: [colour(0x8FA3B8, 0.18), colour(0x8FA3B8, 0.45)])! : NSGradient(colors: [colour(0xFFFFFF, 0.22), colour(0xFFFFFF, 0.05)])!)
+            .draw(in: rect, angle: -90)
+        context.restoreGState()
 
-        // Thin inner border: keeps the edge visible on dark desktops.
-        (style.mac == 0xFFFFFF ? NSColor.white.withAlphaComponent(0.14) : NSColor.black.withAlphaComponent(0.08)).setStroke()
-        square.lineWidth = max(1, size * 0.008)
-        square.stroke()
-
-        for (name, alpha) in [("screen", 0.12), ("mac", 1)] {
-            layer(name, in: rect) { colour(style.mac, alpha).setFill(); rect.fill(using: .sourceIn) }
-        }
-        // The phone stands from 0.409 to 0.745 of the square's height, from the top.
-        layer("phone", in: rect) {
-            let ends = NSRect(x: rect.minX, y: rect.maxY - rect.height * 0.745, width: rect.width, height: rect.height * 0.336)
-            NSGradient(colors: [colour(style.phoneTop), colour(style.phoneBottom)])!
-                .draw(from: NSPoint(x: 0, y: ends.maxY), to: NSPoint(x: 0, y: ends.minY), options: [.drawsBeforeStartingLocation, .drawsAfterEndingLocation])
-        }
+        // The Mac's screen is a pane of the tile's own dark: a white film over it looked washed out.
+        layer("screen", in: rect, style.light ? [colour(style.mac, 0.1), colour(style.mac, 0.05)]
+                                              : [colour(style.bottom, 0.46), colour(style.bottom, 0.26)], from: 0.323, to: 0.599)
+        layer("mac", in: rect, [colour(style.mac), colour(style.macBottom)], from: 0.273, to: 0.727, unit: unit)
+        // The phone's body belongs to the Mac's layer, in one colour with it; this is its screen.
+        layer("phone", in: rect, [colour(style.phoneTop), colour(style.phoneBottom)], from: 0.415, to: 0.727)
     }
     guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("could not produce PNG") }
     return png

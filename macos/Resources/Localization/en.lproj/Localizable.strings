@@ -255,6 +255,7 @@
 "Folds the notification" = "Folds the notification";
 "For testing, and for when something goes wrong" = "For testing, and for when something goes wrong";
 "For the phone’s trackpad and keyboard, and for Fill code" = "For the phone’s trackpad and keyboard, and for Fill code";
+"Forest" = "Forest";
 "For VPN addresses, see Settings → Phones → Away from home." = "For VPN addresses, see Settings → Phones → Away from home.";
 "For WhatsApp, Telegram, Signal, Discord, Slack, Teams and Outlook. The phone’s notification goes to the history. Calls and codes still alert you." = "For WhatsApp, Telegram, Signal, Discord, Slack, Teams and Outlook. The phone’s notification goes to the history. Calls and codes still alert you.";
 "Forget" = "Forget";
@@ -698,6 +699,9 @@
 "Stop mirroring to install." = "Stop mirroring to install.";
 "Stop ringing" = "Stop ringing";
 "Stop the phone’s sound" = "Stop the phone’s sound";
+"Summarize stacked notifications" = "Summarize stacked notifications";
+"Summary by Apple Intelligence. Click to see the notifications." = "Summary by Apple Intelligence. Click to see the notifications.";
+"Sunset" = "Sunset";
 "Stores the key used to recognize this Mac" = "Stores the key used to recognize this Mac";
 "Suggest an idea" = "Suggest an idea";
 "Support AndroMac" = "Support AndroMac";
@@ -706,6 +710,7 @@
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
 "Talk on the phone’s calls through this Mac" = "Talk on the phone’s calls through this Mac";
 "Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
+"Teal" = "Teal";
 "Tap Pair on the phone" = "Tap Pair on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Temperature" = "Temperature";
