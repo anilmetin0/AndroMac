@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
 reviews:
+  path_filters:
+    - "!macos/Sources/IrohLib/**"
+    - "!licenses/**"
   request_changes_workflow: true
   allow_author_approval: false
   fail_commit_status: true
@@ -8,4 +11,11 @@ reviews:
     enabled: true
     auto_incremental_review: true
     drafts: false
-    ignore_usernames: []
+    ignore_usernames:
+      - "dependabot[bot]"
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - docs/CONTRIBUTING.md
+      - docs/ENERGY.md
+      - docs/PROTOCOL.md

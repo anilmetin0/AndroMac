@@ -422,6 +422,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write # both for "Build provenance"
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.version.outputs.version }}
@@ -443,6 +445,14 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: sha256sum -- * > SHA256SUMS.txt
+
+      # GitHub's signed word that these files came out of this workflow, from this commit. The release does
+      # not wait for it: `gh attestation verify <file> --repo anilmetin0/AndroMac`.
+      - name: Build provenance
+        continue-on-error: true
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
 
       # Stable: the "## <version>" section of both changelogs, then a link to the commits since the
       # previous version. Nightly: the features and fixes since v<VERSION>, in English, by app.

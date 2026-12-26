@@ -19,6 +19,9 @@ every push and pull request; only a push to `main` publishes at the end.
 8. `actionlint` checks the workflows, with shellcheck on every `run:` block, and `shellcheck`
    checks every shell script; both at warning level. `.github/actionlint.yaml` names the runner
    labels newer than actionlint's own list. A release waits for this job too.
+9. `zizmor` looks for security mistakes in the workflows when one changes, and once a week. Its version is
+   the `ZIZMOR` line in `.github/workflows/codeql.yml`, raised by hand. `.github/zizmor.yml` names what is
+   there on purpose.
 
 A pull request, or a push to any other branch, stops there. A Dependabot branch is built once, by its
 pull request. A push to `main` continues to the
@@ -263,7 +266,8 @@ account needs no role in the Google Cloud project itself.
 
 ## Dependencies
 
-Dependabot opens weekly pull requests for the workflow actions and the Gradle setup. None is merged without
+Dependabot opens weekly pull requests: one for the workflow actions, one for the minor and patch updates of
+the Android build, and one for each major version. None is merged without
 you. Read the release notes, then:
 
 - **A minor or patch update of the Android build:** approve it (`gh pr review <number> --approve`).

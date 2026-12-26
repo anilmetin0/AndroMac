@@ -1,0 +1,11 @@
+# What zizmor reports here on purpose. Everything else fails the check.
+rules:
+  # Neither of these two checks out or runs anything from the pull request.
+  dangerous-triggers:
+    ignore: [dependabot.yml, retry.yml]
+  # The published build starts from an empty cache (cache-disabled), which zizmor cannot work out.
+  cache-poisoning:
+    ignore: [build.yml]
+  # These two jobs push the branch of the pull request they open, so they need the token.
+  artipacked:
+    ignore: [updates.yml]
