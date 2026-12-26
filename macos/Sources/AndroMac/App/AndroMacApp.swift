@@ -258,15 +258,21 @@ private struct MenuBarLabel: View {
         wasCharging = charging
         if pluggedIn, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             if fill == MenuBarIcon.full { fill = 0 }
-            await run(to: MenuBarIcon.full, step: .milliseconds(110))
+            await run(to: MenuBarIcon.full, seconds: 0.9)
             try? await Task.sleep(for: .milliseconds(350))
         }
-        await run(to: level, step: .milliseconds(70))
+        await run(to: level, seconds: 0.6)
     }
 
-    private func run(to end: Int, step: Duration) async {
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { fill = end; return }
-        while fill != end, (try? await Task.sleep(for: step)) != nil { fill += fill < end ? 1 : -1 }
+    private func run(to end: Int, seconds: Double) async {
+        let count = abs(end - fill)
+        guard count > 0, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { fill = end; return }
+        // Eases in and out: each step comes when the level has got that far.
+        func time(_ step: Int) -> Double { acos(1 - 2 * Double(step) / Double(count)) / .pi }
+        for step in 1...count {
+            guard (try? await Task.sleep(for: .seconds(seconds * (time(step) - time(step - 1))))) != nil else { return }
+            fill += fill < end ? 1 : -1
+        }
     }
 }
 

@@ -17,7 +17,6 @@ import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -189,7 +188,7 @@ class HomeActivity : ComponentActivity() {
                             val glide = spring(dampingRatio = 1f, stiffness = 700f, visibilityThreshold = IntOffset.VisibilityThreshold)
                             val enter = if (upright) slideInVertically(glide) { way * it / 16 } else slideInHorizontally(glide) { way * it / 8 }
                             val exit = if (upright) slideOutVertically(glide) { -way * it / 16 } else slideOutHorizontally(glide) { -way * it / 8 }
-                            enter + fadeIn(tween(180, delayMillis = 40)) togetherWith exit + fadeOut(tween(100)) using null
+                            enter + fadeIn(spring(1f, 700f)) togetherWith exit + fadeOut(spring(1f, 1400f)) using null
                         }, label = "tab",
                     ) { shown ->
                         places.SaveableStateProvider(shown) {

@@ -221,7 +221,7 @@ struct MenuPanel: View {
                     .allowsHitTesting(false)
             }
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: state.headline)
+        .animation(reduceMotion ? nil : Theme.Motion.fade, value: state.headline)
         // The next glance starts folded: a list grown last time made the panel run off the screen.
         .onDisappear(perform: resetPanel)
         // MenuBarExtra may order out the window without dismantling its SwiftUI tree.

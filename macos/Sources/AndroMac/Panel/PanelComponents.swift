@@ -341,8 +341,8 @@ private struct SwipeToRemove: ViewModifier {
     private func remove() {
         guard !removing else { return }
         removing = true
-        withAnimation(reduceMotion ? nil : .easeIn(duration: 0.2)) { rest = -width - room.leading }
-        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
+        withAnimation(reduceMotion ? nil : Theme.Motion.leave) { rest = -width - room.leading }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.22)) {
             withAnimation(reduceMotion ? nil : Theme.Motion.unfold) { onRemove() }
         }
     }
@@ -1060,10 +1060,10 @@ struct NotificationRow: View {
                                     if let code { copyCode(code) }
                                 }
                                     // The two texts are never read through each other.
-                                    .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.05)), removal: .identity))
+                                    .transition(.asymmetric(insertion: .opacity.animation(.smooth(duration: 0.2).delay(0.04)), removal: .identity))
                             } else if !Self.bodyText(entry).isEmpty {
                                 FadedText(text: Self.bodyText(entry), height: layout.bodyHeight, onClick: tapped)
-                                    .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.08))))
+                                    .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.smooth(duration: 0.12))))
                             }
                         }
                     }
@@ -1575,7 +1575,7 @@ struct PhonePicture: View {
             }
             .frame(width: 88, height: 186)
             .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: level)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: level)
             .accessibilityHidden(true)
     }
 }
@@ -1722,7 +1722,7 @@ struct Leaving: ViewModifier {
         content
             .offset(x: on ? 110 : 0)
             .opacity(on ? 0 : 1)
-            .animation(on ? .easeIn(duration: 0.22).delay(delay) : nil, value: on)
+            .animation(on ? Theme.Motion.leave.delay(delay) : nil, value: on)
     }
 }
 
@@ -1732,7 +1732,7 @@ extension Binding<Set<String>> {
     func leave(_ ids: Set<String>, rows: Int = 1, still: Bool, _ change: @escaping () -> Void) {
         guard !still else { return change() }
         wrappedValue.formUnion(ids)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + Leaving.step * Double(Swift.min(rows - 1, 8))) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18 + Leaving.step * Double(Swift.min(rows - 1, 8))) {
             withAnimation(Theme.Motion.unfold) { change() } completion: { wrappedValue.subtract(ids) }
         }
     }
