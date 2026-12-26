@@ -8,8 +8,10 @@ against it.
 - macOS is the server. It advertises an `_andromac._tcp` Bonjour service. The first listener
   takes a port the OS assigns; every later one, after a relaunch, a wake from sleep or a network
   change, asks for that same port again and takes a new one only if it is taken.
-- TXT records: `n=<device name>`, `v=3`. No key material: the Mac's static key is only sent
-  inside the handshake (§2), so a Bonjour browse does not identify the machine beyond its name.
+- TXT records: `n=<device name>`, `v=3`, and `s=<shape>`, one of the values of `shape` in `hello`, for
+  the picture beside its name before pairing; nothing may depend on it. No key material: the Mac's
+  static key is only sent inside the handshake (§2), so a Bonjour browse says no more than its name
+  and what kind of Mac it is.
 - Android is the client. It browses with `NsdManager`.
 - For an already paired Mac, Android tries the optional manual IP or hostname first, then the
   last successful endpoint on the known LAN or when a VPN is active, then endpoints from
@@ -284,7 +286,11 @@ says which side is behind and offers to update it; a side that lacks `app` is no
 whose copy comes from Google Play adds `"store":"play"`. A version can reach Google Play days after
 GitHub, and arrives there by itself, so nobody is told that such a phone is behind.
 
-The Mac adds `"handshake":4`, the newest handshake it can do (§2).
+The Mac adds `"handshake":4`, the newest handshake it can do (§2), and `"shape"`, what it looks like in the
+phone's picture of it: `island` (a MacBook Pro with a Dynamic Island), `notch` (with a notch), `air` (a MacBook Air with one), `neo`,
+`laptop` (a 13-inch MacBook Pro), `wedge` (the MacBook Air until 2020), `imac`, `mini`, `flat` (the Mac mini until 2023),
+`studio`, `tower` or `display` for any other. Without it, or with a value it does not know, the phone draws a MacBook
+with a notch.
 
 The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05",
 "colors":["#2F6F8F"]}`: its maker and model, Android version, security update and up to three colours

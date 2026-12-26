@@ -13,8 +13,8 @@ import java.net.InetAddress
  */
 object MacPick {
 
-    /** [service] is the Bonjour instance name (unique on the LAN), [name] the Mac's own `n`. */
-    data class Peer(val host: InetAddress, val port: Int, val service: String, val name: String) {
+    /** [service] is the Bonjour instance name (unique on the LAN), [name] the Mac's own `n`, [shape] only for its picture. */
+    data class Peer(val host: InetAddress, val port: Int, val service: String, val name: String, val shape: Protocol.MacShape = Protocol.MacShape.NOTCH) {
         /** How a Mac that is not ours is remembered for the rest of this network session. */
         val id: String get() = "$service@${host.hostAddress}"
     }

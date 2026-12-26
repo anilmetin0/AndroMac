@@ -152,7 +152,7 @@ class HomeActivity : ComponentActivity() {
     }
 
     private sealed interface MainDialog {
-        class Pairing(val peer: String, val sas: String, val key: ByteArray, val hybrid: Boolean) : MainDialog
+        class Pairing(val peer: String, val sas: String, val key: ByteArray, val hybrid: Boolean, val shape: Protocol.MacShape) : MainDialog
         class KeyChanged(val peer: String, val sas: String) : MainDialog
         class Update(val release: UpdateCheck.Release) : MainDialog
     }
@@ -205,10 +205,10 @@ class HomeActivity : ComponentActivity() {
             }
             when (val d = dialog) {
                 is MainDialog.Pairing -> PairingSheet(
-                    pairingUi(getString(R.string.pairing_title, d.peer), false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false),
+                    pairingUi(getString(R.string.pairing_title, d.peer), false, d.peer, d.sas, pairingNote(d.peer), getString(R.string.pair), getString(R.string.pairing_reject), cancelable = false, shape = d.shape),
                     onConfirm = {
                         dialog = null
-                        store.pair(d.key, d.peer, d.hybrid)
+                        store.pair(d.key, d.peer, d.hybrid, d.shape)
                         LinkService.start(this, LinkService.ACTION_SWITCH)
                     },
                     onDismiss = {
@@ -218,7 +218,7 @@ class HomeActivity : ComponentActivity() {
                     onBack = {},
                 )
                 is MainDialog.KeyChanged -> PairingSheet(
-                    pairingUi(getString(R.string.key_changed_title), true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true),
+                    pairingUi(getString(R.string.key_changed_title), true, d.peer, d.sas, getString(R.string.key_changed_body, d.peer), getString(R.string.key_changed_reset), getString(android.R.string.cancel), cancelable = true, shape = store.macShape),
                     onConfirm = {
                         dialog = null
                         // The old entry stays: it may be another Mac of the same name.
@@ -530,6 +530,7 @@ class HomeActivity : ComponentActivity() {
                 primaryLabel = if (showPrimary) primary else null,
                 connected = state is Link.State.Connected,
                 busy = state is Link.State.Searching && hasNetwork() && !Link.waiting,
+                shape = store.macShape,
             ),
             cardClickable = paired || store.savedMacs.isNotEmpty(),
             missingPermissions = if (showPermissions) missing else emptyList(),
@@ -627,7 +628,7 @@ class HomeActivity : ComponentActivity() {
 
     private fun confirmPairing(state: Link.State.NeedsPairing) {
         if (dialog is MainDialog.Pairing) return
-        dialog = MainDialog.Pairing(state.peerName, state.sas, state.peerKey, state.hybrid)
+        dialog = MainDialog.Pairing(state.peerName, state.sas, state.peerKey, state.hybrid, state.shape)
     }
 
     private fun warnKeyChange(peerName: String, sas: String) {
@@ -642,7 +643,7 @@ class HomeActivity : ComponentActivity() {
     /** Both screens share the body; only the title text and colour differ. */
     private fun pairingUi(
         title: String, warning: Boolean, peer: String, sas: String, note: String,
-        confirm: String, dismiss: String, cancelable: Boolean,
+        confirm: String, dismiss: String, cancelable: Boolean, shape: Protocol.MacShape,
     ): PairingUi {
         // Several Macs on this network: name the others, so it is clear which one this is. The
         // peer is named by its advertised `n`, the list by service name: either may match.
@@ -652,7 +653,7 @@ class HomeActivity : ComponentActivity() {
             others = if (others.isEmpty()) null else getString(R.string.pairing_others, others.joinToString(", ")),
             // "123456" is shown as "123 456": the eye reads three digits at a time, so comparing goes faster.
             // A key-changed warning has no code (the attempt stops before one exists, PROTOCOL §3).
-            sas = sas, note = note, confirm = confirm, dismiss = dismiss, cancelable = cancelable,
+            sas = sas, note = note, confirm = confirm, dismiss = dismiss, cancelable = cancelable, shape = shape,
         )
     }
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms under GPLv3 section 7: see NOTICE.
 
+import AndroMacKit
 import AppKit
 import SwiftUI
 
@@ -185,7 +186,7 @@ struct PairingView: View {
                 ForEach(0..<4, id: \.self) { _ in Circle().fill(.tertiary).frame(width: 4, height: 4) }
             }
             .accessibilityHidden(true)
-            AppIconSquare(systemImage: "laptopcomputer", tint: .accentColor, size: 48)
+            AppIconSquare(systemImage: MacShape.current.symbol, tint: .accentColor, size: 48)
         }
     }
 

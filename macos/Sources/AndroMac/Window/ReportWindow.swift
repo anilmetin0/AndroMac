@@ -73,12 +73,8 @@ enum ReportWindow {
     /// "macOS 27.3, Mac15,3"
     private static var system: String {
         let version = ProcessInfo.processInfo.operatingSystemVersion
-        var size = 0
-        sysctlbyname("hw.model", nil, &size, nil, 0)
-        var model = [UInt8](repeating: 0, count: size)
-        sysctlbyname("hw.model", &model, &size, nil, 0)
         let patch = version.patchVersion > 0 ? ".\(version.patchVersion)" : ""
-        return "macOS \(version.majorVersion).\(version.minorVersion)\(patch), \(String(decoding: model.prefix { $0 != 0 }, as: UTF8.self))"
+        return "macOS \(version.majorVersion).\(version.minorVersion)\(patch), \(MacShape.model)"
     }
 
     static var form: URL {

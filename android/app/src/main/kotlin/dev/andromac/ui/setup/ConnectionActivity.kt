@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import dev.andromac.R
 import dev.andromac.core.Link
+import dev.andromac.core.Protocol
 import dev.andromac.core.SharedSetting
 import dev.andromac.core.Store
 import dev.andromac.feature.SettingsSync
@@ -41,7 +42,7 @@ import dev.andromac.ui.components.CardButton
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
 import dev.andromac.ui.components.GroupCard
-import dev.andromac.ui.components.IconBox
+import dev.andromac.ui.components.MacPicture
 import dev.andromac.ui.components.NavRow
 import dev.andromac.ui.components.NoteText
 import dev.andromac.ui.components.SectionHeader
@@ -108,7 +109,7 @@ class ConnectionActivity : ComponentActivity() {
                                 state.keyChanged -> stringResource(R.string.key_changed_review)
                                 else -> stringResource(R.string.connection_now)
                             },
-                            connected = state.connected, busy = state.busy,
+                            connected = state.connected, busy = state.busy, shape = active?.mac?.shape ?: Protocol.MacShape.NOTCH,
                         ),
                         onPrimary = ::connectNow,
                         buttons = listOfNotNull(
@@ -135,7 +136,7 @@ class ConnectionActivity : ComponentActivity() {
                         for (row in others) item {
                             SegmentRow(
                                 supportingContent = row.detail.ifEmpty { null }?.let { { Text(it) } },
-                                leadingContent = { IconBox(R.drawable.ic_laptop) },
+                                leadingContent = { MacPicture(row.mac.shape) },
                                 trailingContent = {
                                     IconButton(onClick = { forgetting = row.mac }) {
                                         Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.mac_forget_named, row.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
