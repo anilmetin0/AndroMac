@@ -11,10 +11,10 @@ updates:
     # A hijacked release is usually found and pulled within days.
     cooldown:
       default-days: 7
-    # init and analyze must be the same version; on their own each PR fails.
+    # One pull request a week. CodeQL's init and analyze must be the same version anyway.
     groups:
-      codeql:
-        patterns: ["github/codeql-action/*"]
+      actions:
+        patterns: ["*"]
     commit-message:
       prefix: "ci"
   - package-ecosystem: gradle
@@ -23,6 +23,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # A major version still comes on its own.
+    groups:
+      android:
+        patterns: ["*"]
+        update-types: [minor, patch]
     commit-message:
       prefix: "build(android)"
     ignore:

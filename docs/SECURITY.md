@@ -48,6 +48,15 @@ This is a spare-time project with no security team behind it, so treat those as 
 report is still unfixed at 90 days, publishing it is your call and there will be no complaint
 about it.
 
+## Checking a download
+
+`SHA256SUMS.txt` on every release lists the checksums. GitHub also signs a statement that the files came out of
+this repository's workflow, which its command line tool checks:
+
+```bash
+gh attestation verify <file> --repo anilmetin0/AndroMac
+```
+
 ## Scope
 
 In scope:

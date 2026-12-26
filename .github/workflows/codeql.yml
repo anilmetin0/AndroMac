@@ -1,15 +1,14 @@
-# CodeQL on the workflow files themselves: script injection, over-broad permissions, untrusted
-# checkouts. The two apps have no dependencies and their security-relevant logic is covered by
-# scripts/verify-crypto.sh, scripts/verify-handshake.sh and review; this job guards the pipeline
-# that signs and publishes them.
+# CodeQL and zizmor on the workflow files themselves: script injection, over-broad permissions,
+# untrusted checkouts, and actions with a published vulnerability. This guards the pipeline that signs
+# and publishes the two apps. Not part of build.yml: a new advisory must not stop a release.
 name: codeql
 
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/**"]
+    paths: [".github/**"]
   pull_request:
-    paths: [".github/workflows/**"]
+    paths: [".github/**"]
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -32,3 +31,24 @@ jobs:
         with:
           languages: actions
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  # GitHub raises no alert for an action pinned by commit, and here all of them are. zizmor looks each one
+  # up in GitHub's advisories and checks that the commit is really that action's.
+  zizmor:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: zizmor
+        env:
+          ZIZMOR: "1.33.1"
+          ZIZMOR_SHA256: "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tarball="zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" "https://github.com/zizmorcore/zizmor/releases/download/v$ZIZMOR/$tarball"
+          echo "$ZIZMOR_SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" zizmor
+          "$RUNNER_TEMP/zizmor" --no-progress --min-severity medium .github
