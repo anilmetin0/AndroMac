@@ -700,6 +700,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean(K_SHOWN_ON_MAC, false)
         set(v) = prefs.edit().putBoolean(K_SHOWN_ON_MAC, v).apply()
 
+    /** The copy watcher was running and the user has not turned it off since; see CopyWatcher.warnIfStuck. */
+    var copyWatcherOn: Boolean
+        get() = prefs.getBoolean(K_COPY_WATCHER_ON, false)
+        set(v) = prefs.edit().putBoolean(K_COPY_WATCHER_ON, v).apply()
+
     /** How often the Mac's question for the clipboard was put to the user since they last sent it. */
     var clipAsks: Int
         get() = prefs.getInt(K_CLIP_ASKS, 0)
@@ -850,6 +855,7 @@ class Store(context: Context) {
         const val K_UPDATE_CHECK = "update_check"
         private const val K_SHOWN_ON_MAC = "shown_on_mac"
         private const val K_CLIP_ASKS = "clip_asks"
+        private const val K_COPY_WATCHER_ON = "copy_watcher_on"
         const val K_UPDATE_DAYS = "update_days"
         const val K_UPDATE_LAST = "update_last_check"
         const val K_UPDATE_FOUND_VERSION = "update_found_version"

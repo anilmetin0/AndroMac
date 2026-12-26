@@ -463,7 +463,8 @@ telefon, üç kez yanıtsız bırakana kadar onun yerine "Panoyu gönder" düğm
 çalışmaya devam eder.
 
 **Kopyaları otomatik gönder** açıkken kopyaladığın şey saniyenin onda biri kadar sürede kendiliğinden
-Mac'e gider; o zaman ne görünmez ekran ne de bu izin gerekir.
+Mac'e gider; o zaman ne görünmez ekran ne de bu izin gerekir. AndroMac'i zorla durdurursan Android bunu
+kapatır; telefon haber verir, Erişilebilirlik'ten yeniden açarsın.
 
 ## Ayarlar
 

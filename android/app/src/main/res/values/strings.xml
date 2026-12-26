@@ -357,6 +357,7 @@
     <string name="clip_auto_send_off">Off. Turn on AndroMac in Accessibility</string>
     <string name="copy_watcher_stuck_title">Copies are not sent automatically</string>
     <string name="copy_watcher_stuck_body">Android stopped AndroMac in Accessibility. Turn it off and on again there</string>
+    <string name="copy_watcher_gone_body">Android turned AndroMac off in Accessibility. Turn it on again there</string>
     <string name="clip_send_now">Send clipboard to Mac</string>
     <string name="clip_limitation">Also from the Quick Settings tile or Share → AndroMac.</string>
 

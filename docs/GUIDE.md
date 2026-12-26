@@ -462,7 +462,8 @@ That invisible screen needs **Display over other apps** on the phone. Without it
 notification with a "Send clipboard" button instead, until you have left it unanswered three times; the tile and the share sheet still work.
 
 With **Send copies automatically** on, a copy goes to the Mac by itself, in about a tenth of a second,
-and neither the invisible screen nor that permission is needed.
+and neither the invisible screen nor that permission is needed. Android turns it off when you force stop
+AndroMac; the phone tells you, and you turn it on again in Accessibility.
 
 ## Settings
 

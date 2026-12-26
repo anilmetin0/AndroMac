@@ -181,6 +181,7 @@ class CopyWatcher : AccessibilityService() {
 
     override fun onServiceConnected() {
         bound = this
+        Store(this).copyWatcherOn = true
         Link.addListener(onLink)
         getSystemService(NotificationManager::class.java).cancel(STUCK_ID)
         LinkService.startIfPaired(this)
@@ -195,6 +196,7 @@ class CopyWatcher : AccessibilityService() {
         // 17) it unbound this and another sideloaded app's service at once, with no update.
         val app = applicationContext
         if (isEnabled(app)) Handler(Looper.getMainLooper()).postDelayed({ warnIfStuck(app) }, 10_000)
+        else Store(app).copyWatcherOn = false
         handler.removeCallbacks(read)
         Link.removeListener(onLink)
         super.onDestroy()
@@ -234,8 +236,17 @@ class CopyWatcher : AccessibilityService() {
          */
         fun isStuck(ctx: Context): Boolean = isEnabled(ctx) && !running
 
-        /** Tell the user, after giving Android time to bind it again on its own. */
+        /**
+         * Tell the user, after giving Android time to bind it again on its own. Once also when it is gone from
+         * Settings: a force stop takes it off that list and kills the process, so [onDestroy] never ran, and
+         * copies then reached the Mac only when its panel was opened.
+         */
         fun warnIfStuck(ctx: Context) {
+            val store = Store(ctx)
+            if (!isEnabled(ctx) && store.copyWatcherOn) {
+                store.copyWatcherOn = false
+                if (store.syncClipboard) notifyStuck(ctx, R.string.copy_watcher_gone_body)
+            }
             if (!isStuck(ctx)) return
             if (heal(ctx)) {
                 Handler(Looper.getMainLooper()).postDelayed({ if (isStuck(ctx)) notifyStuck(ctx) }, 5_000)
@@ -266,7 +277,7 @@ class CopyWatcher : AccessibilityService() {
             return true
         }
 
-        private fun notifyStuck(ctx: Context) {
+        private fun notifyStuck(ctx: Context, body: Int = R.string.copy_watcher_stuck_body) {
             val open = PendingIntent.getActivity(
                 ctx, STUCK_ID, Permission.accessibility(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -274,8 +285,8 @@ class CopyWatcher : AccessibilityService() {
             val n = Notification.Builder(ctx, LinkService.CHANNEL_CLIP)
                 .setSmallIcon(R.drawable.ic_clipboard)
                 .setContentTitle(ctx.getString(R.string.copy_watcher_stuck_title))
-                .setContentText(ctx.getString(R.string.copy_watcher_stuck_body))
-                .setStyle(Notification.BigTextStyle().bigText(ctx.getString(R.string.copy_watcher_stuck_body)))
+                .setContentText(ctx.getString(body))
+                .setStyle(Notification.BigTextStyle().bigText(ctx.getString(body)))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
