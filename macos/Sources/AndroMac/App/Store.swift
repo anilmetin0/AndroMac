@@ -489,6 +489,12 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "ownNames") }
     }
 
+    /// A sentence for each closed stack in the window (NotificationSummaries). Off at first: it can be wrong.
+    var summaries: Bool {
+        get { flag("summaries", default: false) }
+        set { write(newValue, "summaries") }
+    }
+
     /// Every action under the banner's Options menu, instead of the likeliest one as its button.
     var bannerMenu: Bool {
         get { flag("bannerMenu", default: false) }

@@ -70,6 +70,7 @@ struct CardColumn<Content: View>: View {
 struct HistoryList: View {
 
     @ObservedObject private var history = NotificationHistory.shared
+    @ObservedObject private var summaries = NotificationSummaries.shared
     /// The window's search field, which belongs to the window rather than to the page.
     @Binding var query: String
     @State private var highlighted: String?
@@ -124,10 +125,11 @@ struct HistoryList: View {
                             if let index = row.index {
                                 let entry = stack.entries[index], open = isOpen(stack)
                                 let under = open ? 0 : stack.entries.count - 1
-                                HistoryRow(entry: entry, stack: stack, selected: highlighted == entry.id, stacked: under,
+                                HistoryRow(entry: entry, stack: stack, selected: highlighted == entry.id, stacked: under, summary: under > 0 ? summaries.text(stack) : nil,
                                            onRemove: { under > 0 ? clear(stack.entries) : clear([entry], from: open ? stack : nil) },
                                            onOpenStack: { set(stack, open: true) })
                                     .equatable()
+                                    .task(id: under > 0 ? summaries.wanted(stack) : nil) { if under > 0 { await summaries.make(stack) } }
                                     // An opened stack reads as one group with its title.
                                     .padding(.bottom, open && entry.id == stack.id ? Theme.Space.small : 0)
                                     .zIndex(-Double(index))
@@ -272,7 +274,7 @@ struct HistoryRow: View, Equatable {
     /// Closures cannot be compared, and with them every card on the page was built again for each
     /// change beside it. What they were made for can: a stack that kept its ends and its size.
     nonisolated static func == (a: Self, b: Self) -> Bool {
-        a.entry == b.entry && a.selected == b.selected && a.stacked == b.stacked
+        a.entry == b.entry && a.selected == b.selected && a.stacked == b.stacked && a.summary == b.summary
             && a.stack.entries.count == b.stack.entries.count && a.stack.top.id == b.stack.top.id && a.stack.id == b.stack.id
     }
 
@@ -281,6 +283,8 @@ struct HistoryRow: View, Equatable {
     let selected: Bool
     /// The cards under this one, while its stack is closed.
     var stacked = 0
+    /// What they say together, in place of the newest one's words.
+    var summary: String?
     let onRemove: () -> Void
     let onOpenStack: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -343,11 +347,21 @@ struct HistoryRow: View, Equatable {
                 // The picture stays beside the title: in the middle of a long mail it hung in the air.
                 HStack(alignment: expanded ? .top : .center, spacing: Theme.Space.medium) {
                 VStack(alignment: .leading, spacing: Theme.Space.hair) {
-                if !entry.title.isEmpty {
+                if let summary {
+                    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.small) {
+                        Image(systemName: "text.alignleft").font(Theme.Font.label).foregroundStyle(Theme.detail).accessibilityHidden(true)
+                        Text(verbatim: summary).font(.body).lineLimit(3)
+                    }
+                    .help("Summary by Apple Intelligence. Click to see the notifications.")
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(Text("Summary by Apple Intelligence. Click to see the notifications."))
+                    .transition(.opacity)
+                }
+                if summary == nil, !entry.title.isEmpty {
                     Text(entry.title).font(.headline).lineLimit(2)
                 }
                 // Tidied here too, for entries saved before the Mac trimmed on arrival.
-                if !entry.text.isEmpty {
+                if summary == nil, !entry.text.isEmpty {
                     LinkedText(text: text, linked: link != nil && (expanded || !foldable && stacked == 0))
                         .font(.body)
                         .lineLimit(expanded ? nil : Self.foldedLines)
@@ -418,6 +432,7 @@ struct HistoryRow: View, Equatable {
         .padding(room)
         .onHover { hovered = $0 }
         .animation(reduceMotion ? nil : Theme.Motion.hover, value: hovered)
+        .animation(reduceMotion ? nil : Theme.Motion.move, value: summary)
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
         // The panel's swipe, so Clear looks and moves the same in both places.
