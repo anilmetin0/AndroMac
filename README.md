@@ -12,7 +12,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
 </p>
-<p align="center">Your Android phone and your Mac, one ecosystem: answer calls and texts on your Mac, send files, and copy on one to paste on the other.</p>
+<p align="center"><b>Sync your Android phone with your Mac.</b><br>
+Notifications, SMS and calls, clipboard, files, music and Live Activities, over your own Wi-Fi.<br>
+Free, open source and native on both sides.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -74,7 +76,8 @@ Also:
 - **Devices and widgets:** Pair multiple phones or Macs, see battery levels in the menu bar or in a widget, and ring a misplaced phone.
 
 Paired devices reconnect over Wi-Fi, and everything between them is end-to-end encrypted. Away from
-home they can reconnect too, once you turn it on.
+home they can reconnect too, once you turn it on. The Mac app is written in Swift and takes about
+40 MB of memory while it waits in the menu bar.
 
 [Settings and troubleshooting](docs/GUIDE.md)
 
@@ -153,8 +156,8 @@ has the full toolchain, the tests and the rules for changes.
 | [`licenses/`](licenses) | what both apps bundle, with the license texts |
 | [`Casks/`](Casks) | the Homebrew packages |
 
-The [full layout](docs/CONTRIBUTING.md#repository-layout) names every part. The website is on the
-[`landing`](https://github.com/anilmetin0/AndroMac/tree/landing) branch.
+The [full layout](docs/CONTRIBUTING.md#repository-layout) names every part. The code of the last 1.x
+version is on the [`1.x`](https://github.com/anilmetin0/AndroMac/tree/1.x) branch.
 
 ## Languages
 
