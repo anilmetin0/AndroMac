@@ -63,6 +63,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -95,7 +96,6 @@ import dev.andromac.core.Store
 import dev.andromac.core.TouchPad
 import dev.andromac.core.inParts
 import dev.andromac.core.typed
-import dev.andromac.net.LinkService
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.LocalTabBarRoom
 import dev.andromac.ui.components.TileAction
@@ -116,6 +116,9 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     private var name by mutableStateOf("")
     private var watching = false
     private var connected by mutableStateOf(false)
+    private var dialling by mutableStateOf(false)
+    private var tooOld by mutableStateOf(false)
+    private var status by mutableIntStateOf(R.string.state_waiting_mac)
     private val listener: (Link.State) -> Unit = { activity.runOnUiThread { linkChanged() } }
 
     private fun send(cmd: String, fill: JSONObject.() -> Unit = {}) {
@@ -140,7 +143,9 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         activity.window.decorView.postDelayed(settle, 2_500)
     }
 
-    private val settle = Runnable { mac = if (watching) Link.macSystem else null }
+    private val settle = Runnable { mac = reported() }
+
+    private fun reported() = if (watching) Link.macSystem ?: Link.lastSystem else null
 
     private fun tick(kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
         activity.window.decorView.performHapticFeedback(kind)
@@ -151,17 +156,25 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         paired = store.isPaired
         val link = Link.state as? Link.State.Connected
         connected = link != null
+        dialling = Link.state is Link.State.Searching && !Link.waiting
+        status = when {
+            Link.state is Link.State.KeyChanged -> R.string.state_key_changed
+            dialling -> R.string.state_connecting
+            Link.resting -> R.string.state_disconnected
+            else -> R.string.state_waiting_mac
+        }
+        tooOld = Link.macControllable == false
         if (link == null) {
             watching = false
             mac = null
             return
         }
         name = link.peerName
-        if (!watching && Link.macControllable) {
+        if (!watching && Link.macControllable == true) {
             watching = true
             Link.watchMac(this, true)
         }
-        mac = if (watching) Link.macSystem else null
+        mac = reported()
     }
 
     private val store = Store(activity)
@@ -214,10 +227,12 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             ) {
                 when {
                     !paired -> Notice(stringResource(R.string.state_unpaired), Modifier.weight(1f), button = R.string.pair, onButton = onPair)
-                    !connected -> Notice(stringResource(R.string.state_waiting_mac), Modifier.weight(1f), button = R.string.connection_now) {
-                        LinkService.start(activity, LinkService.ACTION_CONNECT)
-                    }
-                    state == null -> Notice(stringResource(if (Link.macControllable) R.string.control_waiting else R.string.version_mismatch_mac), Modifier.weight(1f))
+                    !connected -> Notice(
+                        stringResource(status), Modifier.weight(1f),
+                        button = if (status == R.string.state_key_changed) R.string.key_changed_review else R.string.connection_now,
+                        onButton = onPair.takeIf { !dialling },
+                    )
+                    state == null -> Notice(stringResource(if (tooOld) R.string.version_mismatch_mac else R.string.control_waiting), Modifier.weight(1f))
                     !state.allowed -> Notice(stringResource(R.string.control_off), Modifier.weight(1f), openOnMac = true)
                     // On its side the phone has no height for both: the trackpad beside the controls.
                     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE ->
@@ -468,7 +483,10 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             for ((key, label) in listOf(
                 "escape" to "esc", "tab" to "tab", "left" to "←", "up" to "↑", "down" to "↓", "right" to "→",
                 "delete" to stringResource(R.string.control_delete),
-            )) FilledTonalButton(shapes = ButtonDefaults.shapes(), onClick = { send("key") { put("key", key) } }) { Text(label) }
+            )) FilledTonalButton(shapes = ButtonDefaults.shapes(), onClick = {
+                send("key") { put("key", key) }
+                text = ""       // the Mac's text and this field no longer match, as after Return
+            }) { Text(label) }
         }
         OutlinedTextField(
             value = text,

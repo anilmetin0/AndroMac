@@ -5,6 +5,7 @@
 package dev.andromac.ui.setup
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -60,6 +61,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.CallBridge
 import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
+import dev.andromac.feature.Updater
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.components.Feature
 import dev.andromac.ui.components.FeatureTour
@@ -262,8 +264,12 @@ class OnboardingActivity : ComponentActivity() {
                     subtitle = stringResource(R.string.onboarding_choices_locked), icon = R.drawable.ic_bell,
                 )
             }
-            if (!BuildConfig.FROM_PLAY) item {
-                SwitchRow(stringResource(R.string.update_auto), updates, { updates = it; autoInstallUpdates = it }, icon = R.drawable.ic_update)
+            // Below Android 12 an app cannot update itself without asking.
+            if (!BuildConfig.FROM_PLAY && Build.VERSION.SDK_INT >= 31) item {
+                SwitchRow(
+                    stringResource(R.string.update_auto), updates, { updates = it; autoInstallUpdates = it },
+                    subtitle = if (Updater.canInstall(this@OnboardingActivity)) null else stringResource(R.string.update_auto_ask), icon = R.drawable.ic_update,
+                )
             }
         }
     }

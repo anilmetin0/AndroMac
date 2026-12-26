@@ -34,6 +34,7 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,7 +74,7 @@ internal class ClipboardPage(activity: ComponentActivity) : Page(activity) {
 
     private val bridge = ClipboardBridge(activity, Store(activity))
     private var entries by mutableStateOf<List<ClipHistory.Entry>>(emptyList())
-    private var opened = System.currentTimeMillis()
+    private var opened by mutableLongStateOf(System.currentTimeMillis())
     private val changed: () -> Unit = { activity.runOnUiThread { load() } }
 
     @OptIn(ExperimentalFoundationApi::class)
@@ -115,6 +117,7 @@ internal class ClipboardPage(activity: ComponentActivity) : Page(activity) {
                     val meta = getString(if (entry.fromMac) R.string.history_from_mac else R.string.history_to_mac, ago(entry.time, opened))
                     val shapes = ListItemDefaults.segmentedShapes(index, history.size)
                     val clear = stringResource(R.string.history_clear)
+                    val copy = stringResource(R.string.history_copy)
                     val swipe = rememberSwipeToDismissBoxState()
                     // The Mac's swipe: one entry goes, without asking, as a notification does.
                     SwipeToDismissBox(
@@ -153,6 +156,7 @@ internal class ClipboardPage(activity: ComponentActivity) : Page(activity) {
                             },
                             modifier = Modifier.semantics {
                                 role = Role.Button
+                                onClick(copy, null)
                                 customActions = listOf(CustomAccessibilityAction(clear) { ClipHistory.remove(entry.id); true })
                             },
                             onLongClickLabel = stringResource(R.string.history_send), onLongClick = { send(entry.text) }, onClick = { bridge.copyHere(entry.text) },

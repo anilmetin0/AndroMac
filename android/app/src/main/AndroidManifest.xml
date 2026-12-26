@@ -173,6 +173,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.setup.ScreenSetupActivity"
+            android:exported="false"
+            android:label="@string/screen_setup_title" />
+
+        <activity
             android:name=".ui.settings.ReportActivity"
             android:exported="false"
             android:label="@string/report_title" />

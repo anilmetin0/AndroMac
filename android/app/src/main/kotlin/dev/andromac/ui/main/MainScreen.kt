@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
+import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardState
@@ -98,7 +99,7 @@ class MainActions(
 )
 
 @Composable
-fun MainScreen(ui: MainUiState, actions: MainActions) {
+fun MainScreen(ui: MainUiState, actions: MainActions, moved: () -> Link.Moved? = { null }) {
     // A card that comes or goes moves the rows below it. The connection card animates its own height
     // instead: the rows then keep to its edge, where a spring of their own came after it.
     val cards = listOf(ui.missingPermissions.size, ui.guide, ui.updateBody, ui.updatedTo, ui.versionMismatch, ui.track != null)
@@ -116,6 +117,7 @@ fun MainScreen(ui: MainUiState, actions: MainActions) {
             ConnectionCard(
                 ui.card, onPrimary = actions.onPrimary, modifier = Modifier.animateItem(placementSpec = placement),
                 onClick = if (ui.cardClickable) actions.onCardClick else null,
+                moved = moved,
             )
         }
         if (ui.missingPermissions.isNotEmpty()) item(key = "permissions", contentType = "permissions") { PermissionCard(ui.missingPermissions, actions, Modifier.animateItem(placementSpec = placement)) }

@@ -77,7 +77,7 @@ class UpdateSettingsActivity : ComponentActivity() {
 
     /** What the screen shows; [refresh] rebuilds it from the stores. */
     private data class Ui(
-        val days: Int, val auto: Boolean, val beta: Boolean,
+        val days: Int, val auto: Boolean, val beta: Boolean, val mayInstall: Boolean,
         val summary: String, val percent: Int?, val downloading: Boolean,
         val notes: AnnotatedString, val buttonEnabled: Boolean, val button: String,
     )
@@ -140,8 +140,13 @@ class UpdateSettingsActivity : ComponentActivity() {
                         }
                         // Below Android 12 an app cannot update itself without asking.
                         if (Build.VERSION.SDK_INT >= 31) item {
-                            SwitchRow(stringResource(R.string.update_auto), state.auto, { autoInstallUpdates = it; refresh() },
-                                subtitle = stringResource(R.string.update_ready), enabled = state.days > 0)
+                            SwitchRow(stringResource(R.string.update_auto), state.auto, {
+                                autoInstallUpdates = it
+                                if (it && !Updater.canInstall(this@UpdateSettingsActivity)) {
+                                    val _ = openOutside(Updater.installPermissionIntent(this@UpdateSettingsActivity))
+                                }
+                                refresh()
+                            }, subtitle = stringResource(if (state.mayInstall) R.string.update_ready else R.string.update_auto_ask), enabled = state.days > 0)
                         }
                         item {
                             SwitchRow(stringResource(R.string.update_beta), state.beta, {
@@ -190,6 +195,7 @@ class UpdateSettingsActivity : ComponentActivity() {
 
     private fun every(days: Int) {
         store.updateCheck = days > 0
+        if (days == 0) Updater.dropHeld()
         if (days > 0) store.updateDays = days
         if (days > 0 && UpdateCheck.due(store.updateLastCheck, System.currentTimeMillis(), days)) check() else refresh()
     }
@@ -250,7 +256,7 @@ class UpdateSettingsActivity : ComponentActivity() {
         val action = UpdateCheck.action(checking, newer, step)
         val percent = (step as? UpdateCheck.Step.Downloading)?.percent
         ui = Ui(
-            days = if (store.updateCheck) store.updateDays else 0, auto = autoInstallUpdates, beta = betaUpdates,
+            days = if (store.updateCheck) store.updateDays else 0, auto = autoInstallUpdates, beta = betaUpdates, mayInstall = Updater.canInstall(this),
             summary = when {
                 checking -> getString(R.string.update_status_checking)
                 permissionRefused && step !is UpdateCheck.Step.Downloading -> getString(R.string.update_permission)
@@ -325,12 +331,18 @@ private fun Context.updatePrefs() = getSharedPreferences("andromac", Context.MOD
 /** Default ON: at app open a newer build is downloaded, verified, and installed once the app is left. */
 var Context.autoInstallUpdates: Boolean
     get() = updatePrefs().getBoolean("update_auto", true)
-    set(v) = updatePrefs().edit().putBoolean("update_auto", v).apply()
+    set(v) {
+        updatePrefs().edit().putBoolean("update_auto", v).apply()
+        if (!v) Updater.dropHeld()
+    }
 
 /** Default OFF: follow every build pushed to main (the prereleases), not only stable ones. */
 var Context.betaUpdates: Boolean
     get() = updatePrefs().getBoolean("update_beta", false)
-    set(v) = updatePrefs().edit().putBoolean("update_beta", v).apply()
+    set(v) {
+        if (v != betaUpdates) Updater.dropHeld()
+        updatePrefs().edit().putBoolean("update_beta", v).apply()
+    }
 
 /**
  * What the last check in this process found, with its assets and notes, and on which channel

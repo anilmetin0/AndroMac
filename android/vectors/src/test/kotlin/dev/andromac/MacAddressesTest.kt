@@ -58,6 +58,9 @@ class MacAddressesTest {
         assertEquals(listOf("[fd7a:115c:a1e0::5]:47390", "192.168.1.5:47390", "100.64.0.5:47390"),
             NetworkInfo.dialOrder("[fd7a:115c:a1e0::5]:47390", "fd7a:115c:a1e0:0:0:0:0:5:47390", saved)
                 .map { it.toString() })
+        // Where the Mac just called from, and IPv4 before the IPv6 the last link went over.
+        assertEquals(listOf("192.168.1.9:47390", "192.168.1.5:47390", "100.64.0.5:47390", "[fd7a:115c:a1e0::5]:47390"),
+            NetworkInfo.dialOrder(null, "[fd7a:115c:a1e0::5]:47390", saved, knocked = "192.168.1.9").map { it.toString() })
         assertEquals("mac.local:12345",
             NetworkInfo.dialOrder("mac.local", "192.168.1.5:12345", null, includeLast = false)
                 .single().toString())

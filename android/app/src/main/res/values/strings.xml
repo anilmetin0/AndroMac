@@ -65,7 +65,7 @@
     <string name="help_mac_missing">Mac not found</string>
     <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
     <string name="help_link_drops">Connection keeps dropping</string>
-    <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• If your router has a setting called “AP isolation”, turn it off.</string>
+    <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• Xiaomi, Redmi or POCO: turn on Autostart in the phone’s settings for AndroMac.\n• If your router has a setting called “AP isolation”, turn it off.</string>
     <string name="help_notifications_missing">Notifications are missing</string>
     <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Nothing in App notifications.\n• Silent notifications are not sent by default.</string>
     <string name="help_notification_access">Notification access is greyed out</string>
@@ -95,9 +95,9 @@
     <string name="setup_local_network_title">Local network access</string>
     <string name="setup_local_network_note">Finds and reaches your Mac. Android lists it under Nearby devices</string>
     <string name="setup_post_notif_title">AndroMac notifications</string>
-    <string name="setup_post_notif_note">For the connection status and the Mac’s clipboard</string>
+    <string name="setup_post_notif_note">For the connection status, files and the Mac’s clipboard</string>
     <string name="setup_greyed_title">Is the switch greyed out?</string>
-    <string name="setup_greyed_body">Android locks it for apps installed from a file. Tap the grey switch once and close the message. Then, in App info, tap ⋮ at the top right and choose “Allow restricted settings”. Come back and tap Allow again.</string>
+    <string name="setup_greyed_body">Android locks it for apps installed from a file. Tap the grey switch once and close the message. Then, in App info, tap ⋮ at the top right and choose “Allow restricted settings”. No ⋮ there? Open Settings → Apps → AndroMac yourself. Come back and tap Allow again.</string>
     <string name="setup_greyed_open">Open App info</string>
     <string name="setup_codes_title">Codes in notifications</string>
     <string name="setup_codes_note">Android hides sign-in codes until you link your Mac as a device. Works once the Mac is paired over Bluetooth</string>
@@ -125,6 +125,7 @@
         <item quantity="other">%d not granted</item>
     </plurals>
     <string name="permission_turn_on_again">Turn on again</string>
+    <string name="setup_notif_stopped">Android stopped it. Turn it off and on again there</string>
     <string name="permission_granted">Granted</string>
     <string name="permission_allow">Allow</string>
     <string name="disclosure_notifications">AndroMac reads your notifications, with their text and pictures, and the list of apps on this phone, and sends them to the Mac you paired, also while the app is closed. They travel encrypted, and only that Mac can read them.</string>
@@ -241,6 +242,7 @@
     <!-- updates -->
     <string name="update_auto">Install updates automatically</string>
     <string name="update_ready">Installs once you leave the app</string>
+    <string name="update_auto_ask">Asks once for permission to install apps</string>
     <string name="update_beta">Nightly builds</string>
     <string name="update_beta_hint">Test builds, new after every change. A connected Mac switches too</string>
     <string name="update_done">AndroMac was updated to %1$s</string>
@@ -433,7 +435,18 @@
     <string name="channel_mirror">Screen mirroring</string>
     <string name="mirror_debugging_title">Turn on Wireless debugging</string>
     <string name="mirror_debugging_body">Your Mac needs it to show this screen. Tap to open the switch.</string>
-    <string name="mirror_developer_body">Your Mac needs Wireless debugging to show this screen. Tap Build number 7 times to unlock Developer options first.</string>
+    <string name="mirror_steps_body">Your Mac wants to show this screen. Tap for the steps.</string>
+    <string name="screen_setup_title">Show screen on Mac</string>
+    <string name="screen_setup_note">Android wants this done once before a computer may show the phone’s screen.</string>
+    <string name="screen_setup_developer">Unlock Developer options</string>
+    <string name="screen_setup_developer_note">Tap Build number 7 times and enter your screen lock</string>
+    <string name="screen_setup_developer_samsung">Open Software information, tap Build number 7 times and enter your screen lock</string>
+    <string name="screen_setup_developer_xiaomi">Tap OS version 7 times and enter your screen lock</string>
+    <string name="screen_setup_switch_note">Tick “Always allow on this network” and tap Allow</string>
+    <string name="screen_setup_scan">Scan the code on the Mac</string>
+    <string name="screen_setup_scan_note">In Wireless debugging, tap “Pair device with QR code” and point the phone at the Mac</string>
+    <string name="screen_setup_after">The screen then opens on the Mac by itself. If you do not use it for a week, the phone asks for the code again.</string>
+    <string name="screen_setup_samsung">Is the switch grey? Turn off Auto Blocker in Settings → Security and privacy while you do this.</string>
     <string name="clip_sent">Sent to your Mac</string>
     <string name="clip_sent_from_clipboard">Clipboard sent to your Mac</string>
     <string name="clip_pasted">Copied to the clipboard</string>
@@ -492,6 +505,7 @@
     <string name="history_send">Send to Mac</string>
     <string name="history_clear_confirm">Clear clipboard history?</string>
     <string name="history_clear">Clear</string>
+    <string name="history_copy">Copy</string>
     <string name="history_open_link">Open link</string>
     <string name="recent_all">Show all</string>
     <string name="history_from_mac">From Mac · %1$s</string>
@@ -525,7 +539,7 @@
     <string name="report_save_note">As a text file in Downloads</string>
     <string name="report_saved">In Downloads: %1$s</string>
     <string name="report_form">Open the form on GitHub</string>
-    <string name="report_form_note">The versions are filled in already. You need a free GitHub account, and everyone can read what you send.</string>
+    <string name="report_form_note">What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send.</string>
     <string name="report_attach">Attach the file</string>
     <string name="report_attach_note">Pick it in the form’s Report box, write what you did and what happened, then tap Create</string>
     <string name="report_read">Read the report</string>

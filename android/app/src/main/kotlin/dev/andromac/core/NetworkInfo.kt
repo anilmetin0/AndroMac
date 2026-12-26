@@ -100,14 +100,23 @@ object NetworkInfo {
             parseEndpoint("[${value.substringBeforeLast(':')}]:${value.substringAfterLast(':')}")
         } else parseEndpoint(value)
 
+    /**
+     * [knocked] is where the Mac has just called from. IPv4 goes before IPv6: a Mac that changes networks
+     * has it again seconds sooner, and one link over IPv6 kept every later one there.
+     */
     fun dialOrder(
-        manual: String?, last: String?, saved: Protocol.MacAddresses?, includeLast: Boolean = true,
+        manual: String?, last: String?, saved: Protocol.MacAddresses?, includeLast: Boolean = true, knocked: String? = null,
     ): List<Endpoint> {
         val lastEndpoint = last?.let(::parseLastEndpoint)
-        return buildList {
-            manual?.let { parseEndpoint(it, saved?.port ?: lastEndpoint?.port) }?.let(::add)
+        val port = saved?.port ?: lastEndpoint?.port
+        val known = buildList {
             if (includeLast) lastEndpoint?.let(::add)
             saved?.addresses?.forEach { add(Endpoint(it, saved.port)) }
+        }
+        return buildList {
+            knocked?.let { add(Endpoint(it, port)) }
+            manual?.let { parseEndpoint(it, port) }?.let(::add)
+            addAll(known.sortedBy { ':' in it.host })
         }.filter { it.port != null }.distinctBy(Endpoint::identity)
     }
 

@@ -20,6 +20,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
+import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -108,6 +110,12 @@ enum class Permission(
             )
 
         override val disclosure = R.string.disclosure_notifications
+
+        /** Some phones, Xiaomi's among them, end it and do not start it again while the switch still reads on. */
+        override fun stopped(ctx: Context): Boolean = granted(ctx) && !NotificationRelay.isBound &&
+            SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() > 10_000
+
+        override val stoppedRes = R.string.setup_notif_stopped
     },
 
     /**
@@ -209,6 +217,8 @@ enum class Permission(
      * until it is turned off and on again, and "Allow" read as if it had never been turned on.
      */
     open fun stopped(ctx: Context): Boolean = false
+
+    open val stoppedRes = R.string.copy_watcher_stuck_body
 
     /** A runtime permission is granted when Android says so; the others override this. */
     open fun granted(ctx: Context): Boolean =
@@ -391,13 +401,13 @@ fun GroupScope.permissionRows(permissions: List<Permission>, tick: Int) {
 @Composable
 private fun PermissionRow(permission: Permission, tick: Int) {
     val activity = LocalActivity.current!!
-    val granted = remember(tick, permission) { permission.granted(activity) }
-    val stopped = remember(tick, permission) { !granted && permission.stopped(activity) }
+    val stopped = remember(tick, permission) { permission.stopped(activity) }
+    val granted = remember(tick, permission) { permission.granted(activity) && !stopped }
     val action = stringResource(if (stopped) R.string.permission_turn_on_again else R.string.permission_allow)
     SegmentRow(
         supportingContent = {
             Column {
-                Text(stringResource(if (stopped) R.string.copy_watcher_stuck_body else permission.noteRes))
+                Text(stringResource(if (stopped) permission.stoppedRes else permission.noteRes))
                 if (!granted) Text(action, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         },

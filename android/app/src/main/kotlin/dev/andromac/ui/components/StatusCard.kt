@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -41,8 +42,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.andromac.R
+import dev.andromac.core.Link
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 
@@ -72,6 +76,8 @@ fun ConnectionCard(
     modifier: Modifier = Modifier,
     buttons: List<CardButton> = emptyList(),
     onClick: (() -> Unit)? = null,
+    /** What has just gone between the two devices. */
+    moved: () -> Link.Moved? = { null },
 ) {
     val colors = MaterialTheme.colorScheme
     // Read while drawing: the card is not composed again for every frame of the colour.
@@ -85,13 +91,16 @@ fun ConnectionCard(
             ),
             verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
-                Box(
-                    Modifier.size(AndroMacSize.cardIcon).clip(MaterialTheme.shapes.medium).background(colors.surfaceContainerLowest),
-                    contentAlignment = Alignment.Center,
-                ) { DeviceMark(state.connected, colors.primary) }
+            // Large text needs the whole line.
+            if (compactTextLayout()) DeviceScene(state.connected, moved())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
+                // At the top, so that it stays in place when a line comes or goes beside it.
+                if (!compactTextLayout()) DeviceScene(state.connected, moved(), Modifier.align(Alignment.Top))
                 Column(Modifier.weight(1f)) {
-                    Text(state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer)
+                    Text(
+                        state.title, style = MaterialTheme.typography.titleLarge, color = colors.onSecondaryContainer,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(16.sp, 22.sp, 1.sp),
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs)) {
                         // The dot is colour only; the text beside it says the same to TalkBack.
                         if (state.busy) LoadingIndicator(Modifier.size(20.dp).clearAndSetSemantics {}, color = colors.primary)

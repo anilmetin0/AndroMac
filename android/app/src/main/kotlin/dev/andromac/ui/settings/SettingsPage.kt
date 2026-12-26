@@ -49,6 +49,7 @@ import dev.andromac.ui.onSharedChange
 import dev.andromac.ui.setup.ConnectionActivity
 import dev.andromac.ui.setup.OnboardingActivity
 import dev.andromac.ui.setup.Permission
+import dev.andromac.ui.setup.grant
 
 /** Settings, in the order and under the names the Mac's use where both have them. */
 internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
@@ -58,7 +59,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
     /** The one-line summaries and the two switches, read again whenever the screen comes back. */
     private data class Ui(
         val connection: String, val away: String, val notifications: String, val clipboard: String,
-        val media: String, val live: Boolean, val battery: Boolean, val showMacBattery: Boolean,
+        val media: String, val live: Boolean, val liveNote: String, val battery: Boolean, val showMacBattery: Boolean,
         val files: String, val sms: String, val calls: String,
         val permissions: String, val updates: String, val language: String?, val version: String,
     )
@@ -125,8 +126,8 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
                     item {
                         SwitchRow(
                             stringResource(R.string.settings_live), state.live,
-                            { SettingsSync.set(store, SharedSetting.LIVE, it) },
-                            subtitle = stringResource(R.string.settings_live_note), icon = R.drawable.ic_timer,
+                            { SettingsSync.set(store, SharedSetting.LIVE, it); if (it) activity.grant(Permission.NOTIFICATION_ACCESS) },
+                            subtitle = state.liveNote, icon = R.drawable.ic_timer,
                         )
                     }
                     item {
@@ -304,21 +305,27 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
 
     private fun refresh() {
         activeMac = store.activeMac
+        val access = Permission.NOTIFICATION_ACCESS.granted(this)
         ui = Ui(
             connection = if (store.isPaired) store.pairedName else getString(R.string.state_unpaired),
             away = getString(if (awayState(store).ready) R.string.away_ready else R.string.away_set_up),
             // The main switch off says so first: the details below it do nothing then.
             notifications = when {
                 !store.syncNotifications -> getString(R.string.summary_off)
-                !Permission.NOTIFICATION_ACCESS.granted(this) -> getString(R.string.notif_summary_allow)
+                !access -> getString(R.string.notif_summary_allow)
                 else -> store.appFilterSummary(activity)
             },
             clipboard = if (!store.syncClipboard) getString(R.string.summary_off) else buildList {
                 add(getString(if (store.clipboardAutoPaste) R.string.clip_summary_auto else R.string.clip_summary_notify_only))
                 if (store.clipboardSkipSensitive) add(getString(R.string.clip_summary_sensitive))
             }.joinToString(" · "),
-            media = getString(if (store.syncMedia) R.string.settings_media_note else R.string.summary_off),
+            media = getString(when {
+                !store.syncMedia -> R.string.summary_off
+                !access -> R.string.notif_summary_allow
+                else -> R.string.settings_media_note
+            }),
             live = store.syncLive,
+            liveNote = getString(if (store.syncLive && !access) R.string.notif_summary_allow else R.string.settings_live_note),
             battery = store.syncBattery,
             showMacBattery = store.showMacBattery,
             files = getString(when {

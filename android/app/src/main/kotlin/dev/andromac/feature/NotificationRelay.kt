@@ -130,7 +130,8 @@ class NotificationRelay : NotificationListenerService() {
      */
     private fun takeBack(key: String) {
         cancelPending(key)
-        if (lastSent.remove(key) != null) Link.send(Protocol.notificationRemove(key))
+        // Without a link it stays listed, and the Mac hears of it once it is back ([pushExisting]).
+        if (key in lastSent && Link.send(Protocol.notificationRemove(key))) lastSent.remove(key)
     }
 
     private fun isRinging(sbn: StatusBarNotification) =
@@ -229,9 +230,10 @@ class NotificationRelay : NotificationListenerService() {
         }
 
         // "Only when locked": there is no point seeing the same notification again on the Mac
-        // while looking at the phone. With the screen off, the keyguard counts as locked.
+        // while looking at the phone, and with the screen off nobody is, locked already or not.
         // One the Mac already shows goes again on a reconnect, for the same reason as above.
-        if (store.onlyWhenLocked && !keyguard.isKeyguardLocked && !(replay && isShown(sbn.key))) return
+        val inUse = power.isInteractive && !keyguard.isKeyguardLocked
+        if (store.onlyWhenLocked && inUse && !(replay && isShown(sbn.key))) return
 
         val n = sbn.notification
         val extras = n.extras
@@ -269,7 +271,7 @@ class NotificationRelay : NotificationListenerService() {
         // TITLE_ONLY: the content NEVER LEAVES the phone. The redaction happens here, not on the Mac.
         val redacted = mode == Store.MODE_TITLE_ONLY
 
-        Link.sendNotification(
+        val sent = Link.sendNotification(
             Protocol.notification(
                 id = sbn.key,
                 app = label,
@@ -281,11 +283,12 @@ class NotificationRelay : NotificationListenerService() {
                 redacted = redacted,
                 actions = if (redacted) emptyList() else actions,
                 image = image,
-                phoneInUse = power.isInteractive && !keyguard.isKeyguardLocked,
+                phoneInUse = inUse,
                 call = n.category == Notification.CATEGORY_CALL,
                 startsIn = startsAt?.takeUnless { redacted }?.let { it - System.currentTimeMillis() },
             )
         )
+        if (sent && !replay) Link.moved(Link.Moved.Kind.NOTIFICATION, toMac = true)
         if (replay && !late) return
         missed[sbn.key] = now
         asked = true
@@ -530,6 +533,9 @@ class NotificationRelay : NotificationListenerService() {
         @Volatile
         private var instance: NotificationRelay? = null
 
+        /** Android has it running; the access alone does not say so. */
+        val isBound: Boolean get() = instance != null
+
         /**
          * Push the notifications currently on screen once, when the link comes up.
          * They all go out as `silent` — otherwise the Mac would get a burst of pop-ups the
@@ -552,7 +558,9 @@ class NotificationRelay : NotificationListenerService() {
                 AppModeSync.push(self.store)
                 self.asked = false
                 posted.forEach { self.send(it, replay = true) }
-                self.missed.keys.retainAll(posted.mapTo(HashSet()) { it.key })
+                val up = posted.mapTo(HashSet()) { it.key }
+                self.missed.keys.retainAll(up)
+                (self.lastSent.keys - up).forEach(self::takeBack)
             }
         }
 

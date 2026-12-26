@@ -336,9 +336,7 @@ class Store(context: Context) {
         writeMacs(savedMacs.filter { it.key != mac.key })
         if (mac.key == prefs.getString(K_PEER_KEY, null)) unpair()
         // Without a Mac there is nobody to read sign-in codes for (`Permission.CODES`); the next one is asked about again.
-        if (Build.VERSION.SDK_INT >= 33 && savedMacs.isEmpty()) runCatching {
-            app.getSystemService(CompanionDeviceManager::class.java)?.run { myAssociations.forEach { disassociate(it.id) } }
-        }
+        if (savedMacs.isEmpty()) unlinkMacs(app)
     }
 
     /** The Mac that said it no longer knows this phone, until another one is in use. */
@@ -687,6 +685,16 @@ class Store(context: Context) {
         get() = prefs.getInt(K_UPDATE_DAYS, 1)
         set(v) = prefs.edit().putInt(K_UPDATE_DAYS, v).apply()
 
+    /** The Mac has shown this phone's screen or an app of it: what Android wants for that was set up once. */
+    var shownOnMac: Boolean
+        get() = prefs.getBoolean(K_SHOWN_ON_MAC, false)
+        set(v) = prefs.edit().putBoolean(K_SHOWN_ON_MAC, v).apply()
+
+    /** How often the Mac's question for the clipboard was put to the user since they last sent it. */
+    var clipAsks: Int
+        get() = prefs.getInt(K_CLIP_ASKS, 0)
+        set(v) = prefs.edit().putInt(K_CLIP_ASKS, v).apply()
+
     /** The release the user chose to skip, so the launch prompt asks once per release, not daily. */
     var updateSkipped: String
         get() = prefs.getString(K_UPDATE_SKIPPED, "") ?: ""
@@ -829,6 +837,8 @@ class Store(context: Context) {
         const val K_RINGER_LOAN = "ringer_loan"
         const val K_FORGOTTEN_BY = "forgotten_by"
         const val K_UPDATE_CHECK = "update_check"
+        private const val K_SHOWN_ON_MAC = "shown_on_mac"
+        private const val K_CLIP_ASKS = "clip_asks"
         const val K_UPDATE_DAYS = "update_days"
         const val K_UPDATE_LAST = "update_last_check"
         const val K_UPDATE_FOUND_VERSION = "update_found_version"
@@ -881,6 +891,13 @@ class Store(context: Context) {
             return if (index <= 0) null else entry.substring(0, index) to entry.substring(index + 1)
         }
 
+        /** Ends what lets AndroMac read sign-in codes (`Permission.CODES`). */
+        private fun unlinkMacs(app: Context) {
+            if (Build.VERSION.SDK_INT >= 33) runCatching {
+                app.getSystemService(CompanionDeviceManager::class.java)?.run { myAssociations.forEach { disassociate(it.id) } }
+            }
+        }
+
         /**
          * Settings > Reset AndroMac: back to a fresh install. Stops the link, drops the clipboard
          * history and any update under way, deletes the identity key with its Keystore wrapping
@@ -899,6 +916,7 @@ class Store(context: Context) {
             SystemBridge.giveBackRinger(app)
             ClipHistory.clear()
             Updater.cancel(app)
+            unlinkMacs(app)
             // Android keeps the theme itself, outside the prefs.
             if (Build.VERSION.SDK_INT >= 31) app.getSystemService(UiModeManager::class.java).setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
             runCatching { KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(WRAP_ALIAS) }

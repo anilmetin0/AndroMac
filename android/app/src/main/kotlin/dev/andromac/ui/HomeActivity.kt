@@ -129,11 +129,12 @@ class HomeActivity : ComponentActivity() {
     private var dialog by mutableStateOf<MainDialog?>(null)
     private var search by mutableStateOf<MacSearch?>(null)
     private var watchingMac = false
+    private var moved by mutableStateOf<Link.Moved?>(null)
 
     /** The place the bar has selected; the ones besides the home screen are made as the app opens and drawn when first shown. */
     private var tab by mutableIntStateOf(HOME)
     private val pages by lazy {
-        mapOf(CONTROL to ControlPage(this) { go(HOME); openPicker() }, CLIPBOARD to ClipboardPage(this), SETTINGS to SettingsPage(this))
+        mapOf(CONTROL to ControlPage(this) { if (!store.isPaired) go(HOME); onPairTapped() }, CLIPBOARD to ClipboardPage(this), SETTINGS to SettingsPage(this))
     }
     private var started = false
 
@@ -159,6 +160,10 @@ class HomeActivity : ComponentActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Recents and a restored screen bring back an intent that was answered long ago.
+        if (intent.action == ACTION_PICK_FILES &&
+            (savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0)
+        ) intent.action = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) finishSplash()
         store = Store(this)
         tab = savedInstanceState?.getInt(KEY_TAB) ?: intent.place()
@@ -187,7 +192,7 @@ class HomeActivity : ComponentActivity() {
                         }, label = "tab",
                     ) { shown ->
                         places.SaveableStateProvider(shown) {
-                            if (shown == HOME) ui?.let { MainScreen(it, actions) } else pages.getValue(shown).Content()
+                            if (shown == HOME) ui?.let { MainScreen(it, actions) { moved } } else pages.getValue(shown).Content()
                         }
                     }
                 }
@@ -308,15 +313,24 @@ class HomeActivity : ComponentActivity() {
                 Link.send(Protocol.macControl("media").put("key", key))
                 // The press shows at once; the Mac's own report replaces it.
                 if (ui?.canPlay == true) ui = ui?.copy(track = ui?.track?.pressed(key))
+                settleSoon()
             },
             onSeek = { to ->
                 Link.send(Protocol.macControl("seek").put("to", to))
                 ui = ui?.copy(track = ui?.track?.movedTo(to))
+                settleSoon()
             },
             onSendClip = ::sendClipboard,
             onSendFiles = ::pick,
         )
     }
+
+    /** A Mac that says nothing did not do what was pressed. */
+    private fun settleSoon() {
+        window.decorView.removeCallbacks(settle)
+        window.decorView.postDelayed(settle, 2_500)
+    }
+    private val settle = Runnable { if (started) render(Link.state) }
 
     /** The setup flow's last step comes back here to pick the Mac. */
     override fun onNewIntent(intent: Intent) {
@@ -330,6 +344,7 @@ class HomeActivity : ComponentActivity() {
         super.onStart()
         started = true
         Link.addListener(listener)
+        Link.onMoved = { runOnUiThread { moved = it } }
         pages[tab]?.onShow()
         Updater.addListener(installChanged)
     }
@@ -391,6 +406,7 @@ class HomeActivity : ComponentActivity() {
         started = false
         pages[tab]?.onHide()
         Link.removeListener(listener)
+        Link.onMoved = null
         if (watchingMac) Link.watchMac(this, false)
         watchingMac = false
         Updater.removeListener(installChanged)
@@ -491,7 +507,7 @@ class HomeActivity : ComponentActivity() {
         val newer = newerRelease(store)
 
         // What the Mac plays is asked for once per link: a reconnect starts a new session there.
-        val answers = state is Link.State.Connected && Link.macControllable
+        val answers = state is Link.State.Connected && Link.macControllable == true
         val controllable = tab == HOME && answers
         if (controllable != watchingMac) {
             watchingMac = controllable

@@ -32,6 +32,8 @@ object MirrorNotice {
             "sound" -> R.string.mirror_sound
             else -> return nm.cancel(NOTIF_ID)
         }
+        val store = Store(ctx)
+        if (!store.shownOnMac) store.shownOnMac = true
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, ctx.getString(R.string.mirror_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 // Among the ones that matter, but without a sound.
@@ -48,7 +50,7 @@ object MirrorNotice {
             Notification.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(ctx.getString(title))
-                .setContentText(Store(ctx).pairedName)
+                .setContentText(store.pairedName)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)

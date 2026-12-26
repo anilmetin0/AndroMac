@@ -137,6 +137,7 @@ class ReportActivity : ComponentActivity() {
             .appendQueryParameter("template", "bug_report.yml")
             .appendQueryParameter("android-version", versionLabel())
             .appendQueryParameter("android", SYSTEM)
+            .apply { Link.macVersion?.let { appendQueryParameter("mac-version", it.toString()) } }
             .build()
         opened = openOutside(Intent(Intent.ACTION_VIEW, form))
     }

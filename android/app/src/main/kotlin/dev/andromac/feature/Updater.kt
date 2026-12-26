@@ -114,6 +114,7 @@ object Updater {
             }
         }
         if (!idle) return
+        val mine = wishes
         val app = ctx.applicationContext
         val apk = release.apk
         val sums = release.checksums
@@ -140,6 +141,10 @@ object Updater {
                 if (whenAway) {
                     publish(Step.Ready)
                     main.post {
+                        if (mine != wishes) {
+                            downloaded.delete()
+                            return@post publish(Step.Idle)
+                        }
                         pendingCommit = {
                             Thread({ commitAndDelete(app, downloaded) }, "andromac-updater")
                                 .apply { isDaemon = true }.start()
@@ -223,6 +228,18 @@ object Updater {
     private var started = 0
     private var watching = false
     private var pendingCommit: (() -> Unit)? = null
+    /** Goes up as the user changes what may install by itself. */
+    private var wishes = 0
+
+    /** The switch that let an update install by itself, or its channel, has changed: what waits was found under the old one. */
+    fun dropHeld() = main.post {
+        wishes++
+        if (pendingCommit != null) {
+            pendingCommit = null
+            publish(Step.Idle)
+        }
+    }
+
     /** The user left for a picker or a permission screen and is on the way back. */
     private var comingBack = false
 
