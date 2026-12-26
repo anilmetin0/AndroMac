@@ -14,7 +14,7 @@
 </p>
 <p align="center"><b>Sync your Android phone with your Mac.</b><br>
 Notifications, SMS and calls, clipboard, files, music and Live Activities, over your own Wi-Fi.<br>
-Free, open source and native on both sides.</p>
+Free, open source, lightweight and native on both sides.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ Download</a>
   •
@@ -76,10 +76,15 @@ Also:
 - **Devices and widgets:** Pair multiple phones or Macs, see battery levels in the menu bar or in a widget, and ring a misplaced phone.
 
 Paired devices reconnect over Wi-Fi, and everything between them is end-to-end encrypted. Away from
-home they can reconnect too, once you turn it on. Both apps are native, Swift on the Mac and Kotlin
-on the phone, and use next to no processor time while nothing happens.
+home they can reconnect too, once you turn it on.
 
 [Settings and troubleshooting](docs/GUIDE.md)
+
+## Light on both devices
+
+Both apps are native, Swift on the Mac and Kotlin on the phone. The phone app is about 8 MB, and
+neither uses noticeable processor time while nothing happens, so AndroMac can stay on all day.
+[The battery rules](docs/ENERGY.md) name everything that may wake either device.
 
 ## Install
 

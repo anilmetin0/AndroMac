@@ -14,7 +14,7 @@
 </p>
 <p align="center"><b>Android telefonunu Mac’inle eşitle.</b><br>
 Bildirimler, SMS ve aramalar, pano, dosyalar, müzik ve Canlı Etkinlikler, kendi Wi-Fi ağın üzerinden.<br>
-Ücretsiz, açık kaynak ve iki cihazda da yerel uygulama.</p>
+Ücretsiz, açık kaynak, hafif ve iki cihazda da yerel uygulama.</p>
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest">⬇️ İndir</a>
   •
@@ -76,10 +76,15 @@ Ayrıca:
 - **Cihazlar ve araç takımları:** Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan ya da araç takımından izle, bulamadığın telefonu çaldır.
 
 Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, aralarındaki her şey uçtan uca
-şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır. İki uygulama da
-yereldir (Mac'te Swift, telefonda Kotlin) ve bir şey olmazken işlemciyi neredeyse hiç kullanmaz.
+şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
+
+## İki cihazı da yormaz
+
+İki uygulama da yereldir: Mac’te Swift, telefonda Kotlin. Telefon uygulaması yaklaşık 8 MB. Bir şey
+olmazken ikisi de işlemciyi hissedilir biçimde kullanmaz, AndroMac bütün gün açık kalabilir. Cihazları nelerin
+uyandırabileceği [pil kurallarında](docs/ENERGY.md) yazıyor (İngilizce).
 
 ## Kurulum
 
