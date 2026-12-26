@@ -997,3 +997,8 @@
 "One sentence for each stack in this window. Apple Intelligence writes it on this Mac and can make mistakes." = "Bu penceredeki her yığın için tek cümle. Apple Intelligence bu Mac’te yazar ve hata yapabilir.";
 "Summarize stacked notifications" = "Yığılmış bildirimleri özetle";
 "Summary by Apple Intelligence. Click to see the notifications." = "Apple Intelligence özeti. Bildirimleri görmek için tıkla.";
+
+"How the built-in connection works" = "Hazır bağlantı nasıl çalışır";
+"If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first." = "Tailscale’i zaten kullanıyorsan ya da bu Mac’te 14.5’ten eski bir macOS varsa. İkisi de açıksa telefon önce VPN’i dener.";
+"Tailscale or another VPN" = "Tailscale ya da başka bir VPN";
+"When to choose this" = "Ne zaman seçmeli";

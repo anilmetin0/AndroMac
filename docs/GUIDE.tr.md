@@ -146,7 +146,13 @@ Mac'teki eşleştirme penceresi her zaman **Reddet** seçili açılır; bir tele
 
 ### Evden uzaktayken
 
-Önce aynı Wi-Fi ağında eşleştir. Sonra her yerden erişimi aç ve telefon evde bir kez bağlansın: Mac’te
+Önce aynı Wi-Fi ağında eşleştir. Sonra Mac’e başka bir ağdan ulaşmanın iki yolu var. Çoğu kişiye hazır bağlantı
+yeter. Tailscale’i zaten kullanıyorsan ya da Mac’inde 14.5’ten eski bir macOS varsa Tailscale daha uygun. İkisi
+birden açık olabilir: telefon o zaman önce VPN’i dener.
+
+#### Hazır bağlantı
+
+Her yerden erişimi aç ve telefon evde bir kez bağlansın: Mac’te
 **Ayarlar → Telefonlar → Evden uzaktayken** altında ya da telefonda. Öteki cihaz da aynı ayara geçer. Bundan sonra telefon mobil veride ya da başka bir Wi-Fi’da Mac’i
 bulur. Bunun için macOS 14.5 ya da üstü ve 64 bit işlemcili bir telefon gerekir;
 telefonların neredeyse hepsi öyledir.
@@ -160,10 +166,9 @@ sunucularından biri üzerinden. Bu sunucular iki tarafın internet adresini ve 
 ki varsayılan budur, AndroMac bu sunuculara hiç bağlanmaz. Mobil veride dosyalar ve resimler kotandan gider.
 Ekran yansıtma için telefon ve Mac aynı ağda olmalı.
 
-#### Kendi VPN’inle
+#### Tailscale ya da başka bir VPN
 
-Kendi ağını kullanmak istersen ayarı kapalı bırak ve **Bunun yerine kendi VPN’ini kullan** altındaki adımları
-izle:
+Adımlar iki uygulamada da aynı sayfada:
 
 1. Tailscale’i telefona ve Mac’e kur, ikisinde de aynı hesapla giriş yap. Kendi kurduğun başka bir VPN de olur.
 2. İki tarafta da VPN açıkken bir kez bağlan. Telefon Mac’in VPN adresini kendisi öğrenir.
@@ -489,7 +494,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Medya | **Çalanı paylaş** ve Mac'ten gelenler: **Mac’te çalanı burada göster**, **Ses tuşları Mac’in sesini değiştirsin**. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
 | Aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac üzerinden konuşmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
-| Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve kendi VPN'in için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
+| Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve Tailscale ya da başka bir VPN için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
 | Tema | Sistemle aynı, açık ya da koyu; yalnız AndroMac için. Android 12 ve üstü. |
 | Uygulama simgesi | Lacivert, gece yeşili, orman yeşili, gün batımı, grafit ya da açık. AndroMac'ten çıkınca değişir. Bazı ana ekranlar kısayolu kaldırır; yeniden ekle. |
@@ -523,7 +528,7 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 | Uygulamalar | Telefondaki bütün uygulamalar. Birine tıklayınca pencerede açılır. Bkz. [Telefon uygulamasını kendi penceresinde açma](#telefon-uygulamasını-kendi-penceresinde-açma). |
 | Genel | **Girişte başlat**, görünüm, vurgu rengi, **Uygulama simgesi** (lacivert, gece yeşili, orman yeşili, gün batımı, grafit ya da açık; çalışırken Dock'ta ve AndroMac'in kendi pencerelerinde, Finder'da lacivert kalır) ve **Dil** (Sistem, İngilizce, Türkçe; yeniden başlatma ister). **Yardım ve hakkında** kurulum rehberini, geri bildirim formlarını, yenilikleri ve lisansları açar, sürümü gösterir. |
 | Telefonlar | Eşleşmiş her telefonun durumu ve en son ne zaman görüldüğü, **Unut** ile. **Pil** telefonun pilini panelde ve menü çubuğunda gösteren anahtarları, tam şarj ve düşük pil uyarılarını ve uyarı düzeyini (%10, %15, %20 ya da %30) taşır. Bir QR kod uygulamayı telefona indirir; telefon eşleşene kadar sayfanın en üstündedir. |
-| Telefonlar, evden uzaktayken | Bu Mac’e her yerden ulaşma, uyanık tutma, kendi VPN’in için adımlar, Tailscale’de bakılacaklar ve bu Mac’in kopyalanabilir adresleri. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
+| Telefonlar, evden uzaktayken | Bu Mac’e her yerden ulaşma, uyanık tutma, Tailscale ya da başka bir VPN için adımlar, Tailscale’de bakılacaklar ve bu Mac’in kopyalanabilir adresleri. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Uygulama bildirimleri | Bildirim göndermiş bütün uygulamalar, son gönderenler üstte. Birine tıklayınca kendi sayfası açılır ve oradaki resim bir sonraki bildirimin ne yapacağını gösterir: telefondan ne gönderileceği (Tamamı, Yalnız uygulama adı, Hiçbir şey), bu Mac'te nasıl görüneceği (Afiş, Sessizce, Uyarı yok), sesi, bir süre susturma ve geçmişte tutulup tutulmayacağı. Satıra sağ tıklayınca da aynı seçenekler çıkar. Liste **Bildirimler** sayfasının ayarlarından, bir uygulamanın sayfası bildirimine sağ tıklayınca açılır. |
 | Dosyalar | Gönderdiklerin ve aldıkların. Göndermek için dosyaları sayfaya bırak. Ayarları: **Dosya al**, **Dosyaları otomatik kabul et** (varsayılan açık) ve klasör. |
 | Bildirimler, Rahatsız Etmeyin | **Rahatsız Etmeyin’i paylaş** (varsayılan kapalı), bkz. [Rahatsız Etmeyin](#rahatsız-etmeyin). **Bu Mac’te görüşürken telefonu sessize al** (varsayılan kapalı), burada bir uygulama mikrofonu kullanırken telefonu sessize alır, sonra zili eski hâline getirir. Telefonda Rahatsız Etmeyin erişimi yoksa titreşime alır. |

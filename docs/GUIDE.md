@@ -149,7 +149,13 @@ click **Pair**.
 
 ### Away from home
 
-Pair on the same Wi-Fi first. Then turn on remote access and let the phone connect once at home: on the Mac under
+Pair on the same Wi-Fi first. After that there are two ways to reach the Mac from another network. The built-in
+connection is enough for most people. Tailscale is the better choice if you already use it, or if your Mac has a
+macOS older than 14.5. Both can be on: the phone then tries the VPN first.
+
+#### Built-in connection
+
+Turn on remote access and let the phone connect once at home: on the Mac under
 **Settings → Phones → Away from home**, or on the phone. The other device follows. From then on it finds the Mac on mobile data or any
 other Wi-Fi. This needs macOS 14.5 or later and a phone with a 64-bit processor,
 as nearly all have.
@@ -163,10 +169,9 @@ They cannot read it: AndroMac's own encryption, with the keys from pairing, runs
 which is the default, AndroMac never contacts them. On mobile data, files and pictures count toward your plan.
 Screen mirroring needs the phone and the Mac on the same network.
 
-#### With your own VPN
+#### Tailscale or another VPN
 
-If you would rather use a network of your own, leave the switch off and follow the steps under **Use your own
-VPN instead**:
+The steps are also in both apps, on the same page:
 
 1. Install Tailscale on the phone and the Mac and sign in to both with the same account. Another VPN of
    your own works too.
@@ -488,7 +493,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Media | **Share what is playing**, and what comes from the Mac: **Show the Mac’s song here** and **Volume buttons change the Mac’s volume**. |
 | Messages | Turns Messages on the Mac on or off (off by default) and asks for SMS access. Contacts access is optional and only puts names to numbers. |
 | Calls | **Recent calls and contacts** for the Mac's Calls page (off by default), and the two accesses: call log and contacts for those lists, Nearby devices to talk through the Mac. See [Bluetooth calls](#bluetooth-calls). |
-| Away from home | Whether the Mac can be reached from anywhere, and the three steps for a VPN of your own, each marked when it is done. See [Away from home](#away-from-home). |
+| Away from home | Whether the Mac can be reached from anywhere, and the three steps for Tailscale or another VPN, each marked when it is done. See [Away from home](#away-from-home). |
 | Setup guide | The first-launch setup again. See [First launch](#first-launch). |
 | Theme | Same as the system, light or dark, for AndroMac alone. Android 12 and later. |
 | App icon | Navy, teal, forest, sunset, graphite or light. It changes when you leave AndroMac. Some launchers drop the home screen shortcut when it changes; add it again. |
@@ -524,7 +529,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 | Apps | Every app on the phone. Click one to open it in a window. See [A phone app in its own window](#a-phone-app-in-its-own-window). |
 | General | **Open at login**, the appearance, the accent color, the **App icon** (navy, teal, forest, sunset, graphite or light, in the Dock and in AndroMac's own windows while it runs; Finder keeps the navy one), and **Language** (System, English, Turkish; needs a restart). **Help & about** opens the setup guide, the feedback forms, what’s new and the licenses, and shows the version. |
 | Phones | Every paired phone with its status and when it was last seen, and **Forget**. **Battery** has the switches for the phone's battery and for the menu bar, the full and low battery alerts and the low-battery level (10, 15, 20 or 30 percent). A QR code downloads the app on the phone; it is first on the page until one is paired. |
-| Phones, away from home | Reaching this Mac from anywhere, keeping it awake, the steps for a VPN of your own, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
+| Phones, away from home | Reaching this Mac from anywhere, keeping it awake, the steps for Tailscale or another VPN, what to check in Tailscale, and this Mac’s addresses to copy. See [Away from home](#away-from-home). |
 | App notifications | Every app that has sent a notification, the latest on top. Click one for its own page, where a picture shows what its next notification will do: what the phone sends (Everything, App name only, Nothing), how it shows on this Mac (Banner, Quietly, No alert), its sound, a mute for a while, and whether it goes into the history. A right click on a row has the same choices. Open the list from the settings of the **Notifications** page, or an app's page with a right click on its notification. |
 | Files | What you sent and received. Drop files on the page to send them. Its settings: **Receive files**, **Accept files automatically** (on by default) and the folder. |
 | Notifications, Do Not Disturb | **Share Do Not Disturb** (off by default), see [Do Not Disturb](#do-not-disturb). **Silence the phone during calls on this Mac** (off by default) silences the phone while an app here uses a microphone and puts the ringer back afterwards. Without Do Not Disturb access on the phone it vibrates instead. |

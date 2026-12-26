@@ -590,7 +590,8 @@
     <string name="control_display_off">Display off</string>
     <string name="control_waiting">Waiting for the Mac…</string>
     <string name="control_delete">Delete</string>
-    <string name="away_intro">Use AndroMac on mobile data or another Wi-Fi. Everything stays encrypted between the phone and the Mac.</string>
+    <string name="away_intro">Use AndroMac on mobile data or another Wi-Fi. There are two ways, and the built-in one is enough for most people. Both keep everything encrypted between the phone and the Mac.</string>
+    <string name="away_builtin">Built-in connection</string>
     <string name="away_remote">Reach the Mac from anywhere</string>
     <string name="away_remote_off">Off. On the Mac, turn on Settings → Phones → Reach this Mac from anywhere, then let the phone connect once at home</string>
     <string name="away_remote_on">On. The phone finds the Mac by itself while the Mac is awake</string>
@@ -606,7 +607,9 @@
     <string name="away_how_server_note">Both internet addresses, and when and how much is sent. Never the content.</string>
     <string name="away_how_thanks">Thanks to iroh</string>
     <string name="away_how_thanks_note">The open source project that makes this connection</string>
-    <string name="away_vpn">Use your own VPN instead</string>
+    <string name="away_vpn">Tailscale or another VPN</string>
+    <string name="away_vpn_when">When to choose this</string>
+    <string name="away_vpn_when_note">If you already use Tailscale, or your Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first.</string>
     <string name="away_step_app">A VPN on both devices</string>
     <string name="away_step_app_note">Install Tailscale on the phone and the Mac and sign in with the same account. Another VPN of yours works too.</string>
     <string name="away_step_app_on">VPN is on</string>
