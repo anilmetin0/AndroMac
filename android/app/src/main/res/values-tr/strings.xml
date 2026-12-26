@@ -171,6 +171,9 @@
     <string name="theme_dark">Koyu</string>
     <string name="settings_icon">Uygulama simgesi</string>
     <string name="icon_navy">Lacivert</string>
+    <string name="icon_teal">Gece yeşili</string>
+    <string name="icon_forest">Orman yeşili</string>
+    <string name="icon_sunset">Gün batımı</string>
     <string name="icon_graphite">Grafit</string>
     <string name="icon_light">Açık</string>
     <string name="settings_icon_note">AndroMac’ten çıkınca değişir. Ana ekrandaki kısayolunu yeniden eklemen gerekebilir</string>

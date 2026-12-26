@@ -748,7 +748,7 @@ private struct WindowSketch: View {
 enum DockIcon {
     static let key = "appIcon"
     static let all: [(name: String, title: LocalizedStringResource)] = [
-        ("", "Navy"), ("graphite", "Graphite"), ("light", "Light"),
+        ("", "Navy"), ("teal", "Teal"), ("forest", "Forest"), ("sunset", "Sunset"), ("graphite", "Graphite"), ("light", "Light"),
     ]
 
     static func image(_ name: String) -> NSImage? { Bundle.main.image(forResource: "Icon-\(name.isEmpty ? "navy" : name)") }

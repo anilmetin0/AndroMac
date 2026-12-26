@@ -62,10 +62,10 @@ if [[ ! -f "$ICNS" || Resources/make-icon.swift -nt "$ICNS" ]]; then
     # `swift script.swift` (the interpreter) crashes on beta toolchains; compiling and running is reliable.
     swiftc -O Resources/make-icon.swift -o build/make-icon
     build/make-icon build/AppIcon.iconset >/dev/null
-    for style in navy graphite light; do build/make-icon "build/Icon-$style.png" "$style"; done
+    for style in navy teal forest sunset graphite light; do build/make-icon "build/Icon-$style.png" "$style"; done
     iconutil -c icns build/AppIcon.iconset -o "$ICNS"
 fi
-cp build/Icon-{navy,graphite,light}.png "$APP/Contents/Resources/"     # Settings > App icon
+cp build/Icon-{navy,teal,forest,sunset,graphite,light}.png "$APP/Contents/Resources/"     # Settings > App icon
 
 # The sound of an incoming call, generated the same way.
 if [[ ! -f build/ring.caf || Resources/make-ring.swift -nt build/ring.caf ]]; then

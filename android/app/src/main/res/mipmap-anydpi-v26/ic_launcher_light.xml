@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_light_background" />
-    <foreground android:drawable="@drawable/ic_launcher_light_foreground" />
+    <foreground>
+        <layer-list>
+            <item android:drawable="@drawable/ic_launcher_shadow" />
+            <item android:drawable="@drawable/ic_launcher_light_foreground" />
+        </layer-list>
+    </foreground>
     <!-- Android 13+ themed icon: a single-colour silhouette. -->
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

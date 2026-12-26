@@ -4,7 +4,7 @@
     <style name="HomeTheme" parent="AppTheme">
         <item name="android:windowSplashScreenBackground">@color/am_surface</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash</item>
-        <item name="android:windowSplashScreenAnimationDuration">580</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#FF1C3A60</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#FF1B3962</item>
     </style>
 </resources>

@@ -40,6 +40,9 @@ import dev.andromac.ui.theme.AndroMacSpacing
 /** The icons to choose from; each is an `activity-alias` in the manifest and one is enabled. */
 enum class LauncherIcon(private val alias: String, @param:DrawableRes val icon: Int, @param:StringRes val title: Int) {
     NAVY("MainActivity", R.mipmap.ic_launcher, R.string.icon_navy),
+    TEAL("TealIcon", R.mipmap.ic_launcher_teal, R.string.icon_teal),
+    FOREST("ForestIcon", R.mipmap.ic_launcher_forest, R.string.icon_forest),
+    SUNSET("SunsetIcon", R.mipmap.ic_launcher_sunset, R.string.icon_sunset),
     GRAPHITE("GraphiteIcon", R.mipmap.ic_launcher_graphite, R.string.icon_graphite),
     LIGHT("LightIcon", R.mipmap.ic_launcher_light, R.string.icon_light);
 
