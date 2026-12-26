@@ -194,6 +194,26 @@ struct VerificationCodeTests {
 
     // MARK: what must stay silent
 
+    /// A processor's instruction set in a forum mail was offered as a code.
+    @Test func productsStandardsAndSizesAreNotCodes() {
+        for text in [
+            "Intel Community · [Intel Community] Re: AVX-512 code path is slower", "Compile your code with AVX-512",
+            "Intrinsics code AVX-512 example", "AVX-512 kodu yavaş çalışıyor",
+            "Security: CVE-20261 needs access", "The code uses SHA256 now", "Access the 1080p stream", "Your login page: HTML5 video",
+            "Kod derlemesi i7-12700K üzerinde", "x86-64 code only", "Code review for ISO-27001", "Password manager 512GB offer",
+            "Sign in to see RTX5090 prices", "Şifreleme AES-256 ile", "Issue 48213: code cleanup", "Build 27123 code signing failed",
+            "Sign in like 50000 users", "Şifre yöneticisini 50000 kullanıcı seçti",
+        ] { #expect(code(text) == nil, "\(text)") }
+    }
+
+    @Test func aCodeWithLettersStillCounts() {
+        for text in [
+            "Your code is AB1234", "Your verification code: AB1234", "Your Acme code for the website is AB1234", "Use code AB1234 to sign in",
+            "AB1234 is your Acme code", "Doğrulama kodunuz: AB1234", "Kodunuz AB1234", "AB1234 giriş kodunuz", "AB1234 kodunu kullan",
+            "Doğrulama kodunu gir: AB1234",
+        ] { #expect(code(text) == "AB1234", "\(text)") }
+    }
+
     @Test func skipsRejectedCandidatesAndStopsAtTheFirstValidCode() {
         #expect(code("code 34agb then OTP 126634 then OTP 784401") == "126634")
         #expect(code("code 01-01-2001 then OTP 126634 then OTP 784401") == "126634")
