@@ -66,7 +66,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import dev.andromac.R
 import dev.andromac.core.Protocol
-import dev.andromac.feature.macCover
+import dev.andromac.feature.MacPlayerCard
 import dev.andromac.ui.components.compactTextLayout
 import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
@@ -75,7 +75,7 @@ import kotlinx.coroutines.delay
 /** What plays on the Mac and its buttons: on the home screen. */
 @Composable
 internal fun Player(track: Protocol.MacTrack?, canPlay: Boolean, mustAsk: Boolean, onPlayer: (key: String) -> Unit, onSeek: (Double) -> Unit) {
-    val art = remember(track?.art) { track?.art?.macCover() }
+    val art = remember(track?.art) { MacPlayerCard.picture(track?.art) }
     if (track == null || art == null) return Controls(track, null, canPlay, mustAsk, onPlayer, onSeek)
     val colors = remember(art) { art.melted().asImageBitmap() }
     val scheme = MaterialTheme.colorScheme
