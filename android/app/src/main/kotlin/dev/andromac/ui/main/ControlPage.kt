@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,10 +33,10 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemGestures
-import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
@@ -64,16 +62,22 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
@@ -107,8 +111,8 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /**
- * The Mac from the phone: a trackpad with a keyboard, the volume, the player and the display. The
- * Mac reports its volume only while this page is open, and decides what of this it takes.
+ * The Mac from the phone: a trackpad with a keyboard, the volume and the display. What plays there is
+ * on the home screen, and only there. The Mac reports its volume only while this page is open, and decides what of this it takes.
  */
 internal class ControlPage(activity: ComponentActivity, private val onPair: () -> Unit) : Page(activity) {
 
@@ -202,27 +206,19 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             topBar = {
                 TopAppBar(
                     title = { Text(name.ifEmpty { stringResource(R.string.control_title) }, Modifier.semantics { heading() }, maxLines = 1) },
-                    actions = {
-                        if (state?.allowed == true && state.pointer) {
-                            IconButton(onClick = { typing = !typing }) {
-                                Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
-                            }
-                            IconButton(onClick = { activity.startActivity(Intent(activity, TrackpadActivity::class.java)) }) {
-                                Icon(painterResource(R.drawable.ic_fullscreen), stringResource(R.string.control_full_screen))
-                            }
-                        }
-                    },
                 )
             },
         ) { inner ->
-            // A swipe that starts at the very edge is Android's Back, not the trackpad's.
-            val margin = WindowInsets(left = AndroMacSpacing.screen, right = AndroMacSpacing.screen)
-            val sides = (if (state?.pointer == true) WindowInsets.systemGestures.exclude(WindowInsets.safeDrawing).union(margin) else margin)
-                .only(WindowInsetsSides.Horizontal)
+            val corner: @Composable () -> Unit = {
+                KeyboardButton { typing = !typing }
+                FilledTonalIconButton(onClick = { activity.startActivity(Intent(activity, TrackpadActivity::class.java)) }) {
+                    Icon(painterResource(R.drawable.ic_fullscreen), stringResource(R.string.control_full_screen))
+                }
+            }
             // Typing, the keyboard is where the bar was.
             val room = if (WindowInsets.isImeVisible) PaddingValues(0.dp) else LocalTabBarRoom.current
             Column(
-                Modifier.padding(inner).fillMaxSize().padding(sides.asPaddingValues()).padding(room).padding(bottom = AndroMacSpacing.l),
+                Modifier.padding(inner).fillMaxSize().padding(horizontal = AndroMacSpacing.screen).padding(room).padding(bottom = AndroMacSpacing.l),
                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m),
             ) {
                 when {
@@ -237,7 +233,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                     // On its side the phone has no height for both: the trackpad beside the controls.
                     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE ->
                         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
-                            PadOrNotice(state, Modifier.weight(1f).fillMaxHeight())
+                            PadOrNotice(state, Modifier.weight(1.6f).fillMaxHeight(), corner)
                             Column(
                                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m, Alignment.CenterVertically),
@@ -245,14 +241,14 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                         }
                     !state.pointer -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
                         Controls(state)
-                        PadOrNotice(state, Modifier)
+                        PadOrNotice(state, Modifier, corner)
                     }
                     // The trackpad takes what the controls leave; on a small screen or with large text they
                     // scroll before it gets too small to point with.
                     else -> BoxWithConstraints(Modifier.weight(1f)) {
                         val left = (maxHeight - 160.dp - AndroMacSpacing.m).coerceAtLeast(0.dp)
                         Column(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
-                            Pad(Modifier.weight(1f))
+                            PadOrNotice(state, Modifier.weight(1f), corner)
                             Column(Modifier.heightIn(max = left).verticalScroll(rememberScrollState()), Arrangement.spacedBy(AndroMacSpacing.m)) {
                                 if (typing && state.pointer) Keyboard() else Controls(state)
                             }
@@ -272,21 +268,20 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime), verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.s)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (ready) Pad(Modifier.fillMaxSize(), RectangleShape)
-                    else Notice(
-                        stringResource(if (connected) R.string.control_waiting else R.string.state_waiting_mac),
-                        Modifier.align(Alignment.Center).padding(AndroMacSpacing.screen),
-                    )
-                    Row(
-                        Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(AndroMacSpacing.m),
-                        horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
-                    ) {
-                        if (ready) FilledTonalIconButton(onClick = { typing = !typing }) {
-                            Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
-                        }
+                    val exit: @Composable () -> Unit = {
                         FilledTonalIconButton(onClick = onClose) {
                             Icon(painterResource(R.drawable.ic_fullscreen_exit), stringResource(R.string.control_full_screen_exit))
                         }
+                    }
+                    if (ready) Pad(Modifier.fillMaxSize(), RectangleShape, WindowInsets.displayCutout) {
+                        KeyboardButton { typing = !typing }
+                        exit()
+                    } else {
+                        Notice(
+                            stringResource(if (connected) R.string.control_waiting else R.string.state_waiting_mac),
+                            Modifier.align(Alignment.Center).padding(AndroMacSpacing.screen),
+                        )
+                        Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(AndroMacSpacing.m)) { exit() }
                     }
                 }
                 if (typing && ready) Column(
@@ -299,8 +294,13 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
     }
 
     @Composable
-    private fun PadOrNotice(state: Protocol.MacSystem, modifier: Modifier) {
-        if (state.pointer) Pad(modifier)
+    private fun KeyboardButton(onClick: () -> Unit) = FilledTonalIconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_keyboard), stringResource(R.string.control_keyboard))
+    }
+
+    @Composable
+    private fun PadOrNotice(state: Protocol.MacSystem, modifier: Modifier, corner: @Composable () -> Unit) {
+        if (state.pointer) Pad(modifier, corner = corner)
         else Notice(
             stringResource(if (state.pointerAsk) R.string.control_trackpad_ask else R.string.control_trackpad_off), modifier,
             note = stringResource(if (state.pointerAsk) R.string.control_trackpad_ask_note else R.string.control_trackpad_off_note), openOnMac = true,
@@ -324,11 +324,17 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         }
     }
 
+    /** [corner]: its buttons, at the same place on the page and on the whole screen. */
     @Composable
-    private fun Pad(modifier: Modifier, shape: Shape = MaterialTheme.shapes.extraLarge) {
+    private fun Pad(
+        modifier: Modifier, shape: Shape = MaterialTheme.shapes.extraLarge, insets: WindowInsets = WindowInsets(0), corner: @Composable () -> Unit,
+    ) {
         val label = stringResource(R.string.control_trackpad)
         val view = LocalView.current
         var touched by remember { mutableStateOf(false) }
+        // The help is for the first look; whoever has started to point does not need it any more.
+        var used by rememberSaveable { mutableStateOf(false) }
+        val fingers = remember { mutableStateListOf<Offset>() }
         // A page someone points with is in use, however long the finger rests; one left alone for five minutes is not.
         DisposableEffect(view) { onDispose { view.keepScreenOn = false } }
         LaunchedEffect(touched) {
@@ -342,63 +348,69 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
             MaterialTheme.colorScheme.run { if (touched) surfaceContainerHighest else surfaceContainerHigh },
             MaterialTheme.motionScheme.fastEffectsSpec(), label = "pad",
         )
-        Surface(
-            modifier.fillMaxWidth().semantics { contentDescription = label }.pointerInput(Unit) {
-                awaitEachGesture {
-                    val first = awaitFirstDown()
-                    first.consume()
-                    touched = true
-                    pad.down(first.uptimeMillis)
-                    var last = first.uptimeMillis
-                    try {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val down = event.changes.filter { it.pressed }
-                            last = event.changes.maxOf { it.uptimeMillis }
-                            if (down.isEmpty()) break
-                            val x = down.map { it.positionChange().x }.average().toFloat() / density
-                            val y = down.map { it.positionChange().y }.average().toFloat() / density
-                            pad.moved(down.size, x, y)
-                            event.changes.forEach { it.consume() }
+        val halo = MaterialTheme.colorScheme.primary
+        val glow by animateFloatAsState(if (touched) .22f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "halo")
+        val help by animateFloatAsState(if (used) 0f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "help")
+        Box(modifier.fillMaxWidth()) {
+            Surface(
+                // A drag that starts at the pad's edge is a drag, not Android's Back.
+                Modifier.fillMaxSize().systemGestureExclusion().semantics { contentDescription = label }.pointerInput(Unit) {
+                    awaitEachGesture {
+                        val first = awaitFirstDown()
+                        first.consume()
+                        touched = true
+                        used = true
+                        fingers.clear()
+                        fingers += first.position
+                        pad.down(first.uptimeMillis)
+                        var last = first.uptimeMillis
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val down = event.changes.filter { it.pressed }
+                                last = event.changes.maxOf { it.uptimeMillis }
+                                if (down.isEmpty()) break
+                                fingers.clear()
+                                down.mapTo(fingers) { it.position }
+                                val x = down.map { it.positionChange().x }.average().toFloat() / density
+                                val y = down.map { it.positionChange().y }.average().toFloat() / density
+                                pad.moved(down.size, x, y)
+                                event.changes.forEach { it.consume() }
+                            }
+                            pad.up(last)
+                        } finally {
+                            touched = false
+                            pad.release()
                         }
-                        pad.up(last)
-                    } finally {
-                        touched = false
-                        pad.release()
                     }
+                },
+                shape = shape, color = surface,
+            ) {
+                // A soft light under each finger, drawn only, so pointing recomposes nothing.
+                Box(Modifier.drawBehind {
+                    if (glow > 0f) for (finger in fingers) {
+                        drawCircle(Brush.radialGradient(listOf(halo.copy(alpha = glow), Color.Transparent), finger, 72.dp.toPx()), 72.dp.toPx(), finger)
+                    }
+                }, contentAlignment = Alignment.BottomCenter) {
+                    Text(
+                        stringResource(R.string.control_trackpad_help), Modifier.padding(AndroMacSpacing.l).graphicsLayer { alpha = help },
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                        // Large text shrinks before the pad cuts it off.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.bodySmall.fontSize),
+                    )
                 }
-            },
-            shape = shape, color = surface,
-        ) {
-            Box(contentAlignment = Alignment.BottomCenter) {
-                Text(
-                    stringResource(R.string.control_trackpad_help), Modifier.padding(AndroMacSpacing.l),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    // Large text shrinks before the pad cuts it off.
-                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.bodySmall.fontSize),
-                )
             }
+            // Beside the pad's surface, not in it: a tap on a button is no click on the Mac.
+            Row(
+                Modifier.align(Alignment.TopEnd).windowInsetsPadding(insets).padding(AndroMacSpacing.m),
+                horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.s),
+            ) { corner() }
         }
     }
 
     @Composable
     private fun Controls(state: Protocol.MacSystem) {
         GroupCard {
-            if (state.track != null || state.player) block {
-                Player(
-                    state.track, state.player, state.ask,
-                    onPlayer = { key ->
-                        tick()
-                        send("media") { put("key", key) }
-                        if (state.player) expect { copy(track = track?.pressed(key)) }
-                    },
-                    onSeek = { to ->
-                        tick()
-                        send("seek") { put("to", to) }
-                        expect { copy(track = track?.movedTo(to)) }
-                    },
-                )
-            }
             block { Volume(state) }
         }
         TilePair(
@@ -407,12 +419,12 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         )
     }
 
-    /** The Mac's own volume, whatever plays there: named and with its value, so it is not taken for the song's. */
+    /** The Mac's own volume, whatever plays there. */
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun Volume(state: Protocol.MacSystem) {
         Row(
-            Modifier.padding(start = AndroMacSpacing.xs, end = AndroMacSpacing.inCard, top = AndroMacSpacing.m, bottom = AndroMacSpacing.xs),
+            Modifier.padding(start = AndroMacSpacing.xs, end = AndroMacSpacing.inCard, top = AndroMacSpacing.xs, bottom = AndroMacSpacing.xs),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.xs),
         ) {
             IconButton(onClick = {
@@ -444,31 +456,27 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
                 val touch = remember { MutableInteractionSource() }
                 val bar = remember { SliderState(volume.toFloat(), trackRange = 0f..100f) }
                 bar.value = dragged ?: shown
-                Column(Modifier.weight(1f)) {
-                    Row(Modifier.clearAndSetSemantics {}) {
-                        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            if (state.muted) stringResource(R.string.control_muted) else percent.format((dragged ?: volume.toFloat()).roundToInt() / 100.0),
-                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Slider(
-                        state = bar,
-                        onValueChange = { value ->
-                            if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
-                            dragged = value
-                            released = false
-                        },
-                        onValueChangeFinished = {
-                            dragged?.let { expect { copy(volume = it.roundToInt()) } }
-                            released = true
-                        },
-                        modifier = Modifier.semantics { contentDescription = label },
-                        interactionSource = touch,
-                        thumb = { SliderDefaults.Thumb(touch, thumbSize = DpSize(4.dp, 28.dp)) },
-                        track = { SliderDefaults.Track(it, Modifier.height(12.dp), drawStopIndicator = null) },
-                    )
-                }
+                Slider(
+                    state = bar,
+                    onValueChange = { value ->
+                        if (value.roundToInt() != (dragged ?: volume.toFloat()).roundToInt()) send("volume") { put("value", value.roundToInt()) }
+                        dragged = value
+                        released = false
+                    },
+                    onValueChangeFinished = {
+                        dragged?.let { expect { copy(volume = it.roundToInt()) } }
+                        released = true
+                    },
+                    modifier = Modifier.weight(1f).semantics { contentDescription = label },
+                    interactionSource = touch,
+                    thumb = { SliderDefaults.Thumb(touch, thumbSize = DpSize(4.dp, 28.dp)) },
+                    track = { SliderDefaults.Track(it, Modifier.height(12.dp), drawStopIndicator = null) },
+                )
+                Text(
+                    if (state.muted) stringResource(R.string.control_muted) else percent.format((dragged ?: volume.toFloat()).roundToInt() / 100.0),
+                    Modifier.widthIn(min = 48.dp).clearAndSetSemantics {}, textAlign = TextAlign.End,
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

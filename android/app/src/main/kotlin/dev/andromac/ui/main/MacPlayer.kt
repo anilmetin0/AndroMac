@@ -72,7 +72,7 @@ import dev.andromac.ui.theme.AndroMacSize
 import dev.andromac.ui.theme.AndroMacSpacing
 import kotlinx.coroutines.delay
 
-/** What plays on the Mac and its buttons: the same on the home screen and on the Mac's own page. */
+/** What plays on the Mac and its buttons: on the home screen. */
 @Composable
 internal fun Player(track: Protocol.MacTrack?, canPlay: Boolean, mustAsk: Boolean, onPlayer: (key: String) -> Unit, onSeek: (Double) -> Unit) {
     val art = remember(track?.art) { track?.art?.macCover() }

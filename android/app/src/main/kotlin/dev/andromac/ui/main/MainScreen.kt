@@ -33,14 +33,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.ui.components.Logo
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
@@ -107,7 +105,8 @@ fun MainScreen(ui: MainUiState, actions: MainActions, moved: () -> Link.Moved? =
     LaunchedEffect(cards) { delay(600); settled = cards }
     val placement = if (cards == settled) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold)
     AndroMacScaffold(
-        title = wordmark(),
+        title = stringResource(R.string.app_name),
+        logo = { Logo(it) },
         onBack = null,
         actions = {
             IconButton(onClick = actions.onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help_title)) }
@@ -237,11 +236,4 @@ private fun MainScreenPreview() {
             MainActions(noop, noop, noop, {}, noop, noop, noop, noop, {}, {}, {}, {}, noop, noop),
         )
     }
-}
-
-/** The name as the logo writes it, in two weights. */
-@Composable
-private fun wordmark() = buildAnnotatedString {
-    append(stringResource(R.string.app_name))
-    addStyle(SpanStyle(fontWeight = FontWeight.Bold), "Andro".length, length)
 }

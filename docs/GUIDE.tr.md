@@ -399,15 +399,15 @@ Aramaların ve müziğin panelde kendi yeri var.
 
 ### Mac'i telefondan kontrol etme
 
-Telefonda alttaki **Mac** sekmesini aç. Sayfada Mac'in ses düzeyi ve sessiz düğmesi, ekranını
-kapatan ve onu kilitleyen düğmeler, Mac'te çalan parça, trackpad ve klavye var.
+Telefonda alttaki **Mac** sekmesini aç. Sayfanın çoğu trackpad'dir. Altında
+Mac'in ses düzeyi ve sessiz düğmesi ile ekranını kapatan ve onu kilitleyen düğmeler var.
 
 - İmleci hareket ettirmek için sürükle, tıklamak için dokun. İki parmakla sürüklersen kaydırır, iki parmakla
   dokunursan sağ tıklar. Bir şeyi taşımak için önce dokun, sonra yeniden dokunup sürükle.
 - Klavye düğmesi, Mac'te etkin olan yere yazar.
-- Tam ekran düğmesi yalnızca trackpad'i ve klavyeyi bırakır, telefonu yan da tutabilirsin.
+- Yanındaki düğme trackpad'i telefonun bütün ekranına yayar, telefonu yan da tutabilirsin.
 
-Müzik ve Spotify'da çalan parça burada ve ana sayfada görünür; oynatabilir, parça geçebilir ve çubuktan sarabilirsin.
+Müzik ve Spotify'da çalan parça ana sayfada görünür; oynatabilir, parça geçebilir ve çubuktan sarabilirsin.
 İlk basışta macOS, AndroMac'in o uygulamayı kontrol edip edemeyeceğini Mac'te sorar: **İzin Ver**'e tıkla. Uygulama
 açıkken **Ayarlar → Ekran ve kontrol**'den de izin verebilirsin. Daha önce reddettiysen oradaki düğme Sistem
 Ayarları'nda doğru listeyi açar.
@@ -464,7 +464,7 @@ Mac'e gider; o zaman ne görünmez ekran ne de bu izin gerekir.
 
 ### Telefonda
 
-Alttaki çubukta dört yer var: **Ana sayfa**, **Mac** (trackpad, klavye, ses), **Pano** (geçmiş) ve
+Alttaki çubukta dört yer var: **Ana sayfa**, **Mac** (trackpad, klavye, ses düzeyi), **Pano** (geçmiş) ve
 **Ayarlar**. Yatay ya da geniş ekranda çubuk yanda durur.
 
 Ana sayfa telefonun hangi Mac'e bağlı olduğunu, Mac'te çalanı, **Panoyu gönder** ve **Dosya gönder**

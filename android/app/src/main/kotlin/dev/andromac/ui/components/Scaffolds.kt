@@ -6,6 +6,7 @@
 
 package dev.andromac.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -42,7 +44,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.andromac.R
@@ -54,15 +55,16 @@ import dev.andromac.ui.theme.AndroMacSpacing
  */
 @Composable
 fun AndroMacScaffold(
-    title: CharSequence,
+    title: String,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     spacing: Dp = AndroMacSpacing.s,
     state: LazyListState = rememberLazyListState(),
+    /** Stands where [title] would, which is then only read aloud. */
+    logo: (@Composable (Modifier) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    val written = title as? AnnotatedString ?: AnnotatedString(title.toString())
     val stacked = compactTextLayout()
     val large = onBack != null && !stacked
     val scroll = if (large) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else null
@@ -71,7 +73,7 @@ fun AndroMacScaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            val name = @Composable { if (!stacked) Text(written, Modifier.semantics { heading() }) }
+            val name = @Composable { if (logo != null) logo(Modifier.semantics { heading() }) else if (!stacked) Text(title, Modifier.semantics { heading() }) }
             val back = @Composable {
                 if (onBack != null) IconButton(onClick = onBack) {
                     Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
@@ -97,9 +99,9 @@ fun AndroMacScaffold(
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
-                if (stacked) item(key = "screen-title", contentType = "heading") {
+                if (stacked && logo == null) item(key = "screen-title", contentType = "heading") {
                     // Lists of joined rows sit closer together than a title may to them.
-                    Text(written, Modifier.padding(bottom = (AndroMacSpacing.s - spacing).coerceAtLeast(0.dp)).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                    Text(title, Modifier.padding(bottom = (AndroMacSpacing.s - spacing).coerceAtLeast(0.dp)).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 }
                 content()
             }
@@ -110,3 +112,8 @@ fun AndroMacScaffold(
 @Composable
 internal fun compactTextLayout(): Boolean =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() < 360.dp || fontScale >= 1.3f }
+
+/** The logo with the name, as on the website. */
+@Composable
+fun Logo(modifier: Modifier = Modifier, height: Dp = 26.dp) =
+    Image(painterResource(R.drawable.logo), stringResource(R.string.app_name), modifier.height(height))

@@ -399,15 +399,15 @@ installs and downloads stay out. Calls and music have their own place in the pan
 
 ### Control the Mac from the phone
 
-Open the **Mac** tab at the bottom of the phone app. The page has the Mac's volume and mute, buttons that
-turn its display off and lock it, the song that plays there, a trackpad and a keyboard.
+Open the **Mac** tab at the bottom of the phone app. Most of the page is a trackpad. Under it are the Mac's
+volume and mute, and buttons that turn its display off and lock it.
 
 - Drag to move the pointer and tap to click. Drag with two fingers to scroll, tap with two for a right
   click. To drag something, tap, then touch again and move.
-- The keyboard button types into whatever is active on the Mac.
-- The full screen button leaves only the trackpad and the keyboard, upright or sideways.
+- The keyboard button on the trackpad types into whatever is active on the Mac.
+- The button beside it makes the trackpad fill the phone's screen, upright or sideways.
 
-Music and Spotify show their song here and on the home screen, with play, skip, shuffle, repeat and a bar to seek. The first press
+Music and Spotify show their song on the home screen, with play, skip, shuffle, repeat and a bar to seek. The first press
 makes macOS ask on the Mac whether AndroMac may control that player: click **Allow**. While the player runs you can also
 allow it under **Settings → Screen & control**. If you said no before, that row opens the right list in System Settings.
 
@@ -463,7 +463,7 @@ and neither the invisible screen nor that permission is needed.
 
 ### On the phone
 
-The bar at the bottom has four places: **Home**, **Mac** (trackpad, keyboard, sound), **Clipboard**
+The bar at the bottom has four places: **Home**, **Mac** (trackpad, keyboard, volume), **Clipboard**
 (the history) and **Settings**. On its side or on a wide screen the bar stands at the edge.
 
 Home shows which Mac the phone is connected to, what the Mac plays, **Send clipboard** and **Send
