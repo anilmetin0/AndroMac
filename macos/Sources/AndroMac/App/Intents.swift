@@ -25,7 +25,7 @@ struct RingPhone: AppIntent {
 struct PhoneBattery: AppIntent {
     static let title: LocalizedStringResource = "Get Phone Battery"
     static let description = IntentDescription(
-        "Gets the Android phone's battery level in percent, and whether it is charging.", searchKeywords: ["charge", "power"])
+        "Gets the Android phone’s battery level in percent, and whether it is charging.", searchKeywords: ["charge", "power"])
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         var phone = try await IntentError.phone(with: "battery")
@@ -45,7 +45,7 @@ struct PhoneBattery: AppIntent {
 struct SendTextToPhone: AppIntent {
     static let title: LocalizedStringResource = "Send Text to Phone"
     static let description = IntentDescription(
-        "Puts a text or a link on the Android phone's clipboard, ready to paste there.", searchKeywords: ["copy", "clipboard", "link"])
+        "Puts a text or a link on the Android phone’s clipboard, ready to paste there.", searchKeywords: ["copy", "clipboard", "link"])
     /// It leaves the Mac, and Siri also listens on the lock screen.
     static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
 
@@ -66,7 +66,7 @@ struct SendTextToPhone: AppIntent {
 struct ShowPhoneScreen: AppIntent {
     static let title: LocalizedStringResource = "Show Phone Screen"
     static let description = IntentDescription(
-        "Opens the Android phone's screen in a window on this Mac, to see and control it.", searchKeywords: ["mirror", "display"])
+        "Opens the Android phone’s screen in a window on this Mac, to see and control it.", searchKeywords: ["mirror", "display"])
     static let authenticationPolicy = IntentAuthenticationPolicy.requiresLocalDeviceAuthentication
 
     @MainActor func perform() async throws -> some IntentResult {

@@ -25,7 +25,7 @@ struct DayHeading: View {
             HeadingText(Text(title))
             Spacer(minLength: 0)
             ClearCorner(all: true, pinned: .trailing, opensOver: true) { if let asks { asks() } else if question == nil { onClear() } else { asking = true } }
-                .accessibilityLabel(String(localized: "Clear everything from \(title)"))
+                .accessibilityLabel(String(localized: "Clear all from \(title)"))
                 // The pill's own edge on the cards' edge below it.
                 .padding(.trailing, -ClearCorner.reach)
         }

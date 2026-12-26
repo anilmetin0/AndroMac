@@ -313,7 +313,7 @@ struct SectionTitle: View {
             if let action {
                 Button(action: action) { leading }
                     .buttonStyle(.plain)
-                    .help("Open in window")
+                    .help("Open in a Window")
             } else {
                 leading
             }
@@ -610,7 +610,7 @@ enum PanelPart: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .apps: String(localized: "Apps used last")
+        case .apps: String(localized: "Recent apps")
         case .sound: String(localized: "The phone’s sound")
         case .clipboard: String(localized: "Clipboard")
         case .notifications: String(localized: "Notifications")

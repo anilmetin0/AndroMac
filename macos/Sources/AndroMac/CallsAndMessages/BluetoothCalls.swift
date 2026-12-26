@@ -646,7 +646,7 @@ struct BluetoothCallSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
-            if on { Text("If macOS can't open the call audio, the call stays on the phone").formNote() }
+            if on { Text("If macOS can’t open the call audio, the call stays on the phone").formNote() }
         }
         // Listing paired devices raises the Bluetooth prompt, so it runs only once that is answered.
         .task(id: permissions.bluetooth) {

@@ -287,7 +287,7 @@ private struct PermissionRow: View {
 
     private var detail: String {
         switch kind {
-        case .notifications: return String(localized: "Shows your phone's notifications")
+        case .notifications: return String(localized: "Shows your phone’s notifications")
         case .localNetwork: return String(localized: "Finds your phone on Wi-Fi")
         case .bluetooth: return String(localized: "Connects your phone for calls")
         case .microphone: return String(localized: "Uses the Mac’s microphone for calls")

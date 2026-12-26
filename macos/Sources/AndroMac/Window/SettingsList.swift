@@ -479,7 +479,7 @@ struct SettingsList: View {
 
         Section("Battery") {
             Toggle(isOn: shared.binding(.battery)) {
-                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone's battery"))
+                SettingLabel(symbol: "battery.75percent", title: String(localized: "Show the phone’s battery"))
             }
             Toggle(isOn: $showBatteryInMenuBar) {
                 SettingLabel(symbol: "battery.75percent", title: String(localized: "Show phone battery in the menu bar"))
@@ -551,7 +551,7 @@ struct SettingsList: View {
             LabeledContent {
                 QRCode(Release.phoneAppURL)
             } label: {
-                SettingLabel(symbol: "qrcode", title: String(localized: "Get the app on the phone"), detail: String(localized: "Scan with the phone's camera to download it"))
+                SettingLabel(symbol: "qrcode", title: String(localized: "Get the app on the phone"), detail: String(localized: "Scan with the phone’s camera to download it"))
             }
         } footer: {
             Text("If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.").formNote()
@@ -605,7 +605,7 @@ struct SettingsList: View {
             LabeledContent {
                 Text(NetworkInfo.localIPv4() ?? String(localized: "no local network")).textSelection(.enabled)
             } label: {
-                SettingLabel(symbol: "wifi", title: String(localized: "This Mac's address"))
+                SettingLabel(symbol: "wifi", title: String(localized: "This Mac’s address"))
             }
             LabeledContent {
                 Button("Open Local Network settings") { SystemPermissions.openSettings(.localNetwork) }
@@ -1102,7 +1102,7 @@ struct MirrorOptions: View {
             } header: {
                 Text("Keyboard")
             } footer: {
-                Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.").formNote()
+                Text("Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s.").formNote()
             }
             // scrcpy takes left ⌘ as well, but its window's own menu hides on ⌘H and closes on ⌘W.
             Section {
@@ -1168,7 +1168,7 @@ struct MirrorOptions: View {
 
     @ViewBuilder
     private var sound: some View {
-        Toggle(isOn: field(\.audio)) { label("speaker.wave.2", "Play the phone's sound on the Mac") }
+        Toggle(isOn: field(\.audio)) { label("speaker.wave.2", "Play the phone’s sound on the Mac") }
         Picker(selection: field(\.source)) {
             Text("Phone output").tag("output")
             Text("App playback").tag("playback")
@@ -1179,7 +1179,7 @@ struct MirrorOptions: View {
 
     @ViewBuilder
     private var window: some View {
-        Toggle(isOn: field(\.screenOff)) { label("rectangle.portrait.slash", "Turn off the phone's screen while mirroring") }
+        Toggle(isOn: field(\.screenOff)) { label("rectangle.portrait.slash", "Turn off the phone’s screen while mirroring") }
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
         if !compact {
@@ -1202,7 +1202,7 @@ struct MirrorOptions: View {
 
     private var keyboard: some View {
         Toggle(isOn: Binding(get: { q.hardwareKeyboard == true }, set: { field(\.hardwareKeyboard).wrappedValue = $0 })) {
-            label("keyboard", "Type with the phone's keyboard layout")
+            label("keyboard", "Type with the phone’s keyboard layout")
         }
     }
 }
@@ -1315,7 +1315,7 @@ private struct AwaySettings: View {
                     SettingLabel(symbol: "lock", title: String(localized: "Encrypted from end to end"),
                                  detail: String(localized: "The keys are only on this Mac and the phone. A phone that is not paired is turned away."))
                     SettingLabel(symbol: "arrow.left.arrow.right", title: String(localized: "Directly when it can"),
-                                 detail: String(localized: "The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh."))
+                                 detail: String(localized: "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers."))
                     SettingLabel(symbol: "eye.slash", title: String(localized: "What that server sees"),
                                  detail: String(localized: "Both internet addresses, and when and how much is sent. Never the content."))
                     LabeledContent {

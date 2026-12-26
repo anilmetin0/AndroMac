@@ -661,7 +661,7 @@ private struct Composer: View {
     @ViewBuilder
     var body: some View {
         if !model.canReply && !model.composingNew {
-            Text("Can't reply to this sender")
+            Text("Can’t reply to this sender")
                 .font(Theme.Font.body)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)

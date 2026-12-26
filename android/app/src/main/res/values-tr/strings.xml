@@ -189,7 +189,7 @@
     <string name="help_away_steps">Evdeyken Mac’te Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş ayarını aç ve telefon bir kez bağlansın. Sonra mobil veride ya da başka bir Wi-Fi’da Mac’i bulur. Bunun yerine kendi VPN’ini kullanıyorsan ve telefon bağlanamıyorsa Mac’te Ayarlar → Telefonlar → Evden uzaktayken bölümünden VPN adresini kopyala. Telefonda Ayarlar → Gelişmiş → Mac’in adresi alanına gir.</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_media_note">Telefonda çalan Mac’te, Mac’te çalan telefonun oynatıcısında görünür</string>
-    <string name="settings_live">Canlı etkinlikler</string>
+    <string name="settings_live">Canlı Etkinlikler</string>
     <string name="settings_live_note">Zamanlayıcı, ses kaydı, yol tarifi, antrenman ve teslimat</string>
     <string name="settings_battery_note">Mac’te</string>
     <string name="settings_setup_note">Kurulumu ve izinleri gözden geçir</string>
@@ -320,7 +320,7 @@
     <string name="notif_title">Bildirimler</string>
     <string name="notif_section_apps">Uygulamalar</string>
     <string name="notif_section_which">Hangi bildirimler</string>
-    <string name="notif_always_filtered">Kalıcı bildirimler gönderilmez, canlı etkinlikler hariç.</string>
+    <string name="notif_always_filtered">Kalıcı bildirimler gönderilmez, Canlı Etkinlikler hariç.</string>
     <string name="sync_silent">Sessiz bildirimler</string>
     <string name="silent_note">Düşük öncelikli, sessiz bildirimler</string>
     <string name="only_when_locked">Sadece telefon kilitliyken</string>
