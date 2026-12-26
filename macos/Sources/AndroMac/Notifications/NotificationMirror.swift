@@ -83,7 +83,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let pkg = clip(msg["pkg"], 256)
         let title = NotificationText.tidy(clip(msg["title"], 2048))
         let text = NotificationText.tidy(clip(msg["text"], 2048))
-        let silent = msg["silent"] as? Bool == true
+        let update = msg["silent"] as? Bool == true
         let call = msg["call"] as? Bool == true
         // The TITLE_ONLY tier: the content never left the phone, and we do not invent it here either.
         let redacted = msg["redacted"] as? Bool ?? false
@@ -97,8 +97,10 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let actions = redacted ? [] : NotificationAction.parse(msg["actions"])
         history.prune()
         history.markActive(historyID)
-        if silent, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
-        if silent, history.wasCleared(id: historyID, title: title, text: text) { return }
+        if update, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
+        if update, history.wasCleared(id: historyID, title: title, text: text) { return }
+        // In place of one that still waits for its app's icon, it is the first the user hears of it.
+        let silent = update && arriving[historyID] == nil
 
         // The Mac's own per-app switches (Apps page): a banner and a history entry are separate,
         // so an app muted here still lands in the history.

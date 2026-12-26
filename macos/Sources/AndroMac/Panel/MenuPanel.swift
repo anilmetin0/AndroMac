@@ -647,7 +647,7 @@ struct MenuPanel: View {
 
     /// A card opened on its own opens its stack as well, so a newer one from the same app comes in above
     /// it instead of covering it, and the reply being typed in it. One card is no stack yet.
-    private func isOpen(_ stack: Stack) -> Bool { stack.entries.count > 1 && !openStacks.isDisjoint(with: stack.ids) }
+    private func isOpen(_ stack: Stack) -> Bool { stack.entries.count > 1 && stack.entries.contains { openStacks.contains($0.id) } }
 
     /// The rows a stack shows: all of them once opened, else its newest.
     private func rows(of stack: Stack) -> [NotificationHistory.Entry] {

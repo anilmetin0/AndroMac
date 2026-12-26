@@ -229,11 +229,11 @@ final class AppState: ObservableObject {
         if status != nextStatus { status = nextStatus }
     }
 
-    /// The listener's own state. Phones already connected do not need it, so with one here the
-    /// menu bar keeps saying so.
     /// macOS keeps this Mac from being found: it asks for Local Network to announce a service, not to listen.
     @Published var unseen = false
 
+    /// The listener's own state. Phones already connected do not need it, so with one here the
+    /// menu bar keeps saying so.
     func listener(_ next: Status) {
         if devices.isEmpty { status = next } else { refocus() }
     }
@@ -326,16 +326,21 @@ final class AppState: ObservableObject {
     @Published private(set) var ringing: Set<String> = []
     private var ringEnds: [String: Task<Void, Never>] = [:]
 
-    func ring(_ deviceID: String) {
-        Task { await Server.shared.send(["t": "find_phone"], to: deviceID) }
+    func ring(_ deviceID: String) { Task { await ring(deviceID) } }
+
+    /// false when it did not reach the phone.
+    @discardableResult
+    func ring(_ deviceID: String) async -> Bool {
+        guard await Server.shared.send(["t": "find_phone"], to: deviceID) else { return false }
         ringEnds.removeValue(forKey: deviceID)?.cancel()
-        guard ringing.remove(deviceID) == nil else { return }
+        guard ringing.remove(deviceID) == nil else { return true }
         ringing.insert(deviceID)
         ringEnds[deviceID] = Task {
             try? await Task.sleep(for: .seconds(30))
             guard !Task.isCancelled else { return }
             ringing.remove(deviceID)
         }
+        return true
     }
 
     /// A new song, or a play or pause, on a phone that is otherwise as it was. The player belongs to

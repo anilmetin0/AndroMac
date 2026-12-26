@@ -192,7 +192,7 @@ struct HistoryList: View {
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
-    private func isOpen(_ stack: NotificationHistory.Stack) -> Bool { stack.entries.count > 1 && !openStacks.isDisjoint(with: stack.ids) }
+    private func isOpen(_ stack: NotificationHistory.Stack) -> Bool { stack.entries.count > 1 && stack.entries.contains { openStacks.contains($0.id) } }
 
     private func set(_ stack: NotificationHistory.Stack, open: Bool) {
         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) {

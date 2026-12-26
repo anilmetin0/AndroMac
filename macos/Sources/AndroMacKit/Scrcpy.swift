@@ -95,10 +95,15 @@ public enum Scrcpy {
             return fitted
         }
 
+        /// Twice scrcpy's own rate: music keeps its detail, and beside the picture it is next to nothing.
+        private var soundQuality: [String] {
+            ["--audio-bit-rate=256K"] + (source == "output" ? [] : ["--audio-source=\(source)"])
+        }
+
         /// Sound alone: no window, no picture and no control. Nobody watches lips, so a longer buffer
         /// takes the crackle out of a busy Wi-Fi network.
         public var soundArguments: [String] {
-            ["--no-window", "--audio-buffer=200", "--require-audio"] + (source == "output" ? [] : ["--audio-source=\(source)"])
+            ["--no-window", "--audio-buffer=200", "--require-audio"] + soundQuality
         }
 
         /// `app` is an app's own window, never drawn sharper than this display can show.
@@ -110,8 +115,7 @@ public enum Scrcpy {
             if fps > 0, profile != nil || capabilities.rates.contains(fps) { args.append("--max-fps=\(fps)") }
             let selected = capabilities.codecs.contains(codec) ? codec : capabilities.codecs.first
             if let selected, selected != "h264" { args.append("--video-codec=\(selected)") }
-            if !audio { args.append("--no-audio") }
-            else if source != "output" { args.append("--audio-source=\(source)") }
+            args += audio ? soundQuality : ["--no-audio"]
             // An app window leaves the phone's own screen as it is (`darkArguments`).
             if screenOff && !app { args.append("--turn-screen-off") }
             if awake { args.append("--stay-awake") }

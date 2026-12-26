@@ -315,7 +315,7 @@ final class ScreenMirror: ObservableObject {
                 settle(deviceID)
             }
             await ScrcpyUpdate.shared.installation?.value
-            guard let installed = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else { return end(.notInstalled) }
+            guard let installed = await Tools.current() else { return end(.notInstalled) }
             await ensureServer(installed.adb)
             switch await Self.resolve(host: host, adb: installed.adb) {
             case .success(let found):
@@ -361,6 +361,8 @@ final class ScreenMirror: ObservableObject {
                                                                     timeout: .seconds(3)).out
                     if band.contains("24") { slowBand.insert(deviceID) } else { slowBand.remove(deviceID) }
                 }
+                // The waits above can take minutes: the address may be somebody else's by now.
+                guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else { return end(Self.notSure) }
                 guard stops[deviceID] == before else { return end(nil) }
                 let taken = Set(sessions.values.filter { $0.app != nil }.map(\.slot))
                 launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial,
@@ -374,8 +376,9 @@ final class ScreenMirror: ObservableObject {
     /// here without that, on a display adb may leave unlocked, but nobody expects that of a locked phone.
     private func unlocked(_ deviceID: String, serial: String, adb: Adb, before: Int?) async -> Bool {
         let locked = "dumpsys trust | grep '(current)' | grep -q deviceLocked=1"
-        guard await Self.run(adb, ["-s", serial, "shell", "\(locked) && input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard && echo locked"],
-                             timeout: .seconds(5)).out.contains("locked") else { return true }
+        let answer = await Self.run(adb, ["-s", serial, "shell", "if \(locked); then echo locked; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; else echo open; fi"],
+                                    timeout: .seconds(5)).out
+        guard answer.contains("locked") else { return answer.contains("open") }
         guard stops[deviceID] == before else { return false }
         phases[deviceID] = .needsUnlock
         for _ in 0..<30 {
@@ -588,6 +591,10 @@ final class ScreenMirror: ObservableObject {
         stops[deviceID, default: 0] += 1
         lost[deviceID] = nil
         if phase(deviceID).busy { phases[deviceID] = nil }
+        // Its notice is one that stayed behind: nothing is open here to end it.
+        if !sessions.values.contains(where: { $0.deviceID == deviceID }) {
+            Task { await Server.shared.send(["t": "mirror", "shows": ""], to: deviceID) }
+        }
         for (key, session) in sessions where session.deviceID == deviceID {
             restarts[key] = nil
             processes[key]?.terminate()
@@ -615,7 +622,7 @@ final class ScreenMirror: ObservableObject {
         phases[deviceID] = .starting
         Task {
             await ScrcpyUpdate.shared.installation?.value
-            guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else {
+            guard let tools = await Tools.current() else {
                 phases[deviceID] = .notInstalled
                 return
             }
@@ -661,7 +668,7 @@ final class ScreenMirror: ObservableObject {
             return
         }
         waits[deviceID] = Task {
-            guard let adb = Tools.find(downloaded: await ScrcpyUpdate.downloaded())?.adb else { return }
+            guard let adb = await Tools.current()?.adb else { return }
             await ensureServer(adb)
             let start = ContinuousClock.now
             while start.duration(to: .now) < .seconds(300) {
@@ -700,7 +707,7 @@ final class ScreenMirror: ObservableObject {
     /// The picture on the phone's home screen, small and as a JPEG. Android gives it to adb, not to an
     /// app, so AndroMac's own copy on the phone is run by adb to print it (`WallpaperPrinter`).
     func wallpaper(host: String?) async -> Data? {
-        guard let tools = Tools.find(downloaded: await ScrcpyUpdate.downloaded()) else { return nil }
+        guard let tools = await Tools.current() else { return nil }
         await ensureServer(tools.adb)
         defer { releaseServer() }
         guard case .success(let serial) = await Self.resolve(host: host, adb: tools.adb, asking: false) else { return nil }
@@ -856,8 +863,9 @@ final class ScreenMirror: ObservableObject {
                 try? await Task.sleep(for: .seconds(late == 0 ? 3 : 0.2))
                 guard processes[key] === process else { return }
                 let asked = ContinuousClock.now
-                _ = await Self.run(session.tools.adb, ["-s", session.serial, "shell", ":"], timeout: .seconds(4))
-                late = asked.duration(to: .now) > .milliseconds(700) ? late + 1 : 0
+                let answered = await Self.run(session.tools.adb, ["-s", session.serial, "shell", ":"], timeout: .seconds(4)).status == 0
+                // No answer at all is a phone that left (`linkLost`), and a smaller picture does not bring it back.
+                late = answered && asked.duration(to: .now) > .milliseconds(700) ? late + 1 : 0
             }
             guard processes[key] === process, restarts[key] == nil else { return }
             links[session.deviceID] = less
@@ -925,8 +933,12 @@ final class ScreenMirror: ObservableObject {
     /// A new session: the phone took its notice down when the last one ended.
     func reconnected(_ deviceID: String) {
         told[deviceID] = nil
-        tellPhone(deviceID)
-        Task { await resume(deviceID) }
+        // First which of the windows are still alive: the phone would show a notice for one that is about to close.
+        Task {
+            await resume(deviceID)
+            tellPhone(deviceID)
+            settle(deviceID)
+        }
     }
 
     // MARK: finding the phone in adb
@@ -1122,6 +1134,9 @@ final class ScreenMirror: ObservableObject {
             return env
         }
 
+        /// Away from the main thread: Google's signature on adb takes 50 ms to check.
+        @concurrent static func current() async -> Tools? { find(downloaded: await ScrcpyUpdate.downloaded()) }
+
         /// Prefer a verified update, then the bundle, then Homebrew. adb is the one already on the machine
         /// when there is one (Homebrew, the Android SDK), the bundled copy otherwise: two adb
         /// clients of different versions each kill the other's server on port 5037, which would
@@ -1133,7 +1148,7 @@ final class ScreenMirror: ObservableObject {
             let first = { (paths: [String]) in
                 paths.first { files.isExecutableFile(atPath: $0) }.map { URL(fileURLWithPath: $0) }
             }
-            // Any program of this user can write to the SDK's folder, and adb carries the phone's PIN.
+            // Any program of this user can write to the SDK's folder, and adb carries what is typed on the phone.
             let systemAdb = ["/opt/homebrew/bin/adb", "/usr/local/bin/adb", "\(sdk)/platform-tools/adb"]
                 .map(URL.init(fileURLWithPath:)).first { files.isExecutableFile(atPath: $0.path) && isGoogles($0) }
             if let downloaded {

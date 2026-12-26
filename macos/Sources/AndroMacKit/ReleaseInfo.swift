@@ -127,8 +127,6 @@ public struct Release: Equatable, Sendable {
         URL(string: "\(repositoryURL)/blob/main/docs/" + (language == "tr" ? "GUIDE.tr.md#telefonu-mac-yanındayken-açık-tutma" : "GUIDE.md#keep-the-phone-open-near-the-mac"),
             encodingInvalidCharacters: true)!
     }
-    /// A stable version's own page, with its notes.
-    public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }
 
     /// A GitHub release object → `Release`; `nil` when it carries no version or points elsewhere.
     public static func parse(_ json: Data) -> Release? {

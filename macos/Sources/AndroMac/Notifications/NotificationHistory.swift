@@ -261,7 +261,20 @@ final class NotificationHistory: ObservableObject {
     func shownOnly(id: String, title: String, text: String) { cleared[id] = Self.mark(title, text) }
 
     /// Listed here, and the phone it came from no longer has it.
-    func isGone(_ id: String) -> Bool { !activeIDs.contains(id) && entries.contains { $0.id == id } }
+    func isGone(_ id: String) -> Bool {
+        !activeIDs.contains(id) && entries.contains { $0.id == id && !replaying.contains($0.peer ?? "") }
+    }
+
+    /// Phones that have just connected: what they still have is on its way.
+    private var replaying: Set<String> = []
+
+    func connected(_ peer: String) {
+        replaying.insert(peer)
+        Task {
+            try? await Task.sleep(for: .seconds(5))
+            replaying.remove(peer)
+        }
+    }
 
     /// A replay of something cleared here. Changed content is news again.
     func wasCleared(id: String, title: String, text: String) -> Bool { cleared[id] == Self.mark(title, text) }

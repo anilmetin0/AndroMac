@@ -17,7 +17,8 @@ struct RingPhone: AppIntent {
 
     @MainActor func perform() async throws -> some IntentResult {
         // Through the app's own state, so the panel's button follows.
-        AppState.shared.ring(try await IntentError.phone(with: "find_phone").id)
+        let phone = try await IntentError.phone(with: "find_phone")
+        guard await AppState.shared.ring(phone.id) else { throw IntentError.away }
         return .result()
     }
 }
