@@ -146,6 +146,8 @@ struct MainWindow: View {
     @ObservedObject private var files = FileHistory.shared
     @ObservedObject private var updates = UpdateCheck.shared
     @State private var query = ""
+    /// The app the Notifications page is narrowed to.
+    @State private var historyApp: String?
     /// The list whose Clear was pressed; the dialog acts on it even if the page changes meanwhile.
     @State private var clearTarget: Tab?
     @State private var clearedFiles: [FileHistory.Entry]?
@@ -207,7 +209,8 @@ struct MainWindow: View {
                     ToolbarItem(placement: .primaryAction) {
                         // Glass fits a word so closely that a short one ends up in a circle.
                         Button { if state.requestedTab == .files { clearedFiles = files.entries } else { clearTarget = state.requestedTab } } label: { Text("Clear").padding(.horizontal, 4) }
-                            .disabled(nothingToClear)
+                            // It clears the whole list, so not while only a part of it is shown.
+                            .disabled(nothingToClear || !query.isEmpty || historyApp != nil)
                     }
                 }
             }
@@ -228,7 +231,7 @@ struct MainWindow: View {
                 }
             }
             .fileRemoval($clearedFiles)
-            .onChange(of: state.requestedTab) { query = "" }
+            .onChange(of: state.requestedTab) { query = ""; historyApp = nil }
         }
         .modifier(DropToSend())
         // With a page's settings open the window may not get narrower than its three columns:
@@ -410,7 +413,7 @@ struct MainWindow: View {
         case .phone: PhonePage()
         case .calls: CallsPage(query: query)
         case .messages: MessagesView()
-        case .notifications: HistoryList(query: $query)
+        case .notifications: HistoryList(query: $query, app: $historyApp)
         case .clipboard: ClipboardList(query: query)
         case .files: FileList(query: query)
         case .apps: AppLauncher(query: query)

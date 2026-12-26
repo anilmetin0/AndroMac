@@ -124,6 +124,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         }
 
         guard banner else { return }
+        if !keep { history.shownOnly(id: historyID, title: title, text: text) }
         // Shown as a call already, with Answer and Decline.
         if call, !redacted, BluetoothCalls.shared.named(title, by: pkg, on: peer) { return }
         // Muted or delivered quietly on this Mac: into the list, no banner, no sound.
@@ -177,19 +178,33 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             pictureData.flatMap { data in pictureExtension.flatMap { Self.temporaryFile(data, extension: $0) } }
         }
 
-        // Under the app's own name where the user chose that and macOS lets it.
-        if !call, iconURL != nil, Store.shared.ownNames, AppBanners.shared.available, let key = Store.shared.historyKey,
-           let info = content.userInfo as? [String: Any],
-           let ticket = BannerTicket.seal(info, buttons: buttons, key: key) {
-            let banner = AppBanner(
-                id: historyID, title: content.title, body: content.body, thread: peer,
-                sound: content.sound == nil ? nil : AlertSound.name(for: pkg), quiet: silent || quiet, picture: picture()?.path,
-                category: content.categoryIdentifier, buttons: buttons, send: String(localized: "Send"), ticket: ticket)
-            if AppBanners.shared.show(banner, pkg: pkg, label: app, otherwise: { [self] in present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture()) }) { return }
-            if let unused = banner.picture { try? FileManager.default.removeItem(atPath: unused) }
+        func deliver(_ iconURL: URL?) {
+            // Under the app's own name where the user chose that and macOS lets it.
+            if !call, iconURL != nil, Store.shared.ownNames, AppBanners.shared.available, let key = Store.shared.historyKey,
+               let info = content.userInfo as? [String: Any],
+               let ticket = BannerTicket.seal(info, buttons: buttons, key: key) {
+                let banner = AppBanner(
+                    id: historyID, title: content.title, body: content.body, thread: peer,
+                    sound: content.sound == nil ? nil : AlertSound.name(for: pkg), quiet: silent || quiet, picture: picture()?.path,
+                    category: content.categoryIdentifier, buttons: buttons, send: String(localized: "Send"), ticket: ticket)
+                if AppBanners.shared.show(banner, pkg: pkg, label: app, otherwise: { [self] in present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture()) }) { return }
+                if let unused = banner.picture { try? FileManager.default.removeItem(atPath: unused) }
+            }
+            present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture())
         }
-        present(content, id: historyID, pkg: pkg, iconURL: iconURL, picture: picture())
+        arriving.removeValue(forKey: historyID)?.cancel()
+        guard iconURL == nil, !pkg.isEmpty, !silent else { return deliver(iconURL) }
+        // The first one from an app came with AndroMac's icon: the app's own was still on its way.
+        arriving[historyID] = Task {
+            let icon = await IconCache.shared.icon(for: pkg, within: .seconds(1))
+            guard !Task.isCancelled else { return }
+            arriving[historyID] = nil
+            deliver(icon)
+        }
     }
+
+    /// Banners that wait for their app's icon.
+    private var arriving: [String: Task<Void, Never>] = [:]
 
     /// Shows it under AndroMac's name.
     private func present(_ content: UNMutableNotificationContent, id: String, pkg: String, iconURL: URL?, picture: URL?) {
@@ -281,6 +296,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// Dismissed on the phone — remove it on the Mac too.
     func remove(_ id: String, from peer: String) {
         let identifier = Self.identifier(id, peer: peer)
+        arriving.removeValue(forKey: identifier)?.cancel()
         AppBanners.shared.remove(identifier, pkg: NotificationHistory.shared.package(forID: identifier))
         NotificationHistory.shared.markInactive(identifier)
         center.removeDeliveredNotifications(withIdentifiers: [identifier])
@@ -497,10 +513,16 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             guard let index = Int(identifier.dropFirst()) else { return }
             var msg: [String: Any] = ["t": "notification_action", "id": id, "action": index]
             if let typed { msg["reply"] = typed }
-            guard await !Server.shared.send(msg, to: peer) else { return }
-            // The phone is away: the banner comes back with what was typed, and its Reply works again.
+            // Cleared on the phone since: it would take the answer and do nothing with it.
+            let gone = await MainActor.run {
+                NotificationHistory.shared.isGone(requestID) && AppState.shared.devices.contains { $0.id == peer }
+            }
+            if !gone { guard await !Server.shared.send(msg, to: peer) else { return } }
+            // The banner comes back with what was typed, and with the phone back in reach its Reply works again.
             let again = shown.mutableCopy() as! UNMutableNotificationContent
-            again.subtitle = String(localized: "Could not send the action. Reconnect your phone and try again.")
+            again.subtitle = gone
+                ? String(localized: "This notification is no longer available on the connected phone.")
+                : String(localized: "Could not send the action. Reconnect your phone and try again.")
             if let typed { again.body = again.body.isEmpty ? "“\(typed)”" : "“\(typed)”\n" + again.body }
             again.attachments = []
             again.userInfo["silent"] = false

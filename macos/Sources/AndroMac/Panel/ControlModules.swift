@@ -135,6 +135,7 @@ struct NowPlaying: View {
                 if let cover {
                     Image(nsImage: cover)
                         .resizable()
+                        .interpolation(.high)
                         .scaledToFill()
                         .id(media.art)
                         .transition(.opacity)
@@ -461,6 +462,10 @@ struct SoundModule: View {
         .geometryGroup()
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
+        // Folded each time the panel opens, as its lists are.
+        .onReceive(NotificationCenter.default.publisher(for: .resetPanelSwipe)) { _ in
+            if !inWindow, !DemoMode.isOn { expanded = false }
+        }
     }
 
     private var ringerSymbol: String {

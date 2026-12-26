@@ -91,6 +91,15 @@ final class IconCache: ObservableObject {
         return nil
     }
 
+    /// One that was asked for (`cachedURLOrRequest`), once it is here.
+    func icon(for pkg: String, within limit: Duration) async -> URL? {
+        let end = ContinuousClock.now + limit
+        while cachedURL(for: pkg) == nil, ContinuousClock.now < end {
+            do { try await Task.sleep(for: .milliseconds(40)) } catch { break }
+        }
+        return cachedURL(for: pkg)
+    }
+
     /// This app's icon in the shape and with the margin of a Mac app icon; nil while the phone has not sent one.
     private func macBitmap(for pkg: String) -> NSBitmapImageRep? {
         let side = 256, inset = 25.0

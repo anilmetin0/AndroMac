@@ -99,6 +99,7 @@ struct ScrcpyTests {
         }
         #expect(!due(.afterBreak, nil, mac: 1, phone: 3))
         #expect(due(.afterBreak, nil, mac: 5, phone: 1))
+        #expect(!due(.afterBreak, nil, mac: 5, phone: 0))          // unlocked for this window
         #expect(due(.afterBreak, nil, mac: 1, phone: 5))
         #expect(due(.afterBreak, nil, mac: 1, phone: nil))         // a phone that does not say
         #expect(!due(.afterBreak, ago(3), mac: 9, phone: 9))       // confirmed since
@@ -229,10 +230,10 @@ struct ScrcpyTests {
         let full = Scrcpy.Quality(profile: .native)
         #expect(full.fitted(to: nil, displayPixels: 1900) == full)          // a cable
         #expect(full.fitted(to: 200, displayPixels: 1900) == full)
-        let fair = full.fitted(to: 40, displayPixels: 1900)
+        let fair = full.fitted(to: 80, displayPixels: 1900)
         #expect((fair.mbps, fair.size, fair.fps) == (24, 0, 0))
-        let slow = full.fitted(to: 13, displayPixels: 1900)
-        #expect((slow.mbps, slow.size, slow.fps) == (7, 1900, 60))
+        let slow = full.fitted(to: 45, displayPixels: 1900)
+        #expect((slow.mbps, slow.size, slow.fps) == (13, 1900, 60))
         #expect(full.fitted(to: 0.5, displayPixels: 1900).mbps == 4)
         var own = full
         own.profile = nil

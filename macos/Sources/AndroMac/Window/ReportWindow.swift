@@ -121,7 +121,7 @@ private struct ReportView: View {
                 }
             }
             step(2, done: opened, String(localized: "Open the form on GitHub"),
-                 String(localized: "The versions are filled in already. You need a free GitHub account, and everyone can read what you send.")) {
+                 String(localized: "What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send.")) {
                 Button("Open the form") {
                     opened = NSWorkspace.shared.open(ReportWindow.form)
                     if opened { ReportWindow.stayInFront() }

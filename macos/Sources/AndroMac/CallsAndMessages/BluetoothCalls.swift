@@ -607,7 +607,10 @@ struct BluetoothCallSettings: View {
 
     /// A phone with a live session that can bond on its own; older app versions cannot.
     private var pairable: AppState.DeviceState? {
-        state.focusedDevice.flatMap { $0.caps.contains("bt_pair") ? $0 : nil }
+        guard let phone = state.focusedDevice, phone.caps.contains("bt_pair") else { return nil }
+        // Another one was picked: that is the one to connect.
+        if let known = calls.phones.first(where: { $0.name == phone.name }), known.id != calls.selectedID { return nil }
+        return phone
     }
 
     private var on: Bool { enabled || DemoMode.isOn }

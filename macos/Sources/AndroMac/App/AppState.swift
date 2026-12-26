@@ -229,6 +229,9 @@ final class AppState: ObservableObject {
 
     /// The listener's own state. Phones already connected do not need it, so with one here the
     /// menu bar keeps saying so.
+    /// macOS keeps this Mac from being found: it asks for Local Network to announce a service, not to listen.
+    @Published var unseen = false
+
     func listener(_ next: Status) {
         if devices.isEmpty { status = next } else { refocus() }
     }
@@ -240,6 +243,7 @@ final class AppState: ObservableObject {
     /// joining the Wi-Fi took the panel, the Messages page and the next dropped file away from the
     /// one in use. One back from a short drop gets it back, unless another was picked meanwhile.
     func connected(_ id: String, name: String, host: String?, remote: Bool) {
+        connecting.remove(id)
         let back = standIn.map { $0.dropped == id && $0.shown == focusedDeviceID } ?? false
         if back || !devices.contains(where: { $0.id == focusedDeviceID }) { focusedDeviceID = id; standIn = nil }
         update(deviceID: id, name: name) { $0.host = host; $0.remote = remote }

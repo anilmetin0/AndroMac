@@ -222,10 +222,11 @@ struct DeviceCard: View {
         VStack(alignment: .leading, spacing: Theme.Space.medium) {
             if inWindow { hero } else { header.frame(minHeight: Theme.Module.circle) }
             if connected {
-                if !inWindow {
-                    actions
-                    if let live, !hidesApps { RecentApps(phone: live) }
-                }
+                if !inWindow { actions }
+                // Under the button that asked for it.
+                MirrorStatus(deviceID: device.id, name: title,
+                             canOpenOnPhone: live?.caps.contains("debugging") == true)
+                if !inWindow, let live, !hidesApps { RecentApps(phone: live) }
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
@@ -241,8 +242,6 @@ struct DeviceCard: View {
                 if let system = live?.controls.system, inWindow || !hidesSound {
                     SoundModule(deviceID: device.id, system: system, inWindow: inWindow)
                 }
-                MirrorStatus(deviceID: device.id, name: title,
-                             canOpenOnPhone: live?.caps.contains("debugging") == true)
             } else if !inWindow {
                 offline
             }
@@ -276,7 +275,7 @@ struct DeviceCard: View {
                     } else if device.awaitsConnectOnPhone {
                         Text("If it does not connect, tap Connect on the phone.")
                     } else {
-                        Text("Open AndroMac on the phone, on the same Wi‑Fi.")
+                        Text("Open AndroMac on the phone, on the same Wi‑Fi. If it is with another Mac, choose this one there: Settings → Connection.")
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -535,6 +534,8 @@ struct MirrorStatus: View {
     let canOpenOnPhone: Bool
     @ObservedObject private var mirror = ScreenMirror.shared
     @State private var code = ""
+    /// The phone cannot scan, so its six digits are typed here.
+    @State private var typing = false
 
     var body: some View {
         let phase = mirror.phase(deviceID)
@@ -547,7 +548,7 @@ struct MirrorStatus: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    if !phase.busy {
+                    if phase != .starting {
                         Button { mirror.dismiss(deviceID) } label: {
                             Image(systemName: "xmark").font(Theme.Font.caption)
                                 .frame(width: Theme.Size.actionRow, height: Theme.Size.actionRow)
@@ -571,8 +572,10 @@ struct MirrorStatus: View {
         case .needsDebugging:
             return String(localized: "Turn on Wireless debugging on the phone, or connect it with a USB cable.")
         case .needsPairing:
-            return String(localized: "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.")
+            return typing ? String(localized: "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here.")
+                : String(localized: "On the phone, open Wireless debugging → Pair device with QR code, and point it here.")
         case .needsApproval: return String(localized: "Allow USB debugging on the phone.")
+        case .needsUnlock: return String(localized: "Unlock your phone. It opens here by itself.")
         case .notInstalled: return String(localized: "Screen mirroring needs scrcpy: brew install scrcpy")
         case .away: return String(localized: "Screen mirroring works when the phone is on this Mac’s network.")
         case .failed(let reason), .note(let reason): return reason
@@ -583,31 +586,48 @@ struct MirrorStatus: View {
     private func actions(_ phase: ScreenMirror.Phase) -> some View {
         switch phase {
         case .needsPairing:
-            HStack(spacing: Theme.Space.small) {
-                TextField("Pairing code", text: $code)
-                    .textFieldStyle(.roundedBorder)
-                    .font(Theme.Font.body.monospacedDigit())
-                    .frame(width: 96)
-                    .onSubmit(pair)
-                Button("Pair", action: pair)
-                    .controlSize(.small)
-                    .disabled(code.filter(\.isNumber).count != 6)
+            if typing {
+                HStack(spacing: Theme.Space.small) {
+                    TextField("Pairing code", text: $code)
+                        .textFieldStyle(.roundedBorder)
+                        .font(Theme.Font.body.monospacedDigit())
+                        .frame(width: 96)
+                        .onSubmit(pair)
+                    Button("Pair", action: pair)
+                        .controlSize(.small)
+                        .disabled(code.filter(\.isNumber).count != 6)
+                }
+            } else if let invitation = mirror.invitations[deviceID] {
+                QRCode(invitation.text, maxSize: 132)
+                    .accessibilityElement()
+                    .accessibilityLabel("QR code to pair the phone")
+            }
+            HStack(spacing: Theme.Space.medium) {
+                openOnPhone
+                QuietButton(typing ? String(localized: "Use the QR code") : String(localized: "Use a code instead")) { typing.toggle() }
             }
         case .needsDebugging:
             HStack(spacing: Theme.Space.medium) {
-                if canOpenOnPhone {
-                    QuietButton(String(localized: "Open on phone")) {
-                        Task {
-                            await Server.shared.send(["t": "system_control", "cmd": "open_debugging"], to: deviceID)
-                        }
-                    }
-                }
+                openOnPhone
                 QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
             }
         case .needsApproval, .away, .failed:
             QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
+        case .needsUnlock:
+            QuietButton(String(localized: "Unlock it less often…")) {
+                NSWorkspace.shared.open(Release.stayOpenURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
+            }
         case .idle, .starting, .notInstalled, .note:
             EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var openOnPhone: some View {
+        if canOpenOnPhone {
+            QuietButton(String(localized: "Open on phone")) {
+                Task { await Server.shared.send(["t": "system_control", "cmd": "open_debugging"], to: deviceID) }
+            }
         }
     }
 

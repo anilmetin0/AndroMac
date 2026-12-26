@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: - shared
 
-/// A QR code for a URL, drawn from CoreImage — no dependency, nothing fetched.
+/// A QR code, drawn from CoreImage — no dependency, nothing fetched.
 ///
 /// Always dark-on-light, even in dark mode, and on its own light plate: an inverted QR is out of
 /// spec and some phone cameras refuse it. `.interpolation(.none)` keeps the modules as hard squares
@@ -18,7 +18,7 @@ import SwiftUI
 struct QRCode: View {
     private let image: CGImage?
     private let size: CGFloat
-    /// Drawn once per address and size: the page around it is built again for every report of the phone.
+    /// Drawn once per text and size: the page around it is built again for every report of the phone.
     @MainActor private static var drawn: [String: CGImage] = [:]
 
     /// `maxSize` is a ceiling, not a target. The code is drawn at the largest whole number of
@@ -26,15 +26,17 @@ struct QRCode: View {
     /// same number of pixels as every other. Stretching to fill the ceiling instead would leave
     /// some modules a pixel wider than their neighbours, which is what makes a small QR fail to
     /// scan on a phone held at an angle.
-    init(_ url: URL, maxSize: CGFloat = 116) {
-        let key = "\(url.absoluteString)@\(maxSize)"
+    init(_ url: URL, maxSize: CGFloat = 116) { self.init(url.absoluteString, maxSize: maxSize) }
+
+    init(_ text: String, maxSize: CGFloat = 116) {
+        let key = "\(text)@\(maxSize)"
         if let hit = Self.drawn[key] {
             image = hit
             size = CGFloat(hit.width)
             return
         }
         let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(url.absoluteString.utf8)
+        filter.message = Data(text.utf8)
         filter.correctionLevel = "M"          // 15% recovery: enough for a screen, keeps modules big
         if let output = filter.outputImage {
             let scale = max((maxSize / output.extent.width).rounded(.down), 1)

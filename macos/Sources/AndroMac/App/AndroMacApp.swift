@@ -198,20 +198,20 @@ private struct MenuBarLabel: View {
     @State private var transferSince: Date?
     @State private var deliveredBefore = 0
 
+    /// Beside the icon: a file's progress, else the battery where the user asked for it.
+    private var shown: String? {
+        transfer ?? (state.showBatteryInMenuBar ? state.battery.map { String(localized: "\($0.level)%") } : nil)
+    }
+
     var body: some View {
         HStack(spacing: 5) {
             Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off
                   : charging ? MenuBarIcon.charging[fill] : MenuBarIcon.phone[fill])
-            if let transfer {
-                Text(transfer).font(.system(size: 13, weight: .medium).monospacedDigit())
-            } else if let battery = state.battery, state.showBatteryInMenuBar {
-                // As the system's own battery reads, in the size of the clock beside it.
-                Text(String(localized: "\(battery.level)%"))
-                    .font(.system(size: 13, weight: .medium).monospacedDigit())
-            }
+            // As the system's own battery reads, in the size of the clock beside it.
+            if let shown { Text(shown).font(.system(size: 13, weight: .medium).monospacedDigit()) }
         }
         // The icon on its own said nothing under VoiceOver.
-        .accessibilityLabel("AndroMac: " + state.headline)
+        .accessibilityLabel(["AndroMac: " + state.headline, shown].compactMap(\.self).joined(separator: ", "))
         .onAppear {
             state.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
         }
@@ -421,7 +421,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         BluetoothCalls.shared.disconnect()
-        Store.shared.savePairedDevices()
         NotificationHistory.shared.flush()
         ClipboardHistory.shared.flush()
         FileHistory.shared.flush()
@@ -440,6 +439,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             done.signal()
         }
         _ = done.wait(timeout: .now() + .milliseconds(200))
+        // Now that closing the sessions has noted when each phone was last here.
+        Store.shared.savePairedDevices()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

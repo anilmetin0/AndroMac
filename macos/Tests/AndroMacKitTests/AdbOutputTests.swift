@@ -46,4 +46,17 @@ struct AdbOutputTests {
         #expect(AdbOutput.ready(byAddress, at: "192.168.1.4", services: []) == nil)
         #expect(AdbOutput.ready([.init(serial: "192.168.1.42:5555", state: "offline")], at: "192.168.1.42", services: []) == nil)
     }
+
+    @Test func anInvitationIsReadByAndroidAndFoundByItsName() {
+        let one = AdbInvitation(), other = AdbInvitation()
+        #expect(one != other)
+        #expect(one.text.wholeMatch(of: /WIFI:T:ADB;S:andromac-[A-Za-z0-9]{10};P:[A-Za-z0-9]{16};;/) != nil)
+        let services = AdbOutput.services("""
+        \(other.name)\t_adb-tls-pairing._tcp\t192.168.1.41:41005
+        \(one.name)\t_adb-tls-connect._tcp\t192.168.1.42:37831
+        \(one.name)\t_adb-tls-pairing._tcp\t192.168.1.42:41006
+        """)
+        #expect(one.service(in: services)?.address == "192.168.1.42:41006")
+        #expect(AdbInvitation().service(in: services) == nil)
+    }
 }

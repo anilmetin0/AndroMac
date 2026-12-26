@@ -18,8 +18,11 @@ enum NetworkInfo {
 
     /// Observe address changes even when the default path is unchanged (e.g. a split-tunnel VPN).
     static func watchAddresses(on queue: DispatchQueue) -> SCDynamicStore? {
-        guard let store = SCDynamicStoreCreate(nil, "AndroMac" as CFString, { _, _, _ in
-            Task { await Server.shared.refreshAddresses() }
+        guard let store = SCDynamicStoreCreate(nil, "AndroMac" as CFString, { _, keys, _ in
+            let moved = (keys as? [String] ?? []).contains {
+                $0.hasPrefix("State:/Network/Global/") || $0.hasPrefix("State:/Network/Interface/en") && $0.hasSuffix("/Link")
+            }
+            Task { await Server.shared.refreshAddresses(moved: moved) }
         }, nil) else { return nil }
         let patterns = ["State:/Network/(Interface|Service|Global)/[^/]+/(IPv4|IPv6|Link)",
                         "State:/Network/Global/(IPv4|IPv6)"]

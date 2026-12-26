@@ -39,9 +39,27 @@ final class NotificationHistory: ObservableObject {
     /// Notifications that came one after another from the same app, newest first: one stack of cards.
     struct Stack: Identifiable {
         var entries: [Entry]
-        /// The oldest one's, so a stack stays open while newer ones arrive on top or are cleared.
+        /// The oldest one's, so it stays while newer ones arrive on top or are cleared.
         var id: String { entries[entries.count - 1].id }
         var top: Entry { entries[0] }
+        var ids: Set<String> { Set(entries.map(\.id)) }
+    }
+
+    /// A stack's title or one of its cards, for a list that names each card by itself. Nested by stack, a card
+    /// whose stack changed around it was made anew, and the reply being typed in it was gone.
+    struct StackRow: Identifiable {
+        let stack: Stack
+        /// The stack's place in the list.
+        let place: Int
+        /// The card's place in its stack; nil for the title over an open one.
+        let index: Int?
+        var id: String { index.map { stack.entries[$0].id } ?? "title/" + stack.id }
+
+        static func list(_ stacks: [Stack], open: (Stack) -> Bool) -> [StackRow] {
+            stacks.enumerated().flatMap { place, stack in
+                (open(stack) ? [nil] + stack.entries.indices.map(Optional.some) : [0]).map { StackRow(stack: stack, place: place, index: $0) }
+            }
+        }
     }
 
     /// When the list was last looked at, in the window or the panel.
@@ -238,6 +256,12 @@ final class NotificationHistory: ObservableObject {
     /// phone's notifications, and a cleared one came back as "now".
     /// shortcut: kept in memory, so a restart of the app forgets it; store it with the history if that shows.
     private var cleared: [String: Int] = [:]
+
+    /// Shown as a banner only, as this app keeps no history: each reconnect replays it, and it came back as "now".
+    func shownOnly(id: String, title: String, text: String) { cleared[id] = Self.mark(title, text) }
+
+    /// Listed here, and the phone it came from no longer has it.
+    func isGone(_ id: String) -> Bool { !activeIDs.contains(id) && entries.contains { $0.id == id } }
 
     /// A replay of something cleared here. Changed content is news again.
     func wasCleared(id: String, title: String, text: String) -> Bool { cleared[id] == Self.mark(title, text) }

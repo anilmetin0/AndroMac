@@ -72,8 +72,24 @@ final class Messages: ObservableObject {
     /// Replies left unsent, by phone and conversation. Memory only, like the rest.
     private var drafts: [String: String] = [:]
 
+    /// A new message left before it was sent, by phone.
+    private var unfinished: [String: (number: String, text: String)] = [:]
+    /// Texts the phone has not taken when the page is left, by phone: they wait here, a failed one with its Retry.
+    private var unsent: [String: [Outgoing]] = [:]
+
     private func keepDraft() {
-        if let deviceID, let selection, !draft.text.isEmpty { drafts["\(deviceID)/\(selection)"] = draft.text }
+        guard let deviceID else { return }
+        if let selection {
+            if !draft.text.isEmpty { drafts["\(deviceID)/\(selection)"] = draft.text }
+        } else if composingNew, !draft.text.isEmpty || !newNumber.isEmpty && selectWhenListed == nil {
+            unfinished[deviceID] = (newNumber, draft.text)
+        }
+    }
+
+    private func keepUnsent() {
+        guard let deviceID else { return }
+        let left = outgoing.filter { $0.state != .sent }
+        unsent[deviceID] = left.isEmpty ? nil : left
     }
 
     /// How many Messages pages are on screen. Changing to it from another page, SwiftUI shows a
@@ -104,6 +120,7 @@ final class Messages: ObservableObject {
         guard pages == 0 else { return }
         watch = nil
         keepDraft()
+        keepUnsent()
         deviceID = nil
         reset()
         phase = .disconnected
@@ -145,9 +162,12 @@ final class Messages: ObservableObject {
             return
         }
         keepDraft()
+        keepUnsent()
         deviceID = target?.id
         reset()
         guard let target else { phase = without; return }
+        outgoing = unsent.removeValue(forKey: target.id) ?? []
+        awaitAnswers()
         phoneName = AppState.displayName(target.name) ?? ""
         phase = .loading
         request()
@@ -173,8 +193,9 @@ final class Messages: ObservableObject {
         selection = nil
         messages = []
         conversationLoading = false
-        newNumber = ""
-        draft.text = ""
+        let left = deviceID.flatMap { unfinished.removeValue(forKey: $0) }
+        newNumber = left?.number ?? ""
+        draft.text = left?.text ?? ""
         composingNew = true
     }
 
@@ -230,6 +251,7 @@ final class Messages: ObservableObject {
         draft.text = ""
         if composingNew {
             if let known = threads.first(where: { SMS.sameNumber($0.address, to) }) {
+                newNumber = ""       // sent, so nothing is left unfinished
                 select(known.id)
             } else {
                 selectWhenListed = to
@@ -286,6 +308,8 @@ final class Messages: ObservableObject {
         }
         if composingNew && SMS.sameNumber(address, wanted) {
             let typed = draft.text
+            draft.text = ""          // it goes along, and is not a new message left behind
+            newNumber = ""
             select(match.id)
             if !typed.isEmpty { draft.text = typed }
         }
@@ -331,7 +355,12 @@ final class Messages: ObservableObject {
     }
 
     func result(_ sent: SMS.Sent, from device: String) {
-        guard isOpen, device == deviceID, let index = outgoing.firstIndex(where: { $0.id == sent.id }) else { return }
+        guard isOpen, device == deviceID else {
+            guard let index = unsent[device]?.firstIndex(where: { $0.id == sent.id }) else { return }
+            if sent.ok { unsent[device]?.remove(at: index) } else { unsent[device]?[index].state = .failed(Self.reason(sent.reason)) }
+            return
+        }
+        guard let index = outgoing.firstIndex(where: { $0.id == sent.id }) else { return }
         if sent.ok {
             outgoing[index].state = .sent
             refresh()

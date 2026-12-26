@@ -642,7 +642,8 @@ struct PairSteps: View {
 
     /// Nothing while it failed: the reason stands beside these steps.
     private var detail: String? {
-        switch state.status {
+        if state.unseen { return String(localized: "The phone cannot find this Mac yet. Allow AndroMac under Local Network.") }
+        return switch state.status {
         case .listening, .connected: String(localized: "This Mac is visible on the network")
         case .stopped: String(localized: "Getting ready…")
         case .failed: nil
@@ -673,6 +674,9 @@ struct PairSteps: View {
                 // Once it is done the phone itself takes the place of these steps.
                 done: false
             )
+            if state.unseen {
+                QuietButton(String(localized: "Open Local Network settings")) { SystemPermissions.openSettings(.localNetwork) }
+            }
         }
         // Pairing needs the network, whatever the welcome window has not asked yet.
         .onAppear { if SystemPermissions.shared.held { SystemPermissions.shared.goOnAir() } }
@@ -1016,7 +1020,7 @@ struct NotificationRow: View {
         // After the stack's edges, so a swipe takes them along with the card on top.
         .swipeToRemove(pointer: !open, onRemove)
         .padding(.bottom, StackEdges.height(open ? 0 : stacked) + Self.cardGap)
-        .accessibilityAction(named: Text("Show all from \(entry.app)")) { if stacked > 0 { onOpenStack() } }
+        .accessibilityActions { if stacked > 0 { Button("Show all from \(entry.app)", action: onOpenStack) } }
     }
 
     /// A flat system fill, not glass: the card is content on the panel's own glass, and glass on

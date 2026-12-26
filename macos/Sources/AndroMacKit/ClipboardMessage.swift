@@ -38,7 +38,8 @@ package struct ClipboardMessage: Encodable, Sendable {
 
     package func json() throws -> Data {
         // JSONSerialization handles densely escaped text faster than JSONEncoder.
-        if text.utf8.count >= 1024, text.utf8.withContiguousStorageIfAvailable({ bytes in
+        // Only the encoder below writes the mark of a password.
+        if sensitive == nil, text.utf8.count >= 1024, text.utf8.withContiguousStorageIfAvailable({ bytes in
             var escapes = 0
             for byte in bytes where byte < 32 || byte == 34 || byte == 92 {
                 escapes += 1

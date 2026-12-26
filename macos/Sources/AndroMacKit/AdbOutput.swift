@@ -78,3 +78,25 @@ public enum AdbOutput {
         serial.hasSuffix(":5555") || serial.contains("._adb._tcp") || !["", "0", "-1", "00", "-1-1", "0-1", "-10"].contains { said.contains("adb-plain=[\($0)]") }
     }
 }
+
+/// What a phone reads from "Pair device with QR code": the name it then announces its pairing service
+/// under, and the password for it. Android's own format, as Android Studio shows it. Made for one pairing.
+public struct AdbInvitation: Equatable, Sendable {
+    public let name: String
+    public let password: String
+
+    public init() {
+        // The phone splits the text at `;`, so letters and digits only.
+        let letters = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
+        func random(_ count: Int) -> String { String((0..<count).map { _ in letters.randomElement()! }) }
+        name = "andromac-" + random(10)
+        password = random(16)
+    }
+
+    public var text: String { "WIFI:T:ADB;S:\(name);P:\(password);;" }
+
+    /// Where the phone that read it waits. Nobody else on the network knows the name.
+    public func service(in services: [AdbOutput.Service]) -> AdbOutput.Service? {
+        services.first { $0.type == "_adb-tls-pairing._tcp" && $0.name == name }
+    }
+}
