@@ -114,7 +114,7 @@ struct NowPlaying: View {
                 .clipShape(shape)
                 .foregroundStyle(.white)
                 .environment(\.colorScheme, .dark)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: art)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: art)
         } else if island {
             content(cover).padding(inset)
         } else {
@@ -165,7 +165,7 @@ struct NowPlaying: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentTransition(.opacity)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: media.title)
+                .animation(reduceMotion ? nil : Theme.Motion.fade, value: media.title)
 
                 HStack(spacing: 0) {
                     customSlot(media.actions.first).padding(.leading, -Self.glyphInset)
@@ -571,6 +571,6 @@ struct PressDown: ButtonStyle {
         configuration.label
             // A macOS press darkens, it does not shrink.
             .opacity(configuration.isPressed ? 0.6 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : Theme.Motion.hover, value: configuration.isPressed)
     }
 }

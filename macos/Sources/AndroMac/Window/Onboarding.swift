@@ -346,7 +346,7 @@ struct OnboardingView: View {
     private func go(_ delta: Int) {
         let steps = Step.allCases
         let next = steps[min(max(index + delta, 0), steps.count - 1)]
-        let turn: @MainActor @Sendable () -> Void = { withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3)) { step = next } }
+        let turn: @MainActor @Sendable () -> Void = { withAnimation(reduceMotion ? Theme.Motion.fade : .snappy(duration: 0.3)) { step = next } }
         guard forward != (delta > 0) else { return turn() }
         // The page that leaves goes the way it was last drawn with, so it hears of the turn first.
         forward = delta > 0

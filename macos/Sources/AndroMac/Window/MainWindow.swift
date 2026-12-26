@@ -577,7 +577,7 @@ private struct PageSwipe: ViewModifier {
         phase = going ? .leaving : .returning
         turn += 1
         let turn = turn
-        withAnimation(reduceMotion ? nil : going ? .easeOut(duration: 0.16) : Theme.Motion.unfold) {
+        withAnimation(reduceMotion ? nil : going ? Theme.Motion.hover : Theme.Motion.unfold) {
             moved = going ? (back ? width : -width) : 0
             coast = 0
         } completion: {

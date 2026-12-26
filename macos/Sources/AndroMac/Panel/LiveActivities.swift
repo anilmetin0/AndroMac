@@ -835,7 +835,7 @@ struct LiveCards: View {
         content
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             // It comes into focus once the shape is on its way, and is gone before the shape is small.
-            .animation(island.open ? .smooth(duration: 0.3).delay(0.07) : .easeIn(duration: 0.11)) {
+            .animation(island.open ? .smooth(duration: 0.3).delay(0.07) : .smooth(duration: 0.15)) {
                 $0.blur(radius: island.open ? 0 : 12).opacity(island.open ? 1 : 0)
             }
             // As wide as the shape around it at every moment, so nothing is cut off while it grows.
@@ -845,7 +845,7 @@ struct LiveCards: View {
             .clipShape(shape)
             .modifier(DarkGlass(shape: shape, dim: height < 90 ? 0.48 : 0.34))
             // The glass is there before it grows and until it has shrunk; the content fades in it.
-            .animation(island.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.12).delay(0.17)) {
+            .animation(island.open ? .smooth(duration: 0.12) : .smooth(duration: 0.18).delay(0.15)) {
                 $0.opacity(island.open ? 1 : 0)
             }
             .offset(island.open ? .zero : island.offset)
@@ -933,7 +933,7 @@ private struct IslandActionStyle: ButtonStyle {
             .foregroundStyle(.white)
             .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.3 : 0.16)))
             .contentShape(Capsule())
-            .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
+            .animation(Theme.Motion.hover, value: configuration.isPressed)
     }
 }
 

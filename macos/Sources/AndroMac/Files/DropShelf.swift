@@ -244,7 +244,7 @@ struct ShelfView: View {
             // It opens over whatever window is there: the text behind must not read through the names.
             .background(shape.fill(Color(nsColor: .windowBackgroundColor).opacity(0.5)))
             .glassSurface(in: shape)
-            .animation(model.open ? .easeOut(duration: 0.08) : .easeIn(duration: 0.1).delay(0.14)) {
+            .animation(model.open ? .smooth(duration: 0.12) : .smooth(duration: 0.16).delay(0.12)) {
                 $0.opacity(model.open ? 1 : 0)
             }
             .padding(DropShelf.margin)

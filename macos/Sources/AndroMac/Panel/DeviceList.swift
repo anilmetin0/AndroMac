@@ -37,7 +37,7 @@ struct DeviceList: View {
     }
 
     private func select(_ id: String) {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { state.focusedDeviceID = id }
+        withAnimation(reduceMotion ? nil : Theme.Motion.move) { state.focusedDeviceID = id }
         state.refocus()
     }
 

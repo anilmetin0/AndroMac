@@ -176,7 +176,7 @@ struct HistoryList: View {
                     highlighted = target.id
                     try? await Task.sleep(for: .seconds(1.4))
                     guard history.reveal?.token == request.token else { return }
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { highlighted = nil }
+                    withAnimation(reduceMotion ? nil : Theme.Motion.fade) { highlighted = nil }
                 }
             }
         }

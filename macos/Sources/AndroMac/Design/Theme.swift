@@ -30,8 +30,14 @@ enum Theme {
 
     /// The app's three motions, so that everything under the pointer answers alike.
     enum Motion {
+        // Springs only, as Apple's own interface moves: they set off and stop without a jolt, and a second
+        // click turns one round from where it is, at the speed it has.
         /// Highlights and controls that come and go with the pointer.
-        static let hover = Animation.easeInOut(duration: 0.12)
+        static let hover = Animation.smooth(duration: 0.18)
+        /// What appears or goes in its own place.
+        static let fade = Animation.smooth(duration: 0.24)
+        /// What slides off the list or the page.
+        static let leave = Animation.smooth(duration: 0.3)
         /// A control that changes size or place.
         static let move = Animation.snappy(duration: 0.24)
         /// × opening into its word: glass that gives a little at the end.
@@ -534,8 +540,8 @@ extension AnyTransition {
     /// A card between other sections: they make room first and close up last, so nothing is drawn
     /// over anything while it moves.
     static var section: AnyTransition {
-        .asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.18).delay(0.14)),
-                    removal: .opacity.animation(.easeOut(duration: 0.1)))
+        .asymmetric(insertion: .opacity.animation(.smooth(duration: 0.24).delay(0.12)),
+                    removal: .opacity.animation(.smooth(duration: 0.14)))
     }
 
     /// The card on top of a stack: a new one comes down onto it and the last one goes under; when it
@@ -544,12 +550,12 @@ extension AnyTransition {
         .asymmetric(
             insertion: new ? .offset(y: -28).combined(with: .scale(scale: 0.94, anchor: .top)).combined(with: .opacity)
                 : .scale(scale: 0.94).combined(with: .opacity),
-            removal: .opacity.animation(.easeOut(duration: 0.12)).combined(with: .offset(y: 8)).combined(with: .scale(scale: 0.92, anchor: .bottom)))
+            removal: .opacity.animation(.smooth(duration: 0.16)).combined(with: .offset(y: 8)).combined(with: .scale(scale: 0.92, anchor: .bottom)))
     }
 
     /// A card of a stack under its top one: out from under the card above it, and back in.
     static func stacked(from height: CGFloat) -> AnyTransition {
-        .asymmetric(insertion: .opacity.animation(Theme.Motion.unfold.delay(0.1)), removal: .opacity.animation(.easeOut(duration: 0.15)))
+        .asymmetric(insertion: .opacity.animation(Theme.Motion.unfold.delay(0.1)), removal: .opacity.animation(.smooth(duration: 0.2)))
             .combined(with: .offset(y: -height))
             .combined(with: .scale(scale: 0.94, anchor: .top))
     }
