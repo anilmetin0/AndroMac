@@ -26,6 +26,7 @@ struct SettingsList: View {
     @State private var alertSound = Store.shared.alertSound
     @State private var bannerMenu = Store.shared.bannerMenu
     @State private var ownNames = Store.shared.ownNames
+    @ObservedObject private var summaries = NotificationSummaries.shared
     @State private var alertSounds: [URL] = []
     /// Picked in the main window's sidebar.
     let section: SettingsSection
@@ -302,6 +303,13 @@ struct SettingsList: View {
                     Store.shared.ownNames = on
                     if !on { Task { await AppBanners.shared.clear(forgotten: false) } }
                 }
+            }
+            if NotificationSummaries.available {
+                Toggle(isOn: $summaries.on) {
+                    SettingLabel(symbol: "text.alignleft", title: String(localized: "Summarize stacked notifications"),
+                                 detail: String(localized: "One sentence for each stack in this window. Apple Intelligence writes it on this Mac and can make mistakes."))
+                }
+                .disabled(!shared[.notifications])
             }
             Picker(selection: $bannerMenu) {
                 Text("Most useful action").tag(false)

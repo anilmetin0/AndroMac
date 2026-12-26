@@ -988,7 +988,7 @@
 "Use a code instead" = "Bunun yerine kod yaz";
 "Use the QR code" = "QR kodunu kullan";
 
-/* TODO translate */
+"Unlock it less often…" = "Kilidi daha seyrek aç…";
 
 "Forest" = "Orman yeşili";
 "Sunset" = "Gün batımı";
@@ -997,4 +997,3 @@
 "One sentence for each stack in this window. Apple Intelligence writes it on this Mac and can make mistakes." = "Bu penceredeki her yığın için tek cümle. Apple Intelligence bu Mac’te yazar ve hata yapabilir.";
 "Summarize stacked notifications" = "Yığılmış bildirimleri özetle";
 "Summary by Apple Intelligence. Click to see the notifications." = "Apple Intelligence özeti. Bildirimleri görmek için tıkla.";
-"Unlock it less often…" = "Kilidi daha seyrek aç…";
