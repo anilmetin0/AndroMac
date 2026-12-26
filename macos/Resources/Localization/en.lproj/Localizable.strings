@@ -153,8 +153,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"clipboard" = "clipboard";
 "Clipboard" = "Clipboard";
+"clipboard" = "clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -179,8 +179,8 @@
 "Control Phone Music" = "Control Phone Music";
 "Control this Mac" = "Control this Mac";
 "Copied" = "Copied";
-"copy" = "copy";
 "Copy" = "Copy";
+"copy" = "copy";
 "Copy %@" = "Copy %@";
 "Copy address" = "Copy address";
 "Copy code" = "Copy code";
@@ -290,12 +290,13 @@
 "Home" = "Home";
 "How AndroMac looks and starts on this Mac" = "How AndroMac looks and starts on this Mac";
 "How files from the phone arrive here" = "How files from the phone arrive here";
-"How it works" = "How it works";
+"How the built-in connection works" = "How the built-in connection works";
 "How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
 "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again." = "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
 "If macOS can’t open the call audio, the call stays on the phone" = "If macOS can’t open the call audio, the call stays on the phone";
 "If the VPN does not connect" = "If the VPN does not connect";
+"If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first." = "If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first.";
 "in %lld min" = "in %lld min";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default.";
 "in use" = "in use";
@@ -328,8 +329,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -352,8 +353,8 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"media" = "media";
 "Media" = "Media";
+"media" = "media";
 "Menu bar panel" = "Menu bar panel";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -705,6 +706,7 @@
 "Support AndroMac" = "Support AndroMac";
 "Sync clipboard" = "Sync clipboard";
 "System" = "System";
+"Tailscale or another VPN" = "Tailscale or another VPN";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
 "Talk on the phone’s calls through this Mac" = "Talk on the phone’s calls through this Mac";
 "Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
@@ -832,7 +834,6 @@
 "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate." = "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate.";
 "Use the QR code" = "Use the QR code";
 "Use them with your mouse and keyboard, several side by side." = "Use them with your mouse and keyboard, several side by side.";
-"Use your own VPN instead" = "Use your own VPN instead";
 "Uses the Mac’s microphone for calls" = "Uses the Mac’s microphone for calls";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it.";
 "Version" = "Version";
@@ -850,12 +851,13 @@
 "What that server sees" = "What that server sees";
 "What the phone’s player should do" = "What the phone’s player should do";
 "What you sync is encrypted. Only your phone and this Mac can read it." = "What you sync is encrypted. Only your phone and this Mac can read it.";
-"What’s New" = "What’s New";
 "What’s new" = "What’s new";
+"What’s New" = "What’s New";
 "What’s new in AndroMac" = "What’s new in AndroMac";
 "What’s new in AndroMac %@" = "What’s new in AndroMac %@";
 "When I copy" = "When I copy";
 "When off, they are only in the panel." = "When off, they are only in the panel.";
+"When to choose this" = "When to choose this";
 "Whether the phone rings, vibrates or stays silent" = "Whether the phone rings, vibrates or stays silent";
 "Which apps, and how much of each" = "Which apps, and how much of each";
 "Which notifications come here, and how" = "Which notifications come here, and how";

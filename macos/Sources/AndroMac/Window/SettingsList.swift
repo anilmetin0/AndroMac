@@ -1319,7 +1319,7 @@ private struct AwaySettings: View {
                 StayAwake.apply()
             }
             if #available(macOS 14.5, *) {
-                TitleDisclosure("How it works") {
+                TitleDisclosure("How the built-in connection works") {
                     SettingLabel(symbol: "lock", title: String(localized: "Encrypted from end to end"),
                                  detail: String(localized: "The keys are only on this Mac and the phone. A phone that is not paired is turned away."))
                     SettingLabel(symbol: "arrow.left.arrow.right", title: String(localized: "Directly when it can"),
@@ -1334,8 +1334,10 @@ private struct AwaySettings: View {
                     }
                 }
             }
-            // Folded: only for those who would rather use a network of their own.
-            TitleDisclosure("Use your own VPN instead") {
+            // Folded: the switch above is enough for most.
+            TitleDisclosure("Tailscale or another VPN") {
+                SettingLabel(symbol: "questionmark.circle", title: String(localized: "When to choose this"),
+                             detail: String(localized: "If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first."))
                 LabeledContent {
                     if vpn == nil {
                         // The first start of Tailscale raises macOS's own questions for its extension and VPN.

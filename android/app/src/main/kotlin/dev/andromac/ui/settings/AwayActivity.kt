@@ -74,6 +74,7 @@ class AwayActivity : ComponentActivity() {
             val away = state ?: return@setAndroMacContent
             AndroMacScaffold(stringResource(R.string.help_away), onBack = ::finish) {
                 item { FeatureIntro(R.drawable.ic_away, R.string.away_intro, way = Way.BOTH) }
+                item { SectionHeader(stringResource(R.string.away_builtin)) }
                 item {
                     GroupCard {
                         item {
@@ -110,6 +111,7 @@ class AwayActivity : ComponentActivity() {
                 item { SectionHeader(stringResource(R.string.away_vpn)) }
                 item {
                     GroupCard {
+                        item { ValueRow(stringResource(R.string.away_vpn_when), stringResource(R.string.away_vpn_when_note)) }
                         item {
                             StepRow(1, away.vpn, stringResource(R.string.away_step_app),
                                 stringResource(if (away.vpn) R.string.away_step_app_on else R.string.away_step_app_note))

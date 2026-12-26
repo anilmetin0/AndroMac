@@ -137,8 +137,8 @@ adb install AndroMac-*-android.apk
 3. Listeden Mac'ini seç. Her Mac adıyla ve IP adresiyle görünür.
 4. İki ekranda aynı altı hanenin çıktığını kontrol et ve ikisinde de onayla.
 
-Evden uzaktayken kullanmak için Mac’te **Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş**’ı aç ya da kendi
-VPN’ini kullan. Bkz. [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzaktayken).
+Evden uzaktayken kullanmak için Mac’te **Ayarlar → Telefonlar → Bu Mac’e her yerden ulaş**’ı aç ya da
+[Tailscale](https://tailscale.com) kullan. Bkz. [Evden uzaktayken](docs/GUIDE.tr.md#evden-uzaktayken).
 
 Her adımın ayrıntısı ve telefon Mac'i bulamazsa ne yapacağın [rehberde](docs/GUIDE.tr.md#kurulum).
 

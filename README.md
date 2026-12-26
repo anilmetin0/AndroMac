@@ -137,7 +137,7 @@ adb install AndroMac-*-android.apk
 4. Check that both screens show the same six digits, and confirm on both.
 
 To use it away from home, turn on **Settings → Phones → Reach this Mac from anywhere** on the Mac, or use
-your own VPN. See [Away from home](docs/GUIDE.md#away-from-home).
+[Tailscale](https://tailscale.com). See [Away from home](docs/GUIDE.md#away-from-home).
 
 The [guide](docs/GUIDE.md#install) has every step in detail, and help if the phone cannot find
 the Mac.
