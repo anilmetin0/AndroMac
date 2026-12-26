@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=s%C3%BCr%C3%BCm" alt="sürüm"></a>
   <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=indirme&color=blue" alt="GitHub indirme sayısı"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
+  <a href="https://github.com/anilmetin0/AndroMac"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
   <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
@@ -76,8 +76,8 @@ Ayrıca:
 - **Cihazlar ve araç takımları:** Birden fazla telefon veya Mac eşleştir. Pil durumunu menü çubuğundan ya da araç takımından izle, bulamadığın telefonu çaldır.
 
 Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, aralarındaki her şey uçtan uca
-şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır. Mac uygulaması Swift ile yazıldı, menü
-çubuğunda beklerken yaklaşık 40 MB bellek kullanır.
+şifrelidir. Ayarını açarsan evden uzaktayken de bağlanır. İki uygulama da
+yereldir (Mac'te Swift, telefonda Kotlin) ve bir şey olmazken işlemciyi neredeyse hiç kullanmaz.
 
 [Ayarlar ve sorun giderme](docs/GUIDE.tr.md)
 

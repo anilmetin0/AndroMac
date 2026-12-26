@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=release" alt="release"></a>
   <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=downloads&color=blue" alt="GitHub downloads"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/anilmetin0/AndroMac"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=stars" alt="GitHub stars"></a>
   <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
   <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
@@ -76,8 +76,8 @@ Also:
 - **Devices and widgets:** Pair multiple phones or Macs, see battery levels in the menu bar or in a widget, and ring a misplaced phone.
 
 Paired devices reconnect over Wi-Fi, and everything between them is end-to-end encrypted. Away from
-home they can reconnect too, once you turn it on. The Mac app is written in Swift and takes about
-40 MB of memory while it waits in the menu bar.
+home they can reconnect too, once you turn it on. Both apps are native, Swift on the Mac and Kotlin
+on the phone, and use next to no processor time while nothing happens.
 
 [Settings and troubleshooting](docs/GUIDE.md)
 

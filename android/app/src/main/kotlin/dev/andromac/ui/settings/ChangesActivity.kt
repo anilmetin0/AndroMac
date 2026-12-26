@@ -172,5 +172,7 @@ private val HEADINGS = mapOf(
     R.drawable.ic_tune to setOf("Both", "İkisinde de"),
     R.drawable.ic_timer to setOf("Faster", "Daha hızlı"),
     R.drawable.ic_info to setOf("Changed", "Değişenler"),
+    R.drawable.ic_lock to setOf("Security", "Güvenlik"),
     R.drawable.ic_check to setOf("Fixed", "Düzeltilenler"),
+    R.drawable.ic_update to setOf("After the update", "Güncellemeden sonra"),
 )

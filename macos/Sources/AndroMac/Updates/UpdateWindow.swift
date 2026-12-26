@@ -257,7 +257,9 @@ struct ReleaseNotes: View {
         "macbook.and.iphone": ["Both", "İkisinde de"],
         "gauge.with.dots.needle.67percent": ["Faster", "Daha hızlı"],
         "arrow.left.arrow.right": ["Changed", "Değişenler"],
+        "lock.shield": ["Security", "Güvenlik"],
         "checkmark.circle": ["Fixed", "Düzeltilenler"],
+        "arrow.down.circle": ["After the update", "Güncellemeden sonra"],
     ]
 
     private static func inline(_ text: String) -> AttributedString {
