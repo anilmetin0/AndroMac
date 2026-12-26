@@ -653,7 +653,7 @@
 "Show in Finder" = "Finder’da Göster";
 "Suggest an idea" = "Fikir öner";
 "The report could not be saved." = "Rapor kaydedilemedi.";
-"The versions are filled in already. You need a free GitHub account, and everyone can read what you send." = "Sürümler dolu gelir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
+"What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send." = "AndroMac’in bildikleri dolu gelir, boş alanları sen doldurursun. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
 "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Sürümler, izinler ve AndroMac’in açılıştan bu yana tuttuğu kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
 "Allow AndroMac in System Settings" = "Sistem Ayarları’nda AndroMac’e izin ver";
 "Bluetooth is not allowed" = "Bluetooth izni yok";
@@ -968,9 +968,28 @@
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için ekranını açmadı. Yeniden dene ya da telefonu kabloyla bağla.";
 "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden bu Wi-Fi’daki başkaları burada yazdıklarını görebilir. PIN ya da parola girme. Kapatmak için telefonu yeniden başlat.";
 
-/* TODO translate */
 "pair a phone with this Mac" = "bu Mac ile bir telefon eşleştirmek";
-"Your phone is locked. Unlock it on the phone to use its screen here. Its apps open in their own windows even while it is locked." = "Telefonun kilitli. Ekranını burada kullanmak için kilidini telefondan aç. Uygulamaları kilitliyken de kendi pencerelerinde açılır.";
+
+"Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Telefonunda Mayıs 2026 güvenlik güncellemesi eksik. Bu yüzden Kablosuz hata ayıklama açıkken aynı Wi-Fi’daki biri telefonu kontrol edebilir. Telefonu güncelle ya da Kablosuz hata ayıklamayı kapatıp USB kablo kullan.";
+
+"2.4 GHz Wi-Fi is too slow for a sharp picture. Switch %@ to a 5 GHz network, or use a USB cable." = "2,4 GHz Wi-Fi keskin görüntüye yetmiyor. %@ 5 GHz ağa bağla ya da USB kablo kullan.";
+"the phone" = "Telefonu";
+"this Mac" = "Bu Mac’i";
+"this Mac and the phone" = "Bu Mac’i ve telefonu";
+"Unlock your phone. It opens here by itself." = "Telefonunun kilidini aç, burada kendiliğinden açılır.";
+"Your phone stayed locked. Unlock it and try again." = "Telefonun kilidi açılmadı. Kilidini açıp yeniden dene.";
+
+"Allow AndroMac under Local Network in System Settings." = "Sistem Ayarları’nda Yerel Ağ altında AndroMac’e izin ver.";
+"If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again." = "Samsung telefon dosyayı kabul etmezse Ayarlar → Güvenlik ve gizlilik içinden Otomatik Engelleyici’yi kapat, kur, sonra yeniden aç.";
+"No phone scanned the code." = "Kodu hiçbir telefon okutmadı.";
+"On the phone, open Wireless debugging → Pair device with QR code, and point it here." = "Telefonda Kablosuz hata ayıklama → Cihazı QR kodu ile eşle’yi aç ve buraya tut.";
+"Open AndroMac on the phone, on the same Wi‑Fi. If it is with another Mac, choose this one there: Settings → Connection." = "Telefonda aynı Wi‑Fi’dayken AndroMac’i aç. Telefon başka bir Mac’e bağlıysa orada Ayarlar → Bağlantı’dan bunu seç.";
+"QR code to pair the phone" = "Telefonu eşleştirmek için QR kodu";
+"The phone cannot find this Mac yet. Allow AndroMac under Local Network." = "Telefon bu Mac’i henüz bulamıyor. Yerel Ağ altında AndroMac’e izin ver.";
+"The phone could not be paired. Scan the new code." = "Telefon eşleşemedi. Yeni kodu okut.";
+"The phone shows no pairing code. Open one there and try again." = "Telefonda eşleme kodu açık değil. Orada bir kod açıp yeniden dene.";
+"Use a code instead" = "Bunun yerine kod yaz";
+"Use the QR code" = "QR kodunu kullan";
 
 /* TODO translate */
-"Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Telefonunda Mayıs 2026 güvenlik güncellemesi eksik. Bu yüzden Kablosuz hata ayıklama açıkken aynı Wi-Fi’daki biri telefonu kontrol edebilir. Telefonu güncelle ya da Kablosuz hata ayıklamayı kapatıp USB kablo kullan.";
+"Unlock it less often…" = "Kilidi daha seyrek aç…";

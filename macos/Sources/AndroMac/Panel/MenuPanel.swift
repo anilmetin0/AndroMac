@@ -320,7 +320,11 @@ struct MenuPanel: View {
             Spacer(minLength: 4)
             Button(updateAsked ? "Sent" : "Update") {
                 if side == .mac {
-                    Task { await UpdateCheck.shared.checkNow(manual: true) }
+                    Task {
+                        await UpdateCheck.shared.checkNow(manual: true)
+                        // Nothing newer for this Mac: the page says so, where the click did nothing at all.
+                        if updates.available == nil, updates.lastError == nil { state.showMainWindow(.setting(.updates)) }
+                    }
                 } else {
                     let id = device.id
                     updateAsked = true
@@ -490,10 +494,10 @@ struct MenuPanel: View {
             TransferRow()
         }
         .background {
-            // ⌘C while the panel is open copies the unfolded row, else the phone's last clipboard.
+            // ⌘C while the panel is open copies the unfolded row, else the first one.
             Button("Copy") { { rows in rows.first { $0.id == openClip } ?? rows.first }(clipPool(beside: []).rows).map(copy) }
                 .keyboardShortcut("c")
-                .disabled(state.lastClipboard.isEmpty && openClip == nil)
+                .disabled(state.lastClipboard.isEmpty && clips.entries.isEmpty)
                 .opacity(0)
                 .accessibilityHidden(true)
         }
@@ -616,7 +620,7 @@ struct MenuPanel: View {
         }
         .accessibilityLabel(Text(title))
         .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
-        .accessibilityAction(named: Text("Clear All")) { clearAll?() }
+        .accessibilityActions { if let clearAll { Button("Clear All", action: clearAll) } }
         // Just before the chevron, over the row: nothing beside it moves when it opens. Only under
         // the pointer, as in Notification Center.
         .overlay(alignment: .trailing) {
@@ -641,7 +645,7 @@ struct MenuPanel: View {
 
     /// A card opened on its own opens its stack as well, so a newer one from the same app comes in above
     /// it instead of covering it, and the reply being typed in it. One card is no stack yet.
-    private func isOpen(_ stack: Stack) -> Bool { stack.entries.count > 1 && openStacks.contains(stack.id) }
+    private func isOpen(_ stack: Stack) -> Bool { stack.entries.count > 1 && !openStacks.isDisjoint(with: stack.ids) }
 
     /// The rows a stack shows: all of them once opened, else its newest.
     private func rows(of stack: Stack) -> [NotificationHistory.Entry] {
@@ -661,11 +665,18 @@ struct MenuPanel: View {
         isOpen(stack) || entry.id != stack.top.id ? 0 : stack.entries.count - 1
     }
 
-    private func setStack(_ id: String, open: Bool) {
+    private func setStack(_ stack: Stack, open: Bool) {
         withAnimation(reduceMotion ? nil : Self.unfold) {
-            if open { openStacks.insert(id) } else { openStacks.remove(id) }
-            // Opening a stack opens the section too, as its header's chevron does.
-            if open { allNotifications = true }
+            if open {
+                openStacks.formUnion(stack.ids)
+                // Opening a stack opens the section too, as its header's chevron does.
+                allNotifications = true
+            } else {
+                openStacks.subtract(stack.ids)
+                // An unfolded card on top would look like one that stands alone.
+                openRows.subtract(stack.ids)
+                lastOpened = nil
+            }
         }
     }
 
@@ -721,25 +732,23 @@ struct MenuPanel: View {
             Group {
                 grownList(height, header: header, grown: allNotifications, focus: lastOpened) {
                     if shown.isEmpty { nothing(history.entries.isEmpty ? "No notifications yet" : "No new notifications") }
-                    ForEach(Array(shown.enumerated()), id: \.element.stack.id) { place, group in
-                        let stack = group.stack
-                        if isOpen(stack) {
-                            stackLine(stack).padding(.top, stackGap(before: place, shown)).transition(.opacity)
-                        }
-                        ForEach(Array(group.layouts.enumerated()), id: \.element.entry.id) { index, layout in
+                    ForEach(NotificationHistory.StackRow.list(shown.map(\.stack), open: isOpen)) { row in
+                        let stack = row.stack, place = row.place
+                        if let index = row.index {
+                            let layout = shown[place].layouts[index]
                             let entry = layout.entry
                             NotificationRow(layout: layout,
                                             onToggle: {
                                                 withAnimation(reduceMotion ? nil : Self.unfold) {
                                                     if openRows.remove(entry.id) == nil {
                                                         openRows.insert(entry.id)
-                                                        openStacks.insert(stack.id)
+                                                        openStacks.formUnion(stack.ids)
                                                         lastOpened = entry.id
                                                         // In one column its room goes to the card just opened.
                                                         if !wide { openClip = nil }
                                                     } else {
                                                         lastOpened = nil
-                                                        if stack.entries.count == 1 { openStacks.remove(stack.id) }
+                                                        if stack.entries.count == 1 { openStacks.remove(entry.id) }
                                                     }
                                                 }
                                             },
@@ -749,17 +758,15 @@ struct MenuPanel: View {
                                                 // A folded stack goes whole, as Clear on one does in
                                                 // Notification Center.
                                                 if stacked(stack, entry) > 0 {
-                                                    history.remove(ids: Set(stack.entries.map(\.id)))
+                                                    history.remove(ids: stack.ids)
                                                 } else {
-                                                    // The stack goes by its oldest entry; without
-                                                    // that one it stays open under the next.
-                                                    if entry.id == stack.id, stack.entries.count > 1, openStacks.remove(stack.id) != nil {
-                                                        openStacks.insert(stack.entries[stack.entries.count - 2].id)
-                                                    }
+                                                    // The rest stays open.
+                                                    if isOpen(stack) { openStacks.formUnion(stack.ids) }
+                                                    openStacks.remove(entry.id)
                                                     history.remove(ids: [entry.id])
                                                 }
                                             } },
-                                            onOpenStack: { setStack(stack.id, open: true) })
+                                            onOpenStack: { setStack(stack, open: true) })
                             .padding(.top, index == 0 && !isOpen(stack) ? stackGap(before: place, shown) : 0)
                             // Each card slides out from under the one above it, and back in, as a
                             // Notification Center stack opens: one card's travel, not the whole
@@ -768,6 +775,8 @@ struct MenuPanel: View {
                             .zIndex(-Double(index))
                             .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Leaving.step : 0))
                             .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3) : .stacked(from: layout.transitionHeight))
+                        } else {
+                            stackLine(stack).padding(.top, stackGap(before: place, shown)).transition(.opacity)
                         }
                     }
                 }
@@ -808,10 +817,10 @@ struct MenuPanel: View {
     }
 
     private func stackLine(_ stack: Stack) -> some View {
-        StackTitle(app: stack.entries[0].app) { setStack(stack.id, open: false) } onClear: {
-            leave(Set(stack.entries.map(\.id)), rows: isOpen(stack) ? stack.entries.count : 1) {
-                openStacks.remove(stack.id)
-                history.remove(ids: Set(stack.entries.map(\.id)))
+        StackTitle(app: stack.entries[0].app) { setStack(stack, open: false) } onClear: {
+            leave(stack.ids, rows: isOpen(stack) ? stack.entries.count : 1) {
+                openStacks.subtract(stack.ids)
+                history.remove(ids: stack.ids)
             }
         }
         .frame(height: Self.stackLineHeight, alignment: .top)

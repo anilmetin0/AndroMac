@@ -501,6 +501,13 @@ final class Updater: ObservableObject {
             ? requirement : nil
     }()
 
+    /// Unlike the copy 1.12.0 and earlier fetch.
+    nonisolated static let signedByApple: Bool = {
+        var me: SecCode?, apple: SecRequirement?
+        return SecCodeCopySelf([], &me) == errSecSuccess && SecRequirementCreateWithString("anchor apple generic" as CFString, [], &apple) == errSecSuccess
+            && me.map { SecCodeCheckValidity($0, [], apple) == errSecSuccess } == true
+    }()
+
     /// `checkSignature` for the scripts that finish an update once this process is gone; empty without `ownRequirement`.
     private nonisolated static let signer: String = {
         var text: CFString?

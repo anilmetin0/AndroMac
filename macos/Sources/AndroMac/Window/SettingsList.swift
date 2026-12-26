@@ -553,6 +553,8 @@ struct SettingsList: View {
             } label: {
                 SettingLabel(symbol: "qrcode", title: String(localized: "Get the app on the phone"), detail: String(localized: "Scan with the phone's camera to download it"))
             }
+        } footer: {
+            Text("If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.").formNote()
         }
     }
 
@@ -759,6 +761,7 @@ private struct UpdateSettings: View {
             .onChange(of: updateAutoInstall) { _, v in
                 Store.shared.updateAutoInstall = v
                 if !v { updater.cancelWaiting() }
+                else if let release = updates.available, release.label != Store.shared.updateSkipped { updater.installWhenIdle(release) }
             }
             Toggle(isOn: $updateBeta) {
                 SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
@@ -782,7 +785,7 @@ private struct UpdateSettings: View {
     private var installStatus: String? {
         switch updater.phase {
         case .idle:
-            guard updater.readyLabel != nil else { return nil }
+            guard updater.readyLabel != nil, updateAutoInstall else { return nil }
             return String(localized: "Ready to install. AndroMac updates and restarts when you are not using it.")
         case .downloading(let percent): return String(localized: "Downloading… \(percent)%")
         case .verifying: return String(localized: "Checking the download…")

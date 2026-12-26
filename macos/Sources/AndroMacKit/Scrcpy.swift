@@ -78,13 +78,16 @@ public enum Scrcpy {
             return q
         }
 
+        /// How much of what a Wi-Fi carries the picture may take. On one that carried 45 Mb/s, answers took
+        /// 7 ms beside a picture of 9 Mb/s, 27 ms beside 17 and 62 ms (every twentieth 200) beside 28.
+        public static let share = 0.3
+
         /// A picture larger than the Wi-Fi carries piles up on its way and comes later and later. `link` is
-        /// what it carried a moment ago, in megabits a second; part of that stays free, for it varies.
-        /// Numbers the owner chose stay.
+        /// what it carried a moment ago, in megabits a second. Numbers the owner chose stay.
         public func fitted(to link: Double?, displayPixels: Int) -> Self {
-            guard profile != nil, let link, link * 0.6 < Double(mbps) else { return self }
+            guard profile != nil, let link, link * Self.share < Double(mbps) else { return self }
             var fitted = self
-            fitted.mbps = min(mbps, max(4, Int(link * 0.6)))
+            fitted.mbps = min(mbps, max(4, Int(link * Self.share)))
             guard fitted.mbps < 16 else { return fitted }
             // Too little for every pixel and frame of the phone: none that the window cannot show.
             if displayPixels > 0, size == 0 || size > displayPixels { fitted.size = displayPixels }
@@ -177,6 +180,8 @@ public enum Scrcpy {
             case .afterBreak:
                 let long: TimeInterval = 4 * 3600
                 if let confirmed, within(confirmed, long) { return false }
+                // Whoever unlocked the phone for this window has shown who they are.
+                if let phoneUnlocked, within(phoneUnlocked, 60) { return false }
                 return !within(macUnlocked, long) || !(phoneUnlocked.map { within($0, long) } ?? false)
             }
         }

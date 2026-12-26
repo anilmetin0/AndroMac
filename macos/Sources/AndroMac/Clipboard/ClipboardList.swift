@@ -50,7 +50,7 @@ struct ClipboardList: View {
                             Button("Send to phone", systemImage: "paperplane") {
                                 Task { await ClipboardWatcher.shared.sendManually(entry.text) }
                             }
-                            .disabled(!Store.shared.pairedDevices.contains { phone in phone.receivesClipboard && AppState.shared.devices.contains { $0.id == phone.id } })
+                            .disabled(!Store.shared.syncClipboard || !Store.shared.pairedDevices.contains { phone in phone.receivesClipboard && AppState.shared.devices.contains { $0.id == phone.id } })
                             Divider()
                             Button("Clear", systemImage: "trash", role: .destructive) { remove([entry]) }
                         }

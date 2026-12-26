@@ -121,7 +121,8 @@ final class SystemPermissions: NSObject, ObservableObject, CBCentralManagerDeleg
             case nil: return .checking
             }
         case .localNetwork:
-            // macOS offers no way to read this grant; a listener that is up is the evidence.
+            // macOS offers no way to read this grant; a Mac that could be announced is the evidence.
+            if AppState.shared.unseen { return .denied }
             switch AppState.shared.status {
             case .listening, .connected: return .allowed
             // No network, or no key to go on the air with, says nothing about this grant.

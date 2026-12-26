@@ -75,8 +75,8 @@ struct HistoryList: View {
     @State private var highlighted: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appearsActive) private var active
-    /// The app the list is narrowed to; nil is every app.
-    @State private var app: String?
+    /// The app the list is narrowed to; nil is every app. The window's too: Clear waits while it hides some.
+    @Binding var app: String?
     /// The stacks opened with a click, as in the panel. A closed one shows its newest card.
     @State private var openStacks: Set<String> = []
     @State private var leaving: Set<String> = []
@@ -119,15 +119,11 @@ struct HistoryList: View {
                         DayHeading(day: group.day, question: group.entries.count == history.entries.count ? "Clear the notification history?" : nil) {
                             clear(group.entries, rows: stacks.count)
                         }
-                        ForEach(Array(stacks.enumerated()), id: \.element.id) { place, stack in
-                            let many = stack.entries.count > 1, open = many && openStacks.contains(stack.id)
-                            if open {
-                                StackTitle(app: stack.top.app) { set(stack, open: false) } onClear: { clear(stack.entries, rows: stack.entries.count) }
-                                    .padding(EdgeInsets(top: Theme.Space.large, leading: Theme.pageInset + Theme.Space.tight, bottom: 0, trailing: Theme.pageInset))
-                                    .transition(.opacity)
-                            }
-                            ForEach(Array((open ? stack.entries : [stack.top]).enumerated()), id: \.element.id) { index, entry in
-                                let under = open || !many ? 0 : stack.entries.count - 1
+                        ForEach(NotificationHistory.StackRow.list(stacks, open: isOpen)) { row in
+                            let stack = row.stack
+                            if let index = row.index {
+                                let entry = stack.entries[index], open = isOpen(stack)
+                                let under = open ? 0 : stack.entries.count - 1
                                 HistoryRow(entry: entry, stack: stack, selected: highlighted == entry.id, stacked: under,
                                            onRemove: { under > 0 ? clear(stack.entries) : clear([entry], from: open ? stack : nil) },
                                            onOpenStack: { set(stack, open: true) })
@@ -135,8 +131,12 @@ struct HistoryList: View {
                                     // An opened stack reads as one group with its title.
                                     .padding(.bottom, open && entry.id == stack.id ? Theme.Space.small : 0)
                                     .zIndex(-Double(index))
-                                    .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(place + index, 8)) * Leaving.step : 0))
+                                    .modifier(Leaving(on: leaving.contains(entry.id), delay: leaving.count > 1 ? Double(min(row.place + index, 8)) * Leaving.step : 0))
                                     .transition(index == 0 ? .top(new: entry.date.timeIntervalSinceNow > -3) : .stacked(from: 64))
+                            } else {
+                                StackTitle(app: stack.top.app) { set(stack, open: false) } onClear: { clear(stack.entries, rows: stack.entries.count) }
+                                    .padding(EdgeInsets(top: Theme.Space.large, leading: Theme.pageInset + Theme.Space.tight, bottom: 0, trailing: Theme.pageInset))
+                                    .transition(.opacity)
                             }
                         }
                     }
@@ -167,7 +167,7 @@ struct HistoryList: View {
                     guard let target = matches.first(where: { $0.matchesBanner(id: request.id, peer: request.peer) }) else { return }
                     // Out of a closed stack first; the scroll needs the row to be there.
                     if let stack = NotificationHistory.stacks(matches).first(where: { $0.entries.contains(target) }), stack.top != target {
-                        for day in historyDays(stack.entries, date: \.date) { openStacks.insert(day.entries[day.entries.count - 1].id) }
+                        openStacks.formUnion(stack.ids)
                         try? await Task.sleep(for: .milliseconds(50))
                     }
                     proxy.scrollTo(target.id, anchor: .center)
@@ -190,19 +190,19 @@ struct HistoryList: View {
         .navigationSubtitle(query.isEmpty ? Text(verbatim: "") : Text("\(matches.count) / \(history.entries.count)"))
     }
 
+    private func isOpen(_ stack: NotificationHistory.Stack) -> Bool { stack.entries.count > 1 && !openStacks.isDisjoint(with: stack.ids) }
+
     private func set(_ stack: NotificationHistory.Stack, open: Bool) {
         withAnimation(reduceMotion ? nil : Theme.Motion.unfold) {
-            if open { openStacks.insert(stack.id) } else { openStacks.remove(stack.id) }
+            if open { openStacks.formUnion(stack.ids) } else { openStacks.subtract(stack.ids) }
         }
     }
 
     /// `rows`: how many cards are seen to go; a closed stack is one.
     private func clear(_ entries: [NotificationHistory.Entry], from stack: NotificationHistory.Stack? = nil, rows: Int = 1) {
         $leaving.leave(Set(entries.map(\.id)), rows: rows, still: reduceMotion) {
-            // A stack goes by its oldest entry; without that one it stays open under the next.
-            if let stack, stack.entries.count > 2, entries.contains(where: { $0.id == stack.id }) {
-                openStacks.insert(stack.entries[stack.entries.count - 2].id)
-            }
+            // The rest of an open stack stays open.
+            if let stack { openStacks.formUnion(stack.ids) }
             openStacks.subtract(entries.map(\.id))
             history.remove(ids: Set(entries.map(\.id)))
         }

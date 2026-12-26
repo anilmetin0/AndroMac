@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 /// the image data never reach the disk.
 public enum NotificationImage {
 
-    public static let maxBytes = 256 * 1024
+    public static let maxBytes = 512 * 1024
     public static let maxBase64 = (maxBytes + 2) / 3 * 4
     /// The phone sends at most 1024 px; anything past this is not ours and is not decoded.
     public static let maxEdge = 1024
@@ -44,13 +44,13 @@ public enum NotificationImage {
         return reencoded(data, maxEdge: 4096)?.data
     }
 
-    /// A song's cover from a player on this Mac, for `mac_system` (PROTOCOL §5): 640 px, in the best quality that stays under `maxBytes`.
+    /// A song's cover from a player on this Mac, for `mac_system` (PROTOCOL §5): 1024 px, in the best quality that stays under `maxBytes`.
     public static func cover(_ data: Data) -> Data? {
         guard data.count <= 20_000_000, signature(of: data) != nil, let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 640] as CFDictionary)
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: maxEdge] as CFDictionary)
         else { return nil }
-        return [0.9, 0.8, 0.65, 0.45].lazy.compactMap { quality -> Data? in
+        return [0.95, 0.9, 0.8, 0.65, 0.45].lazy.compactMap { quality -> Data? in
             let buffer = NSMutableData()
             guard let out = CGImageDestinationCreateWithData(buffer, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
             CGImageDestinationAddImage(out, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
@@ -74,7 +74,7 @@ public enum NotificationImage {
         let buffer = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(buffer, out.identifier as CFString, 1, nil)
         else { return nil }
-        let options = alpha ? nil : [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary
+        let options = alpha ? nil : [kCGImageDestinationLossyCompressionQuality: 0.95] as CFDictionary
         CGImageDestinationAddImage(destination, image, options)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return (buffer as Data, alpha ? "png" : "jpg")

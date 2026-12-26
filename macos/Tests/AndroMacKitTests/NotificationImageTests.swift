@@ -133,7 +133,7 @@ struct NotificationImageTests {
         #expect(cover.count <= NotificationImage.maxBytes)
         let source = try #require(CGImageSourceCreateWithData(cover as CFData, nil))
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
-        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 640)
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 1024)
         #expect(properties[kCGImagePropertyGPSDictionary] == nil)
         #expect(NotificationImage.cover(Data("not a picture".utf8)) == nil)
     }

@@ -15,6 +15,12 @@ struct ClipboardMessageTests {
         }
     }
 
+    @Test func aLongSecretKeepsItsMark() throws {
+        let data = try ClipboardMessage(String(repeating: "\"\n", count: 1024), sensitive: true).json()
+        let obj = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(obj["sensitive"] as? Bool == true)
+    }
+
     @Test func preservesCharacterBoundariesAndWireFields() throws {
         let limit = 65_536
         for unit in ["a", "İ", "語", "😃", "👩🏽‍💻", "e\u{301}", "\r\n", "\"\\/\n\u{0}"] {

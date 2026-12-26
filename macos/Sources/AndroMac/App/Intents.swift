@@ -16,8 +16,8 @@ struct RingPhone: AppIntent {
         searchKeywords: ["find", "lost", "locate"])
 
     @MainActor func perform() async throws -> some IntentResult {
-        let phone = try await IntentError.phone(with: "find_phone")
-        guard await Server.shared.send(["t": "find_phone"], to: phone.id) else { throw IntentError.away }
+        // Through the app's own state, so the panel's button follows.
+        AppState.shared.ring(try await IntentError.phone(with: "find_phone").id)
         return .result()
     }
 }

@@ -148,6 +148,11 @@ actor Server {
             l.stateUpdateHandler = { [weak self, weak l] state in
                 Task { await self?.onListenerState(state, of: l) }
             }
+            l.serviceRegistrationUpdateHandler = { [weak self, weak l] change in
+                guard case .add = change else { return }
+                Task { await self?.announced(by: l) }
+            }
+            registered = false
             listener = l
             if addressWatch == nil { addressWatch = NetworkInfo.watchAddresses(on: queue) }
             l.start(queue: queue)
@@ -225,6 +230,32 @@ actor Server {
         await MainActor.run { AppState.shared.pairing = nil }
     }
 
+    private var registered = false
+
+    private func announced(by source: NWListener?) async {
+        guard let source, source === listener else { return }
+        registered = true
+        await MainActor.run { if AppState.shared.unseen { AppState.shared.unseen = false } }
+    }
+
+    /// Without the permission the listener says so, or it is ready and never announced.
+    private func checkAnnounced(_ source: NWListener) {
+        Task {
+            try? await Task.sleep(for: .seconds(8))
+            guard source === listener, !registered, !stopping, NetworkInfo.localIPv4() != nil else { return }
+            NSLog("AndroMac: this Mac was not announced on the network")
+            await MainActor.run { AppState.shared.unseen = true }
+        }
+    }
+
+    /// What to show for a listener's error, in the user's words where macOS refused.
+    private static func reason(_ error: NWError) async -> String {
+        // kDNSServiceErr_PolicyDenied
+        guard case .dns(-65570) = error else { return error.localizedDescription }
+        await MainActor.run { AppState.shared.unseen = true }
+        return String(localized: "Allow AndroMac under Local Network in System Settings.")
+    }
+
     private func onListenerState(_ state: NWListener.State, of source: NWListener?) async {
         guard let source, source === listener else { return }
         switch state {
@@ -232,6 +263,7 @@ actor Server {
             restartDelay = .seconds(3)
             if let port = source.port { preferredPort = port }
             await MainActor.run { AppState.shared.listener(.listening) }
+            if !registered { checkAnnounced(source) }
             await refreshAddresses()
             // A phone that was told to stay away hears that this Mac started again.
             let back = Store.shared.takePausedBefore()
@@ -241,11 +273,12 @@ actor Server {
         case .failed(let e):
             // Most likely the saved port is taken now: the next listener takes any free one.
             if onPreferredPort { preferredPort = nil }
-            await restartListener(reason: e.localizedDescription)
+            await restartListener(reason: Self.reason(e))
         case .waiting(let e):
             // With no network NWListener parks itself and returns to .ready ON ITS OWN once the
             // path comes back; rebuilding would be pointless churn. We only surface the state.
-            await MainActor.run { AppState.shared.listener(.failed(e.localizedDescription)) }
+            let reason = await Self.reason(e)
+            await MainActor.run { AppState.shared.listener(.failed(reason)) }
         case .cancelled:
             // Sleep, a network change or an OS cancellation also land here; we stay quiet only if
             // the user stopped us, otherwise the listener never returns and the app goes deaf.
@@ -256,7 +289,9 @@ actor Server {
         }
     }
 
-    func refreshAddresses() async {
+    /// `moved` when the Mac left a network or joined one.
+    func refreshAddresses(moved: Bool = false) async {
+        if moved, !stopping { lookAfterMove() }
         guard !stopping, let port = listener?.port,
               let announcement = MacAddresses(port: Int(port.rawValue), addresses: NetworkInfo.reachableAddresses()),
               announcement != addressAnnouncement else { return }
@@ -265,6 +300,21 @@ actor Server {
         for deviceID in Array(sessions.keys) { await announceAddresses(to: deviceID) }
         // A new DHCP lease leaves the phones dialling the old address; a knock sends them to Bonjour.
         knockPhones()
+    }
+
+    private var moving: Task<Void, Never>?
+
+    /// macOS likes to join a better network just as the display goes off. The address there can be the same, so
+    /// nothing says that the links are dead: the phones waited for minutes. Each is asked, and called if it is silent.
+    private func lookAfterMove() {
+        moving?.cancel()
+        moving = Task {
+            // One move is several events.
+            do { try await Task.sleep(for: .seconds(1)) } catch { return }
+            NSLog("AndroMac: the network changed, asking the phones")
+            for id in Array(sessions.keys) { await probe(id, within: .seconds(5)) }
+            knockPhones()
+        }
     }
 
     var port: NWEndpoint.Port? { listener?.port }
@@ -394,14 +444,18 @@ actor Server {
         }
     }
 
-    private func probe(_ deviceID: String) async {
-        guard let session = sessions[deviceID], probes[deviceID] == nil else { return }
+    /// `within` a time of its own takes the place of a question still open.
+    private func probe(_ deviceID: String, within: Duration? = nil) async {
+        guard let session = sessions[deviceID], within != nil || probes[deviceID] == nil else { return }
         let token = UUID()
         probes[deviceID] = token
+        probeTasks[deviceID]?.cancel()
         probeTasks[deviceID] = Task {
-            do { try await Task.sleep(for: .seconds(20)) } catch { return }
+            do { try await Task.sleep(for: within ?? .seconds(20)) } catch { return }
             guard self.probes[deviceID] == token, self.sessions[deviceID] === session else { return }
             await self.closeSession(deviceID)
+            // The phone may still hold its end of it.
+            self.knockPhones(only: deviceID)
         }
         _ = await send(["t": "ping"], to: deviceID)
         await reportBattery(to: deviceID, withPing: true)
@@ -704,7 +758,7 @@ actor Server {
         // for the same phone installed during the close must not be the one removed here.
         pingTasks[deviceID]?.cancel(); pingTasks[deviceID] = nil
         probeTasks[deviceID]?.cancel(); probeTasks[deviceID] = nil
-        probes[deviceID] = nil
+        let unanswered = probes.removeValue(forKey: deviceID) != nil
         let session = sessions.removeValue(forKey: deviceID)
         batteryPeers.removeValue(forKey: deviceID)
         if batteryPeers.isEmpty { stopWatchingBattery() }
@@ -728,6 +782,7 @@ actor Server {
             NotificationHistory.shared.disconnected(deviceID)
             MacControl.shared.sessionEnded(deviceID)
             LiveActivities.shared.sessionEnded(deviceID)      // the phone sends them again when it is back
+            ScreenMirror.shared.linkLost(deviceID)
             DoNotDisturb.shared.sessionEnded(deviceID)
             guard updateUI else { return }
             AppState.shared.removeDevice(id: deviceID)
@@ -737,7 +792,8 @@ actor Server {
         // The poller exists to feed phones; with none left it is just a timer burning cycles.
         // A Disconnect, on either side, has paused the phone; anything else is a drop.
         if sessions.isEmpty {
-            await ClipboardWatcher.shared.stopWatching(dropped: Store.shared.device(id: deviceID)?.paused == false ? deviceID : nil)
+            await ClipboardWatcher.shared.stopWatching(dropped: Store.shared.device(id: deviceID)?.paused == false ? deviceID : nil,
+                                                      unanswered: unanswered)
         }
     }
 
@@ -1142,6 +1198,11 @@ actor Server {
             .filter { sessions[$0] != nil }
         guard !targets.isEmpty, let json = try? msg.json() else { return false }
         return await deliver(json, to: targets)
+    }
+
+    /// Whether the phones the clipboard goes to are still there.
+    func askClipboardTargets() async {
+        for phone in Store.shared.pairedDevices where phone.receivesClipboard { await probe(phone.id) }
     }
 
     /// Encode once, seal per session. `Session.send(json:)` exists for exactly this.

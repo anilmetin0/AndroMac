@@ -122,6 +122,11 @@ public struct Release: Equatable, Sendable {
     public static func changelogURL(language: String) -> URL {
         repositoryURL.appending(path: "blob/main/CHANGELOG\(["tr"].contains(language) ? ".\(language)" : "").md")
     }
+    /// How Android itself keeps the phone open near this Mac (Extend Unlock).
+    public static func stayOpenURL(language: String) -> URL {
+        URL(string: "\(repositoryURL)/blob/main/docs/" + (language == "tr" ? "GUIDE.tr.md#telefonu-mac-yanındayken-açık-tutma" : "GUIDE.md#keep-the-phone-open-near-the-mac"),
+            encodingInvalidCharacters: true)!
+    }
     /// A stable version's own page, with its notes.
     public static func pageURL(_ version: AppVersion) -> URL { repositoryURL.appending(path: "releases/tag/v\(version)") }
 
@@ -202,6 +207,13 @@ public struct Release: Equatable, Sendable {
         guard !local, let theirs = release.build else { return release.version > version }
         if beta { return theirs > build && release.version >= version }
         return release.version > version || (release.version == version && theirs > build)
+    }
+
+    /// Whether `release` is the running build in Apple's signature: 1.12.0 could only fetch the self-signed
+    /// copy of 2.0.0, which has no widget and cannot show an app's own icon on a banner.
+    public static func isSameSignedByApple(_ release: Release, as version: AppVersion, build: Int, commit: String?) -> Bool {
+        guard let commit, commit != "", commit != "local" else { return false }
+        return release.version == version && release.build == build && release.macImage?.name.hasSuffix("-macOS.dmg") == true
     }
 
     /// The SHA-256 that `SHA256SUMS.txt` lists for `name`, lowercased; nil when the file has no

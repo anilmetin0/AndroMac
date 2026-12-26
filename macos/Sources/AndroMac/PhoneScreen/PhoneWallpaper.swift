@@ -27,14 +27,15 @@ final class PhoneWallpaper: ObservableObject {
         return images[id]
     }
 
-    func refresh(_ id: String) async {
+    /// `reached` once adb has: from a later Android 17 the phone cannot say that its debugging is on.
+    func refresh(_ id: String, reached: Bool = false) async {
         guard !DemoMode.isOn, let key = Store.shared.historyKey else { return }
         if images[id] == nil, let sealed = try? Data(contentsOf: Self.file(id)) {
             images[id] = SealedFile.openSealed(sealed, key: key).flatMap(NSImage.init(data:))
         }
         let colors = Store.shared.pairedDevices.first { $0.id == id }?.about?.colors ?? []
         guard let phone = AppState.shared.devices.first(where: { $0.id == id }), !phone.remote,
-              phone.controls.system?.wirelessDebugging == true, asked.insert("\(id) \(colors)").inserted else { return }
+              reached || phone.controls.system?.wirelessDebugging == true, asked.insert("\(id) \(colors)").inserted else { return }
         guard let data = await ScreenMirror.shared.wallpaper(host: phone.host).flatMap(NotificationImage.wallpaper),
               let image = NSImage(data: data),
               // Forgotten while adb was asking.

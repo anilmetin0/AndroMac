@@ -233,6 +233,11 @@ struct OnboardingView: View {
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
+            Text("If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.")
+                .font(Theme.Font.label)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

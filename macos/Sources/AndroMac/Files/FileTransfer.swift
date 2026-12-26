@@ -130,6 +130,7 @@ final class FileTransfer: ObservableObject {
         case "file_ack" where mine(outgoing?.peer): await acked(id, msg)
         case "file_chunk" where mine(incoming?.peer): await chunk(id, msg)
         case "file_done" where mine(incoming?.peer): await done(id, msg)
+        case "file_cancel" where mine(outgoing?.peer) && outgoing?.id == id: finished(id, type: type, msg)
         case "file_cancel": cancelled(id, from: peer)
         default: break
         }
@@ -329,12 +330,12 @@ final class FileTransfer: ObservableObject {
     /// rest of the queue — the user on the phone said no, asking again for every file would nag.
     private func finished(_ id: String, type: String, _ msg: [String: Any]) {
         guard let out = outgoing, out.id == id else { return }
-        if type == "file_reject" || msg["ok"] as? Bool != true {
+        if type != "file_result" || msg["ok"] as? Bool != true {
             NSLog("AndroMac: file not delivered — %@", (msg["reason"] as? String).flatMap { Self.reasons.contains($0) ? $0 : nil } ?? type)
             let rest = queue.filter { $0.peer == out.peer }.map(\.url)
             queue.removeAll { $0.peer == out.peer }       // that phone said no, not the others
-            // Declined on the phone is the user's own answer; anything else needs saying.
-            if msg["reason"] as? String != "declined" { reportFailure([out.url] + rest) }
+            // Declined or cancelled on the phone is the user's own answer; anything else needs saying.
+            if !["declined", "user"].contains(msg["reason"] as? String) { reportFailure([out.url] + rest) }
         } else {
             FileHistory.shared.record(out.url, sent: true, phone: Self.phoneName(out.peer))
             delivered += 1
@@ -507,11 +508,6 @@ final class FileTransfer: ObservableObject {
     }
 
     private func cancelled(_ id: String, from peer: String) {
-        if let out = outgoing, out.id == id, out.peer == peer {
-            queue.removeAll { $0.peer == peer }
-            finishOutgoing()
-            Task { await offerNext() }
-        }
         if let inc = incoming, inc.id == id, inc.peer == peer { discardIncoming() }
     }
 

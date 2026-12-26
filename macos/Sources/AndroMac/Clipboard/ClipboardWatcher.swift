@@ -48,14 +48,19 @@ actor ClipboardWatcher {
         refresh(keepingCopies: back)
     }
 
-    /// `dropped`: the phone whose link went without anyone asking for it.
-    func stopWatching(dropped phone: String? = nil) {
+    /// `dropped`: the phone whose link went without anyone asking for it. `unanswered`: it was silent before that,
+    /// so the last copy may have gone into the dead link; it goes again with the next one.
+    func stopWatching(dropped phone: String? = nil, unanswered: Bool = false) {
+        if unanswered, let sent, sent.count == lastChangeCount, -sent.at.timeIntervalSinceNow < 60 { lastChangeCount -= 1 }
+        sent = nil
         lost = task == nil ? nil : phone.map { ($0, Date()) }
         wanted = false
         refresh()
     }
 
     private var lost: (phone: String, at: Date)?
+    /// The copy last sent by itself.
+    private var sent: (count: Int, at: Date)?
 
     /// Start or stop the poll to match the conditions above. Settings call it when a switch moves.
     func refresh(keepingCopies: Bool = false) {
@@ -223,7 +228,11 @@ actor ClipboardWatcher {
         guard !recentlyWritten.contains(where: { $0.text == text && -$0.at.timeIntervalSinceNow < echoSeconds }) else { return }
 
         let message = ClipboardMessage(text, sensitive: sensitive)
-        guard await Server.shared.sendToClipboardTargets(message), !sensitive else { return }
+        guard await Server.shared.sendToClipboardTargets(message) else { return }
+        sent = (current, Date())
+        // A link that died unnoticed takes a copy without a word: the phone has to answer after it.
+        await Server.shared.askClipboardTargets()
+        guard !sensitive else { return }
         await MainActor.run {
             ClipboardHistory.shared.record(message.text, direction: .sent)
         }

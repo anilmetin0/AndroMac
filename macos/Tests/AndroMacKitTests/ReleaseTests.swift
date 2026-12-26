@@ -71,6 +71,17 @@ struct ReleaseTests {
         #expect(Release.isNewer(release(AppVersion(1, 2, 0), build: 16, beta: true), than: own, build: 15, commit: "ed0a803", beta: true))
     }
 
+    @Test func theSelfSignedCopyIsOfferedTheSameBuildSignedByApple() {
+        func release(_ names: String...) -> Release {
+            Release(version: v100, commit: "fd7d47a", url: url, assets: names.map { .init(name: $0, url: url, size: 1) }, build: 11)
+        }
+        let both = release("AndroMac-1.0.0-macOS-arm64.dmg", "AndroMac-1.0.0-macOS.dmg")
+        #expect(Release.isSameSignedByApple(both, as: v100, build: 11, commit: "ed0a803"))
+        #expect(!Release.isSameSignedByApple(both, as: v100, build: 12, commit: "ed0a803"))
+        #expect(!Release.isSameSignedByApple(both, as: v100, build: 11, commit: "local"))
+        #expect(!Release.isSameSignedByApple(release("AndroMac-1.0.0-macOS-arm64.dmg"), as: v100, build: 11, commit: "ed0a803"))
+    }
+
     @Test func unknownBuildOrLocalCommitOnlyCountsGreaterVersions() {
         for mine in ["local", "", nil] {
             #expect(!Release.isNewer(release(v100, build: 50), than: v100, build: 1, commit: mine))
@@ -198,6 +209,8 @@ struct ReleaseTests {
         #expect(Release.privacyURL(language: "de").path().hasSuffix("/privacy/"))
         #expect(Release.changelogURL(language: "tr").lastPathComponent == "CHANGELOG.tr.md")
         #expect(Release.changelogURL(language: "de").lastPathComponent == "CHANGELOG.md")
+        #expect(Release.stayOpenURL(language: "tr").absoluteString.hasSuffix("GUIDE.tr.md#telefonu-mac-yan%C4%B1ndayken-a%C3%A7%C4%B1k-tutma"))
+        #expect(Release.stayOpenURL(language: "de").absoluteString.hasSuffix("GUIDE.md#keep-the-phone-open-near-the-mac"))
         #expect(Release(version: v100, commit: nil, url: url, body: "- one\n").notes(language: "tr") == "- one")
     }
 
