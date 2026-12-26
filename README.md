@@ -198,6 +198,7 @@ sources in [THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md). Screen mir
 
 - Found a bug? Choose **Report a problem** in either app. It saves a report without personal data and
   opens the form on GitHub. [CONTRIBUTING.md](docs/CONTRIBUTING.md#reporting-a-bug) has the steps.
+- Have a question? Ask in [Discussions](https://github.com/anilmetin0/AndroMac/discussions/categories/q-a).
 - Speak another language? See [TRANSLATING.md](docs/TRANSLATING.md).
 - Have an idea? Use the feature request form. [CONTRIBUTING.md](docs/CONTRIBUTING.md) explains what
   fits the project.

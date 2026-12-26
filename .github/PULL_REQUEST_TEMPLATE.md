@@ -6,7 +6,7 @@
 
 Only a translation? Delete this list: CI checks the texts. See [docs/TRANSLATING.md](https://github.com/anilmetin0/AndroMac/blob/main/docs/TRANSLATING.md).
 
-- [ ] The branch is based on `main`, and the commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, ...).
+- [ ] The branch is based on `main`, and the title of this pull request is a Conventional Commit (`feat:`, `fix:`, `docs:`, ...). It becomes the commit message.
 - [ ] Both apps build: `macos/build.sh` and `android/gradlew -p android :app:assembleDebug`.
 - [ ] Unit tests pass: `(cd macos && swift test)` and `android/gradlew -p android :vectors:test`. New pure logic comes with a test.
 - [ ] If this touches crypto, the handshake, framing or the message set: `scripts/verify-crypto.sh` and `scripts/verify-handshake.sh` pass, and `docs/PROTOCOL.md` is updated.
@@ -17,4 +17,4 @@ Only a translation? Delete this list: CI checks the texts. See [docs/TRANSLATING
 
 ## Testing
 
-<!-- What you ran, on which phone and Android version, and which macOS version. Give the app versions as the apps show them, for example 1.1.0 (42 · e105e58). -->
+<!-- What you ran, on which phone and Android version, and which macOS version. Give the app versions as the apps show them, for example 2.0.0 (500 · e105e58). -->

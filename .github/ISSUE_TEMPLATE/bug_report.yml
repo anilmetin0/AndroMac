@@ -14,7 +14,7 @@ body:
     attributes:
       label: AndroMac version on the phone
       description: Settings → About on the phone. Copy the whole string, build and commit included.
-      placeholder: 1.1.0 (42 · e105e58)
+      placeholder: 2.0.0 (500 · e105e58)
     validations:
       required: true
 
@@ -23,7 +23,7 @@ body:
     attributes:
       label: AndroMac version on the Mac
       description: Settings → General on the Mac. Copy the whole string, build and commit included.
-      placeholder: 1.1.0 (42 · e105e58)
+      placeholder: 2.0.0 (500 · e105e58)
     validations:
       required: true
 
@@ -43,7 +43,7 @@ body:
     id: android
     attributes:
       label: Phone model and Android version
-      placeholder: Pixel 9, Android 15
+      placeholder: Pixel 10, Android 17
     validations:
       required: true
 
@@ -51,7 +51,7 @@ body:
     id: macos
     attributes:
       label: macOS version and Mac model
-      placeholder: macOS 15.6, MacBook Air M2
+      placeholder: macOS 27.3, MacBook Air M4
     validations:
       required: true
 
