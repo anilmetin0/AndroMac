@@ -347,6 +347,7 @@
     <string name="clip_auto_send_off">Kapalı. Erişilebilirlik’te AndroMac’i aç</string>
     <string name="copy_watcher_stuck_title">Kopyalar otomatik gönderilmiyor</string>
     <string name="copy_watcher_stuck_body">Android Erişilebilirlik’teki AndroMac’i durdurdu. Orada kapatıp yeniden aç</string>
+    <string name="copy_watcher_gone_body">Android Erişilebilirlik’teki AndroMac’i kapattı. Orada yeniden aç</string>
     <string name="clip_send_now">Panoyu Mac’e gönder</string>
     <string name="clip_limitation">Hızlı Ayarlar karesinden ya da Paylaş → AndroMac ile de gönderilir.</string>
 
