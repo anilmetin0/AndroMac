@@ -316,7 +316,6 @@ class LinkService : Service() {
     /** The last text on the ongoing notification: an unchanged one is not re-posted every cycle. */
     private var lastNote: Pair<String, Boolean>? = null
 
-    /** A user request or a network event counts as a fresh start: ladder at 1 s, browse next. */
     /** Ends the link, and whatever is being tried for one: a search takes up to 8 s and a dial from outside 15. */
     private fun dropAttempt() {
         current?.close()
@@ -325,6 +324,7 @@ class LinkService : Service() {
         Remote.cancel()
     }
 
+    /** A user request or a network event counts as a fresh start: ladder at 1 s, browse next. */
     private fun restartLadder() {
         macAsleep = false
         backoffIndex = 0

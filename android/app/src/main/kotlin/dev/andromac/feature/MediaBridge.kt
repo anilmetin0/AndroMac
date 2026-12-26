@@ -35,7 +35,7 @@ import java.io.ByteArrayOutputStream
  * a SecurityException is thrown; the bridge then stays silently disabled.
  *
  * Energy (PROTOCOL §6.10): fully event-driven. `MediaController.Callback` fires only when
- * the track or the playback state changes; sends are coalesced over 300 ms and an identical
+ * the track or the playback state changes; sends are coalesced over 100 ms and an identical
  * body is never re-sent. The playback position goes with those messages and after a seek; the
  * Mac counts on from it, so there is no message per second.
  */

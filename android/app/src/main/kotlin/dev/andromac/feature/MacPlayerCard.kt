@@ -127,10 +127,10 @@ internal object MacPlayerCard {
         }
     }
 
-    /** The cover as a picture, kept while it is the same one. */
+    /** The cover as a picture, kept while it is the same one: for the card and the home screen. Main thread only. */
     private var cover: Pair<ByteArray, Bitmap>? = null
 
-    private fun picture(art: ByteArray?): Bitmap? {
+    internal fun picture(art: ByteArray?): Bitmap? {
         if (art == null) return null
         cover?.let { if (it.first === art) return it.second }
         return art.macCover()?.also { cover = art to it }
@@ -191,11 +191,11 @@ internal object MacPlayerCard {
     }
 
     private fun hide(context: Context) {
+        cover = null
         val old = session ?: return
         session = null
         shown = null
         volume = null
-        cover = null
         old.release()
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
