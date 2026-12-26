@@ -1,13 +1,13 @@
 # Değişiklik günlüğü
 
-Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaraları
+Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürüm numaraları
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kuralına göre.
 
 `VERSION` dosyasıyla eşleşen `## <sürüm>` bölümü o kararlı sürümün notlarıdır. Yeni kayıtlar
 `## Unreleased` altına yazılır; `VERSION` yükseltilince o bölüm yeni sürümün bölümü olur. Nightly
 derlemeler bunun yerine commit'lerini listeler.
 
-## Unreleased
+## 2.0.0 - 2026-12-26
 
 Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanlayıcıyı ve siparişini menü çubuğundan izle. İki uygulamanın da tasarımı yeni, bağlantı daha hızlı.
 
@@ -37,6 +37,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - **Yeni pencere.** Telefonun kendi sayfası var, her listenin ayarları yanında. Açık ya da koyu görünümü ve vurgu rengini seçebilirsin. ⌘F arar, iki parmakla yana kaydırmak geri götürür.
 - **Telefonun müziği Mac'in kendi oynatıcısında**: medya tuşları, Denetim Merkezi ve macOS 27.3'ten itibaren menü çubuğundaki yeri.
 - **Her uygulamanın bildirimleri için ayrı sayfa**: telefonun ne göndereceği, burada nasıl görüneceği ve sesi. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne sustur.
+- **Yığılmış bildirimlere özet**: Apple Intelligence bunu Mac'inde yazar. Ayarlar → Bildirimler'den aç.
 - **Dosyalar sayfası** gönderdiklerini ve aldıklarını gösterir. Dosyayı oradan dışarı sürükle, göndermek için sayfaya ya da menü çubuğu simgesine bırak.
 - **Daha net ekran yansıtma.** Telefonun kendi çözünürlüğü, kare hızı ve sesiyle; ş ve ğ gibi harfleri yazan klavye ayarı ve içindeki scrcpy 5.2 için doğrulanmış güncellemeler var.
 - **Siri, Kestirmeler ve Spotlight** telefonu çaldırır, pilini söyler, sessize alır, müziğini yönetir, metin ya da dosya gönderir, bir uygulamasını açar. Aynıları **Telefon** menüsünde de var.
@@ -45,15 +46,16 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 
 ### Telefonda
 
-- **Yeni uygulama.** Alttaki cam çubuk Ana sayfa, Mac, Pano ve Ayarlar arasında geçirir. Tema açık ya da koyu kalabilir; büyük yazı, dar ve geniş ekranlar destekleniyor.
+- **Yeni uygulama.** Alttaki cam çubuk Ana sayfa, Mac, Pano ve Ayarlar arasında geçirir. Kopyaların, dosyaların ve bildirimlerin telefonla Mac arasındaki yolculuğu Ana sayfada görünür. Tema açık ya da koyu kalabilir; büyük yazı, dar ve geniş ekranlar destekleniyor.
 - **Mac'in müziği telefonun medya denetimlerinde.** Müzik ya da Spotify çalarken düğmeleri, karıştırma ve yinelemesi, süresi ve kapağıyla görünür. Ses tuşları o sırada Mac'in sesini değiştirir.
-- **Mac'in kumandası.** Ses, ekran, kilit, Müzik ya da Spotify'da çalan parça ve Mac'te izin verince istersen tam ekran trackpad ile klavye.
+- **Mac'in kumandası.** Mac'te izin verince klavyeli, büyük bir trackpad, ayrıca Mac'in sesi, ekranı ve kilidi. Müzik ya da Spotify'da çalan parça ana ekranda.
 - **İki ana ekran widget'ı**, uygulama simgesinde kısayollar ve paylaşım menüsünden Mac'te açılan bağlantılar.
-- **Pano geçmişi** uzun metni yerinde, bağlantıyı tarayıcıda açar.
+- **Kendi Mac'in ekranda.** Ana sayfada, Mac listesinde ve eşleştirirken MacBook Air'den Mac Pro'ya kadar hangi Mac'i kullanıyorsan o görünür.
+- **Pano geçmişi** her kopyayı ayrı kartta gösterir, uzun metni yerinde, bağlantıyı tarayıcıda açar.
 
 ### İkisinde de
 
-- **Birkaç adımda kurulum.** Mac'teki kod telefon uygulamasını indirir, izinler sırayla istenir, eşleştirmeden önce tercihlerini seçersin.
+- **Birkaç adımda kurulum.** Mac'teki kod telefon uygulamasını indirir, bir başka kod da hiçbir şey yazmadan telefonun ekranını Mac'e açar, izinler sırayla istenir, eşleştirmeden önce tercihlerini seçersin.
 - **Birlikte değişen ayarlar.** Bildirimler, pano, dosyalar, medya, Canlı Etkinlikler, pil ve her yerden erişim: birini bir cihazda değiştirince öteki de değişir, o an bağlı değilse bağlanınca. Birden fazla telefon ya da Mac eşleşmişse her cihaz kendi ayarını korur.
 - **İkisinde de Rahatsız Etmeyin** ve Mac'te görüşürken susan telefon. İkisi de sen açana kadar kapalı.
 - **Birden fazla Mac.** Telefon, bulunduğu ağdaki Mac'e yeniden kod istemeden bağlanır.
@@ -61,7 +63,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - **Güncellemeler her gün, her hafta, her ay** ya da hiç. Güncellemeden sonra iki uygulama da yenilikleri gösterir.
 - **Sorun bildir**, kişisel bilgi içermeyen bir rapor kaydedip GitHub'daki formu açar.
 - **Daha yeni şifreleme**, macOS 26'dan itibaren kuantum bilgisayarlara da dayanacak biçimde tasarlandı.
-- **Yeni simge**: lacivert, grafit ya da açık.
+- **Yeni simge**, altı renkte: lacivert, gece yeşili, orman yeşili, gün batımı, grafit ve açık.
 
 ### Daha hızlı
 
@@ -75,37 +77,38 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 - Bildirim resimleri ve albüm kapakları daha net gelir, şarkı çubuğunu sürükleyince yeni yeri hemen görünür.
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.
 
+### Güvenlik
+
+- Aynı Wi-Fi'daki biri, Mac uykuya geçerken ya da bağlantı kesilirken telefona kendi mesajını kabul ettirebiliyordu. Telefon artık biten bir bağlantıdan hiçbir şey almıyor.
+- Yeni bir telefon eşleştirmek Touch ID ya da Mac'in parolasını ister. Mac'ini açık bulan biri kendi telefonunu ekleyemez. Tanımadığın üç telefonu reddedince yenileri on dakika soru soramaz.
+- Telefonun ekranı Wi-Fi üzerinden açılmadan önce AndroMac bunun senin telefonun olduğundan emin olur. Ekran açıkken telefonda bir bildirim durur, oradaki **Durdur** onu kapatır.
+- Kilitli telefonun bağlantısı, kilidi açılmadan hızlı ayarlardan ya da bildirimden kesilemez.
+- Başka yerde yazarken bastığın tuş, o an açılan soruyu yanıtlamaz. Android 12'den itibaren hiçbir uygulama eşleştirme kodunun üstüne çizim yapamaz.
+- Parola yöneticisinden kopyalanan metin panelde ve telefonun geçmişinde görünmez.
+
 ### Düzeltilenler
 
-- Telefonda kopyaladıkların, saniyeler arayla kopyalasan da panel açılmadan Mac'e ulaşır. Windows Bağlantısı olan Samsung telefonlarda artık dört saniye beklemez.
-- Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür, yeniden bağlanınca düğmelerini korur.
-- Bültenler, fiyatlar, kart ve sipariş numaraları artık doğrulama kodu sayılmıyor.
+- Telefonda kopyaladıkların, saniyeler arayla kopyalasan da panel açılmadan Mac'e ulaşır. Windows Bağlantısı olan Samsung telefonlarda artık dört saniye beklemez. Android bunu kapatırsa, örneğin AndroMac'i zorla durdurduğunda, telefon haber verir.
+- Karşıya ulaşmayan kopya yeniden gönderilir, gönderilemeyen yanıt metniyle birlikte geri gelir.
+- Bağlantı kısa süre koptuğunda gelen bildirim de saniyeler içinde Mac'te görünür ve düğmelerini korur.
+- Bültenler, fiyatlar, sipariş numaraları ve AVX-512 gibi ürün adları artık doğrulama kodu sayılmaz.
 - Android 15 ve sonrası giriş kodlarını başka uygulamalardan gizler. **İzinler → Bildirimlerdeki kodlar** ile Mac'ini bağlayınca kodlar tam metniyle gelir.
-- Telefonun ekranı Wi-Fi üzerinden açılmadan önce AndroMac bunun senin telefonun olduğundan emin olur.
-- Telefonun ekranı, bir uygulaması ya da sesi Mac'te açıkken telefonda bir bildirim durur. Oradaki **Durdur** hepsini kapatır.
-- Aynı Wi-Fi'daki biri, Mac uykuya geçerken ya da bağlantı kesilirken telefona kendi mesajını kabul ettirebiliyordu. Telefon artık biten bir bağlantıdan hiçbir şey almıyor.
-- Kilitli telefonun bağlantısı, kilidi açılmadan hızlı ayarlardan ya da bildirimden kesilemiyor.
-- Tanımadığın üç telefonu reddedince yenileri on dakika soru soramıyor.
-- Yeni bir telefon eşleştirmek Touch ID ya da Mac'in parolasını ister. Mac'ini açık bulan biri kendi telefonunu ekleyemez.
-- Telefonun ekranı Wi-Fi'da akıcı çalışır: kareler yolda birbirini beklemez, kalite pencere açıkken de ağın taşıyabildiğine uyar. Ekran yaklaşık iki saniye daha erken açılır.
-- Mac uygulaması, telefonun bilgilerini kaydederken tamamen donabiliyordu; yeniden açılana kadar pano ve bildirimler gelmiyordu. Artık donmuyor.
-- Telefonun ekranını açarken Touch ID en fazla bir kez sorulur, bağlantıyı kesince ekran da kapanır.
-- AndroMac'in bildirim ayarları Mac'te Sistem Ayarları'ndan, telefonda Android'in bildirim sayfasından da açılır.
-- Mac'e başka bir ağdan bağlanmak, boşta yaklaşık yarısı kadar veri harcar.
-- AndroMac, önceden kalan bir telefon penceresi varken de yeniden açılır ve Dock'ta her yardımcı için ayrı simge göstermez.
-- Mac yeniden başlayınca ya da adresi değişince telefon saniyeler içinde yeniden bağlanır.
+- Bir uygulamanın ilk bildirimi de o uygulamanın simgesiyle gelir.
+- Mac'te temizlenen bildirimler geri gelmez, Tümünü Temizle bütün geçmişi silecekse önce sorar.
+- Mac yeniden başlayınca, adresi ya da Wi-Fi ağı değişince telefon saniyeler içinde yeniden bağlanır. Mac'in ekranı kapanınca da böyle olabilir.
+- Telefonun ekranı Wi-Fi'da ağın taşıyabildiği kalitede, akıcı çalışır ve yaklaşık iki saniye daha erken açılır. Telefon kilitliyse Mac bekler ve kilidi açınca pencereyi açar.
 - Büyük dosya yavaş ağda bağlantıyı koparmaz, bekleyen dosyalar yeniden başlatmadan sonra da gider, bozulan ya da gönderilemeyen dosya bildirilir.
 - APFS olmayan harici disklere dosya alınabilir; Fotoğraflar'dan, Mail'den ya da tarayıcıdan sürüklenen dosyalar gönderilebilir.
 - Birden çok telefonda, ağa katılan telefon paneli ve Mesajlar'ı kullandığın telefondan almaz.
-- Mac'te temizlenen bildirimler geri gelmez, Tümünü Temizle bütün geçmişi silecekse önce sorar.
-- Bir telefonu unutmak bildirimlerini ve bekleyen dosyalarını siler.
+- Bir telefonu unutmak bildirimlerini ve bekleyen dosyalarını siler. Yeni bir Mac'in kodunu reddedince telefon eski Mac'iyle eşleşmiş kalır.
 - Mac, ekran kilitliyken de geçmişi ve o sırada gelen görselleri kaydeder.
-- Parola yöneticisinden kopyalanan metin panelde ve telefonun geçmişinde görünmez.
-- Yeni bir Mac'in kodunu reddedince telefon eski Mac'iyle eşleşmiş kalır. Mac'in unuttuğu telefon bunu söyler.
-- Başka yerde yazarken bastığın tuş, o an açılan soruyu yanıtlamaz. Android 12'den itibaren hiçbir uygulama eşleştirme kodunun üstüne çizim yapamaz.
 - Bluetooth aramaları Android 13'ten itibaren eşleşir, ilk denemede bağlanır ve telefonda Bluetooth'u seçince Mac'te kalır.
 - Kulaklık takmak ya da Mac'in oynat tuşuna basmak, telefonda çoktan duraklattığın müziği başlatmaz.
 - Android'in arka planda kapattığı telefon uygulaması artık "sürekli duruyor" uyarısı vermez. Bağlantının bu durumda da sürmesi için sınırsız pil kullanımına izin ver.
+
+### Güncellemeden sonra
+
+- macOS, Anahtar Zinciri için Mac'inin parolasını sorabilir. **Her Zaman İzin Ver**'i seç, yoksa telefon bağlanamaz.
 
 ## 1.12.0 - 2026-11-24
 
