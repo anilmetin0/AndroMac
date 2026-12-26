@@ -18,7 +18,7 @@ Homebrew asks you to trust it:
 ```bash
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
-brew install --cask andromac    # or andromac@nightly for the newest build
+brew install --cask andromac    # or andromac@beta for the newest build
 ```
 
 Without Homebrew, download `AndroMac-<version>-macOS.dmg`, open it and drag `AndroMac.app` to
@@ -79,7 +79,7 @@ Then open AndroMac. The [setup](#first-launch) walks you through the permissions
 [Obtainium](https://github.com/ImranR98/Obtainium) can install and update the APK from the
 releases page. Add `https://github.com/anilmetin0/AndroMac` as an app, or open
 [obtainium://add/github.com/anilmetin0/AndroMac](obtainium://add/https://github.com/anilmetin0/AndroMac)
-on the phone. Obtainium follows stable releases. For nightly builds, turn on **Nightly builds** in
+on the phone. Obtainium follows stable releases. For beta versions, turn on **Beta versions** in
 the app's update settings instead.
 
 ### First launch
@@ -108,8 +108,8 @@ Help & about → **Setup guide**.
 ### Updates
 
 Both apps check for updates once a day and can install them on their own. **Settings → Updates**
-on either side has **Check for updates** (every day, week or month, or never), **Install updates automatically** and **Nightly builds**. Moving
-**Nightly builds** on one side moves it on the other while they are connected. The
+on either side has **Check for updates** (every day, week or month, or never), **Install updates automatically** and **Beta versions**. Moving
+**Beta versions** on one side moves it on the other while they are connected. The
 Mac also has **Check now**. On the phone one button checks, downloads or installs, depending on
 what is pending. A new version is offered with **Install now**, **Later** and **Skip this
 version**.

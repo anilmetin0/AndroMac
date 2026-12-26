@@ -376,12 +376,12 @@ private fun forgetFoundUpdate(store: Store) {
 }
 
 /**
- * The Mac's Nightly builds switch moved (PROTOCOL §5): this side follows the same channel. The
+ * The Mac's Beta versions switch moved (PROTOCOL §5): this side follows the same channel. The
  * next app open checks it, whenever the last check was. Main thread only.
  */
-fun Context.followUpdateChannel(nightly: Boolean, store: Store) {
-    if (betaUpdates == nightly) return
-    betaUpdates = nightly
+fun Context.followUpdateChannel(beta: Boolean, store: Store) {
+    if (betaUpdates == beta) return
+    betaUpdates = beta
     forgetFoundUpdate(store)
     store.updateLastCheck = 0
 }

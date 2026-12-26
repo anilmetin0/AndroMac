@@ -603,9 +603,9 @@ final class Store: @unchecked Sendable {
     }
 
     /// Follow every build pushed to main (the nightlies), not only stable ones. Off by default,
-    /// on for a copy installed from the andromac@nightly cask.
+    /// on for a copy installed from the andromac@beta cask.
     var updateBeta: Bool {
-        get { flag("updateBeta", default: Updater.fromNightlyCask) }
+        get { flag("updateBeta", default: Updater.fromBetaCask) }
         set { write(newValue, "updateBeta") }
     }
 

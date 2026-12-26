@@ -107,7 +107,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(bool(merges), expected)
         if merges:
             self.assertEqual(merges[0][-2:], ['--match-head-commit', SHA])
-            self.assertIn(['workflow', 'run', 'build.yml', '--ref', 'main', '--field', 'channel=nightly'], calls)
+            self.assertIn(['workflow', 'run', 'build.yml', '--ref', 'main', '--field', 'channel=beta'], calls)
         else:
             self.assertFalse(any(c[:2] == ['workflow', 'run'] for c in calls))
 

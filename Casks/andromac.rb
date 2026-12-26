@@ -1,4 +1,4 @@
-# One stable release per version; the nightly builds published in between are prereleases the cask never
+# One stable release per version; the beta versions published in between are prereleases the cask never
 # sees. The version here must equal the VERSION file (CI checks it). Raising it sets the checksum
 # back to :no_check; scripts/pin-cask.sh pins the release's checksum once it is built, and again
 # after a re-publish. The app updates itself. Apple Silicon only: CI builds arm64 and there is no
@@ -22,7 +22,7 @@ cask "andromac" do
   end
 
   auto_updates true
-  conflicts_with cask: "andromac@nightly"
+  conflicts_with cask: "andromac@beta"
   depends_on arch: :arm64
   depends_on macos: :sonoma
 

@@ -9,7 +9,7 @@
     scripts/play.py publish <aab>    upload the bundle and release it
 
 A stable release goes to PLAY_STABLE_TRACK ("alpha", the closed test, unless set) and to the internal
-test, a nightly to the internal test alone. `publish` needs PLAY_TOKEN, an access token for the
+test, a beta to the internal test alone. `publish` needs PLAY_TOKEN, an access token for the
 androidpublisher scope, and VERSION, BUILD and CHANNEL as build.yml's version job gives them."""
 import json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -112,11 +112,11 @@ def publish(bundle, channel, version, build, stable_track, texts):
         if uploaded != build:
             raise Refused(f"the bundle is build {uploaded}, not {build}")
 
-        release = {"name": f"{version} ({build})" if channel == "stable" else f"nightly {build}",
+        release = {"name": f"{version} ({build})" if channel == "stable" else f"beta {build}",
                    "versionCodes": [str(build)], "status": "completed",
                    "releaseNotes": [{"language": language, "text": text} for language, text in texts.items()]}
         # By default a commit cancels a review that is under way and starts it over. A newer release
-        # may do that, a nightly may not.
+        # may do that, a beta may not.
         options = {} if channel == "stable" else {"changesInReviewBehavior": "ERROR_IF_IN_REVIEW"}
         while True:
             try:

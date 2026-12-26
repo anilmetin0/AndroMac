@@ -49,7 +49,7 @@ object Protocol {
     const val T_PONG = "pong"
     /** The auto-connect switch, one setting on both sides (PROTOCOL §3). */
     const val T_AUTO_CONNECT = "auto_connect"
-    /** The Nightly builds switch, moved on the other side (PROTOCOL §5). */
+    /** The Beta versions switch, moved on the other side (PROTOCOL §5). */
     const val T_UPDATE_CHANNEL = "update_channel"
     const val T_SETTINGS = "settings"
     /** Either side, when its user taps Update on the other side's older version. */
@@ -296,9 +296,9 @@ object Protocol {
         .put("on", on)
         .put("ts", changed)
 
-    fun updateChannel(nightly: Boolean) = JSONObject()
+    fun updateChannel(beta: Boolean) = JSONObject()
         .put("t", T_UPDATE_CHANNEL)
-        .put("nightly", nightly)
+        .put("nightly", beta)
 
     fun settings(states: Map<SharedSetting, SettingState>) = JSONObject()
         .put("t", T_SETTINGS)

@@ -922,8 +922,8 @@ actor Server {
 
         case "update_channel":
             // As with `settings`: one of several phones does not decide for this Mac.
-            guard Store.shared.sharesSettings, let nightly = msg["nightly"] as? Bool else { break }
-            await MainActor.run { UpdateCheck.shared.follow(nightly: nightly) }
+            guard Store.shared.sharesSettings, let beta = msg["nightly"] as? Bool else { break }
+            await MainActor.run { UpdateCheck.shared.follow(beta: beta) }
 
         case "battery":
             guard Store.shared.syncBattery, let level = msg["level"] as? Int else { break }

@@ -18,7 +18,7 @@ ona güvenmeni ister:
 ```bash
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
-brew install --cask andromac    # en yeni derleme için andromac@nightly
+brew install --cask andromac    # en yeni derleme için andromac@beta
 ```
 
 Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroMac.app`'i
@@ -75,8 +75,8 @@ Sonra AndroMac'i aç. [Kurulum](#karşılama-ve-kurulum) izinleri adım adım is
 [Obtainium](https://github.com/ImranR98/Obtainium) APK'yı yayın sayfasından kurup güncelleyebilir.
 Uygulama olarak `https://github.com/anilmetin0/AndroMac` adresini ekle ya da telefonda
 [obtainium://add/github.com/anilmetin0/AndroMac](obtainium://add/https://github.com/anilmetin0/AndroMac)
-bağlantısını aç. Obtainium kararlı sürümleri izler. Nightly sürümler için bunun yerine
-uygulamanın güncelleme ayarlarında **Nightly sürümler**'i aç.
+bağlantısını aç. Obtainium kararlı sürümleri izler. Beta sürümler için bunun yerine
+uygulamanın güncelleme ayarlarında **Beta sürümler**'i aç.
 
 ### Karşılama ve kurulum
 
@@ -105,8 +105,8 @@ Ayarlar → Yardım ve hakkında → **Kurulum rehberi**.
 ### Güncellemeler
 
 İki uygulama da günde bir kez güncelleme denetler ve bulduğunu kendisi kurabilir. İki tarafta da
-**Ayarlar → Güncellemeler**'de **Güncellemeleri denetle** (her gün, her hafta, her ay ya da hiçbir zaman), **Güncellemeleri otomatik kur** ve **Nightly
-sürümler** var. **Nightly sürümler**'i bir tarafta değiştirmek, bağlıyken diğer taraftakini de
+**Ayarlar → Güncellemeler**'de **Güncellemeleri denetle** (her gün, her hafta, her ay ya da hiçbir zaman), **Güncellemeleri otomatik kur** ve **Beta
+sürümler** var. **Beta sürümler**'i bir tarafta değiştirmek, bağlıyken diğer taraftakini de
 değiştirir. Mac'te ayrıca **Şimdi denetle** düğmesi var. Telefonda tek bir düğme, bekleyen işe
 göre denetler, indirir ya da kurar. Yeni sürüm **Şimdi kur**, **Sonra** ve **Bu sürümü atla**
 seçenekleriyle önerilir.

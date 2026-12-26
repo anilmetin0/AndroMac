@@ -56,7 +56,7 @@ maintainer reads the change and merges it once CI is green. The pull request bec
 title as the message, so write the title as a Conventional Commit too. This is a spare-time project; if
 you hear nothing for two weeks, leave a comment.
 
-After the merge, the push to `main` publishes a nightly build. A stable release is published only
+After the merge, the push to `main` publishes a beta build. A stable release is published only
 when `VERSION` is raised; [docs/RELEASING.md](RELEASING.md) describes the pipeline.
 
 ## Scope
@@ -225,7 +225,7 @@ README.md, README.tr.md            the short front page
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads both
 LICENSE, NOTICE                    GNU GPL v3 from 2.0.0 on, the copyright and the terms added under section 7
 VERSION                            the released version; raising it publishes the next stable release
-Casks/                             the Homebrew casks: andromac.rb the latest stable release, andromac@nightly.rb the nightly
+Casks/                             the Homebrew casks: andromac.rb the latest stable release, andromac@beta.rb the beta
 
 docs/
   GUIDE.md, GUIDE.tr.md            the user guide: install, pairing, features, settings, trust model

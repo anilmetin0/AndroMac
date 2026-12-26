@@ -141,10 +141,10 @@ class Publishing(unittest.TestCase):
         self.assertEqual(self.publish(track='production')[0], 0)
         self.assertEqual(set(self.live), {'production', 'internal'})
 
-    def test_a_nightly_stays_in_the_internal_test_and_leaves_a_review_alone(self):
-        self.assertEqual(self.publish(channel='nightly', track='production')[0], 0)
+    def test_a_beta_stays_in_the_internal_test_and_leaves_a_review_alone(self):
+        self.assertEqual(self.publish(channel='beta', track='production')[0], 0)
         self.assertEqual(set(self.live), {'internal'})
-        code, summary = self.publish(channel='nightly', review=True)
+        code, summary = self.publish(channel='beta', review=True)
         self.assertEqual((code, self.live), (1, {}))
         self.assertIn(IN_REVIEW, summary)
         self.assertEqual(self.calls[-1][0], 'delete')
@@ -165,7 +165,7 @@ class Publishing(unittest.TestCase):
         self.assertEqual((code, set(self.live)), (0, {'alpha', 'internal'}))
         self.assertIn('press Send for review', summary)
         self.assertEqual(self.publish(rejected=True, draft=True)[0], 0)
-        self.assertEqual(self.publish(channel='nightly', rejected=True)[0], 1)
+        self.assertEqual(self.publish(channel='beta', rejected=True)[0], 1)
 
     def test_nothing_is_released_when_the_build_is_wrong(self):
         for wrong in [{'tracks': [('alpha', 567), ('internal', 0)]}, {'tracks': [('alpha', 0), ('internal', 600)]},

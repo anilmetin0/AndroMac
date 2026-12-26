@@ -142,10 +142,10 @@ final class UpdateCheck: ObservableObject {
     /// Counts the times a phone moved the channel, so an open Settings page redraws its switch.
     @Published private(set) var followedChannel = 0
 
-    /// A phone's Nightly builds switch moved (PROTOCOL §5): this Mac follows the same channel.
-    func follow(nightly: Bool) {
-        guard Store.shared.updateBeta != nightly else { return }
-        Store.shared.updateBeta = nightly
+    /// A phone's Beta versions switch moved (PROTOCOL §5): this Mac follows the same channel.
+    func follow(beta: Bool) {
+        guard Store.shared.updateBeta != beta else { return }
+        Store.shared.updateBeta = beta
         followedChannel += 1
         channelChanged()
     }

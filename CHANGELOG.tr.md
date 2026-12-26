@@ -4,8 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) kuralına göre.
 
 `VERSION` dosyasıyla eşleşen `## <sürüm>` bölümü o kararlı sürümün notlarıdır. Yeni kayıtlar
-`## Unreleased` altına yazılır; `VERSION` yükseltilince o bölüm yeni sürümün bölümü olur. Nightly
-derlemeler bunun yerine commit'lerini listeler.
+`## Unreleased` altına yazılır; `VERSION` yükseltilince o bölüm yeni sürümün bölümü olur. Beta
+sürümler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
@@ -71,6 +71,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 
 ### Değişenler
 
+- **Nightly sürümlerin adı artık Beta sürümler.** Yine her değişiklikte çıkıyorlar, ayarın olduğu gibi kalıyor. Homebrew kullanıyorsan `brew update`, `andromac@nightly`'yi `andromac@beta`'ya taşıyor.
 - Bağlantıyı kes, sen Bağlan'ı seçene ya da AndroMac'i, telefonu veya Mac'i yeniden başlatana kadar sürer. Otomatik bağlan ayrı bir anahtar.
 - Bildirim resimleri ve albüm kapakları daha net gelir, şarkı çubuğunu sürükleyince yeni yeri hemen görünür.
 - AndroMac artık GNU Genel Kamu Lisansı v3.0 veya sonraki sürümüyle lisanslanıyor. 2.0.0'dan önce yayınlanan her şey MIT Lisansı ile kullanılabilir kalıyor.

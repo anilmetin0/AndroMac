@@ -19,11 +19,11 @@ import javax.net.ssl.HttpsURLConnection
  * This is the ONLY code in the app that talks to anything beyond the local network, and it runs
  * solely when the user turned it on and opens the app — no timer, no background job
  * (docs/ENERGY.md rule 1). One HTTPS GET to api.github.com per check (`releases/latest`, or
- * `releases?per_page=10` on the nightly channel); the request carries the app version in the
+ * `releases?per_page=10` on the beta channel); the request carries the app version in the
  * User-Agent and nothing else.
  *
  * A stable release per version (tag `v1.0.0`, title `AndroMac 1.0.0`) is marked latest; every
- * other push publishes a nightly (tag `nightly`, re-created each time, title `AndroMac Nightly · 25 Sep 2026`), a
+ * other push publishes a beta (tag `beta`, re-created each time, title `AndroMac Beta · 25 Sep 2026`), a
  * prerelease. Every body ends with the install line and a hidden `<!-- Build 212 · commit
  * fd7d47a -->`, which is where the build number is read. What "newer" means is [isNewer].
  *
@@ -70,17 +70,17 @@ object UpdateCheck {
         val body: String = "",
     ) {
         /**
-         * `1.0.0 (fd7d47a)`, `nightly 212 (fd7d47a)`, or just `1.0.0` when no commit is known. A
-         * nightly is built after its version, so the version is not part of its name.
+         * `1.0.0 (fd7d47a)`, `beta 212 (fd7d47a)`, or just `1.0.0` when no commit is known. A
+         * beta is built after its version, so the version is not part of its name.
          */
         val label: String get() {
-            val base = if (prerelease) "nightly ${build ?: "?"}" else version.toString()
+            val base = if (prerelease) "beta ${build ?: "?"}" else version.toString()
             return if (commit == null) base else "$base ($commit)"
         }
 
         /**
          * The Android build of this release: `AndroMac-<version>-android.apk`, or
-         * `AndroMac-nightly-android.apk` for a nightly. One APK for every ABI: there is no native code.
+         * `AndroMac-beta-android.apk` for a beta. One APK for every ABI: there is no native code.
          */
         val apk: Asset? get() = assets.firstOrNull { it.name.startsWith("AndroMac-") && it.name.endsWith("-android.apk") }
 
@@ -193,7 +193,7 @@ object UpdateCheck {
         val name = o.optString("name")
         val tag = o.optString("tag_name")
         val body = o.optString("body")
-        // A nightly's title has no version; the hidden line at the end of its body carries the
+        // A beta's title has no version; the hidden line at the end of its body carries the
         // version it builds on (`<!-- Build 67 · commit 0964ea0 · version 1.2.0 -->`).
         val version = Version.find(tag) ?: Version.find(name) ?: baseVersion(body) ?: return null
         return Release(
@@ -202,7 +202,7 @@ object UpdateCheck {
         )
     }
 
-    /** The version a nightly builds on, from the hidden line its body ends with. */
+    /** The version a beta builds on, from the hidden line its body ends with. */
     fun baseVersion(body: String): Version? =
         BASE_VERSION.findAll(body.takeLast(2000)).lastOrNull()?.groupValues?.get(1)?.let(Version::find)
 

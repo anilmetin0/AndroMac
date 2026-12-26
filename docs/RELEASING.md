@@ -29,13 +29,13 @@ release job, on one of two channels.
 
 ## Two channels
 
-| | Stable | Nightly |
+| | Stable | Beta |
 |---|---|---|
 | When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
-| Tag | `v<VERSION>` | `nightly`, moved to every new build |
-| Title | `AndroMac <VERSION>` | `AndroMac Nightly · <D Mon YYYY>` |
+| Tag | `v<VERSION>` | `beta`, moved to every new build |
+| Title | `AndroMac <VERSION>` | `AndroMac Beta · <D Mon YYYY>` |
 | Marked | Latest | Pre-release, never latest |
-| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `nightly` for the version |
+| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `beta` for the version |
 | Notes | The downloads, the `## <VERSION>` section of both changelogs, then a link to every commit since the previous version | The downloads, the features and fixes since `v<VERSION>` for each app, then a link to every commit since |
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
@@ -43,32 +43,35 @@ Ordinary pushes never rebuild a stable release. A manual run with channel `stabl
 whose commit subject contains `[stable]`, re-publishes it from that commit and moves the
 `v<VERSION>` tag there.
 
-A stable release is published as Latest right away: the nightly builds are where a version is
+A stable release is published as Latest right away: the beta versions are where a version is
 tested, so raising `VERSION` is the decision to ship it. `/releases/latest`, Obtainium's default
 settings, the Homebrew cask and the apps' stable channel all see it at once. The apps with
-**Nightly builds** on (Settings → Updates) follow every push.
+**Beta versions** on (Settings → Updates) follow every push.
 
-There is one nightly release, re-created on every push, and its file names never change, so
-the `andromac@nightly` cask has a single URL. A stable release refreshes it with the same build
-under the nightly names: the nightly is always the newest build there is. The cask declares no
-version (`version :latest`); the app it installs follows the nightly channel and updates itself.
+There is one beta release, re-created on every push, and its file names never change, so
+the `andromac@beta` cask has a single URL. A stable release refreshes it with the same build
+under the beta names: the beta is always the newest build there is. The cask declares no
+version (`version :latest`); the app it installs follows the beta channel and updates itself.
 
-A nightly is built after its version, so its title has only its day (`AndroMac Nightly · 25 Sep 2026`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
+Up to 1.12.0 these builds were called nightly (`nightly`, `andromac@nightly`). The old apps find a prerelease
+by its flag and its file endings, and `cask_renames.json` moves the old cask, so both follow the betas.
+
+A beta is built after its version, so its title has only its day (`AndroMac Beta · 25 Sep 2026`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
 read the version from the title only, so they see the stable releases but not these nightlies.
 
 The notes are in English, with the same section of `CHANGELOG.tr.md` folded under them; an app in
 Turkish shows that one. Both sections must exist, or the release fails. The downloads are one line of
 links because the apps show the notes too, and those up to 1.12.0 leave out only lines that start with
-`**Install:**` or `<sub>`: a table would show up in their update window. A nightly lists
+`**Install:**` or `<sub>`: a table would show up in their update window. A beta lists
 commit subjects instead, under **Mac**, **Android** and **Both apps** by their scope: the newest twelve of
 each, features (`feat`) before fixes (`fix`, `perf`). Docs, CI and other housekeeping commits are left out.
 
 Every release body ends with a line that carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
-The apps read the build number from it, and a nightly's version. The build number is the
+The apps read the build number from it, and a beta's version. The build number is the
 workflow run number plus 200, which is also the Android `versionCode`, so a newer build always installs
-over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a nightly after
-1.2.0 reads `nightly 67 (abc1234)` in the update offer. Local builds show build 1, commit `local`.
+over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a beta after
+1.2.0 reads `beta 67 (abc1234)` in the update offer. Local builds show build 1, commit `local`.
 
 A stable release fails, and publishes nothing, if either changelog lacks a `## <VERSION>`
 section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version is matched.
@@ -82,10 +85,10 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
    500 characters; `scripts/play.py check` tells, and CI fails without it.
 3. Write the version into `VERSION` (one line, no `v`).
 4. Commit as `chore(release): <version>` and push to `main`. That push publishes the stable
-   release as Latest; the pushes after it publish nightly builds until the next version.
-   To try a big version first, end the subject with `[nightly]`: the same version comes out as the
-   nightly, for phones and Macs with **Nightly builds** on. When it is good, publish that very commit:
-   `gh workflow run build.yml -f channel=stable`. Until then every push needs `[nightly]` too.
+   release as Latest; the pushes after it publish beta versions until the next version.
+   To try a big version first, end the subject with `[beta]`: the same version comes out as the
+   beta, for phones and Macs with **Beta versions** on. When it is good, publish that very commit:
+   `gh workflow run build.yml -f channel=stable`. Until then every push needs `[beta]` too.
 5. Watch the run with `gh run watch`, then check the release page. A newer push to `main` waits until it
    has finished.
 6. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Until then
@@ -101,11 +104,11 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
   `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS.dmg`. `scripts/pin-cask.sh` moves it to a
   version that is out, with the checksum from the release's `SHA256SUMS.txt`, after checking it against
   the DMG the release serves. So it never names a file that is not there, and never installs one
-  unverified; CI fails otherwise. `andromac@nightly` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
+  unverified; CI fails otherwise. `andromac@beta` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
   app updates itself, through `brew upgrade` when Homebrew installed it.
 - Obtainium keys on the tag name, which changes once per version, so it sees each stable release
-  without extra options. The nightly release keeps one tag, so Obtainium may not notice a new
-  nightly; the app's own **Nightly builds** setting follows them.
+  without extra options. The beta release keeps one tag, so Obtainium may not notice a new
+  beta; the app's own **Beta versions** setting follows them.
 
 ## Signing
 
@@ -201,14 +204,14 @@ version, build number and key:
 | Build | Track | Text |
 |---|---|---|
 | stable | the closed test (`alpha`), or the track in `PLAY_STABLE_TRACK`; also the internal test | the opening paragraph of the version's section in both changelogs |
-| nightly | the internal test | "Test build after `<VERSION>`" and the new features and fixes for the phone |
+| beta | the internal test | "Test build after `<VERSION>`" and the new features and fixes for the phone |
 
 `play-bundle` builds the bundle without any key. `play` signs it (`scripts/sign-aab.sh`), asks Google for
 a token that lasts 15 minutes and publishes (`scripts/play.py`). Google's answer is in the run's summary.
 A refusal does not fail the run or touch the GitHub release. `.github/scripts/test-play.py` runs the script
 against a local stand-in that takes only what Google's API description allows.
 
-- **A review is under way.** A stable release cancels it and starts over with the newer build. A nightly
+- **A review is under way.** A stable release cancels it and starts over with the newer build. A beta
   stops and leaves it alone; the next one tries again.
 - **Google Play still counts the app as a draft.** The release is saved as a draft: roll it out in Play Console.
 - **An earlier change was rejected.** The release is saved but not sent: press **Send for review** under
@@ -293,7 +296,7 @@ The checks of a pull request that a workflow opened wait until you press **Appro
 its page. Do that before you merge; a new iroh version can change its functions. Only iroh's latest minor version
 gets security fixes.
 
-Merging any of these is a push to `main`, so the nightly carries it; a stable release with it still takes
+Merging any of these is a push to `main`, so the beta carries it; a stable release with it still takes
 a raised `VERSION`.
 
 `main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.
@@ -306,7 +309,7 @@ a raised `VERSION`.
    fork for the advisory runs no checks, so run `scripts/verify-crypto.sh`, `scripts/verify-handshake.sh`
    and the unit tests yourself.
 3. Release it as a patch version with the steps above, the fix and `chore(release)` in one push: the fix is
-   public from that moment, and a nightly alone does not reach most people.
+   public from that moment, and a beta alone does not reach most people.
 4. When the release is out, name the fixed version in the advisory and publish it. Ask for a CVE there if
    other projects need to refer to it.
 

@@ -1,17 +1,17 @@
-# The newest build there is: the nightly release, which every push to main re-creates and every
+# The newest build there is: the beta release, which every push to main re-creates and every
 # stable release refreshes with its own build. The file name never changes, so there is no
-# version to follow; the app updates itself from the nightly channel after the install.
+# version to follow; the app updates itself from the beta channel after the install.
 #
 #   brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 #   brew trust anilmetin0/andromac
-#   brew install --cask andromac@nightly
-cask "andromac@nightly" do
+#   brew install --cask andromac@beta
+cask "andromac@beta" do
   version :latest
   sha256 :no_check
 
-  url "https://github.com/anilmetin0/AndroMac/releases/download/nightly/AndroMac-nightly-macOS.dmg"
-  name "AndroMac Nightly"
-  desc "Nightly build of AndroMac, the Android phone companion"
+  url "https://github.com/anilmetin0/AndroMac/releases/download/beta/AndroMac-beta-macOS.dmg"
+  name "AndroMac Beta"
+  desc "Beta build of AndroMac, the Android phone companion"
   homepage "https://andromac.dev/"
 
   auto_updates true

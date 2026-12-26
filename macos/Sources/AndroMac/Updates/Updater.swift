@@ -98,12 +98,13 @@ final class Updater: ObservableObject {
         }.map { URL(fileURLWithPath: "\($0)/bin/brew") }
     }()
 
-    /// Installed as the `andromac@nightly` cask. That cask has no version to follow, so this copy
-    /// updates itself, and it follows the nightly channel unless the user turns that off.
-    nonisolated static let fromNightlyCask: Bool = {
+    /// Installed as the `andromac@beta` cask. That cask has no version to follow, so this copy
+    /// updates itself, and it follows the beta channel unless the user turns that off.
+    nonisolated static let fromBetaCask: Bool = {
         guard Bundle.main.bundleURL.path == "/Applications/AndroMac.app" else { return false }
-        return ["/opt/homebrew", "/usr/local"].contains {
-            FileManager.default.fileExists(atPath: "\($0)/Caskroom/andromac@nightly")
+        // Up to 1.12.0 the cask was andromac@nightly; `brew update` renames it (cask_renames.json).
+        return ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"].contains { room in
+            ["andromac@beta", "andromac@nightly"].contains { FileManager.default.fileExists(atPath: "\(room)/\($0)") }
         }
     }()
 

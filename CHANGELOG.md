@@ -5,7 +5,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The `## <version>` section matching the `VERSION` file is the notes of that stable release.
 New entries go under `## Unreleased`, which becomes the next version's section when `VERSION` is
-raised. Nightly builds list their commits instead.
+raised. Beta builds list their commits instead.
 
 ## Unreleased
 
@@ -71,6 +71,7 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 
 ### Changed
 
+- **Nightly builds are now called Beta versions.** They still come out with every change, and your setting stays as it was. With Homebrew, `brew update` moves `andromac@nightly` to `andromac@beta`.
 - Disconnect lasts until you choose Connect or restart AndroMac, the phone or the Mac. Connect automatically is a switch of its own.
 - Pictures in notifications and album covers arrive sharper, and dragging a song's bar shows the new place at once.
 - AndroMac is licensed under the GNU General Public License v3.0 or later. Everything published before 2.0.0 stays available under the MIT License.

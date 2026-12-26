@@ -128,17 +128,17 @@ class UpdateCheckTest {
     }
 
     @Test
-    fun aNightlyTakesItsVersionFromTheHiddenLine() {
-        val nightly = """{"tag_name":"nightly-20260925-0964ea0","name":"AndroMac Nightly · 25 Sep 2026","target_commitish":"0964ea00000000000000000000000000000000000",
-            "prerelease":true,"html_url":"https://github.com/anilmetin0/AndroMac/releases/tag/nightly-20260925-0964ea0",
+    fun aBetaTakesItsVersionFromTheHiddenLine() {
+        val beta = """{"tag_name":"beta-20260925-0964ea0","name":"AndroMac Beta · 25 Sep 2026","target_commitish":"0964ea00000000000000000000000000000000000",
+            "prerelease":true,"html_url":"https://github.com/anilmetin0/AndroMac/releases/tag/beta-20260925-0964ea0",
             "body":"### New\n\n- A change\n\n<sub>On a Mac, take the DMG.</sub> <!-- Build 67 · commit 0964ea0 · version 1.2.0 -->",
-            "assets":[{"name":"AndroMac-nightly-67-android.apk","size":1,
-              "browser_download_url":"https://github.com/anilmetin0/AndroMac/releases/download/nightly-20260925-0964ea0/AndroMac-nightly-67-android.apk"}]}"""
-        val r = UpdateCheck.parseList("[$nightly]").single()
+            "assets":[{"name":"AndroMac-beta-67-android.apk","size":1,
+              "browser_download_url":"https://github.com/anilmetin0/AndroMac/releases/download/beta-20260925-0964ea0/AndroMac-beta-67-android.apk"}]}"""
+        val r = UpdateCheck.parseList("[$beta]").single()
         assertEquals(Version(1, 2, 0), r.version)
         assertEquals(67, r.build)
-        assertEquals("nightly 67 (0964ea0)", r.label)
-        assertEquals("AndroMac-nightly-67-android.apk", r.apk?.name)
+        assertEquals("beta 67 (0964ea0)", r.label)
+        assertEquals("AndroMac-beta-67-android.apk", r.apk?.name)
         assertNull(UpdateCheck.baseVersion("<!-- Build 67 · commit 0964ea0 -->"))
     }
 
@@ -153,7 +153,7 @@ class UpdateCheckTest {
         val r = UpdateCheck.newest(v101, 40, "fd7d47a", true, fetch)
         assertEquals(41, r?.build)
         assertTrue(r!!.prerelease)
-        assertEquals("nightly 41 (abc1234)", r.label)
+        assertEquals("beta 41 (abc1234)", r.label)
         assertEquals("AndroMac-beta-41-android.apk", r.apk?.name)
         assertNull(UpdateCheck.newest(v101, 41, "abc1234", true, fetch))
         assertEquals(listOf("https://api.github.com/repos/anilmetin0/AndroMac/releases?per_page=10"), urls.distinct())

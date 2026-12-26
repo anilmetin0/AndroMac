@@ -246,7 +246,7 @@
     <string name="update_auto">Install updates automatically</string>
     <string name="update_ready">Installs once you leave the app</string>
     <string name="update_auto_ask">Asks once for permission to install apps</string>
-    <string name="update_beta">Nightly builds</string>
+    <string name="update_beta">Beta versions</string>
     <string name="update_beta_hint">Test builds, new after every change. A connected Mac switches too</string>
     <string name="update_done">AndroMac was updated to %1$s</string>
     <string name="update_confirm">Ready to install</string>

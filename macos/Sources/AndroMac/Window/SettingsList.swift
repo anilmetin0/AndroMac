@@ -772,7 +772,7 @@ private struct UpdateSettings: View {
                 else if let release = updates.available, release.label != Store.shared.updateSkipped { updater.installWhenIdle(release) }
             }
             Toggle(isOn: $updateBeta) {
-                SettingLabel(symbol: "moon.stars", title: String(localized: "Nightly builds"),
+                SettingLabel(symbol: "flask", title: String(localized: "Beta versions"),
                              detail: String(localized: "New after every change, and may have bugs. Connected phones switch too."))
             }
             .onChange(of: updateBeta) { _, v in

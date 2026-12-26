@@ -23,8 +23,8 @@ public enum GitHubLimit {
 /// One GitHub release of AndroMac and the rules that decide whether it beats the running build.
 ///
 /// Two kinds of release. A stable one per version (tag `v1.0.0`, title `AndroMac 1.0.0`), marked
-/// latest, published when the version changes. A nightly on every other push (tag `nightly`, re-created each time,
-/// title `AndroMac Nightly · 25 Sep 2026`), a prerelease that is never latest. Every body ends
+/// latest, published when the version changes. A beta on every other push (tag `beta`, re-created each time,
+/// title `AndroMac Beta · 25 Sep 2026`), a prerelease that is never latest. Every body ends
 /// with the install line and a hidden `<!-- Build 212 · commit fd7d47a -->`, where the build number is read. Pure data,
 /// so it can be unit-tested; the network side lives in `UpdateCheck.swift` of the app.
 public struct Release: Equatable, Sendable {
@@ -68,7 +68,7 @@ public struct Release: Equatable, Sendable {
     }
 
     /// The macOS build of this release: `AndroMac-<version>-macOS-arm64.dmg` for a stable one,
-    /// `AndroMac-nightly-macOS-arm64.dmg` for a nightly. Copies up to 1.12.0 look for that name
+    /// `AndroMac-beta-macOS-arm64.dmg` for a beta. Copies up to 1.12.0 look for that name
     /// and accept only the self-signed certificate, so a build signed with the Developer ID goes
     /// beside it as `AndroMac-<version>-macOS.dmg`, and that one comes first.
     public var macImage: Asset? {
@@ -80,16 +80,16 @@ public struct Release: Equatable, Sendable {
     /// The checksum file every release publishes. The updater refuses to install without it.
     public var checksums: Asset? { assets.first { $0.name == "SHA256SUMS.txt" } }
 
-    /// `1.0.0 (fd7d47a)`, `nightly 212 (fd7d47a)` for a nightly, or just `1.0.0` when no commit is
-    /// known. A nightly is built after its version, so the version is not part of its name.
+    /// `1.0.0 (fd7d47a)`, `beta 212 (fd7d47a)` for a beta, or just `1.0.0` when no commit is
+    /// known. A beta is built after its version, so the version is not part of its name.
     public var label: String {
-        let base = prerelease ? "nightly \(build.map(String.init) ?? "?")" : version.description
+        let base = prerelease ? "beta \(build.map(String.init) ?? "?")" : version.description
         return commit.map { "\(base) (\($0))" } ?? base
     }
 
     /// Keep label (including the commit) for skip and installation identity.
     public var displayName: String {
-        if prerelease, let build { return "Nightly \(build)" }
+        if prerelease, let build { return "Beta \(build)" }
         return version.description
     }
 
@@ -145,7 +145,7 @@ public struct Release: Equatable, Sendable {
         let name = o["name"] as? String ?? ""
         let tag = o["tag_name"] as? String ?? ""
         let body = o["body"] as? String ?? ""
-        // A nightly's title has no version; the hidden line at the end of its body carries the
+        // A beta's title has no version; the hidden line at the end of its body carries the
         // version it builds on (`<!-- Build 67 · commit 0964ea0 · version 1.2.0 -->`).
         guard let version = AppVersion.find(in: tag) ?? AppVersion.find(in: name) ?? baseVersion(body: body)
         else { return nil }
@@ -175,7 +175,7 @@ public struct Release: Equatable, Sendable {
         return footer ?? tag.firstMatch(of: /^beta-(\d{1,9})-/).flatMap { Int($0.1) }
     }
 
-    /// The version a nightly builds on, from the hidden line its body ends with.
+    /// The version a beta builds on, from the hidden line its body ends with.
     public static func baseVersion(body: String) -> AppVersion? {
         String(body.suffix(2000)).matches(of: /· version (\d{1,6}\.\d{1,6}\.\d{1,6}) -->/).last
             .flatMap { AppVersion.find(in: String($0.1)) }

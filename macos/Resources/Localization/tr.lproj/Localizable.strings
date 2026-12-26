@@ -190,7 +190,7 @@
 "Send a test notification from this phone" = "Bu telefondan test bildirimi gönder";
 
 "AndroMac was updated to %@" = "AndroMac %@ sürümüne güncellendi";
-"Nightly builds" = "Nightly sürümler";
+"Beta versions" = "Beta sürümler";
 "No notifications yet" = "Henüz bildirim yok";
 "Nothing copied yet" = "Henüz bir şey kopyalanmadı";
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Telefonda AndroMac’i aç, aynı Wi‑Fi’da olsun.";
