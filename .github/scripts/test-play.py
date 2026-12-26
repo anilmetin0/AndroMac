@@ -80,7 +80,7 @@ class Play(http.server.BaseHTTPRequestHandler):
 
 
 class Publishing(unittest.TestCase):
-    def publish(self, channel='stable', track='', draft=False, rejected=False, review=False, bundle=567,
+    def publish(self, channel='stable', track='', beta_track='', draft=False, rejected=False, review=False, bundle=567,
                 tracks=(('production', 0), ('beta', 0), ('alpha', 472), ('internal', 0))):
         self.live, sent = {}, {}
 
@@ -115,7 +115,7 @@ class Publishing(unittest.TestCase):
             aab, summary = Path(folder, 'app.aab'), Path(folder, 'summary.md')
             aab.write_bytes(b'bundle')
             env = dict(os.environ, PLAY_API=f'http://127.0.0.1:{server.server_port}', PLAY_TOKEN='token', CHANNEL=channel,
-                       VERSION=(ROOT / 'VERSION').read_text().strip(), BUILD='567', PLAY_STABLE_TRACK=track,
+                       VERSION=(ROOT / 'VERSION').read_text().strip(), BUILD='567', PLAY_STABLE_TRACK=track, PLAY_BETA_TRACK=beta_track,
                        GITHUB_STEP_SUMMARY=str(summary), no_proxy='127.0.0.1')
             env.pop('PREVIOUS', None)
             result = subprocess.run([sys.executable, str(ROOT / 'scripts/play.py'), 'publish', str(aab)],
@@ -127,33 +127,31 @@ class Publishing(unittest.TestCase):
             self.calls = server.calls
             return result.returncode, summary.read_text()
 
-    def test_stable_goes_to_the_closed_and_the_internal_test(self):
+    def test_stable_goes_to_the_closed_test(self):
         code, summary = self.publish()
         self.assertEqual(code, 0, summary)
-        self.assertEqual(set(self.live), {'alpha', 'internal'})
+        self.assertEqual(set(self.live), {'alpha'})
         release, = self.live['alpha']
         self.assertEqual((release['versionCodes'], release['status']), (['567'], 'completed'))
         self.assertEqual([n['language'] for n in release['releaseNotes']], ['en-US', 'tr-TR'])
         self.assertTrue(all(0 < len(n['text']) <= 500 for n in release['releaseNotes']))
-        self.assertIn('is on alpha and internal', summary)
+        self.assertIn('is on alpha.', summary)
 
     def test_one_variable_moves_stable_to_production(self):
         self.assertEqual(self.publish(track='production')[0], 0)
-        self.assertEqual(set(self.live), {'production', 'internal'})
+        self.assertEqual(set(self.live), {'production'})
 
-    def test_a_beta_stays_in_the_internal_test_and_leaves_a_review_alone(self):
+    def test_a_beta_has_its_own_track_and_leaves_a_review_alone(self):
         self.assertEqual(self.publish(channel='beta', track='production')[0], 0)
-        self.assertEqual(set(self.live), {'internal'})
+        self.assertEqual(set(self.live), {'alpha'})
+        self.assertEqual(self.publish(channel='beta', track='production', beta_track='beta')[0], 0)
+        self.assertEqual(set(self.live), {'beta'})
         code, summary = self.publish(channel='beta', review=True)
         self.assertEqual((code, self.live), (1, {}))
         self.assertIn(IN_REVIEW, summary)
         self.assertEqual(self.calls[-1][0], 'delete')
         # A newer release takes the place of the one in review.
         self.assertEqual(self.publish(review=True)[0], 0)
-
-    def test_the_internal_test_by_its_documented_name(self):
-        self.assertEqual(self.publish(tracks=[('alpha', 0), ('qa', 0)])[0], 0)
-        self.assertEqual(set(self.live), {'alpha', 'qa'})
 
     def test_draft_app(self):
         code, summary = self.publish(draft=True)
@@ -162,7 +160,7 @@ class Publishing(unittest.TestCase):
 
     def test_after_a_rejection(self):
         code, summary = self.publish(rejected=True)
-        self.assertEqual((code, set(self.live)), (0, {'alpha', 'internal'}))
+        self.assertEqual((code, set(self.live)), (0, {'alpha'}))
         self.assertIn('press Send for review', summary)
         self.assertEqual(self.publish(rejected=True, draft=True)[0], 0)
         self.assertEqual(self.publish(channel='beta', rejected=True)[0], 1)

@@ -67,10 +67,8 @@ public struct Release: Equatable, Sendable {
         self.body = String(body.prefix(Self.maxNotes))
     }
 
-    /// The macOS build of this release: `AndroMac-<version>-macOS-arm64.dmg` for a stable one,
-    /// `AndroMac-beta-macOS-arm64.dmg` for a beta. Copies up to 1.12.0 look for that name
-    /// and accept only the self-signed certificate, so a build signed with the Developer ID goes
-    /// beside it as `AndroMac-<version>-macOS.dmg`, and that one comes first.
+    /// The macOS build of this release: `AndroMac-<version>-macOS.dmg`, or `AndroMac-beta-macOS.dmg` for a
+    /// beta. Releases up to 1.12.0 end in `-macOS-arm64.dmg`.
     public var macImage: Asset? {
         ["-macOS.dmg", "-macOS-arm64.dmg"].lazy.compactMap { suffix in
             assets.first { $0.name.hasPrefix("AndroMac-") && $0.name.hasSuffix(suffix) }
@@ -97,8 +95,7 @@ public struct Release: Equatable, Sendable {
 
     /// What a published build is signed with: the "AndroMac Self-Signed" certificate (build.yml),
     /// pinned by its SHA-1, or a Developer ID Application certificate of the project's own team.
-    /// Copies up to 1.12.0 accept only the first, so a release has to carry it once more before
-    /// the switch to Developer ID. A copy signed another way (a local Apple Development build)
+    /// Releases since 2.0.0 have the second. A copy signed another way (a local Apple Development build)
     /// still accepts a release that meets this.
     public static let signerRequirement = #"""
         identifier "dev.andromac" and (certificate leaf = H"d0abf67f22ff18ba19ff5c4a04ee1c5d5ab18b8c" \#

@@ -9,8 +9,8 @@
 # every build has the same designated requirement, so the app keeps its identity across updates.
 # Without a Developer ID the Keychain may still ask once after an update (its access partition
 # follows the build), then "Always Allow" holds until the next one. It does not replace
-# notarization: the image people download is signed by scripts/setup-notarization.sh's certificate.
-# This one signs the image the updater of 1.x takes.
+# notarization: releases since 2.0.0 are signed by scripts/setup-notarization.sh's certificate, this
+# one is for local builds (--local) and for a fork without a Developer ID.
 #
 # Run this ONCE. The certificate and its password stay under ~/.andromac/ (never in the repo);
 # back that directory up, a new certificate means one more Keychain prompt for every user.

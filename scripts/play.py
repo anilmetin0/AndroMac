@@ -8,8 +8,8 @@
     scripts/play.py notes            print the texts the build would get
     scripts/play.py publish <aab>    upload the bundle and release it
 
-A stable release goes to PLAY_STABLE_TRACK ("alpha", the closed test, unless set) and to the internal
-test, a beta to the internal test alone. `publish` needs PLAY_TOKEN, an access token for the
+A stable release goes to PLAY_STABLE_TRACK and a beta to PLAY_BETA_TRACK; both are "alpha", the closed
+test, unless set. `publish` needs PLAY_TOKEN, an access token for the
 androidpublisher scope, and VERSION, BUILD and CHANNEL as build.yml's version job gives them."""
 import json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -93,17 +93,13 @@ def call(method, path, body=None, data=None, **query):
         raise Refused(f"no answer from Google Play: {error}") from None
 
 
-def publish(bundle, channel, version, build, stable_track, texts):
+def publish(bundle, channel, version, build, track, texts):
     """Returns what happened, for the run's summary."""
     edit = call("POST", "", {})["id"]
     try:
         tracks = {t["track"]: t.get("releases", []) for t in call("GET", f"/{edit}/tracks").get("tracks", [])}
-        # Google's guide calls the internal test "qa", its answers have long said "internal".
-        internal = "qa" if "qa" in tracks else "internal"
-        targets = [stable_track, internal] if channel == "stable" else [internal]
-        missing = [t for t in targets if t not in tracks]
-        if missing:
-            raise Refused(f"there is no track {', '.join(missing)}, only {', '.join(sorted(tracks))}")
+        if track not in tracks:
+            raise Refused(f"there is no track {track}, only {', '.join(sorted(tracks))}")
         newest = max((int(c) for r in tracks.values() for x in r for c in x.get("versionCodes", [])), default=0)
         if newest >= build:
             raise Refused(f"Google Play already has build {newest}, and this is {build}")
@@ -120,8 +116,7 @@ def publish(bundle, channel, version, build, stable_track, texts):
         options = {} if channel == "stable" else {"changesInReviewBehavior": "ERROR_IF_IN_REVIEW"}
         while True:
             try:
-                for track in targets:
-                    call("PUT", f"/{edit}/tracks/{track}", {"track": track, "releases": [release]})
+                call("PUT", f"/{edit}/tracks/{track}", {"track": track, "releases": [release]})
                 call("POST", f"/{edit}:commit", **options)
                 break
             except Refused as refusal:
@@ -140,7 +135,7 @@ def publish(bundle, channel, version, build, stable_track, texts):
         except Refused:
             pass  # it expires by itself
         raise
-    done = f"{release['name']} is on {' and '.join(targets)}."
+    done = f"{release['name']} is on {track}."
     if release["status"] == "draft":
         done += " As a draft, because Google Play still counts the app as one: open the release in Play Console and roll it out."
     if "changesNotSentForReview" in options:
@@ -164,7 +159,7 @@ def main(arguments):
         sys.exit(__doc__)
     try:
         answer, failed = publish(arguments[1], channel, version, int(env["BUILD"]),
-                                 env.get("PLAY_STABLE_TRACK") or "alpha", texts), 0
+                                 env.get(f"PLAY_{channel.upper()}_TRACK") or "alpha", texts), 0
         print(answer)
     except Refused as refusal:
         answer, failed = f"Not on Google Play: {refusal}", 1

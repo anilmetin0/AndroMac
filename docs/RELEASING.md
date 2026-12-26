@@ -33,10 +33,10 @@ release job, on one of two channels.
 |---|---|---|
 | When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
 | Tag | `v<VERSION>` | `beta`, moved to every new build |
-| Title | `AndroMac <VERSION>` | `AndroMac Beta · <D Mon YYYY>` |
+| Title | `AndroMac <VERSION>` | `AndroMac <VERSION> Beta <build>` |
 | Marked | Latest | Pre-release, never latest |
-| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same four, with `beta` for the version |
-| Notes | The downloads, the `## <VERSION>` section of both changelogs, then a link to every commit since the previous version | The downloads, the features and fixes since `v<VERSION>` for each app, then a link to every commit since |
+| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same three, with `beta` for the version |
+| Notes | The downloads, the `## <VERSION>` section of both changelogs, then every feature and fix since the previous version, folded | The downloads, then every feature and fix since `v<VERSION>` |
 | Kept | Forever | Only the newest; a stable release refreshes it with its own build |
 
 Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
@@ -56,15 +56,13 @@ version (`version :latest`); the app it installs follows the beta channel and up
 Up to 1.12.0 these builds were called nightly (`nightly`, `andromac@nightly`). The old apps find a prerelease
 by its flag and its file endings, and `cask_renames.json` moves the old cask, so both follow the betas.
 
-A beta is built after its version, so its title has only its day (`AndroMac Beta · 25 Sep 2026`); the apps read the version it builds on from the hidden last line. Apps before 1.2.0
-read the version from the title only, so they see the stable releases but not these nightlies.
-
 The notes are in English, with the same section of `CHANGELOG.tr.md` folded under them; an app in
 Turkish shows that one. Both sections must exist, or the release fails. The downloads are one line of
 links because the apps show the notes too, and those up to 1.12.0 leave out only lines that start with
-`**Install:**` or `<sub>`: a table would show up in their update window. A beta lists
-commit subjects instead, under **Mac**, **Android** and **Both apps** by their scope: the newest twelve of
-each, features (`feat`) before fixes (`fix`, `perf`). Docs, CI and other housekeeping commits are left out.
+`**Install:**` or `<sub>`: a table would show up in their update window. Below them comes
+one list of commit subjects, features (`feat`) and fixes (`fix`, `perf`), newest first, each with its commit;
+a merged pull request brings its number. A beta has that list alone. Docs, CI and other housekeeping
+commits are left out.
 
 Every release body ends with a line that carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
@@ -118,18 +116,15 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
   the secrets the APK is signed with a debug key
   that changes every run, and Android refuses to upgrade an installation signed with a
   different key.
-- macOS: every release has two images of the same app.
-  - `AndroMac-<VERSION>-macOS.dmg` is signed with the Developer ID and notarized by Apple. The
-    website, the casks and the updater since 2.0 take this one. Only this build puts the phone
-    app's icon on a notification and keeps its key in the keychain that never asks. It needs the
-    `DEVELOPER_ID_*` and `NOTARY_*` secrets, set by `scripts/setup-notarization.sh` (`--check`
-    only tests the files). A refused notarization stops the release, with Apple's log in the run.
-  - `AndroMac-<VERSION>-macOS-arm64.dmg` is signed with the self-signed certificate of the
-    `MACOS_SIGNING_*` secrets (`scripts/setup-macos-signing.sh`). The updater up to 1.12.0 takes
-    only this name and this signature; the copy it installs moves to the other image with the next
-    update.
+- macOS: `AndroMac-<VERSION>-macOS.dmg` is signed with the Developer ID and notarized by Apple. It needs
+  the `DEVELOPER_ID_*` and `NOTARY_*` secrets, set by `scripts/setup-notarization.sh` (`--check` only tests
+  the files). A refused notarization stops the release, with Apple's log in the run.
 
-  With neither certificate, as in a fork, the build is signed ad-hoc. To make the notarized image
+  Up to 1.12.0 the image was called `-macOS-arm64.dmg` and signed with a self-signed certificate, and the
+  updater of those versions installs nothing else. It opens the release page instead, so their users
+  download 2.0.0 once by hand or with Homebrew.
+
+  Without the certificate, as in a fork, the build is signed ad-hoc. To make the notarized image
   by hand, run `macos/build.sh` and `macos/scripts/make-dmg.sh` with the variables they name. The
   Developer ID certificate, the profile and the App Store Connect key are renewed in the Apple
   Developer account; run the setup script again afterwards.
@@ -148,7 +143,6 @@ a new Mac certificate means one more Keychain prompt for every user.
 | `ANDROID_PLAY_KEYSTORE_BASE64`, `ANDROID_PLAY_KEYSTORE_PASSWORD` | the APK key shared with Google Play | `scripts/setup-android-signing.sh` |
 | `DEVELOPER_ID_P12_BASE64`, `DEVELOPER_ID_PASSWORD`, `DEVELOPER_ID_PROFILE_BASE64` | the Developer ID certificate and its profile | `scripts/setup-notarization.sh` |
 | `NOTARY_KEY_BASE64`, `NOTARY_KEY_ID` | the App Store Connect key for notarization | `scripts/setup-notarization.sh` |
-| `MACOS_SIGNING_P12_BASE64`, `MACOS_SIGNING_PASSWORD` | the self-signed certificate for the older updater | `scripts/setup-macos-signing.sh` |
 
 `GITHUB_TOKEN` comes with each run. A pull request from a fork sees none of the table.
 
@@ -203,8 +197,8 @@ version, build number and key:
 
 | Build | Track | Text |
 |---|---|---|
-| stable | the closed test (`alpha`), or the track in `PLAY_STABLE_TRACK`; also the internal test | the opening paragraph of the version's section in both changelogs |
-| beta | the internal test | "Test build after `<VERSION>`" and the new features and fixes for the phone |
+| stable | the closed test (`alpha`) now; production once `PLAY_STABLE_TRACK` says so | the opening paragraph of the version's section in both changelogs |
+| beta | the closed test (`alpha`) now; the open test once `PLAY_BETA_TRACK` says so | "Test build after `<VERSION>`" and the new features and fixes for the phone |
 
 `play-bundle` builds the bundle without any key. `play` signs it (`scripts/sign-aab.sh`), asks Google for
 a token that lasts 15 minutes and publishes (`scripts/play.py`). Google's answer is in the run's summary.
@@ -220,7 +214,8 @@ against a local stand-in that takes only what Google's API description allows.
   it, so take the bundle from the run (`play-debug-key`, signed with `scripts/sign-aab.sh`).
 
 When Google grants production access, give the service account the production permission in Play Console and
-run `gh variable set PLAY_STABLE_TRACK --body production`.
+run `gh variable set PLAY_STABLE_TRACK --body production` and `gh variable set PLAY_BETA_TRACK --body beta`.
+Google opens both tracks only after the closed test, so until then both kinds of build go there.
 
 ### Setting it up once
 

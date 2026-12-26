@@ -10,19 +10,16 @@
 #   • stable: the first push after VERSION changes (the tag v<VERSION> does not exist yet; [beta] in
 #     its subject publishes it as a beta first, to try it before everybody gets it), a
 #     push whose subject has [stable], or a manual run with channel=stable. Tag v<VERSION>, title
-#     "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS.dmg (notarized),
-#     AndroMac-<VERSION>-macOS-arm64.dmg (the same app for the updater of 1.x, which takes no
-#     other signature), AndroMac-<VERSION>-android.apk, SHA256SUMS.txt, published as latest: the nightlies are where
-#     a version is tested, so raising VERSION is the decision to ship. The notes are the "## <VERSION>" section
-#     of CHANGELOG.md and CHANGELOG.tr.md, and a link to every commit since the previous version.
+#     "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS.dmg, AndroMac-<VERSION>-android.apk,
+#     SHA256SUMS.txt, published as latest: the betas are where a version is tested, so raising VERSION is
+#     the decision to ship. The notes are the "## <VERSION>" section of CHANGELOG.md and CHANGELOG.tr.md, then
+#     every change since the previous version with its commit or pull request.
 #   • beta: every other push. One prerelease tagged beta, re-created on every push and
-#     titled "AndroMac Beta · <D Mon YYYY>", assets AndroMac-beta-macOS.dmg,
-#     AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk, SHA256SUMS.txt; the notes list the features and fixes since
-#     v<VERSION>. The asset names never change, so the andromac@beta cask has one URL. A stable
+#     titled "AndroMac <VERSION> Beta <build>", assets AndroMac-beta-macOS.dmg, AndroMac-beta-android.apk,
+#     SHA256SUMS.txt; the notes list the features and fixes since v<VERSION>. The asset names never change, so the andromac@beta cask has one URL. A stable
 #     release refreshes it with its own build, so beta is always the newest build there is.
-#     A beta is built after its version, so its title has none; the hidden last line has it.
 # Both also go to Google Play once the GitHub release is out, when the PLAY_* repository variables are
-# set: stable to the closed test (or the track PLAY_STABLE_TRACK names), a beta to the internal test.
+# set: stable to the track PLAY_STABLE_TRACK names, a beta to PLAY_BETA_TRACK, the closed test without them.
 #
 # The apps report version <VERSION>, build = run number + 200 (the Android versionCode), commit sha.
 #
@@ -236,50 +233,41 @@ jobs:
       - name: scrcpy
         run: macos/scripts/fetch-scrcpy.sh
 
-      # Two certificates: the self-signed one of 1.x (scripts/setup-macos-signing.sh), because its
-      # updater takes nothing else, and the Developer ID (scripts/setup-notarization.sh) for the
-      # image everyone else downloads. With neither, the build is signed ad-hoc.
+      # The Developer ID of scripts/setup-notarization.sh. Without it, as in a fork or a pull request, the
+      # build is signed ad-hoc.
       - name: Signing certificate
+        if: needs.version.outputs.channel != 'none'
         env:
-          P12_B64: ${{ needs.version.outputs.channel != 'none' && secrets.MACOS_SIGNING_P12_BASE64 || '' }}
-          P12_PASS: ${{ needs.version.outputs.channel != 'none' && secrets.MACOS_SIGNING_PASSWORD || '' }}
-          DEVELOPER_ID_B64: ${{ needs.version.outputs.channel != 'none' && secrets.DEVELOPER_ID_P12_BASE64 || '' }}
-          DEVELOPER_ID_PASS: ${{ needs.version.outputs.channel != 'none' && secrets.DEVELOPER_ID_PASSWORD || '' }}
-          PROFILE_B64: ${{ needs.version.outputs.channel != 'none' && secrets.DEVELOPER_ID_PROFILE_BASE64 || '' }}
-          NOTARY_KEY_B64: ${{ needs.version.outputs.channel != 'none' && secrets.NOTARY_KEY_BASE64 || '' }}
+          DEVELOPER_ID_B64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          DEVELOPER_ID_PASS: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+          PROFILE_B64: ${{ secrets.DEVELOPER_ID_PROFILE_BASE64 }}
+          NOTARY_KEY_B64: ${{ secrets.NOTARY_KEY_BASE64 }}
         run: |
-          if [ -z "$P12_B64" ]; then
-            echo "::warning::MACOS_SIGNING_P12_BASE64 is not set; the app is signed ad-hoc"
+          if [ -z "$DEVELOPER_ID_B64" ]; then
+            echo "::warning::DEVELOPER_ID_P12_BASE64 is not set; the app is signed ad-hoc"
             exit 0
           fi
-          # The website and the casks serve the notarized image; a release without it breaks both.
-          [ -n "$DEVELOPER_ID_B64" ] || { echo "::error::DEVELOPER_ID_P12_BASE64 is not set; run scripts/setup-notarization.sh"; exit 1; }
           kc="$RUNNER_TEMP/signing.keychain-db"
           kcpass="$(openssl rand -hex 16)"
-          echo "$P12_B64" | base64 -d > "$RUNNER_TEMP/signing.p12"
           echo "$DEVELOPER_ID_B64" | base64 -d > "$RUNNER_TEMP/developer-id.p12"
           echo "$PROFILE_B64" | base64 -d > "$RUNNER_TEMP/developer-id.provisionprofile"
           echo "$NOTARY_KEY_B64" | base64 -d > "$RUNNER_TEMP/notary.p8"
           security create-keychain -p "$kcpass" "$kc"
           security set-keychain-settings -lut 1800 "$kc"
           security unlock-keychain -p "$kcpass" "$kc"
-          security import "$RUNNER_TEMP/signing.p12" -k "$kc" -P "$P12_PASS" -T /usr/bin/codesign
           security import "$RUNNER_TEMP/developer-id.p12" -k "$kc" -P "$DEVELOPER_ID_PASS" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" >/dev/null
-          rm -f "$RUNNER_TEMP/signing.p12" "$RUNNER_TEMP/developer-id.p12"
-          # codesign looks identities up through the search list, and an untrusted self-signed
-          # certificate is not found by name; the keychain goes on the list and the certificate
-          # is named by its SHA-1.
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          # codesign looks identities up through the search list.
           # shellcheck disable=SC2046 # the list is meant to split into one argument per keychain
           security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
-          sha1="$(security find-certificate -c "AndroMac Self-Signed" -Z "$kc" | awk '/SHA-1/ {print $NF}')"
-          [ -n "$sha1" ] || { echo "::error::the imported certificate was not found"; exit 1; }
           developer_id="$(security find-identity -v -p codesigning "$kc" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p')"
           [ -n "$developer_id" ] || { echo "::error::the Developer ID certificate is not valid here"; exit 1; }
           {
-            echo "CODESIGN_IDENTITY=$sha1"
+            echo "CODESIGN_IDENTITY=$developer_id"
             echo "CODESIGN_KEYCHAIN=$kc"
-            echo "DEVELOPER_ID=$developer_id"
+            echo "CODESIGN_PROFILE=$RUNNER_TEMP/developer-id.provisionprofile"
+            echo "NOTARY_KEY=$RUNNER_TEMP/notary.p8"
           } >> "$GITHUB_ENV"
 
       - name: AndroMac.app
@@ -290,32 +278,19 @@ jobs:
           ANDROMAC_COMMIT: ${{ needs.version.outputs.commit }}
         run: ./build.sh
 
-      # One DMG, Apple Silicon only (the runner builds arm64; there is no Intel build). People
-      # open it and drag to Applications; the in-app updater and the Homebrew cask mount it. The
-      # commit is not in the file name, so a rebuild of the same version keeps the same name.
+      # One image, Apple Silicon only, notarized by Apple when it is signed. People open it and drag to
+      # Applications; the in-app updater and the Homebrew casks mount it.
       - name: Package
-        run: macos/scripts/make-dmg.sh "${{ needs.version.outputs.name }}-macOS-arm64"
-
-      - name: Notarized package
-        if: env.DEVELOPER_ID != ''
         env:
-          ANDROMAC_VERSION: ${{ needs.version.outputs.version }}
-          ANDROMAC_BUILD: ${{ needs.version.outputs.build }}
-          ANDROMAC_COMMIT: ${{ needs.version.outputs.commit }}
-          CODESIGN_IDENTITY: ${{ env.DEVELOPER_ID }}
-          CODESIGN_PROFILE: ${{ runner.temp }}/developer-id.provisionprofile
-          NOTARY_KEY: ${{ runner.temp }}/notary.p8
           NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
-        run: |
-          macos/build.sh
-          macos/scripts/make-dmg.sh "${{ needs.version.outputs.name }}-macOS"
+        run: macos/scripts/make-dmg.sh "${{ needs.version.outputs.name }}-macOS"
 
       # The keys must not outlive the build, not even on a failed run.
       - name: Remove the signing keys
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP"/{signing.p12,developer-id.p12,developer-id.provisionprofile,notary.p8}
+          rm -f "$RUNNER_TEMP"/{developer-id.p12,developer-id.provisionprofile,notary.p8}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -461,8 +436,8 @@ jobs:
         with:
           subject-checksums: dist/SHA256SUMS.txt
 
-      # Stable: the "## <version>" section of both changelogs, then a link to the commits since the
-      # previous version. Beta: the features and fixes since v<VERSION>, in English, by app.
+      # Stable: the "## <version>" section of both changelogs, then every feature and fix since the
+      # previous version. Beta: that list alone, in English.
       - name: Release notes
         run: |
           section() { awk -v v="$2" '/^## /{p = ($2 == v)} p && !/^## /' "$1" | sed -e '1{/^$/d;}'; }
@@ -478,19 +453,18 @@ jobs:
               sub(/^ +/, "", b); line[n] = line[n] " " b; next }
             { line[++n] = $0; pq = q; pb = b }
             END { for (i = 1; i <= n; i++) print line[i] }'; }
-          # Conventional Commit subjects by app, features before fixes, the newest twelve of each. Docs, CI
-          # and other housekeeping commits are left out; the link below the list has them all.
+          # One list for both apps, the newest first: "- What changed abc1234". GitHub links the commit, and the
+          # "(#12)" of a merged pull request. Docs, CI and other housekeeping commits are left out.
           commits() {
-            [ -n "$PREVIOUS" ] || { echo "First build."; return; }
-            git log --no-merges --format='%s' "${PREVIOUS}..HEAD" | awk '
-              match($0, /^(feat|fix|perf)(\([^)]*\))?!?: /) {
-                head = substr($0, 1, RLENGTH); s = substr($0, RLENGTH + 1); sub(/ *\[stable\]/, "", s)
-                app = head ~ /\(macos/ ? 1 : head ~ /\(android/ ? 2 : 3; kind = head ~ /^feat/ ? 1 : 2
-                if (++count[app] <= 12) out[app, kind] = out[app, kind] "- " toupper(substr(s, 1, 1)) substr(s, 2) "\n" }
-              END { split("Mac|Android|Both apps", name, "|")
-                for (app = 1; app <= 3; app++) if (count[app]) printf "### %s\n\n%s%s\n", name[app], out[app, 1], out[app, 2]
-                if (!count[1] && !count[2] && !count[3]) print "No change in the apps since " substr(ENVIRON["PREVIOUS"], 2) ".\n" }'
+            git log --no-merges --abbrev=7 --format='%h %s' "${PREVIOUS:+$PREVIOUS..}HEAD" | awk '
+              { sha = $1; s = substr($0, length(sha) + 2) }
+              match(s, /^(feat|fix|perf)(\([^)]*\))?!?: /) {
+                s = substr(s, RLENGTH + 1); sub(/ *\[(stable|beta)\]/, "", s)
+                print "- " toupper(substr(s, 1, 1)) substr(s, 2) " " sha }'
           }
+          all="$(commits)"
+          count="$(grep -c . <<<"$all" || true)"
+          folded() { echo "<details><summary>All ${count} changes</summary>"; echo; echo "$all"; echo; echo "</details>"; echo; }
           if [ "$CHANNEL" = "stable" ]; then
             en="$(section CHANGELOG.md "$VERSION" | unwrap | pictures)"
             [ -n "$en" ] || { echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1; }
@@ -506,25 +480,25 @@ jobs:
               echo "## What's new"; echo; echo "$en"; echo
               # Folded on the page; an app in Turkish shows this block instead of the English one.
               echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo
-              if [ -n "$PREVIOUS" ]; then
-                echo "[Every change since ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION})"; echo
-              fi
+              [ "$count" = 0 ] || folded
+              [ -z "$PREVIOUS" ] || { echo "[Compare with ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION})"; echo; }
             else
               files="https://github.com/${GITHUB_REPOSITORY}/releases/download/beta/AndroMac-beta"
               echo "**Install:** [Mac (DMG)](${files}-macOS.dmg) · [Android (APK)](${files}-android.apk) · [Homebrew](https://github.com/${GITHUB_REPOSITORY}#install)"; echo
               echo "<sub>For trying what comes next, so it may have bugs. For everyday use take the [latest release](https://github.com/${GITHUB_REPOSITORY}/releases/latest).</sub>"; echo
-              commits
-              [ -z "$PREVIOUS" ] || { echo "[Every change since ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...${GITHUB_SHA})"; echo; }
+              echo "## What's new"; echo
+              if [ "$count" = 0 ]; then echo "No change in the apps since ${PREVIOUS#v}."; echo
+              elif [ "$count" -gt 40 ]; then head -n 20 <<<"$all"; echo; folded
+              else echo "$all"; echo; fi
+              [ -z "$PREVIOUS" ] || { echo "[Compare with ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...${GITHUB_SHA})"; echo; }
             fi
             # The build, the commit and the version ride in an HTML comment on the last line: the
             # release page does not show it, both apps read them from the body, and they already
             # skip this line in the notes they show.
-            echo "<sub>On a Mac, take the file ending in \`-macOS.dmg\`; the \`-arm64\` one is for updates from 1.x.</sub> <!-- Build ${BUILD} · commit ${COMMIT} · version ${VERSION} -->"
+            echo "<sub>AndroMac ${VERSION} (${BUILD})</sub> <!-- Build ${BUILD} · commit ${COMMIT} · version ${VERSION} -->"
           } > notes.md
 
-      # Stable: one release per version, re-created on a re-publish, and marked latest. The text after
-      # "#" is what the release page shows for the file; its name, which the updater of 1.x looks for,
-      # stays. That page lists the -arm64 image first, and nobody should pick it by hand.
+      # Stable: one release per version, re-created on a re-publish, and marked latest.
       - name: Publish stable release
         if: env.CHANNEL == 'stable'
         run: |
@@ -535,7 +509,6 @@ jobs:
             --title "AndroMac ${VERSION}" \
             --notes-file notes.md \
             "dist/AndroMac-${VERSION}-macOS.dmg" \
-            "dist/AndroMac-${VERSION}-macOS-arm64.dmg#AndroMac-${VERSION}-macOS-arm64.dmg (for the updater of 1.x)" \
             "dist/AndroMac-${VERSION}-android.apk" \
             dist/SHA256SUMS.txt
           # The beta release follows: the same build under the beta names, so the
@@ -552,10 +525,9 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --latest=false \
-            --title "AndroMac Beta · $(LC_ALL=C git show -s --format=%cd --date=format:'%-d %b %Y' HEAD)" \
+            --title "AndroMac ${VERSION} Beta ${BUILD}" \
             --notes-file beta-notes.md \
             "beta/AndroMac-beta-macOS.dmg" \
-            "beta/AndroMac-beta-macOS-arm64.dmg#AndroMac-beta-macOS-arm64.dmg (for the updater of 1.x)" \
             "beta/AndroMac-beta-android.apk" \
             beta/SHA256SUMS.txt
 
@@ -568,10 +540,9 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --latest=false \
-            --title "AndroMac Beta · $(LC_ALL=C git show -s --format=%cd --date=format:'%-d %b %Y' HEAD)" \
+            --title "AndroMac ${VERSION} Beta ${BUILD}" \
             --notes-file notes.md \
             "dist/AndroMac-beta-macOS.dmg" \
-            "dist/AndroMac-beta-macOS-arm64.dmg#AndroMac-beta-macOS-arm64.dmg (for the updater of 1.x)" \
             "dist/AndroMac-beta-android.apk" \
             dist/SHA256SUMS.txt
 
@@ -655,6 +626,7 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
           PLAY_STABLE_TRACK: ${{ vars.PLAY_STABLE_TRACK }}
+          PLAY_BETA_TRACK: ${{ vars.PLAY_BETA_TRACK }}
           CHANNEL: ${{ needs.version.outputs.channel }}
           VERSION: ${{ needs.version.outputs.version }}
           BUILD: ${{ needs.version.outputs.build }}

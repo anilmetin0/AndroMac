@@ -252,9 +252,7 @@ struct ReleaseNotes: View {
     /// The headings every release uses.
     private static let symbols = [
         "star": ["Highlights", "Öne çıkanlar"],
-        "laptopcomputer": ["On the Mac", "Mac'te"],
-        "smartphone": ["On the phone", "Telefonda"],
-        "macbook.and.iphone": ["Both", "İkisinde de"],
+        "macbook.and.iphone": ["New", "Yeni"],
         "gauge.with.dots.needle.67percent": ["Faster", "Daha hızlı"],
         "arrow.left.arrow.right": ["Changed", "Değişenler"],
         "lock.shield": ["Security", "Güvenlik"],

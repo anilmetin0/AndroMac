@@ -167,9 +167,7 @@ private val PICTURE = Regex("""!\[([^]]*)]\(\S*/([\w-]+\.webp)\)""")
 /** The headings every release uses. */
 private val HEADINGS = mapOf(
     R.drawable.ic_star to setOf("Highlights", "Öne çıkanlar"),
-    R.drawable.ic_laptop to setOf("On the Mac", "Mac'te"),
-    R.drawable.ic_phone to setOf("On the phone", "Telefonda"),
-    R.drawable.ic_tune to setOf("Both", "İkisinde de"),
+    R.drawable.ic_tune to setOf("New", "Yeni"),
     R.drawable.ic_timer to setOf("Faster", "Daha hızlı"),
     R.drawable.ic_info to setOf("Changed", "Değişenler"),
     R.drawable.ic_lock to setOf("Security", "Güvenlik"),
