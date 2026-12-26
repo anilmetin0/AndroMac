@@ -614,14 +614,14 @@ struct MenuPanel: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("Open in window", systemImage: "macwindow", action: openWindow)
+            Button("Open in a Window", systemImage: "macwindow", action: openWindow)
             if let clearAll {
                 Divider()
                 Button("Clear All", systemImage: "trash", role: .destructive, action: clearAll)
             }
         }
         .accessibilityLabel(Text(title))
-        .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in window"))
+        .accessibilityHint(grows ? (grown.wrappedValue ? Text("Show less") : Text("Show more")) : Text("Open in a Window"))
         .accessibilityActions { if let clearAll { Button("Clear All", action: clearAll) } }
         // Just before the chevron, over the row: nothing beside it moves when it opens. Only under
         // the pointer, as in Notification Center.
@@ -868,7 +868,7 @@ struct MenuPanel: View {
             .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
         ] + (calls ? [.action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) }] : []) + [
             .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
-            .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+            .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone’s screen"),
                     symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !mirror.phase(id).busy) {
                 mirror.toggle(deviceID: id, host: live.host, title: live.name, fromMenu: true)
             },

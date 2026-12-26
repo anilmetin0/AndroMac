@@ -15,7 +15,7 @@
 "AndroMac %@ is available" = "AndroMac %@ mevcut";
 "AndroMac Help" = "AndroMac Yardım";
 "Apps" = "Uygulamalar";
-"Can't connect" = "Bağlanamadı";
+"Can’t connect" = "Bağlanamadı";
 "Cancel" = "Vazgeç";
 "Pause" = "Duraklat";
 "charging" = "şarj oluyor";
@@ -81,18 +81,18 @@
 "Settings" = "Ayarlar";
 "Status" = "Durum";
 "System" = "Sistem";
-"Tap \"Pair\" on the phone" = "Telefonda \"Eşleştir\"e dokun";
+"Tap Pair on the phone" = "Telefonda \"Eşleştir\"e dokun";
 "This Mac" = "Bu Mac";
 "This Mac has no local network" = "Bu Mac’in yerel ağı yok";
 "This Mac is visible on the network" = "Bu Mac ağda görünüyor";
-"This Mac's address" = "Bu Mac’in adresi";
+"This Mac’s address" = "Bu Mac’in adresi";
 "This Mac: %@" = "Bu Mac: %@";
 "Traffic" = "Trafik";
 "unknown" = "bilinmiyor";
 "Up to date · checked %@" = "Güncel · %@ denetlendi";
 "Uptime" = "Çalışma süresi";
 "Waiting for phone" = "Telefon bekleniyor";
-"Your phone's battery is low" = "Telefonun pili azaldı";
+"Your phone’s battery is low" = "Telefonun pili azaldı";
 
 
 "Get the app on the phone" = "Uygulamayı telefona kur";
@@ -102,7 +102,7 @@
 "Another phone wants to pair" = "Başka bir telefon eşleşmek istiyor";
 "Device %@" = "Cihaz %@";
 
-"%@'s battery is low" = "%@ cihazının pili azaldı";
+"%@’s battery is low" = "%@ cihazının pili azaldı";
 "Copy code %@" = "%@ kodunu kopyala";
 "Copy notification text" = "Bildirim metnini kopyala";
 "Copy this code to the Mac clipboard" = "Bu kodu Mac panosuna kopyala";
@@ -157,18 +157,18 @@
 
 "Allow USB debugging on the phone." = "Telefonda USB hata ayıklamaya izin ver.";
 "Dismiss" = "Kapat";
-"Mirror this phone's screen" = "Bu telefonun ekranını yansıt";
+"Mirror this phone’s screen" = "Bu telefonun ekranını yansıt";
 "Not installed" = "Kurulu değil";
 "On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle’yi aç ve kodu buraya gir.";
 "Open on phone" = "Telefonda aç";
-"Play the phone's sound on the Mac" = "Telefonun sesini Mac’te çal";
+"Play the phone’s sound on the Mac" = "Telefonun sesini Mac’te çal";
 "Screen mirroring" = "Ekran yansıtma";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Ekran yansıtma için scrcpy gerekli: brew install scrcpy";
 "Screen mirroring stopped unexpectedly." = "Ekran yansıtma beklenmedik şekilde durdu.";
 "Stop mirroring" = "Yansıtmayı durdur";
 "The code did not match. Open a new code on the phone and try again." = "Kod eşleşmedi. Telefonda yeni bir kod açıp tekrar dene.";
 "Try again" = "Tekrar dene";
-"Turn off the phone's screen while mirroring" = "Yansıtırken telefonun ekranını kapat";
+"Turn off the phone’s screen while mirroring" = "Yansıtırken telefonun ekranını kapat";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Telefonda Kablosuz hata ayıklamayı aç ya da telefonu USB kabloyla bağla.";
 "Uses Wireless debugging or a USB cable. Turn Wireless debugging off on the phone when you no longer need it." = "Kablosuz hata ayıklama ya da USB kablo kullanır. İşin bitince telefonda Kablosuz hata ayıklamayı kapat.";
 "Waiting for the Keychain to unlock" = "Anahtar Zinciri’nin açılması bekleniyor";
@@ -196,7 +196,7 @@
 "Open AndroMac on the phone, on the same Wi‑Fi." = "Telefonda AndroMac’i aç, aynı Wi‑Fi’da olsun.";
 "Updates through Homebrew" = "Homebrew ile güncellenir";
 
-"AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac bu klasörde kendini güncelleyemiyor. Uygulamalar klasörüne taşıyıp yeniden dene.";
+"AndroMac can’t update itself in this folder. Move it to Applications and try again." = "AndroMac bu klasörde kendini güncelleyemiyor. Uygulamalar klasörüne taşıyıp yeniden dene.";
 "The download is not signed like this copy of AndroMac." = "İndirilen dosya, bu AndroMac kopyasıyla aynı imzayı taşımıyor.";
 
 "Clear the clipboard history?" = "Pano geçmişi temizlensin mi?";
@@ -272,7 +272,7 @@
 "Allow" = "İzin ver";
 "Allow access" = "Erişime izin ver";
 "AndroMac is in the menu bar" = "AndroMac menü çubuğunda";
-"Answer calls with the Mac's microphone and speakers" = "Aramaları Mac’in mikrofonu ve hoparlörüyle yanıtla";
+"Answer calls with the Mac’s microphone and speakers" = "Aramaları Mac’in mikrofonu ve hoparlörüyle yanıtla";
 "Back" = "Geri";
 "Bluetooth" = "Bluetooth";
 "Calls" = "Aramalar";
@@ -281,30 +281,30 @@
 "Continue" = "Devam";
 "Done" = "Bitti";
 "Finds your phone on Wi-Fi" = "Telefonunu Wi-Fi’da bulur";
-"If macOS can't open the call audio, the call stays on the phone" = "macOS arama sesini açamazsa görüşme telefonda sürer";
+"If macOS can’t open the call audio, the call stays on the phone" = "macOS arama sesini açamazsa görüşme telefonda sürer";
 "Microphone" = "Mikrofon";
 "Not set up" = "Kurulmadı";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Wi-Fi ağında bir kez eşleştir. Telefon sonra kendiliğinden bağlanır.";
 "Paired" = "Eşleştirildi";
 "Ready" = "Hazır";
-"Scan with the phone's camera to download it" = "İndirmek için telefonunun kamerasıyla tara";
-"Scan with the phone's camera, then open the downloaded file" = "Telefonunun kamerasıyla tara, sonra inen dosyayı aç";
-"Show the phone's battery" = "Telefonun pilini göster";
-"Shows your phone's notifications" = "Telefonunun bildirimlerini gösterir";
+"Scan with the phone’s camera to download it" = "İndirmek için telefonunun kamerasıyla tara";
+"Scan with the phone’s camera, then open the downloaded file" = "Telefonunun kamerasıyla tara, sonra inen dosyayı aç";
+"Show the phone’s battery" = "Telefonun pilini göster";
+"Shows your phone’s notifications" = "Telefonunun bildirimlerini gösterir";
 "Skip" = "Atla";
 "Step %lld of %lld" = "Adım %lld/%lld";
 "Sync clipboard" = "Panoyu eşitle";
 "Turn on what you plan to use" = "Kullanmak istediklerine izin ver";
 "Welcome to AndroMac" = "AndroMac’e hoş geldin";
-"You're all set" = "Her şey hazır";
+"You’re all set" = "Her şey hazır";
 "Almost done" = "Az kaldı";
-"Pair your phone from the menu bar when you're ready" = "Hazır olunca telefonunu menü çubuğundan eşleştir";
+"Pair your phone from the menu bar when you’re ready" = "Hazır olunca telefonunu menü çubuğundan eşleştir";
 "Tap the AndroMac notification on your phone." = "Telefonundaki AndroMac bildirimine dokun.";
 
 "%@, %@: %@" = "%@, %@: %@";
 "%@, unread, %@: %@" = "%@, okunmadı, %@: %@";
 "Allow SMS access on your phone" = "Telefonunda SMS erişimine izin ver";
-"Can't reply to this sender" = "Bu gönderene yanıt verilemez";
+"Can’t reply to this sender" = "Bu gönderene yanıt verilemez";
 "Invalid number" = "Geçersiz numara";
 "Messages is off on the phone" = "Telefonda Mesajlar kapalı";
 "New message" = "Yeni mesaj";
@@ -331,7 +331,6 @@
 "Sends when it connects" = "Bağlanınca gönderilir";
 
 "Copied" = "Kopyalandı";
-"Open in window" = "Pencerede aç";
 "Shows the whole text" = "Metnin tamamını gösterir";
 
 "Ringer" = "Zil modu";
@@ -506,8 +505,8 @@
 "Open an App…" = "Uygulama Aç…";
 "Open in a Window" = "Pencerede Aç";
 "Update AndroMac on the phone to open its apps here." = "Uygulamalarını burada açmak için telefondaki AndroMac’i güncelle.";
-"Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "ş, ğ ya da ı gibi harfler telefona gitmiyorsa aç. Telefondaki fiziksel klavye düzeni bu Mac’inkiyle aynı olmalı.";
-"Type with the phone's keyboard layout" = "Telefonun klavye düzeniyle yaz";
+"Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s." = "ş, ğ ya da ı gibi harfler telefona gitmiyorsa aç. Telefondaki fiziksel klavye düzeni bu Mac’inkiyle aynı olmalı.";
+"Type with the phone’s keyboard layout" = "Telefonun klavye düzeniyle yaz";
 
 "Hide" = "Gizle";
 "Show the phone’s Live Activities" = "Telefonun Canlı Etkinliklerini göster";
@@ -612,7 +611,7 @@
 "The phones paired with this Mac, at home and away" = "Bu Mac ile eşleşmiş telefonlar, evde ve uzaktayken";
 "Reach this Mac from anywhere" = "Bu Mac’e her yerden ulaş";
 
-"Your phone's battery, and shortcuts to its pages" = "Telefonunun pili ve sayfalarına kısayollar";
+"Your phone’s battery, and shortcuts to its pages" = "Telefonunun pili ve sayfalarına kısayollar";
 
 "See what’s new" = "Yenilikleri gör";
 "See what’s new and install" = "Yenilikleri gör ve kur";
@@ -704,7 +703,6 @@
 "Add Shortcut…" = "Kestirme Ekle…";
 "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions" = "Telefonda Rahatsız Etmeyin erişimine izin ver: AndroMac → Ayarlar → İzinler";
 "AndroMac may see whether a Focus is on, not which one" = "AndroMac yalnızca bir Odak’ın açık olduğunu görür, hangisi olduğunu değil";
-"Clear everything from %@" = "%@: tümünü temizle";
 "Do Not Disturb" = "Rahatsız Etmeyin";
 "macOS leaves this to a shortcut. Click Add Shortcut in the window that opens" = "macOS bunu yalnızca bir kestirmeye bırakıyor. Açılan pencerede Kestirme Ekle’ye tıkla";
 "Notifications muted" = "Bildirimler sessizde";
@@ -754,7 +752,7 @@
 "Clipboard and files" = "Pano ve dosyalar";
 "Copy on one and paste on the other, or drag files to the menu bar" = "Birinde kopyala öbüründe yapıştır, dosyayı menü çubuğuna sürükle";
 "Read and answer them here, and copy codes with a click" = "Burada oku, yanıtla, doğrulama kodunu tek tıkla kopyala";
-"Answer calls, and use the phone's apps with your mouse and keyboard" = "Aramaları yanıtla, telefondaki uygulamaları fare ve klavyenle kullan";
+"Answer calls, and use the phone’s apps with your mouse and keyboard" = "Aramaları yanıtla, telefondaki uygulamaları fare ve klavyenle kullan";
 "Notifications, files, calls and apps from your phone, on your Mac" = "Telefonunun bildirimleri, dosyaları, aramaları ve uygulamaları Mac’inde";
 
 "Accept files automatically" = "Dosyaları otomatik kabul et";
@@ -849,7 +847,7 @@
 "display" = "ekran";
 "find" = "bul";
 "Get Phone Battery" = "Telefonun pilini al";
-"Gets the Android phone's battery level in percent, and whether it is charging." = "Android telefonun pil yüzdesini ve şarj olup olmadığını verir.";
+"Gets the Android phone’s battery level in percent, and whether it is charging." = "Android telefonun pil yüzdesini ve şarj olup olmadığını verir.";
 "launch" = "başlat";
 "link" = "bağlantı";
 "locate" = "konum";
@@ -858,11 +856,11 @@
 "mirror" = "yansıt";
 "Open Phone App" = "Telefon uygulamasını aç";
 "Opens an app that is installed on the Android phone in its own window on this Mac." = "Android telefonda yüklü bir uygulamayı bu Mac’te kendi penceresinde açar.";
-"Opens the Android phone's screen in a window on this Mac, to see and control it." = "Android telefonun ekranını görüp kullanman için bu Mac’te bir pencerede açar.";
+"Opens the Android phone’s screen in a window on this Mac, to see and control it." = "Android telefonun ekranını görüp kullanman için bu Mac’te bir pencerede açar.";
 "Phone App" = "Telefon uygulaması";
 "Phone Screen" = "Telefon ekranı";
 "power" = "güç";
-"Puts a text or a link on the Android phone's clipboard, ready to paste there." = "Bir metni ya da bağlantıyı Android telefonun panosuna koyar; orada yapıştırabilirsin.";
+"Puts a text or a link on the Android phone’s clipboard, ready to paste there." = "Bir metni ya da bağlantıyı Android telefonun panosuna koyar; orada yapıştırabilirsin.";
 "Send Text to Phone" = "Telefona metin gönder";
 "Show Phone Screen" = "Telefon ekranını göster";
 "Text" = "Metin";
@@ -902,7 +900,7 @@
 "Thanks to iroh" = "iroh’a teşekkürler";
 "The keys are only on this Mac and the phone. A phone that is not paired is turned away." = "Anahtarlar yalnızca bu Mac’te ve telefonda. Eşleşmemiş telefon geri çevrilir.";
 "The open source project that makes this connection" = "Bu bağlantıyı kuran açık kaynak proje";
-"The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh." = "İki cihaz önce birbirine doğrudan ulaşmayı dener. Yol yoksa şifreli veri iroh’un bir sunucusundan geçer.";
+"The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "İki cihaz önce birbirine doğrudan ulaşmayı dener. Yol yoksa şifreli veri iroh’un bir sunucusundan geçer.";
 "Website" = "Web sitesi";
 "What that server sees" = "O sunucu ne görür";
 "You can change them later in Settings" = "Sonradan Ayarlar’dan değiştirebilirsin";
@@ -912,7 +910,6 @@
 "%@%@" = "%@%@";
 "Last seen" = "Son görülme";
 
-"Apps used last" = "Son kullanılan uygulamalar";
 "Clear and Move Files to Trash" = "Temizle ve Dosyaları Çöp Sepeti’ne Taşı";
 "Clear List" = "Listeyi Temizle";
 "Clear the list of files?" = "Dosya listesi temizlensin mi?";

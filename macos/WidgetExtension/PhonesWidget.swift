@@ -20,7 +20,7 @@ struct PhonesWidget: Widget {
                 .widgetURL(PhoneSnapshot.Page.phone.url)
         }
         .configurationDisplayName("Phone Battery")
-        .description("Your phone's battery, and shortcuts to its pages")
+        .description("Your phone’s battery, and shortcuts to its pages")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

@@ -304,7 +304,7 @@ final class Updater: ObservableObject {
         guard path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/")
                 || !FileManager.default.isWritableFile(atPath: bundle.deletingLastPathComponent().path)
         else { return nil }
-        return String(localized: "AndroMac can't update itself in this folder. Move it to Applications and try again.")
+        return String(localized: "AndroMac can’t update itself in this folder. Move it to Applications and try again.")
     }
 
     /// True, with the reason in `phase` and the update window back up, when this copy cannot

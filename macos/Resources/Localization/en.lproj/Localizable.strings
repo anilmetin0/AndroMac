@@ -10,7 +10,7 @@
 "%@ wants to send you a file" = "%@ wants to send you a file";
 "%@ · Currently %@" = "%@ · Currently %@";
 "%@%@" = "%@%@";
-"%@'s battery is low" = "%@'s battery is low";
+"%@’s battery is low" = "%@’s battery is low";
 "%@, %@: %@" = "%@, %@: %@";
 "%@, unread, %@: %@" = "%@, unread, %@: %@";
 "%lld" = "%lld";
@@ -71,7 +71,7 @@
 "Android Emulator" = "Android Emulator";
 "AndroMac" = "AndroMac";
 "AndroMac %@ is available" = "AndroMac %@ is available";
-"AndroMac can't update itself in this folder. Move it to Applications and try again." = "AndroMac can't update itself in this folder. Move it to Applications and try again.";
+"AndroMac can’t update itself in this folder. Move it to Applications and try again." = "AndroMac can’t update itself in this folder. Move it to Applications and try again.";
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable.";
 "AndroMac Help" = "AndroMac Help";
 "AndroMac is in the menu bar" = "AndroMac is in the menu bar";
@@ -82,8 +82,8 @@
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
-"Answer calls with the Mac's microphone and speakers" = "Answer calls with the Mac's microphone and speakers";
-"Answer calls, and use the phone's apps with your mouse and keyboard" = "Answer calls, and use the phone's apps with your mouse and keyboard";
+"Answer calls with the Mac’s microphone and speakers" = "Answer calls with the Mac’s microphone and speakers";
+"Answer calls, and use the phone’s apps with your mouse and keyboard" = "Answer calls, and use the phone’s apps with your mouse and keyboard";
 "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth" = "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth";
 "App" = "App";
 "App icon" = "App icon";
@@ -96,7 +96,7 @@
 "Applies after restarting AndroMac." = "Applies after restarting AndroMac.";
 "Apps" = "Apps";
 "Apps appear here after their first notification." = "Apps appear here after their first notification.";
-"Apps used last" = "Apps used last";
+"Recent apps" = "Recent apps";
 "ask for Touch ID less often" = "ask for Touch ID less often";
 "Ask for Touch ID or password" = "Ask for Touch ID or password";
 "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself." = "At home, on the same Wi-Fi. The phone learns this Mac’s VPN address by itself.";
@@ -128,8 +128,8 @@
 "Calls go through your phone over Bluetooth" = "Calls go through your phone over Bluetooth";
 "Calls on this Mac" = "Calls on this Mac";
 "Calls on your Mac" = "Calls on your Mac";
-"Can't connect" = "Can't connect";
-"Can't reply to this sender" = "Can't reply to this sender";
+"Can’t connect" = "Can’t connect";
+"Can’t reply to this sender" = "Can’t reply to this sender";
 "Cancel" = "Cancel";
 "charge" = "charge";
 "Charge cycles" = "Charge cycles";
@@ -277,7 +277,7 @@
 "Get Tailscale…" = "Get Tailscale…";
 "Get the app on the phone" = "Get the app on the phone";
 "Get the phone’s clipboard when opening the panel" = "Get the phone’s clipboard when opening the panel";
-"Gets the Android phone's battery level in percent, and whether it is charging." = "Gets the Android phone's battery level in percent, and whether it is charging.";
+"Gets the Android phone’s battery level in percent, and whether it is charging." = "Gets the Android phone’s battery level in percent, and whether it is charging.";
 "Getting ready…" = "Getting ready…";
 "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app." = "Gmail’s notifications come as Gmail, in a group of their own. macOS asks you once for each app.";
 "Goes to Notification Center without a banner or a sound" = "Goes to Notification Center without a banner or a sound";
@@ -295,7 +295,7 @@
 "How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
 "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again." = "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
-"If macOS can't open the call audio, the call stays on the phone" = "If macOS can't open the call audio, the call stays on the phone";
+"If macOS can’t open the call audio, the call stays on the phone" = "If macOS can’t open the call audio, the call stays on the phone";
 "If the VPN does not connect" = "If the VPN does not connect";
 "in %lld min" = "in %lld min";
 "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default." = "In Tailscale’s settings on this Mac, “Allow incoming connections” must be on. It is on by default.";
@@ -362,7 +362,7 @@
 "Metrics" = "Metrics";
 "Microphone" = "Microphone";
 "mirror" = "mirror";
-"Mirror this phone's screen" = "Mirror this phone's screen";
+"Mirror this phone’s screen" = "Mirror this phone’s screen";
 "Missed" = "Missed";
 "Mode" = "Mode";
 "Model" = "Model";
@@ -479,7 +479,7 @@
 "Open clipboard history" = "Open clipboard history";
 "Open here" = "Open here";
 "Open in a Window" = "Open in a Window";
-"Open in window" = "Open in window";
+"Open in a Window" = "Open in a Window";
 "Open its settings" = "Open its settings";
 "Open link" = "Open link";
 "Open links shared from the phone" = "Open links shared from the phone";
@@ -499,7 +499,7 @@
 "open your phone’s screen" = "open your phone’s screen";
 "Opening AndroMac…" = "Opening AndroMac…";
 "Opens an app that is installed on the Android phone in its own window on this Mac." = "Opens an app that is installed on the Android phone in its own window on this Mac.";
-"Opens the Android phone's screen in a window on this Mac, to see and control it." = "Opens the Android phone's screen in a window on this Mac, to see and control it.";
+"Opens the Android phone’s screen in a window on this Mac, to see and control it." = "Opens the Android phone’s screen in a window on this Mac, to see and control it.";
 "Opens the folder files from the phone are saved to" = "Opens the folder files from the phone are saved to";
 "Options" = "Options";
 "Options menu" = "Options menu";
@@ -514,7 +514,7 @@
 "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone." = "Pair only if you are adding a phone and the code matches. A reinstalled app arrives as a new phone.";
 "Pair with %@?" = "Pair with %@?";
 "Pair with this phone?" = "Pair with this phone?";
-"Pair your phone from the menu bar when you're ready" = "Pair your phone from the menu bar when you're ready";
+"Pair your phone from the menu bar when you’re ready" = "Pair your phone from the menu bar when you’re ready";
 "Paired" = "Paired";
 "Paired phones can change this Mac’s volume, turn its display off and lock it." = "Paired phones can change this Mac’s volume, turn its display off and lock it.";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use.";
@@ -548,7 +548,7 @@
 "Pink" = "Pink";
 "Play" = "Play";
 "Play notification sounds" = "Play notification sounds";
-"Play the phone's sound on the Mac" = "Play the phone's sound on the Mac";
+"Play the phone’s sound on the Mac" = "Play the phone’s sound on the Mac";
 "Play the phone’s sound here" = "Play the phone’s sound here";
 "Player Action" = "Player Action";
 "Plays, pauses or skips what the Android phone plays." = "Plays, pauses or skips what the Android phone plays.";
@@ -562,7 +562,7 @@
 "Purple" = "Purple";
 "Put both devices on the same Wi-Fi network" = "Put both devices on the same Wi-Fi network";
 "Put your own sounds in the Sounds folder of your Library." = "Put your own sounds in the Sounds folder of your Library.";
-"Puts a text or a link on the Android phone's clipboard, ready to paste there." = "Puts a text or a link on the Android phone's clipboard, ready to paste there.";
+"Puts a text or a link on the Android phone’s clipboard, ready to paste there." = "Puts a text or a link on the Android phone’s clipboard, ready to paste there.";
 "QR code to pair the phone" = "QR code to pair the phone";
 "Quality" = "Quality";
 "quiet" = "quiet";
@@ -609,8 +609,8 @@
 "Save" = "Save";
 "Save files to" = "Save files to";
 "Save the report" = "Save the report";
-"Scan with the phone's camera to download it" = "Scan with the phone's camera to download it";
-"Scan with the phone's camera, then open the downloaded file" = "Scan with the phone's camera, then open the downloaded file";
+"Scan with the phone’s camera to download it" = "Scan with the phone’s camera to download it";
+"Scan with the phone’s camera, then open the downloaded file" = "Scan with the phone’s camera, then open the downloaded file";
 "Screen" = "Screen";
 "Screen & control" = "Screen & control";
 "Screen mirroring" = "Screen mirroring";
@@ -669,14 +669,14 @@
 "Show phone battery in the menu bar" = "Show phone battery in the menu bar";
 "Show phone notifications" = "Show phone notifications";
 "Show Phone Screen" = "Show Phone Screen";
-"Show the phone's battery" = "Show the phone's battery";
+"Show the phone’s battery" = "Show the phone’s battery";
 "Show the phone’s Live Activities" = "Show the phone’s Live Activities";
 "Show the picture" = "Show the picture";
 "Show them in the menu bar" = "Show them in the menu bar";
 "Show what’s playing on the phone" = "Show what’s playing on the phone";
 "Shows the whole notification" = "Shows the whole notification";
 "Shows the whole text" = "Shows the whole text";
-"Shows your phone's notifications" = "Shows your phone's notifications";
+"Shows your phone’s notifications" = "Shows your phone’s notifications";
 "Silence alerts while using the phone" = "Silence alerts while using the phone";
 "Silence the phone during calls on this Mac" = "Silence the phone during calls on this Mac";
 "Silent" = "Silent";
@@ -706,7 +706,7 @@
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
 "Talk on the phone’s calls through this Mac" = "Talk on the phone’s calls through this Mac";
 "Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
-"Tap \"Pair\" on the phone" = "Tap \"Pair\" on the phone";
+"Tap Pair on the phone" = "Tap Pair on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Temperature" = "Temperature";
 "Text" = "Text";
@@ -754,7 +754,7 @@
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
 "The text or link to send, exactly as it should be pasted" = "The text or link to send, exactly as it should be pasted";
 "The trackpad and keyboard do not work until macOS allows this" = "The trackpad and keyboard do not work until macOS allows this";
-"The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh.";
+"The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
 "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.";
 "They go out when the phone connects." = "They go out when the phone connects.";
 "This app’s notifications stay on the phone" = "This app’s notifications stay on the phone";
@@ -765,7 +765,7 @@
 "This Mac is visible on the network" = "This Mac is visible on the network";
 "This Mac runs an older AndroMac than the phone" = "This Mac runs an older AndroMac than the phone";
 "This Mac turns it on there" = "This Mac turns it on there";
-"This Mac's address" = "This Mac's address";
+"This Mac’s address" = "This Mac’s address";
 "This Mac: %@" = "This Mac: %@";
 "This notification is no longer available on the connected phone." = "This notification is no longer available on the connected phone.";
 "This phone does not support Bluetooth call control" = "This phone does not support Bluetooth call control";
@@ -791,7 +791,7 @@
 "Turn it on here or on the phone, and the other follows" = "Turn it on here or on the phone, and the other follows";
 "Turn Off" = "Turn Off";
 "Turn Off Notifications" = "Turn Off Notifications";
-"Turn off the phone's screen while mirroring" = "Turn off the phone's screen while mirroring";
+"Turn off the phone’s screen while mirroring" = "Turn off the phone’s screen while mirroring";
 "Turn On" = "Turn On";
 "Turn on a VPN on this Mac and the phone" = "Turn on a VPN on this Mac and the phone";
 "Turn on Bluetooth on your Mac, then try again." = "Turn on Bluetooth on your Mac, then try again.";
@@ -800,10 +800,10 @@
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time." = "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.";
-"Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone's physical keyboard layout must match this Mac's.";
+"Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s.";
 "Two columns" = "Two columns";
 "Two columns put the notifications beside the phone." = "Two columns put the notifications beside the phone.";
-"Type with the phone's keyboard layout" = "Type with the phone's keyboard layout";
+"Type with the phone’s keyboard layout" = "Type with the phone’s keyboard layout";
 "unknown" = "unknown";
 "Unlock it less often…" = "Unlock it less often…";
 "Unlock your phone. It opens here by itself." = "Unlock your phone. It opens here by itself.";
@@ -862,13 +862,13 @@
 "Yesterday" = "Yesterday";
 "You can change them later in Settings" = "You can change them later in Settings";
 "You see that something came. What it says stays on the phone" = "You see that something came. What it says stays on the phone";
-"You're all set" = "You're all set";
+"You’re all set" = "You’re all set";
 "You, %@: %@" = "You, %@: %@";
 "Your choices" = "Your choices";
 "Your password or Touch ID" = "Your password or Touch ID";
 "Your phone stayed locked. Unlock it and try again." = "Your phone stayed locked. Unlock it and try again.";
-"Your phone's battery is low" = "Your phone's battery is low";
-"Your phone's battery, and shortcuts to its pages" = "Your phone's battery, and shortcuts to its pages";
+"Your phone’s battery is low" = "Your phone’s battery is low";
+"Your phone’s battery, and shortcuts to its pages" = "Your phone’s battery, and shortcuts to its pages";
 "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.";
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.";
 "⌥B or right click" = "⌥B or right click";

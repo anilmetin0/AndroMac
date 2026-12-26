@@ -63,13 +63,13 @@
     <string name="help_section_state">Current state</string>
     <string name="help_section_how">How it works</string>
     <string name="help_mac_missing">Mac not found</string>
-    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for \"Local Network\" permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
+    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for “Local Network” permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
     <string name="help_link_drops">Connection keeps dropping</string>
     <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• Xiaomi, Redmi or POCO: turn on Autostart in the phone’s settings for AndroMac.\n• If your router has a setting called “AP isolation”, turn it off.</string>
     <string name="help_notifications_missing">Notifications are missing</string>
     <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Nothing in App notifications.\n• Silent notifications are not sent by default.</string>
-    <string name="help_notification_access">Notification access is greyed out</string>
-    <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (\"unavailable for your security\"). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
+    <string name="help_notification_access">Notification access is grayed out</string>
+    <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (“unavailable for your security”). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
     <string name="help_how_it_works">The phone and the Mac connect directly over your Wi-Fi. Away from home they can connect over the internet if you turn that on, or over your own VPN, such as Tailscale.\n\nWhen you pair, both screens show a six-digit code. If the codes match, the phone is talking to your Mac. The phone remembers that Mac and warns you if another device answers in its place.\n\nEverything they send each other is encrypted, and only the two of them can read it.</string>
 
     <!-- header -->
@@ -91,13 +91,13 @@
 
     <!-- setup -->
     <string name="setup_notif_title">Notification access</string>
-    <string name="setup_notif_note">Mirrors notifications to your Mac. If it is greyed out: App info → ⋮ → Allow restricted settings</string>
+    <string name="setup_notif_note">Mirrors notifications to your Mac. If it is grayed out: App info → ⋮ → Allow restricted settings</string>
     <string name="setup_local_network_title">Local network access</string>
     <string name="setup_local_network_note">Finds and reaches your Mac. Android lists it under Nearby devices</string>
     <string name="setup_post_notif_title">AndroMac notifications</string>
     <string name="setup_post_notif_note">For the connection status, files and the Mac’s clipboard</string>
-    <string name="setup_greyed_title">Is the switch greyed out?</string>
-    <string name="setup_greyed_body">Android locks it for apps installed from a file. Tap the grey switch once and close the message. Then, in App info, tap ⋮ at the top right and choose “Allow restricted settings”. No ⋮ there? Open Settings → Apps → AndroMac yourself. Come back and tap Allow again.</string>
+    <string name="setup_greyed_title">Is the switch grayed out?</string>
+    <string name="setup_greyed_body">Android locks it for apps installed from a file. Tap the gray switch once and close the message. Then, in App info, tap ⋮ at the top right and choose “Allow restricted settings”. No ⋮ there? Open Settings → Apps → AndroMac yourself. Come back and tap Allow again.</string>
     <string name="setup_greyed_open">Open App info</string>
     <string name="setup_codes_title">Codes in notifications</string>
     <string name="setup_codes_note">Android hides sign-in codes until you link your Mac as a device. Works once the Mac is paired over Bluetooth</string>
@@ -196,7 +196,7 @@
     <string name="help_away_steps">At home, turn on Settings → Phones → Reach this Mac from anywhere on the Mac and let the phone connect once. After that it finds the Mac on mobile data or another Wi-Fi. If you use your own VPN instead and the phone cannot connect, copy the Mac’s VPN address from Mac Settings → Phones → Away from home and enter it in Settings → Advanced → Mac’s address.</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_media_note">Songs from this phone on the Mac, and the Mac’s in this phone’s player</string>
-    <string name="settings_live">Live activities</string>
+    <string name="settings_live">Live Activities</string>
     <string name="settings_live_note">Timers, recordings, routes, workouts and deliveries</string>
     <string name="settings_battery_note">On the Mac</string>
     <string name="settings_setup_note">Review setup and permissions</string>
@@ -254,7 +254,7 @@
     <string name="update_failed_network">The download stopped. Check the connection.</string>
     <string name="update_failed_checksum">The downloaded file is not the same as the published one.</string>
     <string name="update_failed_no_asset">This release has no Android download.</string>
-    <string name="update_failed_cancelled">Install cancelled.</string>
+    <string name="update_failed_cancelled">Install canceled.</string>
     <string name="update_failed_conflict">This build cannot replace the installed app. Install it from the release page.</string>
     <string name="update_failed_storage">Not enough storage to install.</string>
     <string name="update_failed_install">Android could not install the update.</string>
@@ -330,7 +330,7 @@
     <string name="notif_title">Notifications</string>
     <string name="notif_section_apps">Apps</string>
     <string name="notif_section_which">Which notifications</string>
-    <string name="notif_always_filtered">Permanent notifications are not sent, except live activities.</string>
+    <string name="notif_always_filtered">Ongoing notifications are not sent, except Live Activities.</string>
     <string name="sync_silent">Silent notifications</string>
     <string name="silent_note">Low priority, no sound or banner</string>
     <string name="only_when_locked">Only while the phone is locked</string>
@@ -350,7 +350,7 @@
     <string name="copy_watcher_label">AndroMac</string>
     <string name="copy_watcher_description">Lets AndroMac work without you opening it: what you copy reaches your Mac right away, and the Mac can ask for the clipboard. It only notices a tap on Copy or the Copied message, then reads the clipboard once. Screen content is never read.</string>
     <string name="clip_auto_send">Send copies automatically</string>
-    <string name="clip_auto_send_on">On, copies go to your Mac right away</string>
+    <string name="clip_auto_send_on">On. Copies go to your Mac right away</string>
     <string name="clip_auto_send_off">Off. Turn on AndroMac in Accessibility</string>
     <string name="copy_watcher_stuck_title">Copies are not sent automatically</string>
     <string name="copy_watcher_stuck_body">Android stopped AndroMac in Accessibility. Turn it off and on again there</string>
@@ -446,7 +446,7 @@
     <string name="screen_setup_scan">Scan the code on the Mac</string>
     <string name="screen_setup_scan_note">In Wireless debugging, tap “Pair device with QR code” and point the phone at the Mac</string>
     <string name="screen_setup_after">The screen then opens on the Mac by itself. If you do not use it for a week, the phone asks for the code again.</string>
-    <string name="screen_setup_samsung">Is the switch grey? Turn off Auto Blocker in Settings → Security and privacy while you do this.</string>
+    <string name="screen_setup_samsung">Is the switch gray? Turn off Auto Blocker in Settings → Security and privacy while you do this.</string>
     <string name="clip_sent">Sent to your Mac</string>
     <string name="clip_sent_from_clipboard">Clipboard sent to your Mac</string>
     <string name="clip_pasted">Copied to the clipboard</string>
@@ -598,7 +598,7 @@
     <string name="away_how_keys">Encrypted from end to end</string>
     <string name="away_how_keys_note">The keys are only on this phone and your Mac. The Mac turns away any phone that is not paired.</string>
     <string name="away_how_path">Directly when it can</string>
-    <string name="away_how_path_note">The two devices look for a direct way to each other. If there is none, the encrypted data passes through a server of iroh.</string>
+    <string name="away_how_path_note">The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.</string>
     <string name="away_how_server">What that server sees</string>
     <string name="away_how_server_note">Both internet addresses, and when and how much is sent. Never the content.</string>
     <string name="away_how_thanks">Thanks to iroh</string>
@@ -619,7 +619,7 @@
     <string name="away_help">If the VPN does not connect</string>
     <string name="control_lock">Lock Mac</string>
     <string name="away_help_mac">On the Mac</string>
-    <string name="away_help_mac_note">Allow incoming connections must be on in Tailscale’s settings. It is on by default.</string>
+    <string name="away_help_mac_note">“Allow incoming connections” must be on in Tailscale’s settings. It is on by default.</string>
     <string name="away_help_split">On the phone</string>
     <string name="away_help_split_note">AndroMac must not be selected under Tailscale → App-based split tunneling</string>
     <string name="away_help_expiry">Before a long trip</string>

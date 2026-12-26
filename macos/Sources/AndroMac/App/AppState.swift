@@ -600,7 +600,7 @@ final class AppState: ObservableObject {
             return Store.shared.isPaired
                 ? String(localized: "Waiting for phone") : String(localized: "Not paired")
         case .connected: return String(localized: "Connected")
-        case .failed: return String(localized: "Can't connect")
+        case .failed: return String(localized: "Can’t connect")
         }
     }
 

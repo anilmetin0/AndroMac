@@ -272,8 +272,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     /// warning quietly overwrite the first one's.
     func showLowBattery(level: Int, phone: String, peer: String) {
         let content = UNMutableNotificationContent()
-        content.title = AppState.displayName(phone).map { String(localized: "\($0)'s battery is low") }
-            ?? String(localized: "Your phone's battery is low")
+        content.title = AppState.displayName(phone).map { String(localized: "\($0)’s battery is low") }
+            ?? String(localized: "Your phone’s battery is low")
         content.body = String(localized: "\(level)% — plug in the charger")
         content.sound = .default
         center.add(

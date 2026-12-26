@@ -147,7 +147,7 @@ struct OnboardingView: View {
         FeatureTour(features: [
             Feature(symbol: "bell.badge.fill", tint: .red, title: "Notifications", text: "Read and answer them here, and copy codes with a click", scene: .banner),
             Feature(symbol: "doc.on.clipboard.fill", tint: .blue, title: "Clipboard and files", text: "Copy on one and paste on the other, or drag files to the menu bar", way: .both),
-            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "Answer calls, and use the phone's apps with your mouse and keyboard", scene: .call),
+            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "Answer calls, and use the phone’s apps with your mouse and keyboard", scene: .call),
         ])
         .frame(maxWidth: 376)
     }
@@ -199,19 +199,19 @@ struct OnboardingView: View {
         case .choices: return "Your choices"
         case .pair: return "Connect your phone"
         case .calls: return "Calls on your Mac"
-        case .done: return hasPhone ? "You're all set" : "Almost done"
+        case .done: return hasPhone ? "You’re all set" : "Almost done"
         }
     }
 
     private var subtitle: LocalizedStringKey {
         switch step {
         case .welcome: return "Notifications, files, calls and apps from your phone, on your Mac"
-        case .install: return "Scan with the phone's camera, then open the downloaded file"
+        case .install: return "Scan with the phone’s camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
         case .choices: return "You can change them later in Settings"
         case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."
-        case .calls: return "Answer calls with the Mac's microphone and speakers"
-        case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you're ready"
+        case .calls: return "Answer calls with the Mac’s microphone and speakers"
+        case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you’re ready"
         }
     }
 

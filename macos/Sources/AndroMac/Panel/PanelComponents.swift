@@ -625,7 +625,7 @@ struct PhoneAppCode: View {
             QRCode(Release.phoneAppURL, maxSize: 96)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {
                 Text("Get the app on the phone").font(Theme.Font.body.weight(.medium))
-                Text("Scan with the phone's camera to download it")
+                Text("Scan with the phone’s camera to download it")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
             }
@@ -669,7 +669,7 @@ struct PairSteps: View {
             )
             OnboardingStep(
                 number: 3,
-                title: String(localized: "Tap \"Pair\" on the phone"),
+                title: String(localized: "Tap Pair on the phone"),
                 detail: detail,
                 // Once it is done the phone itself takes the place of these steps.
                 done: false

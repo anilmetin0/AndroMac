@@ -156,7 +156,7 @@ private struct PhoneCommands: View {
             }
             Divider()
             let mirroring = mirror.isMirroring(live.id), sound = mirror.isPlayingSound(of: live.id)
-            Button(mirroring ? "Stop mirroring" : "Mirror this phone's screen",
+            Button(mirroring ? "Stop mirroring" : "Mirror this phone’s screen",
                    systemImage: mirroring ? "stop.circle" : "rectangle.on.rectangle") {
                 mirror.toggle(deviceID: live.id, host: live.host, title: live.name, fromMenu: true)
             }

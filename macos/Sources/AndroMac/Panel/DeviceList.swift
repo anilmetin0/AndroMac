@@ -435,7 +435,7 @@ struct DeviceCard: View {
 
     private var mirrorButton: some View {
         let running = mirror.isMirroring(device.id)
-        let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen")
+        let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone’s screen")
         return ActionCircle(symbol: running ? "rectangle.on.rectangle.slash" : "rectangle.on.rectangle",
                             help: label, name: String(localized: "Screen"), active: running) {
             mirror.toggle(deviceID: device.id, host: live?.host, title: title)
@@ -443,7 +443,7 @@ struct DeviceCard: View {
         .disabled(mirror.phase(device.id).busy)
         // A right click reaches the module's settings, as Control Center's tiles do.
         .contextMenu {
-            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone's screen"),
+            Button(running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone’s screen"),
                    systemImage: running ? "stop.circle" : "rectangle.on.rectangle") {
                 mirror.toggle(deviceID: device.id, host: live?.host, title: title)
             }
