@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -52,7 +51,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -63,6 +61,7 @@ import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
 import dev.andromac.feature.Updater
 import dev.andromac.ui.HomeActivity
+import dev.andromac.ui.components.Logo
 import dev.andromac.ui.components.Feature
 import dev.andromac.ui.components.FeatureTour
 import dev.andromac.ui.components.GroupCard
@@ -204,11 +203,7 @@ class OnboardingActivity : ComponentActivity() {
             verticalArrangement = if (s == Step.WELCOME) Arrangement.Center else Arrangement.Top,
         ) {
             if (s == Step.WELCOME) {
-                // The app's own icon, masked to the launcher's shape (an adaptive icon has no Compose painter).
-                AndroidView(
-                    factory = { ImageView(it).apply { setImageResource(R.mipmap.ic_launcher) } },
-                    modifier = Modifier.padding(bottom = AndroMacSpacing.l).size(AndroMacSize.mark),
-                )
+                Logo(Modifier.padding(bottom = AndroMacSpacing.xl), height = 44.dp)
             }
             Text(
                 stringResource(s.titleRes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,

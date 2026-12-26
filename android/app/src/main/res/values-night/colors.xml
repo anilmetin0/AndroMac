@@ -17,4 +17,7 @@
 
     <!-- The widget's buttons -->
     <color name="am_widget_action">#FF2B3240</color>
+
+    <!-- The logo's lines and letters; its phone is always mint -->
+    <color name="am_logo">#FFFFFFFF</color>
 </resources>
