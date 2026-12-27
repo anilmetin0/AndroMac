@@ -9,7 +9,7 @@ cask "andromac@beta" do
   version :latest
   sha256 :no_check
 
-  url "https://github.com/anilmetin0/AndroMac/releases/download/beta/AndroMac-beta-macOS.dmg"
+  url "https://github.com/anilmetin0/AndroMac/releases/download/beta/AndroMac-beta-macOS-arm64.dmg"
   name "AndroMac Beta"
   desc "Beta build of AndroMac, the Android phone companion"
   homepage "https://andromac.dev/"

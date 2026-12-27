@@ -31,13 +31,13 @@ release job, on one of two channels.
 
 | | Stable | Beta |
 |---|---|---|
-| When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other push to `main` |
+| When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other app-changing push to `main` |
 | Tag | `v<VERSION>` | `beta`, moved to every new build |
 | Title | `AndroMac <VERSION>` | `AndroMac <VERSION> Beta <build>` |
 | Marked | Latest | Pre-release, never latest |
-| Assets | `AndroMac-<VERSION>-macOS.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same three, with `beta` for the version |
+| Assets | `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same three, with `beta` for the version |
 | Notes | The downloads, the `## <VERSION>` section of both changelogs, then every feature and fix since the previous version, folded | The downloads, then every feature and fix since `v<VERSION>` |
-| Kept | Forever | Only the newest; a stable release refreshes it with its own build |
+| Kept | Forever | Only the newest |
 
 Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
 whose commit subject contains `[stable]`, re-publishes it from that commit and moves the
@@ -48,9 +48,8 @@ tested, so raising `VERSION` is the decision to ship it. `/releases/latest`, Obt
 settings, the Homebrew cask and the apps' stable channel all see it at once. The apps with
 **Beta versions** on (Settings → Updates) follow every push.
 
-There is one beta release, re-created on every push, and its file names never change, so
-the `andromac@beta` cask has a single URL. A stable release refreshes it with the same build
-under the beta names: the beta is always the newest build there is. The cask declares no
+There is one beta release, re-created on every app change, and its file names never change, so
+the `andromac@beta` cask has a single URL. A stable release leaves the beta as the last actual beta. The cask declares no
 version (`version :latest`); the app it installs follows the beta channel and updates itself.
 
 Up to 1.12.0 these builds were called nightly (`nightly`, `andromac@nightly`). The old apps find a prerelease
@@ -89,8 +88,8 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
    `gh workflow run build.yml -f channel=stable`. Until then every push needs `[beta]` too.
 5. Watch the run with `gh run watch`, then check the release page. A newer push to `main` waits until it
    has finished.
-6. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Until then
-   Homebrew installs the version before.
+6. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Cask-only commits
+   run checks without creating another beta release. Until then Homebrew installs the version before.
 
 To rebuild a stable release in place, for example after a broken asset, put `[stable]` in the
 subject of the pushed commit, or run the workflow on `main` from the Actions tab with channel
@@ -99,7 +98,7 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
 ## Homebrew and Obtainium
 
 - `Casks/andromac.rb` carries the version and downloads
-  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS.dmg`. `scripts/pin-cask.sh` moves it to a
+  `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS-arm64.dmg`. `scripts/pin-cask.sh` moves it to a
   version that is out, with the checksum from the release's `SHA256SUMS.txt`, after checking it against
   the DMG the release serves. So it never names a file that is not there, and never installs one
   unverified; CI fails otherwise. `andromac@beta` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
@@ -116,11 +115,11 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
   the secrets the APK is signed with a debug key
   that changes every run, and Android refuses to upgrade an installation signed with a
   different key.
-- macOS: `AndroMac-<VERSION>-macOS.dmg` is signed with the Developer ID and notarized by Apple. It needs
+- macOS: `AndroMac-<VERSION>-macOS-arm64.dmg` is signed with the Developer ID and notarized by Apple. It needs
   the `DEVELOPER_ID_*` and `NOTARY_*` secrets, set by `scripts/setup-notarization.sh` (`--check` only tests
   the files). A refused notarization stops the release, with Apple's log in the run.
 
-  Up to 1.12.0 the image was called `-macOS-arm64.dmg` and signed with a self-signed certificate, and the
+  Up to 1.12.0 the image used the same name but was signed with a self-signed certificate, and the
   updater of those versions installs nothing else. It opens the release page instead, so their users
   download 2.0.0 once by hand or with Homebrew.
 
