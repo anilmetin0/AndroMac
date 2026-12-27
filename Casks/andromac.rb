@@ -8,8 +8,8 @@
 #   brew trust anilmetin0/andromac
 #   brew install --cask andromac
 cask "andromac" do
-  version "1.12.0"
-  sha256 "9aae5da6776d15264392d7ef9cfd08c3f832301040e40da76747d07f7477b0c3"
+  version "2.0.0"
+  sha256 "fbdedb14801bacdca90d9afc1071a44344bd6f070d11900fce67632908a7534c"
 
   url "https://github.com/anilmetin0/AndroMac/releases/download/v#{version}/AndroMac-#{version}-macOS-arm64.dmg"
   name "AndroMac"
