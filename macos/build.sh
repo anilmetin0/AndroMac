@@ -121,6 +121,8 @@ xcrun appintentsnltrainingprocessor --infoplist-path "$PLIST" --temp-dir-path bu
     --archive-ssu-assets > build/intents.log 2>&1 || { cat build/intents.log >&2; exit 1; }
 # Turns Do Not Disturb on or off (DoNotDisturb.swift). Signed with `shortcuts sign --mode anyone`.
 [[ -n "$STORE" ]] || cp "Resources/AndroMac Focus.shortcut" "$APP/Contents/Resources/"
+# What runs on the phone while a call is on the Mac (CallVoice.swift).
+if [[ -z "$STORE" ]]; then scripts/build-call-line.sh --check; cp Resources/call-line.jar "$APP/Contents/Resources/"; fi
 
 # Share extensions are native XPC executables; Foundation supplies their entry point.
 EXTENSION="$APP/Contents/PlugIns/AndroMacShare.appex"

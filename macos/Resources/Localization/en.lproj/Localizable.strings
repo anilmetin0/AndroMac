@@ -156,8 +156,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"Clipboard" = "Clipboard";
 "clipboard" = "clipboard";
+"Clipboard" = "Clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -333,8 +333,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -358,8 +358,8 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"media" = "media";
 "Media" = "Media";
+"media" = "media";
 "Menu bar panel" = "Menu bar panel";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -378,8 +378,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"Mute" = "Mute";
 "mute" = "mute";
+"Mute" = "Mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -690,8 +690,8 @@
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
 "song" = "song";
-"sound" = "sound";
 "Sound" = "Sound";
+"sound" = "sound";
 "Sound Settings…" = "Sound Settings…";
 "Speaker" = "Speaker";
 "Speaker and mute" = "Speaker and mute";
@@ -753,6 +753,7 @@
 "The phone connects only when you click Connect" = "The phone connects only when you click Connect";
 "The phone connects whenever this Mac is in reach" = "The phone connects whenever this Mac is in reach";
 "The phone could not be paired. Scan the new code." = "The phone could not be paired. Scan the new code.";
+"The phone did not hand over the call’s sound. Continue the call on the phone." = "The phone did not hand over the call’s sound. Continue the call on the phone.";
 "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings." = "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings.";
 "The phone is not connected to this Mac. Open AndroMac on the phone and try again." = "The phone is not connected to this Mac. Open AndroMac on the phone and try again.";
 "The phone is on another network. Its screen opens only on the same Wi-Fi." = "The phone is on another network. Its screen opens only on the same Wi-Fi.";
@@ -768,8 +769,8 @@
 "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
 "They go out when the phone connects." = "They go out when the phone connects.";
 "This app’s notifications stay on the phone" = "This app’s notifications stay on the phone";
-"this Mac" = "this Mac";
 "This Mac" = "This Mac";
+"this Mac" = "this Mac";
 "this Mac and the phone" = "this Mac and the phone";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.";
 "This Mac has no local network" = "This Mac has no local network";
@@ -809,6 +810,7 @@
 "Turn on Bluetooth on your phone, then try again." = "Turn on Bluetooth on your phone, then try again.";
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
 "Turn on what you plan to use" = "Turn on what you plan to use";
+"Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi." = "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi.";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time." = "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.";
 "Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s.";
@@ -879,11 +881,13 @@
 "You, %@: %@" = "You, %@: %@";
 "Your choices" = "Your choices";
 "Your password or Touch ID" = "Your password or Touch ID";
+"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone." = "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone.";
 "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone.";
 "Your phone stayed locked. Unlock it and try again." = "Your phone stayed locked. Unlock it and try again.";
 "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.";
 "Your phone’s battery is low" = "Your phone’s battery is low";
 "Your phone’s battery, and shortcuts to its pages" = "Your phone’s battery, and shortcuts to its pages";
+"Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging." = "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging.";
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.";
 "You’re all set" = "You’re all set";
 "⌥B or right click" = "⌥B or right click";

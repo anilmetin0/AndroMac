@@ -72,6 +72,15 @@ public enum AdbOutput {
         return (34...36).contains(sdk) && found.2 < "2026-05-01"
     }
 
+    /// Whether this very connection is the open one: at the port the phone `said`, or at the usual one.
+    /// An encrypted connection beside an open port is still encrypted.
+    public static func isPlain(_ serial: String, _ said: String) -> Bool {
+        guard isWireless(serial), !serial.contains("._adb-tls-connect._tcp") else { return false }
+        guard let port = serial.split(separator: ":").last, serial.contains(":"), port != "5555" else { return true }
+        guard let found = said.firstMatch(of: /adb-plain=\[(-?\d*)\]/) else { return true }
+        return found.1.contains(port)
+    }
+
     /// `adb tcpip`, which sends everything in the open. Its usual port alone says so: over such a connection
     /// somebody in between could change what the phone `said`.
     public static func takesPlain(_ said: String, serial: String = "") -> Bool {

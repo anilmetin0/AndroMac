@@ -28,6 +28,19 @@ final class ScreenMirror: ObservableObject {
     func phoneReported(deviceID: String, wirelessDebugging: Bool) {}
 }
 
+/// A call's sound comes over adb.
+@MainActor
+final class CallVoice: ObservableObject {
+    static let shared = CallVoice()
+    static let available = false
+    let (busy, muted, error, warning) = (false, false, String?.none, String?.none)
+
+    func isOn(_ id: String?) -> Bool { false }
+    func toggle(on phone: AppState.DeviceState?) {}
+    func toggleMute() {}
+    func stop() {}
+}
+
 /// The App Store updates this edition; only which version this is stays.
 @MainActor
 final class UpdateCheck: ObservableObject {

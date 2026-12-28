@@ -323,6 +323,10 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon --console=plain :vectors:test :app:lintDebug
 
+      # The Mac app carries it ready-made, so it has to be what its source builds.
+      - name: The Mac's program for calls
+        run: macos/scripts/build-call-line.sh --verify
+
       # Google Play rejects an app for what src/play takes out of the manifest.
       - name: Google Play manifest
         working-directory: android

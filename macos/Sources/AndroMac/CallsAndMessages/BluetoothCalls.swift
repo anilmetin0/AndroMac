@@ -15,6 +15,8 @@ import UserNotifications
 @MainActor
 final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDeviceDelegate, IOBluetoothDeviceAsyncCallbacks {
     static let shared = BluetoothCalls()
+    /// macOS 26 and later never open a call's sound for an app. `CallVoice` is the way there.
+    static let carriesSound = if #available(macOS 26, *) { false } else { true }
     nonisolated static let notificationCategoryID = "andromac.calls"
     nonisolated static let answerAction = "andromac.call.answer"
     nonisolated static let declineAction = "andromac.call.decline"
@@ -156,7 +158,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
 
     /// Bluetooth knows its phone by name only; with a single phone connected it is that one.
-    private func isPhone(_ deviceID: String) -> Bool {
+    func isPhone(_ deviceID: String) -> Bool {
         let devices = AppState.shared.devices
         return devices.count < 2 || devices.first { $0.id == deviceID }?.name == phoneName
     }
@@ -462,6 +464,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
 
     private func microphoneAllowed() async -> Bool {
+        guard Self.carriesSound else { return true }
         let allowed: Bool
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: allowed = true
@@ -473,6 +476,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
 
     private func openAudio() {
+        guard Self.carriesSound else { return }
         error = nil
         handsFree?.transferAudioToComputer()
         audioTimeout?.cancel()
@@ -768,6 +772,8 @@ struct CallCard: View {
     /// The Calls page's column: a call screen of its own, as in FaceTime, with the red button at its foot.
     var tall = false
     @ObservedObject private var calls = BluetoothCalls.shared
+    @ObservedObject private var voice = CallVoice.shared
+    @ObservedObject private var state = AppState.shared
     @State private var keypad = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -857,18 +863,30 @@ struct CallCard: View {
     private var controls: some View {
         if calls.active {
             buttons
+            CallVoiceNote()
             if keypad { keys.glassGroup().transition(.opacity) }
         }
     }
 
     private var buttons: some View {
         HStack(spacing: Theme.Space.small) {
-            control(calls.muted ? "mic.slash.fill" : "mic.fill", "Mute", on: calls.muted,
-                    help: calls.muted ? "Unmute microphone" : "Mute microphone") { calls.toggleMute() }
-                .disabled(!calls.audioConnected)
-            control(MacShape.current.symbol, "On this Mac", on: calls.audioConnected,
-                    help: calls.audioConnected ? "Use phone audio" : "Use Mac audio") {
-                if calls.audioConnected { calls.usePhoneAudio() } else { calls.useMacAudio() }
+            if BluetoothCalls.carriesSound {
+                control(calls.muted ? "mic.slash.fill" : "mic.fill", "Mute", on: calls.muted,
+                        help: calls.muted ? "Unmute microphone" : "Mute microphone") { calls.toggleMute() }
+                    .disabled(!calls.audioConnected)
+                control(MacShape.current.symbol, "On this Mac", on: calls.audioConnected,
+                        help: calls.audioConnected ? "Use phone audio" : "Use Mac audio") {
+                    if calls.audioConnected { calls.usePhoneAudio() } else { calls.useMacAudio() }
+                }
+            } else {
+                let phone = state.devices.first { !$0.remote && calls.isPhone($0.id) }
+                let muted = voice.busy ? voice.muted : phone?.callSound?.muted == true
+                control(muted ? "mic.slash.fill" : "mic.fill", "Mute", on: muted, help: muted ? "Unmute microphone" : "Mute microphone") {
+                    if voice.busy { voice.toggleMute() }
+                    else if let phone { Task { await Server.shared.send(["t": "call_audio", "muted": !muted], to: phone.id) } }
+                }
+                .disabled(!voice.busy && phone?.callSound?.routes.isEmpty != false)
+                if CallVoice.available { CallVoiceButton(phone: phone, island: island) }
             }
             control("circle.grid.3x3.fill", "Keypad", on: keypad, help: "Keypad") {
                 withAnimation(reduceMotion ? nil : Theme.Motion.move) { keypad.toggle() }
@@ -936,24 +954,66 @@ struct CallControl: View {
     }
 }
 
+/// Moves the call to this Mac's microphone and speaker, and back.
+struct CallVoiceButton: View {
+    let phone: AppState.DeviceState?
+    let island: Bool
+    /// Beside the phone, its speaker and headphones there is room for one word.
+    var short = false
+    @ObservedObject private var voice = CallVoice.shared
+
+    var body: some View {
+        let on = voice.isOn(phone?.id)
+        CallControl(symbol: MacShape.current.symbol, title: short ? Text(verbatim: "Mac") : Text("On this Mac"), on: on,
+                    help: Text(on ? "Use phone audio" : "Use Mac audio"), island: island) { voice.toggle(on: phone) }
+            .disabled(phone == nil)
+    }
+}
+
+/// Why it did not work, or what to know while it does.
+struct CallVoiceNote: View {
+    @ObservedObject private var voice = CallVoice.shared
+
+    var body: some View {
+        if let error = voice.error ?? voice.warning {
+            Text(error)
+                .font(Theme.Font.label)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// Where a call on the phone is heard, and its microphone: the buttons under the call's name.
 struct CallSoundControls: View {
     let sound: CallSound
     let peer: String
     let island: Bool
+    @ObservedObject private var voice = CallVoice.shared
+    @ObservedObject private var state = AppState.shared
 
     var body: some View {
-        HStack(spacing: Theme.Space.small) {
-            // Nothing to choose with a single one.
-            ForEach(sound.routes.count > 1 ? sound.routes : []) { route in
-                CallControl(symbol: symbol(route.kind), title: title(route), on: route.on, help: title(route), island: island) {
-                    send("route", route.id)
+        let here = voice.isOn(peer)
+        let muted = here ? voice.muted : sound.muted
+        VStack(spacing: Theme.Space.small) {
+            HStack(spacing: Theme.Space.small) {
+                // Nothing to choose with a single one.
+                ForEach(sound.routes.count > 1 || here ? sound.routes : []) { route in
+                    CallControl(symbol: symbol(route.kind), title: title(route), on: route.on && !here, help: title(route), island: island) {
+                        if here { voice.stop() }
+                        send("route", route.id)
+                    }
+                }
+                if CallVoice.available, let phone = state.devices.first(where: { $0.id == peer }), !phone.remote {
+                    CallVoiceButton(phone: phone, island: island, short: true)
+                }
+                CallControl(symbol: muted ? "mic.slash.fill" : "mic.fill", title: Text("Mute"), on: muted,
+                            help: Text(muted ? "Unmute microphone" : "Mute microphone"), island: island) {
+                    if here { voice.toggleMute() } else { send("muted", !muted) }
                 }
             }
-            CallControl(symbol: sound.muted ? "mic.slash.fill" : "mic.fill", title: Text("Mute"), on: sound.muted,
-                        help: Text(sound.muted ? "Unmute microphone" : "Mute microphone"), island: island) {
-                send("muted", !sound.muted)
-            }
+            CallVoiceNote()
         }
     }
 

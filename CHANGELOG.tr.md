@@ -9,10 +9,10 @@ sürümler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
+- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
 - Arama sırasında sesi telefon, telefonun hoparlörü ve kulaklığın arasında Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır. Android 12 veya üstü.
 - Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor. Samsung telefonlarda bu pencere ve uygulamanın diğer soruları artık ekranın kenarlarına yapışmıyor.
 - Telefon uygulamasının alt çubuğundaki cam her dokunuşta yükselip esniyor.
-- İki uygulama da artık macOS 26 ve sonrasında telefondan konuşulduğunu söylüyor: sistem arama sesini uygulamalara vermiyor.
 - Biri art arda birkaç mesaj yazınca Mac'teki bildirim yalnız sonuncuyu değil, okunmamışların hepsini birlikte gösteriyor.
 - Bluetooth aramaları, telefon ilk bağlantıyı geri çevirirse denemeyi sürdürüyor. Bağlanamazsa çıkan uyarı, telefonda hangi ayara bakılacağını söylüyor.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.

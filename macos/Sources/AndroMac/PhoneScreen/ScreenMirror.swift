@@ -264,7 +264,7 @@ final class ScreenMirror: ObservableObject {
     /// Stop the adb servers this app started once nothing uses them.
     private func releaseServer(quitting: Bool = false) {
         // At quit the windows have been told to close, but not yet heard of here.
-        guard quitting || processes.isEmpty && dark.isEmpty && waits.isEmpty && !phases.values.contains(where: \.busy) else { return }
+        guard quitting || !CallVoice.shared.busy && processes.isEmpty && dark.isEmpty && waits.isEmpty && !phases.values.contains(where: \.busy) else { return }
         for adb in ownedServers {
             let process = Process()
             process.executableURL = adb.url
@@ -476,7 +476,7 @@ final class ScreenMirror: ObservableObject {
                 if AdbOutput.takesPlain(out, serial: serial) {
                     notes[deviceID] = .warning(String(localized: "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone."))
                 } else if AdbOutput.letsStrangersIn(out), holeSaid.insert(deviceID).inserted {
-                    notes[deviceID] = .warning(String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable."))
+                    notes[deviceID] = .warning(Self.unpatched)
                 }
                 return true
             }
@@ -732,6 +732,29 @@ final class ScreenMirror: ObservableObject {
         // The phone answers with what holds now.
         return await Server.shared.send(["t": "call_audio"], to: phone.id) && status == 0
     }
+
+    /// The way to the phone for a call's sound (`CallVoice`), which says when it no longer needs it.
+    private static let unpatched = String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.")
+    /// `warning`: the connection is encrypted, but the phone leaves somebody on the same Wi-Fi another way in.
+    enum CallRoute { case open(Adb, String, warning: String?), unencrypted, none }
+
+    func callLine(to phone: AppState.DeviceState) async -> CallRoute {
+        // `apps`: a phone that proves over its own session that it is this one; older versions cannot.
+        guard !phone.remote, phone.caps.contains("apps"), let tools = await Tools.current() else { return .none }
+        await ensureServer(tools.adb)
+        guard case .success(let found) = await Self.resolve(host: phone.host, adb: tools.adb) else { return .none }
+        let (serial, adb) = await withoutWaiting(found, host: phone.host, adb: tools.adb)
+        // Over an open connection everybody on the network could listen: no call goes there.
+        let (_, said) = await Self.run(adb, ["-s", serial, "shell", AdbOutput.askPlain], timeout: .seconds(3))
+        guard !AdbOutput.isPlain(serial, said) else { return .unencrypted }
+        guard await isThisPhone(phone.id, serial: serial, adb: adb) else { return .none }
+        let warning = !AdbOutput.isWireless(serial) ? nil : AdbOutput.takesPlain(said, serial: serial)
+            ? String(localized: "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone.")
+            : AdbOutput.letsStrangersIn(said) ? Self.unpatched : nil
+        return .open(adb, serial, warning: warning)
+    }
+
+    func callLineClosed() { releaseServer() }
 
     // MARK: scrcpy
 

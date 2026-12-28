@@ -9,10 +9,10 @@ raised. Beta builds list their commits instead.
 
 ## Unreleased
 
+- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
 - During a call, switch between the phone, its speaker and your headphones from the Mac, and mute yourself there. Turn it on once under Calls → Speaker and mute. Android 12 or later.
 - Sending to the Mac from the share menu shows each file with its picture and size. On Samsung phones this and every other question of the app no longer touches the edges of the screen.
 - The glass in the phone app's bottom bar rises and stretches on every tap.
-- Both apps now say that on macOS 26 and later you talk on the phone: the system no longer hands a call's sound to apps.
 - When someone sends several messages in a row, the notification on the Mac shows the unread ones together, not only the last.
 - Calls over Bluetooth keep trying when the phone refuses the first connection, and the message after a failure says which setting to check on the phone.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.

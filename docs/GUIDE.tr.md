@@ -297,8 +297,11 @@ numara tuş takımına yazılır, yeşil düğmeye basmadan kimse aranmaz.
 Telefonda yanıtladığın arama telefonda kalır. Mac'e taşımak için telefonun arama ekranında **Bluetooth**'u
 ya da burada **Bu Mac’te**'yi seç.
 
-Aramayı Mac'ten duymak mikrofon izni ve macOS 14 ya da 15 ister. macOS 26 ve sonrasında sistem arama sesini
-uygulamalara vermiyor, bu yüzden telefondan konuşursun.
+Aramayı Mac'ten duymak mikrofon izni ister. macOS 26 ve sonrasında sistem Bluetooth'tan gelen arama sesini
+uygulamalara vermiyor, bu yüzden **Bu Mac’te** sesi Wi-Fi üzerinden getirir: telefonda Android 13 veya üstü, aynı ağ ve
+[telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. Arama Mac'teyken telefonun kendi sesi
+kısılır, mikrofonu kapanır; düğmeye yeniden basınca ya da arama bitince ikisi de geri gelir. AndroMac hiçbir şey
+kaydetmez. Her telefon bu sesi vermez; o zaman arama telefonda sürer.
 
 #### Hoparlör, kulaklık ve sessiz
 
