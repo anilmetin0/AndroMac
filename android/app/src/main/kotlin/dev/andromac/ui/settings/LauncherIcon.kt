@@ -21,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.andromac.R
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.theme.AndroMacSpacing
 
 /** The icons to choose from; each is an `activity-alias` in the manifest and one is enabled. */
@@ -81,7 +81,7 @@ enum class LauncherIcon(private val alias: String, @param:DrawableRes val icon: 
 
 @Composable
 fun LauncherIconDialog(current: LauncherIcon, onPick: (LauncherIcon) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_icon)) },
         text = {

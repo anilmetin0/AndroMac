@@ -512,9 +512,9 @@
     <string name="bt_pair_channel">Bluetooth eşleştirme</string>
     <string name="bt_pair_title">%1$s ile eşleştir</string>
     <string name="bt_pair_text">Mac’te aramalar için dokunup eşleştir</string>
-    <string name="share_text_title">Bu metin Mac’in panosuna kopyalansın mı?</string>
+    <string name="share_text_title">Mac’ine kopyalansın mı?</string>
     <plurals name="share_files_title">
-        <item quantity="one">%d dosya Mac’ine gönderilsin mi?</item>
+        <item quantity="one">Mac’ine gönderilsin mi?</item>
         <item quantity="other">%d dosya Mac’ine gönderilsin mi?</item>
     </plurals>
 

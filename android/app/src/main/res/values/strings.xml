@@ -524,9 +524,9 @@
     <string name="bt_pair_channel">Bluetooth pairing</string>
     <string name="bt_pair_title">Pair with %1$s</string>
     <string name="bt_pair_text">Tap to pair for calls on your Mac</string>
-    <string name="share_text_title">Copy this to your Mac’s clipboard?</string>
+    <string name="share_text_title">Copy to your Mac?</string>
     <plurals name="share_files_title">
-        <item quantity="one">Send %d file to your Mac?</item>
+        <item quantity="one">Send to your Mac?</item>
         <item quantity="other">Send %d files to your Mac?</item>
     </plurals>
 

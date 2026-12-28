@@ -11,7 +11,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -38,6 +37,7 @@ import dev.andromac.feature.SettingsSync
 import dev.andromac.net.LinkService
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.CardButton
 import dev.andromac.ui.components.CardState
 import dev.andromac.ui.components.ConnectionCard
@@ -167,7 +167,7 @@ class ConnectionActivity : ComponentActivity() {
             search?.let { s -> MacPickerDialog(s, onDismiss = { s.close(); search = null }) }
             forgetting?.let { mac ->
                 val active = mac.key == store.activeMacKey
-                AlertDialog(
+                AppDialog(
                     onDismissRequest = { forgetting = null },
                     title = { Text(stringResource(R.string.unpair)) },
                     text = {

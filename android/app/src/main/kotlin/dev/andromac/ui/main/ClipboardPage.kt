@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.ClipHistory
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.settings.ClipboardSettingsActivity
 import dev.andromac.ui.settings.ago
@@ -88,7 +88,7 @@ internal class ClipboardPage(activity: ComponentActivity) : Page(activity) {
         val list = rememberLazyListState()
         SideEffect { if (!list.canScrollBackward) list.requestScrollToItem(0) }
         var confirmClear by rememberSaveable { mutableStateOf(false) }
-        if (confirmClear) AlertDialog(
+        if (confirmClear) AppDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.history_clear_confirm)) },
             confirmButton = {

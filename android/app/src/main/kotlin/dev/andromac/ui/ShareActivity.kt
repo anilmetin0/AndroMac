@@ -14,25 +14,45 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.animateContentSize
+import android.text.format.Formatter
+import android.util.Size
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.style.TextOverflow
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
@@ -40,9 +60,14 @@ import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FileTransfer
 import dev.andromac.feature.SharePreview
 import dev.andromac.net.LinkService
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.setup.GuardApproval
+import dev.andromac.ui.theme.AndroMacSize
+import dev.andromac.ui.theme.AndroMacSpacing
 import dev.andromac.ui.theme.AndroMacTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * The share-sheet target ("Send to Mac"). Text without a stream goes out as a `clipboard` message
@@ -108,14 +133,13 @@ class ShareActivity : ComponentActivity() {
         }.start()
         setContent {
             AndroMacTheme {
-                AlertDialog(
+                AppDialog(
                     onDismissRequest = { done(null) },
                     title = { Text(pluralStringResource(R.plurals.share_files_title, streams.size, streams.size)) },
                     text = {
-                        Text(
-                            names.orEmpty().joinToString("\n"),
-                            Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).verticalScroll(rememberScrollState()),
-                        )
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+                            itemsIndexed(streams) { index, uri -> SharedFile(uri, names?.get(index).orEmpty()) }
+                        }
                     },
                     confirmButton = {
                         GuardApproval()
@@ -127,6 +151,41 @@ class ShareActivity : ComponentActivity() {
                         TextButton(onClick = { done(null) }) { Text(stringResource(R.string.file_cancel)) }
                     },
                 )
+            }
+        }
+    }
+
+    /** What the app it comes from tells about a file. Asked only for the rows on the screen. */
+    private class Look(val size: Long, val icon: Int, val picture: ImageBitmap?)
+
+    @Composable
+    private fun SharedFile(uri: Uri, name: String) {
+        val context = LocalContext.current
+        val look by produceState<Look?>(null, uri) {
+            value = withContext(Dispatchers.IO) {
+                val type = runCatching { contentResolver.getType(uri) }.getOrNull().orEmpty()
+                Look(
+                    FileTransfer.sizeOf(context, uri), if (type.startsWith("audio/")) R.drawable.ic_music else R.drawable.ic_file,
+                    runCatching { contentResolver.loadThumbnail(uri, Size(THUMBNAIL, THUMBNAIL), null).asImageBitmap() }.getOrNull(),
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AndroMacSpacing.m)) {
+            Box(
+                Modifier.size(AndroMacSize.mark).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                look?.let {
+                    if (it.picture != null) Image(it.picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Icon(painterResource(it.icon), null, Modifier.size(AndroMacSize.icon))
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
+                )
+                Text(look?.size?.takeIf { it >= 0 }?.let { Formatter.formatShortFileSize(context, it) }.orEmpty(), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -144,9 +203,9 @@ class ShareActivity : ComponentActivity() {
             var slow by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { delay(400); slow = true }
             if (slow) AndroMacTheme {
-                AlertDialog(
+                AppDialog(
                     onDismissRequest = { done(null) },
-                    properties = DialogProperties(dismissOnClickOutside = false),
+                    dismissOnClickOutside = false,
                     title = { Text(stringResource(R.string.file_opening)) },
                     text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
                     confirmButton = {
@@ -185,7 +244,7 @@ class ShareActivity : ComponentActivity() {
         val preview = if (ClipboardBridge.isSensitive(description)) null else SharePreview.of(text)
         setContent {
             AndroMacTheme {
-                AlertDialog(
+                AppDialog(
                     onDismissRequest = { done(null) },
                     title = { Text(stringResource(R.string.share_text_title)) },
                     text = preview?.let { { Text(it, Modifier.verticalScroll(rememberScrollState())) } },
@@ -221,6 +280,8 @@ class ShareActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val THUMBNAIL = 192
+
         /** What the user just picked on the main screen. Kept here: a mark in the intent any app could set. */
         internal var picked: List<Uri>? = null
     }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.Logo
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.CardState
@@ -196,7 +196,7 @@ fun UpdateOfferDialog(
     onLater: () -> Unit,
     onSkip: () -> Unit,
 ) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onLater,
         title = { Text(stringResource(R.string.update_card_title)) },
         text = {

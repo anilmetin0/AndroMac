@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -45,6 +44,7 @@ import dev.andromac.core.Store
 import dev.andromac.feature.AppModeSync
 import dev.andromac.feature.NotificationRelay
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.ChoiceDialog
 import dev.andromac.ui.components.EmptyState
 import dev.andromac.ui.components.SectionHeader
@@ -160,7 +160,7 @@ class AppsActivity : ComponentActivity() {
                     picking = null
                 }, onDismiss = { picking = null })
             }
-            if (forgetting) AlertDialog(
+            if (forgetting) AppDialog(
                 onDismissRequest = { forgetting = false },
                 title = { Text(stringResource(R.string.apps_forget)) },
                 text = { Text(stringResource(R.string.apps_forget_confirm)) },

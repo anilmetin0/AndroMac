@@ -115,6 +115,13 @@ object FileTransfer {
         return FileNames.sanitize(name ?: uri.lastPathSegment.orEmpty())
     }
 
+    /** What the app a file comes from says about its size, -1 when it does not. Not on the main thread. */
+    fun sizeOf(ctx: Context, uri: Uri): Long = runCatching {
+        ctx.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+        }
+    }.getOrNull() ?: -1L
+
     /** The next file for the Mac that has proven this key; those shared for another one wait for that one. */
     private fun next(ctx: Context, link: ByteArray): Outgoing? {
         val mac = Store(ctx).keyOf(link)
@@ -132,12 +139,7 @@ object FileTransfer {
         // ship our prefs to the Mac through the exported share target.
         if (uri.scheme != "content") return null
         val r = ctx.contentResolver
-        var size = -1L
-        val _ = runCatching {
-            r.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
-                if (c.moveToFirst() && !c.isNull(0)) size = c.getLong(0)
-            }
-        }
+        var size = sizeOf(ctx, uri)
         if (size < 0) size = runCatching { r.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
         if (size < 0 || size > Protocol.MAX_FILE_SIZE) {
             Journal.i("share: unknown or oversized file, skipped")

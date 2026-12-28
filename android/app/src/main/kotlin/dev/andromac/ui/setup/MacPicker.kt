@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +35,7 @@ import dev.andromac.core.MacPick
 import dev.andromac.core.Store
 import dev.andromac.net.Discovery
 import dev.andromac.net.LinkService
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.MacPicture
 import dev.andromac.ui.components.SegmentRow
@@ -110,7 +110,7 @@ internal const val KEY_PICKING = "picking"
 @Composable
 fun MacPickerDialog(search: MacSearch, onDismiss: () -> Unit) {
     val peers = search.peers
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pair_choose_title)) },
         text = {

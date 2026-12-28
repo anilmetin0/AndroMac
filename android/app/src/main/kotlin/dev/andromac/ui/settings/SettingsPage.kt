@@ -11,7 +11,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.net.LinkService
 import dev.andromac.ui.components.AndroMacScaffold
+import dev.andromac.ui.components.AppDialog
 import dev.andromac.ui.components.ChoiceDialog
 import dev.andromac.ui.components.GroupCard
 import dev.andromac.ui.components.IconBox
@@ -247,7 +247,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
             icon = it
             LauncherIcon.pick(it)
         }) { pickIcon = false }
-        if (confirmReset) AlertDialog(
+        if (confirmReset) AppDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(R.string.reset_title)) },
             text = { Text(stringResource(R.string.reset_confirm)) },
@@ -267,7 +267,7 @@ internal class SettingsPage(activity: ComponentActivity) : Page(activity) {
         var text by rememberSaveable(mac.key) { mutableStateOf(mac.manualAddress.orEmpty()) }
         val knownPort = mac.addresses?.port ?: mac.endpoint?.let(NetworkInfo::parseLastEndpoint)?.port
         val valid = text.isBlank() || NetworkInfo.parseEndpoint(text, knownPort)?.port != null
-        AlertDialog(
+        AppDialog(
             onDismissRequest = onClose,
             title = { Text(stringResource(R.string.settings_mac_address)) },
             text = {

@@ -10,6 +10,7 @@ sürümler bunun yerine commit'lerini listeler.
 ## Unreleased
 
 - Arama sırasında sesi telefon, telefonun hoparlörü ve kulaklığın arasında Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır. Android 12 veya üstü.
+- Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor. Samsung telefonlarda bu pencere ve uygulamanın diğer soruları artık ekranın kenarlarına yapışmıyor.
 - Telefon uygulamasının alt çubuğundaki cam her dokunuşta yükselip esniyor.
 - İki uygulama da artık macOS 26 ve sonrasında telefondan konuşulduğunu söylüyor: sistem arama sesini uygulamalara vermiyor.
 - Biri art arda birkaç mesaj yazınca Mac'teki bildirim yalnız sonuncuyu değil, okunmamışların hepsini birlikte gösteriyor.
