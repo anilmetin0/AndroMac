@@ -18,6 +18,18 @@ public struct NotificationHistoryEntry: Identifiable, Codable, Hashable, Sendabl
     public let peer: String?
     public let notificationID: String?
     public let actions: [NotificationAction]?
+    /// The chat's messages above this newest one, oldest first (PROTOCOL §5 `earlier`).
+    public let earlier: [String]?
+
+    /// Untrusted: at most nine texts, clipped, empty ones dropped.
+    public static func earlier(_ raw: Any?) -> [String]? {
+        let texts = (raw as? [Any] ?? []).suffix(9).compactMap { $0 as? String }
+            .map { NotificationText.tidy($0.limited(to: 2048)) }.filter { !$0.isEmpty }
+        return texts.isEmpty ? nil : texts
+    }
+
+    /// Every message, the newest last.
+    public var allText: String { ((earlier ?? []) + [text]).joined(separator: "\n") }
 
     public var phoneID: String { notificationID ?? id }
     public func matchesBanner(id: String, peer: String) -> Bool {
@@ -26,11 +38,12 @@ public struct NotificationHistoryEntry: Identifiable, Codable, Hashable, Sendabl
 
     public var buttons: [NotificationAction] { actions ?? [] }
 
-    public init(id: String, app: String, pkg: String, title: String, text: String, date: Date, image: String? = nil, peer: String? = nil, actions: [NotificationAction]? = nil) {
+    public init(id: String, app: String, pkg: String, title: String, text: String, date: Date, image: String? = nil, peer: String? = nil, actions: [NotificationAction]? = nil, earlier: [String]? = nil) {
         self.id = peer.map { "\($0)/\(id)" } ?? id
         self.app = app; self.pkg = pkg
         self.title = title; self.text = text; self.date = date; self.image = image
         self.peer = peer; self.notificationID = peer == nil ? nil : id; self.actions = actions
+        self.earlier = earlier
     }
 
     /// Build the final list before publishing it, retaining a picture reused by the new entry.

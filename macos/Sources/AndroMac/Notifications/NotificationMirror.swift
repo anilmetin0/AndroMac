@@ -95,9 +95,10 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let history = NotificationHistory.shared
         let historyID = Self.identifier(id, peer: peer)
         let actions = redacted ? [] : NotificationAction.parse(msg["actions"])
+        let earlier = redacted ? nil : NotificationHistoryEntry.earlier(msg["earlier"])
         history.prune()
         history.markActive(historyID)
-        if update, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions) { return }
+        if update, image == nil, history.contains(id: historyID, title: title, text: text, actions: actions, earlier: earlier) { return }
         if update, history.wasCleared(id: historyID, title: title, text: text) { return }
         // In place of one that still waits for its app's icon, it is the first the user hears of it.
         let silent = update && arriving[historyID] == nil
@@ -120,7 +121,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         if keep {
             history.add(
-                .init(id: id, app: app, pkg: pkg, title: title, text: text, date: Date(), image: imageName, peer: peer, actions: actions),
+                .init(id: id, app: app, pkg: pkg, title: title, text: text, date: Date(), image: imageName, peer: peer, actions: actions, earlier: earlier),
                 silent: silent
             )
         }

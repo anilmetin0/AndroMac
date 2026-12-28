@@ -314,10 +314,13 @@ struct HistoryRow: View, Equatable {
     }
 
     var body: some View {
-        let text = NotificationText.tidy(entry.text)
+        let all = NotificationText.tidy(entry.allText)
+        // Folded, a chat shows its newest messages.
+        let text = expanded || entry.earlier == nil ? all
+            : ((entry.earlier ?? []) + [entry.text]).suffix(Self.foldedLines).map(NotificationText.oneLine).joined(separator: "\n")
         let large = largePicture
         let link = NotificationHistory.link(entry)
-        let foldable = stacked == 0 && (large != nil || NotificationText.isLong(text, foldedLines: Self.foldedLines))
+        let foldable = stacked == 0 && (large != nil || NotificationText.isLong(all, foldedLines: Self.foldedLines))
         HStack(alignment: .top, spacing: Theme.Space.medium) {
             AppIcon(pkg: entry.pkg, fallback: entry.app, size: Theme.Size.rowIcon)
             VStack(alignment: .leading, spacing: Theme.Space.hair) {

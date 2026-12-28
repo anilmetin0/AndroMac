@@ -369,7 +369,7 @@ object Protocol {
     fun notification(
         id: String, app: String, pkg: String, title: String, text: String,
         silent: Boolean, redacted: Boolean, actions: List<Action>, image: Image? = null,
-        phoneInUse: Boolean = false, call: Boolean = false, startsIn: Long? = null,
+        phoneInUse: Boolean = false, call: Boolean = false, startsIn: Long? = null, earlier: List<String> = emptyList(),
     ) = JSONObject()
         .put("t", T_NOTIFICATION)
         .put("id", id.take(MAX_NOTIFICATION_ID))
@@ -380,6 +380,7 @@ object Protocol {
         .put("silent", silent)
         .put("phoneInUse", phoneInUse)
         .apply { if (call) put("call", true) }
+        .apply { if (earlier.isNotEmpty() && !redacted) put("earlier", JSONArray(earlier.map { it.take(MAX_NOTIFICATION_TEXT) })) }
         .put("starts_in", startsIn)
         .put("redacted", redacted)
         .put("actions", JSONArray(actions.map { it.json() }))

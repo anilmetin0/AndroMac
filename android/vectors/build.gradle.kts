@@ -25,6 +25,8 @@ kotlin {
         "dev/andromac/core/Protocol.kt",
         // Live activities: what counts as a change, and how often one is sent.
         "dev/andromac/core/LiveActivity.kt",
+        // Which of a chat's messages are still unread.
+        "dev/andromac/core/Conversation.kt",
         // The corner of cards and buttons.
         "dev/andromac/core/ContinuousCorner.kt",
         // Which signs of a copy are worth reading the clipboard for.

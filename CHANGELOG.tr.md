@@ -7,6 +7,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürüm numa
 `## Unreleased` altına yazılır; `VERSION` yükseltilince o bölüm yeni sürümün bölümü olur. Beta
 sürümler bunun yerine commit'lerini listeler.
 
+## Unreleased
+
+- Biri art arda birkaç mesaj yazınca Mac'teki bildirim yalnız sonuncuyu değil, okunmamışların hepsini birlikte gösteriyor.
+- Bluetooth aramaları, telefon ilk bağlantıyı geri çevirirse denemeyi sürdürüyor. Bağlanamazsa çıkan uyarı, telefonda hangi ayara bakılacağını söylüyor.
+- Sorun bildir artık Bluetooth bağlantısının adımlarını da ekliyor. İsim, numara ve adres eklenmiyor.
+
 ## 2.0.0 - 2026-12-26
 
 Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanlayıcıyı ve siparişini menü çubuğundan izle. İki uygulamanın da tasarımı yeni, bağlantı daha hızlı.

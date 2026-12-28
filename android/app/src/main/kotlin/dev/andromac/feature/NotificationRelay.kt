@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.Person
 import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
@@ -34,6 +35,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import android.view.KeyEvent
+import dev.andromac.core.Conversation
 import dev.andromac.core.Link
 import dev.andromac.core.LiveActivity
 import dev.andromac.core.NotificationImage
@@ -260,7 +262,8 @@ class NotificationRelay : NotificationListenerService() {
         // radio is not woken for it. Only the reconnect push sends it again, silently. A picture
         // that arrived late (a contact photo loaded after the first post) goes out, silently.
         val startsAt = LiveActivities.startsAt(this, sbn, title, text)
-        val signature = Content(mode, title, text, actions, startsAt)
+        val earlier = quietly { Conversation.earlier(messages(extras), text) }.orEmpty()
+        val signature = Content(mode, title, text, actions, startsAt, earlier)
         val before = lastSent.put(sbn.key, signature)
         val unchanged = before == signature
         // Only its time has passed ("Meeting", once it has begun): the Mac is told, but it does not alert again.
@@ -286,6 +289,7 @@ class NotificationRelay : NotificationListenerService() {
                 phoneInUse = inUse,
                 call = n.category == Notification.CATEGORY_CALL,
                 startsIn = startsAt?.takeUnless { redacted }?.let { it - System.currentTimeMillis() },
+                earlier = earlier,
             )
         )
         if (sent && !replay) Link.moved(Link.Moved.Kind.NOTIFICATION, toMac = true)
@@ -390,6 +394,16 @@ class NotificationRelay : NotificationListenerService() {
         return avatar?.let { it to NotificationImage.AVATAR }
     }
 
+    /** Every message a chat's notification carries. The user's own come without a sender, or with the user as one. */
+    @Suppress("DEPRECATION")
+    private fun messages(extras: Bundle): List<Conversation.Message> {
+        val user = extras.parcel<Person>(Notification.EXTRA_MESSAGING_PERSON)?.name?.toString()
+        return extras.getParcelableArray(Notification.EXTRA_MESSAGES).orEmpty().filterIsInstance<Bundle>().map {
+            val sender = it.getCharSequence("sender")?.toString() ?: it.parcel<Person>("sender_person")?.name?.toString()
+            Conversation.Message(sender?.takeIf { name -> name != user }, it.getCharSequence("text")?.toString().orEmpty())
+        }
+    }
+
     /** A chat photo is a content URI; most apps grant the listener no access, and then there is none. */
     private fun lastMessagePhoto(extras: Bundle): Bitmap? {
         @Suppress("DEPRECATION")
@@ -481,7 +495,7 @@ class NotificationRelay : NotificationListenerService() {
     }
 
     // Compare fields directly. Joining them copies each post and conflates embedded NULs.
-    private data class Content(val mode: Int, val title: String, val text: String, val actions: List<Protocol.Action>, val startsAt: Long?)
+    private data class Content(val mode: Int, val title: String, val text: String, val actions: List<Protocol.Action>, val startsAt: Long?, val earlier: List<String>)
 
     private val worker = HandlerThread("notification-relay").apply { start() }
     private val handler = Handler(worker.looper)

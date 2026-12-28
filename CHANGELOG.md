@@ -7,6 +7,12 @@ The `## <version>` section matching the `VERSION` file is the notes of that stab
 New entries go under `## Unreleased`, which becomes the next version's section when `VERSION` is
 raised. Beta builds list their commits instead.
 
+## Unreleased
+
+- When someone sends several messages in a row, the notification on the Mac shows the unread ones together, not only the last.
+- Calls over Bluetooth keep trying when the phone refuses the first connection, and the message after a failure says which setting to check on the phone.
+- Report a problem now includes the steps of the Bluetooth connection, without names, numbers or addresses.
+
 ## 2.0.0 - 2026-12-26
 
 Use your phone's apps on the Mac, answer calls there, and follow timers and deliveries in the menu bar. Both apps have a new design and connect faster.

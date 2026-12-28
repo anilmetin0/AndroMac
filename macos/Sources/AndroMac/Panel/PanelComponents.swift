@@ -822,13 +822,13 @@ struct NotificationRow: View {
         /// The folded text takes a second line.
         let wraps: Bool
 
-        private struct Key: Hashable { let title, text: String, image: Bool }
+        private struct Key: Hashable { let title, text: String, image: Bool, chat: Bool }
         private static var known: [Key: Words] = [:]
         /// A cleared notification leaves nothing behind, its code least of all.
         static func forget() { known = [:] }
 
         static func of(_ entry: NotificationHistory.Entry) -> Words {
-            let key = Key(title: entry.title, text: entry.text, image: entry.image != nil)
+            let key = Key(title: entry.title, text: entry.text, image: entry.image != nil, chat: entry.earlier != nil)
             if let words = known[key] { return words }
             if known.count > 200 { known.removeAll() }
             let code = NotificationRow.code(entry)
@@ -850,6 +850,7 @@ struct NotificationRow: View {
 
     /// Whether the folded text takes a second line, as Notification Center shows up to two.
     private static func foldedWraps(_ entry: NotificationHistory.Entry, hasButton: Bool) -> Bool {
+        if entry.earlier != nil { return true }
         let text = foldedText(entry)
         guard !text.isEmpty else { return false }
         // The text column, less the code button and the picture beside it.
@@ -920,12 +921,12 @@ struct NotificationRow: View {
 
     /// The text under the open card's title: the whole of it, blank lines folded away.
     private static func bodyText(_ entry: NotificationHistory.Entry) -> String {
-        NotificationText.tidy(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
+        NotificationText.tidy(entry.allText.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// Title and text as one, for Copy text.
     private static func fullText(_ entry: NotificationHistory.Entry) -> String {
-        [entry.title, entry.text]
+        [entry.title, entry.allText]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .map(NotificationText.tidy)
@@ -1052,9 +1053,12 @@ struct NotificationRow: View {
                                 // In the label's own colour, as a Notification Center banner's text.
                                 // The code beside the text only: the title and the time keep their whole line.
                                 HStack(spacing: Theme.Space.small) {
-                                    Text(Self.foldedText(entry))
+                                    // A chat's last two messages, a line each.
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        if let before = entry.earlier?.last { Text(NotificationText.oneLine(before)).lineLimit(1) }
+                                        Text(Self.foldedText(entry)).lineLimit(entry.earlier == nil ? 2 : 1)
+                                    }
                                         .font(Theme.Font.body)
-                                        .lineLimit(2)
                                         .truncationMode(.tail)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     if let code { copyCode(code) }

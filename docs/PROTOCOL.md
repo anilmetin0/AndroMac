@@ -516,6 +516,11 @@ alarm's time; from category `event` or `reminder`, a `when` in the future, or a 
 a range of times. It is never sent with `redacted`. For the last 15 minutes before the start the Mac also shows
 such a notification among the live activities, with the minutes left; `notification_remove` takes both away. Older Macs ignore it.
 
+`earlier` (optional, at most 9 texts of 2048 characters, oldest first) holds the messages that wait above `text` in the
+notification of a chat (`EXTRA_MESSAGES`), back to the user's own last answer. In a group, one by somebody other than the
+newest sender starts with that name. Never sent with `redacted`. The Mac shows them in the panel and the history; the banner
+carries the newest message only, since each one had its own. Older Macs ignore it.
+
 Apps on the full tier can also send a picture:
 ```json
 {"t":"notification", ..., "img":"<base64 JPEG or PNG>","img_kind":"picture"}

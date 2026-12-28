@@ -34,6 +34,18 @@ struct NotificationHistoryEntryTests {
         #expect(restored.buttons.map(\.reply) == [true, false])
     }
 
+    @Test func aChatKeepsItsWaitingMessages() throws {
+        let entry = NotificationHistoryEntry(id: "k", app: "Chat", pkg: "chat", title: "Deniz", text: "At the door", date: Date(), peer: "one",
+                                             earlier: NotificationHistoryEntry.earlier(["Hi", 7, " ", "Are you there?"]))
+        let restored = try JSONDecoder().decode(NotificationHistoryEntry.self, from: JSONEncoder().encode(entry))
+        #expect(restored == entry)
+        #expect(restored.allText == "Hi\nAre you there?\nAt the door")
+        #expect(NotificationHistoryEntry.earlier(nil) == nil)
+        #expect(NotificationHistoryEntry.earlier("Hi") == nil)
+        #expect(NotificationHistoryEntry.earlier((0..<50).map(String.init))?.count == 9)
+        #expect(NotificationHistoryEntry.earlier([String(repeating: "a", count: 5000)])?.first?.count == 2048)
+    }
+
     @Test func replacementAndEvictionKeepPeerOrderAndReusedPictures() {
         func entry(_ id: String, _ peer: String, _ image: String?) -> NotificationHistoryEntry {
             NotificationHistoryEntry(id: id, app: "Mail", pkg: "mail", title: "", text: "",

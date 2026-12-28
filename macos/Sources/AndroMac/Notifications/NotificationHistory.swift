@@ -128,7 +128,7 @@ final class NotificationHistory: ObservableObject {
             if let app, entry.app != app { return nil }
             if HistorySearch.key(entry.app).contains(q) || HistorySearch.key(entry.title).contains(q) { return entry }
             if let text = searchTexts[index] { return search.matches(text) ? entry : nil }
-            let text = HistorySearch.Text(lowercasing: entry.text)
+            let text = HistorySearch.Text(lowercasing: entry.allText)
             searchTexts[index] = text
             return search.matches(text) ? entry : nil
         }
@@ -162,8 +162,8 @@ final class NotificationHistory: ObservableObject {
         load()
     }
 
-    func contains(id: String, title: String, text: String, actions: [NotificationAction]) -> Bool {
-        entries.contains { $0.id == id && $0.title == title && $0.text == text && $0.buttons == actions }
+    func contains(id: String, title: String, text: String, actions: [NotificationAction], earlier: [String]?) -> Bool {
+        entries.contains { $0.id == id && $0.title == title && $0.text == text && $0.buttons == actions && $0.earlier == earlier }
     }
 
     /// The picture of an entry already shown for this notification key, if any.
@@ -235,7 +235,7 @@ final class NotificationHistory: ObservableObject {
         if silent, let index = current.firstIndex(where: { $0.id == entry.id }) {
             let old = current[index]
             current[index] = Entry(id: entry.phoneID, app: entry.app, pkg: entry.pkg, title: entry.title,
-                                   text: entry.text, date: old.date, image: entry.image, peer: entry.peer, actions: entry.actions)
+                                   text: entry.text, date: old.date, image: entry.image, peer: entry.peer, actions: entry.actions, earlier: entry.earlier)
             guard current[index] != entries[index] else { return }
             entries = current
             if let image = old.image, image != entry.image { deleteImages([image]) }
