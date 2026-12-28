@@ -71,17 +71,6 @@ struct ReleaseTests {
         #expect(Release.isNewer(release(AppVersion(1, 2, 0), build: 16, beta: true), than: own, build: 15, commit: "ed0a803", beta: true))
     }
 
-    @Test func theSelfSignedCopyIsOfferedTheSameBuildSignedByApple() {
-        func release(_ names: String...) -> Release {
-            Release(version: v100, commit: "fd7d47a", url: url, assets: names.map { .init(name: $0, url: url, size: 1) }, build: 11)
-        }
-        let both = release("AndroMac-1.0.0-macOS-arm64.dmg", "AndroMac-1.0.0-macOS.dmg")
-        #expect(Release.isSameSignedByApple(both, as: v100, build: 11, commit: "ed0a803"))
-        #expect(!Release.isSameSignedByApple(both, as: v100, build: 12, commit: "ed0a803"))
-        #expect(!Release.isSameSignedByApple(both, as: v100, build: 11, commit: "local"))
-        #expect(!Release.isSameSignedByApple(release("AndroMac-1.0.0-macOS-arm64.dmg"), as: v100, build: 11, commit: "ed0a803"))
-    }
-
     @Test func unknownBuildOrLocalCommitOnlyCountsGreaterVersions() {
         for mine in ["local", "", nil] {
             #expect(!Release.isNewer(release(v100, build: 50), than: v100, build: 1, commit: mine))
@@ -294,16 +283,6 @@ struct ReleaseTests {
         #expect(r.macImage?.name == "AndroMac-1.0.0-macOS-arm64.dmg")
         #expect(r.macImage?.size == 1234)
         #expect(r.checksums?.name == "SHA256SUMS.txt")
-    }
-
-    /// Copies up to 1.12.0 can only take the old name; the Developer ID build beside it comes first.
-    @Test func theDeveloperIDImageComesFirst() throws {
-        let link = URL(string: "https://github.com/anilmetin0/AndroMac")!
-        let old = Release.Asset(name: "AndroMac-2.1.0-macOS-arm64.dmg", url: link, size: 1)
-        let new = Release.Asset(name: "AndroMac-2.1.0-macOS.dmg", url: link, size: 1)
-        let version = try #require(AppVersion.find(in: "2.1.0"))
-        #expect(Release(version: version, commit: nil, url: link, assets: [old, new]).macImage == new)
-        #expect(Release(version: version, commit: nil, url: link, assets: [old]).macImage == old)
     }
 
     /// The updater downloads whatever this returns, so an asset served from anywhere but this

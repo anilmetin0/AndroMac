@@ -78,7 +78,7 @@ enum UpdateWindow {
         **Install:** see the README. <!-- Build 900 · commit fd7d47a · version 2.1.0 -->
         """
         let base = "https://github.com/\(Release.repo)/releases/download/v2.1.0/"
-        let assets = ["AndroMac-2.1.0-macOS.dmg", "SHA256SUMS.txt"].map {
+        let assets = ["AndroMac-2.1.0-macOS-arm64.dmg", "SHA256SUMS.txt"].map {
             Release.Asset(name: $0, url: URL(string: base + $0)!, size: 0)
         }
         return Release(version: AppVersion(2, 1, 0), commit: "fd7d47a", url: Release.latestURL,

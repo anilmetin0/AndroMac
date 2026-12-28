@@ -253,7 +253,6 @@ final class UpdateCheck: ObservableObject {
             release = try await api("\(Release.repo)/releases/latest").flatMap(Release.parse)
         }
         guard let release, Release.isNewer(release, than: current, build: currentBuild, commit: currentCommit, beta: beta)
-                || !Updater.signedByApple && Release.isSameSignedByApple(release, as: current, build: currentBuild, commit: currentCommit)
         else { return nil }
         return release
     }

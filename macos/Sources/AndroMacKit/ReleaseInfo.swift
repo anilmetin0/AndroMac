@@ -67,12 +67,9 @@ public struct Release: Equatable, Sendable {
         self.body = String(body.prefix(Self.maxNotes))
     }
 
-    /// The macOS build of this release: `AndroMac-<version>-macOS.dmg`, or `AndroMac-beta-macOS.dmg` for a
-    /// beta. Releases up to 1.12.0 end in `-macOS-arm64.dmg`.
+    /// The macOS build of this release: `AndroMac-<version>-macOS-arm64.dmg`, or `AndroMac-beta-macOS-arm64.dmg`.
     public var macImage: Asset? {
-        ["-macOS.dmg", "-macOS-arm64.dmg"].lazy.compactMap { suffix in
-            assets.first { $0.name.hasPrefix("AndroMac-") && $0.name.hasSuffix(suffix) }
-        }.first
+        assets.first { $0.name.hasPrefix("AndroMac-") && $0.name.hasSuffix("-macOS-arm64.dmg") }
     }
 
     /// The checksum file every release publishes. The updater refuses to install without it.
@@ -202,13 +199,6 @@ public struct Release: Equatable, Sendable {
         guard !local, let theirs = release.build else { return release.version > version }
         if beta { return theirs > build && release.version >= version }
         return release.version > version || (release.version == version && theirs > build)
-    }
-
-    /// Whether `release` is the running build in Apple's signature: 1.12.0 could only fetch the self-signed
-    /// copy of 2.0.0, which has no widget and cannot show an app's own icon on a banner.
-    public static func isSameSignedByApple(_ release: Release, as version: AppVersion, build: Int, commit: String?) -> Bool {
-        guard let commit, commit != "", commit != "local" else { return false }
-        return release.version == version && release.build == build && release.macImage?.name.hasSuffix("-macOS.dmg") == true
     }
 
     /// The SHA-256 that `SHA256SUMS.txt` lists for `name`, lowercased; nil when the file has no
