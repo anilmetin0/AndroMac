@@ -157,7 +157,7 @@
     <string name="media_mac_song">Mac’te çalanı burada göster</string>
     <string name="media_share">Çalanı paylaş</string>
     <string name="media_intro">Bir cihazda çalanı ötekinde gör, oradan yönet</string>
-    <string name="calls_feature_intro">Kimin aradığını Mac’te gör, oradan yanıtla ve konuş</string>
+    <string name="calls_feature_intro">Kimin aradığını Mac’te gör, oradan yanıtla ve arama başlat</string>
     <string name="clip_intro">Bir cihazda kopyaladığını ötekinde yapıştırırsın</string>
     <string name="notif_intro">Telefonuna gelen bildirimler Mac’te de görünür, oradan yanıtlar ya da temizlersin</string>
 
@@ -641,7 +641,7 @@
     <string name="whats_new_live">Canlı Etkinlikler</string>
     <string name="whats_new_live_body">Zamanlayıcı, yol tarifi ve teslimatlar Mac’in menü çubuğunda görünür</string>
     <string name="whats_new_calls">Aramalar</string>
-    <string name="whats_new_calls_body">Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten konuş</string>
+    <string name="whats_new_calls_body">Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten arama başlat</string>
     <string name="whats_new_remote">Mac’i kontrol et</string>
     <string name="whats_new_remote_body">Mac’te izin verince bu telefon trackpad ve klavye olur</string>
     <string name="whats_new_away">Evden uzakta</string>

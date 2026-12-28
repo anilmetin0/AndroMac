@@ -37,6 +37,7 @@ import dev.andromac.core.Store
 import dev.andromac.core.OlderPeerException
 import dev.andromac.core.UntrustedPeerException
 import dev.andromac.feature.BatteryReporter
+import dev.andromac.feature.CallAudio
 import dev.andromac.feature.CallBridge
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.CopyWatcher
@@ -641,6 +642,7 @@ class LinkService : Service() {
         system.start()
         sms.start()
         calls.start()
+        CallAudio.linked(this)
         NotificationRelay.pushExisting()
         FileTransfer.onSessionStarted(this)
 
@@ -755,6 +757,7 @@ class LinkService : Service() {
                 msg.optString("cmd"), msg.optString("action").ifEmpty { null }, msg.optLong("position", -1),
             )
             Protocol.T_SYSTEM_CONTROL -> system.control(msg)
+            Protocol.T_CALL_AUDIO -> CallAudio.control(this, msg)
             Protocol.T_CLIPBOARD_REQUEST -> clipboard.macAskedForClipboard()
             // The Mac's user asked to update this phone: check now and install as the daily check
             // would, confirming through the notification when the system asks.

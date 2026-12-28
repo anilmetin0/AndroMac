@@ -272,7 +272,7 @@
 "Allow" = "İzin ver";
 "Allow access" = "Erişime izin ver";
 "AndroMac is in the menu bar" = "AndroMac menü çubuğunda";
-"Answer calls with the Mac’s microphone and speakers" = "Aramaları Mac’in mikrofonu ve hoparlörüyle yanıtla";
+"Answer the phone’s calls and start new ones on the Mac" = "Telefonunun aramalarını Mac’ten yanıtla, yenisini başlat";
 "Back" = "Geri";
 "Bluetooth" = "Bluetooth";
 "Calls" = "Aramalar";
@@ -663,7 +663,7 @@
 "Mute" = "Sessiz";
 "Not connected for calls" = "Aramalar için bağlı değil";
 "Not paired with this Mac over Bluetooth" = "Bu Mac ile Bluetooth üzerinden eşleşmemiş";
-"Talk on your phone’s calls through this Mac. Answering works without it" = "Telefonunun aramalarında bu Mac üzerinden konuş. Yanıtlamak için gerekmez";
+"Start calls from this Mac over Bluetooth. Answering works without it" = "Bluetooth ile bu Mac’ten arama başlat. Yanıtlamak için gerekmez";
 
 "%lld new" = "%lld yeni";
 
@@ -775,7 +775,7 @@
 "Screen & control" = "Ekran ve kontrol";
 "See the phone’s screen here, or control this Mac from it" = "Telefonun ekranını burada gör ya da bu Mac’i telefondan kontrol et";
 "Setup guide" = "Kurulum rehberi";
-"Talk on the phone’s calls through this Mac" = "Telefonun aramalarında bu Mac üzerinden konuş";
+"Answer the phone’s calls and start new ones here" = "Telefonunun aramalarını buradan yanıtla, yenisini başlat";
 "Updates" = "Güncellemeler";
 "Waiting for the phone to accept" = "Telefonun kabul etmesi bekleniyor";
 "Which apps, and how much of each" = "Hangi uygulamadan ne kadarının geleceği";
@@ -786,7 +786,7 @@
 "Show each app under its own name" = "Her uygulamayı kendi adıyla göster";
 
 "A trackpad and keyboard for your Mac, once you allow it" = "Sen izin verince Mac’in için trackpad ve klavye olur";
-"Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth" = "Wi-Fi’dayken Mac’ten yanıtla ya da reddet, Bluetooth ile Mac’ten konuş";
+"Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth" = "Wi-Fi’dayken Mac’ten yanıtla ya da reddet, Bluetooth ile arama başlat";
 "Use them with your mouse and keyboard, several side by side." = "Fare ve klavyenle kullan, birkaçını yan yana koy.";
 "Phone apps on this Mac" = "Telefon uygulamaları bu Mac’te";
 "Reach your Mac from other networks. Off until you turn it on." = "Mac’ine başka ağlardan ulaş. Sen açana kadar kapalıdır.";
@@ -1001,3 +1001,11 @@
 "If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first." = "Tailscale’i zaten kullanıyorsan ya da bu Mac’te 14.5’ten eski bir macOS varsa. İkisi de açıksa telefon önce VPN’i dener.";
 "Tailscale or another VPN" = "Tailscale ya da başka bir VPN";
 "When to choose this" = "Ne zaman seçmeli";
+
+/* TODO translate */
+"During a call, choose the phone, its speaker or your headphones here, and mute yourself" = "Arama sırasında telefonu, hoparlörünü ya da kulaklığını buradan seç, mikrofonunu buradan kapat";
+"Headphones" = "Kulaklık";
+"On macOS 26 and later the sound of a call stays on the phone" = "macOS 26 ve sonrasında arama sesi telefonda kalır";
+"Speaker" = "Hoparlör";
+"Speaker and mute" = "Hoparlör ve sessiz";
+"This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "Bu Mac telefonun hata ayıklama bağlantısına ulaşamadı. Telefonun ekranını burada bir kez aç, sonra yeniden dene.";

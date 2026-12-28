@@ -981,6 +981,10 @@ struct LiveCard: View {
                 }
             }
             .padding(island ? LiveCards.inset : 0)
+            if let sound {
+                if island { IslandLine() }
+                CallSoundControls(sound: sound, peer: item.peer, island: island).padding(island ? LiveCards.inset : 0)
+            }
             if activity.progress != nil || activity.indeterminate || !buttons.isEmpty {
                 if island { IslandLine() }
                 VStack(spacing: island ? LiveCards.inset : Theme.Space.small) {
@@ -1028,6 +1032,11 @@ struct LiveCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var sound: CallSound? {
+        guard activity.call == .ongoing, let sound = state.devices.first(where: { $0.id == item.peer })?.callSound, !sound.routes.isEmpty else { return nil }
+        return sound
     }
 
     private var inCall: Bool { activity.call == .ongoing && activity.timer != nil }

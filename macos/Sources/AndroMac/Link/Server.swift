@@ -1089,6 +1089,13 @@ actor Server {
             guard let id = msg["id"] as? String else { break }
             await LiveActivities.shared.removed(id, from: deviceID)
 
+        case "call_audio":
+            let sound = CallSound(msg)
+            await MainActor.run {
+                guard let paired = Store.shared.device(id: deviceID) else { return }
+                AppState.shared.update(deviceID: deviceID, name: paired.name) { $0.callSound = sound }
+            }
+
         // PROTOCOL §5 Messages. Parsed and clamped here, off the main thread; the window takes
         // them only from the phone it is showing, and only while it is open.
         case "sms_threads":

@@ -264,8 +264,7 @@ diğerleri için sağ tıkla. Göndermek için dosyaları sayfaya ya da kenar ç
 Telefon bağlıysa ve bildirim erişimi varsa kimin aradığını Mac'te hemen görürsün. Aramayı
 Wi-Fi üzerinden oradan yanıtlar, reddeder ya da bitirirsin; konuşma telefonda olur.
 
-Mac üzerinden konuşmak için mikrofon ve hoparlör Bluetooth ister, bu yüzden telefonun Mac'le bir kez
-eşleşmesi gerekir. AndroMac bunu senin yerine yapabilir:
+Mac'ten arama başlatmak için telefonun Mac'le Bluetooth üzerinden bir kez eşleşmesi gerekir. AndroMac bunu senin yerine yapabilir:
 
 1. Telefonda Ayarlar → Aramalar ya da Ayarlar → İzinler'den **Mac'te aramalar**'a (Yakındaki
    cihazlar) izin ver.
@@ -298,8 +297,15 @@ numara tuş takımına yazılır, yeşil düğmeye basmadan kimse aranmaz.
 Telefonda yanıtladığın arama telefonda kalır. Mac'e taşımak için telefonun arama ekranında **Bluetooth**'u
 ya da burada **Bu Mac’te**'yi seç.
 
-Mac üzerinden konuşmak mikrofon izni ister. Bazı Mac ve telefonlarda arama bağlansa bile macOS arama
-sesini açamaz; AndroMac bunu söyler ve sesi telefona geri verir. Önce bir deneme araması yap.
+Aramayı Mac'ten duymak mikrofon izni ve macOS 14 ya da 15 ister. macOS 26 ve sonrasında sistem arama sesini
+uygulamalara vermiyor, bu yüzden telefondan konuşursun.
+
+#### Hoparlör, kulaklık ve sessiz
+
+Arama sırasında Mac'teki karttan sesi telefon, telefonun hoparlörü ve kulaklığın arasında değiştirebilir,
+mikrofonunu kapatabilirsin. Android bu izin için pencere açmaz, bu yüzden Mac'ten açılır: **Aramalar**'ı aç, sağ üstteki ayar
+düğmesine bas ve **Hoparlör ve sessiz**'i aç. Android 12 veya üstünü ve yalnızca anahtarı değiştirirken
+[telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısını ister. AndroMac aramanın nereden duyulduğunu görür, kimin aradığını görmez.
 
 ### Rahatsız Etmeyin
 

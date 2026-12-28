@@ -649,6 +649,19 @@ memory while the phone is paired. It asks for missing icons with `icon_request`:
 apps used last, and for the others a few at a time while the Apps page is open. Opening one of the
 apps goes through scrcpy on a virtual display, not through this protocol.
 
+### `call_audio`, both ways
+```json
+{"t":"call_audio","allowed":true,"muted":false,
+ "routes":[{"id":"phone"},{"id":"speaker","on":true},{"id":"bluetooth0","name":"Buds"}]}
+{"t":"call_audio","route":"phone"}
+{"t":"call_audio","muted":true}
+{"t":"call_audio"}
+```
+The phone (Android 12 and later) says where its call is heard, on every change and when a session starts; without a call it
+leaves `routes` and `muted` out. `allowed` is Android's `MANAGE_ONGOING_CALLS`, which has no dialog: the Mac
+sets the app op over adb when the user asks for it, then sends the empty form to hear how things are. A route the
+phone does not have is ignored. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
+
 #### Limits on incoming data
 
 The receiver does not rely on the sender's truncation (clipboard 64 KiB) and enforces its own

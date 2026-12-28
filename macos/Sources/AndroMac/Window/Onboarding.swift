@@ -210,7 +210,7 @@ struct OnboardingView: View {
         case .permissions: return "Turn on what you plan to use"
         case .choices: return "You can change them later in Settings"
         case .pair: return "Pair once on Wi-Fi. The phone then reconnects by itself."
-        case .calls: return "Answer calls with the Mac’s microphone and speakers"
+        case .calls: return "Answer the phone’s calls and start new ones on the Mac"
         case .done: return hasPhone ? "AndroMac is in the menu bar" : "Pair your phone from the menu bar when you’re ready"
         }
     }

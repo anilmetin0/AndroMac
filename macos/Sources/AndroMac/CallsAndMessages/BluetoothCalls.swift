@@ -631,7 +631,7 @@ struct BluetoothCallSettings: View {
                 if value { calls.setUp() } else { calls.disable() }
             }) {
                 SettingLabel(symbol: "phone", title: String(localized: "Calls on this Mac"),
-                             detail: String(localized: "Talk on your phone’s calls through this Mac. Answering works without it"))
+                             detail: String(localized: "Start calls from this Mac over Bluetooth. Answering works without it"))
             }
             if on {
                 if permissions.bluetooth == .denied {
@@ -654,12 +654,13 @@ struct BluetoothCallSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
-            if on { Text("If macOS can’t open the call audio, the call stays on the phone").formNote() }
+            if on { Text("On macOS 26 and later the sound of a call stays on the phone").formNote() }
         }
         // Listing paired devices raises the Bluetooth prompt, so it runs only once that is answered.
         .task(id: permissions.bluetooth) {
             if on, permissions.bluetooth == .allowed { calls.refresh() }
         }
+        if !showsCall { CallSoundSetting() }
     }
 
     /// Asked for here, never taken by itself: macOS keeps one app for number links, FaceTime at first.
@@ -894,12 +895,28 @@ struct CallCard: View {
 
     private func control(_ symbol: String, _ title: LocalizedStringKey, on: Bool, help: LocalizedStringKey,
                          action: @escaping () -> Void) -> some View {
+        CallControl(symbol: symbol, title: Text(title), on: on, help: Text(help), island: island, action: action)
+    }
+}
+
+/// One of the square buttons on a call's card: mute, speaker, keypad.
+struct CallControl: View {
+    let symbol: String
+    let title: Text
+    let on: Bool
+    let help: Text
+    let island: Bool
+    let action: () -> Void
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
-        return Button(action: action) {
+        Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).frame(height: 18)
-                Text(title).font(Theme.Font.label).lineLimit(1).minimumScaleFactor(0.8)
+                title.font(Theme.Font.label).lineLimit(1).minimumScaleFactor(0.8)
             }
+            .padding(.horizontal, 4)
             // Plain black and white: glass turns the system's label colours into its own grey.
             .foregroundStyle(on ? (scheme == .dark ? Color.black : .white) : .primary)
             .frame(maxWidth: .infinity, minHeight: 46)
@@ -913,7 +930,78 @@ struct CallCard: View {
             .contentShape(shape)
         }
         .buttonStyle(PressDown())
-        .help(Text(help))
-        .accessibilityLabel(Text(help))
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Where a call on the phone is heard, and its microphone: the buttons under the call's name.
+struct CallSoundControls: View {
+    let sound: CallSound
+    let peer: String
+    let island: Bool
+
+    var body: some View {
+        HStack(spacing: Theme.Space.small) {
+            // Nothing to choose with a single one.
+            ForEach(sound.routes.count > 1 ? sound.routes : []) { route in
+                CallControl(symbol: symbol(route.kind), title: title(route), on: route.on, help: title(route), island: island) {
+                    send("route", route.id)
+                }
+            }
+            CallControl(symbol: sound.muted ? "mic.slash.fill" : "mic.fill", title: Text("Mute"), on: sound.muted,
+                        help: Text(sound.muted ? "Unmute microphone" : "Mute microphone"), island: island) {
+                send("muted", !sound.muted)
+            }
+        }
+    }
+
+    private func symbol(_ kind: CallSound.Route.Kind) -> String {
+        switch kind { case .phone: "smartphone"; case .speaker: "speaker.wave.2.fill"; case .headphones: "headphones" }
+    }
+
+    private func title(_ route: CallSound.Route) -> Text {
+        switch route.kind {
+        case .phone: Text("Phone")
+        case .speaker: Text("Speaker")
+        case .headphones: route.name.isEmpty ? Text("Headphones") : Text(verbatim: route.name)
+        }
+    }
+
+    private func send(_ key: String, _ value: some Sendable) {
+        Task { [peer] in await Server.shared.send(["t": "call_audio", key: value], to: peer) }
+    }
+}
+
+/// The switch that lets this Mac do that, for the phone in front.
+struct CallSoundSetting: View {
+    @ObservedObject private var state = AppState.shared
+    @State private var asking = false
+    @State private var failed = false
+
+    var body: some View {
+        if let phone = state.focusedDevice, let sound = phone.callSound {
+            Section {
+                Toggle(isOn: Binding { sound.allowed } set: { value in
+                    guard !DemoMode.isOn else { return }
+                    (asking, failed) = (true, false)
+                    Task {
+                        failed = !(await ScreenMirror.shared.letChangeCallSound(value, on: phone))
+                        asking = false
+                    }
+                }) {
+                    SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Speaker and mute"),
+                                 detail: String(localized: "During a call, choose the phone, its speaker or your headphones here, and mute yourself"))
+                }
+                .disabled(asking)
+                if failed {
+                    Text("This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.")
+                        .font(Theme.Font.label)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 }

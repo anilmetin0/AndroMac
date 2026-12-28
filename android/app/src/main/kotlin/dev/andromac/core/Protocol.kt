@@ -81,6 +81,8 @@ object Protocol {
     const val T_CALL_LOG = "call_log"
     const val T_CONTACTS = "contacts"
     const val T_CALLS_CHANGED = "calls_changed"
+    /** Both ways: where a call on the phone is heard, and the Mac changing it. */
+    const val T_CALL_AUDIO = "call_audio"
 
     /** File transfer (PROTOCOL §5): one chunk per frame, 512 KiB raw is ~683 KiB as base64, under the 1 MiB frame cap. */
     const val FILE_CHUNK = 512 * 1024
@@ -606,6 +608,18 @@ object Protocol {
         ))
 
     fun callsChanged() = JSONObject().put("t", T_CALLS_CHANGED)
+
+    /** One place a call can be heard. [name] only for headphones: the Mac names the phone's own itself. */
+    class CallRoute(val id: String, val name: String? = null, val on: Boolean = false)
+
+    /** Without [routes] no call is under way. [allowed]: the user has let the Mac change them. */
+    fun callAudio(allowed: Boolean, routes: List<CallRoute>, muted: Boolean) = JSONObject().put("t", T_CALL_AUDIO).put("allowed", allowed).apply {
+        if (routes.isEmpty()) return@apply
+        put("muted", muted)
+        put("routes", JSONArray(routes.take(8).map {
+            JSONObject().put("id", it.id).put("name", it.name?.take(64)).apply { if (it.on) put("on", true) }
+        }))
+    }
 
     // --- file transfer, PROTOCOL §5 `file_*` ---
 

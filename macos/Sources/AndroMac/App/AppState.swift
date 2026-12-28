@@ -177,6 +177,8 @@ final class AppState: ObservableObject {
         /// Google Play updates that phone's copy, in its own time.
         var fromPlay = false
         var lastClipboard: String = ""
+        /// Nil from a phone that cannot hand its calls over: Android 11 and older, or an older AndroMac.
+        var callSound: CallSound?
         let controls = Controls()
         /// The IPv4 address the session came from. Screen mirroring finds the phone in adb by it.
         var host: String?

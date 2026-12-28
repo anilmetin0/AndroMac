@@ -51,7 +51,7 @@ Telefonundaki uygulamaları fare ve klavyenle kullan, istersen birkaçını yan 
 <td width="50%" valign="top">
 <img src="docs/images/calls-tr.webp" alt="Mac’in menü çubuğunun altında gelen arama, reddetme ve yanıtlama düğmeleriyle"><br>
 <b>Aramalar</b><br>
-Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Bluetooth ile Mac üzerinden de konuşabilirsin, ama her Mac ve telefonda çalışmaz.
+Kimin aradığını Mac’te gör, oradan yanıtla, reddet ya da kapat. Bluetooth ile eşleştirirsen aramayı oradan da başlatırsın. macOS 26 ve sonrasında telefondan konuşursun.
 </td>
 </tr>
 <tr>

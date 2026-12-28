@@ -719,6 +719,20 @@ final class ScreenMirror: ObservableObject {
         return Data(base64Encoded: out.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
+    /// Lets AndroMac on the phone change where a call is heard, or takes that back. Android has no
+    /// switch for it: only adb can set it. False when adb cannot reach the phone.
+    func letChangeCallSound(_ allowed: Bool, on phone: AppState.DeviceState) async -> Bool {
+        guard !phone.remote, let tools = await Tools.current() else { return false }
+        await ensureServer(tools.adb)
+        defer { releaseServer() }
+        guard case .success(let serial) = await Self.resolve(host: phone.host, adb: tools.adb, asking: false),
+              await isThisPhone(phone.id, serial: serial, adb: tools.adb) else { return false }
+        let (status, _) = await Self.run(tools.adb, ["-s", serial, "shell", "cmd", "appops", "set", "dev.andromac",
+                                                     "MANAGE_ONGOING_CALLS", allowed ? "allow" : "default"])
+        // The phone answers with what holds now.
+        return await Server.shared.send(["t": "call_audio"], to: phone.id) && status == 0
+    }
+
     // MARK: scrcpy
 
     // scrcpy creates its own window after launch. Budget for a portrait window on this display.

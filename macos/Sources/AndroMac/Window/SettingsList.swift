@@ -863,7 +863,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .devices: return "The phones paired with this Mac, at home and away"
         case .control: return "See the phone’s screen here, or control this Mac from it"
         case .live: return "Timers, routes and deliveries from the phone"
-        case .calls: return "Talk on the phone’s calls through this Mac"
+        case .calls: return "Answer the phone’s calls and start new ones here"
         case .updates: return "Keep AndroMac up to date"
         case .privacy: return "How the connection is protected and what macOS allows"
         case .advanced: return "For testing, and for when something goes wrong"

@@ -82,9 +82,9 @@
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
-"Answer calls with the Mac’s microphone and speakers" = "Answer calls with the Mac’s microphone and speakers";
+"Answer the phone’s calls and start new ones on the Mac" = "Answer the phone’s calls and start new ones on the Mac";
 "Answer calls, and use the phone’s apps with your mouse and keyboard" = "Answer calls, and use the phone’s apps with your mouse and keyboard";
-"Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth" = "Answer or decline on the Mac over Wi-Fi, and talk through it over Bluetooth";
+"Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth" = "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth";
 "App" = "App";
 "App icon" = "App icon";
 "App Name" = "App Name";
@@ -111,6 +111,7 @@
 "Battery %lld%%, %@" = "Battery %lld%%, %@";
 "Battery saver" = "Battery saver";
 "Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone." = "Before the phone’s screen or an app opens here. A long break is four hours in which you did not unlock this Mac or the phone.";
+"Beta versions" = "Beta versions";
 "Bit rate (Mb/s)" = "Bit rate (Mb/s)";
 "Blue" = "Blue";
 "Bluetooth" = "Bluetooth";
@@ -153,8 +154,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"Clipboard" = "Clipboard";
 "clipboard" = "clipboard";
+"Clipboard" = "Clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -227,6 +228,7 @@
 "Drop to send" = "Drop to send";
 "Drop to send %lld files" = "Drop to send %lld files";
 "Drop to send to the phone" = "Drop to send to the phone";
+"During a call, choose the phone, its speaker or your headphones here, and mute yourself" = "During a call, choose the phone, its speaker or your headphones here, and mute yourself";
 "Encrypted from end to end" = "Encrypted from end to end";
 "End call" = "End call";
 "End-to-end encrypted" = "End-to-end encrypted";
@@ -267,8 +269,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -282,6 +284,7 @@
 "Goes to Notification Center without a banner or a sound" = "Goes to Notification Center without a banner or a sound";
 "Graphite" = "Graphite";
 "Green" = "Green";
+"Headphones" = "Headphones";
 "Help & about" = "Help & about";
 "Hide" = "Hide";
 "Hide one from the menu bar with a right click." = "Hide one from the menu bar with a right click.";
@@ -294,7 +297,6 @@
 "How the connection is protected and what macOS allows" = "How the connection is protected and what macOS allows";
 "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again." = "If a Samsung refuses the file, turn off Auto Blocker in its Settings → Security and privacy, install, then turn it on again.";
 "If it does not connect, tap Connect on the phone." = "If it does not connect, tap Connect on the phone.";
-"If macOS can’t open the call audio, the call stays on the phone" = "If macOS can’t open the call audio, the call stays on the phone";
 "If the VPN does not connect" = "If the VPN does not connect";
 "If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first." = "If you already use Tailscale, or this Mac has a macOS older than 14.5. With both ways on, the phone tries the VPN first.";
 "in %lld min" = "in %lld min";
@@ -353,8 +355,8 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"Media" = "Media";
 "media" = "media";
+"Media" = "Media";
 "Menu bar panel" = "Menu bar panel";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -395,7 +397,6 @@
 "New notifications" = "New notifications";
 "Next" = "Next";
 "Next alarm: %@" = "Next alarm: %@";
-"Beta versions" = "Beta versions";
 "No alert" = "No alert";
 "No alert. It waits in AndroMac’s panel and history." = "No alert. It waits in AndroMac’s panel and history.";
 "No apps match your search." = "No apps match your search.";
@@ -452,6 +453,7 @@
 "On" = "On";
 "On at this Mac: %@" = "On at this Mac: %@";
 "On GitHub, with a report that holds no personal data" = "On GitHub, with a report that holds no personal data";
+"On macOS 26 and later the sound of a call stays on the phone" = "On macOS 26 and later the sound of a call stays on the phone";
 "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home.";
 "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling.";
 "On the phone, open AndroMac and tap Mac at the bottom." = "On the phone, open AndroMac and tap Mac at the bottom.";
@@ -687,6 +689,8 @@
 "Sound" = "Sound";
 "sound" = "sound";
 "Sound Settings…" = "Sound Settings…";
+"Speaker" = "Speaker";
+"Speaker and mute" = "Speaker and mute";
 "Star on GitHub" = "Star on GitHub";
 "Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
 "State" = "State";
@@ -708,8 +712,8 @@
 "System" = "System";
 "Tailscale or another VPN" = "Tailscale or another VPN";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
-"Talk on the phone’s calls through this Mac" = "Talk on the phone’s calls through this Mac";
-"Talk on your phone’s calls through this Mac. Answering works without it" = "Talk on your phone’s calls through this Mac. Answering works without it";
+"Answer the phone’s calls and start new ones here" = "Answer the phone’s calls and start new ones here";
+"Start calls from this Mac over Bluetooth. Answering works without it" = "Start calls from this Mac over Bluetooth. Answering works without it";
 "Tap Pair on the phone" = "Tap Pair on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Teal" = "Teal";
@@ -741,7 +745,6 @@
 "The open source project that makes this connection" = "The open source project that makes this connection";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "the phone" = "the phone";
-"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone.";
 "The phone as a remote" = "The phone as a remote";
 "The phone cannot find this Mac yet. Allow AndroMac under Local Network." = "The phone cannot find this Mac yet. Allow AndroMac under Local Network.";
 "The phone connects only when you click Connect" = "The phone connects only when you click Connect";
@@ -766,6 +769,7 @@
 "this Mac" = "this Mac";
 "This Mac" = "This Mac";
 "this Mac and the phone" = "this Mac and the phone";
+"This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.";
 "This Mac has no local network" = "This Mac has no local network";
 "This Mac is visible on the network" = "This Mac is visible on the network";
 "This Mac runs an older AndroMac than the phone" = "This Mac runs an older AndroMac than the phone";
@@ -870,6 +874,7 @@
 "You, %@: %@" = "You, %@: %@";
 "Your choices" = "Your choices";
 "Your password or Touch ID" = "Your password or Touch ID";
+"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone.";
 "Your phone stayed locked. Unlock it and try again." = "Your phone stayed locked. Unlock it and try again.";
 "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.";
 "Your phone’s battery is low" = "Your phone’s battery is low";

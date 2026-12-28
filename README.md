@@ -51,7 +51,7 @@ Use your phone’s apps with your mouse and keyboard, several side by side if yo
 <td width="50%" valign="top">
 <img src="docs/images/calls-en.webp" alt="An incoming call under the Mac’s menu bar, with buttons to decline and answer"><br>
 <b>Calls</b><br>
-See who is calling and answer, decline or hang up from the Mac. You can also talk through the Mac over Bluetooth, though not with every Mac and phone.
+See who is calling and answer, decline or hang up from the Mac. Paired over Bluetooth, you can start calls there too. On macOS 26 and later you talk on the phone.
 </td>
 </tr>
 <tr>

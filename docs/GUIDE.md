@@ -267,8 +267,7 @@ leaves the files where they are.
 You see who is calling on the Mac as soon as the phone is connected and has notification access.
 You can answer, decline and hang up from there over Wi-Fi, and you talk on the phone.
 
-To talk through the Mac, its microphone and speakers need Bluetooth, so the phone has to be paired with
-it once. AndroMac can do that for you:
+To start calls from the Mac, the phone has to be paired with it over Bluetooth once. AndroMac can do that for you:
 
 1. On the phone, allow **Calls on your Mac** (Nearby devices) in Settings → Calls or Settings →
    Permissions.
@@ -302,9 +301,16 @@ then appears on the keypad, and nothing is called until you press the green butt
 A call you answer on the phone stays on the phone. Choose **Bluetooth** in the phone's call screen, or
 **On this Mac** here, to move it to the Mac.
 
-Talking through the Mac needs the microphone permission. With some Macs and phones macOS cannot open
-the call audio even though the call connects; AndroMac then says so and returns the sound to the
-phone. Make a test call first.
+Hearing the call through the Mac needs the microphone permission and macOS 14 or 15. On macOS 26 and later
+the system no longer hands a call's sound to apps, so you talk on the phone.
+
+#### Speaker, headphones and mute
+
+During a call the card on the Mac can switch the sound between the phone, its speaker and your headphones, and mute
+your microphone. Android has no dialog for this permission, so you turn it on from the Mac: open **Calls**, press the
+settings button at the top right and turn on **Speaker and mute**. It needs Android 12 or later and
+the debugging connection that [the phone's screen](#screen-mirroring) uses, only while you change the switch. AndroMac sees where the call is heard,
+not who is calling.
 
 ### Do Not Disturb
 

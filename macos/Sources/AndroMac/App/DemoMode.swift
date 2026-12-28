@@ -128,6 +128,11 @@ enum DemoMode {
             ] as [[String: Any]] {
                 LiveActivity(live).map { LiveActivities.shared.arrived($0, from: phone.id) }
             }
+            if demo == "talk" {
+                state.update(deviceID: phone.id, name: phone.name) {
+                    $0.callSound = CallSound(["allowed": true, "routes": [["id": "phone"], ["id": "speaker", "on": true], ["id": "bluetooth0", "name": "Buds"]]])
+                }
+            }
         }
         // ANDROMAC_DEMO_SINGLE=1 pairs only the phone: the panel without its phone switcher.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SINGLE"] == "1" {
