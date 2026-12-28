@@ -184,7 +184,6 @@ struct MainWindow: View {
                 }
             }
             .modifier(PageSettings(state: state))
-            .environment(\.onScreen, seen)
             .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
                 guard let window = note.object as? NSWindow, window.identifier?.rawValue.contains("main") == true else { return }
                 seen = window.occlusionState.contains(.visible)
@@ -233,6 +232,7 @@ struct MainWindow: View {
             .fileRemoval($clearedFiles)
             .onChange(of: state.requestedTab) { query = ""; historyApp = nil }
         }
+        .environment(\.onScreen, seen)
         .modifier(DropToSend())
         // With a page's settings open the window may not get narrower than its three columns:
         // at the old 760 the split view clipped the sidebar and the inspector, and pushed the
@@ -431,13 +431,14 @@ private struct SidebarCount: View {
     let selected: Bool
     @AppStorage(AppTheme.accentKey) private var accent = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onScreen) private var onScreen
 
     var body: some View {
         ZStack {
             if count > 0 {
                 Text(verbatim: count > 99 ? "99+" : "\(count)")
                     .font(Theme.Font.label.weight(.semibold).monospacedDigit())
-                    .contentTransition(.numericText(value: Double(count)))
+                    .contentTransition(onScreen ? .numericText(value: Double(count)) : .identity)
                     .foregroundStyle(selected ? .white : AppTheme.onAccent(accent))
                     .padding(.horizontal, 5)
                     .frame(minWidth: 18, minHeight: 18)

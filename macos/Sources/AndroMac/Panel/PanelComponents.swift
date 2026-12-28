@@ -423,12 +423,13 @@ struct BatteryBadge: View {
     let percent: Int
     let charging: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onScreen) private var onScreen
 
     var body: some View {
         HStack(spacing: Theme.Space.tight) {
             Text("\(percent)%")
                 .monospacedDigit()
-                .contentTransition(.numericText(value: Double(percent)))
+                .contentTransition(onScreen ? .numericText(value: Double(percent)) : .identity)
                 .animation(reduceMotion ? nil : Theme.Motion.move, value: percent)
             Image(systemName: symbol)
                 .foregroundStyle(tint)
@@ -1633,7 +1634,8 @@ extension Color {
 extension EnvironmentValues {
     /// A row is swiped open or being swiped: Clear owns its trailing edge.
     @Entry var swiping = false
-    /// Whether the panel is open. A clock in it stands still while it is not.
+    /// Whether the panel or window is open. A clock in it stands still while it is not, and digits do not
+    /// roll: every frame of a roll leaves its glyphs in the system's font cache, up to 300 MB of them.
     @Entry var onScreen = true
     /// Files are held over the panel, and letting go sends them.
     @Entry var dropping = false

@@ -285,6 +285,7 @@ struct AppIconSquare: View {
 /// secondary, no icon; the count after it quieter still.
 struct SectionTitle: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onScreen) private var onScreen
     let title: LocalizedStringKey
     var count: Int?
     /// Makes the name and count one button, to the section's page in the window.
@@ -303,7 +304,7 @@ struct SectionTitle: View {
                 Text(verbatim: "\(count)")
                     .monospacedDigit()
                     .foregroundStyle(Theme.detail)
-                    .contentTransition(reduceMotion ? .identity : .numericText())
+                    .contentTransition(reduceMotion || !onScreen ? .identity : .numericText())
                     // Gone at once: fading, it stayed where the title had been.
                     .transition(.identity)
             }
