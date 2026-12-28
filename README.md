@@ -110,7 +110,7 @@ builds. Installing one cask removes the other.
 
 ### Mac, without Homebrew
 
-Download `AndroMac-<version>-macOS.dmg` from [releases](https://github.com/anilmetin0/AndroMac/releases/latest)
+Download `AndroMac-<version>-macOS-arm64.dmg` from [releases](https://github.com/anilmetin0/AndroMac/releases/latest)
 and drag AndroMac to Applications.
 
 ### Android

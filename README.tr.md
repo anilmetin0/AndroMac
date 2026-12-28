@@ -111,7 +111,7 @@ sürümleri izler. Birini kurmak diğerini kaldırır.
 
 ### Mac, Homebrew olmadan
 
-[Yayınlardan](https://github.com/anilmetin0/AndroMac/releases/latest) `AndroMac-<sürüm>-macOS.dmg` dosyasını indir,
+[Yayınlardan](https://github.com/anilmetin0/AndroMac/releases/latest) `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir,
 AndroMac'i Uygulamalar'a sürükle.
 
 ### Android

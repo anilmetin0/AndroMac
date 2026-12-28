@@ -21,7 +21,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac    # en yeni derleme için andromac@beta
 ```
 
-Homebrew olmadan: `AndroMac-<sürüm>-macOS.dmg` dosyasını indir, aç, `AndroMac.app`'i
+Homebrew olmadan: `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir, aç, `AndroMac.app`'i
 **Uygulamalar**'a sürükle.
 
 İlk açılışta:

@@ -102,9 +102,9 @@ fun DeviceScene(
 
             translate(APART * (1 - near), 0f) {
                 // A gap in the card's colour keeps the phone apart from the Mac behind it.
-                drawRoundRect(card, PHONE.topLeft - Offset(2f, 2f), Size(PHONE.width + 4, PHONE.height + 4), CornerRadius(8.5f))
-                device(RoundRect(PHONE, CornerRadius(6.5f)), RoundRect(PHONE_SCREEN, CornerRadius(4.8f)), wallpaper, lit)
-                drawCircle(BEZEL, 1.3f, Offset(PHONE.center.x, PHONE_SCREEN.top + 3.2f))
+                drawRoundRect(card, PHONE.topLeft - Offset(2f, 2f), Size(PHONE.width + 4, PHONE.height + 4), CornerRadius(6.7f))
+                device(RoundRect(PHONE, CornerRadius(4.7f)), RoundRect(PHONE_SCREEN, CornerRadius(3.6f)), wallpaper, lit)
+                drawCircle(BEZEL, .76f, Offset(PHONE.center.x, PHONE_SCREEN.top + 1.73f))
                 if (now?.toMac == false) tile(landed, PHONE.center, 15f, there, wallpaper.ink)
             }
 
@@ -193,7 +193,7 @@ private fun DrawScope.mac(shape: MacShape, wallpaper: Wallpaper, lit: Float): Ro
     }
     drawPath(box(38.5f, end, 53.5f, end + lid.base * .36f, 0f, 1.5f), HINGE)
     device(outline(left, end - lid.high, left + lid.wide, end, lid.corner, 1f), screen, wallpaper, lit)
-    if (shape == MacShape.ISLAND) drawPath(box(42.2f, screen.top + 1.2f, 49.8f, screen.top + 3.6f, 1.2f, 1.2f), BEZEL)
+    if (shape == MacShape.ISLAND) drawPath(box(44.6f, screen.top + .4f, 47.4f, screen.top + 1.9f, .75f, .75f), BEZEL)
     if (shape == MacShape.NOTCH || shape == MacShape.AIR) drawPath(box(41.2f, screen.top - .5f, 50.8f, screen.top + 2.4f, 0f, 1.2f), BEZEL)
     return screen
 }
@@ -289,9 +289,9 @@ private const val SHOWN = .86f
 private const val APART = 7f
 private const val TRIP_MS = 1900
 
-/** 75.9 x 158.5 mm and a screen of 19.5:9, a quarter larger than beside the Mac, as it stands in front. */
-private val PHONE = Rect(76.5f, 14f, 100.2f, 63.5f)
-private val PHONE_SCREEN = Rect(77.9f, 15.4f, 98.8f, 62.1f)
+// A Pixel 11: 72.0 x 152.8 mm around 1080 x 2424 at 422 ppi. Larger than beside a real Mac, to be seen at this size.
+private val PHONE = Rect(76.9f, 14f, 100.2f, 63.5f)
+private val PHONE_SCREEN = Rect(78.03f, 15.13f, 99.07f, 62.37f)
 
 private val NIGHT = Color(0xFF0A1436)
 private val BEZEL = Color(0xFF14161B)

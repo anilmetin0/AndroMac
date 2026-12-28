@@ -21,7 +21,7 @@ brew trust anilmetin0/andromac
 brew install --cask andromac    # or andromac@beta for the newest build
 ```
 
-Without Homebrew, download `AndroMac-<version>-macOS.dmg`, open it and drag `AndroMac.app` to
+Without Homebrew, download `AndroMac-<version>-macOS-arm64.dmg`, open it and drag `AndroMac.app` to
 **Applications**.
 
 On first launch:
