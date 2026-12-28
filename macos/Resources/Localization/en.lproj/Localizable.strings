@@ -741,7 +741,7 @@
 "The open source project that makes this connection" = "The open source project that makes this connection";
 "The panel and history still show the whole notification." = "The panel and history still show the whole notification.";
 "the phone" = "the phone";
-"The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off.";
+"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone.";
 "The phone as a remote" = "The phone as a remote";
 "The phone cannot find this Mac yet. Allow AndroMac under Local Network." = "The phone cannot find this Mac yet. Allow AndroMac under Local Network.";
 "The phone connects only when you click Connect" = "The phone connects only when you click Connect";

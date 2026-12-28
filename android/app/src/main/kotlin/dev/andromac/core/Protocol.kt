@@ -328,6 +328,8 @@ object Protocol {
         val dnd: Boolean = false,
         /** The next alarm any app has set, in seconds since 1970. */
         val nextAlarm: Long? = null,
+        /** Android's number for the home screen picture, another one after each change. */
+        val wallpaper: Int? = null,
     ) {
         fun json() = JSONObject()
             .put("t", T_SYSTEM)
@@ -339,6 +341,7 @@ object Protocol {
             .put("wireless_debugging", wirelessDebugging)
             .put("dnd", dnd)
             .put("next_alarm", nextAlarm)
+            .put("wallpaper", wallpaper)
             .apply {
                 if (streams.isNotEmpty()) put("streams", JSONObject().apply {
                     streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }

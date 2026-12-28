@@ -1023,13 +1023,16 @@ actor Server {
                 streams: Self.streams(msg["streams"]),
                 unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) },
                 dnd: msg["dnd"] as? Bool,
-                nextAlarm: (msg["next_alarm"] as? Double).map { Date(timeIntervalSince1970: $0) }
+                nextAlarm: (msg["next_alarm"] as? Double).map { Date(timeIntervalSince1970: $0) },
+                wallpaper: msg["wallpaper"] as? Int
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {
                 AppState.shared.heardRinger(from: deviceID)
+                let before = AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.wallpaper
                 AppState.shared.update(deviceID: deviceID, name: systemName) { $0.controls.system = system }
                 ScreenMirror.shared.phoneReported(deviceID: deviceID, wirelessDebugging: system.wirelessDebugging)
+                if system.wallpaper != before { Task { await PhoneWallpaper.shared.refresh(deviceID) } }
                 MeetingQuiet.shared.phoneReported(deviceID)
                 DoNotDisturb.shared.phoneReported(deviceID)
             }

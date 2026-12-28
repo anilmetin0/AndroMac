@@ -962,7 +962,7 @@
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Wi-Fi şu an yavaş, bu yüzden görüntü daha düşük kalitede açıldı. 5 GHz ağda ya da USB kabloyla net ve akıcı olur.";
 
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için ekranını açmadı. Yeniden dene ya da telefonu kabloyla bağla.";
-"The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off." = "Telefon şifresiz kablosuz hata ayıklamayı da kabul ediyor, bu yüzden bu Wi-Fi’daki başkaları burada yazdıklarını görebilir. PIN ya da parola girme. Kapatmak için telefonu yeniden başlat.";
+"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık. Aynı Wi-Fi’daki biri bu pencerede yazdıklarını okuyabilir, bu yüzden PIN ya da parola yazma. Telefonu yeniden başlatınca kapanır.";
 
 "pair a phone with this Mac" = "bu Mac ile bir telefon eşleştirmek";
 

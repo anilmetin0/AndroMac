@@ -11,6 +11,9 @@ sürümler bunun yerine commit'lerini listeler.
 
 - Biri art arda birkaç mesaj yazınca Mac'teki bildirim yalnız sonuncuyu değil, okunmamışların hepsini birlikte gösteriyor.
 - Bluetooth aramaları, telefon ilk bağlantıyı geri çevirirse denemeyi sürdürüyor. Bağlanamazsa çıkan uyarı, telefonda hangi ayara bakılacağını söylüyor.
+- Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
+- Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
+- Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
 - Sorun bildir artık Bluetooth bağlantısının adımlarını da ekliyor. İsim, numara ve adres eklenmiyor.
 
 ## 2.0.0 - 2026-12-26

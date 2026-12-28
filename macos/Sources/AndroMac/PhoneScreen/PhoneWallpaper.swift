@@ -7,14 +7,15 @@ import AppKit
 import CryptoKit
 
 /// Each phone's home screen picture, for its page. Read over Wireless debugging, once per run and
-/// again when the phone reports other colours; kept sealed, as the notification pictures are.
+/// again when the phone reports another one; kept sealed, as the notification pictures are.
 @MainActor
 final class PhoneWallpaper: ObservableObject {
 
     static let shared = PhoneWallpaper()
 
     @Published private var images: [String: NSImage] = [:]
-    private var asked: Set<String> = []
+    /// When each picture was asked for; one that came is not asked for again.
+    private var asked: [String: Date] = [:]
 
     private static let folder = Store.folder.appendingPathComponent("wallpapers", isDirectory: true)
 
@@ -35,11 +36,18 @@ final class PhoneWallpaper: ObservableObject {
         }
         let colors = Store.shared.pairedDevices.first { $0.id == id }?.about?.colors ?? []
         guard let phone = AppState.shared.devices.first(where: { $0.id == id }), !phone.remote,
-              reached || phone.controls.system?.wirelessDebugging == true, asked.insert("\(id) \(colors)").inserted else { return }
+              reached || phone.controls.system?.wirelessDebugging == true else { return }
+        // A phone before 2.1 has no number for it and is asked once a day.
+        let number = phone.controls.system?.wallpaper ?? -Int(Date().timeIntervalSince1970 / 86400)
+        let picture = "\(id) \(number) \(colors)"
+        // adb did not reach it, or the wallpaper moves and has no picture: again after a while.
+        guard asked[picture].map({ $0.timeIntervalSinceNow < -600 }) ?? true else { return }
+        asked[picture] = Date()
         guard let data = await ScreenMirror.shared.wallpaper(host: phone.host).flatMap(NotificationImage.wallpaper),
               let image = NSImage(data: data),
               // Forgotten while adb was asking.
               Store.shared.pairedDevices.contains(where: { $0.id == id }) else { return }
+        asked[picture] = .distantFuture
         images[id] = image
         try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try? SealedFile.seal(data, key: key)?.write(to: Self.file(id), options: .atomic)
@@ -47,7 +55,7 @@ final class PhoneWallpaper: ObservableObject {
 
     func forget(_ id: String) {
         images[id] = nil
-        asked = asked.filter { !$0.hasPrefix(id) }
+        asked = asked.filter { !$0.key.hasPrefix(id) }
         try? FileManager.default.removeItem(at: Self.file(id))
     }
 }

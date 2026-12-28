@@ -299,7 +299,7 @@ of its wallpaper, which the Mac shows on the phone's page.
 The wallpaper itself is not part of this protocol, because Android does not let an app read it. While
 Wireless debugging is on, the Mac asks over adb instead: it runs `dev.andromac.core.WallpaperPrinter`
 from the installed APK as the shell user, which prints one small JPEG. The Mac asks once per run, and
-again when `colors` change, and keeps the picture encrypted.
+again when `colors` or `system.wallpaper` change, and keeps the picture encrypted.
 
 ### `update_now`, either direction
 
@@ -459,7 +459,7 @@ as `[level, max]`; the Mac's Sound module lists them under the media slider and 
 names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Disturb is on, whatever
 turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `next_alarm` (optional, Unix seconds) is the next alarm any
 app has set, sent again when it changes; the phone's page on the Mac shows it when it is less than 24 hours away. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
-at most once an hour after that. The Mac opens the phone's screen without Touch ID only when both
+at most once an hour after that. `wallpaper` (optional; phones before 2.1 leave it out) is Android's number for the home screen picture, another one after each change. The Mac opens the phone's screen without Touch ID only when both
 were unlocked lately. The message is sent only when one of these values changes.
 
 ### `system_control`, macOS → Android

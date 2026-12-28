@@ -10,6 +10,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.WallpaperManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -98,6 +99,10 @@ class SystemBridge(private val context: Context, private val store: Store) {
         override fun onReceive(context: Context?, intent: Intent?) = noteUnlock()
     }
 
+    private val wallpaperWatcher = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = report()
+    }
+
     private fun noteUnlock() {
         val now = System.currentTimeMillis() / 1000
         // An unlock an hour after the last one told is news; the ones between are not worth the radio.
@@ -139,6 +144,8 @@ class SystemBridge(private val context: Context, private val store: Store) {
             context.registerReceiver(unlockWatcher, IntentFilter(Intent.ACTION_USER_PRESENT), null, handler)
             // No public broadcast carries a volume change, but the value lives in Settings.System
             // and the observer fires on every step of the hardware keys.
+            @Suppress("DEPRECATION")    // the listener for its colours is silent on One UI
+            context.registerReceiver(wallpaperWatcher, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED), null, handler)
             context.contentResolver.registerContentObserver(
                 Settings.System.CONTENT_URI, true, settingsWatcher
             )
@@ -159,6 +166,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
         if (!watching) return
         watching = false
         val _ = runCatching { context.unregisterReceiver(unlockWatcher) }
+        val _ = runCatching { context.unregisterReceiver(wallpaperWatcher) }
         val _ = runCatching { context.contentResolver.unregisterContentObserver(settingsWatcher) }
         returnRingerLater()
     }
@@ -180,6 +188,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             unlocked = unlocked,
             dnd = doNotDisturb() && !store.silentFromMac,
             nextAlarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.let { it.triggerTime / 1000 },
+            wallpaper = runCatching { WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrNull()?.takeIf { it > 0 },
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }

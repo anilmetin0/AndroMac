@@ -45,6 +45,8 @@ final class ScreenMirror: ObservableObject {
         /// The phone is locked. It opens here by itself once its owner has unlocked it.
         case needsUnlock
         case failed(String)
+        /// It opened, but there is a danger to know about.
+        case warning(String)
         /// Something to know about what is open.
         case note(String)
 
@@ -190,7 +192,7 @@ final class ScreenMirror: ObservableObject {
     /// once on one phone replace each other's server file, and both end with an error.
     private var launching: [String: String] = [:]
     /// What to say once the window that is starting is open.
-    /// A warning is `.failed`: that one also opens the phone's page when the start came from a menu.
+    /// A `.warning` also opens the phone's page when the start came from a menu.
     private var notes: [String: Phase] = [:]
     /// What the Wi-Fi to a phone carried when its first window opened, in megabits a second.
     private var links: [String: Double] = [:]
@@ -472,9 +474,9 @@ final class ScreenMirror: ObservableObject {
                 if !wireless { return true }
                 // `adb tcpip`, which the user has turned on: the screen opens, but others on the network can read along.
                 if AdbOutput.takesPlain(out, serial: serial) {
-                    notes[deviceID] = .failed(String(localized: "The phone also accepts unencrypted wireless debugging, so others on this Wi-Fi could see what you type here. Do not enter a PIN or password. Restart the phone to turn that off."))
+                    notes[deviceID] = .warning(String(localized: "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone."))
                 } else if AdbOutput.letsStrangersIn(out), holeSaid.insert(deviceID).inserted {
-                    notes[deviceID] = .failed(String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable."))
+                    notes[deviceID] = .warning(String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable."))
                 }
                 return true
             }

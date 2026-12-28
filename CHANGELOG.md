@@ -11,6 +11,9 @@ raised. Beta builds list their commits instead.
 
 - When someone sends several messages in a row, the notification on the Mac shows the unread ones together, not only the last.
 - Calls over Bluetooth keep trying when the phone refuses the first connection, and the message after a failure says which setting to check on the phone.
+- The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
+- A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
+- The warning about unencrypted debugging says more plainly what is open and how to close it.
 - Report a problem now includes the steps of the Bluetooth connection, without names, numbers or addresses.
 
 ## 2.0.0 - 2026-12-26

@@ -123,6 +123,8 @@ final class AppState: ObservableObject {
         var dnd: Bool?
         /// The next alarm set on the phone, however far ahead (`NextAlarm`).
         var nextAlarm: Date?
+        /// Android's number for the home screen picture; nil from a phone that does not say.
+        var wallpaper: Int?
 
         struct Level: Equatable {
             var value: Int

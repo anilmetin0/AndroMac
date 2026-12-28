@@ -578,7 +578,7 @@ struct MirrorStatus: View {
         case .needsUnlock: return String(localized: "Unlock your phone. It opens here by itself.")
         case .notInstalled: return String(localized: "Screen mirroring needs scrcpy: brew install scrcpy")
         case .away: return String(localized: "Screen mirroring works when the phone is on this Mac’s network.")
-        case .failed(let reason), .note(let reason): return reason
+        case .failed(let reason), .warning(let reason), .note(let reason): return reason
         }
     }
 
@@ -617,7 +617,7 @@ struct MirrorStatus: View {
             QuietButton(String(localized: "Unlock it less often…")) {
                 NSWorkspace.shared.open(Release.stayOpenURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
             }
-        case .idle, .starting, .notInstalled, .note:
+        case .idle, .starting, .notInstalled, .warning, .note:
             EmptyView()
         }
     }
