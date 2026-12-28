@@ -42,8 +42,8 @@ enum DemoMode {
             Store.shared.updateBeta = true
         }
 
-        var phone = PairedDevice(key: key(0x11), name: "Pixel 9", lastAddress: "192.168.1.42")
-        phone.about = .init(model: "Google Pixel 9", os: "17", patch: Date().addingTimeInterval(-14 * 86400), app: "2.0.0",
+        var phone = PairedDevice(key: key(0x11), name: "Pixel 11", lastAddress: "192.168.1.42")
+        phone.about = .init(model: "Google Pixel 11", os: "17", patch: Date().addingTimeInterval(-14 * 86400), app: "2.0.0",
                             colors: [0x2F6F8F, 0xE8A36B, 0x1C3A4A])
         let tablet = PairedDevice(key: key(0x22), name: "Galaxy Tab S9",
                                   lastSeen: Date().addingTimeInterval(-2 * 3600), lastAddress: "192.168.1.57")
@@ -251,7 +251,7 @@ enum DemoMode {
         // by actually pairing a phone.
         if ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PAIRING"] == "1" {
             state.pairing = AppState.PairingRequest(
-                peerKey: key(0x33), peerName: "Pixel 9", sas: "123456", isFirstDevice: true,
+                peerKey: key(0x33), peerName: "Pixel 11", sas: "123456", isFirstDevice: true,
                 address: "192.168.1.63"
             )
         }
@@ -482,7 +482,7 @@ enum DemoMode {
             LiveCards(island: { let s = IslandState(); s.open = true; return s }())
                 .frame(width: 394, height: env["ANDROMAC_DEMO_CALL"] == nil ? 200 : 420)
         } else if env["ANDROMAC_DEMO_FILE"] == "1" {
-            FileConsentView(phone: "Pixel 9", name: "Holiday photos.zip", size: 48_200_000) { _ in }
+            FileConsentView(phone: "Pixel 11", name: "Holiday photos.zip", size: 48_200_000) { _ in }
         } else if let target = env["ANDROMAC_DEMO_SHELF"] {
             ShelfView(model: { let m = DropShelf.Model(); m.phones = DropShelf.phones(); m.target = m.phones.first { $0.name == target }?.id; m.open = true; m.count = Int(env["ANDROMAC_DEMO_COUNT"] ?? "") ?? 1; m.drop = ["send": .sending(62), "done": .done][env["ANDROMAC_DEMO_DROP"] ?? ""]; return m }())
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {

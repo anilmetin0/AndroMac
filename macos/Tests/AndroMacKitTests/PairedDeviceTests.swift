@@ -14,9 +14,9 @@ struct PairedDeviceTests {
     // MARK: identity
 
     @Test func fingerprintFollowsTheKeyAndNothingElse() {
-        let one = PairedDevice(key: keyA, name: "Pixel 9")
+        let one = PairedDevice(key: keyA, name: "Pixel 11")
         let renamed = PairedDevice(key: keyA, name: "Something else")
-        let other = PairedDevice(key: keyB, name: "Pixel 9")
+        let other = PairedDevice(key: keyB, name: "Pixel 11")
 
         #expect(one.id == renamed.id)      // the name is decoration, the key is the identity
         #expect(one.id != other.id)
@@ -45,20 +45,20 @@ struct PairedDeviceTests {
     }
 
     @Test func readsWhatThePhoneSaysAboutItself() throws {
-        let hello: [String: Any] = ["app": "2.0.0", "device": ["model": "Google Pixel 9", "os": "17", "patch": "2026-12-05"]]
+        let hello: [String: Any] = ["app": "2.0.0", "device": ["model": "Google Pixel 11", "os": "17", "patch": "2026-12-05"]]
         let about = try #require(PairedDevice.About(hello: hello))
         let colored = PairedDevice.About(hello: ["device": ["model": "x", "colors": ["#0A2B3C", "red", "#FFFFFF", "#000000"]]])
         #expect(colored?.colors == [0x0A2B3C, 0xFFFFFF] && about.colors == nil)
-        #expect(about.model == "Google Pixel 9" && about.os == "17" && about.app == "2.0.0")
+        #expect(about.model == "Google Pixel 11" && about.os == "17" && about.app == "2.0.0")
         #expect(about.patch?.formatted(.iso8601.year().month().day()) == "2026-12-05")
         #expect(PairedDevice.About(hello: ["app": "1.12.0"]) == nil)
         #expect(PairedDevice.About(hello: ["device": ["model": "X", "patch": "soon"]])?.patch == nil)
     }
 
     @Test func survivesAJSONRoundTrip() throws {
-        var device = PairedDevice(key: keyA, name: "Pixel 9", lastSeen: Date(timeIntervalSince1970: 1_750_000_000), paused: true,
+        var device = PairedDevice(key: keyA, name: "Pixel 11", lastSeen: Date(timeIntervalSince1970: 1_750_000_000), paused: true,
                                   lastAddress: "192.168.1.42")
-        device.about = .init(model: "Google Pixel 9", os: "17", app: "2.0.0")
+        device.about = .init(model: "Google Pixel 11", os: "17", app: "2.0.0")
         let back = try JSONDecoder().decode([PairedDevice].self, from: JSONEncoder().encode([device]))
         #expect(back == [device])
     }
@@ -67,7 +67,7 @@ struct PairedDeviceTests {
 
     @Test func turnedOnHereWhileThePhoneWasAwayTheHintPointsAtThePhone() {
         let seen = Date(timeIntervalSince1970: 1_750_000_000)
-        var mac = PairedDevice(key: keyA, name: "Pixel 9", lastSeen: seen)
+        var mac = PairedDevice(key: keyA, name: "Pixel 11", lastSeen: seen)
         #expect(!mac.awaitsConnectOnPhone)                                   // never changed
         mac.autoConnectChanged = seen.addingTimeInterval(60)
         #expect(mac.awaitsConnectOnPhone)
@@ -87,11 +87,11 @@ struct PairedDeviceTests {
     }
 
     @Test func upgradingFromASinglePairingKeepsIt() throws {
-        let (devices, migrated) = PairedDevice.load(stored: nil, legacyKey: keyA, legacyName: "Pixel 9")
+        let (devices, migrated) = PairedDevice.load(stored: nil, legacyKey: keyA, legacyName: "Pixel 11")
         #expect(migrated)
         #expect(devices.count == 1)
         #expect(devices[0].key == keyA)
-        #expect(devices[0].name == "Pixel 9")
+        #expect(devices[0].name == "Pixel 11")
         #expect(devices[0].pairedAt == .distantPast)
         #expect(!devices[0].paused)
     }
@@ -100,7 +100,7 @@ struct PairedDeviceTests {
         // An interrupted migration can leave both behind. Trusting the legacy key here would bring
         // back a phone the user had already removed.
         let stored = try JSONEncoder().encode([PairedDevice(key: keyB, name: "Pixel 8")])
-        let (devices, migrated) = PairedDevice.load(stored: stored, legacyKey: keyA, legacyName: "Pixel 9")
+        let (devices, migrated) = PairedDevice.load(stored: stored, legacyKey: keyA, legacyName: "Pixel 11")
         #expect(!migrated)
         #expect(devices.map(\.key) == [keyB])
     }
@@ -109,7 +109,7 @@ struct PairedDeviceTests {
         // The user unpaired everything. That is a real answer, not an absent one — re-migrating
         // would silently re-pair the old phone.
         let stored = try JSONEncoder().encode([PairedDevice]())
-        let (devices, migrated) = PairedDevice.load(stored: stored, legacyKey: keyA, legacyName: "Pixel 9")
+        let (devices, migrated) = PairedDevice.load(stored: stored, legacyKey: keyA, legacyName: "Pixel 11")
         #expect(devices.isEmpty)
         #expect(!migrated)
     }
@@ -119,11 +119,11 @@ struct PairedDeviceTests {
     /// would take its "corrupt" branch, and the user would lose their pairings on upgrade.
     @Test func aDeviceSavedBeforeTheNewerFlagsExistedStillLoads() throws {
         let old = """
-        [{"key":"\(keyA.base64EncodedString())","name":"Pixel 9","pairedAt":0}]
+        [{"key":"\(keyA.base64EncodedString())","name":"Pixel 11","pairedAt":0}]
         """
         let devices = try JSONDecoder().decode([PairedDevice].self, from: Data(old.utf8))
         #expect(devices.count == 1)
-        #expect(devices[0].name == "Pixel 9")
+        #expect(devices[0].name == "Pixel 11")
         #expect(!devices[0].paused)                 // absent flags fall back to their defaults
         #expect(devices[0].receivesClipboard)       // and clipboard sync defaults to on
         #expect(devices[0].lastSeen == nil)
@@ -131,7 +131,7 @@ struct PairedDeviceTests {
 
     @Test func aDeviceSavedBeforeLastAddressStillLoads() throws {
         let old = """
-        [{"key":"\(keyA.base64EncodedString())","name":"Pixel 9","pairedAt":0,"lastSeen":10,"paused":true}]
+        [{"key":"\(keyA.base64EncodedString())","name":"Pixel 11","pairedAt":0,"lastSeen":10,"paused":true}]
         """
         let devices = try JSONDecoder().decode([PairedDevice].self, from: Data(old.utf8))
         #expect(devices.count == 1)
@@ -142,7 +142,7 @@ struct PairedDeviceTests {
 
     @Test func corruptStoredDataFallsBackToTheLegacyPairing() {
         let (devices, migrated) = PairedDevice.load(
-            stored: Data("not json".utf8), legacyKey: keyA, legacyName: "Pixel 9"
+            stored: Data("not json".utf8), legacyKey: keyA, legacyName: "Pixel 11"
         )
         #expect(migrated)
         #expect(devices.map(\.key) == [keyA])

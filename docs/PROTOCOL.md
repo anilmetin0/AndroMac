@@ -276,7 +276,7 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 
 ### `hello`, once from each side at the start of a connection
 ```json
-{"t":"hello","name":"Pixel 9","platform":"android","proto":3,
+{"t":"hello","name":"Pixel 11","platform":"android","proto":3,
  "caps":["battery","clipboard","notification","find_phone","media","file","system","debugging",
          "bt_pair","sms","apps","live","disconnect","report"]}
 ```
@@ -292,7 +292,7 @@ phone's picture of it: `island` (a MacBook Pro with a Dynamic Island), `notch` (
 `studio`, `tower` or `display` for any other. Without it, or with a value it does not know, the phone draws a MacBook
 with a notch.
 
-The phone adds `"device":{"model":"Google Pixel 9","os":"17","patch":"2026-12-05",
+The phone adds `"device":{"model":"Google Pixel 11","os":"17","patch":"2026-12-05",
 "colors":["#2F6F8F"]}`: its maker and model, Android version, security update and up to three colours
 of its wallpaper, which the Mac shows on the phone's page.
 

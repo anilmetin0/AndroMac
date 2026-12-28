@@ -63,7 +63,7 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
     public var proven = false
 
     public struct About: Codable, Equatable, Sendable {
-        /// Maker and model, "Google Pixel 9".
+        /// Maker and model, "Google Pixel 11".
         public var model: String
         /// The Android version, "17".
         public var os: String

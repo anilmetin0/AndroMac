@@ -455,7 +455,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
 
     /// Sample calls for the demo renders; nil is a phone that is ready for one.
     func showDemo(incoming: Bool?) {
-        connected = true; phoneName = "Pixel 9"
+        connected = true; phoneName = "Pixel 11"
         guard let incoming else { return }
         caller = "+90 555 010 20 30"; contact = ("Deniz", "", Date())
         self.incoming = incoming; active = !incoming; audioConnected = !incoming
