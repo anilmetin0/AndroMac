@@ -190,7 +190,9 @@ struct PermissionList: View {
             PermissionRow(kind: kind, grant: permissions.grant(kind))
         }
         PlayerAccess()
+#if !APPSTORE
         ControlAccess()
+#endif
         if showsKeychain || Store.shared.keychainDenied {
             LabeledContent {
                 if Store.shared.keychainDenied {
@@ -209,6 +211,7 @@ struct PermissionList: View {
     }
 }
 
+#if !APPSTORE
 /// The access behind the trackpad, the keyboard and Fill code. macOS keeps it apart from the others:
 /// it has no prompt, so Allow opens System Settings with a guide beside it.
 struct ControlAccess: View {
@@ -228,6 +231,7 @@ struct ControlAccess: View {
         }
     }
 }
+#endif
 
 /// Music's or Spotify's buttons on the phone. Shown only until macOS allows it, and while the player runs:
 /// macOS answers for no other.

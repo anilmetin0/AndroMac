@@ -999,7 +999,7 @@
 "Tailscale or another VPN" = "Tailscale ya da başka bir VPN";
 "When to choose this" = "Ne zaman seçmeli";
 
-/* TODO translate */
+/* Mac App Store edition */
 "During a call, choose the phone, its speaker or your headphones here, and mute yourself" = "Arama sırasında telefonu, hoparlörünü ya da kulaklığını buradan seç, mikrofonunu buradan kapat";
 "Headphones" = "Kulaklık";
 "On macOS 26 and later the sound of a call stays on the phone" = "macOS 26 ve sonrasında arama sesi telefonda kalır";
@@ -1007,6 +1007,13 @@
 "Speaker and mute" = "Hoparlör ve sessiz";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "Bu Mac telefonun hata ayıklama bağlantısına ulaşamadı. Telefonun ekranını burada bir kez aç, sonra yeniden dene.";
 
-/* TODO translate */
+/* Mac App Store edition */
 "A text file in Downloads with the versions, the settings, recent crashes and AndroMac’s own log, from this Mac and the connected phone. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Bu Mac’in ve bağlı telefonun sürümleri, ayarları, son çökmeleri ve AndroMac’in kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
 "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is not connected, add its report too: Settings → Report a problem on the phone." = "Report kutusuna sürükle, ne yaptığını ve ne olduğunu yaz, sonra Create’e bas. Telefon bağlı değilse onun raporunu da ekle: telefonda Ayarlar → Sorun bildir.";
+
+/* Mac App Store edition */
+"Mac control" = "Mac kontrolü";
+"Paired phones can change this Mac’s volume and control its music" = "Eşleşmiş telefonlar bu Mac’in sesini ve müziğini kontrol edebilir";
+"Volume and music" = "Ses ve müzik";
+"What the phone may change on this Mac" = "Telefonun bu Mac’te değiştirebilecekleri";
+"When you turn it on here, the phone turns it on too" = "Burada açınca telefonda da açılır";

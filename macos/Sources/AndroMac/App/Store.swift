@@ -605,7 +605,7 @@ final class Store: @unchecked Sendable {
     /// Follow every build pushed to main (the nightlies), not only stable ones. Off by default,
     /// on for a copy installed from the andromac@beta cask.
     var updateBeta: Bool {
-        get { flag("updateBeta", default: Updater.fromBetaCask) }
+        get { flag("updateBeta", default: UpdateCheck.fromBetaCask) }
         set { write(newValue, "updateBeta") }
     }
 
@@ -679,7 +679,9 @@ final class Store: @unchecked Sendable {
     func resetEverything() async {
         await Server.shared.stop()
         ScreenMirror.shared.stopAll()
+#if !APPSTORE
         Updater.shared.cancelWaiting()
+#endif
         unpairAll()
         NotificationHistory.shared.clear()
         ClipboardHistory.shared.clear()

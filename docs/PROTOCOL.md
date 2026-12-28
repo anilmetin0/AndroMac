@@ -858,6 +858,9 @@ shuffle over and moves repeat to the next of the three; Spotify has no `one`.
 a message without it means the cover the phone already has. Only Music gives its cover: Spotify's is an address on
 the internet, which AndroMac does not open.
 
+`lock` is false from an AndroMac of the Mac App Store, whose sandbox allows neither `lock` nor `display_off`;
+the phone then leaves both buttons out. Every other Mac does not send it.
+
 `pointer_ask` says that **Trackpad and keyboard** is on and macOS has not allowed it yet, so that the
 phone can say what is left to do.
 

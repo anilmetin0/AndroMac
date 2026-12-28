@@ -64,6 +64,7 @@ struct SendTextToPhone: AppIntent {
     }
 }
 
+#if !APPSTORE
 struct ShowPhoneScreen: AppIntent {
     static let title: LocalizedStringResource = "Show Phone Screen"
     static let description = IntentDescription(
@@ -98,6 +99,7 @@ struct OpenPhoneApp: OpenIntent {
         return .result()
     }
 }
+#endif
 
 struct SendFilesToPhone: AppIntent {
     static let title: LocalizedStringResource = "Send Files to Phone"
@@ -182,6 +184,7 @@ struct ControlPhoneMusic: AppIntent {
     }
 }
 
+#if !APPSTORE
 struct PhoneAppEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Android App"
     static let defaultQuery = PhoneAppQuery()
@@ -217,6 +220,7 @@ struct PhoneAppQuery: EnumerableEntityQuery {
         return apps.filter { ids.contains($0.id) }
     }
 }
+#endif
 
 enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case away, elsewhere, noBattery, clipboardOff, cannotSilence, nothingPlays
@@ -261,12 +265,14 @@ struct PhoneShortcuts: AppShortcutsProvider {
         AppShortcut(intent: SendTextToPhone(), phrases: [
             "Send text to my phone with \(.applicationName)",
         ], shortTitle: "Send Text to Phone", systemImageName: "doc.on.clipboard")
+#if !APPSTORE
         AppShortcut(intent: ShowPhoneScreen(), phrases: [
             "Show my phone’s screen with \(.applicationName)",
         ], shortTitle: "Phone Screen", systemImageName: "macbook.and.iphone")
         AppShortcut(intent: OpenPhoneApp(), phrases: [
             "Open \(\.$target) with \(.applicationName)",
         ], shortTitle: "Phone App", systemImageName: "square.grid.2x2")
+#endif
         AppShortcut(intent: SetPhoneRinger(), phrases: [
             "Set my phone to \(\.$mode) with \(.applicationName)",
         ], shortTitle: "Phone Ringer", systemImageName: "bell")
@@ -283,8 +289,10 @@ struct PhoneShortcuts: AppShortcutsProvider {
 @available(macOS 27.3, *) extension RingPhone: ToolIntent {}
 @available(macOS 27.3, *) extension PhoneBattery: ToolIntent {}
 @available(macOS 27.3, *) extension SendTextToPhone: ToolIntent {}
+#if !APPSTORE
 @available(macOS 27.3, *) extension ShowPhoneScreen: ToolIntent {}
 @available(macOS 27.3, *) extension OpenPhoneApp: ToolIntent {}
+#endif
 @available(macOS 27.3, *) extension SendFilesToPhone: ToolIntent {}
 @available(macOS 27.3, *) extension SetPhoneRinger: ToolIntent {}
 @available(macOS 27.3, *) extension ControlPhoneMusic: ToolIntent {}

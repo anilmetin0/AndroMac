@@ -248,6 +248,24 @@ Before that last line, invite the service account's address in Play Console unde
 for AndroMac only, with **View app information (read-only)** and **Release apps to testing tracks**. The
 account needs no role in the Google Cloud project itself.
 
+## Mac App Store
+
+`ANDROMAC_APPSTORE=1` builds a second edition of the Mac app from the same sources. The App Store asks for the
+sandbox and forbids updaters and apps that type or click for the user, so `Package.swift` leaves out the
+phone's screen, sound and apps in windows, the trackpad and keyboard, Fill code, the updater, own-name
+notifications and the Do Not Disturb shortcut. `Sources/AndroMac/AppStore` stands in for them, and
+`#if APPSTORE` hides their buttons. Notifications, SMS, calls, clipboard, files, music, Live Activities and
+the widget are the same.
+
+```bash
+ANDROMAC_APPSTORE=1 CODESIGN_IDENTITY=- macos/build.sh    # try it here: sandboxed, signed for this Mac only
+macos/scripts/make-pkg.sh                                 # the package for App Store Connect
+```
+
+The first one writes `macos/build/appstore/AndroMac.app`. It has no widget data and asks for the Keychain,
+because only a provisioning profile grants those. `make-pkg.sh` names the certificates and the profile it
+needs. Nothing in CI builds or sends this edition.
+
 ## If something goes wrong
 
 - If the macOS job was cancelled without a single step, GitHub had no Mac for it within 15 minutes.

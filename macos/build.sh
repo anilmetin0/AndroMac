@@ -7,7 +7,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 CONFIG="${1:-release}"
-APP="build/AndroMac.app"
+OUT=build
+# ANDROMAC_APPSTORE=1 builds the Mac App Store edition into its own folders: sandboxed, without scrcpy, adb,
+# the banner helper, the updater and the Do Not Disturb shortcut (docs/RELEASING.md).
+STORE="${ANDROMAC_APPSTORE:-}"
+SCRATCH=()
+[[ -n "$STORE" ]] && { OUT=build/appstore; SCRATCH=(--scratch-path .build-appstore); }
+APP="$OUT/AndroMac.app"
 
 # The native build system, because the newer default one links through clang with --sysroot, which
 # stamps the deployment target (14.0) as the binary's SDK version. AppKit then runs the app in its
@@ -15,7 +21,7 @@ APP="build/AndroMac.app"
 # The constant values are what Siri and Shortcuts are told about the app, see Metadata.appintents below.
 mkdir -p build/intent-phrases
 echo '["AppIntent","AppEntity","AppEnum","EntityQuery","TransientEntity","DynamicOptionsProvider","AppShortcutsProvider","AppIntentsPackage"]' > build/intent-protocols.json
-BUILD=(swift build -c "$CONFIG" --build-system native -Xswiftc -emit-const-values
+BUILD=(swift build -c "$CONFIG" --build-system native ${SCRATCH[@]+"${SCRATCH[@]}"} -Xswiftc -emit-const-values
     -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file -Xswiftc -Xfrontend -Xswiftc "$PWD/build/intent-protocols.json")
 "${BUILD[@]}"
 BIN="$("${BUILD[@]}" --show-bin-path)/AndroMac"
@@ -33,7 +39,7 @@ cp ../licenses/THIRD-PARTY-IROH.txt "$APP/Contents/Resources/Licenses/"
 
 # Screen mirroring: scrcpy and adb, fetched and checksum-verified by scripts/fetch-scrcpy.sh.
 # Without them the app looks for a Homebrew scrcpy instead, so a plain source build still works.
-if [[ -d vendor/scrcpy ]]; then
+if [[ -z "$STORE" && -d vendor/scrcpy ]]; then
     cp vendor/scrcpy/scrcpy vendor/scrcpy/adb "$APP/Contents/MacOS/"
     cp vendor/scrcpy/scrcpy-server vendor/scrcpy/scrcpy.png "$APP/Contents/Resources/"
     cp vendor/scrcpy/.version "$APP/Contents/Resources/scrcpy-version.txt"
@@ -43,7 +49,7 @@ if [[ -d vendor/scrcpy ]]; then
 fi
 
 # Shows a phone app's notifications under that app's own name (AppBanners.swift).
-swiftc -O -swift-version 6 -target "$(uname -m)-apple-macos14.0" -module-name AndroMacBanner \
+[[ -n "$STORE" ]] || swiftc -O -swift-version 6 -target "$(uname -m)-apple-macos14.0" -module-name AndroMacBanner \
     BannerHelper/main.swift Sources/AndroMacKit/AppBanner.swift -o "$APP/Contents/MacOS/AndroMacBanner"
 
 # Version: CI supplies it (ANDROMAC_VERSION=1.0.0, ANDROMAC_BUILD=42, ANDROMAC_COMMIT=abc1234);
@@ -99,7 +105,8 @@ for lang in Resources/Localization/*.lproj; do
     cp "$lang"/*.strings* "$APP/Contents/Resources/$(basename "$lang")/"
 done
 # Intents.swift as Siri, Shortcuts and Spotlight read it. Xcode does this step by itself.
-find "$PWD/Sources/AndroMac" -name '*.swift' > build/intent-sources.txt
+LEFT_OUT=AppStore; [[ -n "$STORE" ]] && LEFT_OUT='(PhoneScreen|Updates)'
+find "$PWD/Sources/AndroMac" -name '*.swift' | grep -vE "/$LEFT_OUT/" > build/intent-sources.txt
 find "$(dirname "$BIN")/AndroMac.build" -name '*.swiftconstvalues' > build/intent-values.txt
 xcrun appintentsmetadataprocessor --output "$APP/Contents/Resources" --module-name AndroMac \
     --toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" --sdk-root "$(xcrun --show-sdk-path)" \
@@ -113,7 +120,7 @@ xcrun appintentsnltrainingprocessor --infoplist-path "$PLIST" --temp-dir-path bu
     --product-path "$APP/Contents/Resources" --extracted-metadata-path "$APP/Contents/Resources/Metadata.appintents" \
     --archive-ssu-assets > build/intents.log 2>&1 || { cat build/intents.log >&2; exit 1; }
 # Turns Do Not Disturb on or off (DoNotDisturb.swift). Signed with `shortcuts sign --mode anyone`.
-cp "Resources/AndroMac Focus.shortcut" "$APP/Contents/Resources/"
+[[ -n "$STORE" ]] || cp "Resources/AndroMac Focus.shortcut" "$APP/Contents/Resources/"
 
 # Share extensions are native XPC executables; Foundation supplies their entry point.
 EXTENSION="$APP/Contents/PlugIns/AndroMacShare.appex"
@@ -136,7 +143,7 @@ cp -R Resources/Localization/*.lproj "$EXTENSION/Contents/Resources/"
 # The battery widget shares a folder with the app through an app group, which only a copy signed by
 # the team can open, so only that one carries it.
 WIDGET="$APP/Contents/PlugIns/AndroMacWidget.appex"
-if [[ "${CODESIGN_IDENTITY:-}" == "Developer ID Application:"* ]]; then
+if [[ -n "$STORE" || "${CODESIGN_IDENTITY:-}" == "Developer ID Application:"* ]]; then
     mkdir -p "$WIDGET/Contents/MacOS" "$WIDGET/Contents/Resources"
     swiftc "${OPT[@]+"${OPT[@]}"}" -parse-as-library -application-extension -swift-version 6 \
         -target "$(uname -m)-apple-macos14.0" -module-name AndroMacWidget \
@@ -158,6 +165,16 @@ if [[ "$CONFIG" == release ]]; then
     done
 fi
 
+# What App Store Connect reads from the app itself.
+if [[ -n "$STORE" ]]; then
+    /usr/libexec/PlistBuddy -c "Add :LSApplicationCategoryType string public.app-category.utilities" \
+        -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string MacOSX" "$PLIST"
+    for part in "$EXTENSION" "$WIDGET"; do
+        /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string MacOSX" \
+            "$part/Contents/Info.plist" 2>/dev/null || true
+    done
+fi
+
 # UserNotifications and Keychain require a signed bundle.
 #
 # An ad-hoc signature (`-`) produces a DIFFERENT identity on every build; macOS then treats the
@@ -168,7 +185,7 @@ fi
 # CODESIGN_IDENTITY and CODESIGN_KEYCHAIN. The first local build with it asks once to use the
 # key (login password, then Always Allow); CODESIGN_IDENTITY=- signs ad-hoc instead.
 SELF_SIGNED="AndroMac Self-Signed"
-if [[ -z "${CODESIGN_IDENTITY:-}" ]] && security find-certificate -c "$SELF_SIGNED" >/dev/null 2>&1; then
+if [[ -z "$STORE" && -z "${CODESIGN_IDENTITY:-}" ]] && security find-certificate -c "$SELF_SIGNED" >/dev/null 2>&1; then
     CODESIGN_IDENTITY="$SELF_SIGNED"
 fi
 IDENTITY="${CODESIGN_IDENTITY:--}"
@@ -192,6 +209,16 @@ APP_SIGN=("${SIGN[@]}" --identifier dev.andromac)
 if [[ "$IDENTITY" == "Developer ID Application:"* ]]; then
     APP_SIGN+=(--entitlements Resources/DeveloperID.entitlements)
     cp "${CODESIGN_PROFILE:?the Developer ID provisioning profile}" "$APP/Contents/embedded.provisionprofile"
+elif [[ -n "$STORE" ]]; then
+    if [[ "$IDENTITY" == - ]]; then
+        # For trying the sandbox here: without what only a profile may grant.
+        sed -E '/application-identifier|team-identifier|keychain-access-groups|usernotifications|application-groups/d' \
+            Resources/AppStore.entitlements > build/appstore/trial.entitlements
+        APP_SIGN+=(--entitlements build/appstore/trial.entitlements)
+    else
+        APP_SIGN+=(--entitlements Resources/AppStore.entitlements)
+        cp "${CODESIGN_PROFILE:?the Mac App Store provisioning profile}" "$APP/Contents/embedded.provisionprofile"
+    fi
 fi
 "${APP_SIGN[@]}" "$APP"
 echo "Signed with: $IDENTITY"

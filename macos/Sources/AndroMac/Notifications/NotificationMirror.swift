@@ -162,7 +162,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         if let code, !privateBanner { content.userInfo["code"] = code }
 
         // As a click on an iPhone's notification opens its app in iPhone Mirroring.
+#if APPSTORE
+        let window = false
+#else
         let window = !pkg.isEmpty && AppState.shared.devices.contains { $0.id == peer && $0.caps.contains("apps") }
+#endif
         content.userInfo["app"] = app
         if call { content.userInfo["call"] = true }
 
@@ -434,6 +438,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
+#if !APPSTORE
         // "AndroMac was updated" (UpdateCheck): a click shows what is new in it.
         if userInfo["updated"] as? Bool == true {
             if action == UNNotificationDefaultActionIdentifier {
@@ -456,6 +461,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             }
             return
         }
+#endif
 
         // "File received" (FileTransfer): a click reveals the file in Finder, it is never opened.
         // "file" is a banner posted before files were batched.
@@ -478,7 +484,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         case Self.fillIdentifier:
             guard let code = userInfo["code"] as? String, !code.isEmpty else { return }
             // Not awaited: the banner leaves only once this method has returned.
+#if !APPSTORE
             Task { @MainActor in await CodeTyper.fill(code) }
+#endif
 
         case Self.linkIdentifier:
             // Checked again here: userInfo comes back from the system, and only the web is opened.
@@ -490,7 +498,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             await MainActor.run {
                 guard let app = PhoneApp(pkg: pkg, label: label),
                       let phone = AppState.shared.devices.first(where: { $0.id == peer }) else { return }
+#if !APPSTORE
                 PhoneApps.open(app, on: phone, fromMenu: true)
+#endif
             }
 
         case Self.muteIdentifier:

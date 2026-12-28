@@ -48,6 +48,7 @@ struct AndroMacApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(after: .appInfo) {
+#if !APPSTORE
                 Button("Check for Updates…", systemImage: "arrow.down.circle") {
                     Task {
                         await UpdateCheck.shared.checkNow(manual: true)
@@ -55,6 +56,9 @@ struct AndroMacApp: App {
                         if UpdateCheck.shared.available == nil || UpdateCheck.shared.lastError != nil { state.showMainWindow(.setting(.updates)) }
                     }
                 }
+#else
+                Button("Check for Updates…", systemImage: "arrow.down.circle") { UpdateCheck.openAppStore() }
+#endif
                 Button("What’s New", systemImage: "sparkles") { WhatsNewWindow.show() }
             }
             // ⌘, goes to Settings inside the main window; this app has no separate Settings scene.
@@ -146,6 +150,7 @@ private struct PhoneCommands: View {
                 }
                 .pickerStyle(.menu)
             }
+#if !APPSTORE
             let recent = PhoneApps.shared.recent(on: live.id)
             if !recent.isEmpty, !live.remote {
                 Menu("Open App", systemImage: "square.grid.2x2") {
@@ -154,6 +159,8 @@ private struct PhoneCommands: View {
                     Button("All Apps") { state.showMainWindow(.apps) }
                 }
             }
+#endif
+#if !APPSTORE
             Divider()
             let mirroring = mirror.isMirroring(live.id), sound = mirror.isPlayingSound(of: live.id)
             Button(mirroring ? "Stop mirroring" : "Mirror this phone’s screen",
@@ -166,6 +173,7 @@ private struct PhoneCommands: View {
                 mirror.toggleSound(of: live.id, host: live.host, title: live.name, fromMenu: true)
             }
             .disabled(mirror.phase(live.id).busy || (mirroring && !sound))
+#endif
             Divider()
             Button("Disconnect", systemImage: "xmark.circle") { Task { await Server.shared.hangUp(live.id) } }
                 .disabled(!caps.contains("disconnect"))
@@ -345,7 +353,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // notifications and the local network the moment they are used.
         WhatsNewWindow.skipOnNewInstallation()
         if OnboardingWindow.isDue { SystemPermissions.shared.hold() } else { SystemPermissions.shared.goOnAir() }
+#if !APPSTORE
         ShareExtension.enable()
+#endif
         FileTransfer.shared.restore()
         BluetoothCalls.shared.bootstrap()
         MeetingQuiet.shared.refresh()
@@ -353,12 +363,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         StayAwake.apply()
         PhoneWidget.start()
         MacControl.shared.followPlayers()
+#if !APPSTORE
         CodeTyper.followApps()
+#endif
         LiveActivities.shared.followMusic()
         SystemPlayer.shared.start()
         // Every launch offers what it finds — once per release, and never for one that was skipped.
+#if !APPSTORE
         Task { await UpdateCheck.shared.checkAtLaunch() }
         UpdateCheck.shared.keepChecking()
+#endif
         // The status item exists once the scene is up, one runloop turn from now.
         DispatchQueue.main.async { self.installStatusItemMenu() }
         // The welcome window, on the very first launch only.

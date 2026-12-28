@@ -957,11 +957,21 @@ struct LiveCard: View {
         activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty && !activity.textRepeats ? activity.text : activity.alarm ? String(localized: "Ringing") : activity.title.isEmpty ? "" : activity.app
     }
 
+    private func open(_ app: PhoneApp, on phone: AppState.DeviceState) {
+#if !APPSTORE
+        PhoneApps.open(app, on: phone, fromMenu: true)
+#endif
+    }
+
     /// The phone and the app, when a click can open it in a window of its own.
     private var window: (phone: AppState.DeviceState, app: PhoneApp)? {
+#if APPSTORE
+        return nil
+#else
         guard let phone = state.devices.first(where: { $0.id == item.peer }), phone.caps.contains("apps"),
               let app = PhoneApp(pkg: activity.pkg, label: activity.app) else { return nil }
         return (phone, app)
+#endif
     }
 
     var body: some View {
@@ -969,7 +979,7 @@ struct LiveCard: View {
         VStack(alignment: .leading, spacing: island ? 0 : Theme.Space.small) {
             HStack(spacing: Theme.Space.small) {
                 if let window {
-                    Button { PhoneApps.open(window.app, on: window.phone, fromMenu: true) } label: { header.contentShape(Rectangle()) }
+                    Button { open(window.app, on: window.phone) } label: { header.contentShape(Rectangle()) }
                         .buttonStyle(PressDown())
                         .help("Open \(activity.app) in a window")
                 } else {

@@ -25,6 +25,13 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
 
     var on: Bool { Store.shared.shareFocus }
 
+    /// Whether the phone's Do Not Disturb can turn on this Mac's.
+#if APPSTORE
+    static let followsPhone = false
+#else
+    static let followsPhone = true
+#endif
+
     /// The switch moved, the app started, or its settings came up.
     func refresh() {
         watching?.cancel(); watching = nil
@@ -34,11 +41,13 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
         poll(true)
     }
 
+#if !APPSTORE
     /// For its settings: the list comes from a program of its own, so it is not run at every start.
     func findShortcut() async {
         guard on, !DemoMode.isOn else { return }
         hasShortcut = await Self.shortcuts(["list"]).output.split(separator: "\n").contains { $0 == Self.shortcut }
     }
+#endif
 
     /// Off while nobody is at the Mac: its screen is asleep or locked.
     func poll(_ on: Bool) {
@@ -77,10 +86,12 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
         INFocusStatusCenter.default.requestAuthorization { _ in Task { @MainActor in DoNotDisturb.shared.refresh() } }
     }
 
+#if !APPSTORE
     func addShortcut() {
         guard let file = Bundle.main.url(forResource: Self.shortcut, withExtension: "shortcut") else { return }
         NSWorkspace.shared.open(file)
     }
+#endif
 
     /// Notifications of a phone that is not to be disturbed arrive here without a banner.
     func isQuiet(_ deviceID: String) -> Bool {
@@ -128,6 +139,10 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
         }
     }
 
+#if APPSTORE
+    /// A sandboxed app starts no shortcut, and macOS has no other way: only the phone follows the Mac.
+    private nonisolated static func set(_ on: Bool) async -> Bool { false }
+#else
     private nonisolated static func set(_ on: Bool) async -> Bool {
         let input = FileManager.default.temporaryDirectory.appending(path: "andromac-focus-\(UUID().uuidString).txt")
         defer { try? FileManager.default.removeItem(at: input) }
@@ -149,4 +164,5 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
             do { try process.run() } catch { done.resume(returning: (false, "")) }
         }
     }
+#endif
 }

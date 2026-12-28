@@ -26,7 +26,12 @@ enum SingleInstance {
                 .contains { $0.processIdentifier != me && !$0.isTerminated && $0.executableURL?.standardizedFileURL != mirror }
         }
         var running = other()
-        if running {
+#if APPSTORE
+        let tries = 12      // Restart starts this copy before the old one has said goodbye to the phones
+#else
+        let tries = 1
+#endif
+        for _ in 0..<tries where running {
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
             running = other()
         }
@@ -37,11 +42,13 @@ enum SingleInstance {
         if !running {
             for left in NSRunningApplication.runningApplications(withBundleIdentifier: id)
             where left.executableURL?.standardizedFileURL == mirror { kill(left.processIdentifier, SIGTERM) }
+#if !APPSTORE
             // And what watches the phone's touchscreen (`ScreenMirror.wake`): without its AndroMac it went on for hours.
             let watchers = Process()
             watchers.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
             watchers.arguments = ["-P", "1", "-U", String(getuid()), "-f", "/adb -s [^ ]+ shell -tt getevent -lq$"]
             try? watchers.run()
+#endif
         }
         return !running
     }

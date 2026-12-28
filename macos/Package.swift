@@ -5,6 +5,13 @@
 
 import PackageDescription
 
+/// The Mac App Store edition: what its sandbox and App Review do not allow stays out of the binary.
+let appStore = Context.environment["ANDROMAC_APPSTORE"] == "1"
+let notInAppStore = [
+    "Control/AccessGuide.swift", "Control/CodeTyper.swift", "Notifications/AppBanners.swift", "PhoneScreen",
+    "Updates",
+]
+
 let package = Package(
     name: "AndroMac",
     platforms: [.macOS(.v14)],
@@ -28,7 +35,10 @@ let package = Package(
         ),
         // Crypto lives in its own target because both the app and the self-test binary use it.
         .target(name: "AndroMacKit", path: "Sources/AndroMacKit"),
-        .executableTarget(name: "AndroMac", dependencies: ["AndroMacKit", "IrohLib"], path: "Sources/AndroMac"),
+        .executableTarget(
+            name: "AndroMac", dependencies: ["AndroMacKit", "IrohLib"], path: "Sources/AndroMac",
+            exclude: appStore ? notInAppStore : ["AppStore"], swiftSettings: appStore ? [.define("APPSTORE")] : []
+        ),
         .executableTarget(name: "andromac-selftest", dependencies: ["AndroMacKit"], path: "Sources/SelfTest"),
         // `swift test`: the Android-free logic that has no vector to compare against.
         .testTarget(name: "AndroMacKitTests", dependencies: ["AndroMacKit"], path: "Tests/AndroMacKitTests"),

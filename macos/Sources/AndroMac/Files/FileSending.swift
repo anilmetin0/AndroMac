@@ -140,6 +140,7 @@ enum FileSending {
     }
 }
 
+#if !APPSTORE
 /// Finder's Share menu lists an extension only once macOS has registered it and it is switched
 /// on. Neither happens by itself for a copy the updater put in place or one opened from a
 /// download, so each launch registers this copy's extension and switches it on. A switch the
@@ -172,6 +173,7 @@ enum ShareExtension {
         return String(decoding: data, as: UTF8.self)
     }
 }
+#endif
 
 /// Retains each share until it is sent or cancelled. In particular a cold app launch must wait
 /// for the phone's reconnect rather than lose Finder's files before the first hello arrives.

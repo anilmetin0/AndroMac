@@ -21,7 +21,9 @@ struct MenuPanel: View {
     @ObservedObject private var history = NotificationHistory.shared
 
     @ObservedObject private var updates = UpdateCheck.shared
+#if !APPSTORE
     @ObservedObject private var updater = Updater.shared
+#endif
     @ObservedObject private var calls = BluetoothCalls.shared
     @ObservedObject private var clips = ClipboardHistory.shared
     /// The phone was just told to update itself.
@@ -128,8 +130,10 @@ struct MenuPanel: View {
             // listener itself is down. Otherwise every phone reports its own state one row below,
             // and repeating it here was the same sentence twice.
             if !isPaired || !state.status.isLive { status }
+#if !APPSTORE
             if let release = updates.available { update(release) }
-            else if let device = state.focusedDevice, let phone = device.appVersion,
+#endif
+            if !updateOffered, let device = state.focusedDevice, let phone = device.appVersion,
                     let side = Self.older(mac: UpdateCheck.current, phone: phone, fromPlay: device.fromPlay) {
                 versionMismatch(side, device: device, phone: phone)
             }
@@ -184,7 +188,7 @@ struct MenuPanel: View {
             }
         }
         .animation(reduceMotion ? nil : Self.unfold, value: calls.busy)
-        .animation(reduceMotion ? nil : Self.unfold, value: updates.available != nil)
+        .animation(reduceMotion ? nil : Self.unfold, value: updateOffered)
         .padding(Theme.panelInset)
         .coordinateSpace(.named("panel"))
         .environment(\.onScreen, onScreen)
@@ -245,7 +249,9 @@ struct MenuPanel: View {
             // Nothing redraws a closed panel when a timed mute ends.
             if muteEnd > 0, !Snooze.active { muteEnd = 0 }
             NotificationMirror.shared.refreshAuthorization()
+#if !APPSTORE
             updates.checkIfDue()
+#endif
             // Android cannot push a copy on its own, so opening the panel is when the Mac asks.
             Task { await ClipboardWatcher.shared.requestFromPhones() }
             if !state.devices.isEmpty { BluetoothCalls.shared.phoneArrived() }
@@ -306,6 +312,31 @@ struct MenuPanel: View {
         return fromPlay ? nil : .phone
     }
 
+    /// The App Store offers its own updates.
+    private var updateOffered: Bool {
+#if APPSTORE
+        false
+#else
+        updates.available != nil
+#endif
+    }
+
+    private var updateProblem: String? {
+#if APPSTORE
+        nil
+#else
+        updates.lastError.map { String(localized: "Could not reach GitHub · \($0)") }
+#endif
+    }
+
+    private var updateChecking: Bool {
+#if APPSTORE
+        false
+#else
+        updates.checking
+#endif
+    }
+
     /// The two apps ship together; one left behind may lack what the other sends. One click
     /// updates whichever is behind: here, or on the phone through its own updater.
     private func versionMismatch(_ side: OlderSide, device: AppState.DeviceState, phone: AppVersion) -> some View {
@@ -315,18 +346,22 @@ struct MenuPanel: View {
                 .foregroundStyle(.orange)
             Text(side == .phone
                  ? String(localized: "The phone runs AndroMac \(phone.description)")
-                 : updates.lastError.map { String(localized: "Could not reach GitHub · \($0)") } ?? String(localized: "This Mac runs an older AndroMac than the phone"))
+                 : updateProblem ?? String(localized: "This Mac runs an older AndroMac than the phone"))
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Button(updateAsked ? "Sent" : "Update") {
                 if side == .mac {
+#if !APPSTORE
                     Task {
                         await UpdateCheck.shared.checkNow(manual: true)
                         // Nothing newer for this Mac: the page says so, where the click did nothing at all.
                         if updates.available == nil, updates.lastError == nil { state.showMainWindow(.setting(.updates)) }
                     }
+#else
+                    UpdateCheck.openAppStore()
+#endif
                 } else {
                     let id = device.id
                     updateAsked = true
@@ -338,11 +373,12 @@ struct MenuPanel: View {
                 }
             }
             .controlSize(.small)
-            .disabled(updateAsked || (side == .mac && updates.checking))
+            .disabled(updateAsked || (side == .mac && updateChecking))
         }
         .help(side == .phone ? "Update AndroMac on the phone" : "Update AndroMac on this Mac")
     }
 
+#if !APPSTORE
     private func update(_ release: Release) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.small) {
             Button {
@@ -376,6 +412,7 @@ struct MenuPanel: View {
         }
         .padding(.top, Theme.Space.tight)
     }
+#endif
 
     /// Shown while macOS has notifications turned off for AndroMac. Click opens the pane.
     private func muted(_ status: String) -> some View {
@@ -834,14 +871,17 @@ struct MenuPanel: View {
         guard Store.shared.isPaired else { return appMenuItems(state) }
         var items: [PanelMenu.Item] = []
         if let live = state.focusedDevice {
-            let mirror = ScreenMirror.shared, id = live.id, busy = mirror.phase(live.id).busy
+            let id = live.id
+            items = quickItems(live, state, calls: true)
+#if !APPSTORE
+            let mirror = ScreenMirror.shared, busy = mirror.phase(id).busy
             let mirroring = mirror.isMirroring(id), sound = mirror.isPlayingSound(of: id)
-            items = quickItems(live, state, calls: true) + [
+            items.append(
                 .action(sound ? String(localized: "Stop the phone’s sound") : String(localized: "Play the phone’s sound here"),
                         symbol: sound ? "speaker.slash" : "hifispeaker", enabled: !busy && (sound || !mirroring)) {
                     mirror.toggleSound(of: id, host: live.host, title: live.name, fromMenu: true)
-                },
-            ]
+                })
+#endif
             if let system = live.controls.system {
                 items.append(.submenu(String(localized: "Ringer"), symbol: "speaker.wave.2", PhoneControls.ringerItems(deviceID: id, system: system)))
             }
@@ -860,19 +900,24 @@ struct MenuPanel: View {
 
     /// What the menu bar icon's menu and the Dock's (without calls) both offer for a connected phone.
     static func quickItems(_ live: AppState.DeviceState, _ state: AppState, calls: Bool) -> [PanelMenu.Item] {
-        let mirror = ScreenMirror.shared, id = live.id, mirroring = mirror.isMirroring(id)
-        return [
+        let id = live.id
+        var items: [PanelMenu.Item] = [
             .header([live.name, live.battery.map { String(localized: "\($0.level)%") }].compactMap { $0 }.joined(separator: " · ")),
             .action(state.ringing.contains(id) ? String(localized: "Stop ringing") : String(localized: "Ring this phone"),
                     symbol: state.ringing.contains(id) ? "stop.circle" : "bell.and.waves.left.and.right", enabled: live.caps.contains("find_phone")) { state.ring(id) },
             .action(String(localized: "Open messages"), symbol: "message", enabled: live.caps.contains("sms")) { state.showMessages(for: id) },
         ] + (calls ? [.action(String(localized: "Open calls"), symbol: "phone") { state.showCalls(for: id) }] : []) + [
             .action(String(localized: "Send files…"), symbol: "folder", enabled: live.caps.contains("file")) { FileSending.choose(for: id) },
+        ]
+#if !APPSTORE
+        let mirror = ScreenMirror.shared, mirroring = mirror.isMirroring(id)
+        items.append(
             .action(mirroring ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone’s screen"),
                     symbol: mirroring ? "stop.circle" : "rectangle.on.rectangle", enabled: !mirror.phase(id).busy) {
                 mirror.toggle(deviceID: id, host: live.host, title: live.name, fromMenu: true)
-            },
-        ]
+            })
+#endif
+        return items
     }
 
     static func appMenuItems(_ state: AppState, settings: Bool = true) -> [PanelMenu.Item] {

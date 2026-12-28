@@ -223,10 +223,12 @@ struct DeviceCard: View {
             if inWindow { hero } else { header.frame(minHeight: Theme.Module.circle) }
             if connected {
                 if !inWindow { actions }
+#if !APPSTORE
                 // Under the button that asked for it.
                 MirrorStatus(deviceID: device.id, name: title,
                              canOpenOnPhone: live?.caps.contains("debugging") == true)
                 if !inWindow, let live, !hidesApps { RecentApps(phone: live) }
+#endif
                 let playback = live?.controls.media
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
@@ -407,8 +409,10 @@ struct DeviceCard: View {
                          active: ringing) { state.ring(device.id) }
             .disabled(live?.caps.contains("find_phone") != true)
             if !inWindow { Spacer(minLength: 0) }
+#if !APPSTORE
             mirrorButton
             if !inWindow { Spacer(minLength: 0) }
+#endif
             ActionCircle(symbol: "message.fill",
                          help: String(localized: "Open messages"), name: String(localized: "Messages")) {
                 state.showMessages(for: device.id)
@@ -433,6 +437,7 @@ struct DeviceCard: View {
         }
     }
 
+#if !APPSTORE
     private var mirrorButton: some View {
         let running = mirror.isMirroring(device.id)
         let label = running ? String(localized: "Stop mirroring") : String(localized: "Mirror this phone’s screen")
@@ -457,6 +462,7 @@ struct DeviceCard: View {
             Button(String(localized: "Screen Mirroring Settings…"), systemImage: "gearshape") { state.showMainWindow(.setting(.control)) }
         }
     }
+#endif
 
     private var more: some View {
         GlassMenuButton(symbol: "ellipsis", label: String(localized: "More")) { moreItems }
@@ -476,12 +482,14 @@ struct DeviceCard: View {
                     Task { await Server.shared.send(["t": "system_control", "cmd": "test_notification"], to: device.id) }
                 })
             }
+#if !APPSTORE
             let sound = mirror.isPlayingSound(of: device.id)
             items.append(.action(sound ? String(localized: "Stop the phone’s sound") : String(localized: "Play the phone’s sound here"),
                                  symbol: sound ? "speaker.slash" : "hifispeaker",
                                  enabled: !mirror.phase(device.id).busy && (sound || !mirror.isMirroring(device.id))) {
                 mirror.toggleSound(of: device.id, host: live?.host, title: title)
             })
+#endif
         }
         if let system = live?.controls.system {
             items.append(.submenu(String(localized: "Ringer"), symbol: "speaker.wave.2", PhoneControls.ringerItems(deviceID: device.id, system: system)))
@@ -525,6 +533,7 @@ struct DeviceCard: View {
 
 // MARK: - screen mirroring
 
+#if !APPSTORE
 /// What screen mirroring needs from the user, one line and at most one field. Hidden while idle
 /// or running: the button already says which.
 struct MirrorStatus: View {
@@ -637,6 +646,7 @@ struct MirrorStatus: View {
         code = ""
     }
 }
+#endif
 
 // MARK: - phone controls
 

@@ -413,7 +413,7 @@ internal class ControlPage(activity: ComponentActivity, private val onPair: () -
         GroupCard {
             block { Volume(state) }
         }
-        TilePair(
+        if (state.lock) TilePair(
             TileAction(stringResource(R.string.control_display_off), R.drawable.ic_bedtime) { send("display_off") },
             TileAction(stringResource(R.string.control_lock), R.drawable.ic_lock) { send("lock") },
         )

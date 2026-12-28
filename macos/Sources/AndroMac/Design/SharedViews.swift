@@ -247,12 +247,14 @@ struct OpenAppButton: View {
     @ObservedObject private var state = AppState.shared
 
     var body: some View {
+#if !APPSTORE
         if let app = PhoneApp(pkg: entry.pkg, label: entry.app),
            let phone = state.devices.first(where: { $0.id == entry.peer }), !phone.remote {
             Button("Open in a Window") { PhoneApps.open(app, on: phone, fromMenu: true) }
                 .cardAction()
                 .help("Open \(entry.app) in a window")
         }
+#endif
     }
 }
 

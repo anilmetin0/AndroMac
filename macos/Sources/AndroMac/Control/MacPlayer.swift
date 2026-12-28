@@ -15,6 +15,10 @@ struct MacPlayer: Sendable {
 
     /// nil while it is not running.
     init?(_ id: String) {
+#if APPSTORE
+        // Spotify offers no scripting access group, so a sandboxed app may only hear what it plays.
+        guard id == "com.apple.Music" else { return nil }
+#endif
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first else { return nil }
         self.init(id: id, name: app.localizedName ?? id, pid: app.processIdentifier)
     }

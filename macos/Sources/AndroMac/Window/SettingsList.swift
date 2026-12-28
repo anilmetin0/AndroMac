@@ -57,10 +57,12 @@ struct SettingsList: View {
             case .live: LiveSettings()
             case .control:
                 remote
+#if !APPSTORE
                 mirroring
                 Section { ScrcpySettings() } footer: {
                     Text("Screen mirroring uses scrcpy. Its updates come from GitHub when you install them.").formNote()
                 }
+#endif
             case .calls: BluetoothCallSettings()
             case .notifications:
                 notifications
@@ -387,10 +389,14 @@ struct SettingsList: View {
         Section("Do Not Disturb") {
             Toggle(isOn: $shareFocus) {
                 SettingLabel(symbol: "moon", title: String(localized: "Share Do Not Disturb"),
-                             detail: String(localized: "Turn it on here or on the phone, and the other follows"))
+                             detail: DoNotDisturb.followsPhone ? String(localized: "Turn it on here or on the phone, and the other follows")
+                                 : String(localized: "When you turn it on here, the phone turns it on too"))
             }
             .onChange(of: shareFocus) { _, v in dnd.turn(v) }
+#if !APPSTORE
             .task(id: shareFocus) { await dnd.findShortcut() }
+#endif
+#if !APPSTORE
             if shareFocus {
                 LabeledContent {
                     if dnd.hasShortcut == false { Button("Add Shortcut…") { dnd.addShortcut() } } else if dnd.hasShortcut == true { done }
@@ -406,6 +412,7 @@ struct SettingsList: View {
                                     : phoneMaySilence ? nil : String(localized: "Allow Do Not Disturb access on the phone: AndroMac → Settings → Permissions"))
                 }
             }
+#endif
             Toggle(isOn: $quietInMeetings) {
                 SettingLabel(symbol: "bell.slash", title: String(localized: "Silence the phone during calls on this Mac"),
                              detail: String(localized: "While an app on this Mac uses a microphone. The ringer goes back afterwards."))
@@ -418,14 +425,18 @@ struct SettingsList: View {
         // Back from the Shortcuts app or System Settings.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             dnd.refresh()
+#if !APPSTORE
             Task { await dnd.findShortcut() }
+#endif
         }
     }
 
     private var done: some View { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel(Text("Ready")) }
     private var phoneMaySilence: Bool { state.focusedDevice?.controls.system?.canSilence != false }
 
+#if !APPSTORE
     private var mirroring: some View { MirrorOptions(device: state.focusedDevice?.id) }
+#endif
 
     @ViewBuilder
     private var devices: some View {
@@ -522,13 +533,22 @@ struct SettingsList: View {
         }
     }
 
+#if APPSTORE
+    private static let volumeTitle = String(localized: "Volume and music")
+    private static let volumeDetail = String(localized: "Paired phones can change this Mac’s volume and control its music")
+#else
+    private static let volumeTitle = String(localized: "Volume and display")
+    private static let volumeDetail = String(localized: "Paired phones can change this Mac’s volume, turn its display off and lock it.")
+#endif
+
     private var remote: some View {
         Section {
             Toggle(isOn: $macControl) {
-                SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Volume and display"),
-                             detail: String(localized: "Paired phones can change this Mac’s volume, turn its display off and lock it."))
+                SettingLabel(symbol: "speaker.wave.2", title: Self.volumeTitle,
+                             detail: Self.volumeDetail)
             }
             .onChange(of: macControl) { _, v in Store.shared.macControl = v; control.refresh() }
+#if !APPSTORE
             Toggle(isOn: $macPointer) {
                 SettingLabel(symbol: "hand.point.up.left", title: String(localized: "Trackpad and keyboard"),
                              detail: String(localized: "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use."))
@@ -542,6 +562,7 @@ struct SettingsList: View {
             if macControl, macPointer, !control.trusted {
                 ControlAccess(isMissed: true)
             }
+#endif
             if macControl { PlayerAccess() }
         } header: {
             Text("Control from the phone")
@@ -685,15 +706,25 @@ struct SettingsList: View {
 
     /// The new copy starts once this one has exited; SingleInstance would turn it away before.
     private static func relaunch() {
+#if APPSTORE
+        // No shell in the sandbox to wait for this copy to end: the new one is asked for as it goes.
+        let new = NSWorkspace.OpenConfiguration()
+        new.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: new) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+#else
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
         task.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; open \"$2\"",
                           "relaunch", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
         try? task.run()
         NSApp.terminate(nil)
+#endif
     }
 }
 
+#if !APPSTORE
 private struct UpdateSettings: View {
     @ObservedObject private var updates = UpdateCheck.shared
     @ObservedObject private var updater = Updater.shared
@@ -818,6 +849,9 @@ private struct UpdateSettings: View {
         return String(localized: "Up to date · checked \(ago)")
     }
 }
+#else
+private struct UpdateSettings: View { var body: some View { EmptyView() } }
+#endif
 
 extension View {
     /// A section footer: one quiet line, leading like System Settings (a grouped form centres or
@@ -839,13 +873,21 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// The sidebar's groups: the phones and what is done with them, then the app itself.
+#if APPSTORE
+    static let sidebar: [[Self]] = [[.devices, .control, .live], [.general, .privacy, .advanced]]
+#else
     static let sidebar: [[Self]] = [[.devices, .control, .live], [.general, .updates, .privacy, .advanced]]
+#endif
 
     var title: LocalizedStringKey {
         switch self {
         case .general: return "General"
         case .devices: return "Phones"
+#if APPSTORE
+        case .control: return "Mac control"
+#else
         case .control: return "Screen & control"
+#endif
         case .live: return "Live Activities"
         case .calls: return "Calls"
         case .updates: return "Updates"
@@ -861,7 +903,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "How AndroMac looks and starts on this Mac"
         case .devices: return "The phones paired with this Mac, at home and away"
+#if APPSTORE
+        case .control: return "What the phone may change on this Mac"
+#else
         case .control: return "See the phone’s screen here, or control this Mac from it"
+#endif
         case .live: return "Timers, routes and deliveries from the phone"
         case .calls: return "Answer the phone’s calls and start new ones here"
         case .updates: return "Keep AndroMac up to date"
@@ -903,7 +949,11 @@ private struct SettingsHeader: View {
         case .notifications: (.banner, .toMac)
         case .live: (.live, .toMac)
         case .calls: (.call, .toMac)
+#if APPSTORE
+        case .control: (.pointer, .toMac)
+#else
         case .control: (.window, .toMac)
+#endif
         case .clipboard, .files: (.thing, .both)
         default: nil
         }
@@ -1046,6 +1096,7 @@ private struct PhoneAlerts: View {
     }
 }
 
+#if !APPSTORE
 struct MirrorOptions: View {
     let device: String?
     var compact = false
@@ -1214,6 +1265,7 @@ struct MirrorOptions: View {
         }
     }
 }
+#endif
 
 private struct MirrorNumber: View {
     let symbol: String

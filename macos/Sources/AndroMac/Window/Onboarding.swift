@@ -142,12 +142,18 @@ struct OnboardingView: View {
         .padding(.horizontal, Theme.Space.large)
     }
 
+#if APPSTORE
+    private static let calls = Feature(symbol: "phone.fill", tint: .green, title: "Calls", text: "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth", scene: .call)
+#else
+    private static let calls = Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "Answer calls, and use the phone’s apps with your mouse and keyboard", scene: .call)
+#endif
+
     /// What it does, as the system's own welcome sheets list it.
     private var features: some View {
         FeatureTour(features: [
             Feature(symbol: "bell.badge.fill", tint: .red, title: "Notifications", text: "Read and answer them here, and copy codes with a click", scene: .banner),
             Feature(symbol: "doc.on.clipboard.fill", tint: .blue, title: "Clipboard and files", text: "Copy on one and paste on the other, or drag files to the menu bar", way: .both),
-            Feature(symbol: "phone.fill", tint: .green, title: "Calls and apps", text: "Answer calls, and use the phone’s apps with your mouse and keyboard", scene: .call),
+            Self.calls,
         ])
         .frame(maxWidth: 376)
     }
@@ -365,16 +371,20 @@ struct OnboardingView: View {
 
 /// What people have to decide for themselves; everything else has a default that suits most.
 private struct SetupChoices: View {
+#if !APPSTORE
     @State private var updates = Store.shared.updateAutoInstall
+#endif
 
     var body: some View {
         Section {
             if #available(macOS 14.5, *) { RemoteAccessToggle() }
             LaunchAtLoginToggle()
+#if !APPSTORE
             Toggle(isOn: $updates) {
                 SettingLabel(symbol: "square.and.arrow.down", title: String(localized: "Install updates automatically"))
             }
             .onChange(of: updates) { _, on in Store.shared.updateAutoInstall = on }
+#endif
         }
     }
 }

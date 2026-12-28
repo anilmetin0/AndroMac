@@ -29,8 +29,22 @@ trap 'rm -rf "$TMP"' EXIT
 
 # The app's sources stand in one folder per area.
 APP_SOURCES=()
-while IFS= read -r -d '' file; do APP_SOURCES+=("$file"); done < <(find "$MACOS/Sources/AndroMac" -name '*.swift' -print0)
+while IFS= read -r -d '' file; do APP_SOURCES+=("$file"); done < <(find "$MACOS/Sources/AndroMac" -name '*.swift' -not -path '*/AppStore/*' -print0)
+# The Mac App Store edition has a few texts of its own; its list of files is in Package.swift.
+STORE_SOURCES=()
+LEFT_OUT="$(sed -n '/^let notInAppStore = \[/,/^\]/p' "$MACOS/Package.swift" | grep -oE '"[^"]+"' | tr -d '"' | paste -sd '|' -)"
+while IFS= read -r file; do STORE_SOURCES+=("$file"); done < <(find "$MACOS/Sources/AndroMac" -name '*.swift' | grep -vE "/Sources/AndroMac/($LEFT_OUT)(/|\$)")
 # -c is required: with -typecheck no .stringsdata is written. Let the object files land in TMP.
+mkdir "$TMP/store"
+cd "$TMP/store"
+swiftc -c -D APPSTORE \
+    -emit-localized-strings -emit-localized-strings-path "$TMP/store" \
+    -module-name AndroMac \
+    -package-name macos \
+    -target "$(uname -m)-apple-macos14.0" \
+    -sdk "$(xcrun --show-sdk-path)" \
+    -I "$BIN" -I "$BIN/Modules" -I "$IROH" \
+    "${STORE_SOURCES[@]}" & store=$!
 cd "$TMP"
 swiftc -c \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \
@@ -40,6 +54,7 @@ swiftc -c \
     -sdk "$(xcrun --show-sdk-path)" \
     -I "$BIN" -I "$BIN/Modules" -I "$IROH" \
     "${APP_SOURCES[@]}"
+wait "$store"
 swiftc -c -application-extension \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \
     -module-name AndroMacShare \
@@ -63,7 +78,7 @@ if flag and not check:
     raise SystemExit(f"unknown option: {flag}")
 
 keys = set()
-for path in glob.glob(str(tmp / "*.stringsdata")):
+for path in glob.glob(str(tmp / "**/*.stringsdata"), recursive=True):
     with open(path, encoding="utf-8") as f:
         for entries in json.load(f).get("tables", {}).values():
             keys.update(e["key"] for e in entries)

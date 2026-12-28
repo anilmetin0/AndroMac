@@ -919,7 +919,11 @@ actor Server {
 
         // The phone found this Mac older than itself, and its user asked to update here.
         case "update_now":
+#if !APPSTORE
             Task { @MainActor in await UpdateCheck.shared.checkNow(manual: true) }
+#else
+            Task { @MainActor in UpdateCheck.openAppStore() }
+#endif
 
         case "settings":
             let theirs = SharedSetting.allCases.reduce(into: [SharedSetting: SettingState]()) { $0[$1] = SettingState(msg[$1.rawValue]) }
@@ -927,8 +931,12 @@ actor Server {
 
         case "update_channel":
             // As with `settings`: one of several phones does not decide for this Mac.
+#if !APPSTORE
             guard Store.shared.sharesSettings, let beta = msg["nightly"] as? Bool else { break }
             await MainActor.run { UpdateCheck.shared.follow(beta: beta) }
+#else
+            break
+#endif
 
         case "battery":
             guard Store.shared.syncBattery, let level = msg["level"] as? Int else { break }

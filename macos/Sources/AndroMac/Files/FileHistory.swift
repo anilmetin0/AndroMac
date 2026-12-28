@@ -38,7 +38,7 @@ final class FileHistory: ObservableObject {
 
     func record(_ file: URL, sent: Bool, phone: String) {
         let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-        let entry = Entry(path: file.path, bookmark: try? file.bookmarkData(), size: Int64(size), sent: sent, phone: phone)
+        let entry = Entry(path: file.path, bookmark: file.mark, size: Int64(size), sent: sent, phone: phone)
         withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : Theme.Motion.unfold) {
             entries.removeAll { $0.path == entry.path && $0.sent == sent }
             entries.insert(entry, at: 0)
@@ -101,15 +101,14 @@ final class FileHistory: ObservableObject {
 
     /// Where the files are now, when the page opens: they are the user's to move and delete.
     func locate() async {
-        let wanted = entries
+        let wanted = entries, before = found
         found = await Task.detached {
             var found: [UUID: URL] = [:]
             for entry in wanted {
-                var stale = false
                 if FileManager.default.fileExists(atPath: entry.path) {
                     found[entry.id] = URL(fileURLWithPath: entry.path)
                 } else if let mark = entry.bookmark,
-                          let url = try? URL(resolvingBookmarkData: mark, options: [.withoutUI, .withoutMounting], bookmarkDataIsStale: &stale),
+                          let url = URL(mark: mark, open: before[entry.id] == nil),
                           !url.pathComponents.contains(".Trash") {
                     found[entry.id] = url
                 }
@@ -121,5 +120,28 @@ final class FileHistory: ObservableObject {
     private func save() {
         guard !DemoMode.isOn, loaded, let key = Store.shared.historyKey else { return }
         writer.save(entries, key: key)
+    }
+}
+
+extension URL {
+#if APPSTORE
+    private static let making: BookmarkCreationOptions = .withSecurityScope
+    private static let finding: BookmarkResolutionOptions = [.withoutUI, .withoutMounting, .withSecurityScope]
+#else
+    private static let making: BookmarkCreationOptions = []
+    private static let finding: BookmarkResolutionOptions = [.withoutUI, .withoutMounting]
+#endif
+
+    /// Finds the file again after it was moved, and in the sandbox also opens it again.
+    var mark: Data? { try? bookmarkData(options: Self.making) }
+
+    /// `open`: once for each file, as macOS counts how often a sandboxed app asks.
+    init?(mark: Data, open: Bool = true) {
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: mark, options: Self.finding, bookmarkDataIsStale: &stale) else { return nil }
+#if APPSTORE
+        if open { _ = url.startAccessingSecurityScopedResource() }
+#endif
+        self = url
     }
 }

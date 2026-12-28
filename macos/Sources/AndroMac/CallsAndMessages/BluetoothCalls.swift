@@ -974,6 +974,7 @@ struct CallSoundControls: View {
     }
 }
 
+#if !APPSTORE
 /// The switch that lets this Mac do that, for the phone in front.
 struct CallSoundSetting: View {
     @ObservedObject private var state = AppState.shared
@@ -1005,3 +1006,7 @@ struct CallSoundSetting: View {
         }
     }
 }
+#else
+/// Turning it on takes adb. Where another AndroMac did, the buttons are here too.
+struct CallSoundSetting: View { var body: some View { EmptyView() } }
+#endif

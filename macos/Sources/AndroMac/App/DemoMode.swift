@@ -468,12 +468,17 @@ enum DemoMode {
     private static func snapshot() -> some View {
         let env = ProcessInfo.processInfo.environment
         let state = AppState.shared
+#if !APPSTORE
         if env["ANDROMAC_DEMO_UPDATE"] == "1" {
             UpdateView(release: UpdateWindow.demoRelease) {}
-        } else if env["ANDROMAC_DEMO_WHATSNEW"] == "1" {
-            WhatsNewView {}
         } else if let kind = env["ANDROMAC_DEMO_ACCESS"] {
             AccessGuideView(close: {}, adds: kind == "add")
+        }
+#endif
+        if env["ANDROMAC_DEMO_UPDATE"] != nil || env["ANDROMAC_DEMO_ACCESS"] != nil {
+            EmptyView()
+        } else if env["ANDROMAC_DEMO_WHATSNEW"] == "1" {
+            WhatsNewView {}
         } else if let page = env["ANDROMAC_DEMO_ONBOARDING"] {
             OnboardingView(step: OnboardingView.Step(rawValue: page) ?? .welcome) {}
         } else if let request = state.pairing {
@@ -515,19 +520,18 @@ enum DemoMode {
         view.layoutSubtreeIfNeeded()
         // Liquid Glass draws only in a window on screen. ANDROMAC_DEMO_ONSCREEN=1 shows it and
         // prints its window number for `screencapture -l`; the caller ends the process.
-        if env["ANDROMAC_DEMO_ONSCREEN"] == "1" {
+        onScreen: if env["ANDROMAC_DEMO_ONSCREEN"] == "1" {
             window.backgroundColor = .windowBackgroundColor
             window.setFrameOrigin(NSPoint(x: 80, y: 80))
             NSApp.setActivationPolicy(.regular)
             NSApp.finishLaunching()
             NSApp.activate(ignoringOtherApps: true)
             if env["ANDROMAC_DEMO_REPORT"] == "1" { print(ReportWindow.show().windowNumber) }
-            if env["ANDROMAC_DEMO_UPDATE"] == "1" {
-                print(UpdateWindow.show(UpdateWindow.demoRelease).windowNumber)
-            } else {
-                window.makeKeyAndOrderFront(nil)
-                print(window.windowNumber)
-            }
+#if !APPSTORE
+            if env["ANDROMAC_DEMO_UPDATE"] == "1" { print(UpdateWindow.show(UpdateWindow.demoRelease).windowNumber); break onScreen }
+#endif
+            window.makeKeyAndOrderFront(nil)
+            print(window.windowNumber)
             fflush(stdout)
             NSApp.run()
         }

@@ -26,7 +26,11 @@ struct MainWindow: View {
 
         /// "Open Settings" from the panel, the status menu and ⌘,.
         static let settings = Tab.setting(.general)
+#if APPSTORE
+        static let pages: [Tab] = [.calls, .messages, .notifications, .clipboard, .files]
+#else
         static let pages: [Tab] = [.calls, .messages, .notifications, .clipboard, .files, .apps]
+#endif
 
         /// The settings shown beside the page, in an inspector, instead of a page of their own.
         var settings: SettingsSection? {
@@ -395,7 +399,11 @@ struct MainWindow: View {
     private func count(_ tab: Tab) -> Int {
         switch tab {
         case .notifications: notifications.unseen
+#if !APPSTORE
         case .setting(.updates): updates.available != nil ? 1 : 0
+#else
+        case .setting(.updates): 0
+#endif
         default: 0
         }
     }
@@ -416,7 +424,11 @@ struct MainWindow: View {
         case .notifications: HistoryList(query: $query, app: $historyApp)
         case .clipboard: ClipboardList(query: query)
         case .files: FileList(query: query)
+#if !APPSTORE
         case .apps: AppLauncher(query: query)
+#else
+        case .apps: EmptyView()
+#endif
         case .appNotifications: AppsList(query: query)
         case .appNotification(let pkg): AppNotificationPage(pkg: pkg)
         case .setting(let section): SettingsList(section: section)

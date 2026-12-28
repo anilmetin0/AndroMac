@@ -225,6 +225,8 @@ object Protocol {
         val player: Boolean, val ask: Boolean,
         /** The trackpad is switched on there and waits for macOS's own permission. */
         val pointerAsk: Boolean = false,
+        /** Its display and lock buttons work. An AndroMac from the Mac App Store may do neither. */
+        val lock: Boolean = true,
     ) {
         /** The part a widget shows: the same at every volume and every second of the song. */
         val song: MacSong? get() = track?.takeIf { allowed }?.let { MacSong(it.title, it.artist, it.playing, player) }
@@ -291,6 +293,7 @@ object Protocol {
         player = message.optBoolean("player", message.optBoolean("pointer")),
         ask = message.optBoolean("ask"),
         pointerAsk = message.optBoolean("pointer_ask"),
+        lock = message.optBoolean("lock", true),
     )
 
     fun macControl(cmd: String) = JSONObject().put("t", T_MAC_CONTROL).put("cmd", cmd)

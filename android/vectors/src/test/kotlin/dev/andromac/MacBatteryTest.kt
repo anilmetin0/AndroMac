@@ -122,6 +122,9 @@ class MacBatteryTest {
     @Test fun `the Mac says when only its own permission is missing`() {
         assertEquals(true, Protocol.readMacSystem(JSONObject("""{"allowed":true,"pointer_ask":true}""")).pointerAsk)
         assertEquals(false, Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).pointerAsk)
+        // Only an AndroMac from the Mac App Store says that it cannot lock.
+        assertEquals(true, Protocol.readMacSystem(JSONObject("""{"allowed":true}""")).lock)
+        assertEquals(false, Protocol.readMacSystem(JSONObject("""{"allowed":true,"lock":false}""")).lock)
     }
 
     @Test

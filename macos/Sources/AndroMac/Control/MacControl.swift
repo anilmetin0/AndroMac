@@ -20,6 +20,9 @@ final class MacControl: NSObject, ObservableObject {
     @Published private(set) var trusted = allowed
 
     static var allowed: Bool {
+#if APPSTORE
+        return false
+#else
         guard !DemoMode.isOn else { return false }
         // This answer stays as it was when AndroMac started; the next one is asked anew each time.
         if CGPreflightPostEventAccess() { return true }
@@ -28,6 +31,7 @@ final class MacControl: NSObject, ObservableObject {
             return AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionTargetBundleIdentifier: kAXTrustedCheckTargetAllApplications] as CFDictionary)
         }
         return AXIsProcessTrusted()
+#endif
     }
 
     private struct Report: Equatable {
@@ -171,7 +175,9 @@ final class MacControl: NSObject, ObservableObject {
                 if !announced { lookAtPlayers() }
             }
         } else if pointerOn {
+#if !APPSTORE
             if case .media(let key) = command { SystemPlayer.shared.ignoreKeys(); press(key) }
+#endif
         } else if let player, grant == .notAsked { ask(for: player, then: command) }
     }
 
@@ -187,6 +193,7 @@ final class MacControl: NSObject, ObservableObject {
         report()
     }
 
+#if !APPSTORE
     /// The Allow button: macOS lists AndroMac as asking, its pane opens, and the guide beside it.
     func allow() {
         refresh()
@@ -229,6 +236,7 @@ final class MacControl: NSObject, ObservableObject {
               let call = dlsym(login, "SACLockScreenImmediate") else { return turnDisplayOff() }
         _ = unsafeBitCast(call, to: (@convention(c) () -> Int32).self)()
     }
+#endif
 
     private var pointerOn: Bool { Store.shared.macControl && Store.shared.macPointer && trusted }
 
@@ -245,15 +253,23 @@ final class MacControl: NSObject, ObservableObject {
         case _ where !Store.shared.macControl || command.needsPointer && !pointerOn: break
         case .volume(let value): setVolume(value)
         case .mute(let on): setMuted(on)
+#if !APPSTORE
         case .displayOff: turnDisplayOff()
         case .lock: lock()
+#else
+        case .displayOff, .lock: break
+#endif
         case .media, .seek: tell(command)
+#if !APPSTORE
         case .move(let x, let y): move(x, y)
         case .scroll(let x, let y): scroll(x, y)
         case .click(let right): click(right)
         case .hold(let down): if down { hold(for: deviceID) } else { release() }
         case .key(let key): press(key)
         case .type(let delete, let text): type(delete: delete, text)
+#else
+        case .move, .scroll, .click, .hold, .key, .type: break
+#endif
         }
     }
 
@@ -284,6 +300,9 @@ final class MacControl: NSObject, ObservableObject {
             Task { [art] in
                 var message: [String: Any] = ["t": "mac_system", "allowed": now.allowed, "pointer": now.pointer, "muted": now.muted,
                                               "player": now.player, "ask": now.ask, "pointer_ask": now.pointerAsk]
+#if APPSTORE
+                message["lock"] = false      // macOS lets no app from the App Store do that
+#endif
                 message["volume"] = now.volume
                 if let track = now.track {
                     var song: [String: Any] = ["title": track.title, "artist": track.artist, "playing": track.playing]
@@ -365,6 +384,9 @@ final class MacControl: NSObject, ObservableObject {
         }
     }
 
+#if APPSTORE
+    private func release() {}
+#else
     // MARK: pointer
 
     private var pointer: CGPoint { CGEvent(source: nil)?.location ?? .zero }
@@ -488,4 +510,5 @@ final class MacControl: NSObject, ObservableObject {
             )?.cgEvent?.post(tap: .cghidEventTap)
         }
     }
+#endif
 }

@@ -54,19 +54,26 @@ struct WhatsNewView: View {
 
     let dismiss: @MainActor () -> Void
 
+    private static let features: [Feature] = {
+        var features = [
+            Feature(symbol: "timer", tint: .orange, title: "Live Activities", text: "Timers, routes, deliveries and music appear in the menu bar by themselves", scene: .live),
+            Feature(symbol: "phone.fill", tint: .green, title: "Calls", text: "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth", scene: .call),
+            Feature(symbol: "globe", tint: .purple, title: "Away from home", text: "Reach your Mac from other networks. Off until you turn it on.", way: .both),
+        ]
+#if !APPSTORE
+        features.insert(Feature(symbol: "macwindow.on.rectangle", tint: .indigo, title: "Phone apps on this Mac", text: "Use them with your mouse and keyboard, several side by side.", scene: .window), at: 0)
+        features.insert(Feature(symbol: "cursorarrow.motionlines", tint: .blue, title: "The phone as a remote", text: "A trackpad and keyboard for your Mac, once you allow it", scene: .pointer), at: 3)
+#endif
+        return features
+    }()
+
     var body: some View {
         VStack(spacing: Theme.Space.xxlarge) {
             VStack(spacing: Theme.Space.medium) {
                 OwnIcon(size: 72)
                 Text("What’s new in AndroMac \(WhatsNewWindow.version)").font(Theme.Font.pageTitle)
             }
-            FeatureTour(features: [
-                Feature(symbol: "macwindow.on.rectangle", tint: .indigo, title: "Phone apps on this Mac", text: "Use them with your mouse and keyboard, several side by side.", scene: .window),
-                Feature(symbol: "timer", tint: .orange, title: "Live Activities", text: "Timers, routes, deliveries and music appear in the menu bar by themselves", scene: .live),
-                Feature(symbol: "phone.fill", tint: .green, title: "Calls", text: "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth", scene: .call),
-                Feature(symbol: "cursorarrow.motionlines", tint: .blue, title: "The phone as a remote", text: "A trackpad and keyboard for your Mac, once you allow it", scene: .pointer),
-                Feature(symbol: "globe", tint: .purple, title: "Away from home", text: "Reach your Mac from other networks. Off until you turn it on.", way: .both),
-            ])
+            FeatureTour(features: Self.features)
             .frame(maxWidth: 396)
             Link(destination: Release.repositoryURL) {
                 Label("Like AndroMac? Star it on GitHub", systemImage: "star")
@@ -75,7 +82,11 @@ struct WhatsNewView: View {
             HStack(spacing: Theme.Space.medium) {
                 Button("See all changes") {
                     dismiss()
+#if !APPSTORE
                     if let news = UpdateCheck.news { UpdateWindow.show(news, installed: true) } else { NSWorkspace.shared.open(Release.changelogURL(language: Bundle.main.preferredLocalizations.first ?? "en")) }
+#else
+                    NSWorkspace.shared.open(Release.changelogURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
+#endif
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)

@@ -1001,7 +1001,9 @@ struct NotificationRow: View {
         }
         .contextMenu {
             if let code {
+#if !APPSTORE
                 Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
+#endif
                 Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
             }
             if !summary.isEmpty {
@@ -1176,7 +1178,9 @@ struct NotificationRow: View {
     private var optionsMenu: some View {
         Menu {
             if let code {
+#if !APPSTORE
                 Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
+#endif
                 Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
             }
             Button(String(localized: "Copy text"), systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
@@ -1489,10 +1493,12 @@ struct NotificationAppMenu: View {
     var body: some View {
         if !entry.pkg.isEmpty {
             let pkg = entry.pkg
+#if !APPSTORE
             if let app = PhoneApp(pkg: pkg, label: entry.app),
                let phone = AppState.shared.devices.first(where: { $0.id == entry.peer }) {
                 Button("Open in a Window", systemImage: "macwindow") { PhoneApps.open(app, on: phone, fromMenu: true) }
             }
+#endif
             Section(String(localized: "\(entry.app) Notifications")) {
                 if modes.isMuted(pkg) {
                     Button("Unmute", systemImage: "bell") { modes.mute(pkg, until: nil) }

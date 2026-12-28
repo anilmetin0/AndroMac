@@ -182,8 +182,8 @@
 "Control Phone Music" = "Control Phone Music";
 "Control this Mac" = "Control this Mac";
 "Copied" = "Copied";
-"Copy" = "Copy";
 "copy" = "copy";
+"Copy" = "Copy";
 "Copy %@" = "Copy %@";
 "Copy address" = "Copy address";
 "Copy code" = "Copy code";
@@ -271,8 +271,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -333,8 +333,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -352,6 +352,7 @@
 "locate" = "locate";
 "Long edge (px)" = "Long edge (px)";
 "lost" = "lost";
+"Mac control" = "Mac control";
 "macOS could not open Bluetooth call audio. Continue the call on your phone." = "macOS could not open Bluetooth call audio. Continue the call on your phone.";
 "macOS leaves this to a shortcut. Click Add Shortcut in the window that opens" = "macOS leaves this to a shortcut. Click Add Shortcut in the window that opens";
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
@@ -377,8 +378,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"mute" = "mute";
 "Mute" = "Mute";
+"mute" = "mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -520,6 +521,7 @@
 "Pair with this phone?" = "Pair with this phone?";
 "Pair your phone from the menu bar when you’re ready" = "Pair your phone from the menu bar when you’re ready";
 "Paired" = "Paired";
+"Paired phones can change this Mac’s volume and control its music" = "Paired phones can change this Mac’s volume and control its music";
 "Paired phones can change this Mac’s volume, turn its display off and lock it." = "Paired phones can change this Mac’s volume, turn its display off and lock it.";
 "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use." = "Paired phones can move the pointer, click and type here. Turn it on only for phones you alone use.";
 "Paired phones can play, pause, skip and seek." = "Paired phones can play, pause, skip and seek.";
@@ -688,8 +690,8 @@
 "Skip" = "Skip";
 "Skip this version" = "Skip this version";
 "song" = "song";
-"Sound" = "Sound";
 "sound" = "sound";
+"Sound" = "Sound";
 "Sound Settings…" = "Sound Settings…";
 "Speaker" = "Speaker";
 "Speaker and mute" = "Speaker and mute";
@@ -845,6 +847,7 @@
 "Vibrate" = "Vibrate";
 "Video codec" = "Video codec";
 "Volume and display" = "Volume and display";
+"Volume and music" = "Volume and music";
 "Waiting for phone" = "Waiting for phone";
 "Waiting for the Keychain to unlock" = "Waiting for the Keychain to unlock";
 "Waiting for the phone to accept" = "Waiting for the phone to accept";
@@ -853,6 +856,7 @@
 "What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send." = "What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send.";
 "What is copied between the phone and this Mac" = "What is copied between the phone and this Mac";
 "What that server sees" = "What that server sees";
+"What the phone may change on this Mac" = "What the phone may change on this Mac";
 "What the phone’s player should do" = "What the phone’s player should do";
 "What you sync is encrypted. Only your phone and this Mac can read it." = "What you sync is encrypted. Only your phone and this Mac can read it.";
 "What’s new" = "What’s new";
@@ -862,6 +866,7 @@
 "When I copy" = "When I copy";
 "When off, they are only in the panel." = "When off, they are only in the panel.";
 "When to choose this" = "When to choose this";
+"When you turn it on here, the phone turns it on too" = "When you turn it on here, the phone turns it on too";
 "Whether the phone rings, vibrates or stays silent" = "Whether the phone rings, vibrates or stays silent";
 "Which apps, and how much of each" = "Which apps, and how much of each";
 "Which notifications come here, and how" = "Which notifications come here, and how";

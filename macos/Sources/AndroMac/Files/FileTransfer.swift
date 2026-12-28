@@ -230,16 +230,17 @@ final class FileTransfer: ObservableObject {
     private var queue: [(url: URL, peer: String)] = []
 
     /// The app quits: files still waiting for their phone go out after the next launch.
-    // shortcut: plain paths, which a sandboxed build could not open again; it would need bookmarks.
     func flush() {
         let offered = outgoing.flatMap { $0.phase == .offered ? [($0.url, $0.peer)] : nil } ?? []
-        UserDefaults.standard.set((offered + queue).map { [$0.0.path, $0.1] }, forKey: "waitingFiles")
+        UserDefaults.standard.set((offered + queue).map { [$0.0.path, $0.1, $0.0.mark?.base64EncodedString() ?? ""] }, forKey: "waitingFiles")
     }
 
     func restore() {
         let waiting = UserDefaults.standard.array(forKey: "waitingFiles") as? [[String]] ?? []
         UserDefaults.standard.removeObject(forKey: "waitingFiles")
-        let files = waiting.filter { $0.count == 2 && Store.shared.device(id: $0[1]) != nil }.map { (url: URL(filePath: $0[0]), peer: $0[1]) }
+        let files = waiting.filter { $0.count >= 2 && Store.shared.device(id: $0[1]) != nil }.map { file in
+            (url: file.dropFirst(2).first.flatMap { Data(base64Encoded: $0) }.flatMap { URL(mark: $0) } ?? URL(filePath: file[0]), peer: file[1])
+        }
         let gone = files.filter { !FileManager.default.isReadableFile(atPath: $0.url.path) }
         if !gone.isEmpty { reportFailure(gone.map(\.url)) }
         for file in files where !gone.contains(where: { $0 == file }) { send(urls: [file.url], to: file.peer) }

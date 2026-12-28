@@ -30,6 +30,8 @@ final class UpdateCheck: ObservableObject {
     nonisolated static let currentBuild: Int =
         Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0
 
+    nonisolated static var fromBetaCask: Bool { Updater.fromBetaCask }
+
     /// The commit this build was made from; "local" (or absent) for builds outside CI.
     nonisolated static let currentCommit: String? = Bundle.main.infoDictionary?["AndroMacCommit"] as? String
 
