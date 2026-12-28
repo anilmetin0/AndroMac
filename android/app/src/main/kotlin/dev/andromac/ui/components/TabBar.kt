@@ -84,6 +84,7 @@ import dev.andromac.ui.theme.AndroMacSpacing
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The room the floating [TabBar] takes from a page: its list runs on underneath, its last row does not. */
@@ -98,7 +99,9 @@ private val INSET = 6.dp
 val TAB_BAR_ROOM = ITEM.height + INSET * 2 + AndroMacSpacing.l
 
 /** How far a held lens stands out of the bar, on every side. */
-private val PROUD = 5.dp
+private val PROUD = 8.dp
+/** How long a tap keeps it up at least: a quick one is over before the glass has risen. */
+private const val UP_MS = 240L
 
 /**
  * The pill's size: resting it fills its place, lifted it is taller than the whole bar, as on an iPhone.
@@ -106,7 +109,7 @@ private val PROUD = 5.dp
  */
 private fun Density.pill(item: DpSize, lift: Float, speed: Float, upright: Boolean): Size {
     val more = (INSET + PROUD).toPx() * 2 * lift
-    val stretch = (abs(speed) * 0.02f).coerceAtMost(0.2f)
+    val stretch = (abs(speed) * 0.028f).coerceAtMost(0.28f)
     val along = 1f + stretch
     val across = 1f - stretch * 0.4f
     return Size((item.width.toPx() + more) * if (upright) across else along, (item.height.toPx() + more) * if (upright) along else across)
@@ -183,9 +186,18 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
         if (to.roundToInt() != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         trail = scope.launch { at.animateTo(to, spring(0.9f, 1000f)) }
     }
-    // A finger lifts it all the way, a tap that has let go only so far.
+    // Every touch lifts it all the way, on the open place too, and it sinks back like a drop: a little too far, then level.
     val held = sliding || pressed >= 0
-    val lift = animateFloatAsState(if (held) 1f else if (at.isRunning) 0.6f else 0f, spring(1f, if (held) 1000f else 400f), label = "lift")
+    var taps by remember { mutableIntStateOf(0) }
+    var up by remember { mutableStateOf(false) }
+    LaunchedEffect(held, taps) {
+        if (held || taps > 0) up = true
+        if (!held) {
+            delay(UP_MS)
+            up = false
+        }
+    }
+    val lift = animateFloatAsState(if (held || up) 1f else 0f, if (held || up) spring(0.7f, 700f) else spring(0.55f, 260f), label = "lift")
     val lens = remember { if (Build.VERSION.SDK_INT >= 33) Lens() else null }
     val mirrored = !upright && LocalLayoutDirection.current == LayoutDirection.Rtl
     val rim = Brush.verticalGradient(listOf(colors.onSurface.copy(alpha = if (dark) 0.22f else 0.10f), colors.onSurface.copy(alpha = 0.06f)))
@@ -193,8 +205,8 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
     Box(
         modifier
             .graphicsLayer {
-                scaleX = 1f + 0.02f * lift.value
-                scaleY = 1f + 0.02f * lift.value
+                scaleX = 1f + 0.03f * lift.value
+                scaleY = 1f + 0.03f * lift.value
             }
             .shadow(10.dp, CircleShape, clip = false, ambientColor = colors.scrim.copy(alpha = 0.4f), spotColor = colors.scrim.copy(alpha = 0.4f))
             .onGloballyPositioned { origin = it.positionInRoot() }
@@ -225,12 +237,12 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
             )
             .beyond(PROUD * 3)
             .graphicsLayer {
-                val up = lift.value
-                if (Build.VERSION.SDK_INT >= 33 && lens != null && up > 0.01f) {
+                val risen = lift.value
+                if (Build.VERSION.SDK_INT >= 33 && lens != null && risen > 0.01f) {
                     val along = place() * step
                     val x = (PROUD * 3 + INSET + item.width / 2).toPx() + if (upright) 0f else along
                     val y = (PROUD * 3 + INSET + item.height / 2).toPx() + if (upright) along else 0f
-                    renderEffect = lens.effect(Offset(if (mirrored) size.width - x else x, y), pill(item, up, at.velocity, upright), up)
+                    renderEffect = lens.effect(Offset(if (mirrored) size.width - x else x, y), pill(item, risen, at.velocity, upright), risen.coerceAtMost(1f))
                 }
             }
             .padding(PROUD * 3)
@@ -240,7 +252,10 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                     val radius = 24.dp.toPx()
                     blur.renderEffect = if (Build.VERSION.SDK_INT >= 33 && pane != null) pane.effect(size, tint, 1.dp.toPx())
                     else BlurEffect(radius, radius, TileMode.Clamp)
-                    blur.record { translate(-origin.x, -origin.y) { drawLayer(behind) } }
+                    blur.record {
+                        drawRect(colors.surface)      // between two pages there is nothing behind it, which flashed grey
+                        translate(-origin.x, -origin.y) { drawLayer(behind) }
+                    }
                     drawLayer(blur)
                 }
                 if (pane == null) drawRect(tint)
@@ -254,8 +269,8 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                 if (upright) IntOffset(0, by) else IntOffset(by, 0)
             }.size(item).graphicsLayer {
                 // Under the lens it gives way to the glass, and is there again as that sinks back.
-                alpha = 1f - (if (lens != null) 0.8f else 0.35f) * lift.value
-                if (lens == null) {
+                alpha = (1f - (if (lens != null) 0.8f else 0.35f) * lift.value).coerceIn(0f, 1f)
+                if (lens == null || lift.value < 0f) {
                     val lifted = pill(item, lift.value * 0.3f, at.velocity, upright)
                     scaleX = lifted.width / size.width
                     scaleY = lifted.height / size.height
@@ -268,9 +283,10 @@ fun TabBar(tabs: List<Tab>, selected: Int, onSelect: (Int) -> Unit, behind: Grap
                 val color = if (index == shown) colors.onSecondaryContainer else colors.onSurfaceVariant
                 Column(
                     Modifier.size(item).clip(CircleShape).selectable(
-                        on, touches[index], ripple(), role = Role.Tab,
+                        on, touches[index], if (lens != null) null else ripple(), role = Role.Tab,
                     ) {
                         if (!on) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        taps++
                         onSelect(index)
                     },
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),

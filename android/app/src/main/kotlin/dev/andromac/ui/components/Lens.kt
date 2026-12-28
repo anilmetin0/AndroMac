@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.toArgb
 
 /**
  * A drop of glass that rises out of the [TabBar] while its pill moves or is held: what lies under it is a
- * sixth larger, bends at its rim, and the rim catches the light. Needs Android 13's shaders.
+ * sixth larger, bends at its rim with a trace of colour, and the rim catches the light. Needs Android 13's shaders.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class Lens {
@@ -42,7 +42,12 @@ class Lens {
                 return under * (1.0 - shade) + half4(0.0, 0.0, 0.0, shade);
             }
             float rim = 1.0 - smoothstep(0.0, r * 0.3, depth);
-            half4 color = content.eval(center + p * (1.0 - lift * 0.14) - q * lift * rim * rim * 0.2);
+            float2 seen = center + p * (1.0 - lift * 0.16) - q * lift * rim * rim * 0.28;
+            half4 color = content.eval(seen);
+            // Thick glass splits the light where it bends most: red inwards, blue outwards.
+            float2 split = q * lift * rim * rim * 0.06;
+            color.r = content.eval(seen - split).r;
+            color.b = content.eval(seen + split).b;
             float2 face = q / max(length(q), 0.001);
             float light = pow(1.0 - smoothstep(0.0, r * 0.13, depth), 2.0) * (0.25 + 0.75 * abs(dot(face, float2(0.6, 0.8))));
             // Premultiplied: light adds to what is there and never beyond white.
