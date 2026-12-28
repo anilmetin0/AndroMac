@@ -335,7 +335,9 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         hf.supportedFeatures = 1 << 2 | 1 << 5
         // macOS learns a phone's call channel by asking for its services. Before that it dialled channel
         // 0 and never answered: "Connecting…" stood there until the time ran out.
-        if device.isHandsFreeAudioGateway || device.performSDPQuery(self) != kIOReturnSuccess { hf.connect() }
+        let known = device.isHandsFreeAudioGateway
+        NSLog("AndroMac: calls: dialling, phone in reach %d, call service known %d", device.isConnected() ? 1 : 0, known ? 1 : 0)
+        if known || device.performSDPQuery(self) != kIOReturnSuccess { hf.connect() }
         return true
     }
 
@@ -343,20 +345,23 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         let address = device?.addressString
         Task { @MainActor [weak self] in
             guard let self, connecting, let hf = handsFree, address == hf.device?.addressString else { return }
-            if status == kIOReturnSuccess { hf.connect() } else { notConnected() }
+            NSLog("AndroMac: calls: asked for the services, 0x%08x, call service %d", UInt32(bitPattern: status), hf.device?.isHandsFreeAudioGateway == true ? 1 : 0)
+            // A phone that is busy may not answer the first time; the next dial asks again.
+            if status == kIOReturnSuccess { hf.connect() }
         }
     }
     nonisolated func remoteNameRequestComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
     nonisolated func connectionComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
 
     private func notConnected() {
+        NSLog("AndroMac: calls: no connection")
         disconnect()
         guard !quiet else { return retryAfter = Date().addingTimeInterval(15 * 60) }
         // macOS remembers the phone, but the phone may have forgotten this Mac.
         if let fallback, AppState.shared.devices.contains(where: { $0.id == fallback && $0.caps.contains("bt_pair") }) {
             return pair(with: fallback)
         }
-        error = String(localized: "Could not connect calls. Pair your phone in Bluetooth settings and try again.")
+        error = String(localized: "Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again.")
     }
 
     func disconnect() {
@@ -504,9 +509,11 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     private func handle(_ event: Event, on device: IOBluetoothHandsFreeDevice) {
         switch event {
         case .connected(let status):
+            NSLog("AndroMac: calls: answered 0x%08x", UInt32(bitPattern: status))
+            // Refused this time: the next dial tries again, until the time runs out.
+            guard status == 0 else { return }
             timeout?.cancel(); timeout = nil
             connecting = false
-            guard status == 0 else { return notConnected() }
             connected = true
             fallback = nil
             error = nil
@@ -515,8 +522,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             active = device.indicator(IOBluetoothHandsFreeIndicatorCall) != 0
             incoming = device.indicator(IOBluetoothHandsFreeIndicatorCallSetup) == 1
         case .disconnected:
-            // Out of range or Bluetooth off; [phoneArrived] brings it back.
-            disconnect()
+            // Out of range or Bluetooth off; [phoneArrived] brings it back. While connecting, the next dial does.
+            if connected { disconnect() }
         case .callActive(let value):
             active = value
             if active {
@@ -561,6 +568,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 device.transferAudioToPhone()
                 return
             }
+            NSLog("AndroMac: calls: call audio 0x%08x", UInt32(bitPattern: status))
             guard status == 0 else { return audioFailed() }
             audioConnected = true
             error = nil

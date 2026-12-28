@@ -192,7 +192,7 @@
 "Copy this code to the Mac clipboard" = "Copy this code to the Mac clipboard";
 "Copy to clipboard" = "Copy to clipboard";
 "Copy to the Mac clipboard" = "Copy to the Mac clipboard";
-"Could not connect calls. Pair your phone in Bluetooth settings and try again." = "Could not connect calls. Pair your phone in Bluetooth settings and try again.";
+"Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again." = "Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again.";
 "Could not open AndroMac. Open the app and try again." = "Could not open AndroMac. Open the app and try again.";
 "Could not reach GitHub · %@" = "Could not reach GitHub · %@";
 "Could not read the shared files. Try sharing them from Finder." = "Could not read the shared files. Try sharing them from Finder.";

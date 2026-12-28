@@ -242,7 +242,7 @@
 "Bluetooth settings…" = "Bluetooth ayarları…";
 "Choose up to 50 files, each no larger than 4 GB. Folders cannot be sent." = "Her biri en fazla 4 GB olan en çok 50 dosya seç. Klasörler gönderilemez.";
 "Connect your phone to send files" = "Dosya göndermek için telefonunu bağla";
-"Could not connect calls. Pair your phone in Bluetooth settings and try again." = "Aramalar bağlanamadı. Telefonunu Bluetooth ayarlarında eşleştirip tekrar dene.";
+"Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again." = "Aramalar bağlanamadı. Telefonunun Bluetooth ayarlarında bu Mac’e dokunup telefon aramalarına izin ver, sonra tekrar dene.";
 "Could not send files" = "Dosyalar gönderilemedi";
 "End call" = "Aramayı bitir";
 "Incoming call" = "Gelen arama";
@@ -629,7 +629,6 @@
 
 "If the VPN does not connect" = "VPN bağlanmıyorsa";
 "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "Mobil veride ya da başka bir Wi-Fi’da. Açtıktan sonra telefon evde bir kez bağlansın.";
-"Use your own VPN instead" = "Bunun yerine kendi VPN’ini kullan";
 
 "Screen mirroring works when the phone is on this Mac’s network." = "Ekran yansıtma, telefon bu Mac’in ağındayken çalışır.";
 
