@@ -62,7 +62,7 @@ enum PhoneWidget {
                          connected: phone != nil, fullAt: fullAt, lastSeen: phone == nil ? device.lastSeen : nil)
         }, news: NotificationHistory.shared.unseen > 0)
         guard now != last else { return }
-        do { try now.write() } catch { return NSLog("AndroMac: the widget's data could not be written: %@", error.localizedDescription) }
+        do { try now.write() } catch { return Journal.note("the widget's data could not be written: \(Journal.why(error))") }
         last = now
         WidgetCenter.shared.reloadTimelines(ofKind: PhoneSnapshot.widgetKind)
     }

@@ -538,12 +538,12 @@
     <string name="settings_report_note">On GitHub, with a report that holds no personal data</string>
     <string name="settings_idea">Suggest an idea</string>
     <string name="settings_idea_note">On GitHub</string>
-    <string name="report_note">The report holds the versions, the missing permissions and AndroMac’s own log. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.</string>
+    <string name="report_note">The report holds the versions, the settings, the missing permissions and AndroMac’s own log. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.</string>
     <string name="report_save">Save the report</string>
     <string name="report_save_note">As a text file in Downloads</string>
     <string name="report_saved">In Downloads: %1$s</string>
     <string name="report_form">Open the form on GitHub</string>
-    <string name="report_form_note">What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send.</string>
+    <string name="report_form_note">What AndroMac knows is filled in, the rest is for you to add. Saved on a connected Mac, the report holds this phone’s part too. You need a free GitHub account, and everyone can read what you send.</string>
     <string name="report_attach">Attach the file</string>
     <string name="report_attach_note">Pick it in the form’s Report box, write what you did and what happened, then tap Create</string>
     <string name="report_read">Read the report</string>

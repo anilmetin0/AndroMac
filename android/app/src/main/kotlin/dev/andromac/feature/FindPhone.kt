@@ -22,7 +22,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Store
@@ -99,7 +99,7 @@ object FindPhone {
                 isLooping = true
                 play()
             }
-        }.onFailure { Log.w(Link.TAG, "could not play the alarm sound", it) }.getOrNull()
+        }.onFailure { Journal.w("could not play the alarm sound", it) }.getOrNull()
     }
 
     private fun raiseAlarmVolume(ctx: Context) {
@@ -115,7 +115,7 @@ object FindPhone {
             // With Do Not Disturb on, the system refuses volume changes. The alarm still
             // plays, just at whatever level the user had set.
             Store(ctx).savedAlarmVolume = -1
-            Log.i(Link.TAG, "could not raise the alarm volume: ${e.message}")
+            Journal.i("could not raise the alarm volume: ${e.message}")
         }
     }
 

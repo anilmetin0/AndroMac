@@ -26,6 +26,7 @@ cask "andromac@beta" do
   zap trash: [
     "~/Library/Application Support/AndroMac",
     "~/Library/Group Containers/4FHPU4QAXA.dev.andromac",
+    "~/Library/Logs/AndroMac",
     "~/Library/Preferences/dev.andromac.plist",
   ]
 end

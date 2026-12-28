@@ -526,12 +526,12 @@
     <string name="settings_report_note">GitHub’da, kişisel bilgi içermeyen bir raporla</string>
     <string name="settings_idea">Fikir öner</string>
     <string name="settings_idea_note">GitHub’da</string>
-    <string name="report_note">Raporda sürümler, eksik izinler ve AndroMac’in kendi günlüğü bulunur. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.</string>
+    <string name="report_note">Raporda sürümler, ayarlar, eksik izinler ve AndroMac’in kendi günlüğü bulunur. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.</string>
     <string name="report_save">Raporu kaydet</string>
     <string name="report_save_note">İndirilenler’e metin dosyası olarak</string>
     <string name="report_saved">İndirilenler’de: %1$s</string>
     <string name="report_form">GitHub’daki formu aç</string>
-    <string name="report_form_note">AndroMac’in bildikleri dolu gelir, boş alanları sen doldurursun. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.</string>
+    <string name="report_form_note">AndroMac’in bildikleri dolu gelir, boş alanları sen doldurursun. Bağlı Mac’te kaydedersen rapor bu telefonun bölümünü de içerir. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.</string>
     <string name="report_attach">Dosyayı ekle</string>
     <string name="report_attach_note">Formdaki Report kutusunda dosyayı seç, ne yaptığını ve ne olduğunu yaz, sonra Create’e dokun</string>
     <string name="report_read">Raporu oku</string>

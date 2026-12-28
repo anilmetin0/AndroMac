@@ -4,7 +4,6 @@
 
 import AndroMacKit
 import AppKit
-import OSLog
 import SwiftUI
 
 /// Reporting a problem in three steps: save a report without personal data, open the form, drop the
@@ -47,27 +46,54 @@ enum ReportWindow {
         case .failed: "failed"
         }
         let grants = SystemPermissions.Kind.allCases.map { "\($0.rawValue) \(SystemPermissions.shared.grant($0))" }
+        func switches(_ on: Bool) -> String {
+            SharedSetting.allCases.filter { SharedSettings.shared[$0] == on }.map(\.rawValue).joined(separator: ", ")
+        }
         let head = [
+            "# AndroMac problem report",
+            "Nothing here says who you are: names, addresses, links and file names are taken out.",
+            "",
+            "## Mac",
             "AndroMac for Mac \(UpdateCheck.currentLabel)",
             system,
             "Link: \(link), \(phones.count) paired",
         ] + state.devices.map { "Phone: AndroMac \($0.appVersion?.description ?? "older than 1.4")\($0.remote ? ", from outside" : "")" } + [
+            "On: \(switches(true))",
+            "Off: \(switches(false))",
             "Permissions: \(grants.joined(separator: ", "))",
             "",
         ]
-        return try await Task.detached {
-            // macOS lets an app read only its own log, and only since it started.
-            let entries = try OSLogStore(scope: .currentProcessIdentifier)
-                .getEntries(matching: NSPredicate(format: "composedMessage BEGINSWITH %@", "AndroMac:"))
-            let lines = entries.map { "\($0.date.ISO8601Format()) \($0.composedMessage)" }.suffix(1500)
-            let text = ProblemReport.redacted((head + lines).joined(separator: "\n"), names: names)
-            let day = Date.now.formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\(second: .twoDigits)",
+        // Both halves in one file: a problem on one side often shows on the other.
+        var phoneParts: [String] = []
+        for phone in state.devices where phone.caps.contains("report") {
+            phoneParts.append(await Server.shared.phoneReport(phone.id) ?? "## Phone\ndid not answer")
+        }
+        return try await Task.detached { [phoneParts] in
+            let journal = Journal.text
+            let text = ProblemReport.redacted((head + ["## Mac: crashes", crashes, "", "## Mac: log (UTC)", journal.isEmpty ? "empty" : journal] + phoneParts)
+                .joined(separator: "\n"), names: names)
+            let day = Date.now.formatted(.verbatim("\(year: .defaultDigits)\(month: .twoDigits)\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\(second: .twoDigits)",
                                                    locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: .init(identifier: .gregorian)))
             let file = try FileManager.default.url(for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-                .appendingPathComponent("AndroMac-Mac-report-\(day).txt")
+                .appendingPathComponent("AndroMac-\(UpdateCheck.current)-macOS-report-\(day).txt")
             try Data((text + "\n").utf8).write(to: file, options: .atomic)
             return file
         }.value
+    }
+
+    /// The last three of this month that macOS wrote down for AndroMac.
+    private nonisolated static var crashes: String {
+        let folder = URL.libraryDirectory.appending(path: "Logs/DiagnosticReports")
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("AndroMac-") && $0.pathExtension == "ips" }
+        let dated: [(file: URL, date: Date)] = files.map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast) }
+        let recent = dated.filter { $0.date > .now.addingTimeInterval(-30 * 86_400) }.sorted { $0.date > $1.date }
+        let found = recent.lazy.compactMap { report -> String? in
+            guard let text = try? String(contentsOf: report.file, encoding: .utf8) else { return nil }
+            return CrashReport.summary(text, of: Bundle.main.bundleIdentifier ?? "")
+        }
+        let last = Array(found.prefix(3))
+        return last.isEmpty ? "none" : last.joined(separator: "\n")
     }
 
     /// "macOS 27.3, Mac15,3"
@@ -94,7 +120,7 @@ private struct ReportView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.large) {
             step(1, done: file != nil, String(localized: "Save the report"),
-                 String(localized: "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.")) {
+                 String(localized: "A text file in Downloads with the versions, the settings, recent crashes and AndroMac’s own log, from this Mac and the connected phone. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.")) {
                 if let file {
                     HStack(spacing: Theme.Space.medium) {
                         fileLabel(file)
@@ -124,7 +150,7 @@ private struct ReportView: View {
                 }
             }
             step(3, done: false, String(localized: "Drop the file into the form"),
-                 String(localized: "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone.")) {
+                 String(localized: "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is not connected, add its report too: Settings → Report a problem on the phone.")) {
                 if let file { fileLabel(file) }
             }
             Divider()

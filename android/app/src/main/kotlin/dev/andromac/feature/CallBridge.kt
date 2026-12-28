@@ -12,8 +12,8 @@ import android.net.Uri
 import android.os.Handler
 import android.provider.CallLog
 import android.provider.ContactsContract.CommonDataKinds.Phone
-import android.util.Log
 import dev.andromac.core.CallBook
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.Sms
@@ -90,7 +90,7 @@ class CallBridge(context: Context, private val store: Store, private val handler
         if (want == watching) return
         if (want) {
             watching = runCatching { resolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, observer) }
-                .onFailure { Log.i(Link.TAG, "call log observer not registered: ${it.message}") }.isSuccess
+                .onFailure { Journal.i("call log observer not registered: ${it.message}") }.isSuccess
         } else {
             watching = false
             val _ = runCatching { resolver.unregisterContentObserver(observer) }
@@ -110,7 +110,7 @@ class CallBridge(context: Context, private val store: Store, private val handler
             )?.use { c ->
                 while (c.moveToNext()) if (!collector.add(c.getString(0), c.getString(1), c.getLong(2), c.getLong(3), c.getInt(4))) break
             }
-        }.onFailure { Log.w(Link.TAG, "call log unreadable", it) }
+        }.onFailure { Journal.w("call log unreadable", it) }
         return Protocol.callLog(if (read.exceptionOrNull() is SecurityException) Sms.STATE_NO_PERMISSION else Sms.STATE_OK, collector.calls())
     }
 
@@ -129,7 +129,7 @@ class CallBridge(context: Context, private val store: Store, private val handler
                     if (!collector.add(c.getLong(0), c.getString(1), c.getInt(2) != 0, c.getString(3), label)) break
                 }
             }
-        }.onFailure { Log.w(Link.TAG, "contacts unreadable", it) }
+        }.onFailure { Journal.w("contacts unreadable", it) }
         return Protocol.contacts(if (read.exceptionOrNull() is SecurityException) Sms.STATE_NO_PERMISSION else Sms.STATE_OK, collector.contacts())
     }
 

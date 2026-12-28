@@ -33,9 +33,9 @@ import android.os.Parcelable
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.util.Log
 import android.view.KeyEvent
 import dev.andromac.core.Conversation
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import dev.andromac.core.LiveActivity
 import dev.andromac.core.NotificationImage
@@ -455,7 +455,7 @@ class NotificationRelay : NotificationListenerService() {
     private inline fun <T> quietly(block: () -> T?): T? = try {
         block()
     } catch (e: Exception) {
-        Log.i(Link.TAG, "notification picture skipped (${e.javaClass.simpleName})")
+        Journal.i("notification picture skipped (${e.javaClass.simpleName})")
         null
     }
 
@@ -648,7 +648,7 @@ class NotificationRelay : NotificationListenerService() {
             }
             hurryLive(key)
         } catch (e: Exception) {
-            Log.w(Link.TAG, "notification action failed", e)
+            Journal.w("notification action failed", e)
         }
     }
 

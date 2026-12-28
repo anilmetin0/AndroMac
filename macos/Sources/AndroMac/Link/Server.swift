@@ -226,7 +226,7 @@ actor Server {
             let count = (rejectedKeys[key]?.count ?? 0) + 1
             let minutes = min(60, 1 << (count - 1))
             rejectedKeys[key] = (count, Date().addingTimeInterval(TimeInterval(minutes * 60)))
-            NSLog("AndroMac: pairing rejected, muting that key for %d min", minutes)
+            Journal.note("pairing rejected, muting that key for \(minutes) min")
         }
         await MainActor.run { AppState.shared.pairing = nil }
     }
@@ -244,7 +244,7 @@ actor Server {
         Task {
             try? await Task.sleep(for: .seconds(8))
             guard source === listener, !registered, !stopping, NetworkInfo.localIPv4() != nil else { return }
-            NSLog("AndroMac: this Mac was not announced on the network")
+            Journal.note("this Mac was not announced on the network")
             await MainActor.run { AppState.shared.unseen = true }
         }
     }
@@ -312,7 +312,7 @@ actor Server {
         moving = Task {
             // One move is several events.
             do { try await Task.sleep(for: .seconds(1)) } catch { return }
-            NSLog("AndroMac: the network changed, asking the phones")
+            Journal.note("the network changed, asking the phones")
             for id in Array(sessions.keys) { await probe(id, within: .seconds(5)) }
             knockPhones()
         }
@@ -357,7 +357,7 @@ actor Server {
 
     private func restartListener(reason: String) async {
         // The reason is for the log; the user sees only that the connection is coming back.
-        NSLog("AndroMac: restarting the listener (%@)", reason)
+        Journal.note("restarting the listener (\(reason))")
         await MainActor.run { AppState.shared.listener(.failed(String(localized: "Restarting the connection…"))) }
         listener?.stateUpdateHandler = nil
         listener?.cancel()
@@ -378,6 +378,7 @@ actor Server {
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { _ in
+            Journal.note("the Mac woke up")
             Task {
                 await MeetingQuiet.shared.refresh()
                 await Server.shared.pingAfterWake()
@@ -388,6 +389,7 @@ actor Server {
         sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
         ) { _ in
+            Journal.note("the Mac goes to sleep")
             Task {
                 await Server.shared.giveBackRingers(MeetingQuiet.shared.handBack())
                 await Server.shared.send(["t": "sleep"])
@@ -470,7 +472,7 @@ actor Server {
     private func accept(_ conn: NWConnection) async {
         guard case .hostPort(let host, _) = conn.endpoint, MacAddresses.isPrivate(host) else {
             // PROTOCOL §3 — accept private and overlay source ranges before the pinned handshake.
-            NSLog("AndroMac: rejected a connection from outside the local network")   // the address is not logged
+            Journal.note("rejected a connection from outside the local network")   // the address is not logged
             conn.cancel()
             return
         }
@@ -489,7 +491,7 @@ actor Server {
             // in, up to 10 s ago. Trust is decided again now, against the list as it is: a phone
             // forgotten in the meantime has no record and is refused.
             guard var device = Store.shared.device(forKey: session.peerStaticPub) else {
-                NSLog("AndroMac: a forgotten phone tried to connect, declining")
+                Journal.note("a forgotten phone tried to connect, declining")
                 await session.close()
                 return
             }
@@ -505,7 +507,7 @@ actor Server {
             }
             // The wait suspended: a Forget, or a Connect clicked here, counts from now on.
             guard let current = Store.shared.device(forKey: session.peerStaticPub) else {
-                NSLog("AndroMac: a forgotten phone tried to connect, declining")
+                Journal.note("a forgotten phone tried to connect, declining")
                 await session.close()
                 return
             }
@@ -551,11 +553,11 @@ actor Server {
             Task { @MainActor in BluetoothCalls.shared.phoneArrived() }
         } catch let WireError.untrusted(key, name, sas, isFirstDevice, showing, at) {
             // An untrusted peer does not touch the current session; the user is simply asked.
-            NSLog("AndroMac: pairing required")      // the code itself stays out of the log
+            Journal.note("pairing required")      // the code itself stays out of the log
             await promptPairing(key: key, name: name, sas: sas, isFirstDevice: isFirstDevice,
                                 address: Self.ipv4(host), showing: showing, at: at)
         } catch {
-            NSLog("AndroMac: handshake failed — %@", error.localizedDescription)
+            Journal.note("handshake failed — \(Journal.why(error))")
         }
     }
 
@@ -679,7 +681,7 @@ actor Server {
         // nothing legitimate produces one by chance (one in four billion), so it is never shown.
         let shown = PairedDevice.fingerprint(of: key)
         if Store.shared.pairedDevices.contains(where: { $0.key != key && PairedDevice.fingerprint(of: $0.key) == shown }) {
-            NSLog("AndroMac: refused a pairing key whose fingerprint matches a paired phone")
+            Journal.note("refused a pairing key whose fingerprint matches a paired phone")
             return
         }
         // Counted from when the peer had the code: waiting past the limit with a good one gains nothing.
@@ -746,7 +748,7 @@ actor Server {
                 guard sessions[deviceID] === session else { break }
                 await handle(msg, bytes: bytes, from: deviceID, session: session, images: &images)
             } catch {
-                NSLog("AndroMac: session ended — %@", error.localizedDescription)
+                Journal.note("session ended — \(Journal.why(error))")
                 break
             }
         }
@@ -890,6 +892,8 @@ actor Server {
                     $0.appVersion = appVersion
                     $0.fromPlay = fromPlay
                 }
+                let outside = AppState.shared.devices.first { $0.id == deviceID }?.remote == true
+                Journal.note("a phone connected\(outside ? " from outside" : ""), AndroMac \(appVersion?.description ?? "unknown")\(fromPlay ? " from Google Play" : "")")
                 FileTransfer.shared.peerReady()
                 if caps.contains("apps") { PhoneApps.shared.refreshIfUnknown(deviceID) }
             }
@@ -897,6 +901,7 @@ actor Server {
 
         // Disconnect tapped on the phone: it stays away until Connect there or here, or a restart.
         case "disconnect":
+            Journal.note("Disconnect was tapped on the phone")
             Store.shared.updateDevice(id: deviceID) { $0.paused = true }
             // Its screen comes over adb, not over this session, and the phone no longer says that it is open.
             await MainActor.run { ScreenMirror.shared.stopAll(of: deviceID) }
@@ -1089,6 +1094,9 @@ actor Server {
             guard let id = msg["id"] as? String else { break }
             await LiveActivities.shared.removed(id, from: deviceID)
 
+        case "report":
+            reports.removeValue(forKey: deviceID)?.resume(returning: (msg["text"] as? String).map { String($0.prefix(400_000)) })
+
         case "call_audio":
             let sound = CallSound(msg)
             await MainActor.run {
@@ -1166,6 +1174,19 @@ actor Server {
         await NotificationMirror.shared.showLowBattery(level: b.level, phone: name, peer: deviceID)
     }
 
+    /// The phone's half of a problem report, for the user to read and send (PROTOCOL §5 `report`). Nil if it does not answer.
+    func phoneReport(_ deviceID: String) async -> String? {
+        guard reports[deviceID] == nil else { return nil }
+        return await withCheckedContinuation { answer in
+            reports[deviceID] = answer
+            Task {
+                if await send(["t": "report"], to: deviceID) { try? await Task.sleep(for: .seconds(5)) }
+                reports.removeValue(forKey: deviceID)?.resume(returning: nil)
+            }
+        }
+    }
+    private var reports: [String: CheckedContinuation<String?, Never>] = [:]
+
     // MARK: outgoing messages (from other components)
 
     /// Send to one phone. `false` = it did not go out: the phone is not connected or the write
@@ -1233,7 +1254,7 @@ actor Server {
         do {
             size = try await session.send(json: json)
         } catch {
-            NSLog("AndroMac: send failed — %@", error.localizedDescription)
+            Journal.note("send failed — \(Journal.why(error))")
             // The first write notices a dead socket, so this phone's session ends right here —
             // and only this phone's.
             if sessions[deviceID] === session {

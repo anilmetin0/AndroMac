@@ -20,11 +20,11 @@ import android.os.Handler
 import android.os.LocaleList
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.CopySignals
 import dev.andromac.core.Link
@@ -74,7 +74,7 @@ class CopyWatcher : AccessibilityService() {
         )
         runCatching { getSystemService(WindowManager::class.java).addView(next, params) }
             .onSuccess { reader = next }
-            .onFailure { Log.i(Link.TAG, "copy watcher could not take focus: ${it.message}") }
+            .onFailure { Journal.i("copy watcher could not take focus: ${it.message}") }
     }
 
     /**
@@ -130,7 +130,7 @@ class CopyWatcher : AccessibilityService() {
         }
         if (!signals.shouldRead(sign, SystemClock.elapsedRealtime(), ClipboardBridge.lastFromMacAt)) return
         // Which signal fired, never what it said or in which app: enough to tell a missed copy from a stray read.
-        Log.i(Link.TAG, "copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)}")
+        Journal.i("copy watcher: ${AccessibilityEvent.eventTypeToString(event.eventType)}")
         // Android reports a tap once the app has dealt with it, so most copies are there already.
         // A burst of events is one read.
         tapped = click
@@ -269,7 +269,7 @@ class CopyWatcher : AccessibilityService() {
             val me = ComponentName(ctx, CopyWatcher::class.java)
             val others = all.split(':').filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != me }
             if (runCatching { Settings.Secure.putString(cr, key, others.joinToString(":")) }.isFailure) return false
-            Log.i(Link.TAG, "copy watcher was stuck; turning it off and on again")
+            Journal.i("copy watcher was stuck; turning it off and on again")
             // Android reads the setting through an observer, which may fold two quick writes into one.
             Handler(Looper.getMainLooper()).postDelayed({
                 val _ = runCatching { Settings.Secure.putString(cr, key, all) }

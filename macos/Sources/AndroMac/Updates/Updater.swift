@@ -530,13 +530,13 @@ final class Updater: ObservableObject {
               flags.uint32Value & SecCodeSignatureFlags.adhoc.rawValue == 0,
               SecCodeCopyDesignatedRequirement(mine, [], &requirement) == errSecSuccess, let requirement
         else {
-            NSLog("AndroMac: this copy is unsigned or signed ad hoc; updates are checked by checksum only")
+            Journal.note("this copy is unsigned or signed ad hoc; updates are checked by checksum only")
             return nil
         }
         var text: CFString?
         if SecRequirementCopyString(requirement, [], &text) == errSecSuccess,
            (text as String?)?.hasPrefix("cdhash") == true {
-            NSLog("AndroMac: this copy's requirement is a cdhash; updates are checked by checksum only")
+            Journal.note("this copy's requirement is a cdhash; updates are checked by checksum only")
             return nil
         }
         return requirement

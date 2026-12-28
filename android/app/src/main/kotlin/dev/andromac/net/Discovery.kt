@@ -9,7 +9,7 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
 import android.os.Build
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import dev.andromac.core.MacPick.Peer
 import dev.andromac.core.Protocol.MacShape
@@ -86,7 +86,7 @@ class Discovery(context: Context) {
             override fun onDiscoveryStarted(t: String) = Unit
             override fun onDiscoveryStopped(t: String) = Unit
             override fun onStartDiscoveryFailed(t: String, code: Int) {
-                Log.w(Link.TAG, "could not start discovery: $code")
+                Journal.w("could not start discovery: $code")
             }
             override fun onStopDiscoveryFailed(t: String, code: Int) = Unit
 
@@ -115,7 +115,7 @@ class Discovery(context: Context) {
             }
             peers()
         } catch (e: Exception) {
-            Log.w(Link.TAG, "discovery error", e); peers()
+            Journal.w("discovery error", e); peers()
         } finally {
             stop()
         }
@@ -156,7 +156,7 @@ class Discovery(context: Context) {
         if (Build.VERSION.SDK_INT < 34) return
         val cb = object : NsdManager.ServiceInfoCallback {
             override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
-                Log.w(Link.TAG, "could not track the service: $errorCode")
+                Journal.w("could not track the service: $errorCode")
             }
 
             override fun onServiceUpdated(serviceInfo: NsdServiceInfo) {
@@ -197,7 +197,7 @@ class Discovery(context: Context) {
         }
         nsd.resolveService(info, object : NsdManager.ResolveListener {
             override fun onResolveFailed(i: NsdServiceInfo, code: Int) {
-                Log.w(Link.TAG, "resolve failed: $code")
+                Journal.w("resolve failed: $code")
                 resolveDone()
             }
 

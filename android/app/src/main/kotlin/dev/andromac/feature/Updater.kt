@@ -20,8 +20,8 @@ import android.os.Looper
 import android.provider.Settings
 import android.system.ErrnoException
 import android.system.OsConstants
-import android.util.Log
 import dev.andromac.BuildConfig
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.feature.UpdateCheck.Problem
@@ -155,7 +155,7 @@ object Updater {
                     commitAndDelete(app, downloaded)
                 }
             } catch (e: Exception) {
-                Log.i(Link.TAG, "update failed: $e")
+                Journal.i("update failed: $e")
                 publish(Step.Failed(when {
                     e is Mismatch -> Problem.CHECKSUM
                     e is OtherApp -> Problem.CONFLICT
@@ -185,7 +185,7 @@ object Updater {
             publish(Step.Installing)
             commit(ctx, file)
         } catch (e: Exception) {
-            Log.i(Link.TAG, "update failed: $e")
+            Journal.i("update failed: $e")
             publish(Step.Failed(if (isFull(e)) Problem.STORAGE else Problem.INSTALL))
         } finally {
             // The session copied the bytes it needs; ours are of no use to anyone afterwards.
@@ -481,7 +481,7 @@ object Updater {
                 }
                 else -> {
                     val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
-                    Log.i(Link.TAG, "install did not complete: $status ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+                    Journal.i("install did not complete: $status ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
                     Updater.confirm = null
                     ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_CONFIRM)
                     publish(Step.Failed(when (status) {

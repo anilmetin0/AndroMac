@@ -24,7 +24,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.text.format.Formatter
 import android.util.Base64
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.FileNames
 import dev.andromac.core.Link
@@ -140,7 +140,7 @@ object FileTransfer {
         }
         if (size < 0) size = runCatching { r.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
         if (size < 0 || size > Protocol.MAX_FILE_SIZE) {
-            Log.i(Link.TAG, "share: unknown or oversized file, skipped")
+            Journal.i("share: unknown or oversized file, skipped")
             return null
         }
         val input = runCatching { r.openInputStream(uri) }.getOrNull() ?: return null
@@ -172,7 +172,7 @@ object FileTransfer {
         // A new run does not write over the result of the last one.
         if (results.isEmpty()) ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_OUT_DONE)
         next.lastUi = SystemClock.elapsedRealtime()
-        Log.d(Link.TAG, "file offer sent (${next.size} B)")
+        Journal.i("file offer sent (${next.size} B)")
         showOutProgress(ctx, next)
     }
 
@@ -336,7 +336,7 @@ object FileTransfer {
         val item = runCatching { r.insert(collection, values) }.getOrNull()
         val output = item?.let { runCatching { r.openOutputStream(it, "w") }.getOrNull() }
         if (item == null || output == null) {
-            Log.w(Link.TAG, "could not create the Downloads entry")
+            Journal.w("could not create the Downloads entry")
             item?.let { val _ = runCatching { r.delete(it, null, null) } }
             Link.send(Protocol.fileReject(offer.id, "write_error"))
             notify(ctx, NOTIF_IN, R.string.file_failed_receive, offer.name)
@@ -359,7 +359,7 @@ object FileTransfer {
         try {
             i.output!!.write(data)
         } catch (e: Exception) {
-            Log.w(Link.TAG, "write failed: ${e.message}")
+            Journal.w("write failed: ${e.message}")
             cancelIn(ctx, "write_error")
             return
         }
@@ -378,7 +378,7 @@ object FileTransfer {
         val hash = i.digest.digest().toHexString()
         val ok = closed && i.received == i.size && hash == msg.optString("sha256").lowercase()
         if (!ok) {
-            Log.i(Link.TAG, "file rejected: size ${i.received}/${i.size}, hash ${if (closed) "mismatch" else "n/a"}")
+            Journal.i("file rejected: size ${i.received}/${i.size}, hash ${if (closed) "mismatch" else "n/a"}")
             failIn(ctx, i, if (closed) "hash_mismatch" else "write_error")
             return
         }
@@ -396,7 +396,7 @@ object FileTransfer {
         Link.send(Protocol.fileResult(i.id, true))
         Link.moved(Link.Moved.Kind.FILE, toMac = false)
         Updater.transferEnded()
-        Log.d(Link.TAG, "file received")
+        Journal.i("file received")
         // Opened by what the visible name says, not by the sender's MIME type: a file shown as
         // IMG_2031.jpg must not open the package installer. An APK, or a name whose type is not
         // known, only opens Downloads: "*/*" would match the installer as well, and this app
@@ -490,7 +490,7 @@ object FileTransfer {
             Protocol.T_FILE_ACK -> onAck(app, id, msg.optInt("seq", -1))
             Protocol.T_FILE_RESULT -> onResult(app, id, msg.optBoolean("ok", false))
             Protocol.T_FILE_REJECT -> if (out?.id == id) {
-                Log.i(Link.TAG, "file rejected by the Mac: ${msg.optString("reason")}")
+                Journal.i("file rejected by the Mac: ${msg.optString("reason")}")
                 if (msg.optString("reason") == "declined") {
                     val mac = out?.mac
                     closeOut(R.string.file_declined)

@@ -297,6 +297,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         closeWhenEnded()
+        Journal.note("started, \(UpdateCheck.currentLabel) on macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
         NSApp.setActivationPolicy(.accessory)      // do not appear in the Dock
         AppTheme.apply(UserDefaults.standard.string(forKey: AppTheme.appearanceKey) ?? "")
         // A window the system restores at launch comes up while the app is still an accessory, so

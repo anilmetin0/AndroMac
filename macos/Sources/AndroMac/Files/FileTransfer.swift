@@ -331,7 +331,7 @@ final class FileTransfer: ObservableObject {
     private func finished(_ id: String, type: String, _ msg: [String: Any]) {
         guard let out = outgoing, out.id == id else { return }
         if type != "file_result" || msg["ok"] as? Bool != true {
-            NSLog("AndroMac: file not delivered — %@", (msg["reason"] as? String).flatMap { Self.reasons.contains($0) ? $0 : nil } ?? type)
+            Journal.note("file not delivered — \((msg["reason"] as? String).flatMap { Self.reasons.contains($0) ? $0 : nil } ?? type)")
             let rest = queue.filter { $0.peer == out.peer }.map(\.url)
             queue.removeAll { $0.peer == out.peer }       // that phone said no, not the others
             // Declined or cancelled on the phone is the user's own answer; anything else needs saying.
@@ -483,7 +483,7 @@ final class FileTransfer: ObservableObject {
             FileHistory.shared.record(final, sent: false, phone: Self.phoneName(inc.peer))
             await Server.shared.send(["t": "file_result", "id": id, "ok": true], to: inc.peer)
         } catch {
-            NSLog("AndroMac: could not place the received file — %@", error.localizedDescription)
+            Journal.note("could not place the received file — \(Journal.why(error))")
             discardIncoming()
             await Server.shared.send(["t": "file_result", "id": id, "ok": false, "reason": "write_error"], to: inc.peer)
         }
@@ -581,7 +581,7 @@ final class FileTransfer: ObservableObject {
             let request = UNNotificationRequest(identifier: "andromac.file." + batchID, content: content, trigger: nil)
             Task {
                 do { try await UNUserNotificationCenter.current().add(request) } catch {
-                    NSLog("AndroMac: could not present the file notification — %@", error.localizedDescription)
+                    Journal.note("could not present the file notification — \(Journal.why(error))")
                 }
             }
         }

@@ -17,7 +17,7 @@ raised. Beta builds list their commits instead.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
 - The warning about unencrypted debugging says more plainly what is open and how to close it.
-- Report a problem now includes the steps of the Bluetooth connection, without names, numbers or addresses.
+- Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
 
 ## 2.0.0 - 2026-12-26
 

@@ -46,7 +46,7 @@ actor RemoteAccess {
                     await Self.leaveSpareRelays(new)
                 }
             } catch {
-                NSLog("AndroMac: remote access could not start — %@", error.localizedDescription)
+                Journal.note("remote access could not start — \(Journal.why(error))")
             }
         }
         // Moved again while this one was starting or closing.

@@ -17,7 +17,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
 - Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
-- Sorun bildir artık Bluetooth bağlantısının adımlarını da ekliyor. İsim, numara ve adres eklenmiyor.
+- Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
 
 ## 2.0.0 - 2026-12-26
 

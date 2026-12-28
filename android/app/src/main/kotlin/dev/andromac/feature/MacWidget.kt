@@ -16,12 +16,12 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import dev.andromac.BuildConfig
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -181,7 +181,7 @@ class MacWidget : AppWidgetProvider() {
                         views(context, sample, size, glass = false),
                     )
                 }
-            }.onSuccess { if (it) store.widgetPreviews = key }.onFailure { Log.i(Link.TAG, "widget previews refused: ${it.message}") }
+            }.onSuccess { if (it) store.widgetPreviews = key }.onFailure { Journal.i("widget previews refused: ${it.message}") }
         }
 
         /** An id the layout of [size] does not have is passed over by the launcher. */

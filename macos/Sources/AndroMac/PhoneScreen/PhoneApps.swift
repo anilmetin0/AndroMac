@@ -55,7 +55,7 @@ final class PhoneApps: ObservableObject {
             do {
                 try await CSSearchableIndex.default().deleteAppEntities(ofType: PhoneAppEntity.self)
                 try await CSSearchableIndex.default().indexAppEntities(apps)
-            } catch { NSLog("AndroMac: Spotlight: %@", error.localizedDescription) }
+            } catch { Journal.note("Spotlight: \(Journal.why(error))") }
         }
     }
 

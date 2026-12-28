@@ -14,7 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.PersistableBundle
 import android.provider.Settings
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -57,7 +57,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
 
         val written = store.clipboardAutoPaste &&
             runCatching { cm.setPrimaryClip(clipFromMac(text, sensitive)) }
-                .onFailure { Log.i(Link.TAG, "direct clipboard write denied: ${it.message}") }
+                .onFailure { Journal.i("direct clipboard write denied: ${it.message}") }
                 .isSuccess
         // Copying the earlier text again must send it again; not while it is still this clipboard's.
         if (written) lastSent = null
@@ -88,7 +88,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
         if (Settings.canDrawOverlays(context)) {
             // Nobody tapped anything on the phone, so no toast ("Nothing new to send") either.
             runCatching { context.startActivity(ClipHelperActivity.getIntent(context, quiet = true)) }
-                .onFailure { Log.i(Link.TAG, "clipboard request could not take focus: ${it.message}") }
+                .onFailure { Journal.i("clipboard request could not take focus: ${it.message}") }
             return
         }
         // Somebody who never answers it is not asked each time the Mac's panel opens.
@@ -198,7 +198,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     private fun sensitiveBlocked(description: ClipDescription?): Boolean {
         if (!store.clipboardSkipSensitive) return false
         val sensitive = isSensitive(description)
-        if (sensitive) Log.i(Link.TAG, "sensitive clipboard content not sent")
+        if (sensitive) Journal.i("sensitive clipboard content not sent")
         return sensitive
     }
 

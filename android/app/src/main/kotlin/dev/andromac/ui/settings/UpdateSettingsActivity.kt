@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.format.DateUtils
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +41,7 @@ import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import dev.andromac.BuildConfig
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -410,7 +410,7 @@ fun Activity.runUpdateCheck(store: Store, done: () -> Unit) {
                 lastUpdateError = null
             }.onFailure { e ->
                 lastUpdateError = e.javaClass.simpleName
-                Log.w("AndroMac", "update check failed", e)
+                Journal.w("update check failed", e)
             }
             done()
         }

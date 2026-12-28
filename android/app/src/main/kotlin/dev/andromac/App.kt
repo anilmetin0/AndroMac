@@ -5,15 +5,19 @@
 package dev.andromac
 
 import android.app.Application
+import android.os.Build
+import dev.andromac.core.Journal
 import dev.andromac.feature.Updater
 
 /**
- * The process entry. Its only job: the automatic update counts the app's started screens, and
+ * The process entry: the log opens before anything can fail, and the automatic update counts the app's started screens, and
  * only a count that starts before the first screen exists is a true one ([Updater.watchScreens]).
  */
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Journal.open(this)
+        Journal.i("started, ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) on Android ${Build.VERSION.RELEASE}")
         Updater.watchScreens(this)
     }
 }

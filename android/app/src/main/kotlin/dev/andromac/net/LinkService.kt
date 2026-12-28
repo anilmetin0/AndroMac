@@ -23,8 +23,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
-import android.util.Log
 import dev.andromac.BuildConfig
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Crypto
 import dev.andromac.core.Link
@@ -51,6 +51,7 @@ import dev.andromac.feature.MacWidget
 import dev.andromac.feature.MediaBridge
 import dev.andromac.feature.MirrorNotice
 import dev.andromac.feature.NotificationRelay
+import dev.andromac.feature.PhoneReport
 import dev.andromac.feature.SettingsSync
 import dev.andromac.feature.SmsBridge
 import dev.andromac.feature.SystemBridge
@@ -61,6 +62,7 @@ import dev.andromac.ui.settings.updateInBackgroundIfDue
 import dev.andromac.ui.settings.updateNow
 import dev.andromac.ui.HomeActivity
 import dev.andromac.ui.settings.followUpdateChannel
+import dev.andromac.ui.settings.versionLabel
 import org.json.JSONObject
 import java.io.IOException
 import java.net.DatagramPacket
@@ -152,7 +154,7 @@ class LinkService : Service() {
         try {
             startForeground(FGS_ID, buildNotification(getString(R.string.fgs_starting), false))
         } catch (e: IllegalStateException) {
-            Log.i(Link.TAG, "link could not start: ${e.javaClass.simpleName}")
+            Journal.i("link could not start: ${e.javaClass.simpleName}")
             refused = true
             return
         }
@@ -445,9 +447,9 @@ class LinkService : Service() {
                     attempt = 0
                     continue@reconnect           // once per address: the next dial goes without ML-KEM
                 } catch (e: IOException) {
-                    Log.i(Link.TAG, "connection failed: ${e.message}")
+                    Journal.i("connection failed: ${e.message}")
                 } catch (e: Exception) {
-                    Log.w(Link.TAG, "unexpected connection error", e)
+                    Journal.w("unexpected connection error", e)
                 } finally {
                     if (connection?.socket === socket) connection = null
                 }
@@ -584,7 +586,7 @@ class LinkService : Service() {
         } catch (e: IOException) {
             // The message holds the address.
             val why = (e.cause as? android.system.ErrnoException)?.let { android.system.OsConstants.errnoName(it.errno) }
-            Log.i(Link.TAG, "could not connect (${why ?: e.javaClass.simpleName}, ${if (host is java.net.Inet6Address) "IPv6" else "IPv4"})")
+            Journal.i("could not connect (${why ?: e.javaClass.simpleName}, ${if (host is java.net.Inet6Address) "IPv6" else "IPv4"})")
             lastConnectRefused = ReconnectPolicy.isRefusal(e)
             val _ = runCatching { socket.close() }
             if (connection?.socket === socket) connection = null
@@ -603,7 +605,7 @@ class LinkService : Service() {
             session.send(hello)
             session.receive()
         } catch (e: Exception) {
-            Log.i(Link.TAG, "no hello from the Mac: ${e.message}")
+            Journal.i("no hello from the Mac: ${e.message}")
             null
         }
         socket.soTimeout = READ_TIMEOUT_MS
@@ -634,6 +636,7 @@ class LinkService : Service() {
         Link.attach(session, if (classic) null else hello)
         Link.waiting = false
         Link.setState(Link.State.Connected(peerName))
+        Journal.i("connected${if (Link.isRemote) " from outside" else ""}")
         noteConnected()
         android.os.Handler(mainLooper).post { updateInBackgroundIfDue(store) }
         SettingsSync.push(store)
@@ -653,14 +656,14 @@ class LinkService : Service() {
                     session.receive()
                 } catch (e: java.net.SocketTimeoutException) {
                     // The Mac pings every 240 s and READ_TIMEOUT sits above that. Silence means a dead link.
-                    Log.i(Link.TAG, "silence timeout, will reconnect")
+                    Journal.i("silence timeout, will reconnect")
                     break
                 }
                 Link.heard()
                 handle(msg, session)
             }
         } catch (e: Exception) {
-            Log.i(Link.TAG, "session ended: ${e.message}")
+            Journal.i("session ended: ${e.message}")
         } finally {
             current = null
             battery.stop()
@@ -757,6 +760,7 @@ class LinkService : Service() {
                 msg.optString("cmd"), msg.optString("action").ifEmpty { null }, msg.optLong("position", -1),
             )
             Protocol.T_SYSTEM_CONTROL -> system.control(msg)
+            Protocol.T_REPORT -> Link.send(JSONObject().put("t", Protocol.T_REPORT).put("text", PhoneReport.text(this, versionLabel())))
             Protocol.T_CALL_AUDIO -> CallAudio.control(this, msg)
             Protocol.T_CLIPBOARD_REQUEST -> clipboard.macAskedForClipboard()
             // The Mac's user asked to update this phone: check now and install as the daily check
@@ -797,7 +801,7 @@ class LinkService : Service() {
         // Away from the Mac's network with no VPN to reach it: retrying only spends battery. Wait
         // for a network change, the Mac's knock or the app being opened instead (PROTOCOL §6.4).
         if (store.macNetwork != null && lanNetworks.isNotEmpty() && vpnNetworks.isEmpty() && !onMacNetwork() && !remoteReady()) {
-            Log.i(Link.TAG, "not on the Mac's network; waiting for a change")
+            Journal.i("not on the Mac's network; waiting for a change")
             Link.waiting = true
             SystemBridge.endDnd(this)
             await(0)
@@ -937,7 +941,7 @@ class LinkService : Service() {
      */
     private fun listenForKnock() {
         val socket = runCatching { DatagramSocket(Protocol.KNOCK_PORT) }
-            .onFailure { Log.i(Link.TAG, "knock port unavailable: ${it.message}") }
+            .onFailure { Journal.i("knock port unavailable: ${it.message}") }
             .getOrNull() ?: return
         knockSocket = socket
         Thread({ knockLoop(socket) }, "andromac-knock").apply { isDaemon = true; start() }
@@ -1158,7 +1162,7 @@ class LinkService : Service() {
          */
         fun startIfPaired(ctx: Context) {
             if (!Store(ctx).isPaired) return
-            runCatching { start(ctx) }.onFailure { Log.i(Link.TAG, "link could not start: ${it.message}") }
+            runCatching { start(ctx) }.onFailure { Journal.i("link could not start: ${it.message}") }
         }
     }
 

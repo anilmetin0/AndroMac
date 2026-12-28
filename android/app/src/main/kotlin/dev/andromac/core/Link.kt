@@ -5,7 +5,6 @@
 package dev.andromac.core
 
 import android.os.SystemClock
-import android.util.Log
 import dev.andromac.feature.ClipboardBridge
 import dev.andromac.feature.FileTransfer
 import java.util.concurrent.CopyOnWriteArrayList
@@ -310,7 +309,7 @@ object Link {
         }
         timer.schedule({
             if (session === s && lastHeardAt < sentAt) {
-                Log.i(TAG, "silence after $after, the link is half-open; reconnecting")
+                Journal.i("silence after $after, the link is half-open; reconnecting")
                 s.close()
             }
         }, if (FileTransfer.busy) BUSY_PROBE_MS else PROBE_MS, TimeUnit.MILLISECONDS)
@@ -332,7 +331,7 @@ object Link {
         try {
             send(s)
         } catch (e: Exception) {
-            Log.w(TAG, "send failed, dropping the link", e)
+            Journal.w("send failed, dropping the link", e)
             s.close()
         }
     }

@@ -18,11 +18,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.ProblemReport
 import dev.andromac.core.Store
 import dev.andromac.feature.FileTransfer
+import dev.andromac.feature.PhoneReport
 import dev.andromac.feature.UpdateCheck
 import dev.andromac.ui.components.AndroMacScaffold
 import dev.andromac.ui.components.GroupCard
@@ -92,9 +94,9 @@ class ReportActivity : ComponentActivity() {
         if (busy) return
         busy = true
         Thread {
-            val title = "AndroMac-phone-report-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.ROOT))}.txt"
+            val title = "AndroMac-${BuildConfig.VERSION_NAME}-Android-report-${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT))}.txt"
             val saved = runCatching {
-                val text = report()
+                val text = "# AndroMac problem report\n" + PhoneReport.text(this, versionLabel())
                 val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, title)
                     put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
@@ -110,33 +112,11 @@ class ReportActivity : ComponentActivity() {
         }.start()
     }
 
-    /** The versions, the state and this app's own log. Android gives an app no other app's lines. */
-    private fun report(): String {
-        val store = Store(this)
-        val log = runCatching {
-            // The app's own lines and its crashes; the system's libraries log more than is known here.
-            ProcessBuilder("logcat", "-d", "-v", "time", "-t", "1500", "AndroMac:V", "AndroidRuntime:E", "*:S")
-                .redirectErrorStream(true).start().inputStream.bufferedReader().use { it.readText() }
-        }.getOrElse { "log unavailable: ${it.javaClass.simpleName}" }
-        // A phone nobody has named goes by its model, which the report needs.
-        val phone = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it !in Build.MODEL }
-        val names = store.savedMacs.map { it.name } + listOfNotNull(phone, store.pairedName)
-        return ProblemReport.redacted(buildString {
-            appendLine("AndroMac for Android ${versionLabel()}")
-            appendLine("$SYSTEM (API ${Build.VERSION.SDK_INT})")
-            // Only which state: the rest names the Mac and, while pairing, holds the code.
-            appendLine("Link: ${Link.state.toString().substringBefore('(')}")
-            appendLine("Missing permissions: ${Permission.missing(this@ReportActivity).joinToString { it.name }.ifEmpty { "none" }}")
-            appendLine()
-            append(log)
-        }, names)
-    }
-
     private fun openForm() {
         val form = Uri.parse("https://github.com/${UpdateCheck.REPO}/issues/new").buildUpon()
             .appendQueryParameter("template", "bug_report.yml")
             .appendQueryParameter("android-version", versionLabel())
-            .appendQueryParameter("android", SYSTEM)
+            .appendQueryParameter("android", PhoneReport.SYSTEM)
             .apply { Link.macVersion?.let { appendQueryParameter("mac-version", it.toString()) } }
             .build()
         opened = openOutside(Intent(Intent.ACTION_VIEW, form))
@@ -165,8 +145,4 @@ class ReportActivity : ComponentActivity() {
     }
 
     private fun toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-
-    private companion object {
-        val SYSTEM = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
-    }
 }

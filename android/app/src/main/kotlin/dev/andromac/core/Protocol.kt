@@ -83,6 +83,8 @@ object Protocol {
     const val T_CALLS_CHANGED = "calls_changed"
     /** Both ways: where a call on the phone is heard, and the Mac changing it. */
     const val T_CALL_AUDIO = "call_audio"
+    /** The Mac asks for the phone's half of a problem report the user is saving. */
+    const val T_REPORT = "report"
 
     /** File transfer (PROTOCOL §5): one chunk per frame, 512 KiB raw is ~683 KiB as base64, under the 1 MiB frame cap. */
     const val FILE_CHUNK = 512 * 1024
@@ -132,7 +134,7 @@ object Protocol {
             JSONArray(
                 listOfNotNull(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms".takeUnless { play }, "calls".takeUnless { play }, "apps", "live", "disconnect",
+                    "debugging", "bt_pair", "sms".takeUnless { play }, "calls".takeUnless { play }, "apps", "live", "disconnect", "report",
                 )
             ),
         )

@@ -18,8 +18,8 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Base64
-import android.util.Log
 import dev.andromac.BuildConfig
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import dev.andromac.core.NotificationImage
 import dev.andromac.core.Protocol
@@ -166,7 +166,7 @@ class MediaBridge(context: Context, private val store: Store) {
             val _ = runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
             if (!warned) {
                 warned = true
-                Log.i(Link.TAG, "cannot read media sessions, no notification access: ${e.message}")
+                Journal.i("cannot read media sessions, no notification access: ${e.message}")
             }
             return
         }

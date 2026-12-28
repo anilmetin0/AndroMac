@@ -13,9 +13,10 @@ in Turkish are fine.
 ## Reporting a bug
 
 1. On the Mac choose **Help → Report a Problem…**, on the phone **Settings → Report a problem**. If the
-   two do not talk to each other, do it on both.
-2. **Save the report.** It is a text file in Downloads with the versions, the missing permissions and
-   AndroMac's own log. Names, addresses, links and file names are taken out, and it never holds
+   two do not talk to each other, do it on both. Otherwise the Mac's report holds the phone's part too.
+2. **Save the report.** It is a text file in Downloads (`AndroMac-<version>-macOS-report-<date>.txt`) with the
+   versions, the settings, the permissions, recent crashes and AndroMac's own log. The log survives a restart; each side keeps about
+   the last 500 KB, on that device only. Names, addresses, links and file names are taken out, and it never holds
    message content or key material. Read it before you send it.
 3. **Open the form on GitHub.** The versions are already filled in. The page is public and needs a free
    GitHub account.
@@ -25,6 +26,9 @@ in Turkish are fine.
 From a build of your own you can also watch the logs, see [Build](#build).
 
 Do not report a security vulnerability in an issue. Follow [SECURITY.md](SECURITY.md) instead.
+
+In the code, `Journal.note` (Mac) and `Journal.i` / `Journal.w` (phone) write to that log. Log what happened and why it
+failed, never a name, an address, a title or a text: the filter on the way out is a second line of defense.
 
 ## Suggesting a feature
 

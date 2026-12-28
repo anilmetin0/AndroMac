@@ -278,7 +278,7 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 ```json
 {"t":"hello","name":"Pixel 9","platform":"android","proto":3,
  "caps":["battery","clipboard","notification","find_phone","media","file","system","debugging",
-         "bt_pair","sms","apps","live","disconnect"]}
+         "bt_pair","sms","apps","live","disconnect","report"]}
 ```
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
@@ -662,6 +662,16 @@ leaves `routes` and `muted` out. `allowed` is Android's `MANAGE_ONGOING_CALLS`, 
 sets the app op over adb when the user asks for it, then sends the empty form to hear how things are. A route the
 phone does not have is ignored. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
 
+### `report`, both ways
+```json
+{"t":"report"}
+{"t":"report","text":"## Phone\nAndroMac for Android 2.0.0 (574)\n…"}
+```
+The Mac asks while its user saves a problem report, only of a phone with `report` in its `caps`, and waits
+5 seconds. The phone answers with its versions, switches, missing permissions, Android's reasons for its last exits and its own
+log, already without names and addresses; the Mac takes at most 400,000 characters and filters them again. It goes into the file the user
+reads and sends by hand, and nowhere else.
+
 #### Limits on incoming data
 
 The receiver does not rely on the sender's truncation (clipboard 64 KiB) and enforces its own
@@ -1044,8 +1054,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","calls","apps","live","disconnect"]`.
-The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `calls`, `apps` or `live`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","calls","apps","live","disconnect","report"]`.
+The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `calls`, `apps`, `live` or `report`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract

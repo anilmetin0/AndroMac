@@ -45,9 +45,9 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     func askToNotify() async {
         do {
             if try await !center.requestAuthorization(options: [.alert, .sound, .badge, .providesAppNotificationSettings]) {
-                NSLog("AndroMac: notification permission was not granted")
+                Journal.note("notification permission was not granted")
             }
-        } catch { NSLog("AndroMac: notification permission error — %@", error.localizedDescription) }
+        } catch { Journal.note("notification permission error — \(Journal.why(error))") }
         refreshAuthorization()
     }
 
@@ -232,7 +232,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         let iconToRemove = temporaryFile
         let shown = sender.flatMap { Self.content(content, sentBy: pkg, icon: $0) } ?? content
         center.add(UNNotificationRequest(identifier: id, content: shown, trigger: nil)) { error in
-            if let error { NSLog("AndroMac: could not present the notification — %@", error.localizedDescription) }
+            if let error { Journal.note("could not present the notification — \(Journal.why(error))") }
             if let iconToRemove { try? FileManager.default.removeItem(at: iconToRemove) }
         }
     }
@@ -266,7 +266,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         content.body = phone
         content.sound = .default
         center.add(.init(identifier: "andromac.full.\(peer)", content: content, trigger: nil)) { error in
-            if let error { NSLog("AndroMac: %@", error.localizedDescription) }
+            if let error { Journal.note("notification: \(Journal.why(error))") }
         }
     }
 
@@ -284,7 +284,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
                 identifier: "andromac.lowbattery.\(peer)", content: content, trigger: nil
             )
         ) { error in
-            if let error { NSLog("AndroMac: could not present the battery warning — %@", error.localizedDescription) }
+            if let error { Journal.note("could not present the battery warning — \(Journal.why(error))") }
         }
     }
 
@@ -530,7 +530,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
             again.attachments = []
             again.userInfo["silent"] = false
             do { try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: requestID, content: again, trigger: nil)) }
-            catch { NSLog("AndroMac: %@", error.localizedDescription) }
+            catch { Journal.note("notification: \(Journal.why(error))") }
 
         default:
             break

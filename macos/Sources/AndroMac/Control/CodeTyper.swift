@@ -15,7 +15,7 @@ enum CodeTyper {
     private static var lastApp: NSRunningApplication?
 
     static func followApps() {
-        NSLog("AndroMac: typing is %@", MacControl.allowed ? "allowed" : "not allowed")
+        Journal.note("typing is \(MacControl.allowed ? "allowed" : "not allowed")")
         remember()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -88,7 +88,7 @@ enum CodeTyper {
 
     /// The reason, never the code, goes to the log.
     private static func copy(_ code: String, because reason: String, tell: Bool = true) async {
-        NSLog("AndroMac: Fill code copied the code instead: %@", reason)
+        Journal.note("Fill code copied the code instead: \(reason)")
         await ClipboardWatcher.shared.restore(code)
         guard tell else { return }
         let content = UNMutableNotificationContent()

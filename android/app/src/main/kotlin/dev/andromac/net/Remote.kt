@@ -5,7 +5,7 @@
 package dev.andromac.net
 
 import android.content.Context
-import android.util.Log
+import dev.andromac.core.Journal
 import computer.iroh.Connection
 import computer.iroh.Endpoint
 import computer.iroh.EndpointAddr
@@ -51,7 +51,7 @@ internal object Remote {
     fun id(store: Store): String? = store.remoteId ?: runCatching {
         SecretKey.fromBytes(secret(store.identity().first)).use { key -> key.public().use { it.toBytes().toHexString() } }
             .also { store.remoteId = it }
-    }.getOrElse { Log.w(Link.TAG, "iroh is not available", it); null }
+    }.getOrElse { Journal.w("iroh is not available", it); null }
 
     @Volatile private var dialing: Job? = null
 
@@ -80,10 +80,10 @@ internal object Remote {
                 socket
             }
         } catch (e: Exception) {
-            Log.i(Link.TAG, "no way in from this network (${e.javaClass.simpleName})")
+            Journal.i("no way in from this network (${e.javaClass.simpleName})")
             null
         } catch (e: LinkageError) {
-            Log.w(Link.TAG, "iroh is not available", e)
+            Journal.w("iroh is not available", e)
             null
         } finally {
             dialing = null

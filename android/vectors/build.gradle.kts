@@ -59,6 +59,7 @@ kotlin {
         "dev/andromac/core/WidgetSize.kt",
         // What is taken out of a problem report.
         "dev/andromac/core/ProblemReport.kt",
+        "dev/andromac/core/LogFile.kt",
     )
 }
 

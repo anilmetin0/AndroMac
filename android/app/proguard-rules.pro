@@ -9,3 +9,7 @@
 -keep interface computer.iroh.** extends com.sun.jna.Callback { *; }
 -keep class com.sun.jna.** { *; }
 -dontwarn java.awt.**
+
+# The source is public, so short names hide nothing, and a crash in a problem report must be readable.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable

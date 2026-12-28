@@ -199,7 +199,7 @@ final class AppBanners {
                 LSRegisterURL(app as CFURL, true)
                 return Made(app: app, stamp: stamp, hash: hash)
             } catch {
-                NSLog("AndroMac: could not make a notification helper — %@", error.localizedDescription)
+                Journal.note("could not make a notification helper — \(Journal.why(error))")
                 return nil
             }
         }

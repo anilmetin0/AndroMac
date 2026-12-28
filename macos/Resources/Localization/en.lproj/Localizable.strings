@@ -36,6 +36,7 @@
 "A page you share to this Mac opens in the browser." = "A page you share to this Mac opens in the browser.";
 "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep." = "A sleeping Mac cannot be reached. The display still turns off, and closing the lid still puts it to sleep.";
 "A star helps others find it. Rating on Google Play is coming soon." = "A star helps others find it. Rating on Google Play is coming soon.";
+"A text file in Downloads with the versions, the settings, recent crashes and AndroMac’s own log, from this Mac and the connected phone. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "A text file in Downloads with the versions, the settings, recent crashes and AndroMac’s own log, from this Mac and the connected phone. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.";
 "A trackpad and keyboard for your Mac, once you allow it" = "A trackpad and keyboard for your Mac, once you allow it";
 "About this phone" = "About this phone";
 "Accept" = "Accept";
@@ -49,8 +50,8 @@
 "Alert me on low battery" = "Alert me on low battery";
 "Alert me when fully charged" = "Alert me when fully charged";
 "All" = "All";
-"All Apps" = "All Apps";
 "All apps" = "All apps";
+"All Apps" = "All Apps";
 "All the phone’s apps" = "All the phone’s apps";
 "Allow" = "Allow";
 "Allow access" = "Allow access";
@@ -82,9 +83,10 @@
 "AndroMac was updated to %@" = "AndroMac was updated to %@";
 "Another phone wants to pair" = "Another phone wants to pair";
 "Answer" = "Answer";
-"Answer the phone’s calls and start new ones on the Mac" = "Answer the phone’s calls and start new ones on the Mac";
 "Answer calls, and use the phone’s apps with your mouse and keyboard" = "Answer calls, and use the phone’s apps with your mouse and keyboard";
 "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth" = "Answer or decline on the Mac over Wi-Fi, and start calls over Bluetooth";
+"Answer the phone’s calls and start new ones here" = "Answer the phone’s calls and start new ones here";
+"Answer the phone’s calls and start new ones on the Mac" = "Answer the phone’s calls and start new ones on the Mac";
 "App" = "App";
 "App icon" = "App icon";
 "App Name" = "App Name";
@@ -154,8 +156,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"clipboard" = "clipboard";
 "Clipboard" = "Clipboard";
+"clipboard" = "clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -220,7 +222,7 @@
 "Done" = "Done";
 "Downloading… %lld%%" = "Downloading… %lld%%";
 "Downloads" = "Downloads";
-"Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone." = "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone.";
+"Drag it to the Report box, write what you did and what happened, then press Create. If the phone is not connected, add its report too: Settings → Report a problem on the phone." = "Drag it to the Report box, write what you did and what happened, then press Create. If the phone is not connected, add its report too: Settings → Report a problem on the phone.";
 "Drag the picture to a folder or an app" = "Drag the picture to a folder or an app";
 "Drag this into the form" = "Drag this into the form";
 "Drop files here to send them to %@" = "Drop files here to send them to %@";
@@ -375,8 +377,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"Mute" = "Mute";
 "mute" = "mute";
+"Mute" = "Mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -692,6 +694,7 @@
 "Speaker" = "Speaker";
 "Speaker and mute" = "Speaker and mute";
 "Star on GitHub" = "Star on GitHub";
+"Start calls from this Mac over Bluetooth. Answering works without it" = "Start calls from this Mac over Bluetooth. Answering works without it";
 "Start mirroring to see the phone’s frame rates and codecs." = "Start mirroring to see the phone’s frame rates and codecs.";
 "State" = "State";
 "Status" = "Status";
@@ -712,8 +715,6 @@
 "System" = "System";
 "Tailscale or another VPN" = "Tailscale or another VPN";
 "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away." = "Tailscale signs devices out after a while. Choose Disable Key Expiry for this Mac on its Machines page, or it drops off while you are away.";
-"Answer the phone’s calls and start new ones here" = "Answer the phone’s calls and start new ones here";
-"Start calls from this Mac over Bluetooth. Answering works without it" = "Start calls from this Mac over Bluetooth. Answering works without it";
 "Tap Pair on the phone" = "Tap Pair on the phone";
 "Tap the AndroMac notification on your phone." = "Tap the AndroMac notification on your phone.";
 "Teal" = "Teal";
@@ -763,7 +764,6 @@
 "The text or link to send, exactly as it should be pasted" = "The text or link to send, exactly as it should be pasted";
 "The trackpad and keyboard do not work until macOS allows this" = "The trackpad and keyboard do not work until macOS allows this";
 "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
-"The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it.";
 "They go out when the phone connects." = "They go out when the phone connects.";
 "This app’s notifications stay on the phone" = "This app’s notifications stay on the phone";
 "this Mac" = "this Mac";

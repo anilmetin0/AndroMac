@@ -39,6 +39,26 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: area
+    attributes:
+      label: What it is about
+      options:
+        - Connecting or pairing
+        - Notifications
+        - Clipboard
+        - Files
+        - Calls
+        - Messages (SMS)
+        - Music and volume
+        - Phone screen and apps
+        - Live Activities
+        - Battery or memory use
+        - Install or update
+        - Something else
+    validations:
+      required: true
+
   - type: input
     id: android
     attributes:
@@ -78,7 +98,7 @@ body:
     attributes:
       label: Report
       description: |
-        Mac: **Help → Report a Problem…**. Phone: **Settings → Report a problem**. Each saves a text file in Downloads. Drop one or both here. Names, addresses and file names are already taken out, and you can read the file first.
+        On the Mac choose **Help → Report a Problem…** while the phone is connected: the file it saves in Downloads holds both sides' settings, crashes and logs. If the two do not connect, save one on the phone as well (**Settings → Report a problem**) and drop both here. Do it soon after the problem. Names, addresses and file names are already taken out, and you can read the file first. Without it, most problems cannot be found.
     validations:
       required: false
       accept: ".txt,.log,.png,.jpg"

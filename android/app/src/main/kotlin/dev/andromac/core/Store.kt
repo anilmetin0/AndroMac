@@ -18,7 +18,6 @@ import android.icu.util.MeasureUnit
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import android.util.Log
 import dev.andromac.BuildConfig
 import dev.andromac.R
 import dev.andromac.feature.ClipHistory
@@ -75,7 +74,7 @@ class Store(context: Context) {
             // The wrapping key is gone or invalid (fingerprint reset, device restored):
             // the private key is unrecoverable. Silently switching to a new identity would
             // break the pairing too, so we clear the pairing here — the user re-pairs.
-            Log.w(Link.TAG, "static key could not be unwrapped, regenerating identity")
+            Journal.w("static key could not be unwrapped, regenerating identity")
             unpair()
             prefs.edit().remove(K_SAVED_MACS).apply()    // every saved Mac pinned the old identity
         } else if (pub != null && legacy != null) {
@@ -124,7 +123,7 @@ class Store(context: Context) {
     } catch (e: Exception) {
         if (!warnedWrap) {
             warnedWrap = true
-            Log.w(Link.TAG, "no Keystore wrapping available, storing the key in the clear", e)
+            Journal.w("no Keystore wrapping available, storing the key in the clear", e)
         }
         null
     }
@@ -135,7 +134,7 @@ class Store(context: Context) {
         c.init(Cipher.DECRYPT_MODE, wrapKey(), GCMParameterSpec(128, blob, 0, IV_LEN))
         c.doFinal(blob, IV_LEN, blob.size - IV_LEN)
     } catch (e: Exception) {
-        Log.w(Link.TAG, "could not unwrap the stored key: ${e.message}")
+        Journal.w("could not unwrap the stored key: ${e.message}")
         null
     }
 
@@ -937,7 +936,7 @@ class Store(context: Context) {
             // Android keeps the theme itself, outside the prefs.
             if (Build.VERSION.SDK_INT >= 31) app.getSystemService(UiModeManager::class.java).setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
             runCatching { KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(WRAP_ALIAS) }
-                .onFailure { Log.w(Link.TAG, "could not delete the wrapping key", it) }
+                .onFailure { Journal.w("could not delete the wrapping key", it) }
             // Every file, not only "andromac".
             File(app.dataDir, "shared_prefs").list().orEmpty().map { it.removeSuffix(".xml") }.forEach {
                 app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()

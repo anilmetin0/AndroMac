@@ -336,7 +336,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         // macOS learns a phone's call channel by asking for its services. Before that it dialled channel
         // 0 and never answered: "Connecting…" stood there until the time ran out.
         let known = device.isHandsFreeAudioGateway
-        NSLog("AndroMac: calls: dialling, phone in reach %d, call service known %d", device.isConnected() ? 1 : 0, known ? 1 : 0)
+        Journal.note("calls: dialling, phone in reach \(device.isConnected() ? 1 : 0), call service known \(known ? 1 : 0)")
         if known || device.performSDPQuery(self) != kIOReturnSuccess { hf.connect() }
         return true
     }
@@ -345,7 +345,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         let address = device?.addressString
         Task { @MainActor [weak self] in
             guard let self, connecting, let hf = handsFree, address == hf.device?.addressString else { return }
-            NSLog("AndroMac: calls: asked for the services, 0x%08x, call service %d", UInt32(bitPattern: status), hf.device?.isHandsFreeAudioGateway == true ? 1 : 0)
+            Journal.note(String(format: "calls: asked for the services, 0x%08x, call service %d", UInt32(bitPattern: status), hf.device?.isHandsFreeAudioGateway == true ? 1 : 0))
             // A phone that is busy may not answer the first time; the next dial asks again.
             if status == kIOReturnSuccess { hf.connect() }
         }
@@ -354,7 +354,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     nonisolated func connectionComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
 
     private func notConnected() {
-        NSLog("AndroMac: calls: no connection")
+        Journal.note("calls: no connection")
         disconnect()
         guard !quiet else { return retryAfter = Date().addingTimeInterval(15 * 60) }
         // macOS remembers the phone, but the phone may have forgotten this Mac.
@@ -509,7 +509,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     private func handle(_ event: Event, on device: IOBluetoothHandsFreeDevice) {
         switch event {
         case .connected(let status):
-            NSLog("AndroMac: calls: answered 0x%08x", UInt32(bitPattern: status))
+            Journal.note(String(format: "calls: answered 0x%08x", UInt32(bitPattern: status)))
             // Refused this time: the next dial tries again, until the time runs out.
             guard status == 0 else { return }
             timeout?.cancel(); timeout = nil
@@ -568,7 +568,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 device.transferAudioToPhone()
                 return
             }
-            NSLog("AndroMac: calls: call audio 0x%08x", UInt32(bitPattern: status))
+            Journal.note(String(format: "calls: call audio 0x%08x", UInt32(bitPattern: status)))
             guard status == 0 else { return audioFailed() }
             audioConnected = true
             error = nil

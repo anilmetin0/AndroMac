@@ -80,7 +80,7 @@ final class Store: @unchecked Sendable {
         if let kept = try? P256.KeyAgreement.PrivateKey(rawRepresentation: raw) {
             key = kept
         } else {
-            NSLog("AndroMac: the key in the Keychain is corrupt, generating a new one")
+            Journal.note("the key in the Keychain is corrupt, generating a new one")
             key = Crypto.generateKeyPair()
             keychainWrite(key.rawRepresentation, keychainAccount)
         }
@@ -101,11 +101,11 @@ final class Store: @unchecked Sendable {
             // At login the Keychain may not be unlocked yet. We DO NOT CACHE the ephemeral key and
             // we do not call it "denied": the next call retries, and once the Keychain unlocks the
             // real key comes back. Caching it would make the phone say "key has changed".
-            NSLog("AndroMac: Keychain locked — ephemeral key for this round, will retry later")
+            Journal.note("Keychain locked — ephemeral key for this round, will retry later")
             flags { lockedFlag = true }
         case .denied:
             flags { deniedFlag = true; lockedFlag = false }
-            NSLog("AndroMac: Keychain access denied — the listener will not start")
+            Journal.note("Keychain access denied — the listener will not start")
             // The ephemeral key IS NOT CACHED: after Retry the next start() asks again and, if the
             // user granted access, the real identity comes back. The Server stays off the air.
         }
@@ -222,7 +222,7 @@ final class Store: @unchecked Sendable {
             legacyKey: defaults.data(forKey: "peerKey"),
             legacyName: defaults.string(forKey: "peerName") ?? ""
         )
-        if changed { NSLog("AndroMac: migrated the single paired phone into the device list") }
+        if changed { Journal.note("migrated the single paired phone into the device list") }
         // A Disconnect lasts until this Mac or the app starts again.
         if devices.contains(where: \.paused) {
             pausedBefore = devices.filter(\.paused).map(\.id)
@@ -528,7 +528,7 @@ final class Store: @unchecked Sendable {
             else { try SMAppService.mainApp.unregister() }
             return nil
         } catch {
-            NSLog("AndroMac: could not set launch at login — %@", error.localizedDescription)
+            Journal.note("could not set launch at login — \(Journal.why(error))")
             return error
         }
     }
@@ -693,6 +693,7 @@ final class Store: @unchecked Sendable {
         for folder in [Self.folder, URL.applicationSupportDirectory.appending(path: "AndroMac")] {
             try? FileManager.default.removeItem(at: folder)
         }
+        Journal.clear()
         forgetIdentity()
         if [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) {
             try? await SMAppService.mainApp.unregister()
@@ -711,7 +712,7 @@ final class Store: @unchecked Sendable {
         for query in [keychainAccount, secretAccount].flatMap({ [baseQuery($0), protectedQuery($0)] }) {
             let status = SecItemDelete(query as CFDictionary)   // every matching item
             if ![errSecSuccess, errSecItemNotFound, errSecMissingEntitlement].contains(status) {
-                NSLog("AndroMac: Keychain delete failed (%d)", status)
+                Journal.note("Keychain delete failed (\(status))")
             }
         }
         flags { cachedKey = nil; cachedSecret = nil; deniedFlag = false; lockedFlag = false }
@@ -770,7 +771,7 @@ final class Store: @unchecked Sendable {
             return .locked
         default:
             // errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed…
-            NSLog("AndroMac: Keychain read error (%d)", Int(status))
+            Journal.note("Keychain read error (\(status))")
             return .denied
         }
     }
@@ -802,7 +803,7 @@ final class Store: @unchecked Sendable {
         var status = keychainAdd(data, to: protectedQuery(account))
         if status == errSecMissingEntitlement { status = keychainAdd(data, to: baseQuery(account)) }
         if status != errSecSuccess {
-            NSLog("AndroMac: Keychain write failed (%d)", status)
+            Journal.note("Keychain write failed (\(status))")
         }
     }
 }

@@ -4,6 +4,18 @@ reviews:
   path_filters:
     - "!macos/Sources/IrohLib/**"
     - "!licenses/**"
+  # Every one of these is untrusted input or a key: what a reviewer in a hurry misses.
+  path_instructions:
+    - path: "{macos/Sources/AndroMacKit,macos/Sources/AndroMac/Link,android/app/src/main/kotlin/dev/andromac/{core,net}}/**"
+      instructions: |
+        Fields of a message come from another device: check that type, length and range are limited as docs/PROTOCOL.md says.
+        A change to the wire needs both apps and docs/PROTOCOL.md. Keys, names, addresses and content must not reach a log.
+    - path: "android/app/src/main/**"
+      instructions: |
+        docs/ENERGY.md is a contract: flag any periodic timer, polling, wakelock or exact alarm.
+    - path: "{macos/Resources/Localization,android/app/src/main/res}/**"
+      instructions: |
+        English and Turkish must both have the text and mean the same.
   request_changes_workflow: true
   allow_author_approval: false
   fail_commit_status: true

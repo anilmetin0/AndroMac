@@ -281,7 +281,6 @@
 "Continue" = "Devam";
 "Done" = "Bitti";
 "Finds your phone on Wi-Fi" = "Telefonunu Wi-Fi’da bulur";
-"If macOS can’t open the call audio, the call stays on the phone" = "macOS arama sesini açamazsa görüşme telefonda sürer";
 "Microphone" = "Mikrofon";
 "Not set up" = "Kurulmadı";
 "Pair once on Wi-Fi. The phone then reconnects by itself." = "Wi-Fi ağında bir kez eşleştir. Telefon sonra kendiliğinden bağlanır.";
@@ -636,7 +635,6 @@
 
 "Search" = "Ara";
 
-"Drag it to the Report box, write what you did and what happened, then press Create. If the phone is the one with the problem, add its report too: Settings → Report a problem on the phone." = "Report kutusuna sürükle, ne yaptığını ve ne olduğunu yaz, sonra Create’e bas. Sorun telefondaysa onun raporunu da ekle: telefonda Ayarlar → Sorun bildir.";
 "Drag this into the form" = "Bunu forma sürükle";
 "Drop the file into the form" = "Dosyayı forma bırak";
 "Found a security problem? Report it privately" = "Güvenlik açığı mı buldun? Özel olarak bildir";
@@ -652,7 +650,6 @@
 "Suggest an idea" = "Fikir öner";
 "The report could not be saved." = "Rapor kaydedilemedi.";
 "What AndroMac knows is filled in, the rest is for you to add. You need a free GitHub account, and everyone can read what you send." = "AndroMac’in bildikleri dolu gelir, boş alanları sen doldurursun. Ücretsiz bir GitHub hesabı gerekir ve gönderdiklerini herkes okuyabilir.";
-"The versions, the permissions and AndroMac’s own log since it started, as a text file in Downloads. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Sürümler, izinler ve AndroMac’in açılıştan bu yana tuttuğu kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
 "Allow AndroMac in System Settings" = "Sistem Ayarları’nda AndroMac’e izin ver";
 "Bluetooth is not allowed" = "Bluetooth izni yok";
 "Call" = "Ara";
@@ -1009,3 +1006,7 @@
 "Speaker" = "Hoparlör";
 "Speaker and mute" = "Hoparlör ve sessiz";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "Bu Mac telefonun hata ayıklama bağlantısına ulaşamadı. Telefonun ekranını burada bir kez aç, sonra yeniden dene.";
+
+/* TODO translate */
+"A text file in Downloads with the versions, the settings, recent crashes and AndroMac’s own log, from this Mac and the connected phone. Names, addresses, links and file names are taken out. Messages, notifications and copied text are never in it." = "Bu Mac’in ve bağlı telefonun sürümleri, ayarları, son çökmeleri ve AndroMac’in kendi günlüğü, İndirilenler’e metin dosyası olarak kaydedilir. Adlar, adresler, bağlantılar ve dosya adları çıkarılır. Mesajlar, bildirimler ve kopyaladığın metinler rapora hiç girmez.";
+"Drag it to the Report box, write what you did and what happened, then press Create. If the phone is not connected, add its report too: Settings → Report a problem on the phone." = "Report kutusuna sürükle, ne yaptığını ve ne olduğunu yaz, sonra Create’e bas. Telefon bağlı değilse onun raporunu da ekle: telefonda Ayarlar → Sorun bildir.";

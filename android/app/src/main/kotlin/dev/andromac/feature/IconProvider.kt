@@ -8,7 +8,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import java.io.ByteArrayOutputStream
 
@@ -42,7 +42,7 @@ class IconProvider(private val context: Context) {
             out.toByteArray()
         }
     } catch (e: Exception) {
-        Log.i(Link.TAG, "could not render an icon (${e.javaClass.simpleName})")
+        Journal.i("could not render an icon (${e.javaClass.simpleName})")
         null
     }
 

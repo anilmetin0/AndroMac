@@ -21,7 +21,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.provider.Settings
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
@@ -128,7 +128,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
                 },
                 null, handler,
             )
-        }.onFailure { Log.i(Link.TAG, "ringer watcher not registered: ${it.message}") }
+        }.onFailure { Journal.i("ringer watcher not registered: ${it.message}") }
         returnRingerLater()      // the process ended while it was owed
     }
 
@@ -152,7 +152,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             context.contentResolver.registerContentObserver(
                 Settings.Global.getUriFor(ADB_WIFI_ENABLED), false, settingsWatcher
             )
-        }.onFailure { Log.i(Link.TAG, "system watchers not registered: ${it.message}") }
+        }.onFailure { Journal.i("system watchers not registered: ${it.message}") }
     }
 
     /** The service is going away for good; the watcher thread goes with it. */
@@ -220,7 +220,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             val now = audio.ringerMode
             audio.ringerMode = value
             store.ringerLoan = RingerLoan.after(store.ringerLoan, now, value, temporary)
-        }.onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
+        }.onFailure { Journal.i("ringer change refused: ${it.message}") }
         report()
     }
 
@@ -237,7 +237,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             )
             store.dndFromMac = on
             if (on) store.silentFromMac = false
-        }.onFailure { Log.i(Link.TAG, "Do Not Disturb change refused: ${it.message}") }
+        }.onFailure { Journal.i("Do Not Disturb change refused: ${it.message}") }
         report()
     }
 
@@ -248,7 +248,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
         // Ring and notification at 0 mean a silent ringer, which Android refuses without Do Not
         // Disturb access; the refusal is caught and the report puts the Mac's slider back.
         runCatching { audio.setStreamVolume(stream, level.coerceIn(0, max), 0) }
-            .onFailure { Log.i(Link.TAG, "volume change refused: ${it.message}") }
+            .onFailure { Journal.i("volume change refused: ${it.message}") }
         report()
     }
 
@@ -352,7 +352,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             runCatching {
                 context.getSystemService(NotificationManager::class.java)
                     .setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-            }.onFailure { Log.i(Link.TAG, "Do Not Disturb change refused: ${it.message}") }
+            }.onFailure { Journal.i("Do Not Disturb change refused: ${it.message}") }
         }
 
         /** Puts the ringer back to what it was before the Mac silenced it for a call, if nobody moved it since. */
@@ -362,7 +362,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             store.ringerLoan = null
             val audio = context.getSystemService(AudioManager::class.java)
             runCatching { if (audio.ringerMode == loan.set) audio.ringerMode = loan.before }
-                .onFailure { Log.i(Link.TAG, "ringer change refused: ${it.message}") }
+                .onFailure { Journal.i("ringer change refused: ${it.message}") }
         }
 
         private const val RINGER_RETURN_MS = 5 * 60_000L

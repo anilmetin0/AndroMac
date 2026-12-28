@@ -20,7 +20,7 @@ import android.os.HandlerThread
 import android.provider.ContactsContract
 import android.provider.Telephony
 import android.telephony.SmsManager
-import android.util.Log
+import dev.andromac.core.Journal
 import dev.andromac.core.Link
 import dev.andromac.core.Protocol
 import dev.andromac.core.Sms
@@ -157,7 +157,7 @@ class SmsBridge(context: Context, private val store: Store) {
         if (want) {
             watching = runCatching {
                 resolver.registerContentObserver(Telephony.Sms.CONTENT_URI, true, observer)
-            }.onFailure { Log.i(Link.TAG, "sms observer not registered: ${it.message}") }.isSuccess
+            }.onFailure { Journal.i("sms observer not registered: ${it.message}") }.isSuccess
         } else {
             watching = false
             val _ = runCatching { resolver.unregisterContentObserver(observer) }
@@ -207,7 +207,7 @@ class SmsBridge(context: Context, private val store: Store) {
         Protocol.smsThreads(Sms.STATE_OK, collector.threads(rows, unread, names::lookup))
     }.getOrElse {
         // The spec has no failure state: anything but a refused permission reads as an empty list.
-        Log.w(Link.TAG, "sms threads unreadable", it)
+        Journal.w("sms threads unreadable", it)
         Protocol.smsThreads(if (it is SecurityException) Sms.STATE_NO_PERMISSION else Sms.STATE_OK)
     }
 
@@ -224,7 +224,7 @@ class SmsBridge(context: Context, private val store: Store) {
         }
         Protocol.smsMessages(threadId, Sms.STATE_OK, collector.messages())
     }.getOrElse {
-        Log.w(Link.TAG, "sms messages unreadable", it)
+        Journal.w("sms messages unreadable", it)
         Protocol.smsMessages(threadId, if (it is SecurityException) Sms.STATE_NO_PERMISSION else Sms.STATE_OK)
     }
 
@@ -271,7 +271,7 @@ class SmsBridge(context: Context, private val store: Store) {
             manager.sendMultipartTextMessage(to, null, parts, sent, null)
         }
         result.exceptionOrNull()?.let {
-            Log.i(Link.TAG, "sms not sent: ${it.message}")
+            Journal.i("sms not sent: ${it.message}")
             sending.remove(key)
             Link.send(Protocol.smsSent(id, false, if (it is SecurityException) Sms.REASON_NO_PERMISSION else Sms.REASON_FAILED))
         }
