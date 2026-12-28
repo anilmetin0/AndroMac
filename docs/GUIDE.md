@@ -283,7 +283,7 @@ Pairing gives up after two minutes; **Connect** starts it again. You can also pa
 macOS Bluetooth settings, and AndroMac finds it there.
 
 The phone's Bluetooth has to be on. An incoming call then appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
-[Live Activity](#live-activities), and in the panel. It rings for up to half a minute, or plays the notification sound you chose. Answer on the Mac and you talk through its microphone
+[Live Activity](#live-activities), and in the panel. It rings for up to half a minute, or plays the notification sound you chose. On macOS 14 and 15, when you answer on the Mac you talk through its microphone
 and speakers, or the headset chosen in the Mac's Sound settings. The card shows who it is and how long the
 call has lasted, with **Mute**, **On this Mac** to move the sound between the Mac and the phone, a
 **Keypad** and **End call**. The contact's name comes from the phone's own call notification, so without
@@ -499,7 +499,7 @@ Settings → Help & about. Copy the whole string into bug reports.
 | Files | **File transfer** and **Accept files automatically** (on by default). Files go to Downloads. To send, use any app's share sheet. |
 | Media | **Share what is playing**, and what comes from the Mac: **Show the Mac’s song here** and **Volume buttons change the Mac’s volume**. |
 | Messages | Turns Messages on the Mac on or off (off by default) and asks for SMS access. Contacts access is optional and only puts names to numbers. |
-| Calls | **Recent calls and contacts** for the Mac's Calls page (off by default), and the two accesses: call log and contacts for those lists, Nearby devices to talk through the Mac. See [Bluetooth calls](#bluetooth-calls). |
+| Calls | **Recent calls and contacts** for the Mac's Calls page (off by default), and the two accesses: call log and contacts for those lists, Nearby devices to start calls from the Mac. See [Bluetooth calls](#bluetooth-calls). |
 | Away from home | Whether the Mac can be reached from anywhere, and the three steps for Tailscale or another VPN, each marked when it is done. See [Away from home](#away-from-home). |
 | Setup guide | The first-launch setup again. See [First launch](#first-launch). |
 | Theme | Same as the system, light or dark, for AndroMac alone. Android 12 and later. |

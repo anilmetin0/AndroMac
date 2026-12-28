@@ -19,7 +19,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
 - Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
 
-## 2.0.0 - 2026-12-26
+## 2.0.0 - 2026-12-27
 
 Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanlayıcıyı ve siparişini menü çubuğundan izle. İki uygulamanın da tasarımı yeni, bağlantı daha hızlı.
 
@@ -33,7 +33,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 
 ![Menü çubuğunda Canlı Etkinlikler](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/live-tr.webp)
 
-- **Aramalar Mac'te.** Kimin aradığını gör, Wi-Fi üzerinden yanıtla ya da reddet. Bluetooth ile Mac üzerinden konuş, yeni Aramalar sayfasından numara çevir.
+- **Aramalar Mac'te.** Kimin aradığını gör, Wi-Fi üzerinden yanıtla ya da reddet. Bluetooth ile eşleştirince yeni Aramalar sayfasından numara çevirir, macOS 14 ve 15'te Mac üzerinden konuşabilirsin.
 
 ![Mac'te gelen arama](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/calls-tr.webp)
 
@@ -45,7 +45,7 @@ Telefonundaki uygulamaları Mac'inde kullan, aramaları oradan yanıtla, zamanla
 
 ### Yeni
 
-- **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosya gönder tek sırada, son kullandığın uygulamalar altında, listeler yerinde açılıyor. İki sütun da olabiliyor.
+- **Yeni menü çubuğu paneli.** Çaldır, Ekran, Mesajlar ve Dosya gönder tek sırada, son kullandığın uygulamalar altında, listeler yerinde açılıyor. İki sütun olabiliyor, kullanmadığın bölümleri gizleyebiliyorsun.
 - **Yeni pencere.** Telefonun kendi sayfası var, her listenin ayarları yanında. Açık ya da koyu görünümü ve vurgu rengini seçebilirsin. ⌘F arar, iki parmakla yana kaydırmak geri götürür.
 - **Telefonun müziği Mac'in kendi oynatıcısında**: medya tuşları, Denetim Merkezi ve macOS 27.3'ten itibaren menü çubuğundaki yeri.
 - **Her uygulamanın bildirimleri için ayrı sayfa**: telefonun ne göndereceği, burada nasıl görüneceği ve sesi. Sağ tıkla bir uygulamayı bir saatliğine ya da bugünlüğüne sustur.

@@ -280,7 +280,7 @@ eşleştiremez. Eşleştirme iki dakika sonra vazgeçer, **Bağlan** yeniden ba�
 ayarlarında elle de eşleştirebilirsin; AndroMac onu orada bulur.
 
 Telefonun Bluetooth'u açık olmalı. Gelen arama o zaman Bildirim Merkezi'nde **Yanıtla** ve **Reddet** ile, menü çubuğunda
-[canlı etkinlik](#canlı-etkinlikler) olarak ve panelde görünür. En çok yarım dakika çalar; başka bir bildirim sesi seçtiysen o ses duyulur. Mac'te yanıtlarsan Mac'in mikrofonu ve
+[canlı etkinlik](#canlı-etkinlikler) olarak ve panelde görünür. En çok yarım dakika çalar; başka bir bildirim sesi seçtiysen o ses duyulur. macOS 14 ve 15'te Mac'ten yanıtlarsan Mac'in mikrofonu ve
 hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla konuşursun. Kartta arayan ve süre, yanında da
 **Sessiz**, sesi Mac ile telefon arasında taşıyan **Bu Mac’te**, **Tuş takımı** ve **Aramayı bitir** var.
 Kişinin adı telefonun kendi arama bildiriminden gelir; bildirim erişimi yoksa numarayı görürsün.
@@ -500,7 +500,7 @@ Yardım ve hakkında'da durur. Hata bildirirken bu satırın tamamını kopyala.
 | Dosyalar | **Dosya aktarımı** ve **Dosyaları otomatik kabul et** (varsayılan açık). Dosyalar İndirilenler'e iner. Göndermek için herhangi bir uygulamanın paylaşım menüsünü kullan. |
 | Medya | **Çalanı paylaş** ve Mac'ten gelenler: **Mac’te çalanı burada göster**, **Ses tuşları Mac’in sesini değiştirsin**. |
 | Mesajlar | Mac'te mesajları açar ya da kapatır (varsayılan kapalı) ve SMS iznini ister. Kişiler izni isteğe bağlıdır, yalnızca numaraların yerine isim gösterir. |
-| Aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac üzerinden konuşmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
+| Aramalar | Mac'teki Aramalar sayfası için **Son aramalar ve kişiler** (varsayılan kapalı) ve iki izin: listeler için arama kaydı ve kişiler, Mac'ten arama başlatmak için Yakındaki cihazlar. Bkz. [Bluetooth aramaları](#bluetooth-aramaları). |
 | Evden uzaktayken | Mac'e her yerden ulaşılıp ulaşılamadığı ve Tailscale ya da başka bir VPN için üç adım; biten adım işaretlenir. Bkz. [Evden uzaktayken](#evden-uzaktayken). |
 | Kurulum rehberi | İlk açılış kurulumunu yeniden açar. Bkz. [Karşılama ve kurulum](#karşılama-ve-kurulum). |
 | Tema | Sistemle aynı, açık ya da koyu; yalnız AndroMac için. Android 12 ve üstü. |

@@ -208,7 +208,7 @@ against a local stand-in that takes only what Google's API description allows.
   stops and leaves it alone; the next one tries again.
 - **Google Play still counts the app as a draft.** The release is saved as a draft: roll it out in Play Console.
 - **An earlier change was rejected.** The release is saved but not sent: press **Send for review** under
-  Publishing overview in Play Console. Nightlies stop until then.
+  Publishing overview in Play Console. Betas stop until then.
 - **Uploading by hand** uses up the build number. A number above the workflow's own blocks every build up to
   it, so take the bundle from the run (`play-debug-key`, signed with `scripts/sign-aab.sh`).
 

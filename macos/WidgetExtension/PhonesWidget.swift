@@ -33,7 +33,7 @@ struct PhonesEntry: TimelineEntry {
 
 struct Provider: TimelineProvider {
     private static var sample: PhonesEntry {
-        PhonesEntry(phones: [.init(id: "sample", name: "Pixel 9", level: 78, charging: true, connected: true,
+        PhonesEntry(phones: [.init(id: "sample", name: "Pixel 11", level: 78, charging: true, connected: true,
                                    fullAt: Date().addingTimeInterval(31 * 60))])
     }
 

@@ -19,7 +19,7 @@ raised. Beta builds list their commits instead.
 - The warning about unencrypted debugging says more plainly what is open and how to close it.
 - Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
 
-## 2.0.0 - 2026-12-26
+## 2.0.0 - 2026-12-27
 
 Use your phone's apps on the Mac, answer calls there, and follow timers and deliveries in the menu bar. Both apps have a new design and connect faster.
 
@@ -33,7 +33,7 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 
 ![Live Activities in the menu bar](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/live-en.webp)
 
-- **Calls on the Mac.** See who is calling and answer or decline over Wi-Fi. Talk through the Mac over Bluetooth, and dial from the new Calls page.
+- **Calls on the Mac.** See who is calling and answer or decline over Wi-Fi. Paired over Bluetooth, you also dial from the new Calls page, and on macOS 14 and 15 you can talk through the Mac.
 
 ![An incoming call on the Mac](https://raw.githubusercontent.com/anilmetin0/AndroMac/main/docs/images/calls-en.webp)
 
@@ -48,7 +48,7 @@ Use your phone's apps on the Mac, answer calls there, and follow timers and deli
 - **A new menu bar panel** with Ring, Screen, Messages and Send files in one row, the apps you used last, and lists that open in place. It can stand in two columns, and you can hide the parts you do not use.
 - **A new window.** The phone has its own page, each list has its settings beside it, and you can choose light or dark and an accent color. ⌘F searches, a two-finger swipe goes back.
 - **The phone's music in the Mac's own player**, with the media keys, Control Center and, on macOS 27.3 and later, its place in the menu bar.
-- **A page for each app's notifications**: what the phone sends, how it shows here and its sound. Mute an app for an hour or a day with a right click.
+- **A page for each app's notifications**: what the phone sends, how it shows here and its sound. Mute an app for an hour or for today with a right click.
 - **Summaries for stacked notifications**, written on your Mac by Apple Intelligence. Turn them on in Settings → Notifications.
 - **A Files page** with what you sent and received. Drag files out of it, or drop them on it or on the menu bar icon to send them.
 - **Sharper mirroring** at the phone's own resolution and frame rate, with the phone's sound, a keyboard for letters such as ş and ğ, and verified updates of the bundled scrcpy 5.2.

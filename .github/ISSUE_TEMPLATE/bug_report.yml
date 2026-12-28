@@ -63,7 +63,7 @@ body:
     id: android
     attributes:
       label: Phone model and Android version
-      placeholder: Pixel 10, Android 17
+      placeholder: Pixel 11, Android 17
     validations:
       required: true
 
