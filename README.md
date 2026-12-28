@@ -5,12 +5,13 @@
   </picture>
 </h1>
 <p align="center">
-  <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=release" alt="release"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=downloads&color=blue" alt="GitHub downloads"></a>
-  <a href="https://github.com/anilmetin0/AndroMac"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=stars" alt="GitHub stars"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge" alt="license"></a>
-  <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platforms">
+  <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=github&label=Release" alt="latest release"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMSAzaDJ2OS4ybDMuMy0zLjMgMS40IDEuNEwxMiAxNmwtNS43MDAtNS43MDAgMS40MDAtMS40MDBMMTEgMTIuMjAwek00IDE4aDE2djIuNTAwSDR6Ii8%2BPC9zdmc%2B&label=Downloads" alt="GitHub downloads"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAybDMgNi4zMDAgNi45MDAuOS01IDQuODAwIDEuMjAwIDYuOTAwTDEyIDE3LjYwMCA1LjkwMCAyMC45MDBsMS4yMDAtNi45MDAtNS00LjgwMEw5IDguMzAweiIvPjwvc3ZnPg%3D%3D&label=Stars" alt="GitHub stars"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?branch=main&style=flat&labelColor=16283C&logoColor=white&logo=githubactions&label=Build" alt="build"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=gnu&label=License" alt="license"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-2F6FB5?style=flat&labelColor=16283C&logoColor=white&logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Android-10%2B-2F6FB5?style=flat&labelColor=16283C&logoColor=white&logo=android" alt="Android 10+">
 </p>
 <p align="center"><b>Sync your Android phone with your Mac.</b><br>
 Notifications, SMS and calls, clipboard, files, music and Live Activities, over your own Wi-Fi.<br>

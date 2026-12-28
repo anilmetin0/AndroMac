@@ -5,12 +5,13 @@
   </picture>
 </h1>
 <p align="center">
-  <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=for-the-badge&label=s%C3%BCr%C3%BCm" alt="sürüm"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=for-the-badge&label=indirme&color=blue" alt="GitHub indirme sayısı"></a>
-  <a href="https://github.com/anilmetin0/AndroMac"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=for-the-badge&label=y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
-  <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?style=for-the-badge&label=build" alt="build"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=for-the-badge&label=lisans" alt="lisans"></a>
-  <img src="https://img.shields.io/badge/macOS_14+_%7C_Android_10+-555?style=for-the-badge" alt="platformlar">
+  <a href="https://github.com/anilmetin0/AndroMac/releases/latest"><img src="https://img.shields.io/github/v/release/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=github&label=S%C3%BCr%C3%BCm" alt="son sürüm"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fandromac.dev%2Fstats.json&query=%24.downloads&style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMSAzaDJ2OS4ybDMuMy0zLjMgMS40IDEuNEwxMiAxNmwtNS43MDAtNS43MDAgMS40MDAtMS40MDBMMTEgMTIuMjAwek00IDE4aDE2djIuNTAwSDR6Ii8%2BPC9zdmc%2B&label=%C4%B0ndirme" alt="GitHub indirme sayısı"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/stargazers"><img src="https://img.shields.io/github/stars/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAybDMgNi4zMDAgNi45MDAuOS01IDQuODAwIDEuMjAwIDYuOTAwTDEyIDE3LjYwMCA1LjkwMCAyMC45MDBsMS4yMDAtNi45MDAtNS00LjgwMEw5IDguMzAweiIvPjwvc3ZnPg%3D%3D&label=Y%C4%B1ld%C4%B1z" alt="GitHub yıldızları"></a>
+  <a href="https://github.com/anilmetin0/AndroMac/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/anilmetin0/AndroMac/build.yml?branch=main&style=flat&labelColor=16283C&logoColor=white&logo=githubactions&label=Derleme" alt="derleme"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/anilmetin0/AndroMac?style=flat&labelColor=16283C&logoColor=white&color=2F6FB5&logo=gnu&label=Lisans" alt="lisans"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-2F6FB5?style=flat&labelColor=16283C&logoColor=white&logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Android-10%2B-2F6FB5?style=flat&labelColor=16283C&logoColor=white&logo=android" alt="Android 10+">
 </p>
 <p align="center"><b>Android telefonunu Mac’inle eşitle.</b><br>
 Bildirimler, SMS ve aramalar, pano, dosyalar, müzik ve Canlı Etkinlikler, kendi Wi-Fi ağın üzerinden.<br>
