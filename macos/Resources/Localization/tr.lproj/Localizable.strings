@@ -1027,3 +1027,6 @@
 
 /* TODO translate */
 "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık. Aynı Wi-Fi’daki biri bu görüşmeye girebilir. Telefonu yeniden başlatınca kapanır.";
+
+/* TODO translate */
+"Notifications, files and calls from your phone, on your Mac" = "Telefonunun bildirimleri, dosyaları ve aramaları Mac’inde";

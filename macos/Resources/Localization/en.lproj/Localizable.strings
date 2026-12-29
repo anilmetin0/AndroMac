@@ -50,8 +50,8 @@
 "Alert me on low battery" = "Alert me on low battery";
 "Alert me when fully charged" = "Alert me when fully charged";
 "All" = "All";
-"All apps" = "All apps";
 "All Apps" = "All Apps";
+"All apps" = "All apps";
 "All the phone’s apps" = "All the phone’s apps";
 "Allow" = "Allow";
 "Allow access" = "Allow access";
@@ -156,8 +156,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"clipboard" = "clipboard";
 "Clipboard" = "Clipboard";
+"clipboard" = "clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -358,8 +358,8 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"Media" = "Media";
 "media" = "media";
+"Media" = "Media";
 "Menu bar panel" = "Menu bar panel";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
@@ -378,8 +378,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"mute" = "mute";
 "Mute" = "Mute";
+"mute" = "mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -446,6 +446,7 @@
 "Notifications from your phone appear here." = "Notifications from your phone appear here.";
 "Notifications muted" = "Notifications muted";
 "Notifications muted until %@" = "Notifications muted until %@";
+"Notifications, files and calls from your phone, on your Mac" = "Notifications, files and calls from your phone, on your Mac";
 "Notifications, files, calls and apps from your phone, on your Mac" = "Notifications, files, calls and apps from your phone, on your Mac";
 "now" = "now";
 "Now tap Pair on the phone." = "Now tap Pair on the phone.";
@@ -769,8 +770,8 @@
 "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
 "They go out when the phone connects." = "They go out when the phone connects.";
 "This app’s notifications stay on the phone" = "This app’s notifications stay on the phone";
-"This Mac" = "This Mac";
 "this Mac" = "this Mac";
+"This Mac" = "This Mac";
 "this Mac and the phone" = "this Mac and the phone";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.";
 "This Mac has no local network" = "This Mac has no local network";

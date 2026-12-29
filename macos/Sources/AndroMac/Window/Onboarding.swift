@@ -211,7 +211,11 @@ struct OnboardingView: View {
 
     private var subtitle: LocalizedStringKey {
         switch step {
+#if APPSTORE
+        case .welcome: return "Notifications, files and calls from your phone, on your Mac"
+#else
         case .welcome: return "Notifications, files, calls and apps from your phone, on your Mac"
+#endif
         case .install: return "Scan with the phone’s camera, then open the downloaded file"
         case .permissions: return "Turn on what you plan to use"
         case .choices: return "You can change them later in Settings"

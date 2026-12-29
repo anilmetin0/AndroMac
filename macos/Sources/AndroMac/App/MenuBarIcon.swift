@@ -15,7 +15,8 @@ import SwiftUI
 enum MenuBarIcon {
     enum State { case off, waiting, connected, charging }
 
-    static let off = image(fill: 0, slashed: true)
+    /// Nothing paired, or not running: the same drawing, dimmed. A slash across it hid the Mac at this size.
+    static let off = image(fill: 0, dimmed: true)
     /// From an empty phone, waiting for one, to a full one.
     static let phone = (0...10).map { image(fill: CGFloat($0)) }
     /// The same with a bolt on the phone, as macOS marks its own battery while it charges.
@@ -28,35 +29,25 @@ enum MenuBarIcon {
         return min(max(Int((Double(level) / 100 * Double(full)).rounded()), 1), full)
     }
 
-    private static func image(fill: CGFloat, slashed: Bool = false, bolt: Bool = false) -> NSImage {
+    private static func image(fill: CGFloat, dimmed: Bool = false, bolt: Bool = false) -> NSImage {
         let image = NSImage(size: NSSize(width: 22, height: 16), flipped: true) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             NSColor.black.set()
-            if slashed {
-                let line = CGMutablePath()
-                line.move(to: CGPoint(x: 2.5, y: 15.25))
-                line.addLine(to: CGPoint(x: 17.5, y: 0.75))
-                func slash(_ width: CGFloat) -> CGPath {
-                    line.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 1)
-                }
-                context.addPath(slash(1.5))
-                context.fillPath()
-                // Everything drawn from here on stays clear of it.
-                context.addRect(rect)
-                context.addPath(slash(3.5))
-                context.clip(using: .evenOdd)
+            if dimmed {
+                context.setAlpha(0.5)
+                context.beginTransparencyLayer(auxiliaryInfo: nil)      // the parts overlap: dimmed as one
             }
+            defer { if dimmed { context.endTransparencyLayer() } }
 
             // The Mac, and around the phone in front of it a gap of 1.5, as in the app icon.
             let phone = NSRect(x: 14.5, y: 5, width: 6.5, height: 10)
             let screen = NSBezierPath()
-            // Beside the slash only whole strokes are left, no crumbs of them.
-            screen.move(to: slashed ? NSPoint(x: 2.25, y: 10) : NSPoint(x: phone.midX, y: 11.25))
-            if !slashed { screen.appendArc(from: NSPoint(x: 2.25, y: 11.25), to: NSPoint(x: 2.25, y: 1.25), radius: 2) }
+            screen.move(to: NSPoint(x: phone.midX, y: 11.25))
+            screen.appendArc(from: NSPoint(x: 2.25, y: 11.25), to: NSPoint(x: 2.25, y: 1.25), radius: 2)
             screen.appendArc(from: NSPoint(x: 2.25, y: 1.25), to: NSPoint(x: 17, y: 1.25), radius: 2)
-            if !slashed { screen.appendArc(from: NSPoint(x: 17, y: 1.25), to: NSPoint(x: 17, y: phone.midY), radius: 1.75) }
-            if !slashed { screen.line(to: NSPoint(x: 17, y: phone.midY)) }
-            screen.move(to: NSPoint(x: slashed ? 8 : 1.25, y: 14.25))
+            screen.appendArc(from: NSPoint(x: 17, y: 1.25), to: NSPoint(x: 17, y: phone.midY), radius: 1.75)
+            screen.line(to: NSPoint(x: 17, y: phone.midY))
+            screen.move(to: NSPoint(x: 1.25, y: 14.25))
             screen.line(to: NSPoint(x: phone.midX, y: 14.25))
             screen.lineWidth = 1.5
             screen.lineCapStyle = .round
