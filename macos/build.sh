@@ -140,7 +140,7 @@ rm -rf build/ShareIcon.iconset && mkdir -p build/ShareIcon.iconset
 cp build/AppIcon.iconset/icon_{16x16,16x16@2x,32x32,32x32@2x}.png build/ShareIcon.iconset/
 iconutil -c icns build/ShareIcon.iconset -o "$EXTENSION/Contents/Resources/AppIcon.icns"
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$EXTENSION/Contents/Info.plist"
-cp -R Resources/Localization/*.lproj "$EXTENSION/Contents/Resources/"
+rsync -a --exclude ".*" Resources/Localization/*.lproj "$EXTENSION/Contents/Resources/"
 
 # The battery widget shares a folder with the app through an app group, which only a copy signed by
 # the team can open, so only that one carries it.
@@ -156,7 +156,7 @@ if [[ -n "$STORE" || "${CODESIGN_IDENTITY:-}" == "Developer ID Application:"* ]]
     /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${ANDROMAC_BUILD:-1}" "$WIDGET/Contents/Info.plist"
     cp "$EXTENSION/Contents/Resources/AppIcon.icns" "$WIDGET/Contents/Resources/"
     /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$WIDGET/Contents/Info.plist"
-    cp -R Resources/Localization/*.lproj "$WIDGET/Contents/Resources/"
+    rsync -a --exclude ".*" Resources/Localization/*.lproj "$WIDGET/Contents/Resources/"
 fi
 
 # Release bundles drop local symbols (about 1 MB from scrcpy alone); crash reports still name
@@ -219,7 +219,8 @@ elif [[ -n "$STORE" ]]; then
         APP_SIGN+=(--entitlements build/appstore/trial.entitlements)
     else
         APP_SIGN+=(--entitlements Resources/AppStore.entitlements)
-        cp "${CODESIGN_PROFILE:?the Mac App Store provisioning profile}" "$APP/Contents/embedded.provisionprofile"
+        # Readable to everyone, or App Store Connect rejects the package (90255).
+        install -m 644 "${CODESIGN_PROFILE:?the Mac App Store provisioning profile}" "$APP/Contents/embedded.provisionprofile"
     fi
 fi
 "${APP_SIGN[@]}" "$APP"

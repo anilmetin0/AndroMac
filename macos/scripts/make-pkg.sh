@@ -21,7 +21,9 @@ ANDROMAC_BUILD="${ANDROMAC_BUILD:?}" ANDROMAC_APPSTORE=1 CODESIGN_IDENTITY="$APP
     CODESIGN_PROFILE="${APPSTORE_PROFILE:?}" ./build.sh release
 APP=build/appstore/AndroMac.app
 codesign --verify --deep --strict --verbose=2 "$APP"
-codesign -dv "$APP" 2>&1 | grep -qx "TeamIdentifier=$TEAM"
+[[ "$(codesign -dv "$APP" 2>&1)" == *"TeamIdentifier=$TEAM"* ]] # no pipe: grep -q would end codesign early, a failure under pipefail
+CLOSED=$(find "$APP" ! -perm -o=r)
+[[ -z "$CLOSED" ]] || { echo "App Store Connect rejects files not everyone can read (90255): $CLOSED"; exit 1; }
 PKG="build/appstore/AndroMac-$(tr -d '[:space:]' < ../VERSION)-$ANDROMAC_BUILD.pkg"
 xcrun productbuild --component "$APP" /Applications --sign "$INSTALLER_IDENTITY" "$PKG"
 pkgutil --check-signature "$PKG"
