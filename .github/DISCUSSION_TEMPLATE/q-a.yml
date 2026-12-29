@@ -1,0 +1,19 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [troubleshooting table](https://github.com/anilmetin0/AndroMac/blob/main/docs/GUIDE.md#troubleshooting) answers most connection questions. For a bug, use **Report a problem** in the app. Türkçe yazabilirsin.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what happens instead?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: AndroMac 2.0.0, macOS 27.3, Android 17 on a Pixel 11
+    validations:
+      required: false
