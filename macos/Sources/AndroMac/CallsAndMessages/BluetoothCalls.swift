@@ -98,6 +98,9 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published var selectedID = UserDefaults.standard.string(forKey: "callPhone") ?? ""
     private var handsFree: IOBluetoothHandsFreeDevice?
     private var timeout: Task<Void, Never>?
+    /// When the phone's call channel was last dialled: it gets a moment to answer before the next try.
+    private var called = Date.distantPast
+    private var renewed = false
     /// The last call's clean-up, a moment after it.
     private var ending: Task<Void, Never>?
     private var audioTimeout: Task<Void, Never>?
@@ -316,13 +319,14 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         quiet = quietly
         error = nil
         connecting = true
+        renewed = false
         // macOS keeps a refused channel to itself, as when the last connection is only just closing:
         // it answers within a second or not at all. So the phone is dialled again while it is in reach.
         timeout = Task { [weak self] in
-            for _ in 0..<5 {
+            for _ in 0..<8 {
                 try? await Task.sleep(for: .seconds(4))
                 guard !Task.isCancelled, let self, !connected else { return }
-                if device.isConnected() { _ = dial(device) }
+                if device.isConnected(), Date().timeIntervalSince(called) > 3 { _ = dial(device) }
             }
             self?.notConnected()
         }
@@ -335,25 +339,44 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
         guard let hf = handsFree else { return false }
         // Caller ID and call state; do not advertise codec or conference features we do not implement.
         hf.supportedFeatures = 1 << 2 | 1 << 5
-        // macOS learns a phone's call channel by asking for its services. Before that it dialled channel
-        // 0 and never answered: "Connecting…" stood there until the time ran out.
+        // Without the phone's services macOS dials channel 0 and never answers. From macOS 26 asking for them
+        // does nothing; opening the connection reads them.
         let known = device.isHandsFreeAudioGateway
         Journal.note("calls: dialling, phone in reach \(device.isConnected() ? 1 : 0), call service known \(known ? 1 : 0)")
-        if known || device.performSDPQuery(self) != kIOReturnSuccess { hf.connect() }
+        if known || device.openConnection(self) != kIOReturnSuccess { call(hf) }
         return true
     }
 
-    nonisolated func sdpQueryComplete(_ device: IOBluetoothDevice!, status: IOReturn) {
+    private func call(_ hf: IOBluetoothHandsFreeDevice) {
+        called = Date()
+        hf.connect()
+    }
+
+    nonisolated func sdpQueryComplete(_ device: IOBluetoothDevice!, status: IOReturn) { reached(device, status, asked: true) }
+    nonisolated func remoteNameRequestComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
+    nonisolated func connectionComplete(_ device: IOBluetoothDevice!, status: IOReturn) { reached(device, status, asked: false) }
+
+    /// [asked]: the answer to a question for the services, not to a new connection.
+    private nonisolated func reached(_ device: IOBluetoothDevice?, _ status: IOReturn, asked: Bool) {
         let address = device?.addressString
         Task { @MainActor [weak self] in
-            guard let self, connecting, let hf = handsFree, address == hf.device?.addressString else { return }
-            Journal.note(String(format: "calls: asked for the services, 0x%08x, call service %d", UInt32(bitPattern: status), hf.device?.isHandsFreeAudioGateway == true ? 1 : 0))
-            // A phone that is busy may not answer the first time; the next dial asks again.
-            if status == kIOReturnSuccess { hf.connect() }
+            guard let self, connecting, let hf = handsFree, let device = hf.device, address == device.addressString else { return }
+            let known = device.isHandsFreeAudioGateway
+            Journal.note(String(format: "calls: %@, 0x%08x, call service %d", asked ? "asked for the services" : "connection", UInt32(bitPattern: status), known ? 1 : 0))
+            if known { return call(hf) }
+            guard asked else {
+                if status == kIOReturnSuccess { _ = device.performSDPQuery(self) }   // a real question before macOS 26
+                return
+            }
+            // Connected, by the phone for one, before macOS had read its services: only a new connection reads
+            // them. It ends the phone's other Bluetooth links to this Mac, so only when the user is waiting.
+            guard !quiet, !renewed else { return }
+            renewed = true
+            device.closeConnection()
+            try? await Task.sleep(for: .seconds(1))
+            if connecting, handsFree === hf { _ = device.openConnection(self) }
         }
     }
-    nonisolated func remoteNameRequestComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
-    nonisolated func connectionComplete(_ device: IOBluetoothDevice!, status: IOReturn) {}
 
     private func notConnected() {
         Journal.note("calls: no connection")
