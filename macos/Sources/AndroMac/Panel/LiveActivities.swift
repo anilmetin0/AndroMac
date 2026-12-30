@@ -1024,7 +1024,7 @@ struct LiveCard: View {
                 Text(verbatim: title).font(Theme.Font.heading).lineLimit(activity.starts == nil ? 1 : 2)
                 if inCall {
                     // Under the name, as on the card of a call over Bluetooth: the red button has the right side.
-                    clock { Text(verbatim: activity.clock(at: $0) ?? "") }
+                    clock { activity.clock(at: $0) ?? "" }
                         .font(Theme.Font.label.monospacedDigit()).foregroundStyle(island ? LiveCards.detail : Theme.detail)
                 } else if !detail.isEmpty {
                     Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(island ? LiveCards.detail : Theme.detail).lineLimit(2)
@@ -1055,21 +1055,26 @@ struct LiveCard: View {
 
     private var count: some View {
         clock { now in
-            Text(verbatim: activity.minutesLeft(at: now).map { String(localized: "in \($0) min") } ?? activity.clock(at: now) ?? activity.label(at: now))
-                // Words beside the phone's own title, which needs the room: smaller than a number alone.
-                .font(Font.system(size: activity.starts != nil ? 15 : activity.timer == nil ? (island ? 20 : 17) : island ? 28 : 24).monospacedDigit())
-                .foregroundStyle(activity.timer != nil ? Color.liveTimer : island ? .white : .primary)
+            activity.minutesLeft(at: now).map { String(localized: "in \($0) min") } ?? activity.clock(at: now) ?? activity.label(at: now)
         }
+        // Words beside the phone's own title, which needs the room: smaller than a number alone.
+        .font(Font.system(size: activity.starts != nil ? 15 : activity.timer == nil ? (island ? 20 : 17) : island ? 28 : 24).monospacedDigit())
+        .foregroundStyle(activity.timer != nil ? Color.liveTimer : island ? .white : .primary)
     }
 
     /// Redrawn on the second it changes, and only while the card is on screen.
-    private func clock(_ text: @escaping (Date) -> some View) -> some View {
+    private func clock(_ text: @escaping (Date) -> String) -> some View {
         TimelineView(.periodic(from: lastTick, by: onScreen ? activity.step ?? 86_400 : 86_400)) { context in
-            text(context.date)
-                .lineLimit(1)
-                .contentTransition(rolls ? .numericText(countsDown: activity.countsDown) : .identity)
-                .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)
+            let now = text(context.date)
+            // Its room is that of as many zeros: with the counting text in the layout, the whole phone page
+            // was measured again every second.
+            Text(verbatim: String(now.map { $0.isNumber ? "0" : $0 })).hidden().overlay {
+                Text(verbatim: now)
+                    .contentTransition(rolls ? .numericText(countsDown: activity.countsDown) : .identity)
+                    .animation(rolls && !reduceMotion ? .snappy(duration: 0.35) : nil, value: context.date)
+            }
         }
+        .lineLimit(1)
         .fixedSize()
     }
 

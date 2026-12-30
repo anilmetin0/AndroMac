@@ -295,10 +295,24 @@ private struct TrackProgress: View {
     @State private var held = false
 
     var body: some View {
+        // Its room is set by a text that stays the same: in the layout, the counting one had the whole
+        // phone page measured again every second.
+        VStack(spacing: Self.gap) {
+            Color.clear.frame(height: GlideBar.height)
+            Text(verbatim: "0:00").font(Self.font).hidden()
+        }
+        .overlay { line }
+        .onChange(of: progress) { if !held { withAnimation(reduceMotion ? nil : Theme.Motion.move) { dragged = nil } } }
+    }
+
+    private static let gap: CGFloat = 3
+    private static let font = Theme.Font.caption.monospacedDigit()
+
+    private var line: some View {
         // Counts here, once a second, and only while it is on screen and playing.
         TimelineView(.animation(minimumInterval: 1, paused: !playing || dragged != nil || !onScreen)) { context in
             let position = dragged ?? progress.position(playing: playing, now: context.date)
-            VStack(spacing: 3) {
+            VStack(spacing: Self.gap) {
                 GlideBar(fraction: position / progress.duration, enabled: progress.seekable, held: $held,
                          move: { dragged = $0 * progress.duration }, drop: drop)
                 HStack {
@@ -306,7 +320,7 @@ private struct TrackProgress: View {
                     Spacer()
                     Text("-" + Self.clock(progress.duration.rounded(.down) - position.rounded(.down)))
                 }
-                .font(Theme.Font.caption.monospacedDigit())
+                .font(Self.font)
                 .foregroundStyle(held ? Color.primary : Theme.detail)
                 .contentTransition(.identity)
             }
@@ -322,7 +336,6 @@ private struct TrackProgress: View {
                 seek(min(max(position + (direction == .increment ? 10 : -10), 0), progress.duration))
             }
         }
-        .onChange(of: progress) { if !held { withAnimation(reduceMotion ? nil : Theme.Motion.move) { dragged = nil } } }
     }
 
     private func drop(_ fraction: Double) {

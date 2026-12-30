@@ -24,7 +24,7 @@ enum EntryPoint {
 
 struct AndroMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var state = AppState.shared
+    private let state = AppState.shared
 
     init() {
         // Before any state exists: a second copy must not touch the Keychain or the network.
@@ -37,7 +37,7 @@ struct AndroMacApp: App {
         MenuBarExtra {
             MenuPanel().environmentObject(state).themed()
         } label: {
-            MenuBarLabel().environmentObject(state)
+            MenuBarLabel()
         }
         .menuBarExtraStyle(.window)
 
@@ -198,7 +198,7 @@ private struct PhoneCommands: View {
 /// Also the one view that is always on screen, which makes it the place to hand the scene's
 /// `openWindow` to AppKit: the right-click menu on the status item has no SwiftUI environment.
 private struct MenuBarLabel: View {
-    @EnvironmentObject private var state: AppState
+    @StateObject private var look = MenuBarLook()
     @Environment(\.openWindow) private var openWindow
     /// How full the phone in the icon is.
     @State private var fill = 0
@@ -210,20 +210,20 @@ private struct MenuBarLabel: View {
 
     /// Beside the icon: a file's progress, else the battery where the user asked for it.
     private var shown: String? {
-        transfer ?? (state.showBatteryInMenuBar ? state.battery.map { String(localized: "\($0.level)%") } : nil)
+        transfer ?? (look.shown.showsBattery ? look.shown.battery.map { String(localized: "\($0)%") } : nil)
     }
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(nsImage: state.menuBarState == .off ? MenuBarIcon.off
+            Image(nsImage: look.shown.icon == .off ? MenuBarIcon.off
                   : charging ? MenuBarIcon.charging[fill] : MenuBarIcon.phone[fill])
             // As the system's own battery reads, in the size of the clock beside it.
             if let shown { Text(shown).font(.system(size: 13, weight: .medium).monospacedDigit()) }
         }
         // The icon on its own said nothing under VoiceOver.
-        .accessibilityLabel(["AndroMac: " + state.headline, shown].compactMap(\.self).joined(separator: ", "))
+        .accessibilityLabel(["AndroMac: " + look.shown.headline, shown].compactMap(\.self).joined(separator: ", "))
         .onAppear {
-            state.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
+            AppState.shared.openMainWindow = { openWindow(id: AndroMacApp.mainWindowID) }
         }
         .task(id: [charging ? 1 : 0, level]) { await move(to: level) }
         .onReceive(FileTransfer.shared.$progress) { follow($0) }
@@ -254,10 +254,10 @@ private struct MenuBarLabel: View {
         if next != transfer { transfer = next }
     }
 
-    private var charging: Bool { state.menuBarState == .charging }
+    private var charging: Bool { look.shown.icon == .charging }
 
     private var level: Int {
-        state.menuBarState == .connected || state.menuBarState == .charging ? MenuBarIcon.fill(for: state.battery?.level) : 0
+        look.shown.icon == .connected || charging ? MenuBarIcon.fill(for: look.shown.battery) : 0
     }
 
     /// The phone fills to its battery's level when it connects and empties when it goes. Plugged in,
@@ -283,6 +283,32 @@ private struct MenuBarLabel: View {
             guard (try? await Task.sleep(for: .seconds(seconds * (time(step) - time(step - 1))))) != nil else { return }
             fill += fill < end ? 1 : -1
         }
+    }
+}
+
+/// What the menu bar shows of the state. macOS draws the icon again for every change its view hears of,
+/// and most of what a phone sends does not show there.
+@MainActor private final class MenuBarLook: ObservableObject {
+    struct Shown: Equatable {
+        var icon = MenuBarIcon.State.off, battery: Int?, showsBattery = false, headline = ""
+    }
+
+    @Published private(set) var shown = Shown()
+    private var changes: AnyCancellable?
+
+    init() {
+        read()
+        // Announced before the change, so read a moment later.
+        changes = AppState.shared.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
+            MainActor.assumeIsolated { self?.read() }
+        }
+    }
+
+    private func read() {
+        let state = AppState.shared
+        let now = Shown(icon: state.menuBarState, battery: state.battery?.level,
+                        showsBattery: state.showBatteryInMenuBar, headline: state.headline)
+        if now != shown { shown = now }
     }
 }
 
