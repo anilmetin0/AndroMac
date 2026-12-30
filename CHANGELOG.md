@@ -9,7 +9,7 @@ raised. Beta builds list their commits instead.
 
 ## Unreleased
 
-- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
+- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. The phone's own sound and microphone go quiet meanwhile. An unencrypted debugging connection left open on the phone is closed first. New, and it may not work on every phone.
 - During a call, switch between the phone, its speaker and your headphones from the Mac, and mute yourself there. Turn it on once under Calls → Speaker and mute. Android 12 or later.
 - Sending to the Mac from the share menu shows each file with its picture and size. On Samsung phones this and every other question of the app no longer touches the edges of the screen.
 - The glass in the phone app's bottom bar rises and stretches on every tap.
@@ -18,6 +18,7 @@ raised. Beta builds list their commits instead.
 - Showing the phone's screen takes fewer steps to set up: the phone shows them by itself and opens the Wireless debugging page directly. On Android 11 to 16 AndroMac can also turn Wireless debugging on again after a restart, once you allow it.
 - A window of the phone closes at once with Stop, also while its picture stands still.
 - With Clipboard off, nothing copied on the phone reaches the Mac any more while its sound plays there or its apps are open with the screen off.
+- A call you dial on the phone shows its number on the Mac, not the phone's name.
 - When a notification says which button to tap, that button now shows on the Mac, such as the one that summarizes a call recording.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.

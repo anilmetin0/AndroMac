@@ -518,7 +518,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
 
     private enum Event: Sendable {
-        case connected(Int32), disconnected, callActive(Bool), setup(Int), incoming(String)
+        case connected(Int32), disconnected, callActive(Bool), setup(Int), incoming(String), current(String)
         case audioOpened(Int32), audioClosed
     }
 
@@ -557,6 +557,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
                 incoming = false
                 dialing = false
                 if audio.wanted, !audioConnected { openAudio() }
+                // Dialled on the phone, which tells the number only when asked.
+                if caller.isEmpty { device.currentCallList() }
             } else {
                 device.isInputMuted = false
                 audioTimeout?.cancel(); audioTimeout = nil
@@ -587,6 +589,8 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             caller = number
             incoming = true
             if late, firstBanner == nil { announce() }        // the number comes after the first ring
+        case .current(let number):
+            if busy, caller.isEmpty { caller = number }
         case .audioOpened(let status):
             audioTimeout?.cancel(); audioTimeout = nil
             // A late SCO callback must not override a switch back to phone audio.
@@ -621,6 +625,9 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     }
     nonisolated func handsFree(_ device: IOBluetoothHandsFreeDevice!, incomingCallFrom number: String!) {
         receive(.incoming(String((number ?? "").prefix(80))), from: device)
+    }
+    nonisolated func handsFree(_ device: IOBluetoothHandsFreeDevice!, currentCall: [AnyHashable: Any]!) {
+        receive(.current(String((currentCall?[IOBluetoothHandsFreeCallNumber as String] as? String ?? "").prefix(80))), from: device)
     }
     nonisolated func handsFree(_ device: IOBluetoothHandsFree!, scoConnectionOpened status: NSNumber!) {
         receive(.audioOpened(status?.int32Value ?? -1), from: device)

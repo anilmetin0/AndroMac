@@ -9,7 +9,7 @@ sürümler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
-- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
+- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Telefonda şifresiz bir hata ayıklama bağlantısı açık kaldıysa önce o kapatılır. Yeni bir özellik, her telefonda çalışmayabilir.
 - Arama sırasında sesi telefon, telefonun hoparlörü ve kulaklığın arasında Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır. Android 12 veya üstü.
 - Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor. Samsung telefonlarda bu pencere ve uygulamanın diğer soruları artık ekranın kenarlarına yapışmıyor.
 - Telefon uygulamasının alt çubuğundaki cam her dokunuşta yükselip esniyor.
@@ -18,6 +18,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Telefonun ekranını Mac'te göstermek için gereken kurulum kısaldı: telefon adımları kendiliğinden gösteriyor ve Kablosuz hata ayıklama sayfasını doğrudan açıyor. Android 11-16'da telefon yeniden başlayınca kapanan bu ayarı, izin verirsen AndroMac yeniden açıyor.
 - Telefon pencereleri Durdur deyince görüntü sabitken de hemen kapanıyor.
 - Pano kapalıyken telefonda kopyalanan hiçbir şey artık Mac'e geçmiyor. Telefonun sesi Mac'te çalarken ya da uygulamaları ekran kapalıyken açıkken geçebiliyordu.
+- Telefondan başlattığın aramada Mac'teki kart telefonun adını değil, aradığın numarayı gösteriyor.
 - Bir bildirim hangi düğmeye dokunacağını söylüyorsa Mac'te o düğme çıkıyor, arama kaydını özetleyen düğme gibi.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
