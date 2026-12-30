@@ -36,6 +36,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Telefon, yerel ağa izin veren bir VPN kullanırken de eşleştirme çalışıyor.
 - Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
 - Mac uygulamasının GitHub ve Mac App Store sürümleri artık eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor. Birinden öbürüne geçince yeniden eşleştirmen gerekmez.
+- Telefonda iki müzik uygulaması açıkken Mac çalanı gösteriyor; şarkı başlamadan önce açılmış bir uygulama da artık kaçmıyor.
 
 ## 2.0.0 - 2026-12-27
 

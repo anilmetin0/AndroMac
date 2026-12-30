@@ -52,6 +52,7 @@ class MediaBridge(context: Context, private val store: Store) {
     private val packages = context.applicationContext.packageManager
 
     private var controller: MediaController? = null
+    private var others = emptyList<MediaController>()
     private var registered = false
     private var lastSent: Protocol.Media? = null
     private var lastShape: PlaybackShape? = null
@@ -98,6 +99,7 @@ class MediaBridge(context: Context, private val store: Store) {
             // A player's own buttons count too: Spotify swaps its shuffle and like icons in place.
             if (lastShape?.matches(state) == true) return
             lastShape = PlaybackShape(state)
+            if (state?.state != PlaybackState.STATE_PLAYING && others.any(::plays)) return choose()
             schedule()
         }
         override fun onSessionDestroyed() {
@@ -105,6 +107,18 @@ class MediaBridge(context: Context, private val store: Store) {
             schedule()
         }
     }
+
+    /** For [others]: Android says when a session comes or goes, not when one that was there gets a song or plays it. */
+    private val waiting = object : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) { if (controller == null && metadata != null) choose() }
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            if (state?.state == PlaybackState.STATE_PLAYING && controller?.let(::plays) != true) choose()
+        }
+    }
+
+    private fun plays(c: MediaController) = c.playbackState?.state == PlaybackState.STATE_PLAYING
+
+    private fun choose() = onSessions(listOfNotNull(controller) + others)
 
     /** When the session comes up. Called from the service thread. */
     fun start() {
@@ -178,21 +192,28 @@ class MediaBridge(context: Context, private val store: Store) {
         if (!registered) return
         registered = false
         val _ = runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
-        controller?.let { val _ = runCatching { it.unregisterCallback(callback) } }
-        controller = null
+        letGo()
         pending?.let(handler::removeCallbacks)
         pending = null
     }
 
-    private fun onSessions(sessions: List<MediaController>) {
+    private fun letGo() {
         controller?.let { val _ = runCatching { it.unregisterCallback(callback) } }
+        others.forEach { val _ = runCatching { it.unregisterCallback(waiting) } }
+        controller = null
+        others = emptyList()
+    }
+
+    private fun onSessions(sessions: List<MediaController>) {
+        letGo()
         // A playing session wins; otherwise the first one carrying metadata. A single paused
         // session must show up too, so the user can resume it from the Mac.
         // An app on Off or Title only shows no more of what it plays than of its notifications.
         val shown = sessions.filter { it.packageName != BuildConfig.APPLICATION_ID && store.modeFor(it.packageName) == Store.MODE_FULL }
-        controller = shown.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: shown.firstOrNull { it.metadata != null }
+        controller = shown.firstOrNull(::plays) ?: shown.firstOrNull { it.metadata != null }
         controller?.registerCallback(callback, handler)
+        others = shown - listOfNotNull(controller)
+        others.forEach { it.registerCallback(waiting, handler) }
         lastShape = null                 // a new session's first state always counts
         schedule()
     }

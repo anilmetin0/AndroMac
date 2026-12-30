@@ -36,6 +36,7 @@ raised. Beta builds list their commits instead.
 - Pairing also works while the phone uses a VPN that lets it reach the local network.
 - Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
 - The GitHub and Mac App Store versions of the Mac app now share your paired phones and settings, so switching between them no longer makes you pair again.
+- With two players open on the phone, the Mac follows the one that plays, and a player that was opened before it had a song is no longer missed.
 
 ## 2.0.0 - 2026-12-27
 
