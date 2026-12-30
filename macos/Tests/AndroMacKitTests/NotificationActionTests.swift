@@ -69,6 +69,25 @@ struct NotificationActionTests {
         }
     }
 
+    /// Samsung's "Call recorded": its first button moves the recording to the trash, and was the banner's only one.
+    @Test func theButtonTheTextNamesComesFirst() {
+        let raw = [["title": "Çöp Kutusuna taşı"], ["title": "Kayıtlara git"], ["title": "Özetle"]]
+        let actions = NotificationAction.parse(raw)
+        #expect(actions.map(\.index) == [1, 2, 0])
+        #expect(NotificationAction.named(in: "Aramayı hızlıca incelemek için Özetle öğesine dokunun.", first: actions).map(\.index) == [2, 1, 0])
+        #expect(NotificationAction.named(in: "Kayıt kaydedildi.", first: actions) == actions)
+        for (text, titles) in [("Your payment of $80 is due", ["Details", "Pay"]), ("Allowed from Chrome", ["Open", "Allow"]),
+                               ("Pay attention to this", ["Details", "Pay"]), ("Do not approve it", ["Details", "Approve"])] {
+            let two = NotificationAction.parse(titles.map { ["title": $0] })
+            #expect(NotificationAction.named(in: text, first: two) == two, "\(text)")
+        }
+        let summary = NotificationAction.parse([["title": "Go to recordings"], ["title": "Summarize"]])
+        #expect(NotificationAction.named(in: "To review the call, tap “Summarize”.", first: summary).first?.title == "Summarize")
+        #expect(NotificationAction.oneClick(NotificationAction.parse([["title": "Move to Trash"]])) == nil)
+        let mail = NotificationAction.parse([["title": "Reply", "reply": true], ["title": "Read"]])
+        #expect(NotificationAction.named(in: "Read this first", first: mail) == mail)
+    }
+
     @Test func readsAHistoryWrittenBeforeDeletes() throws {
         let old = Data(#"[{"index":1,"title":"Read","reply":false}]"#.utf8)
         #expect(try JSONDecoder().decode([NotificationAction].self, from: old) == [NotificationAction(index: 1, title: "Read", reply: false)])

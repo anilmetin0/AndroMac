@@ -51,7 +51,7 @@ public struct NotificationAction: Hashable, Codable, Sendable {
             guard let title = item["title"] as? String, !title.isEmpty else { continue }
             actions.append(NotificationAction(index: index, title: title.limited(to: maxTitle),
                                               reply: item["reply"] as? Bool ?? false,
-                                              deletes: item["deletes"] as? Bool ?? false,
+                                              deletes: item["deletes"] as? Bool ?? false || trashes(title),
                                               call: (item["call"] as? String).flatMap(Call.init)))
             if actions.count == maxCount { break }
         }
@@ -62,6 +62,20 @@ public struct NotificationAction: Hashable, Codable, Sendable {
     /// one side of a question ("Approve" or "Cancel" a sign-in): both answers are shown, or neither.
     public static func oneClick(_ actions: [NotificationAction]) -> NotificationAction? {
         actions.contains(where: \.declines) ? nil : actions.first { !$0.deletes }
+    }
+
+    /// Android marks few of the buttons that delete, so a title that names the trash counts too.
+    private static func trashes(_ title: String) -> Bool {
+        title.range(of: #"çöp|\btrash\b|\brecycle bin\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// A text that names a button ("tap Summarize to…") is about that one: it goes before the others. Written as on the
+    /// button and inside a sentence: "Your payment is due" does not mean Pay, nor does "Allowed from Chrome" mean Allow.
+    public static func named(in text: String, first actions: [NotificationAction]) -> [NotificationAction] {
+        let named = { (action: NotificationAction) in !action.deletes && action.title.count > 2 && text.range(
+            of: #"(?<=[\p{Ll}\p{N},] ["“”'‘’«]?)"# + NSRegularExpression.escapedPattern(for: action.title) + #"(?![\p{L}\p{N}])"#, options: .regularExpression) != nil }
+        guard !actions.contains(where: \.reply), actions.filter(named).count == 1 else { return actions }
+        return actions.filter(named) + actions.filter { !named($0) }
     }
 
     /// Android does not say which button turns something down, so its title does.

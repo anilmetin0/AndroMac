@@ -94,7 +94,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // A replay that brings a picture is new, however: the phone sends one only when it changed.
         let history = NotificationHistory.shared
         let historyID = Self.identifier(id, peer: peer)
-        let actions = redacted ? [] : NotificationAction.parse(msg["actions"])
+        let actions = redacted ? [] : NotificationAction.named(in: text, first: NotificationAction.parse(msg["actions"]))
         let earlier = redacted ? nil : NotificationHistoryEntry.earlier(msg["earlier"])
         history.prune()
         history.markActive(historyID)
