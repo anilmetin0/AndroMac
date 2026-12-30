@@ -540,7 +540,8 @@ class HomeActivity : ComponentActivity() {
             guide = guide,
             notifications = store.syncNotifications && Permission.NOTIFICATION_ACCESS.granted(this),
             clipboard = store.syncClipboard,
-            track = if (asked) ui?.track else player?.track,
+            // The Mac tells its volume and the position with it: a song that just goes on is no reason to draw again.
+            track = if (asked) ui?.track else player?.track?.let { now -> ui?.track?.takeIf { it.goesOn(now) } ?: now },
             canPlay = if (asked) ui?.canPlay == true else player?.player == true,
             mustAsk = if (asked) ui?.mustAsk == true else player?.ask == true,
             canSendClip = Link.isConnected,

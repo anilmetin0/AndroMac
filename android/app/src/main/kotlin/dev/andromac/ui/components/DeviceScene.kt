@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +69,8 @@ fun DeviceScene(
     val near by animateFloatAsState(if (connected) 1f else 0f, MaterialTheme.motionScheme.slowSpatialSpec(), label = "near")
     val lit by animateFloatAsState(if (connected) 1f else 0f, MaterialTheme.motionScheme.slowEffectsSpec(), label = "lit")
     val trip = remember { Animatable(1f) }
+    // From .54 to .86 what arrived just lies there: one drawing does for all of it.
+    val at by remember { derivedStateOf { trip.value.let { if (it > .54f && it < .86f) .7f else it } } }
     var thing by remember { mutableStateOf(moved) }
     val latest by rememberUpdatedState(moved)
     LaunchedEffect(Unit) {
@@ -96,7 +99,7 @@ fun DeviceScene(
             val screen = mac(shape, wallpaper, lit)
             val middle = screen.boundingRect.center
 
-            val at = trip.value; val now = thing.takeIf { at < 1f }
+            val now = thing.takeIf { at < 1f }
             val there = if (now == null) 0f else ((at - .44f) / .1f).coerceIn(0f, 1f) * ((1f - at) / .14f).coerceIn(0f, 1f)
             if (now?.toMac == true) landed(landed, now.kind, there, wallpaper.ink, screen.boundingRect)
 
