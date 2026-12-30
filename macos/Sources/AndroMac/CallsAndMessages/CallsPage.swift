@@ -332,6 +332,51 @@ private struct CallRow: View {
     private func label(_ n: CallBook.Number) -> String { n.label.map { "\($0): \(n.number)" } ?? n.number }
 }
 
+/// Whom a typed name or number may mean. The keyboard stays in the field: the arrows move the mark, Return takes it.
+struct ContactSuggestions: View {
+    let found: [CallBook.Suggestion]
+    let marked: Int
+    let pick: (CallBook.Suggestion) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(found.enumerated()), id: \.element.id) { index, person in
+                Button { pick(person) } label: {
+                    HStack(spacing: Theme.Space.medium) {
+                        Initial(title: person.name, size: 30)
+                        VStack(alignment: .leading, spacing: Theme.Space.hair) {
+                            Text(verbatim: person.name).font(Theme.Font.heading)
+                            Text(verbatim: person.number.label.map { "\($0) · \(person.number.number)" } ?? person.number.number)
+                                .font(Theme.Font.label).foregroundStyle(.secondary)
+                        }
+                        .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(Theme.Space.small)
+                    .background(index == marked ? Color(nsColor: .tertiarySystemFill) : .clear,
+                                in: RoundedRectangle(cornerRadius: Theme.Radius.row, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(index == marked ? .isSelected : [])
+            }
+        }
+        .padding(Theme.Space.small)
+    }
+}
+
+extension View {
+    /// The arrow keys of a field with `ContactSuggestions` under it.
+    func marksSuggestions(_ found: [CallBook.Suggestion], _ marked: Binding<Int>) -> some View {
+        onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            guard !found.isEmpty else { return .ignored }
+            marked.wrappedValue = min(max(marked.wrappedValue + (press.key == .downArrow ? 1 : -1), 0), found.count - 1)
+            return .handled
+        }
+    }
+}
+
 /// The keypad, with the number above it and whose it is. A call takes its place.
 private struct Dialer: View {
     @Binding var number: String
@@ -340,7 +385,11 @@ private struct Dialer: View {
     @EnvironmentObject private var state: AppState
     @AppStorage("bluetoothCallsEnabled") private var enabled = false
     @FocusState private var typing: Bool
+    @State private var marked = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// A name is typed: it finds the number, and only a number is dialled.
+    private var naming: Bool { number.contains(where: \.isLetter) }
 
     private static let keys = [("1", ""), ("2", "ABC"), ("3", "DEF"), ("4", "GHI"), ("5", "JKL"), ("6", "MNO"),
                                ("7", "PQRS"), ("8", "TUV"), ("9", "WXYZ"), ("+", ""), ("0", ""), ("⌫", "")]
@@ -364,13 +413,21 @@ private struct Dialer: View {
     }
 
     private var keypad: some View {
-        VStack(spacing: Theme.Space.large) {
-            display
+        let found = CallBook.suggestions(number, in: model.contacts, limit: 5)
+        return VStack(spacing: Theme.Space.large) {
+            display(found)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(Self.key), spacing: Theme.Space.medium), count: 3),
                       spacing: Theme.Space.medium) {
                 ForEach(Self.keys, id: \.0) { key, letters in button(key, letters) }
             }
             .glassGroup()
+            // A name has no use for the keys: whom it may mean stands in their place.
+            .opacity(naming ? 0 : 1)
+            .allowsHitTesting(!naming)
+            .accessibilityHidden(naming)
+            .overlay(alignment: .top) {
+                if naming { ContactSuggestions(found: found, marked: marked) { number = $0.number.number } }
+            }
             CallButton(ends: false, size: Self.key, title: Text("Call"), action: call)
                 .disabled(!ready)
                 .opacity(ready ? 1 : 0.35)
@@ -378,24 +435,34 @@ private struct Dialer: View {
         }
     }
 
-    private var display: some View {
+    private func display(_ found: [CallBook.Suggestion]) -> some View {
         VStack(spacing: Theme.Space.hair) {
-            TextField("Number", text: $number, prompt: Text("Number"))
+            TextField("Name or number", text: $number, prompt: Text("Name or number"))
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .font(.system(size: 24, weight: .regular).monospacedDigit())
                 .multilineTextAlignment(.center)
                 .focused($typing)
-                .onSubmit(call)
+                .marksSuggestions(naming ? found : [], $marked)
+                .onSubmit { if !naming { call() } else if found.indices.contains(marked) { number = found[marked].number.number } }
                 // Not on the click: a refused microphone leaves the number to try again.
                 .onChange(of: calls.dialing) { _, dialing in if dialing { number = "" } }
                 .onChange(of: number) { _, typed in
-                    let clean = String(typed.beforeExtension.filter { "0123456789+*# ()-.".contains($0) }.prefix(32))
+                    marked = 0
+                    // A pasted "Tel: 0212 …" is its number; a name may hold a digit or two.
+                    let hasNumber = CallBook.key(typed) != nil
+                    let clean = String(typed.beforeExtension.filter { "0123456789+*# ()-.".contains($0) || !hasNumber && $0.isLetter }.prefix(32))
                     if clean != typed { number = clean }
                 }
             // Keeps its line when empty, so the keys stay where they are.
-            Text(verbatim: model.name(of: number) ?? (state.devices.count > 1 && calls.connected ? calls.phoneName : " "))
-                .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
+            if !naming, model.name(of: number) == nil, CallBook.key(number) != nil, let guess = found.first {
+                Button { number = guess.number.number } label: { Text(verbatim: "\(guess.name) · \(guess.number.number)") }
+                    .buttonStyle(.plain)
+                    .font(Theme.Font.label).foregroundStyle(.tint).lineLimit(1)
+            } else {
+                Text(verbatim: model.name(of: number) ?? (state.devices.count > 1 && calls.connected ? calls.phoneName : " "))
+                    .font(Theme.Font.label).foregroundStyle(.secondary).lineLimit(1)
+            }
         }
     }
 

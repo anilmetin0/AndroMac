@@ -128,6 +128,37 @@ public enum CallBook {
         return numbers.contains { $0.filter(\.isNumber).contains(digits) }
     }
 
+    /// Somebody a typed name or part of a number may mean, with the one number it would go to.
+    public struct Suggestion: Equatable, Identifiable, Sendable {
+        public let name: String
+        public let number: Number
+        public var id: String { "\(name) \(number.number)" }
+    }
+
+    /// Names with a word that starts as typed come first. A number a contact holds twice, with and
+    /// without the country code, comes once.
+    public static func suggestions(_ typed: String, in contacts: [Contact], limit: Int = 6) -> [Suggestion] {
+        let query = typed.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return [] }
+        var first: [Suggestion] = [], rest: [Suggestion] = [], seen = Set<String>()
+        for contact in contacts where matches(query, name: contact.name, numbers: contact.numbers.map(\.number)) {
+            let named = contact.name.localizedStandardContains(query), starts = named && startsWord(query, in: contact.name)
+            for number in contact.numbers where named || matches(query, name: nil, numbers: [number.number]) {
+                guard seen.insert("\(contact.name) \(key(number.number) ?? number.number)").inserted else { continue }
+                if starts { first.append(Suggestion(name: contact.name, number: number)) } else { rest.append(Suggestion(name: contact.name, number: number)) }
+            }
+            if first.count >= limit { break }
+        }
+        return Array((first + rest).prefix(limit))
+    }
+
+    private static func startsWord(_ query: String, in name: String) -> Bool {
+        name.indices.contains { at in
+            (at == name.startIndex || name[name.index(before: at)] == " ")
+                && name[at...].range(of: query, options: [.anchored, .caseInsensitive, .diacriticInsensitive], locale: .current) != nil
+        }
+    }
+
     private static func name(_ value: Any?) -> String? {
         SMS.text(value, 64).map(SMS.oneLine).flatMap { $0.isEmpty ? nil : $0 }
     }

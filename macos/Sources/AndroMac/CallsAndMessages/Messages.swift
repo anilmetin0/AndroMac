@@ -199,6 +199,14 @@ final class Messages: ObservableObject {
         composingNew = true
     }
 
+    /// The contact picked for a new message: the conversation there already is, else its number.
+    func address(to number: String) {
+        // A text already typed goes along; `send` finds the conversation.
+        guard draft.text.isEmpty, let known = threads.first(where: { SMS.sameNumber($0.address, number) }) else { return newNumber = number }
+        newNumber = ""
+        select(known.id)
+    }
+
     var selectedThread: SMS.Thread? {
         guard let selection else { return nil }
         return threads.first { $0.id == selection }
@@ -419,6 +427,7 @@ final class Messages: ObservableObject {
             messagesArrived(SMS.Messages(thread: thread, state: .ok, messages: DemoMode.smsMessages(thread)), from: deviceID)
         } else {
             threadsArrived(SMS.Threads(state: .ok, threads: DemoMode.smsThreads), from: deviceID)
+            if let typed = DemoMode.typed { startNew(); newNumber = typed }
             if selection == nil, !composingNew, let first = threads.first { select(first.id) }
         }
     }
@@ -437,13 +446,14 @@ final class Messages: ObservableObject {
 /// left, the open one on the right. The texts are held only while the page is on screen.
 struct MessagesView: View {
 
+    let query: String
     @ObservedObject private var model = Messages.shared
 
     var body: some View {
         HSplitView {
             threadList
             detail
-                .frame(minWidth: 340, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
                 .background(.background)
         }
         .navigationTitle(title)
@@ -473,8 +483,11 @@ struct MessagesView: View {
     }
 
     private var threadList: some View {
-        List(selection: Binding(get: { model.selection }, set: { model.select($0) })) {
-            ForEach(model.threads) { thread in
+        let shown = query.isEmpty ? model.threads : model.threads.filter {
+            CallBook.matches(query, name: $0.title, numbers: [$0.address]) || $0.snippet.localizedStandardContains(query)
+        }
+        return List(selection: Binding(get: { model.selection }, set: { model.select($0) })) {
+            ForEach(shown) { thread in
                 // The list's own selection, as Messages marks the open conversation; a glass card
                 // under it put a second highlight inside the first.
                 ThreadRow(thread: thread)
@@ -487,8 +500,8 @@ struct MessagesView: View {
         .overlay {
             if model.phase == .loading { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
         }
-        .emptyState(model.phase == .ready && model.threads.isEmpty, symbol: "message",
-                    message: String(localized: "No messages"))
+        .emptyState(model.phase == .ready && shown.isEmpty, symbol: "message",
+                    message: query.isEmpty ? String(localized: "No messages") : String(localized: "No results"))
         .softScrollEdges()
         .frame(minWidth: 220, idealWidth: 270, maxWidth: 360, maxHeight: .infinity)
     }
@@ -566,14 +579,33 @@ private struct ThreadRow: View {
 private struct ConversationView: View {
 
     @ObservedObject private var model = Messages.shared
+    @ObservedObject private var book = PhoneCalls.shared
     @FocusState private var numberFocused: Bool
+    @State private var marked = 0
+    /// The number a new message was settled on, and how often: each time the keyboard goes on to the text.
+    @State private var addressed = (number: "", times: 0)
+
+    /// Nobody more to suggest once the number is somebody's.
+    private var found: [CallBook.Suggestion] {
+        model.composingNew && book.name(of: model.newNumber) == nil ? CallBook.suggestions(model.newNumber, in: book.contacts) : []
+    }
+
+    private func pick(_ person: CallBook.Suggestion) {
+        model.address(to: person.number.number)
+        settle()
+    }
+
+    private func settle() { addressed = (model.newNumber, addressed.times + 1) }
 
     var body: some View {
+        let found = found
         let bubbles = model.bubbles
         let sender = model.selectedThread?.title ?? model.address
         VStack(spacing: 0) {
             if model.composingNew {
-                to
+                to(found)
+                    .onAppear { book.open() }
+                    .onDisappear { book.close() }
                 Divider()
             }
             ScrollViewReader { proxy in
@@ -599,21 +631,43 @@ private struct ConversationView: View {
             }
             .overlay {
                 if model.conversationLoading && bubbles.isEmpty { ProgressView().accessibilityLabel(Text("Messages")).controlSize(.small) }
+                if model.composingNew, found.isEmpty, model.newNumber.contains(where: \.isLetter) { nobody }
+            }
+            .overlay(alignment: .top) {
+                if !found.isEmpty { ContactSuggestions(found: found, marked: marked, pick: pick) }
             }
             Divider()
-            Composer(model: model, draft: model.draft)
+            Composer(model: model, draft: model.draft, times: addressed.times,
+                     ready: !model.composingNew || !model.newNumber.isEmpty && model.newNumber == addressed.number)
         }
         .onAppear { if model.composingNew { numberFocused = true } }
         .onChange(of: model.composingNew) { _, new in if new { numberFocused = true } }
     }
 
-    private var to: some View {
+    /// Why a typed name finds no one.
+    @ViewBuilder
+    private var nobody: some View {
+        switch book.contactsPhase {
+        case .ready: EmptyState(symbol: "person.crop.circle", message: String(localized: "No results"))
+        case .off: EmptyState(symbol: "person.crop.circle", message: String(localized: "On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts"))
+        case .noPermission: EmptyState(symbol: "lock", message: String(localized: "On your phone, open AndroMac → Settings → Calls and allow access"))
+        case .disconnected, .unsupported, .loading: EmptyView()
+        }
+    }
+
+    private func to(_ found: [CallBook.Suggestion]) -> some View {
         HStack(spacing: Theme.Space.small) {
             Text("To:").foregroundStyle(.secondary)
-            TextField("Phone number", text: $model.newNumber)
+            TextField("Name or number", text: $model.newNumber)
                 .textFieldStyle(.plain)
                 .focused($numberFocused)
+                .marksSuggestions(found, $marked)
+                .onSubmit { if found.indices.contains(marked) { pick(found[marked]) } else if model.canReply { settle() } }
+                .onChange(of: model.newNumber) { marked = 0 }
                 .accessibilityLabel("To")
+            if let name = book.name(of: model.newNumber) {
+                Text(verbatim: name).foregroundStyle(.secondary).lineLimit(1)
+            }
         }
         .font(Theme.Font.body)
         .padding(.horizontal, Theme.inset)
@@ -656,6 +710,9 @@ private struct Composer: View {
 
     @ObservedObject var model: Messages
     @ObservedObject var draft: Messages.Draft
+    /// `ConversationView.addressed`; not ready while the address still has the keyboard.
+    let times: Int
+    let ready: Bool
     @State private var composeHeight: CGFloat = ComposeField.minHeight
 
     @ViewBuilder
@@ -671,7 +728,7 @@ private struct Composer: View {
             HStack(alignment: .bottom, spacing: Theme.Space.small) {
                 ComposeField(text: $draft.text, height: $composeHeight,
                              placeholder: String(localized: "Text message"),
-                             focusKey: "\(model.selection ?? -1)", focusNow: !model.composingNew,
+                             focusKey: "\(model.selection ?? -1) \(times)", focusNow: ready,
                              submit: model.send)
                     .frame(height: composeHeight)
                     .padding(.horizontal, Theme.Space.small)

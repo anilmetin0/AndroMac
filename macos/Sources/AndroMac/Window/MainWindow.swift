@@ -80,6 +80,7 @@ struct MainWindow: View {
         var searchPrompt: LocalizedStringKey? {
             switch self {
             case .calls: return "Search name or number"
+            case .messages: return "Search messages"
             case .notifications: return "Search app, title or text"
             case .clipboard: return "Search clipboard history"
             case .files: return "Search files"
@@ -177,7 +178,7 @@ struct MainWindow: View {
             Group {
                 if state.requestedTab == .messages {
                     // Names its own title: the open conversation, with the number or phone under it.
-                    MessagesView().modifier(PageSwipe(state: state))
+                    MessagesView(query: query).modifier(PageSwipe(state: state))
                 } else {
                     Filling { content }
                         .modifier(PageArrival())
@@ -306,8 +307,11 @@ struct MainWindow: View {
     static let sidebarMax: CGFloat = 240
     /// A page's settings beside its list: the inspector's ideal width, and what the list keeps.
     static let inspectorWidth: CGFloat = 320
-    static let listMinWidth: CGFloat = 420
-    static let widthWithSettings = sidebarMax + listMinWidth + inspectorWidth
+    /// The Calls page keeps its keypad at this width.
+    static let listMinWidth: CGFloat = 500
+    @MainActor static var widthWithSettings: CGFloat {
+        min(sidebarMax + listMinWidth + inspectorWidth, NSScreen.main?.visibleFrame.width ?? .infinity)
+    }
 
     /// The whole sidebar fits at the default sidebar icon size, so it never needs to scroll; a
     /// sidebar that scrolls moves its rows under the title bar when a click scrolls one into view.
@@ -420,7 +424,7 @@ struct MainWindow: View {
         switch state.requestedTab {
         case .phone: PhonePage()
         case .calls: CallsPage(query: query)
-        case .messages: MessagesView()
+        case .messages: MessagesView(query: query)
         case .notifications: HistoryList(query: $query, app: $historyApp)
         case .clipboard: ClipboardList(query: query)
         case .files: FileList(query: query)

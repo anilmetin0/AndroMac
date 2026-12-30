@@ -50,12 +50,15 @@ struct FeatureArt: View {
         private func mix(_ from: Double, _ to: Double, _ part: Double) -> Double { from + (to - from) * part }
 
         var body: some View {
-            Canvas { context, _ in
+            // Smaller where there is less room: at a fixed width it pushed the settings beside a list out of their column.
+            Canvas { context, size in
                 var context = context
-                context.scaleBy(x: 1.25, y: 1.25)
+                context.scaleBy(x: size.width / 249.6, y: size.width / 249.6)
                 draw(context)
             }
-            .frame(width: 312, height: 105)
+            .aspectRatio(312 / 105, contentMode: .fit)
+            .frame(maxWidth: 312)
+            .fixedSize(horizontal: false, vertical: true)
         }
 
         private func draw(_ context: GraphicsContext) {

@@ -60,6 +60,18 @@ struct CallBookTests {
         #expect(CallBook.key("12") == nil)
     }
 
+    @Test func suggestsWhomATypedNameMeans() {
+        let people = [CallBook.Contact(id: 0, name: "Bardakçı", starred: false, numbers: [.init(number: "111 22 33", label: nil)]),
+                      .init(id: 1, name: "Can Arda", starred: false, numbers: [.init(number: "+90 555 111 22 33", label: "Cep"),
+                                                                              .init(number: "0555 111 22 33", label: nil),
+                                                                              .init(number: "0212 555 01 20", label: "İş")])]
+        // The word that starts so before the one that only holds it; the number written twice once.
+        #expect(CallBook.suggestions("arda", in: people).map(\.number.number) == ["+90 555 111 22 33", "0212 555 01 20", "111 22 33"])
+        #expect(CallBook.suggestions("0212", in: people).map(\.name) == ["Can Arda"])
+        #expect(CallBook.suggestions("arda", in: people, limit: 1).count == 1)
+        #expect(CallBook.suggestions(" ", in: people).isEmpty)
+    }
+
     @Test func searchesNamesAndDigits() {
         #expect(CallBook.matches("den", name: "Deniz", numbers: []))
         #expect(CallBook.matches("555 11", name: nil, numbers: ["+90 (555) 111 22 33"]))

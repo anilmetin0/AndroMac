@@ -24,6 +24,8 @@ sürümler bunun yerine commit'lerini listeler.
 - Telefon pencereleri Durdur deyince görüntü sabitken de hemen kapanıyor.
 - Pano kapalıyken telefonda kopyalanan hiçbir şey artık Mac'e geçmiyor. Telefonun sesi Mac'te çalarken ya da uygulamaları ekran kapalıyken açıkken geçebiliyordu.
 - Telefondan başlattığın aramada Mac'teki kart telefonun adını değil, aradığın numarayı gösteriyor.
+- Yeni mesajda ya da tuş takımında ad yazınca kişilerin çıkıyor, ada ya da numaraya göre. Mac'ten başlattığın aramada kişinin adı hemen görünüyor, Mesajlar'da da arama var.
+- Aramalar, Bildirimler, Pano ve Dosyalar sayfalarının yanındaki ayarlar artık pencerenin kenarından taşmıyor.
 - Bir bildirim hangi düğmeye dokunacağını söylüyorsa Mac'te o düğme çıkıyor, arama kaydını özetleyen düğme gibi.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.

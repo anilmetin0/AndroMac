@@ -101,7 +101,13 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
     @Published private var contact: (name: String, pkg: String, at: Date)?
     /// The phone's notification may come just before the ring; an older one was another call's.
     private func forgetOldContact() { if let at = contact?.at, Date().timeIntervalSince(at) > 10 { contact = nil } }
-    var who: String { contact?.name ?? (caller.isEmpty ? phoneName : caller) }
+    /// Whose number was dialled here, until the phone's own notification brings the name.
+    private var dialled: (number: String, name: String)?
+    var who: String {
+        if let contact { return contact.name }
+        if let dialled, dialled.number == caller { return dialled.name }
+        return caller.isEmpty ? phoneName : caller
+    }
     @Published private(set) var error: String?
     /// The number of a `tel:` link, until the keypad takes it over.
     @Published var linkedNumber: String?
@@ -471,6 +477,7 @@ final class BluetoothCalls: NSObject, ObservableObject, IOBluetoothHandsFreeDevi
             ending?.cancel()
             error = nil
             audio.useMac()
+            dialled = PhoneCalls.shared.name(of: number).map { (number, $0) }
             caller = number
             contact = nil
             device?.dialNumber(number)
@@ -700,6 +707,14 @@ struct BluetoothCallSettings: View {
 
     private var on: Bool { enabled || DemoMode.isOn }
 
+    /// What `CallVoice.bring` still waits for.
+    private var soundNote: LocalizedStringKey? {
+        if BluetoothCalls.carriesSound { return nil }
+        if !CallVoice.available { return "The sound of a call stays on the phone" }
+        guard let phone = state.focusedDevice, Store.shared.phoneCodecs[phone.id] == nil else { return nil }
+        return "To hear calls on this Mac, open the phone’s screen here once"
+    }
+
     /// Sections for a grouped `Form`: beside the Calls page, and the calls page of the welcome window.
     var body: some View {
         Section {
@@ -731,7 +746,7 @@ struct BluetoothCallSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
-            if on { Text("On macOS 26 and later the sound of a call stays on the phone").formNote() }
+            if on, let soundNote { Text(soundNote).formNote() }
         }
         // Listing paired devices raises the Bluetooth prompt, so it runs only once that is answered.
         .task(id: permissions.bluetooth) {

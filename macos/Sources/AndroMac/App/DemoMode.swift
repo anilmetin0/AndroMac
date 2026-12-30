@@ -25,6 +25,8 @@ enum DemoMode {
     static let swiped = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_SWIPED"] == "1"
     /// ANDROMAC_DEMO_POINTED=1 shows every notification card as it is under the pointer.
     static let pointed = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_POINTED"] == "1"
+    /// ANDROMAC_DEMO_TYPED: a name or number in a new message's address, or on the keypad.
+    static let typed = isOn ? ProcessInfo.processInfo.environment["ANDROMAC_DEMO_TYPED"] : nil
     static let panelOpen = isOn && ProcessInfo.processInfo.environment["ANDROMAC_DEMO_PANEL"] == "open"
 
     @MainActor
@@ -242,7 +244,9 @@ enum DemoMode {
         case "appNotifications": state.requestedTab = .appNotifications
         case let tab? where tab.hasPrefix("appNotification:"): state.requestedTab = .appNotification(String(tab.dropFirst(16)))
         case "messages": state.requestedTab = .messages
-        case "calls": state.requestedTab = .calls
+        case "calls":
+            state.requestedTab = .calls
+            BluetoothCalls.shared.linkedNumber = typed
         case "phone": state.requestedTab = .phone
         default: break
         }
@@ -493,7 +497,8 @@ enum DemoMode {
         } else if let path = env["ANDROMAC_DEMO_SHARE"] {
             ShareFilesView(urls: [URL(fileURLWithPath: path)]) {}
         } else if env["ANDROMAC_DEMO_SETTINGS"] != nil || env["ANDROMAC_DEMO_TAB"] != nil || env["ANDROMAC_DEMO_REOPEN"] != nil {
-            MainWindow().frame(width: 900, height: 640)
+            // ANDROMAC_DEMO_WIDTH: the window as narrow or as wide as somebody may drag it.
+            MainWindow().frame(width: Double(env["ANDROMAC_DEMO_WIDTH"] ?? "") ?? 900, height: 640)
         } else {
             MenuPanel().frame(width: MenuPanel.width(wide: UserDefaults.standard.bool(forKey: PanelLayoutPicker.key)))
         }

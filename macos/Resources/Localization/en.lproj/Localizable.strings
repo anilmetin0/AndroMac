@@ -160,8 +160,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"Clipboard" = "Clipboard";
 "clipboard" = "clipboard";
+"Clipboard" = "Clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -188,8 +188,8 @@
 "Control Phone Music" = "Control Phone Music";
 "Control this Mac" = "Control this Mac";
 "Copied" = "Copied";
-"copy" = "copy";
 "Copy" = "Copy";
+"copy" = "copy";
 "Copy %@" = "Copy %@";
 "Copy address" = "Copy address";
 "Copy code" = "Copy code";
@@ -277,8 +277,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"full" = "full";
 "Full" = "Full";
+"full" = "full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -339,8 +339,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"last seen %@" = "last seen %@";
 "Last seen %@" = "Last seen %@";
+"last seen %@" = "last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -384,8 +384,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"Mute" = "Mute";
 "mute" = "mute";
+"Mute" = "Mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -395,6 +395,7 @@
 "Mute until tomorrow at 8 AM" = "Mute until tomorrow at 8 AM";
 "Mute until turned off" = "Mute until turned off";
 "Muted" = "Muted";
+"Name or number" = "Name or number";
 "Navy" = "Navy";
 "Navy follows the icon style chosen in macOS." = "Navy follows the icon style chosen in macOS.";
 "Network" = "Network";
@@ -455,14 +456,12 @@
 "Notifications, files, calls and apps from your phone, on your Mac" = "Notifications, files, calls and apps from your phone, on your Mac";
 "now" = "now";
 "Now tap Pair on the phone." = "Now tap Pair on the phone.";
-"Number" = "Number";
 "Off" = "Off";
 "Offline" = "Offline";
 "OK" = "OK";
 "On" = "On";
 "On at this Mac: %@" = "On at this Mac: %@";
 "On GitHub, with a report that holds no personal data" = "On GitHub, with a report that holds no personal data";
-"On macOS 26 and later the sound of a call stays on the phone" = "On macOS 26 and later the sound of a call stays on the phone";
 "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home." = "On mobile data or another Wi-Fi. After turning it on, let the phone connect once at home.";
 "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling." = "On the phone, AndroMac must not be selected under Tailscale → App-based split tunneling.";
 "On the phone, open AndroMac and tap Mac at the bottom." = "On the phone, open AndroMac and tap Mac at the bottom.";
@@ -546,7 +545,6 @@
 "Phone Music" = "Phone Music";
 "Phone not connected" = "Phone not connected";
 "Phone notifications are off on this Mac." = "Phone notifications are off on this Mac.";
-"Phone number" = "Phone number";
 "Phone number links" = "Phone number links";
 "Phone output" = "Phone output";
 "Phone Ringer" = "Phone Ringer";
@@ -636,6 +634,7 @@
 "Search apps" = "Search apps";
 "Search clipboard history" = "Search clipboard history";
 "Search files" = "Search files";
+"Search messages" = "Search messages";
 "Search name or number" = "Search name or number";
 "Security update" = "Security update";
 "See all changes" = "See all changes";
@@ -668,6 +667,7 @@
 "Setup guide" = "Setup guide";
 "share" = "share";
 "Share Do Not Disturb" = "Share Do Not Disturb";
+"Shared settings" = "Shared settings";
 "Shizuku keeps an unencrypted debugging connection open on your phone, and somebody on the same Wi-Fi could get in through it. Stop Shizuku for now. To use both, turn off TCP mode in Shizuku’s settings and restart the phone." = "Shizuku keeps an unencrypted debugging connection open on your phone, and somebody on the same Wi-Fi could get in through it. Stop Shizuku for now. To use both, turn off TCP mode in Shizuku’s settings and restart the phone.";
 "Shortcuts" = "Shortcuts";
 "Show all from %@" = "Show all from %@";
@@ -775,6 +775,7 @@
 "The phone’s sound" = "The phone’s sound";
 "The report could not be saved." = "The report could not be saved.";
 "The send queue is full. Wait for the current files to finish, then try again." = "The send queue is full. Wait for the current files to finish, then try again.";
+"The sound of a call stays on the phone" = "The sound of a call stays on the phone";
 "The text or link to send, exactly as it should be pasted" = "The text or link to send, exactly as it should be pasted";
 "The trackpad and keyboard do not work until macOS allows this" = "The trackpad and keyboard do not work until macOS allows this";
 "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
@@ -801,6 +802,7 @@
 "Timers, routes, deliveries and music appear in the menu bar by themselves" = "Timers, routes, deliveries and music appear in the menu bar by themselves";
 "Title, text, picture and buttons" = "Title, text, picture and buttons";
 "To" = "To";
+"To hear calls on this Mac, open the phone’s screen here once" = "To hear calls on this Mac, open the phone’s screen here once";
 "To skip confirmation, allow AndroMac to display over other apps on the phone." = "To skip confirmation, allow AndroMac to display over other apps on the phone.";
 "To:" = "To:";
 "Today" = "Today";
@@ -851,7 +853,6 @@
 "Use Downloads" = "Use Downloads";
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
-"Use shared settings" = "Use shared settings";
 "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate." = "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate.";
 "Use the QR code" = "Use the QR code";
 "Use them with your mouse and keyboard, several side by side." = "Use them with your mouse and keyboard, several side by side.";

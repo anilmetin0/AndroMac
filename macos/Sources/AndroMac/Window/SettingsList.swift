@@ -249,7 +249,7 @@ struct SettingsList: View {
                 HStack {
                     SettingLabel(symbol: "app.badge", title: String(localized: "App notifications"),
                                  detail: String(localized: "Which apps, and how much of each"))
-                    Spacer(minLength: 0)
+                    Spacer(minLength: Theme.Space.small)
                     Image(systemName: "chevron.right").font(Theme.Font.label.weight(.semibold)).foregroundStyle(.tertiary)
                 }
                 .contentShape(Rectangle())
@@ -482,7 +482,7 @@ struct SettingsList: View {
                         }
                 }
             } footer: {
-                if Store.shared.pairedDevices.count > 1 { Text("While several phones are paired, the main switches are not synced.") }
+                if Store.shared.pairedDevices.count > 1 { Text("While several phones are paired, the main switches are not synced.").formNote() }
             }
         }
 
@@ -1086,7 +1086,7 @@ private struct PhoneAlerts: View {
 
     var body: some View {
         Picker(selection: $mode) {
-            Text("Use shared settings").tag("default")
+            Text("Shared settings").tag("default")
             Text("Silent banners").tag("silent")
             Text("History only").tag("history")
             Text("Off").tag("off")

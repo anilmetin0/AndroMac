@@ -314,7 +314,7 @@
 "Not sent" = "Gönderilmedi";
 "Open" = "Aç";
 "Phone not connected" = "Telefon bağlı değil";
-"Phone number" = "Telefon numarası";
+"Name or number" = "Ad ya da numara";
 "Sending…" = "Gönderiliyor…";
 "Text message" = "SMS";
 "To" = "Kime";
@@ -461,7 +461,7 @@
 "Mute until 6 PM" = "Bu akşam 18.00’e kadar";
 "Mute until tomorrow at 8 AM" = "Yarın 08.00’e kadar";
 "Mute until turned off" = "Kapatana kadar";
-"Use shared settings" = "Ortak ayarları kullan";
+"Shared settings" = "Ortak ayarlar";
 "Silent banners" = "Sessiz afişler";
 "History only" = "Yalnızca geçmiş";
 "Quality" = "Kalite";
@@ -728,7 +728,6 @@
 "No contacts" = "Kişi yok";
 "No recent calls" = "Son arama yok";
 "No results" = "Sonuç yok";
-"Number" = "Numara";
 "On your phone, open AndroMac → Settings → Calls and allow access" = "Telefonda AndroMac → Ayarlar → Aramalar’ı açıp izin ver";
 "On your phone, open AndroMac → Settings → Calls and turn on Recent calls and contacts" = "Telefonda AndroMac → Ayarlar → Aramalar’ı aç, Son aramalar ve kişiler’i etkinleştir";
 "Open calls" = "Aramaları aç";
@@ -736,6 +735,7 @@
 "Private number" = "Gizli numara";
 "Recents" = "Son aramalar";
 "Search name or number" = "Ad ya da numara ara";
+"Search messages" = "Mesajlarda ara";
 "Set up calls…" = "Aramaları ayarla…";
 "This phone’s version of AndroMac does not share this list" = "Telefondaki AndroMac sürümü bu listeyi paylaşmıyor";
 
@@ -998,7 +998,8 @@
 /* Mac App Store edition */
 "During a call, choose the phone, its speaker or your headphones here, and mute yourself" = "Arama sırasında telefonu, hoparlörünü ya da kulaklığını buradan seç, mikrofonunu buradan kapat";
 "Headphones" = "Kulaklık";
-"On macOS 26 and later the sound of a call stays on the phone" = "macOS 26 ve sonrasında arama sesi telefonda kalır";
+"The sound of a call stays on the phone" = "Arama sesi telefonda kalır";
+"To hear calls on this Mac, open the phone’s screen here once" = "Aramaları bu Mac’ten duymak için telefonun ekranını burada bir kez aç";
 "Speaker" = "Hoparlör";
 "Speaker and mute" = "Hoparlör ve sessiz";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "Bu Mac telefonun hata ayıklama bağlantısına ulaşamadı. Telefonun ekranını burada bir kez aç, sonra yeniden dene.";
