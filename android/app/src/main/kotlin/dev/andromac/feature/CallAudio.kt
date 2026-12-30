@@ -8,6 +8,7 @@ package dev.andromac.feature
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.media.AudioManager
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -93,8 +94,35 @@ class CallAudio : InCallService() {
 
         /** Without a route or `muted` the Mac asks how things are, after changing the permission. */
         fun control(context: Context, msg: JSONObject) {
+            if (msg.has("mac")) return onMac(context, msg.optString("mac"))
             if (!msg.has("route") && !msg.has("muted")) return report(context)
             active?.let { it.mainExecutor.execute { it.control(msg) } }
+        }
+
+        /** While the call is on the Mac: the phone's own call volume, and whether the user is muted there. */
+        private var lent: Pair<Int, Boolean>? = null
+
+        private fun onMac(context: Context, how: String) {
+            if (how == "off") return takeBack(context)
+            val audio = context.getSystemService(AudioManager::class.java)
+            val volume = lent?.first ?: audio.getStreamVolume(AudioManager.STREAM_VOICE_CALL)
+            // Muted on the phone, which the Mac may not know: whoever is muted stays so there, until they press it.
+            val silenced = lent == null && audio.isMicrophoneMute
+            lent = volume to (silenced || how == "muted")
+            if (silenced) Link.send(JSONObject().put("t", Protocol.T_CALL_AUDIO).put("mac", "muted"))
+        }
+
+        /**
+         * The program that carries the sound gives the microphone and the volume back itself (CallLine.java),
+         * but Android ends it together with adb, when the Wi-Fi goes for one. This does the same once more.
+         */
+        fun takeBack(context: Context) {
+            val (volume, muted) = lent ?: return
+            lent = null
+            val audio = context.getSystemService(AudioManager::class.java)
+            audio.isMicrophoneMute = muted && audio.mode == AudioManager.MODE_IN_CALL
+            val call = AudioManager.STREAM_VOICE_CALL
+            if (audio.getStreamVolume(call) == audio.getStreamMinVolume(call)) audio.setStreamVolume(call, volume, 0)
         }
     }
 }

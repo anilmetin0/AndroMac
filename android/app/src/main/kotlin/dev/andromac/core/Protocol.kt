@@ -134,7 +134,7 @@ object Protocol {
             JSONArray(
                 listOfNotNull(
                     "battery", "clipboard", "notification", "find_phone", "media", "file", "system",
-                    "debugging", "bt_pair", "sms".takeUnless { play }, "calls".takeUnless { play }, "apps", "live", "disconnect", "report",
+                    "debugging", "bt_pair", "sms".takeUnless { play }, "calls".takeUnless { play }, "apps", "live", "disconnect", "report", "adb_plain",
                 )
             ),
         )
@@ -616,6 +616,11 @@ object Protocol {
 
     /** One place a call can be heard. [name] only for headphones: the Mac names the phone's own itself. */
     class CallRoute(val id: String, val name: String? = null, val on: Boolean = false)
+
+    /** Whether adb takes connections in the open here. Android 10 has no other wireless adb. [ports]: what adb's two properties for it say, null when they could not be read. */
+    fun plainAdb(sdk: Int, ports: String?): Boolean = sdk < 30 || ports == null || ports.lines().any { (it.trim().toIntOrNull() ?: 0) > 0 }
+
+    fun adbProof(proof: String, plain: Boolean) = JSONObject().put("t", T_ADB_PROOF).put("proof", proof).put("plain", plain)
 
     /** Without [routes] no call is under way. [allowed]: the user has let the Mac change them. */
     fun callAudio(allowed: Boolean, routes: List<CallRoute>, muted: Boolean) = JSONObject().put("t", T_CALL_AUDIO).put("allowed", allowed).apply {

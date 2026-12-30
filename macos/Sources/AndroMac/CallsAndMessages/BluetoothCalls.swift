@@ -1029,11 +1029,13 @@ struct CallSoundControls: View {
                     }
                 }
                 if CallVoice.available, let phone = state.devices.first(where: { $0.id == peer }), !phone.remote {
-                    CallVoiceButton(phone: phone, island: island, short: true)
+                    CallVoiceButton(phone: phone, island: island, short: !sound.routes.isEmpty)
                 }
-                CallControl(symbol: muted ? "mic.slash.fill" : "mic.fill", title: Text("Mute"), on: muted,
-                            help: Text(muted ? "Unmute microphone" : "Mute microphone"), island: island) {
-                    if here { voice.toggleMute() } else { send("muted", !muted) }
+                if here || !sound.routes.isEmpty {
+                    CallControl(symbol: muted ? "mic.slash.fill" : "mic.fill", title: Text("Mute"), on: muted,
+                                help: Text(muted ? "Unmute microphone" : "Mute microphone"), island: island) {
+                        if here { voice.toggleMute() } else { send("muted", !muted) }
+                    }
                 }
             }
             CallVoiceNote()

@@ -30,6 +30,8 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- "Find phone": vibration alongside the alarm sound (FindPhone.kt) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- A call's microphone and volume, given back when the Mac that carried its sound is lost (CallAudio). No dialog. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Half a second per notification with the screen off, so it leaves before the phone sleeps again. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Bluetooth calls: bond with the Mac when it asks (BluetoothPair). No scan, no location. -->

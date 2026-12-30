@@ -278,7 +278,7 @@ ignored silently for forward compatibility. Unknown fields are ignored too.
 ```json
 {"t":"hello","name":"Pixel 11","platform":"android","proto":3,
  "caps":["battery","clipboard","notification","find_phone","media","file","system","debugging",
-         "bt_pair","sms","apps","live","disconnect","report"]}
+         "bt_pair","sms","apps","live","disconnect","report","adb_plain"]}
 ```
 
 Both sides add `"app":"1.12.0"`, the AndroMac release they run. When the two differ, each app
@@ -628,14 +628,19 @@ macOS asks when it sees a package whose icon is not in its on-disk cache. It ask
 session and never again once the icon has been written to disk. If the phone does not
 answer, it may be asked again in the next session.
 
-### `adb_proof`, macOS → Android
+### `adb_proof`, both ways
 ```json
 {"t":"adb_proof","proof":"<64 hex digits, new each time>"}
+{"t":"adb_proof","proof":"<the same>","plain":false}
 ```
 Before macOS opens the phone's screen over wireless adb it makes sure that adb has reached this phone: adb
 encrypts the connection but accepts any device at the address. The phone prints the last proof in
 `dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only to adb and the system.
-macOS opens nothing if it does not read the same value there. There is no answer over the session.
+macOS opens nothing if it does not read the same value there. A phone with `adb_plain` in its `caps` also answers over the
+session, and macOS waits for that: `plain` is true while adb takes unencrypted connections on any port (`adb tcpip`), which
+somebody in between could hide in what adb itself prints. The phone's screen then opens with a warning. A call's sound never
+goes there, not even over an encrypted connection beside it: adb accepts any certificate, so it could be led to the open port.
+For a call macOS therefore ends `adb tcpip` first (`adb usb`) when Wireless debugging is on and Shizuku is not running, and asks the phone again.
 
 ### `apps_request`, macOS → Android, and `launcher_apps`, Android → macOS
 ```json
@@ -655,12 +660,16 @@ apps goes through scrcpy on a virtual display, not through this protocol.
  "routes":[{"id":"phone"},{"id":"speaker","on":true},{"id":"bluetooth0","name":"Buds"}]}
 {"t":"call_audio","route":"phone"}
 {"t":"call_audio","muted":true}
+{"t":"call_audio","mac":"on"}
 {"t":"call_audio"}
 ```
 The phone (Android 12 and later) says where its call is heard, on every change and when a session starts; without a call it
 leaves `routes` and `muted` out. `allowed` is Android's `MANAGE_ONGOING_CALLS`, which has no dialog: the Mac
 sets the app op over adb when the user asks for it, then sends the empty form to hear how things are. A route the
-phone does not have is ignored. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
+phone does not have is ignored. `mac` says that the call's sound is on the Mac (`on`, or `muted` when the user is), and `off` that it
+no longer is. The program that carries the sound gives the phone's microphone and volume back itself; when it was ended with
+adb, the phone does so at `off` or when the session ends. To the first `on` a phone on which the user is muted answers with
+`"mac":"muted"`, and the Mac starts muted. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
 
 ### `report`, both ways
 ```json
@@ -1057,8 +1066,8 @@ files onto the Mac panel are the only entry points.
 Sharing plain text from the Android share sheet sends a `clipboard` message instead of a file.
 
 `hello.caps` from the phone in this version:
-`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","calls","apps","live","disconnect","report"]`.
-The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `calls`, `apps`, `live` or `report`: those describe what a phone can be asked
+`["battery","clipboard","notification","find_phone","media","file","system","debugging","bt_pair","sms","calls","apps","live","disconnect","report","adb_plain"]`.
+The Mac sends its own list, which adds `mac_control` and has no `system`, `debugging`, `bt_pair`, `sms`, `calls`, `apps`, `live`, `report` or `adb_plain`: those describe what a phone can be asked
 to do. If the other side does not advertise a capability, the matching UI element is hidden.
 
 ## 6. Energy contract

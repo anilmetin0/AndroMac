@@ -888,6 +888,7 @@
 "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable." = "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.";
 "Your phone’s battery is low" = "Your phone’s battery is low";
 "Your phone’s battery, and shortcuts to its pages" = "Your phone’s battery, and shortcuts to its pages";
+"Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings." = "Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings.";
 "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging." = "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging.";
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth.";
 "You’re all set" = "You’re all set";

@@ -1045,8 +1045,10 @@ struct LiveCard: View {
     }
 
     private var sound: CallSound? {
-        guard activity.call == .ongoing, let sound = state.devices.first(where: { $0.id == item.peer })?.callSound, !sound.routes.isEmpty else { return nil }
-        return sound
+        guard activity.call == .ongoing, let phone = state.devices.first(where: { $0.id == item.peer }) else { return nil }
+        if let sound = phone.callSound, !sound.routes.isEmpty { return sound }
+        // Without "Speaker and mute" the phone tells no routes, but a call of its own dialer can still come to this Mac.
+        return CallVoice.available && !phone.remote && activity.timer != nil ? CallSound([:]) : nil
     }
 
     private var inCall: Bool { activity.call == .ongoing && activity.timer != nil }

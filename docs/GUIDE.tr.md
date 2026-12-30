@@ -301,7 +301,8 @@ Aramayı Mac'ten duymak mikrofon izni ister. macOS 26 ve sonrasında sistem Blue
 uygulamalara vermiyor, bu yüzden **Bu Mac’te** sesi Wi-Fi üzerinden getirir: telefonda Android 13 veya üstü, aynı ağ ve
 [telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. Arama Mac'teyken telefonun kendi sesi
 kısılır, mikrofonu kapanır; düğmeye yeniden basınca ya da arama bitince ikisi de geri gelir. AndroMac hiçbir şey
-kaydetmez. Her telefon bu sesi vermez; o zaman arama telefonda sürer.
+kaydetmez. Her telefon bu sesi vermez; o zaman arama telefonda sürer. Shizuku'nun **TCP modu** şifresiz bir hata ayıklama
+bağlantısını açık tutarken de telefonda kalır; onu Shizuku'nun ayarlarından kapat.
 
 #### Hoparlör, kulaklık ve sessiz
 

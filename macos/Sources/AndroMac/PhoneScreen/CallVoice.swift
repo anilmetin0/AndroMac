@@ -52,15 +52,19 @@ final class CallVoice: ObservableObject {
             case .open(let to, let at, let warning):
                 (adb, serial) = (to, at)
                 self.warning = warning
+            case .unencrypted(shizuku: true):
+                return over(attempt, String(localized: "Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings."))
             case .unencrypted:
                 return over(attempt, String(localized: "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging."))
             case .none:
                 return over(attempt, String(localized: "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi."))
             }
             guard self.attempt == attempt, phase == .opening else { return over(attempt, nil) }
+            await tell(muted ? "muted" : "on")
             guard let line = await Line.open(adb: adb, serial: serial, muted: muted, heard: { [self] in
                 guard self.attempt == attempt, phase == .opening else { return }
                 phase = .on
+                Journal.note("calls: voice over Wi-Fi on")
             }, ended: { [self] status in
                 // 3: the call was already over.
                 over(attempt, status == 0 || status == 3 ? nil : String(localized: "The phone did not hand over the call’s sound. Continue the call on the phone."))
@@ -82,6 +86,19 @@ final class CallVoice: ObservableObject {
     func toggleMute() {
         muted.toggle()
         line?.mute(muted)
+        Task { await tell(muted ? "muted" : "on") }
+    }
+
+    /// The user had muted themselves on the phone before the call came here.
+    func wasMuted(on id: String) {
+        guard deviceID == id, busy else { return }
+        muted = true
+        line?.mute(true)
+    }
+
+    /// The phone takes its microphone and volume back by itself when this Mac is lost.
+    private func tell(_ how: String) async {
+        if let deviceID, busy { _ = await Server.shared.send(["t": "call_audio", "mac": how], to: deviceID) }
     }
 
     private func over(_ attempt: UUID, _ problem: String?) {
@@ -91,6 +108,7 @@ final class CallVoice: ObservableObject {
         warning = nil
         if let problem { Journal.note("calls: voice over Wi-Fi ended, \(phase): \(problem.prefix(40))") }
         line = nil
+        if let id = deviceID { Task { _ = await Server.shared.send(["t": "call_audio", "mac": "off"], to: id) } }
         (phase, deviceID, muted) = (.off, nil, false)
         ScreenMirror.shared.callLineClosed()
     }

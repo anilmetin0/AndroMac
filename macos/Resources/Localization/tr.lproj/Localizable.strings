@@ -1021,8 +1021,8 @@
 /* TODO translate */
 "The phone did not hand over the call’s sound. Continue the call on the phone." = "Telefon arama sesini vermedi. Görüşmeye telefonundan devam et.";
 "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi." = "Bu Mac’ten konuşmak için telefonda Kablosuz hata ayıklama’yı aç. İkisi de aynı Wi-Fi’da olmalı.";
-
-/* TODO translate */
+"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık. Aynı Wi-Fi’daki biri bu görüşmeye girebilir. Telefonu yeniden başlatınca kapanır.";
+"Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings." = "Shizuku, telefonunda şifresiz bir hata ayıklama bağlantısını açık tutuyor, bu yüzden arama telefonda kaldı. Shizuku’nun ayarlarından TCP modunu kapat.";
 "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging." = "Telefonunun hata ayıklama bağlantısı şifreli değil, bu yüzden arama telefonda kaldı. Telefonu yeniden başlat, sonra Kablosuz hata ayıklama’yı aç.";
 
 /* TODO translate */

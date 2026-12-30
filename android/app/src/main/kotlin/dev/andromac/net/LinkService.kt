@@ -675,6 +675,7 @@ class LinkService : Service() {
             FindPhone.stop(this)
             // Its Stop would reach nobody; the Mac says it again when it is back.
             MirrorNotice.show(this, "")
+            CallAudio.takeBack(this)
             // Nothing is resumed: temporary files go; files not started wait for the next session.
             FileTransfer.onSessionEnded(this)
             Link.detach()
@@ -741,7 +742,15 @@ class LinkService : Service() {
             Protocol.T_NOTIFICATION_DISMISS -> NotificationRelay.dismiss(msg.optString("id"))
             Protocol.T_ICON_REQUEST -> icons.sendIcon(msg.optString("pkg"))
             Protocol.T_APPS_REQUEST -> LauncherApps.send(this)
-            Protocol.T_ADB_PROOF -> adbProof = msg.optString("proof").takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+            Protocol.T_ADB_PROOF -> {
+                val proof = msg.optString("proof").takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+                adbProof = proof
+                if (proof == null) return
+                val ports = runCatching {
+                    ProcessBuilder("sh", "-c", "getprop service.adb.tcp.port; getprop persist.adb.tcp.port").start().inputStream.bufferedReader().use { it.readText() }
+                }.getOrNull()
+                Link.send(Protocol.adbProof(proof, Protocol.plainAdb(Build.VERSION.SDK_INT, ports)))
+            }
             Protocol.T_APP_MODE -> NotificationRelay.applyMode(
                 msg.optString("pkg"), msg.optInt("mode", -1),
             )

@@ -40,6 +40,9 @@ public class CallLine {
     /** The phone's call volume before it was turned down, then whether the user is muted: for `restore`, also after this program was killed. */
     private static final File STATE = new File("/data/local/tmp/andromac-call-state");
 
+    /** When the Mac last sent a frame. It sends 50 a second, muted too. */
+    private static volatile long heard;
+
     private static class Shell extends ContextWrapper {
         Shell(Context c) { super(c); }
         @Override public String getPackageName() { return "com.android.shell"; }
@@ -130,7 +133,16 @@ public class CallLine {
             AudioTrack track = toCaller(context, line);
             AudioRecord record = fromCaller(context);
             record.startRecording();
+            heard = System.nanoTime();
             int volume = takeOver(audio);
+            // A Mac that sleeps or left the network ends nothing: adb would notice only minutes later.
+            Thread watching = new Thread(() -> {
+                while (System.nanoTime() - heard < 5_000_000_000L) try { Thread.sleep(500); } catch (InterruptedException e) { break; }
+                restore(audio);
+                System.exit(1);
+            });
+            watching.setDaemon(true);
+            watching.start();
             Thread speaking = new Thread(() -> {
                 byte[] frame = new byte[1 + SOUND];
                 int muted = -1;
@@ -138,6 +150,7 @@ public class CallLine {
                     DataInputStream in = new DataInputStream(new BufferedInputStream(System.in, 1 << 16));
                     while (true) {
                         in.readFully(frame);
+                        heard = System.nanoTime();
                         if (frame[0] != muted) { muted = frame[0]; write(volume, muted == 1); }
                         // After a pause of the network the late sound is dropped, so that the delay does not stay.
                         if (in.available() > 10 * frame.length) continue;

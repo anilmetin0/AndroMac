@@ -1105,6 +1105,13 @@ actor Server {
         case "report":
             reports.removeValue(forKey: deviceID)?.resume(returning: (msg["text"] as? String).map { String($0.prefix(400_000)) })
 
+        case "adb_proof":
+            guard let proof = msg["proof"] as? String, let plain = msg["plain"] as? Bool else { break }
+            await MainActor.run { ScreenMirror.shared.phoneProved(deviceID, proof: proof, plain: plain) }
+
+        case "call_audio" where msg["mac"] as? String == "muted":
+            await MainActor.run { CallVoice.shared.wasMuted(on: deviceID) }
+
         case "call_audio":
             let sound = CallSound(msg)
             await MainActor.run {

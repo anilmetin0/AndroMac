@@ -26,6 +26,7 @@ final class ScreenMirror: ObservableObject {
     func stopAll() {}
     func stopAll(of deviceID: String) {}
     func phoneReported(deviceID: String, wirelessDebugging: Bool) {}
+    func phoneProved(_ deviceID: String, proof: String, plain: Bool) {}
 }
 
 /// A call's sound comes over adb.
@@ -38,6 +39,7 @@ final class CallVoice: ObservableObject {
     func isOn(_ id: String?) -> Bool { false }
     func toggle(on phone: AppState.DeviceState?) {}
     func toggleMute() {}
+    func wasMuted(on id: String) {}
     func stop() {}
 }
 
