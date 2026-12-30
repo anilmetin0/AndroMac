@@ -241,6 +241,11 @@ struct ScrcpyTests {
         #expect(Scrcpy.Quality(profile: .battery).fitted(to: 3, displayPixels: 1900).mbps == 2)
     }
 
+    /// scrcpy copies the phone's clipboard to the Mac unless it is told not to, whatever the user's switches say.
+    @Test func sessionsWithoutAWindowLeaveTheClipboardAlone() {
+        for args in [Scrcpy.Quality(profile: .native).soundArguments, Scrcpy.darkArguments] { #expect(args.contains("--no-clipboard-autosync")) }
+    }
+
     @Test func aSwitchKeepsThePreset() throws {
         let defaults = try #require(UserDefaults(suiteName: "andromac.test.quality"))
         defer { defaults.removePersistentDomain(forName: "andromac.test.quality") }

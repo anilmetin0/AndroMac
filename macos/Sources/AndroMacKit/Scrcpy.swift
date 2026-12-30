@@ -101,9 +101,9 @@ public enum Scrcpy {
         }
 
         /// Sound alone: no window, no picture and no control. Nobody watches lips, so a longer buffer
-        /// takes the crackle out of a busy Wi-Fi network.
+        /// takes the crackle out of a busy Wi-Fi network. The clipboard is AndroMac's, under the user's switches.
         public var soundArguments: [String] {
-            ["--no-window", "--audio-buffer=200", "--require-audio"] + soundQuality
+            ["--no-window", "--no-clipboard-autosync", "--audio-buffer=200", "--require-audio"] + soundQuality
         }
 
         /// `app` is an app's own window, never drawn sharper than this display can show.
@@ -138,7 +138,7 @@ public enum Scrcpy {
     /// A session nobody sees, for a phone whose screen was off. A sleeping phone draws no app, so it
     /// wakes the phone and turns the panel off again at once. scrcpy does both only for the phone's
     /// own display, and that needs a picture: the smallest one, once a second, thrown away.
-    public static let darkArguments = ["--no-window", "--no-audio", "--turn-screen-off", "--keep-active",
+    public static let darkArguments = ["--no-window", "--no-clipboard-autosync", "--no-audio", "--turn-screen-off", "--keep-active",
                                        "--record=/dev/null", "--record-format=mkv", "--max-size=128", "--max-fps=1"]
 
     /// The speed at which `arrived` came: seconds since the first piece, and bytes. The middle one of the

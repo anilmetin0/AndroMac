@@ -98,7 +98,7 @@ final class ScreenMirror: ObservableObject {
                 // An app window would lose what is open in it; it takes the new quality the next time.
                 for (id, process) in processes where process.isRunning && restarts[id] == nil && sessions[id]?.app == nil && sessions[id]?.sound != true {
                     restarts[id] = Self.geometry(pid: process.processIdentifier)
-                    process.terminate()
+                    Self.close(process)
                 }
             }
         }
@@ -133,6 +133,8 @@ final class ScreenMirror: ObservableObject {
     private var lost = [String: [Lost]]()
     /// Where each window was when its phone's link went, by `key`. It can close before or after that is noticed.
     private var places = [String: [String]]()
+    /// When each phone came back.
+    private var back = [String: Date]()
 
     /// The link to a phone went without anybody ending it.
     func linkLost(_ deviceID: String) {
@@ -150,8 +152,10 @@ final class ScreenMirror: ObservableObject {
             guard await Self.run(session.tools.adb, ["-s", session.serial, "shell", ":"], timeout: .seconds(3)).status != 0,
                   let process = processes[key] else { continue }
             forget(key, session, place: Self.geometry(pid: process.processIdentifier))
-            process.terminate()
+            Self.close(process)
             _ = await Self.run(session.tools.adb, ["-s", session.serial, "reconnect"], timeout: .seconds(3))
+            // `start` opens nothing beside one that is still closing.
+            for _ in 0..<50 where processes[key] === process { try? await Task.sleep(for: .milliseconds(100)) }
         }
         let before = stops[deviceID]
         for one in lost.removeValue(forKey: deviceID) ?? [] where one.at.timeIntervalSinceNow > -120 {
@@ -164,6 +168,13 @@ final class ScreenMirror: ObservableObject {
     private func forget(_ key: String, _ session: Session, place: [String]) {
         sessions[key] = nil
         lost[session.deviceID, default: []].append(Lost(app: session.app, sound: session.sound, title: session.title, place: place))
+    }
+
+    /// A window with a still picture heeds the signal only at its next event, which may never come: it also gets
+    /// the Quit that wakes it.
+    private static func close(_ process: Process) {
+        process.terminate()
+        NSRunningApplication(processIdentifier: process.processIdentifier)?.terminate()
     }
 
     private static func geometry(pid: pid_t) -> [String] {
@@ -248,7 +259,7 @@ final class ScreenMirror: ObservableObject {
     /// then reached through a second one.
     private func withoutWaiting(_ serial: String, host: String?, adb: Adb) async -> (serial: String, adb: Adb) {
         guard AdbOutput.isWireless(serial),
-              await Self.run(adb, ["server-status"], timeout: .seconds(3)).out.contains("burst_mode: false") else { return (serial, adb) }
+              await !Self.run(adb, ["server-status"], timeout: .seconds(3)).out.contains("burst_mode: true") else { return (serial, adb) }
         // Known by its name on the network, and adb's list of those is often empty: the port is the one that
         // server is connected to.
         var found = serial.contains(":") ? serial : nil
@@ -257,7 +268,8 @@ final class ScreenMirror: ObservableObject {
                 ["-nP", "-a", "-c", "adb", "-iTCP@\(host)", "-sTCP:ESTABLISHED", "-Fn"], timeout: .seconds(3)).out)
         }
         guard let address = found else { return (serial, adb) }
-        let own = Adb(url: adb.url, port: Adb.ownPort)
+        // An adb before 36 on this Mac cannot do it at all; the one that came with AndroMac can.
+        let own = Adb(url: Bundle.main.url(forAuxiliaryExecutable: "adb") ?? adb.url, port: Adb.ownPort)
         await ensureServer(own)
         guard await Self.run(own, ["connect", address], timeout: .seconds(5)).out.contains("connected to") else { return (serial, adb) }
         return (address, own)
@@ -291,7 +303,7 @@ final class ScreenMirror: ObservableObject {
 
     /// The phone's sound on this Mac's speakers, without its screen.
     func toggleSound(of deviceID: String, host: String?, title: String, fromMenu: Bool = false) {
-        if let process = processes[Self.key(deviceID, nil, sound: true)] { process.terminate() }
+        if let process = processes[Self.key(deviceID, nil, sound: true)] { Self.close(process) }
         else { start(deviceID: deviceID, host: host, title: title, sound: true, fromMenu: fromMenu) }
     }
 
@@ -589,7 +601,7 @@ final class ScreenMirror: ObservableObject {
     func stop(_ deviceID: String, app: PhoneApp? = nil) {
         let key = Self.key(deviceID, app)
         restarts[key] = nil
-        processes[key]?.terminate()
+        processes[key].map(Self.close)
     }
 
     /// Counts them, so that a window still on its way when everything was to close does not open after it.
@@ -606,14 +618,14 @@ final class ScreenMirror: ObservableObject {
         }
         for (key, session) in sessions where session.deviceID == deviceID {
             restarts[key] = nil
-            processes[key]?.terminate()
+            processes[key].map(Self.close)
         }
     }
 
     func stopAll() {
         pending?.cancel()
         restarts.removeAll()
-        processes.values.forEach { $0.terminate() }
+        processes.values.forEach(Self.close)
         // On quit there is no time to put the phone to sleep first: its lock screen shows until the
         // phone's own timeout.
         for phone in dark.values {
@@ -946,7 +958,7 @@ final class ScreenMirror: ObservableObject {
             guard processes[key] === process, restarts[key] == nil else { return }
             links[session.deviceID] = less
             restarts[key] = Self.geometry(pid: process.processIdentifier)
-            process.terminate()
+            Self.close(process)
         }
     }
 
@@ -967,6 +979,8 @@ final class ScreenMirror: ObservableObject {
         // 2 is the phone going away.
         if status == 2, AdbOutput.isWireless(session.serial) { forget(key, session, place: place ?? []) }
         sessions[key] = nil
+        // scrcpy waits two seconds before it ends; the phone may have come back within them.
+        if status == 2, let at = back[session.deviceID], at.timeIntervalSinceNow > -10 { Task { await resume(session.deviceID) } }
         if let geometry = restarts.removeValue(forKey: key) {
             let deviceID = session.deviceID
             let before = stops[deviceID]
@@ -1009,6 +1023,7 @@ final class ScreenMirror: ObservableObject {
     /// A new session: the phone took its notice down when the last one ended.
     func reconnected(_ deviceID: String) {
         told[deviceID] = nil
+        back[deviceID] = Date()
         // First which of the windows are still alive: the phone would show a notice for one that is about to close.
         Task {
             await resume(deviceID)
