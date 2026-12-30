@@ -40,6 +40,7 @@ final class SystemPlayer {
 
     private func follow(_ devices: [AppState.DeviceState]) {
         let live = LiveActivities.shared
+        let devices = devices.filter { !live.isOff($0.id) }
         func track(_ device: AppState.DeviceState) -> Track? { device.controls.media.map { Track(peer: device.id, media: $0) } }
         // A paused song that was never playing here does not push the Mac's own player aside.
         let next = !live.enabled || !live.inMenuBar || !live.musicOn ? nil

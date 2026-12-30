@@ -34,10 +34,12 @@ final class ScreenMirror: ObservableObject {
 final class CallVoice: ObservableObject {
     static let shared = CallVoice()
     static let available = false
-    let (busy, muted, error, warning) = (false, false, String?.none, String?.none)
+    let (busy, muted, error, warning, tried, blocked) = (false, false, String?.none, String?.none, String?.none, AppState.DeviceState?.none)
 
     func isOn(_ id: String?) -> Bool { false }
     func toggle(on phone: AppState.DeviceState?) {}
+    func start(on phone: AppState.DeviceState?, stopsShizuku: Bool = false) {}
+    func bring(from phone: AppState.DeviceState?, answering: Bool = false) {}
     func toggleMute() {}
     func wasMuted(on id: String) {}
     func stop() {}

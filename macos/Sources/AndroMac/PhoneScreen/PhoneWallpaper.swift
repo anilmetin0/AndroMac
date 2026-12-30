@@ -43,7 +43,7 @@ final class PhoneWallpaper: ObservableObject {
         // adb did not reach it, or the wallpaper moves and has no picture: again after a while.
         guard asked[picture].map({ $0.timeIntervalSinceNow < -600 }) ?? true else { return }
         asked[picture] = Date()
-        guard let data = await ScreenMirror.shared.wallpaper(host: phone.host).flatMap(NotificationImage.wallpaper),
+        guard let data = await ScreenMirror.shared.wallpaper(of: phone).flatMap(NotificationImage.wallpaper),
               let image = NSImage(data: data),
               // Forgotten while adb was asking.
               Store.shared.pairedDevices.contains(where: { $0.id == id }) else { return }

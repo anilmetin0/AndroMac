@@ -643,7 +643,7 @@ struct PairSteps: View {
 
     /// Nothing while it failed: the reason stands beside these steps.
     private var detail: String? {
-        if state.unseen { return String(localized: "The phone cannot find this Mac yet. Allow AndroMac under Local Network.") }
+        if state.unseen { return String(localized: "The phone cannot find this Mac yet. Allow AndroMac under Local Network. If it is on there, turn it off and on again.") }
         return switch state.status {
         case .listening, .connected: String(localized: "This Mac is visible on the network")
         case .stopped: String(localized: "Getting ready…")

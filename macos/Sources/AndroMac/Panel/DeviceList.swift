@@ -233,7 +233,7 @@ struct DeviceCard: View {
                 let media = Store.shared.syncMedia ? playback : nil
                 let activities = LiveActivities.shared.items.filter { $0.peer == device.id }
                 ForEach(activities.prefix(3)) { item in
-                    LiveCard(item: item)
+                    LiveCard(item: item, underPhone: true)
                         .padding(Theme.cardInset)
                         .contentSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                         .transition(.section)
@@ -583,7 +583,7 @@ struct MirrorStatus: View {
         case .starting: return String(localized: "Connecting to \(name)…")
         case .offersSwitch:
             return String(localized: "\(name) turns Wireless debugging off when it restarts. Let AndroMac turn it on again when you open the phone here?")
-        case .needsDebugging where switches:
+        case .needsDebugging where switches && !mirror.stuck.contains(deviceID):
             return String(localized: "Turning on Wireless debugging… If the phone asks, allow it there.")
         case .needsDebugging:
             return String(localized: "Turn on Wireless debugging on the phone, or connect it with a USB cable.")
@@ -594,6 +594,7 @@ struct MirrorStatus: View {
         case .needsUnlock: return String(localized: "Unlock your phone. It opens here by itself.")
         case .notInstalled: return String(localized: "Screen mirroring needs scrcpy: brew install scrcpy")
         case .away: return String(localized: "Screen mirroring works when the phone is on this Mac’s network.")
+        case .blockedByShizuku: return ScreenMirror.unencrypted(shizuku: true)
         case .failed(let reason), .warning(let reason), .note(let reason): return reason
         }
     }
@@ -625,13 +626,15 @@ struct MirrorStatus: View {
         case .needsDebugging:
             HStack(spacing: Theme.Space.medium) {
                 openOnPhone
-                QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
+                QuietButton(String(localized: "Try again")) { mirror.retry(deviceID, pressed: true) }
             }
         case .offersSwitch:
             QuietButton(String(localized: "Allow")) {
                 guard let phone = AppState.shared.devices.first(where: { $0.id == deviceID }) else { return }
                 Task { _ = await mirror.letTurnOnDebugging(true, on: phone) }
             }
+        case .blockedByShizuku:
+            QuietButton(String(localized: "Stop Shizuku and continue")) { mirror.retry(deviceID, pressed: true, stopsShizuku: true) }
         case .needsApproval, .away, .failed:
             QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
         case .needsUnlock:

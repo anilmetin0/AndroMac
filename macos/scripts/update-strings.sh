@@ -37,7 +37,7 @@ while IFS= read -r file; do STORE_SOURCES+=("$file"); done < <(find "$MACOS/Sour
 # -c is required: with -typecheck no .stringsdata is written. Let the object files land in TMP.
 mkdir "$TMP/store"
 cd "$TMP/store"
-swiftc -c -D APPSTORE \
+swiftc -c -swift-version 6 -D APPSTORE \
     -emit-localized-strings -emit-localized-strings-path "$TMP/store" \
     -module-name AndroMac \
     -package-name macos \
@@ -46,7 +46,7 @@ swiftc -c -D APPSTORE \
     -I "$BIN" -I "$BIN/Modules" -I "$IROH" \
     "${STORE_SOURCES[@]}" & store=$!
 cd "$TMP"
-swiftc -c \
+swiftc -c -swift-version 6 \
     -emit-localized-strings -emit-localized-strings-path "$TMP" \
     -module-name AndroMac \
     -package-name macos \

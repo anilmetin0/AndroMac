@@ -9,7 +9,12 @@ raised. Beta builds list their commits instead.
 
 ## Unreleased
 
-- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. The phone's own sound and microphone go quiet meanwhile. An unencrypted debugging connection left open on the phone is closed first. New, and it may not work on every phone.
+- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. Choosing **Bluetooth** in the phone's call screen does the same. Once the phone's screen has opened on the Mac, a call you answer or start there comes over by itself. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
+- AndroMac no longer quits when a text message arrives on some phones while they are connected to the Mac for calls.
+- An incoming call opens its card under the menu bar by itself, with Answer and Decline, instead of a notification whose buttons are hidden.
+- With more than one phone, a call, its time, ring and mute belong to the right phone, also when two phones share a name, and cards say which phone they are from.
+- A phone whose notifications are set to Off no longer shows its live activities on the Mac either.
+- The Mac does less work while a song plays, a timer runs or a call is on.
 - During a call, switch between the phone, its speaker and your headphones from the Mac, and mute yourself there. Turn it on once under Calls → Speaker and mute. Android 12 or later.
 - Sending to the Mac from the share menu shows each file with its picture and size. On Samsung phones this and every other question of the app no longer touches the edges of the screen.
 - The glass in the phone app's bottom bar rises and stretches on every tap.
@@ -23,7 +28,8 @@ raised. Beta builds list their commits instead.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
 - With **Install updates automatically** on, new versions of scrcpy and its adb now go in by themselves too, and the Mac uses the newest adb it has.
-- The warning about unencrypted debugging says more plainly what is open and how to close it.
+- The phone's screen and a call's sound no longer go over Wi-Fi while an unencrypted debugging connection (`adb tcpip`) is open on the phone, through which somebody on the same network could get in. AndroMac closes it first where it can, after asking when that stops Shizuku, and otherwise says what to do. A phone with Android 10 needs a cable for its screen.
+- Pairing also works while the phone uses a VPN that lets it reach the local network.
 - Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
 - The GitHub and Mac App Store versions of the Mac app now share your paired phones and settings, so switching between them no longer makes you pair again.
 

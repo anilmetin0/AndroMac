@@ -159,12 +159,11 @@
 "Dismiss" = "Kapat";
 "Mirror this phone’s screen" = "Bu telefonun ekranını yansıt";
 "Not installed" = "Kurulu değil";
-"On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle’yi aç ve kodu buraya gir.";
+"On the phone, open Wireless debugging → Pair device with pairing code, and enter the code here." = "Telefonda Kablosuz hata ayıklama → Eşleme kodu ile cihaz eşle’yi aç ve kodu buraya gir.";
 "Open on phone" = "Telefonda aç";
 "Play the phone’s sound on the Mac" = "Telefonun sesini Mac’te çal";
 "Screen mirroring" = "Ekran yansıtma";
 "Screen mirroring needs scrcpy: brew install scrcpy" = "Ekran yansıtma için scrcpy gerekli: brew install scrcpy";
-"Screen mirroring stopped unexpectedly." = "Ekran yansıtma beklenmedik şekilde durdu.";
 "Stop mirroring" = "Yansıtmayı durdur";
 "The code did not match. Open a new code on the phone and try again." = "Kod eşleşmedi. Telefonda yeni bir kod açıp tekrar dene.";
 "Try again" = "Tekrar dene";
@@ -958,7 +957,6 @@
 "Your Wi-Fi is slow right now, so the picture has a lower quality. A 5 GHz network or a USB cable makes it sharp and smooth." = "Wi-Fi şu an yavaş, bu yüzden görüntü daha düşük kalitede açıldı. 5 GHz ağda ya da USB kabloyla net ve akıcı olur.";
 
 "AndroMac could not make sure that this is your phone, so it did not open its screen. Try again, or connect the phone with a cable." = "AndroMac bunun senin telefonun olduğundan emin olamadığı için ekranını açmadı. Yeniden dene ya da telefonu kabloyla bağla.";
-"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık. Aynı Wi-Fi’daki biri bu pencerede yazdıklarını okuyabilir, bu yüzden PIN ya da parola yazma. Telefonu yeniden başlatınca kapanır.";
 
 "pair a phone with this Mac" = "bu Mac ile bir telefon eşleştirmek";
 
@@ -977,7 +975,6 @@
 "On the phone, open Wireless debugging → Pair device with QR code, and point it here." = "Telefonda Kablosuz hata ayıklama → Cihazı QR kodu ile eşle’yi aç ve buraya tut.";
 "Open AndroMac on the phone, on the same Wi‑Fi. If it is with another Mac, choose this one there: Settings → Connection." = "Telefonda aynı Wi‑Fi’dayken AndroMac’i aç. Telefon başka bir Mac’e bağlıysa orada Ayarlar → Bağlantı’dan bunu seç.";
 "QR code to pair the phone" = "Telefonu eşleştirmek için QR kodu";
-"The phone cannot find this Mac yet. Allow AndroMac under Local Network." = "Telefon bu Mac’i henüz bulamıyor. Yerel Ağ altında AndroMac’e izin ver.";
 "The phone could not be paired. Scan the new code." = "Telefon eşleşemedi. Yeni kodu okut.";
 "The phone shows no pairing code. Open one there and try again." = "Telefonda eşleme kodu açık değil. Orada bir kod açıp yeniden dene.";
 "Use a code instead" = "Bunun yerine kod yaz";
@@ -1023,6 +1020,16 @@
 "Notifications, files and calls from your phone, on your Mac" = "Telefonunun bildirimleri, dosyaları ve aramaları Mac’inde";
 "The phone did not hand over the call’s sound. Continue the call on the phone." = "Telefon arama sesini vermedi. Görüşmeye telefonundan devam et.";
 "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi." = "Bu Mac’ten konuşmak için telefonda Kablosuz hata ayıklama’yı aç. İkisi de aynı Wi-Fi’da olmalı.";
-"Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık. Aynı Wi-Fi’daki biri bu görüşmeye girebilir. Telefonu yeniden başlatınca kapanır.";
-"Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings." = "Shizuku, telefonunda şifresiz bir hata ayıklama bağlantısını açık tutuyor, bu yüzden arama telefonda kaldı. Shizuku’nun ayarlarından TCP modunu kapat.";
-"Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging." = "Telefonunun hata ayıklama bağlantısı şifreli değil, bu yüzden arama telefonda kaldı. Telefonu yeniden başlat, sonra Kablosuz hata ayıklama’yı aç.";
+
+"An unencrypted debugging connection is open on your phone, and somebody on the same Wi-Fi could get in through it. Turn on Wireless debugging on the phone and try again, or use a USB cable." = "Telefonunda şifresiz bir hata ayıklama bağlantısı açık ve aynı Wi-Fi’daki biri oradan telefona girebilir. Telefonda Kablosuz hata ayıklama’yı açıp yeniden dene ya da USB kablo kullan.";
+"Calls in apps such as WhatsApp stay on the phone. Only a normal phone call can move to this Mac." = "WhatsApp gibi uygulamalardaki aramalar telefonda kalır. Bu Mac’e yalnızca normal telefon aramaları taşınabilir.";
+"Connect a microphone to this Mac to talk on the call here." = "Aramada buradan konuşmak için bu Mac’e mikrofon bağla.";
+"Shizuku keeps an unencrypted debugging connection open on your phone, and somebody on the same Wi-Fi could get in through it. Stop Shizuku for now. To use both, turn off TCP mode in Shizuku’s settings and restart the phone." = "Shizuku, telefonunda şifresiz bir hata ayıklama bağlantısını açık tutuyor ve aynı Wi-Fi’daki biri oradan telefona girebilir. Shizuku’yu şimdilik durdur. İkisini birlikte kullanmak için Shizuku’nun ayarlarından TCP modunu kapatıp telefonu yeniden başlat.";
+"The connection to the phone’s screen was lost. Check that both are on the same Wi-Fi, then open it again." = "Telefonun ekranıyla bağlantı koptu. İkisinin de aynı Wi-Fi’da olduğuna bak, sonra yeniden aç.";
+"The phone cannot find this Mac yet. Allow AndroMac under Local Network. If it is on there, turn it off and on again." = "Telefon bu Mac’i henüz bulamıyor. Yerel Ağ altında AndroMac’e izin ver. Orada zaten açıksa kapatıp yeniden aç.";
+"The phone did not take this setting. You can try again in Settings, under Screen & control." = "Telefon bu ayarı kabul etmedi. Ayarlar’da Ekran ve kontrol altından yeniden deneyebilirsin.";
+
+"Stop Shizuku and continue" = "Shizuku’yu durdur ve devam et";
+
+"AndroMac closed the unencrypted debugging connection. If your phone now asks about wireless debugging, choose to always allow it on this network, then try again." = "AndroMac şifresiz hata ayıklama bağlantısını kapattı. Telefonun şimdi kablosuz hata ayıklamayı soruyorsa Bu ağda her zaman izin ver’i seç, sonra yeniden dene.";
+"The connection to the phone was lost. Continue the call on the phone." = "Telefonla bağlantı koptu. Aramaya telefonda devam et.";

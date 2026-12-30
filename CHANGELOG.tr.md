@@ -9,7 +9,12 @@ sürümler bunun yerine commit'lerini listeler.
 
 ## Unreleased
 
-- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Telefonda şifresiz bir hata ayıklama bağlantısı açık kaldıysa önce o kapatılır. Yeni bir özellik, her telefonda çalışmayabilir.
+- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Telefonun ekranı Mac'te bir kez açıldıysa Mac'ten yanıtladığın ya da başlattığın arama kendiliğinden geçer. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
+- Telefon aramalar için Mac'e bağlıyken gelen bir SMS, bazı telefonlarda AndroMac'i kapatıyordu. Artık kapatmıyor.
+- Gelen arama, düğmeleri gizli bir bildirim yerine menü çubuğunun altında Yanıtla ve Reddet düğmeli bir kart olarak kendiliğinden açılıyor.
+- Birden fazla telefon varken aramanın kendisi, süresi, zili ve sessize alması doğru telefona ait; telefonların adı aynı olsa da. Kartlar hangi telefondan geldiklerini yazıyor.
+- Bildirimleri Kapalı olan bir telefonun canlı etkinlikleri de artık Mac'te görünmüyor.
+- Şarkı çalarken, sayaç işlerken ve arama sürerken Mac daha az çalışıyor.
 - Arama sırasında sesi telefon, telefonun hoparlörü ve kulaklığın arasında Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır. Android 12 veya üstü.
 - Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor. Samsung telefonlarda bu pencere ve uygulamanın diğer soruları artık ekranın kenarlarına yapışmıyor.
 - Telefon uygulamasının alt çubuğundaki cam her dokunuşta yükselip esniyor.
@@ -23,7 +28,8 @@ sürümler bunun yerine commit'lerini listeler.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
 - **Güncellemeleri otomatik kur** açıkken scrcpy ve onunla gelen adb de artık kendiliğinden güncelleniyor. Mac, elindeki en yeni adb'yi kullanıyor.
-- Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
+- Telefonda şifresiz bir hata ayıklama bağlantısı (`adb tcpip`) açıkken telefonun ekranı ve arama sesi artık Wi-Fi üzerinden gelmiyor, çünkü aynı ağdaki biri oradan telefona girebilir. AndroMac bu bağlantıyı yapabiliyorsa önce kendisi kapatıyor, yapamıyorsa ne yapman gerektiğini söylüyor. Android 10'lu telefonun ekranı için kablo gerekiyor.
+- Telefon, yerel ağa izin veren bir VPN kullanırken de eşleştirme çalışıyor.
 - Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
 - Mac uygulamasının GitHub ve Mac App Store sürümleri artık eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor. Birinden öbürüne geçince yeniden eşleştirmen gerekmez.
 

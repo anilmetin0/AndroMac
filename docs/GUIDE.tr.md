@@ -18,7 +18,7 @@ ona güvenmeni ister:
 ```bash
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
-brew install --cask andromac    # en yeni derleme için andromac@beta
+brew install --cask andromac    # yeni sürümleri erken denemek için andromac@beta
 ```
 
 Homebrew olmadan: `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir, aç, `AndroMac.app`'i
@@ -38,8 +38,9 @@ Homebrew olmadan: `AndroMac-<sürüm>-macOS-arm64.dmg` dosyasını indir, aç, `
 
 Telefonda [yayın sayfasını](https://github.com/anilmetin0/AndroMac/releases/latest) aç,
 `AndroMac-<sürüm>-android.apk` dosyasına dokun ve Android sorduğunda tarayıcından kuruluma izin
-ver. Google Play Protect dosya için uyarabilir, çünkü Google Play dışından gelip bildirimleri ve
-mesajları okuyabilen uygulama azdır. Yalnızca dosyayı bu depodan ya da sitesinden aldıysan devam et.
+ver. Google Play Protect dosya için uyarabilir ya da onu engelleyebilir, çünkü Google Play dışından gelip bildirimleri
+ve mesajları okuyabilen uygulama azdır. Yalnızca dosyayı bu depodan ya da sitesinden aldıysan devam et. Devam etme
+seçeneği yoksa aşağıdaki gibi Mac'ten kur.
 Samsung telefon dosyayı kabul etmezse **Ayarlar → Güvenlik ve gizlilik** içinden **Otomatik Engelleyici**'yi
 kapat, kur, sonra yeniden aç.
 
@@ -279,8 +280,8 @@ Bu bildirime dokunmadan hiçbir şey eşleşmez; böylece bir Mac telefonu başk
 eşleştiremez. Eşleştirme iki dakika sonra vazgeçer, **Bağlan** yeniden başlatır. Telefonu macOS Bluetooth
 ayarlarında elle de eşleştirebilirsin; AndroMac onu orada bulur.
 
-Telefonun Bluetooth'u açık olmalı. Gelen arama o zaman Bildirim Merkezi'nde **Yanıtla** ve **Reddet** ile, menü çubuğunda
-[canlı etkinlik](#canlı-etkinlikler) olarak ve panelde görünür. En çok yarım dakika çalar; başka bir bildirim sesi seçtiysen o ses duyulur. macOS 14 ve 15'te Mac'ten yanıtlarsan Mac'in mikrofonu ve
+Telefonun Bluetooth'u açık olmalı. Gelen arama o zaman menü çubuğunun altında **Yanıtla** ve **Reddet** düğmeli bir kart olarak kendiliğinden
+açılır; bu bir [canlı etkinliktir](#canlı-etkinlikler), panelde ve Bildirim Merkezi'nde de durur. Canlı Etkinlikler kapalıysa ya da bir Odak açıksa yalnız bildirimi gelir. En çok yarım dakika çalar; başka bir bildirim sesi seçtiysen o ses duyulur. macOS 14 ve 15'te Mac'ten yanıtlarsan Mac'in mikrofonu ve
 hoparlörüyle ya da Mac'in Ses ayarlarında seçili kulaklıkla konuşursun. Kartta arayan ve süre, yanında da
 **Sessiz**, sesi Mac ile telefon arasında taşıyan **Bu Mac’te**, **Tuş takımı** ve **Aramayı bitir** var.
 Kişinin adı telefonun kendi arama bildiriminden gelir; bildirim erişimi yoksa numarayı görürsün.
@@ -294,15 +295,16 @@ içeren kodlar aranmaz, çünkü bazıları arama yönlendirme gibi hat ayarlar�
 Web sayfalarındaki telefon numaraları için Aramalar sayfasının ayarlarında **Numara bağlantıları**'nın yanındaki **Burada aç**'a bas. Tıkladığın
 numara tuş takımına yazılır, yeşil düğmeye basmadan kimse aranmaz.
 
-Telefonda yanıtladığın arama telefonda kalır. Mac'e taşımak için telefonun arama ekranında **Bluetooth**'u
-ya da burada **Bu Mac’te**'yi seç.
+Mac'ten yanıtladığın ya da başlattığın aramada Mac'ten konuşursun. Telefonda yanıtladığın arama telefonda kalır: Mac'e taşımak için
+telefonun arama ekranında **Bluetooth**'u ya da burada **Bu Mac’te**'yi seç.
 
 Aramayı Mac'ten duymak mikrofon izni ister. macOS 26 ve sonrasında sistem Bluetooth'tan gelen arama sesini
 uygulamalara vermiyor, bu yüzden **Bu Mac’te** sesi Wi-Fi üzerinden getirir: telefonda Android 13 veya üstü, aynı ağ ve
-[telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. Arama Mac'teyken telefonun kendi sesi
-kısılır, mikrofonu kapanır; düğmeye yeniden basınca ya da arama bitince ikisi de geri gelir. AndroMac hiçbir şey
+[telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. O ekran bu Mac'te bir kez açıldıysa Mac'ten
+yanıtladığın aramalar bir iki saniye içinde kendiliğinden Mac'e geçer. Arama Mac'teyken telefonun kendi sesi
+ve mikrofonu kapanır, telefon bunu sessizde gösterir: karşı taraf Mac'in mikrofonunu duyar. Düğmeye yeniden basınca ya da arama bitince ikisi de geri gelir. AndroMac hiçbir şey
 kaydetmez. Her telefon bu sesi vermez; o zaman arama telefonda sürer. Shizuku'nun **TCP modu** şifresiz bir hata ayıklama
-bağlantısını açık tutarken de telefonda kalır; onu Shizuku'nun ayarlarından kapat.
+bağlantısını açık tutarken de telefonda kalır, telefonun ekranı da açılmaz; **Shizuku'yu durdur ve devam et** onu Shizuku yeniden başlayana kadar kapatır. İkisini birlikte kullanmak için Shizuku'nun ayarlarından TCP modunu kapatıp telefonu yeniden başlat.
 
 #### Hoparlör, kulaklık ve sessiz
 
@@ -554,7 +556,7 @@ dönmek, sonra yeniden ileri gitmek için iki parmakla yana kaydır ya da ⌘[ v
 
 **Eski kayıtları sil** bildirimler ve pano için ayrı ayrı Hiçbir zaman, 1, 7 ya da 30 gün olabilir. **Afişlerde yalnızca uygulama adını göster** bütün uygulamalarda afişteki içeriği gizler; panelde ve geçmişte içerik yine görünür. Tek bir uygulama için seçilen Yalnız uygulama adı ise içeriği telefonda tutar.
 
-Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir saatliğine, bu akşam 18.00’e, yarın 08.00’e kadar ya da tekrar açana kadar susturabilirsin. Bu seçenek aramaları ve kodları da kapsar. Birden fazla telefon eşliyse her biri için ortak ayarları, sessiz afişleri, yalnızca geçmişi veya kapalı seçeneğini kullanabilirsin.
+Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir saatliğine, bu akşam 18.00’e, yarın 08.00’e kadar ya da tekrar açana kadar susturabilirsin. Bu seçenek aramaları ve kodları da kapsar. Birden fazla telefon eşliyse her biri için ortak ayarları, sessiz afişleri, yalnızca geçmişi veya kapalı seçeneğini kullanabilirsin. Kapalı olan telefonun canlı etkinlikleri de menü çubuğunda ve panelde görünmez.
 
 **Telefonlar → Pil** bölümünde tam şarj uyarısını açabilirsin. Zaten dolu olan telefonu bağladığında uyarı gelmez. Kayıt klasörünü **Dosyalar** sayfasının ayarlarından seçebilirsin. Klasöre erişilemezse Mac bir kez haber verir ve İndirilenler’e döner.
 
@@ -565,14 +567,31 @@ Paneldeki **…** menüsünden veya bildirim ayarlarından tüm uyarıları bir 
 | Telefon Mac'i bulamıyor | Mac'te AndroMac açık mı? İki cihaz da aynı Wi-Fi'da mı, misafir ağı ya da cihaz izolasyonu olan bir ağ değil mi? Mac'te Yerel Ağ izni verildi mi (Ayarlar → Gizlilik ve izinler)? Android 17 ve üstünde telefonda Yerel ağ erişimi verildi mi? |
 | VPN üzerinden yeniden bağlanamıyor | İki cihazın aynı VPN’de olduğunu ve VPN’in telefondan Mac’e erişime izin verdiğini kontrol et. Mac’te **Ayarlar → Telefonlar → Evden uzaktayken** bölümündeki VPN adresini ve bağlantı noktasını dene. |
 | Bağlanıyor, sonra kopuyor | Telefonda **Sınırsız pil kullanımı** izni; Xiaomi, Redmi ya da POCO'da AndroMac için **Otomatik başlatma**; modemdeki AP izolasyonu. |
-| Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Hiçbir şey olarak ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. Xiaomi, Redmi ya da POCO'da AndroMac için **Otomatik başlatma**ya izin ver. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
+| Bildirimler gelmiyor | Telefonda bildirim erişimi, Android 13+ kısıtlı ayarlar adımı dahil. Uygulama Hiçbir şey olarak ayarlı olabilir. Sessiz bildirimler varsayılan olarak gönderilmez. Xiaomi, Redmi ya da POCO'da AndroMac için **Otomatik başlatma**ya izin ver. Erişim açık olduğu hâlde bir şey gelmiyorsa kapatıp yeniden aç. macOS bildirimleri AndroMac için kapalıysa panel bunu söyler. |
 | Telefon, Mac'in tanınmadığını söylüyor | Mac uygulamasını yeniden kurduysan normal: telefonda Mac'i unut ve yeniden eşleştir. Hiçbir şeyi yeniden kurmadıysan reddet. Yeniden kurulan bir telefon Mac'te yeni cihaz olarak görünür; eski kaydı Ayarlar → Telefonlar'dan unut. |
 | Anahtar Zinciri 1.x'ten güncelleyince soruyor | AndroMac anahtarını uygulamaya ait bir yere taşır ve eskisini bir kez okuması gerekir. **Her Zaman İzin Ver** de; bir sonraki güncellemede bir kez daha sorabilir. |
 | Telefonun panosu Mac'e kendiliğinden gelmiyor | [Yukarıda anlatılan](#telefonun-panosu-neden-isteniyor) Android sınırı. Mac panelini aç ya da telefonda AndroMac'i aç. **Diğer uygulamaların üzerinde göster** iznini verirsen dokunmadan çalışır. |
 | Mac'ten telefon sessize alınmıyor | Telefonda **Rahatsız Etmeyin erişimi** ver. |
-| Ekran yansıtma Kablosuz hata ayıklama istiyor | Telefon aynı Wi-Fi'dayken Geliştirici seçeneklerinde **Kablosuz hata ayıklama**'yı aç, ya da USB hata ayıklama açıkken kabloyla bağla. İlk seferde ve bir hafta kullanmadığında paneldeki QR kodunu okut. Samsung'da anahtar griyse **Otomatik Engelleyici**'yi kapat. |
+| Ekran yansıtma Kablosuz hata ayıklama istiyor | Telefon aynı Wi-Fi'dayken Geliştirici seçeneklerinde **Kablosuz hata ayıklama**'yı aç, ya da USB hata ayıklama açıkken kabloyla bağla. İlk seferde ve bir hafta kullanmadığında paneldeki QR kodunu okut. |
 | Telefonun ekranı görünüyor ama tıklamalar işlemiyor (Xiaomi, Redmi, POCO) | Geliştirici seçeneklerinde **USB hata ayıklama (Güvenlik ayarları)**'nı aç ve telefonu yeniden başlat. |
 | Müzik çalarken Mac'te parça görünmüyor | Telefonda bildirim erişimini ver ve Medya anahtarının açık olduğuna bak. |
+| Her izin açık, telefon Mac'i yine bulamıyor | Mac'te Sistem Ayarları → Gizlilik ve Güvenlik → **Yerel Ağ** altında AndroMac'i kapatıp yeniden aç; macOS izni açık gösterdiği hâlde engelleyebiliyor. Ağ → Güvenlik Duvarı → Seçenekler'de **Gelen tüm bağlantıları engelle** kapalı olmalı. İki cihazdan birinde VPN uygulaması varsa eşleştirirken kapat, sonra ayarlarından yerel ağ bağlantılarına izin ver. |
+| Play Protect uygulamayı engelliyor | Google; tarayıcıdan, mesajlaşma uygulamasından ya da dosya yöneticisinden açılan ve bildirimleri ya da SMS'leri okuyabilen uygulamaları engelliyor. Devam etme seçeneği yoksa uygulamayı [Android 10 ve üstü](#android-10-ve-üstü) bölümündeki gibi adb ile Mac'ten kur. |
+| Samsung uygulamayı ya da güncellemesini kabul etmiyor | Telefonda Ayarlar → Güvenlik ve gizlilik içinden **Otomatik Engelleyici**'yi kapat, kur, sonra yeniden aç. |
+| Bildirim erişimi anahtarı gri | Bir kez dokun, sonra telefonda Ayarlar → Uygulamalar → AndroMac → ⋮ → **Kısıtlı ayarlara izin ver**'i seç ve yeniden dene. |
+| Telefonda hep "Mac bekleniyor" yazıyor | Mac'i uyandır, sonra telefonun ekranını aç. **Bağlantıyı kes** dediysen iki taraftan birinde yeniden bağlan. |
+| Kod yerine "Hassas bildirim içerikleri gizlendi" yazıyor | Mac'i Bluetooth ile eşleştir ([aramalar](#bluetooth-aramaları)), sonra telefonda Ayarlar → İzinler'den **Bildirimlerdeki kodlar**'a izin ver. |
+| Telefondaki kopyalar artık kendiliğinden gitmiyor | Telefonun Erişilebilirlik ayarlarında AndroMac'i kapatıp yeniden aç. AndroMac zorla durdurulunca Android onu kapatır. |
+| Kablosuz hata ayıklama yine kapanmış | Android 16'ya kadar telefon yeniden başlayınca ya da Wi-Fi'dan ayrılınca kapatır. Yeniden aç ya da Mac'te **Ayarlar → Ekran ve kontrol → Kablosuz hata ayıklamayı kendiliğinden aç**'ı aç. Android 17'de **Bu ağda her zaman izin ver**'i işaretle. |
+| Samsung'da Kablosuz hata ayıklama anahtarı yine gri | **Otomatik Engelleyici** 30 dakika sonra kendiliğinden açılabiliyor. Güvenlik ve gizlilik içinden yeniden kapat. |
+| İki tarafta da Bluetooth bağlı ama aramalar bağlanmıyor | Telefonun Bluetooth ayarlarında bu Mac'e dokun, telefon aramalarına izin ver. Sonra Aramalar sayfasında **Bağlan**'a bas. |
+| **Bu Mac'te** deyince arama telefonda kalıyor | Telefonda Android 13 ya da üstü, aynı Wi-Fi ve Kablosuz hata ayıklama gerekir. Shizuku'da **TCP modu**nu kapatıp telefonu yeniden başlat. Bazı telefonlar sesi vermez. |
+| Uygulamanın penceresi siyah | O uygulama ekranının başka yerde gösterilmesine izin vermiyor; banka ve video uygulamalarında sık görülür. Telefonda kullan. |
+| Mac, şifresiz bir hata ayıklama bağlantısının açık olduğunu söylüyor | **Kablosuz hata ayıklama**'yı aç ve yeniden dene, AndroMac öbürünü kapatır. Shizuku kullanıyorsan **Shizuku'yu durdur ve devam et**'e bas; ikisini birlikte kullanmak için ayarlarından **TCP modu**'nu kapatıp telefonu yeniden başlat. USB kablo her durumda çalışır. |
+| Banka uygulaması artık açılmıyor | Kablosuz hata ayıklamayı, sonra Geliştirici seçeneklerini kapat. Yetmezse Erişilebilirlik'i kullanan **Kopyaları otomatik gönder**'i de kapat. |
+| Mesajlar sayfasında bazı sohbetler yok | Orada yalnızca SMS var. RCS, WhatsApp ve diğer sohbetler bildirim olarak gelir. |
+| İş profilindeki bildirimler gelmiyor | AndroMac'i kişisel profile kur. Şirket, iş profili dışındaki uygulamaların bunları okumasını yine de kapatmış olabilir. |
+| Evden uzaktayken Mac'e ulaşılamıyor | Mac uyanık olmalı, macOS 14.5 ya da üstü olmalı. **Bu Mac'e her yerden ulaş** açık olmalı ve telefon ondan sonra evde bir kez bağlanmış olmalı. |
 
 Telefondaki **Bağlanamıyorum**, telefon eşleşmemişken bunların çoğunu senin için denetler.
 

@@ -791,6 +791,7 @@ actor Server {
             DoNotDisturb.shared.sessionEnded(deviceID)
             guard updateUI else { return }
             AppState.shared.removeDevice(id: deviceID)
+            LiveActivities.shared.phoneLeft(deviceID)
             if !stillConnected { AppState.shared.status = .listening }
         }
         await session?.close()
@@ -1114,10 +1115,15 @@ actor Server {
             await MainActor.run { CallVoice.shared.wasMuted(on: deviceID) }
 
         case "call_audio":
-            let sound = CallSound(msg)
+            let sound = CallSound(msg), wanted = msg["mac"] as? String == "wanted"
             await MainActor.run {
                 guard let paired = Store.shared.device(id: deviceID) else { return }
                 AppState.shared.update(deviceID: deviceID, name: paired.name) { $0.callSound = sound }
+                // Bluetooth pressed in the phone's call screen. Before macOS 26 the sound comes over Bluetooth itself.
+                if wanted, !BluetoothCalls.carriesSound, BluetoothCalls.shared.chosen(on: deviceID) {
+                    Journal.note("calls: asked for on the phone")
+                    CallVoice.shared.start(on: AppState.shared.devices.first { $0.id == deviceID && !$0.remote })
+                }
             }
 
         // PROTOCOL §5 Messages. Parsed and clamped here, off the main thread; the window takes

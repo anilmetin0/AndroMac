@@ -46,6 +46,8 @@ final class ScreenMirror: ObservableObject {
         /// The phone is locked. It opens here by itself once its owner has unlocked it.
         case needsUnlock
         case failed(String)
+        /// Shizuku on the phone keeps an unencrypted debugging connection open.
+        case blockedByShizuku
         /// It opened, but there is a danger to know about.
         case warning(String)
         /// Something to know about what is open.
@@ -72,6 +74,8 @@ final class ScreenMirror: ObservableObject {
     @Published private(set) var invitations: [String: AdbInvitation] = [:]
     /// Looking for a phone that is being set up right now.
     private var waits: [String: Task<Void, Never>] = [:]
+    /// Phones that should have turned Wireless debugging on by themselves and have not: their user has to.
+    @Published private(set) var stuck = Set<String>()
 
     /// The windows on screen, by `key`: the mirror of a phone's screen, and each app opened from it.
     @Published private(set) var open = Set<String>()
@@ -216,7 +220,7 @@ final class ScreenMirror: ObservableObject {
     private var slowBand: Set<String> = []
     /// Phones whose slow Wi-Fi has been mentioned: once is enough.
     private var slowSaid: Set<String> = []
-    /// Phones whose old Android has been mentioned (`AdbOutput.letsStrangersIn`).
+    /// Phones whose old Android has been mentioned (`unpatched`).
     private var holeSaid: Set<String> = []
     /// The adb server this app started, if it started one. adb daemonizes and outlives both scrcpy
     /// and AndroMac, keeping its USB and mDNS watchers and its link to the phone; one this app
@@ -250,10 +254,17 @@ final class ScreenMirror: ObservableObject {
     }
 
     /// Start the adb server if none is running, and remember that it is ours.
-    private func ensureServer(_ adb: Adb) async {
-        let (_, out) = await Self.run(adb, ["start-server"])
+    private func ensureServer(_ adb: Adb, for host: String? = nil) async {
+        let (_, out) = await Self.run(adb, ["start-server"], timeout: .seconds(8))
         // The one on a port of its own is this app's in any case, also when it outlived a crash.
         if adb.port != nil || out.contains("daemon started successfully") { ownedServers.insert(adb) }
+        // A new one hears of the phones on the network a moment later. Asked at once, it knew none.
+        guard let host, out.contains("daemon started successfully") else { return }
+        let start = ContinuousClock.now
+        while start.duration(to: .now) < .seconds(3), await !Self.services(adb: adb).contains(where: { $0.host == host }),
+              await AdbOutput.devices(Self.run(adb, ["devices"], timeout: .seconds(4)).out).isEmpty {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
     }
 
     /// Where a phone's windows go over Wi-Fi. adb waits for an answer after every packet unless its server
@@ -311,13 +322,14 @@ final class ScreenMirror: ObservableObject {
 
     /// The phone's whole screen, or with `app` that app in a window of its own. An app that is
     /// open already comes to the front instead.
-    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false, fromMenu: Bool = false, place: [String]? = nil, again: Bool = false) {
+    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false, fromMenu: Bool = false, place: [String]? = nil, again: Bool = false, stopsShizuku: Bool = false) {
         if app != nil, let process = processes[Self.key(deviceID, app)] {
             Task { await Self.bringForward(process.processIdentifier) }
             return
         }
         guard !phase(deviceID).busy, processes[Self.key(deviceID, app, sound: sound)] == nil else { return }
         requests[deviceID] = (host, title, app, sound, fromMenu)
+        stuck.remove(deviceID)
         // Without its address `resolve` would take the one phone adb has, which cannot be this one.
         if AppState.shared.devices.first(where: { $0.id == deviceID })?.remote == true {
             phases[deviceID] = .away
@@ -334,12 +346,19 @@ final class ScreenMirror: ObservableObject {
             }
             await ScrcpyUpdate.shared.installation?.value
             guard let installed = await Tools.current() else { return end(.notInstalled) }
-            await ensureServer(installed.adb)
+            await ensureServer(installed.adb, for: host)
             switch await Self.resolve(host: host, adb: installed.adb) {
             case .success(let found):
-                let (serial, adb) = await withoutWaiting(found, host: host, adb: installed.adb)
+                let adb: Adb, serial: String
+                switch await way(to: deviceID, host: host, found: found, adb: installed.adb, stopsShizuku: stopsShizuku, wanted: { stops[deviceID] == before }) {
+                case .open(let to, let at): (adb, serial) = (to, at)
+                case .unencrypted(let shizuku): return end(shizuku ? .blockedByShizuku : .failed(Self.unencrypted(shizuku: false)))
+                case .stranger: return end(Self.notSure)
+                case .gone: return end(.needsDebugging)
+                case .closed: return end(.failed(Self.allowAgain))
+                }
                 let tools = Tools(scrcpy: installed.scrcpy, adb: adb, server: installed.server)
-                guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else { return end(Self.notSure) }
+                if AdbOutput.isWireless(serial), let danger = Self.unpatched(deviceID), holeSaid.insert(deviceID).inserted { notes[deviceID] = .warning(danger) }
                 // First the phone's lock, then this Mac's: a phone unlocked just now needs no Touch ID as well.
                 // The sound a phone plays shows nothing and controls nothing. Its microphone listens.
                 // What was open goes on (`resume`).
@@ -380,7 +399,8 @@ final class ScreenMirror: ObservableObject {
                     if band.contains("24") { slowBand.insert(deviceID) } else { slowBand.remove(deviceID) }
                 }
                 // The waits above can take minutes: the address may be somebody else's by now.
-                guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else { return end(Self.notSure) }
+                let trust = await isThisPhone(deviceID, serial: serial, adb: tools.adb)
+                guard trust == .yes else { return end(trust == .plain ? .failed(Self.unencrypted(shizuku: false)) : Self.notSure) }
                 guard stops[deviceID] == before else { return end(nil) }
                 let taken = Set(sessions.values.filter { $0.app != nil }.map(\.slot))
                 if notes[deviceID] == nil, AdbOutput.isWireless(serial), !UserDefaults.standard.bool(forKey: Self.declined),
@@ -485,15 +505,35 @@ final class ScreenMirror: ObservableObject {
 
     func phoneProved(_ deviceID: String, proof: String, plain: Bool) { answers[deviceID] = (proof, plain) }
 
+    /// What asking the phone itself has shown about adb's connection to it. `plain`: it is the phone, but its adb also
+    /// takes connections in the open.
+    private enum Trust { case yes, no, plain }
+    private var asking = [String: Task<Trust, Never>]()
+
+    /// One at a time for each phone: a second proof takes the place of the first there.
+    private func isThisPhone(_ deviceID: String, serial: String, adb: Adb) async -> Trust {
+        while let other = asking[deviceID] { _ = await other.value }
+        let task = Task {
+            defer { asking[deviceID] = nil }
+            return await prove(deviceID, serial: serial, adb: adb)
+        }
+        asking[deviceID] = task
+        return await task.value
+    }
+
     /// Before a phone's screen opens over Wi-Fi: adb takes any device at the phone's address for the phone,
     /// and what the user types in the window would go there. Only the real one can print what goes to it
     /// over AndroMac's own session (PROTOCOL.md, `adb_proof`). A device on a cable can claim the address too. A
     /// phone from 2.1 on also answers over the session, saying whether adb takes connections in the open (`adb_plain`): what it
     /// prints over adb about that, somebody in between could change. A phone before 2.0 has no proof to give (`apps`). One that has not said what it can do since AndroMac started has proved nothing.
-    private func isThisPhone(_ deviceID: String, serial: String, adb: Adb) async -> Bool {
+    private func prove(_ deviceID: String, serial: String, adb: Adb) async -> Trust {
         let wireless = AdbOutput.isWireless(serial)
         let caps = AppState.shared.devices.first { $0.id == deviceID }?.caps ?? []
-        guard caps.contains("apps") else { return !wireless || !caps.isEmpty }
+        guard caps.contains("apps") else {
+            guard wireless else { return .yes }
+            guard !caps.isEmpty else { return .no }
+            return AdbOutput.takesPlain(await Self.run(adb, ["-s", serial, "shell", AdbOutput.askPlain], timeout: .seconds(3)).out, serial: serial) ? .plain : .yes
+        }
         let proof = Data(SymmetricKey(size: .bits256).withUnsafeBytes(Array.init)).lowercaseHex
         _ = await Server.shared.send(["t": "adb_proof", "proof": proof], to: deviceID)
         // Again for a moment: the proof is on its way to the phone at the same time.
@@ -502,18 +542,11 @@ final class ScreenMirror: ObservableObject {
             let (_, out) = await Self.run(adb, ["-s", serial, "shell", "\(AdbOutput.askPlain); dumpsys activity service dev.andromac/.net.LinkService"],
                                           timeout: .seconds(3))
             if out.contains(proof), !caps.contains("adb_plain") || answers[deviceID]?.proof == proof {
-                if !wireless { return true }
-                // `adb tcpip`, which the user has turned on: the screen opens, but others on the network can read along.
-                if answers[deviceID]?.plain == true || AdbOutput.takesPlain(out, serial: serial) {
-                    notes[deviceID] = .warning(String(localized: "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could read what you type in this window, so do not enter a PIN or password. It closes when you restart the phone."))
-                } else if AdbOutput.letsStrangersIn(out), holeSaid.insert(deviceID).inserted {
-                    notes[deviceID] = .warning(Self.unpatched)
-                }
-                return true
+                return wireless && (answers[deviceID]?.plain == true || AdbOutput.takesPlain(out, serial: serial)) ? .plain : .yes
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
-        return false
+        return .no
     }
 
     /// Somebody touched a phone whose screen is kept off, or pressed its power button: it is theirs
@@ -597,10 +630,11 @@ final class ScreenMirror: ObservableObject {
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
     }
 
-    func retry(_ deviceID: String) {
+    /// `pressed`: by the user, for whom the phone is asked to turn Wireless debugging on once more.
+    func retry(_ deviceID: String, pressed: Bool = false, stopsShizuku: Bool = false) {
         guard let request = requests[deviceID] else { return }
         phases[deviceID] = .idle
-        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app, sound: request.sound, again: true)
+        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app, sound: request.sound, again: !pressed, stopsShizuku: stopsShizuku)
     }
 
     /// The phone turns Wireless debugging on, or shows its user how.
@@ -727,6 +761,7 @@ final class ScreenMirror: ObservableObject {
                     let found = await Self.resolve(host: host, adb: adb, asking: false)
                     if Task.isCancelled { return }
                     if case .failure(.debugging) = found {} else { return retry(deviceID) }
+                    if start.duration(to: .now) > .seconds(30), !stuck.contains(deviceID) { stuck.insert(deviceID) }
                 }
                 do { try await Task.sleep(for: .seconds(invitation == nil ? 3 : 1)) } catch { return }
             }
@@ -745,11 +780,12 @@ final class ScreenMirror: ObservableObject {
 
     /// The picture on the phone's home screen, small and as a JPEG. Android gives it to adb, not to an
     /// app, so AndroMac's own copy on the phone is run by adb to print it (`WallpaperPrinter`).
-    func wallpaper(host: String?) async -> Data? {
+    func wallpaper(of phone: AppState.DeviceState) async -> Data? {
         guard let tools = await Tools.current() else { return nil }
         await ensureServer(tools.adb)
         defer { releaseServer() }
-        guard case .success(let serial) = await Self.resolve(host: host, adb: tools.adb, asking: false) else { return nil }
+        guard case .success(let serial) = await Self.resolve(host: phone.host, adb: tools.adb, asking: false),
+              await isThisPhone(phone.id, serial: serial, adb: tools.adb) != .no else { return nil }
         let (status, out) = await Self.run(tools.adb, ["-s", serial, "shell",
             "CLASSPATH=$(pm path dev.andromac | head -n 1 | cut -d: -f2) app_process / dev.andromac.core.WallpaperPrinter"])
         guard status == 0, out.utf8.count < 2_000_000 else { return nil }
@@ -770,7 +806,9 @@ final class ScreenMirror: ObservableObject {
     /// at which Android restarts it there.
     func letTurnOnDebugging(_ allowed: Bool, on phone: AppState.DeviceState) async -> Bool {
         let done = await set(["pm", allowed ? "grant" : "revoke", "dev.andromac", "android.permission.WRITE_SECURE_SETTINGS"], on: phone)
-        if phase(phone.id) == .offersSwitch { phases[phone.id] = nil }
+        if phase(phone.id) == .offersSwitch {
+            phases[phone.id] = done ? nil : .warning(String(localized: "The phone did not take this setting. You can try again in Settings, under Screen & control."))
+        }
         _ = await Server.shared.send(["t": "system_control", "cmd": "report"], to: phone.id)
         return done
     }
@@ -780,59 +818,75 @@ final class ScreenMirror: ObservableObject {
         await ensureServer(tools.adb)
         defer { releaseServer() }
         guard case .success(let serial) = await Self.resolve(host: phone.host, adb: tools.adb, asking: false),
-              await isThisPhone(phone.id, serial: serial, adb: tools.adb) else { return false }
+              await isThisPhone(phone.id, serial: serial, adb: tools.adb) != .no else { return false }
         return await Self.run(tools.adb, ["-s", serial, "shell"] + command).status == 0
     }
 
-    /// The way to the phone for a call's sound (`CallVoice`), which says when it no longer needs it.
-    private static let unpatched = String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.")
-    /// `warning`: the connection is encrypted, but the phone leaves somebody on the same Wi-Fi another way in.
-    enum CallRoute { case open(Adb, String, warning: String?), unencrypted(shizuku: Bool), none }
+    /// Why nothing goes over adb while the phone also takes connections in the open. adb accepts any certificate, so somebody
+    /// in between can lead even an encrypted connection of this Mac to the open port, and is then let in as this Mac.
+    static func unencrypted(shizuku: Bool) -> String {
+        shizuku ? String(localized: "Shizuku keeps an unencrypted debugging connection open on your phone, and somebody on the same Wi-Fi could get in through it. Stop Shizuku for now. To use both, turn off TCP mode in Shizuku’s settings and restart the phone.")
+            : String(localized: "An unencrypted debugging connection is open on your phone, and somebody on the same Wi-Fi could get in through it. Turn on Wireless debugging on the phone and try again, or use a USB cable.")
+    }
 
-    func callLine(to phone: AppState.DeviceState) async -> CallRoute {
-        var route = await openLine(to: phone)
-        guard case .unencrypted = route else { return route }
-        if let left = await closePlain(on: phone) { return left }
-        // The encrypted connection is back about three seconds later.
-        let start = ContinuousClock.now
-        while start.duration(to: .now) < .seconds(12) {
-            try? await Task.sleep(for: .seconds(1))
-            route = await openLine(to: phone)
-            if case .open = route { notes[phone.id] = nil; break }
+    /// The connection is encrypted, but this phone's Android leaves somebody on the same Wi-Fi another way in.
+    static func unpatched(_ deviceID: String) -> String? {
+        guard Store.shared.device(id: deviceID)?.about?.letsStrangersIn == true else { return nil }
+        return String(localized: "Your phone’s Android is missing a security update from May 2026. Without it, somebody on the same Wi-Fi could control the phone while Wireless debugging is on. Update the phone, or turn Wireless debugging off and use a USB cable.")
+    }
+
+    /// `closed`: the open connection is, and the encrypted one has not come back.
+    enum Way { case open(Adb, String), unencrypted(shizuku: Bool), stranger, gone, closed }
+
+    /// Android asks about the network again when Wireless debugging was allowed there only once.
+    static var allowAgain: String {
+        String(localized: "AndroMac closed the unencrypted debugging connection. If your phone now asks about wireless debugging, choose to always allow it on this network, then try again.")
+    }
+
+    /// The way to a phone that adb has `found`: a cable, or an encrypted connection with no open one beside it. An open one is
+    /// closed first, as a restart of the phone would (`adb usb`). Only with Wireless debugging on, which is the way back to the
+    /// phone, and under Shizuku only when the user says so: it stops together with adb, and in its TCP mode opens the port again
+    /// at its next start. Turning that mode off does not close the port either, so the message asks for a restart of the phone.
+    private func way(to deviceID: String, host: String?, found: String, adb: Adb, stopsShizuku: Bool, wanted: () -> Bool) async -> Way {
+        let (serial, near) = await withoutWaiting(found, host: host, adb: adb)
+        switch await isThisPhone(deviceID, serial: serial, adb: near) {
+        case .yes: return .open(near, serial)
+        case .no: return .stranger
+        case .plain: break
         }
-        return route
-    }
-
-    /// Ends `adb tcpip` as a restart of the phone would; the route that is left when it stays open. Only with Wireless
-    /// debugging on, which is the way back to the phone, and not under Shizuku: that would stop it together with adb,
-    /// and in its TCP mode it opens the port again, which would end the call.
-    private func closePlain(on phone: AppState.DeviceState) async -> CallRoute? {
-        guard let adb = await Tools.current()?.adb,
-              case .success(let serial) = await Self.resolve(host: phone.host, adb: adb), AdbOutput.isWireless(serial),
-              await isThisPhone(phone.id, serial: serial, adb: adb) else { return .unencrypted(shizuku: false) }
-        let said = await Self.run(adb, ["-s", serial, "shell", "settings get global adb_wifi_enabled; pidof shizuku_server"], timeout: .seconds(3)).out
+        let said = await Self.run(near, ["-s", serial, "shell", "settings get global adb_wifi_enabled; pidof shizuku_server"], timeout: .seconds(3)).out
         let lines = said.split(whereSeparator: \.isNewline)
-        guard lines.first == "1", lines.count == 1 else { return .unencrypted(shizuku: lines.count > 1) }
-        Journal.note("calls: closing the phone's unencrypted debugging connection")
-        return await Self.run(adb, ["-s", serial, "usb"], timeout: .seconds(5)).status == 0 ? nil : .unencrypted(shizuku: false)
+        let shizuku = lines.count > 1
+        guard lines.first == "1", !shizuku || stopsShizuku else { return .unencrypted(shizuku: shizuku) }
+        guard wanted() else { return .gone }
+        Journal.note("adb: closing the phone's unencrypted connection")
+        // adb on the phone may restart before it answers, so only asking the phone again says whether it worked. The
+        // encrypted connection is back about three seconds later.
+        _ = await Self.run(near, ["-s", serial, "usb"], timeout: .seconds(5))
+        var way = Way.closed
+        let start = ContinuousClock.now
+        while start.duration(to: .now) < .seconds(12), wanted() {
+            try? await Task.sleep(for: .seconds(1))
+            guard case .success(let found) = await Self.resolve(host: host, adb: adb, asking: false) else { way = .closed; continue }
+            let (serial, near) = await withoutWaiting(found, host: host, adb: adb)
+            switch await isThisPhone(deviceID, serial: serial, adb: near) {
+            case .yes:
+                // The windows that were open went with the old connection.
+                Task { await resume(deviceID) }
+                return .open(near, serial)
+            case .no: way = .stranger
+            case .plain: way = .unencrypted(shizuku: shizuku)      // one that watches over itself is back at once
+            }
+        }
+        return way
     }
 
-    private func openLine(to phone: AppState.DeviceState) async -> CallRoute {
-        // `apps`: a phone that proves over its own session that it is this one; older versions cannot.
-        guard !phone.remote, phone.caps.contains("apps"), let tools = await Tools.current() else { return .none }
-        await ensureServer(tools.adb)
-        guard case .success(let found) = await Self.resolve(host: phone.host, adb: tools.adb) else { return .none }
-        let (serial, adb) = await withoutWaiting(found, host: phone.host, adb: tools.adb)
-        // Over an open connection everybody on the network could listen: no call goes there.
-        let (_, said) = await Self.run(adb, ["-s", serial, "shell", AdbOutput.askPlain], timeout: .seconds(3))
-        guard !AdbOutput.isPlain(serial, said) else { return .unencrypted(shizuku: false) }
-        guard await isThisPhone(phone.id, serial: serial, adb: adb) else { return .none }
-        // Not even beside an encrypted one: adb takes any certificate, so somebody in between could lead it to the open port.
-        guard !AdbOutput.isWireless(serial) || answers[phone.id]?.plain != true else { return .unencrypted(shizuku: false) }
-        let warning = !AdbOutput.isWireless(serial) ? nil : AdbOutput.takesPlain(said, serial: serial)
-            ? String(localized: "Your phone has an unencrypted debugging connection open. Somebody on the same Wi-Fi could get into this call. It closes when you restart the phone.")
-            : AdbOutput.letsStrangersIn(said) ? Self.unpatched : nil
-        return .open(adb, serial, warning: warning)
+    /// For a call's sound (`CallVoice`), which says when it no longer needs it.
+    func callLine(to phone: AppState.DeviceState, stopsShizuku: Bool, wanted: () -> Bool) async -> Way {
+        guard !phone.remote, let adb = await Tools.current()?.adb else { return .gone }
+        await ensureServer(adb, for: phone.host)
+        guard case .success(let found) = await Self.resolve(host: phone.host, adb: adb) else { return .gone }
+        return await way(to: phone.id, host: phone.host, found: found, adb: adb, stopsShizuku: stopsShizuku, wanted: wanted)
     }
 
     func callLineClosed() { releaseServer() }
@@ -853,7 +907,7 @@ final class ScreenMirror: ObservableObject {
         if !session.sound {
             let chosen = quality.mbps
             quality = quality.fitted(to: links[deviceID], displayPixels: Self.displayPixels)
-            if quality.mbps < min(chosen, 16), slowSaid.insert(deviceID).inserted, notes[deviceID] == nil {
+            if quality.mbps < min(chosen, 16), notes[deviceID] == nil, slowSaid.insert(deviceID).inserted {
                 let slow = Phase.note(Self.slowNote(phone: slowBand.contains(deviceID)))
                 if geometry.isEmpty { notes[deviceID] = slow } else { phases[deviceID] = slow }
             }
@@ -1019,9 +1073,9 @@ final class ScreenMirror: ObservableObject {
             phases[deviceID] = .starting
             Task {
                 // The address may be somebody else's by now.
-                let sure = await isThisPhone(deviceID, serial: session.serial, adb: session.tools.adb)
-                guard sure, stops[deviceID] == before else {
-                    if stops[deviceID] == before { phases[deviceID] = Self.notSure }
+                let trust = await isThisPhone(deviceID, serial: session.serial, adb: session.tools.adb)
+                guard trust == .yes, stops[deviceID] == before else {
+                    if stops[deviceID] == before { phases[deviceID] = trust == .plain ? .failed(Self.unencrypted(shizuku: false)) : Self.notSure }
                     settle(deviceID)
                     return tellPhone(deviceID)
                 }
@@ -1033,7 +1087,7 @@ final class ScreenMirror: ObservableObject {
             phases[session.deviceID] = nil
         }
         if status != 0, status != 2, reason != .uncaughtSignal, !phase(session.deviceID).busy {
-            phases[session.deviceID] = .failed(error ?? String(localized: "Screen mirroring stopped unexpectedly."))
+            phases[session.deviceID] = .failed(error ?? String(localized: "The connection to the phone’s screen was lost. Check that both are on the same Wi-Fi, then open it again."))
         }
         settle(session.deviceID)
         tellPhone(session.deviceID)
@@ -1084,7 +1138,7 @@ final class ScreenMirror: ObservableObject {
     /// The adb server is already running (`ensureServer`).
     /// With `asking: false` only the ways that cannot bring up a question on the phone are tried.
     nonisolated static func resolve(host: String?, adb: Adb, asking: Bool = true) async -> Result<String, Problem> {
-        var devices = AdbOutput.devices(await run(adb, ["devices"]).out)
+        var devices = AdbOutput.devices(await run(adb, ["devices"], timeout: .seconds(4)).out)
         let services = await self.services(adb: adb)
 
         let cabled = devices.filter { $0.state == "device" }
@@ -1131,7 +1185,7 @@ final class ScreenMirror: ObservableObject {
     }
 
     nonisolated static func services(adb: Adb) async -> [AdbOutput.Service] {
-        AdbOutput.services(await run(adb, ["mdns", "services"]).out)
+        AdbOutput.services(await run(adb, ["mdns", "services"], timeout: .seconds(4)).out)
     }
 
     /// Runs an adb command and returns its combined output. A command that hangs, which `connect`

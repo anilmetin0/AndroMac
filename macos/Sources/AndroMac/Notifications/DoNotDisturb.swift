@@ -98,6 +98,9 @@ final class DoNotDisturb: NSObject, ObservableObject, INShareFocusStatusIntentHa
         on && AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.dnd == true
     }
 
+    /// This Mac's own Focus, as far as macOS tells AndroMac.
+    static var macIsFocused: Bool { INFocusStatusCenter.default.focusStatus.isFocused == true }
+
     func phoneReported(_ deviceID: String) {
         guard on, let dnd = AppState.shared.devices.first(where: { $0.id == deviceID })?.controls.system?.dnd else { return }
         follow { $0.phone(deviceID, dnd) }

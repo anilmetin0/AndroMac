@@ -10,7 +10,7 @@
 
     <!-- status -->
     <string name="pair">Pair</string>
-    <string name="pair_failed">%1$s did not answer. Open AndroMac on it and try again</string>
+    <string name="pair_failed">%1$s did not answer. Check that AndroMac is open there, turn off any VPN and try again</string>
     <string name="unpair">Forget this Mac</string>
     <string name="unpair_confirm">To use this Mac again, you will have to pair again.</string>
     <string name="state_connected">Connected</string>
@@ -63,11 +63,11 @@
     <string name="help_section_state">Current state</string>
     <string name="help_section_how">How it works</string>
     <string name="help_mac_missing">Mac not found</string>
-    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for “Local Network” permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network.</string>
+    <string name="help_mac_missing_steps">• Is AndroMac running in the menu bar on your Mac?\n• Are both devices on the same Wi-Fi network? The phone may have fallen back to mobile data.\n• Guest and public networks often keep devices from seeing each other. Try another Wi-Fi.\n• macOS 15+ asks for “Local Network” permission on first launch. If it was denied: System Settings → Privacy &amp; Security → Local Network. Already on there? Turn AndroMac off and on again.\n• Is a VPN on? Turn it off while you pair.\n• On the Mac, System Settings → Network → Firewall → Options: “Block all incoming connections” has to be off.</string>
     <string name="help_link_drops">Connection keeps dropping</string>
     <string name="help_link_drops_steps">• Allow Unrestricted battery (Settings → Permissions).\n• Xiaomi, Redmi or POCO: turn on Autostart in the phone’s settings for AndroMac.\n• If your router has a setting called “AP isolation”, turn it off.</string>
     <string name="help_notifications_missing">Notifications are missing</string>
-    <string name="help_notifications_missing_steps">• Has notification access been granted?\n• That app may be set to Nothing in App notifications.\n• Silent notifications are not sent by default.</string>
+    <string name="help_notifications_missing_steps">• Has notification access been granted? If it is on, turn it off and on again.\n• That app may be set to Nothing in App notifications.\n• Silent notifications are not sent by default.</string>
     <string name="help_notification_access">Notification access is grayed out</string>
     <string name="help_notification_access_steps">Android 13+ locks that switch for apps installed from a file (“unavailable for your security”). Try to turn it on once, then go to Settings → Apps → AndroMac → ⋮ (top right) → Allow restricted settings. The menu item only appears after you have tried. Then turn the switch on again.</string>
     <string name="help_how_it_works">The phone and the Mac connect directly over your Wi-Fi. Away from home they can connect over the internet if you turn that on, or over your own VPN, such as Tailscale.\n\nWhen you pair, both screens show a six-digit code. If the codes match, the phone is talking to your Mac. The phone remembers that Mac and warns you if another device answers in its place.\n\nEverything they send each other is encrypted, and only the two of them can read it.</string>
@@ -261,6 +261,7 @@
     <string name="update_failed_conflict">This build cannot replace the installed app. Install it from the release page.</string>
     <string name="update_failed_storage">Not enough storage to install.</string>
     <string name="update_failed_install">Android could not install the update.</string>
+    <string name="update_failed_install_samsung">Android could not install the update. Turn off Auto Blocker in Settings → Security and privacy, then try again.</string>
     <string name="language_system">System</string>
 
     <string name="settings_files">Files</string>
@@ -311,7 +312,7 @@
     <string name="file_failed_send">Could not send</string>
     <string name="file_failed_receive">Could not receive</string>
     <string name="file_not_connected">Not connected to %1$s</string>
-    <string name="file_disabled">File transfer is off in Settings</string>
+    <string name="file_disabled">File transfer is off. Turn it on in Settings → Files</string>
     <string name="file_none_queued">Nothing to send</string>
     <plurals name="file_queued">
         <item quantity="one">Sending %d file to your Mac</item>
@@ -450,7 +451,7 @@
     <string name="screen_setup_scan">Scan the code on the Mac</string>
     <string name="screen_setup_scan_note">In Wireless debugging, tap “Pair device with QR code” and point the phone at the Mac</string>
     <string name="screen_setup_after">The screen then opens on the Mac by itself. If you do not use it for a week, the phone asks for the code again.</string>
-    <string name="screen_setup_samsung">Is the switch gray? Turn off Auto Blocker in Settings → Security and privacy while you do this.</string>
+    <string name="screen_setup_samsung">Is the switch gray? Turn off Auto Blocker in Settings → Security and privacy. It can turn itself back on after 30 minutes.</string>
     <string name="clip_sent">Sent to your Mac</string>
     <string name="clip_sent_from_clipboard">Clipboard sent to your Mac</string>
     <string name="clip_pasted">Copied to the clipboard</string>

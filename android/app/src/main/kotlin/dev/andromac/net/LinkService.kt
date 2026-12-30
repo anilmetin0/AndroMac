@@ -578,7 +578,8 @@ class LinkService : Service() {
         val socket = Socket()
         return try {
             connection = BoundSocket(socket, network)
-            if (bind) network?.bindSocket(socket)
+            // A VPN that nothing may go around refuses this. If it lets the local network through, the usual way gets there.
+            if (bind) try { network?.bindSocket(socket) } catch (e: IOException) { if (vpnNetworks.isEmpty()) throw e }
             socket.tcpNoDelay = true
             socket.keepAlive = true
             socket.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
@@ -675,7 +676,7 @@ class LinkService : Service() {
             FindPhone.stop(this)
             // Its Stop would reach nobody; the Mac says it again when it is back.
             MirrorNotice.show(this, "")
-            CallAudio.takeBack(this)
+            CallAudio.unlinked(this)
             // Nothing is resumed: temporary files go; files not started wait for the next session.
             FileTransfer.onSessionEnded(this)
             Link.detach()

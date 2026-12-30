@@ -150,8 +150,8 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
         // Stacked per phone app in Notification Center, as the panel stacks them, not all under AndroMac.
         content.threadIdentifier = "\(peer)/\(pkg.isEmpty ? app : pkg)"
         content.sound = (mode == "silent" || silent || quiet || !Store.shared.notificationSound) ? nil
-            // With Bluetooth the call rings there (BluetoothCalls); two at once would overlap.
-            : call && !BluetoothCalls.shared.connected ? AlertSound.ring(for: pkg) : AlertSound.chosen(for: pkg)
+            // With Bluetooth the call rings there (BluetoothCalls); two at once would overlap. Another phone's does not.
+            : call && !(BluetoothCalls.shared.connected && BluetoothCalls.shared.isPhone(peer)) ? AlertSound.ring(for: pkg) : AlertSound.chosen(for: pkg)
         // `silent` is needed at presentation time too: willPresent is the only place that suppresses the banner.
         content.userInfo = ["id": id, "pkg": pkg, "silent": silent || quiet, "peer": peer, "hasActions": !actions.isEmpty]
         if silent || quiet { content.interruptionLevel = .passive }
@@ -383,8 +383,11 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
     ) async -> UNNotificationPresentationOptions {
         // PROTOCOL §6.9 — the existing notifications delivered on connect are marked `silent`;
         // showing banners would mean a shower of pop-ups on every connect. They only land in the list.
-        let silent = notification.request.content.userInfo["silent"] as? Bool == true
-        return silent || Snooze.active ? [.list] : [.banner, .list, .sound]
+        let info = notification.request.content.userInfo
+        if info["silent"] as? Bool == true || Snooze.active { return [.list] }
+        // The island has the ringing call already, with its buttons. The ring is this one's, so that a Focus keeps it quiet.
+        if info["callToken"] != nil || info["call"] as? Bool == true, await LiveActivities.shared.ringsOnIsland(from: info["peer"] as? String) { return [.list, .sound] }
+        return [.banner, .list, .sound]
     }
 
     nonisolated func userNotificationCenter(
@@ -524,6 +527,7 @@ final class NotificationMirror: NSObject, UNUserNotificationCenterDelegate {
 
         case let identifier where identifier.hasPrefix("a"):
             guard let index = Int(identifier.dropFirst()) else { return }
+            await LiveActivities.shared.pressed(index, of: id, from: peer)
             var msg: [String: Any] = ["t": "notification_action", "id": id, "action": index]
             if let typed { msg["reply"] = typed }
             // Cleared on the phone since: it would take the answer and do nothing with it.

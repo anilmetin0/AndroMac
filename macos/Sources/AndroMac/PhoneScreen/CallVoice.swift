@@ -19,12 +19,18 @@ final class CallVoice: ObservableObject {
     /// The phone whose call it is.
     @Published private(set) var deviceID: String?
     @Published private(set) var error: String?
+    /// The phone whose Shizuku is in the way.
+    @Published private(set) var blocked: AppState.DeviceState?
     /// Shown while the call is on the Mac.
     @Published private(set) var warning: String?
+    /// The phone those two are about.
+    private(set) var tried: String?
     @Published private(set) var muted = false
 
     var busy: Bool { phase != .off }
     private var line: Line?
+    /// Its sound is starting, its program not yet.
+    private var warm: Line?
     private var attempt = UUID()
 
     private init() {
@@ -37,9 +43,21 @@ final class CallVoice: ObservableObject {
     func isOn(_ id: String?) -> Bool { id != nil && deviceID == id && (phase == .on || phase == .opening) }
 
     func toggle(on phone: AppState.DeviceState?) {
-        if busy { return stop() }
-        guard let phone, !DemoMode.isOn else { return }
-        error = nil
+        if busy { stop() } else { start(on: phone) }
+    }
+
+    /// A call answered or dialled on this Mac is talked on here, without another press. Only with a phone whose screen
+    /// has opened here before, and without a word where it cannot be: the call then goes on at the phone.
+    /// `answering`: it was answered here this moment and has not begun yet. All that takes time starts now.
+    func bring(from phone: AppState.DeviceState?, answering: Bool = false) {
+        guard !busy, let phone, Store.shared.phoneCodecs[phone.id] != nil else { return }
+        start(on: phone, asked: false, answering: answering)
+    }
+
+    func start(on phone: AppState.DeviceState?, asked: Bool = true, answering: Bool = false, stopsShizuku: Bool = false) {
+        guard !busy, let phone, !DemoMode.isOn else { return }
+        (error, blocked, tried) = (nil, nil, phone.id)
+        let began = ContinuousClock.now
         (phase, deviceID, muted) = (.opening, phone.id, phone.callSound?.muted == true)
         let attempt = UUID()
         self.attempt = attempt
@@ -47,40 +65,57 @@ final class CallVoice: ObservableObject {
             guard await AVCaptureDevice.requestAccess(for: .audio) else {
                 return over(attempt, String(localized: "Allow microphone access in System Settings to use call audio on your Mac"))
             }
+            guard AVCaptureDevice.default(for: .audio) != nil else {
+                return over(attempt, String(localized: "Connect a microphone to this Mac to talk on the call here."))
+            }
+            // The phone gives its microphone and sound to a Mac that asks, which older versions cannot.
+            guard phone.caps.contains("adb_plain") else { return over(attempt, asked ? String(localized: "Update AndroMac on the phone") : nil) }
+            guard self.attempt == attempt, phase == .opening else { return over(attempt, nil) }
+            // The Mac's sound takes a second to start, and finding the phone and its program take as long.
+            let line = Line()
+            warm = line
+            line.mute(muted)
+            line.startSound()
             let adb: ScreenMirror.Adb, serial: String
-            switch await ScreenMirror.shared.callLine(to: phone) {
-            case .open(let to, let at, let warning):
+            switch await ScreenMirror.shared.callLine(to: phone, stopsShizuku: stopsShizuku, wanted: { self.attempt == attempt && phase == .opening }) {
+            case .open(let to, let at):
                 (adb, serial) = (to, at)
-                self.warning = warning
-            case .unencrypted(shizuku: true):
-                return over(attempt, String(localized: "Shizuku keeps an unencrypted debugging connection open on your phone, so the call stays there. Turn off TCP mode in Shizuku’s settings."))
-            case .unencrypted:
-                return over(attempt, String(localized: "Your phone’s debugging connection is not encrypted, so the call stays on the phone. Restart the phone, then turn on Wireless debugging."))
-            case .none:
-                return over(attempt, String(localized: "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi."))
+                if self.attempt == attempt, AdbOutput.isWireless(at) { warning = ScreenMirror.unpatched(phone.id) }
+            case .unencrypted(let shizuku):
+                if shizuku, self.attempt == attempt, phase == .opening { blocked = phone }
+                return over(attempt, ScreenMirror.unencrypted(shizuku: shizuku))
+            case .closed: return over(attempt, ScreenMirror.allowAgain)
+            case .stranger, .gone:
+                return over(attempt, asked ? String(localized: "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi.") : nil)
             }
             guard self.attempt == attempt, phase == .opening else { return over(attempt, nil) }
-            await tell(muted ? "muted" : "on")
-            guard let line = await Line.open(adb: adb, serial: serial, muted: muted, heard: { [self] in
+            await tell(muted ? "muted" : "on", starts: true)
+            guard await line.open(adb: adb, serial: serial, answering: answering, heard: { [self] in
                 guard self.attempt == attempt, phase == .opening else { return }
                 phase = .on
-                Journal.note("calls: voice over Wi-Fi on")
+                Journal.note("calls: voice over Wi-Fi on after \(began.duration(to: .now).formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1))))")
             }, ended: { [self] status in
-                // 3: the call was already over.
-                over(attempt, status == 0 || status == 3 ? nil : String(localized: "The phone did not hand over the call’s sound. Continue the call on the phone."))
+                // 3: the call was already over. 4: it is an app's own.
+                over(attempt, status == 0 || status == 3 || status == 4 && !asked ? nil : phase == .on ? String(localized: "The connection to the phone was lost. Continue the call on the phone.") : status == 4 ? String(localized: "Calls in apps such as WhatsApp stay on the phone. Only a normal phone call can move to this Mac.") : String(localized: "The phone did not hand over the call’s sound. Continue the call on the phone."))
             }) else {
                 return over(attempt, String(localized: "The phone did not hand over the call’s sound. Continue the call on the phone."))
             }
-            self.line = line
+            guard self.attempt == attempt, busy else { return line.close() }      // pressed again in the meantime, or over already
+            (self.line, warm) = (line, nil)
             line.mute(muted)                               // may have been pressed while it opened
-            if phase != .opening { line.close() }          // pressed again in the meantime
         }
     }
 
     func stop() {
         guard busy else { return }
+        if let deviceID, BluetoothCalls.shared.isPhone(deviceID) { BluetoothCalls.shared.leftToPhone() }
+        // Still looking for the phone, which can take a while: what comes of it is nobody's any more.
+        guard let line else {
+            over(attempt, nil)
+            return attempt = UUID()
+        }
         phase = .closing
-        line?.close()
+        line.close()
     }
 
     func toggleMute() {
@@ -97,17 +132,19 @@ final class CallVoice: ObservableObject {
     }
 
     /// The phone takes its microphone and volume back by itself when this Mac is lost.
-    private func tell(_ how: String) async {
-        if let deviceID, busy { _ = await Server.shared.send(["t": "call_audio", "mac": how], to: deviceID) }
+    private func tell(_ how: String, starts: Bool = false) async {
+        if let deviceID, busy { _ = await Server.shared.send(["t": "call_audio", "mac": how, "start": starts], to: deviceID) }
     }
 
     private func over(_ attempt: UUID, _ problem: String?) {
-        guard self.attempt == attempt else { return }
+        guard self.attempt == attempt else { return ScreenMirror.shared.callLineClosed() }
         // Stopped by the user: whatever the program said on its way out is no problem of theirs.
         error = phase == .closing ? nil : problem
         warning = nil
         if let problem { Journal.note("calls: voice over Wi-Fi ended, \(phase): \(problem.prefix(40))") }
         line = nil
+        warm?.stopSound()
+        warm = nil
         if let id = deviceID { Task { _ = await Server.shared.send(["t": "call_audio", "mac": "off"], to: id) } }
         (phase, deviceID, muted) = (.off, nil, false)
         ScreenMirror.shared.callLineClosed()
@@ -129,6 +166,8 @@ private final class Line: @unchecked Sendable {
     private var muted = false
     private var waiting = 0
     private var queued = 0
+    /// The loudest sample of this Mac's microphone and of the caller, for the problem report: which side was silent.
+    private var loudest: (here: Int16, there: Int16) = (0, 0)
     // On `sending`.
     private var held = Data()
     // On `audio`.
@@ -138,22 +177,21 @@ private final class Line: @unchecked Sendable {
     private let player = AVAudioPlayerNode()
     private let caller = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false)!
 
-    static func open(adb: ScreenMirror.Adb, serial: String, muted: Bool, heard: @escaping @MainActor () -> Void,
-                     ended: @escaping @MainActor (Int32) -> Void) async -> Line? {
-        guard let jar = Bundle.main.url(forResource: "call-line", withExtension: "jar") else { return nil }
+    func open(adb: ScreenMirror.Adb, serial: String, answering: Bool, heard: @escaping @MainActor () -> Void,
+              ended: @escaping @MainActor (Int32) -> Void) async -> Bool {
+        guard let jar = Bundle.main.url(forResource: "call-line", withExtension: "jar") else { return false }
         let there = "/data/local/tmp/andromac-call-line.jar"
-        guard await ScreenMirror.run(adb, ["-s", serial, "push", jar.path, there]).status == 0 else { return nil }
-        let line = Line()
-        line.mute(muted)
-        return line.start(adb, serial, there, heard: heard, ended: ended) ? line : nil
+        guard await ScreenMirror.run(adb, ["-s", serial, "push", jar.path, there]).status == 0,
+              !audio.sync(execute: { closed }) else { return false }         // stopped in the meantime: the phone is left alone
+        return start(adb, serial, there, answering: answering, heard: heard, ended: ended)
     }
 
-    private func start(_ adb: ScreenMirror.Adb, _ serial: String, _ jar: String,
+    private func start(_ adb: ScreenMirror.Adb, _ serial: String, _ jar: String, answering: Bool,
                        heard: @escaping @MainActor () -> Void, ended: @escaping @MainActor (Int32) -> Void) -> Bool {
         process.executableURL = adb.url
         process.environment = adb.environment
         // However it ends, a lost connection included, the phone gets its microphone and volume back.
-        process.arguments = ["-s", serial, "shell", "-T", "trap '' HUP PIPE; export CLASSPATH=\(jar); app_process / CallLine; s=$?; app_process / CallLine restore; rm -f \(jar); exit $s"]
+        process.arguments = ["-s", serial, "shell", "-T", "trap '' HUP PIPE; export CLASSPATH=\(jar); app_process / CallLine\(answering ? " answering" : ""); s=$?; app_process / CallLine restore; exit $s"]
         process.standardInput = input
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -161,6 +199,8 @@ private final class Line: @unchecked Sendable {
         _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         process.terminationHandler = { [self] process in
             stopSound()
+            let (here, there) = lock.withLock { loudest }
+            Journal.note("calls: voice over Wi-Fi closed, loudest \(String(format: "%.1f %% here, %.1f %% there", Double(here) / 327.67, Double(there) / 327.67))")
             let status = process.terminationStatus
             Task { @MainActor in ended(status) }
         }
@@ -180,7 +220,6 @@ private final class Line: @unchecked Sendable {
         var odd = Data()
         while case let data = handle.availableData, !data.isEmpty {
             if lock.withLock({ let first = !began; began = true; return first }) {
-                startSound()
                 Task { @MainActor in heard() }
             }
             odd.append(data)
@@ -201,7 +240,7 @@ private final class Line: @unchecked Sendable {
 
     // MARK: sound
 
-    private func startSound() {
+    func startSound() {
         audio.async { [self] in
             // Headphones put on or taken off in the middle of the call: the engine stops and has to be made again.
             watch = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { [weak self] note in
@@ -215,12 +254,11 @@ private final class Line: @unchecked Sendable {
         }
     }
 
-    private func stopSound() {
+    func stopSound() {
         audio.async { [self] in
             closed = true
             if let watch { NotificationCenter.default.removeObserver(watch) }
             watch = nil
-            engine?.inputNode.removeTap(onBus: 0)
             engine?.stop()
             engine = nil
         }
@@ -228,7 +266,6 @@ private final class Line: @unchecked Sendable {
 
     private func makeEngine() {
         guard !closed else { return }
-        engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
         engine?.detach(player)
         lock.withLock { queued = 0 }
@@ -243,21 +280,31 @@ private final class Line: @unchecked Sendable {
               let one = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: from.sampleRate, channels: 1, interleaved: false),
               let wire = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: Self.rate, channels: 1, interleaved: true),
               let converter = AVAudioConverter(from: one, to: wire) else { return Journal.note("calls: no microphone") }
-        // shortcut: a tap adds up to 100 ms; an AVAudioSinkNode when that is felt in a talk.
-        engine.inputNode.installTap(onBus: 0, bufferSize: 960, format: from) { [weak self] buffer, _ in
-            self?.speak(buffer, one, wire, converter)
+        // Not a tap, which hands the sound over 100 ms late. Echo cancelling gives several channels; the first is the voice.
+        let microphone = AVAudioSinkNode { [weak self] _, count, list in
+            // Not before the phone's program is there, and a network that stands still must not build up a delay.
+            guard let self, let voice = list.pointee.mBuffers.mData,
+                  lock.withLock({ guard began, waiting < 10 else { return false }; waiting += 1; return true }) else { return noErr }
+            let sound = Data(bytes: voice, count: Int(count) * MemoryLayout<Float>.size)
+            sending.async { [self] in
+                speak(sound, one, wire, converter)
+                lock.withLock { waiting -= 1 }
+            }
+            return noErr
         }
+        engine.attach(microphone)
+        engine.connect(engine.inputNode, to: microphone, format: from)
         do { try engine.start() } catch { return Journal.note("calls: no sound, \(error.localizedDescription)") }
         player.play()
     }
 
-    private func speak(_ buffer: AVAudioPCMBuffer, _ one: AVAudioFormat, _ wire: AVAudioFormat, _ converter: AVAudioConverter) {
-        // Echo cancelling gives several channels; the first is the voice.
-        guard let voice = buffer.floatChannelData?[0], let mono = AVAudioPCMBuffer(pcmFormat: one, frameCapacity: buffer.frameLength),
-              let out = AVAudioPCMBuffer(pcmFormat: wire, frameCapacity: UInt32(Double(buffer.frameLength) * Self.rate / one.sampleRate) + 32)
+    private func speak(_ sound: Data, _ one: AVAudioFormat, _ wire: AVAudioFormat, _ converter: AVAudioConverter) {
+        let count = UInt32(sound.count / MemoryLayout<Float>.size)
+        guard let mono = AVAudioPCMBuffer(pcmFormat: one, frameCapacity: count),
+              let out = AVAudioPCMBuffer(pcmFormat: wire, frameCapacity: UInt32(Double(count) * Self.rate / one.sampleRate) + 32)
         else { return }
-        mono.frameLength = buffer.frameLength
-        mono.floatChannelData![0].update(from: voice, count: Int(buffer.frameLength))
+        mono.frameLength = count
+        _ = sound.copyBytes(to: UnsafeMutableBufferPointer(start: mono.floatChannelData![0], count: Int(count)))
         nonisolated(unsafe) var given = false
         nonisolated(unsafe) let given1 = mono
         converter.convert(to: out, error: nil) { _, status in
@@ -266,21 +313,21 @@ private final class Line: @unchecked Sendable {
             return given ? nil : given1
         }
         guard out.frameLength > 0 else { return }
+        let peak = Self.peak(UnsafeBufferPointer(start: out.int16ChannelData![0], count: Int(out.frameLength)))
+        lock.withLock { loudest.here = max(loudest.here, peak) }
         send(Data(bytes: out.int16ChannelData![0], count: Int(out.frameLength) * 2))
     }
 
+    private static func peak(_ sound: some Sequence<Int16>) -> Int16 { sound.reduce(0) { max($0, $1 == .min ? .max : abs($1)) } }
+
+    /// On `sending`.
     private func send(_ sound: Data) {
-        // A network that stands still must not build up a delay.
-        guard lock.withLock({ guard waiting < 5 else { return false }; waiting += 1; return true }) else { return }
-        sending.async { [self] in
-            defer { lock.withLock { waiting -= 1 } }
-            held.append(sound)
-            while held.count >= Self.frame {
-                let quiet = lock.withLock { muted }
-                let voice = quiet ? Data(count: Self.frame) : Data(held.prefix(Self.frame))
-                held = Data(held.dropFirst(Self.frame))
-                do { try input.fileHandleForWriting.write(contentsOf: Data([quiet ? 1 : 0]) + voice) } catch { return }
-            }
+        held.append(sound)
+        while held.count >= Self.frame {
+            let quiet = lock.withLock { muted }
+            let voice = quiet ? Data(count: Self.frame) : Data(held.prefix(Self.frame))
+            held = Data(held.dropFirst(Self.frame))
+            do { try input.fileHandleForWriting.write(contentsOf: Data([quiet ? 1 : 0]) + voice) } catch { return }
         }
     }
 
@@ -288,13 +335,19 @@ private final class Line: @unchecked Sendable {
         let count = sound.count / 2
         guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: caller, frameCapacity: UInt32(count)) else { return }
         buffer.frameLength = UInt32(count)
-        sound.withUnsafeBytes { raw in
-            for i in 0..<count { buffer.floatChannelData![0][i] = Float(raw.loadUnaligned(fromByteOffset: i * 2, as: Int16.self)) / 32768 }
+        let peak = sound.withUnsafeBytes { raw in
+            let samples = (0..<count).lazy.map { raw.loadUnaligned(fromByteOffset: $0 * 2, as: Int16.self) }
+            for (i, sample) in samples.enumerated() { buffer.floatChannelData![0][i] = Float(sample) / 32768 }
+            return Self.peak(samples)
         }
+        lock.withLock { loudest.there = max(loudest.there, peak) }
         nonisolated(unsafe) let ready = buffer
+        let came = ContinuousClock.now
         audio.async { [self] in
-            // At most a quarter of a second waits to be heard.
-            guard engine?.isRunning == true, lock.withLock({ guard queued < Int(Self.rate / 4) else { return false }; queued += count; return true }) else { return }
+            // What waits is a delay that stays for the rest of the call: at most a tenth of a second, which bridges the
+            // gaps of the Wi-Fi, and nothing from while the engine started.
+            guard engine?.isRunning == true, came.duration(to: .now) < .milliseconds(40),
+                  lock.withLock({ guard queued < Int(Self.rate / 10) else { return false }; queued += count; return true }) else { return }
             player.scheduleBuffer(ready) { [weak self] in self?.lock.withLock { self?.queued -= count } }
         }
     }

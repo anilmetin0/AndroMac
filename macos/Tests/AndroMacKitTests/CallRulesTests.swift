@@ -40,6 +40,40 @@ import Testing
         #expect(open8)
     }
 
+    @Test func bluetoothPressedOnThePhone() {
+        var audio = CallAudio()
+        let pressed = audio.chosen(at: start)
+        #expect(pressed && audio.wanted)
+        audio.usePhone(at: start.addingTimeInterval(10))
+        let byItself = audio.chosen(at: start.addingTimeInterval(11))
+        #expect(!byItself && !audio.wanted)
+        let again = audio.chosen(at: start.addingTimeInterval(15))
+        #expect(again)
+    }
+
+    private func matching(_ name: String, _ phones: [(id: String, name: String)], connected: Int = 2, inCall: Set<String> = []) -> [String] {
+        phones.map(\.id).filter { CallPhone.matches($0, name: name, phones: phones, connected: connected, inCall: inCall) }
+    }
+
+    @Test func aCallBelongsToThePhoneBluetoothNames() {
+        let phones = [(id: "a", name: "Pixel"), (id: "b", name: "Galaxy A55")]
+        #expect(matching("Pixel", phones) == ["a"])
+        // Its own call, or none yet; another phone's does not make it that one's.
+        #expect(matching("Pixel", phones, inCall: ["a", "b"]) == ["a"] && matching("Pixel", phones, inCall: ["b"]) == ["a"])
+        // Only the other one is connected to AndroMac.
+        #expect(matching("Pixel", phones, connected: 1) == ["a"])
+        // A name of its own for Bluetooth.
+        #expect(matching("My phone", [(id: "a", name: "Pixel")], connected: 1) == ["a"])
+        #expect(matching("My phone", phones).isEmpty)
+    }
+
+    @Test func ofTwoPhonesWithOneNameItIsTheOneInACall() {
+        let twins = [(id: "a", name: "Galaxy A55"), (id: "b", name: "Galaxy A55")]
+        #expect(matching("Galaxy A55", twins) == ["a", "b"])
+        #expect(matching("Galaxy A55", twins, inCall: ["b"]) == ["b"])
+        #expect(matching("Galaxy A55", twins, inCall: ["a", "b"]).isEmpty)
+    }
+
     @Test func onlyNumbersAreDialed() {
         #expect(CallNumber.dialable("+90 (555) 010-20 30") == "+905550102030")
         #expect(CallNumber.dialable("112") == "112")

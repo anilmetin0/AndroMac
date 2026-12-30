@@ -74,6 +74,13 @@ public struct PairedDevice: Codable, Identifiable, Sendable, Equatable {
         /// Up to three colours of the wallpaper, 0xRRGGBB.
         public var colors: [Int]?
 
+        /// CVE-2026-0073: Android 14 to 16 before the patch of May 2026 takes anybody on the network for a computer it was paired
+        /// with. A Google Play system update can have fixed it too, which nothing here shows.
+        public var letsStrangersIn: Bool {
+            guard let android = Int(os.prefix(while: \.isNumber)), let patch else { return false }
+            return (14...16).contains(android) && patch < Date(timeIntervalSince1970: 1_777_593_600)
+        }
+
         public init(model: String, os: String, patch: Date? = nil, app: String, colors: [Int]? = nil) {
             self.model = model
             self.os = os

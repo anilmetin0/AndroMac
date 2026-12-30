@@ -37,10 +37,14 @@ final class LiveActivities {
     var items: [Item] {
         guard enabled else { return [] }
         return all.filter { item in
-            !off.contains(item.activity.pkg)
+            !off.contains(item.activity.pkg) && !isOff(item.peer)
                 && !(item.activity.call != nil && BluetoothCalls.shared.shows(item.activity.pkg, on: item.peer))
         }
     }
+    /// A phone whose alerts are off brings nothing up here either. The panel still has its call and its player.
+    func isOff(_ peer: String) -> Bool { Store.shared.alerts(from: peer) == "off" }
+    /// The phones that say they have a call, ringing or under way.
+    var inCall: Set<String> { Set(all.lazy.filter { $0.activity.call != nil }.map(\.peer)) }
     /// Hidden from the menu bar until they are over. The panel still lists them.
     private var hidden = Set<String>()
     var shown: [Item] { inMenuBar ? items.filter { !hidden.contains($0.id) } : [] }
@@ -66,7 +70,7 @@ final class LiveActivities {
     func followMusic() {
         watching = AppState.shared.$devices.merge(with: AppState.shared.mediaChanged)
             .map { devices -> Music? in
-                devices.first { $0.controls.media?.playing == true }.flatMap { phone in
+                devices.first { $0.controls.media?.playing == true && !LiveActivities.shared.isOff($0.id) }.flatMap { phone in
                     phone.controls.media.map { Music(peer: phone.id, pkg: $0.pkg, title: $0.title, art: $0.art) }
                 }
             }
@@ -104,26 +108,59 @@ final class LiveActivities {
             return passed.formatted(.time(pattern: passed < .seconds(3600) ? .minuteSecond : .hourMinuteSecond))
         }
     }
-    /// Since when the phone's own call has been going on, as its notification counts it.
+    /// Since when the call shown over Bluetooth has been going on, as its phone's notification counts it.
     var callStart: Date? {
         all.lazy.compactMap { item -> Date? in
-            guard item.activity.call == .ongoing, case .running(let zero, false) = item.activity.timer else { return nil }
+            guard item.activity.call == .ongoing, case .running(let zero, false) = item.activity.timer,
+                  BluetoothCalls.shared.shows(item.activity.pkg, on: item.peer) else { return nil }
             return zero
         }.first
     }
     private var callHidden = false
     var call: Call? {
         let calls = BluetoothCalls.shared
-        guard enabled, inMenuBar, !callHidden, calls.busy else { return nil }
+        guard enabled, inMenuBar, !callHidden, calls.busy, !calls.isOff else { return nil }
         return Call(name: calls.who, ringing: calls.incoming, since: calls.startedAt)
     }
 
-    /// Opens the island by itself. False where there is no capsule for it to grow from.
+    /// Opens the island. False where there is no capsule for it to grow from. `byItself`: nobody asked for it.
     @discardableResult
-    func openIsland(for alarm: Bool = false) -> Bool {
+    func openIsland(byItself: Bool = false) -> Bool {
         guard call != nil || shown.contains(where: { $0.activity.call != nil || $0.activity.alarm }) else { return false }
-        menuItem.openSoon(for: alarm)
+        menuItem.openSoon(byItself: byItself)
         return true
+    }
+
+    /// Nobody has picked up yet, neither here nor on the phone.
+    var ringing: Bool { call?.ringing == true || shown.contains { $0.activity.call == .ringing } }
+    /// The island has opened for the call that rings, as a call of an iPhone opens on the Mac: it needs no banner.
+    @ObservationIgnored private var ringsOnIsland = false
+
+    /// Whether that is the call of this phone; nil for the one over Bluetooth.
+    func ringsOnIsland(from peer: String?) -> Bool {
+        guard ringsOnIsland else { return false }
+        guard let peer else { return call?.ringing == true }
+        return shown.contains { $0.peer == peer && $0.activity.call == .ringing }
+    }
+
+    func rang(quiet: Bool) {
+        ringsOnIsland = !quiet && !Snooze.active && !DoNotDisturb.macIsFocused && openIsland(byItself: true)
+    }
+
+    /// The call answered here, until it has begun and can be brought to this Mac. It may be over instead, and a dialer
+    /// uses one notification for all of its calls.
+    @ObservationIgnored private var answered: (id: String, at: Date)?
+
+    /// A button of a notification, on its banner or its card.
+    func pressed(_ index: Int, of id: String, from peer: String) {
+        guard let item = all.first(where: { $0.peer == peer && $0.activity.id == id }), item.activity.call == .ringing,
+              item.activity.actions.contains(where: { $0.index == index && $0.call == .answer }) else { return }
+        answered = (item.id, Date())
+        // Only a call that rings over Bluetooth too: one in WhatsApp, say, stays on the phone.
+        if BluetoothCalls.shared.incoming, BluetoothCalls.shared.isPhone(peer) {
+            CallVoice.shared.bring(from: AppState.shared.devices.first { $0.id == peer && !$0.remote }, answering: true)
+        }
+        openIsland()
     }
 
     /// Calendars mostly remind 10 or 15 minutes ahead; a clock announces an alarm hours before, and
@@ -172,6 +209,7 @@ final class LiveActivities {
         // The alarm a notification announced rings now.
         if activity.starts == nil { coming.removeValue(forKey: item.id)?.cancel() }
         var index = all.firstIndex { $0.id == item.id }
+        let before = index.map { all[$0] }
         // A timer that is over begins to ring under the same id.
         let rings = activity.alarm && index.map { all[$0].activity.alarm } != true
         if rings, let old = index { all.remove(at: old); index = nil }
@@ -191,22 +229,33 @@ final class LiveActivities {
             }
         }
         if activity.call == .ongoing, let start = callStart { BluetoothCalls.shared.began(start) }
+        if activity.call == .ongoing, let begun = answered, begun.id == item.id {
+            answered = nil
+            if -begun.at.timeIntervalSinceNow < 15 { CallVoice.shared.bring(from: AppState.shared.devices.first { $0.id == peer && !$0.remote }) }
+        }
+        let quiet = !AppModes.shared.showsBanner(activity.pkg) || AppModes.shared.isQuiet(activity.pkg)
+            || ["history", "off"].contains(Store.shared.alerts(from: peer))
+        let calls = activity.call == .ringing && before?.activity.call != .ringing && shown.contains { $0.id == item.id }
         draw()
-        if rings, !Snooze.active, AppModes.shared.showsBanner(activity.pkg), !AppModes.shared.isQuiet(activity.pkg) { openIsland(for: true) }
+        if rings, !Snooze.active, !quiet { openIsland(byItself: true) }
+        if calls { rang(quiet: quiet || DoNotDisturb.shared.isQuiet(peer)) }
     }
 
     func clear() { apps = [:]; off = [] }
 
     func removed(_ id: String, from peer: String) { drop { $0.peer == peer && $0.activity.id == id } }
     func sessionEnded(_ peer: String) {
-        if playing?.peer == peer {
-            pausing?.cancel()
-            playing = nil
-            musicHidden = false
-            draw()
-        }
         for key in coming.keys where key.hasPrefix(peer + "\n") { coming.removeValue(forKey: key)?.cancel() }
         drop { $0.peer == peer }
+    }
+
+    /// Not with every session that ends: a phone that dials again keeps its player, and says nothing new about it.
+    func phoneLeft(_ peer: String) {
+        guard playing?.peer == peer else { return }
+        pausing?.cancel()
+        playing = nil
+        musicHidden = false
+        draw()
     }
 
     private func drop(_ over: (Item) -> Bool) {
@@ -231,6 +280,7 @@ final class LiveActivities {
         ticker = nil
         let shown = shown
         if !BluetoothCalls.shared.busy { callHidden = false }
+        if !ringing { ringsOnIsland = false }
         let call = call
         menuItem.show(shown, music: music, call: call)
         if let since = call?.since {
@@ -444,8 +494,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private var turn: Task<Void, Never>?
     private var outside: Any?
     private var leaving = false
-    /// The island opened by itself for an alarm. Nobody asked for it, so it leaves the keyboard where it is.
-    private var forAlarm = false
+    /// The island opened by itself, for an alarm or a call. Nobody asked for it, so it leaves the keyboard where it is.
+    private var byItself = false
     /// The mouse presses that opened and closed the island, by the system's own count. A press on the capsule
     /// closes it at once, and the menu bar then asks for it again for that same press.
     private var openedBy: UInt32?, closedBy: UInt32?
@@ -521,8 +571,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func draw() { item?.button?.image = face.image }
 
     func show(_ shown: [LiveActivities.Item], music: LiveActivities.Music?, call: LiveActivities.Call?) {
-        // The alarm that opened the island is off.
-        if forAlarm, !shown.contains(where: { $0.activity.alarm }) { close() }
+        // What opened the island is over: the alarm is off, the call declined, or answered on the phone.
+        if byItself, !shown.contains(where: { $0.activity.alarm }), !LiveActivities.shared.ringing { close() }
         let cover = music.flatMap { $0.art.flatMap(NowPlaying.decoded) ?? IconCache.shared.image(for: $0.pkg) }
         if let call {
             var next = LiveCapsule()
@@ -663,10 +713,12 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     }
 
     /// The capsule may be only just on its way into the menu bar, and grows out of its place there.
-    func openSoon(for alarm: Bool) {
+    func openSoon(byItself: Bool) {
+        // Answered on it: it stays for the call.
+        if !byItself { self.byItself = false }
         Task {
             try? await Task.sleep(for: .milliseconds(350))
-            if panel == nil, item != nil, !leaving { face.ownPlate = true; forAlarm = alarm; open() }
+            if panel == nil, item != nil, !leaving { face.ownPlate = true; self.byItself = byItself; open() }
         }
     }
 
@@ -713,7 +765,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func raise(_ panel: NSPanel, new: Bool) {
         panel.delegate = self
         self.panel = panel
-        if forAlarm { panel.orderFrontRegardless() } else { panel.makeKeyAndOrderFront(nil) }
+        if byItself { panel.orderFrontRegardless() } else { panel.makeKeyAndOrderFront(nil) }
         // Another menu bar item or the desktop takes the click without taking the keyboard.
         outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.clickedOutside() }
@@ -734,7 +786,7 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
     private func close() {
         guard let panel else { return }
         self.panel = nil
-        forAlarm = false
+        byItself = false
         if let outside { NSEvent.removeMonitor(outside) }
         outside = nil
         panel.delegate = nil
@@ -767,6 +819,8 @@ private final class LiveMenuItem: NSObject, NSWindowDelegate {
             // The one that opened it may only arrive now.
             if openedBy == Self.presses { return }
             closedBy = Self.presses
+        } else if byItself, LiveActivities.shared.ringing {
+            return      // somebody at work clicks all the time; a call rings until it is answered, declined or over
         }
         close()
     }
@@ -945,6 +999,8 @@ struct LiveCard: View {
     var island = false
     /// Rolling digits only in the open island: the panel keeps drawing while it is hidden.
     var rolls = false
+    /// Under its phone's own tab, which says whose it is.
+    var underPhone = false
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.onScreen) private var onScreen
@@ -955,6 +1011,11 @@ struct LiveCard: View {
     private var title: String { activity.title.isEmpty ? activity.app : activity.title }
     private var detail: String {
         activity.call == .ringing ? String(localized: "Incoming call") : !activity.text.isEmpty && !activity.textRepeats ? activity.text : activity.alarm ? String(localized: "Ringing") : activity.title.isEmpty ? "" : activity.app
+    }
+    /// With two phones here, the same alarm rings on both and one clock's timers look alike.
+    private var phoneName: String? {
+        guard !underPhone, state.devices.count > 1 else { return nil }
+        return state.devices.first { $0.id == item.peer }.flatMap { AppState.displayName($0.name) }
     }
 
     private func open(_ app: PhoneApp, on phone: AppState.DeviceState) {
@@ -1029,6 +1090,10 @@ struct LiveCard: View {
                 } else if !detail.isEmpty {
                     Text(verbatim: detail).font(Theme.Font.label).foregroundStyle(island ? LiveCards.detail : Theme.detail).lineLimit(2)
                 }
+                if let phoneName {
+                    Text(verbatim: phoneName).font(Theme.Font.label).foregroundStyle(island ? LiveCards.detail : Theme.detail)
+                        .lineLimit(1).truncationMode(.middle)
+                }
             }
             Spacer(minLength: Theme.Space.tight)
             if activity.call != .ringing, !inCall, activity.timer != nil || !activity.shortRepeats {
@@ -1096,6 +1161,7 @@ struct LiveCard: View {
     private func press(_ action: NotificationAction) {
         guard asked == nil else { return }
         asked = action.index
+        LiveActivities.shared.pressed(action.index, of: item.activity.id, from: item.peer)
         Task { [item] in
             await Server.shared.send(["t": "notification_action", "id": item.activity.id, "action": action.index], to: item.peer)
             // "Lap" changes nothing here, and a phone that is out of reach never answers.

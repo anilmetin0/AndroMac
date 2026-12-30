@@ -1093,6 +1093,7 @@ private struct PhoneAlerts: View {
         } label: {
             SettingLabel(symbol: "smartphone", title: AppState.displayName(phone.name) ?? String(localized: "Phone"))
         }
+        .onChange(of: mode) { LiveActivities.shared.switched() }
     }
 }
 

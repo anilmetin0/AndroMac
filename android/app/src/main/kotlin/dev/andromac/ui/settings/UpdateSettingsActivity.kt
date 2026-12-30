@@ -540,7 +540,8 @@ fun Activity.installLine(): String? = when (val s = Updater.state) {
         UpdateCheck.Problem.CANCELLED -> R.string.update_failed_cancelled
         UpdateCheck.Problem.CONFLICT -> R.string.update_failed_conflict
         UpdateCheck.Problem.STORAGE -> R.string.update_failed_storage
-        UpdateCheck.Problem.INSTALL -> R.string.update_failed_install
+        UpdateCheck.Problem.INSTALL ->
+            if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) R.string.update_failed_install_samsung else R.string.update_failed_install
     })
 }
 

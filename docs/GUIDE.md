@@ -18,7 +18,7 @@ Homebrew asks you to trust it:
 ```bash
 brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 brew trust anilmetin0/andromac
-brew install --cask andromac    # or andromac@beta for the newest build
+brew install --cask andromac    # or andromac@beta to try new versions early
 ```
 
 Without Homebrew, download `AndroMac-<version>-macOS-arm64.dmg`, open it and drag `AndroMac.app` to
@@ -39,8 +39,9 @@ On first launch:
 
 On the phone, open the [releases page](https://github.com/anilmetin0/AndroMac/releases/latest),
 tap `AndroMac-<version>-android.apk`, and allow installs from your browser when Android asks.
-Google Play Protect may warn about the file, because an app from outside Google Play that can read
-notifications and texts is rare. Go on only if the file came from this repository or its site.
+Google Play Protect may warn about the file or block it, because an app from outside Google Play that can read
+notifications and texts is rare. Go on only if the file came from this repository or its site. If it leaves you no
+way to go on, install it from a Mac as below.
 If a Samsung refuses the file, turn off **Auto Blocker** in its **Settings → Security and privacy**, install,
 then turn it on again.
 
@@ -282,8 +283,8 @@ Nothing pairs until you tap that notification, so a Mac cannot pair the phone wi
 Pairing gives up after two minutes; **Connect** starts it again. You can also pair the phone by hand in
 macOS Bluetooth settings, and AndroMac finds it there.
 
-The phone's Bluetooth has to be on. An incoming call then appears in Notification Center with **Answer** and **Decline**, in the menu bar as a
-[Live Activity](#live-activities), and in the panel. It rings for up to half a minute, or plays the notification sound you chose. On macOS 14 and 15, when you answer on the Mac you talk through its microphone
+The phone's Bluetooth has to be on. An incoming call then opens a card under the menu bar by itself, with **Answer** and **Decline**; it is a
+[Live Activity](#live-activities), and stands in the panel and Notification Center too. With Live Activities off, or while a Focus is on, there is the notification alone. It rings for up to half a minute, or plays the notification sound you chose. On macOS 14 and 15, when you answer on the Mac you talk through its microphone
 and speakers, or the headset chosen in the Mac's Sound settings. The card shows who it is and how long the
 call has lasted, with **Mute**, **On this Mac** to move the sound between the Mac and the phone, a
 **Keypad** and **End call**. The contact's name comes from the phone's own call notification, so without
@@ -298,15 +299,16 @@ Codes with * or # are not dialed, because some of them change your line, such as
 To use the phone numbers on web pages, press **Open here** next to **Phone number links** in the settings of the Calls page. A number you click
 then appears on the keypad, and nothing is called until you press the green button.
 
-A call you answer on the phone stays on the phone. Choose **Bluetooth** in the phone's call screen, or
-**On this Mac** here, to move it to the Mac.
+A call you answer or start on the Mac is talked on there. One you answer on the phone stays on the phone: choose **Bluetooth** in
+the phone's call screen, or **On this Mac** here, to move it to the Mac.
 
 Hearing the call through the Mac needs the microphone permission. On macOS 26 and later the system no longer
 hands a call's sound to apps over Bluetooth, so **On this Mac** brings it over Wi-Fi: the phone needs Android 13 or
-later, the same network and the debugging connection that [the phone's screen](#screen-mirroring) uses. While the call is on the Mac
-the phone's own sound is turned down and its microphone is off; both come back when you press the button again, or when the call ends.
-AndroMac records nothing. Not every phone lets the sound through; the call then stays on the phone. It also stays there while
-Shizuku's **TCP mode** keeps an unencrypted debugging connection open; turn that off in Shizuku's settings.
+later, the same network and the debugging connection that [the phone's screen](#screen-mirroring) uses. Once that screen has opened on this Mac,
+the calls you answer here come over by themselves, a second or two after you pick up. While the call is on the Mac
+the phone's own sound and microphone are off, which the phone shows as muted: the other side hears the Mac's microphone. Both come back when you press the button again, or when the call ends.
+AndroMac records nothing. Not every phone lets the sound through; the call then stays on the phone. It also stays there,
+and the phone's screen does not open, while Shizuku's **TCP mode** keeps an unencrypted debugging connection open. **Stop Shizuku and continue** closes it until Shizuku starts again; to use both, turn TCP mode off in Shizuku's settings and restart the phone.
 
 #### Speaker, headphones and mute
 
@@ -555,7 +557,7 @@ toolbar (⌥⌘I) opens that page's settings beside the list. Swipe sideways wit
 
 **Delete old entries** can be Never, 1, 7 or 30 days, separately for notifications and clipboard. **Show only the app name in banners** hides the content in banners, for every app; the panel and the history still have it. App name only, set for one app, keeps its content on the phone.
 
-Use **…** in the panel or notification settings to mute all alerts for an hour, until 6 PM today, until 8 AM tomorrow or until you resume them. This includes calls and codes. With several paired phones, each can follow shared settings, show silent banners, keep history only or turn notifications off.
+Use **…** in the panel or notification settings to mute all alerts for an hour, until 6 PM today, until 8 AM tomorrow or until you resume them. This includes calls and codes. With several paired phones, each can follow shared settings, show silent banners, keep history only or be off. A phone that is off shows no live activities in the menu bar or the panel either.
 
 Enable full charge alerts in **Phones → Battery**. Connecting an already full phone produces no alert. Choose a folder in the settings of the **Files** page. If it becomes unavailable, the Mac tells you once and switches back to Downloads.
 
@@ -566,14 +568,31 @@ Enable full charge alerts in **Phones → Battery**. Connecting an already full 
 | The phone does not find the Mac | AndroMac is open on the Mac. Both devices are on the same Wi-Fi, not a guest network or one with client isolation. The Mac has the Local Network permission (Settings → Privacy & permissions). On Android 17 and later, the phone has Local network access. |
 | It does not reconnect over VPN | Check that both devices are on the same VPN and that it allows the phone to reach the Mac. Try the Mac’s VPN address and port from **Settings → Phones → Away from home**. |
 | It connects, then drops | **Unrestricted battery** on the phone, **Autostart** for AndroMac on a Xiaomi, Redmi or POCO, and AP isolation on the router. |
-| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Nothing. Silent notifications are not sent by default. On a Xiaomi, Redmi or POCO, allow **Autostart** for AndroMac. If macOS notifications are off for AndroMac, the panel tells you. |
+| Notifications do not arrive | Notification access on the phone, including the Android 13+ restricted settings step. The app may be set to Nothing. Silent notifications are not sent by default. On a Xiaomi, Redmi or POCO, allow **Autostart** for AndroMac. If access is on and nothing arrives, turn it off and on again. If macOS notifications are off for AndroMac, the panel tells you. |
 | The phone says the Mac is not recognized | Normal if you reinstalled the Mac app: forget the Mac on the phone and pair again. If you did not reinstall anything, reject it. A reinstalled phone shows up on the Mac as a new device; forget the old entry in Settings → Phones. |
 | The Keychain asks after the update from 1.x | AndroMac moves its key to a place that belongs to the app and needs the old one once. Answer **Always Allow**; it can ask once more at the next update. |
 | The phone's clipboard does not reach the Mac by itself | That is the Android limit [described above](#why-the-phone-clipboard-is-fetched). Open the Mac panel, or open AndroMac on the phone. Granting **Display over other apps** makes it work without a tap. |
 | Silencing the phone from the Mac does nothing | Grant **Do Not Disturb access** on the phone. |
-| Screen mirroring asks for Wireless debugging | Turn on **Wireless debugging** in Developer options with the phone on the same Wi-Fi, or connect a USB cable with USB debugging on. The first time, and after a week without use, scan the QR code the panel shows. On a Samsung with a grey switch, turn off **Auto Blocker**. |
+| Screen mirroring asks for Wireless debugging | Turn on **Wireless debugging** in Developer options with the phone on the same Wi-Fi, or connect a USB cable with USB debugging on. The first time, and after a week without use, scan the QR code the panel shows. |
 | The phone's screen shows, but clicks do nothing (Xiaomi, Redmi, POCO) | Turn on **USB debugging (Security settings)** in Developer options and restart the phone. |
 | No track shows on the Mac while music plays | Grant notification access on the phone, and check that the Media switch is on. |
+| Everything is allowed and the phone still does not find the Mac | On the Mac, turn AndroMac off and on again under System Settings → Privacy & Security → **Local Network**; macOS can show it as on and still block it. In Network → Firewall → Options, **Block all incoming connections** has to be off. Turn off a VPN app on either device while you pair, then allow local network connections in its settings. |
+| Play Protect blocks the app | Google blocks apps opened from a browser, a messenger or a file manager if they can read notifications or texts. If it gives you no way to go on, install the app from the Mac with adb, as under [Android 10 or later](#android-10-or-later). |
+| A Samsung refuses the app or an update of it | Turn off **Auto Blocker** in the phone's Settings → Security and privacy, install, then turn it on again. |
+| The notification access switch is gray | Tap it once, then open the phone's Settings → Apps → AndroMac → ⋮ → **Allow restricted settings** and try again. |
+| The phone stays on "Waiting for Mac" | Wake the Mac, then turn the phone's screen on. After **Disconnect**, connect again on either side. |
+| A code arrives as "Sensitive notification content hidden" | Pair the Mac over Bluetooth ([calls](#bluetooth-calls)), then allow **Codes in notifications** on the phone under Settings → Permissions. |
+| Copies on the phone no longer go to the Mac by themselves | Turn AndroMac off and on again in the phone's Accessibility settings. Android turns it off when AndroMac is force stopped. |
+| Wireless debugging is off again | Up to Android 16 the phone turns it off when it restarts or leaves the Wi-Fi. Turn it on again, or turn on **Settings → Screen & control → Turn on Wireless debugging by itself** on the Mac. On Android 17, tick **Always allow on this network**. |
+| The Wireless debugging switch is gray again on a Samsung | **Auto Blocker** can turn itself back on after 30 minutes. Turn it off again under Security and privacy. |
+| Calls do not connect, although both show Bluetooth as connected | In the phone's Bluetooth settings, tap this Mac and allow phone calls. Then press **Connect** on the Calls page. |
+| **On this Mac** leaves the call on the phone | The phone needs Android 13 or later, the same Wi-Fi and Wireless debugging. Turn off **TCP mode** in Shizuku and restart the phone. Some phones do not let the sound through. |
+| An app's window is black | The app does not allow its screen to be shown elsewhere, as many banking and video apps. Use it on the phone. |
+| The Mac says an unencrypted debugging connection is open | Turn on **Wireless debugging** and try again; AndroMac then closes the other one. With Shizuku, press **Stop Shizuku and continue**, or turn off **TCP mode** in its settings and restart the phone to use both. A USB cable works either way. |
+| A banking app does not open any more | Turn off Wireless debugging, then Developer options. If that is not enough, turn off **Send copies automatically**, which uses Accessibility. |
+| Chats are missing on the Messages page | It shows SMS only. RCS, WhatsApp and other chats arrive as notifications. |
+| Notifications from the work profile do not arrive | Install AndroMac in the personal profile. The company may still not allow apps outside the work profile to read them. |
+| The Mac cannot be reached away from home | The Mac is awake and has macOS 14.5 or later. **Reach this Mac from anywhere** is on, and the phone has connected once at home since then. |
 
 **I can't connect** on the phone checks most of these for you while the phone is unpaired.
 

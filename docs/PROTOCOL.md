@@ -642,9 +642,9 @@ encrypts the connection but accepts any device at the address. The phone prints 
 `dumpsys activity service dev.andromac/.net.LinkService`, which Android allows only to adb and the system.
 macOS opens nothing if it does not read the same value there. A phone with `adb_plain` in its `caps` also answers over the
 session, and macOS waits for that: `plain` is true while adb takes unencrypted connections on any port (`adb tcpip`), which
-somebody in between could hide in what adb itself prints. The phone's screen then opens with a warning. A call's sound never
-goes there, not even over an encrypted connection beside it: adb accepts any certificate, so it could be led to the open port.
-For a call macOS therefore ends `adb tcpip` first (`adb usb`) when Wireless debugging is on and Shizuku is not running, and asks the phone again.
+somebody in between could hide in what adb itself prints. Neither the phone's screen nor a call's sound then goes over Wi-Fi, not
+even over an encrypted connection beside it: adb accepts any certificate, so it could be led to the open port. macOS first ends
+`adb tcpip` (`adb usb`) when Wireless debugging is on, with Shizuku running only when the user says so, and asks the phone again.
 
 ### `apps_request`, macOS → Android, and `launcher_apps`, Android → macOS
 ```json
@@ -664,7 +664,7 @@ apps goes through scrcpy on a virtual display, not through this protocol.
  "routes":[{"id":"phone"},{"id":"speaker","on":true},{"id":"bluetooth0","name":"Buds"}]}
 {"t":"call_audio","route":"phone"}
 {"t":"call_audio","muted":true}
-{"t":"call_audio","mac":"on"}
+{"t":"call_audio","mac":"on","start":true}
 {"t":"call_audio"}
 ```
 The phone (Android 12 and later) says where its call is heard, on every change and when a session starts; without a call it
@@ -672,8 +672,9 @@ leaves `routes` and `muted` out. `allowed` is Android's `MANAGE_ONGOING_CALLS`, 
 sets the app op over adb when the user asks for it, then sends the empty form to hear how things are. A route the
 phone does not have is ignored. `mac` says that the call's sound is on the Mac (`on`, or `muted` when the user is), and `off` that it
 no longer is. The program that carries the sound gives the phone's microphone and volume back itself; when it was ended with
-adb, the phone does so at `off` or when the session ends. To the first `on` a phone on which the user is muted answers with
-`"mac":"muted"`, and the Mac starts muted. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
+adb, the phone does so at `off` or when the session ends. With `start`, which the Mac
+sends as it takes the call, a phone on which the user is muted answers with `"mac":"muted"`, and the Mac starts muted. The phone adds
+`"mac":"wanted"` when the user chooses the Mac as the Bluetooth device in its call screen (Android 13 and later), and a Mac that has that call over Bluetooth takes it. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
 
 ### `report`, both ways
 ```json

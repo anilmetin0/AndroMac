@@ -55,6 +55,8 @@ struct AdbOutputTests {
         #expect(AdbOutput.ready(byAddress, at: "192.168.1.42", services: []) == "192.168.1.42:5555")
         // 192.168.1.4 is a prefix of 192.168.1.42 as text, not as an address.
         #expect(AdbOutput.ready(byAddress, at: "192.168.1.4", services: []) == nil)
+        // The encrypted connection, not the open one beside it.
+        #expect(AdbOutput.ready(byAddress + [.init(serial: "192.168.1.42:37123", state: "device")], at: "192.168.1.42", services: []) == "192.168.1.42:37123")
         #expect(AdbOutput.ready([.init(serial: "192.168.1.42:5555", state: "offline")], at: "192.168.1.42", services: []) == nil)
     }
 
@@ -69,17 +71,5 @@ struct AdbOutputTests {
         """)
         #expect(one.service(in: services)?.address == "192.168.1.42:41006")
         #expect(AdbInvitation().service(in: services) == nil)
-    }
-
-    /// A call goes over this connection only when it is encrypted.
-    @Test func plainConnection() {
-        #expect(!AdbOutput.isPlain("ABC123DEF", ""))                                            // a cable
-        #expect(!AdbOutput.isPlain("adb-ABC-xyz._adb-tls-connect._tcp", "adb-plain=[5555]"))
-        #expect(!AdbOutput.isPlain("192.168.1.5:35335", "adb-plain=[5555]"))
-        #expect(!AdbOutput.isPlain("192.168.1.5:35335", "adb-plain=[]"))
-        #expect(AdbOutput.isPlain("192.168.1.5:5555", "adb-plain=[]"))
-        #expect(AdbOutput.isPlain("192.168.1.5:4444", "adb-plain=[4444]"))
-        #expect(AdbOutput.isPlain("adb-ABC._adb._tcp", ""))
-        #expect(AdbOutput.isPlain("192.168.1.5:35335", ""))                                       // no answer
     }
 }

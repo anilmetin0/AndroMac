@@ -21,6 +21,13 @@ public struct CallAudio: Equatable, Sendable {
     public mutating func usePhone(at now: Date = Date()) { wanted = false; returned = true; sentToPhone = now }
     public mutating func callEnded() { self = CallAudio() }
 
+    /// The phone says that its user chose the Mac. Not right after the sound was sent back: Android may be trying by itself.
+    public mutating func chosen(at now: Date = Date()) -> Bool {
+        if let sentToPhone, now.timeIntervalSince(sentToPhone) < 2 { return false }
+        useMac()
+        return true
+    }
+
     /// Whether the channel that just opened may stay. `since` is when the call was picked up or
     /// dialed; nil while it only rings.
     public mutating func opened(since: Date?, at now: Date = Date()) -> Bool {
@@ -34,6 +41,21 @@ public struct CallAudio: Equatable, Sendable {
         }
         wanted = true
         return true
+    }
+}
+
+public enum CallPhone {
+    /// Whether the phone `id` is the one connected for calls, which Bluetooth knows only by `name`. `phones` are all
+    /// the paired ones: the one with the call may be away from AndroMac while another is here.
+    ///
+    /// Of two phones with one name it is the one that says it has a call. While both do it is neither: a call shown
+    /// twice is better than one that is taken for the other's and never seen.
+    public static func matches(_ id: String, name: String, phones: [(id: String, name: String)], connected: Int, inCall: Set<String>) -> Bool {
+        let same = phones.filter { $0.name == name }.map(\.id)
+        // The phone has another name for Bluetooth: with a single one connected it is that one.
+        guard !same.isEmpty else { return connected < 2 }
+        let calling = same.filter(inCall.contains)
+        return calling.isEmpty ? same.contains(id) : calling == [id]
     }
 }
 

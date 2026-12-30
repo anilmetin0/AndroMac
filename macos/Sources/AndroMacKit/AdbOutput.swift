@@ -59,12 +59,14 @@ public enum AdbOutput {
     /// it connected to by itself after pairing.
     public static func ready(_ devices: [Device], at host: String, services: [Service]) -> String? {
         let names = services.filter { $0.host == host }.map(\.name)
-        return devices.first { device in
+        let found = devices.filter { device in
             device.state == "device" && (
                 device.serial.hasPrefix("\(host):")
                     || names.contains { !$0.isEmpty && device.serial.hasPrefix($0) }
             )
-        }?.serial
+        }.map(\.serial)
+        // One phone can be there twice, the encrypted connection beside the open one.
+        return found.first { !$0.hasSuffix(":5555") && !$0.contains("._adb._tcp") } ?? found.first
     }
 
     /// The other end of adb's connection to `host`, from `lsof -Fn`: `n192.168.1.5:5678->192.168.1.7:38937`.
@@ -75,25 +77,8 @@ public enum AdbOutput {
 
     public static func isWireless(_ serial: String) -> Bool { serial.contains(":") || serial.contains("._adb") }
 
-    /// What `takesPlain` and `letsStrangersIn` read.
-    public static let askPlain = "echo adb-plain=[$(getprop service.adb.tcp.port)$(getprop persist.adb.tcp.port)]; "
-        + "echo adb-patch=[$(getprop ro.build.version.sdk) $(getprop ro.build.version.security_patch)]"
-
-    /// CVE-2026-0073: Android 14 to 16 before the patch of May 2026 takes anybody on the network for a computer
-    /// it was paired with. A Google Play system update can have fixed it too, which nothing here shows.
-    public static func letsStrangersIn(_ said: String) -> Bool {
-        guard let found = said.firstMatch(of: /adb-patch=\[(\d+) (\d{4}-\d{2}-\d{2})\]/), let sdk = Int(found.1) else { return false }
-        return (34...36).contains(sdk) && found.2 < "2026-05-01"
-    }
-
-    /// Whether this very connection is the open one: at the port the phone `said`, or at the usual one.
-    /// An encrypted connection beside an open port is still encrypted.
-    public static func isPlain(_ serial: String, _ said: String) -> Bool {
-        guard isWireless(serial), !serial.contains("._adb-tls-connect._tcp") else { return false }
-        guard let port = serial.split(separator: ":").last, serial.contains(":"), port != "5555" else { return true }
-        guard let found = said.firstMatch(of: /adb-plain=\[(-?\d*)\]/) else { return true }
-        return found.1.contains(port)
-    }
+    /// What `takesPlain` reads.
+    public static let askPlain = "echo adb-plain=[$(getprop service.adb.tcp.port)$(getprop persist.adb.tcp.port)]"
 
     /// `adb tcpip`, which sends everything in the open. Its usual port alone says so: over such a connection
     /// somebody in between could change what the phone `said`.

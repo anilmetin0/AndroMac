@@ -5,7 +5,7 @@
 
     <!-- status -->
     <string name="pair">Eşleştir</string>
-    <string name="pair_failed">%1$s yanıt vermedi. Mac’te AndroMac’i açıp yeniden dene</string>
+    <string name="pair_failed">%1$s yanıt vermedi. Mac’te AndroMac’in açık olduğuna bak, VPN varsa kapat ve yeniden dene</string>
     <string name="unpair">Bu Mac’i unut</string>
     <string name="unpair_confirm">Bu Mac’i yeniden kullanmak için eşleştirmen gerekir.</string>
     <string name="state_connected">Bağlı</string>
@@ -58,11 +58,11 @@
     <string name="help_section_state">Şu anki durum</string>
     <string name="help_section_how">Nasıl çalışır</string>
     <string name="help_mac_missing">Mac bulunamıyor</string>
-    <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağları ve ortak ağlar çoğu zaman cihazların birbirini görmesini engeller. Başka bir Wi-Fi dene.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ.</string>
+    <string name="help_mac_missing_steps">• Mac’te AndroMac menü çubuğunda çalışıyor mu?\n• İki cihaz da aynı Wi-Fi ağında mı? Telefon mobil veriye düşmüş olabilir.\n• Misafir ağları ve ortak ağlar çoğu zaman cihazların birbirini görmesini engeller. Başka bir Wi-Fi dene.\n• macOS 15+ ilk açılışta \"Yerel Ağ\" izni sorar. Reddedildiyse: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ. Orada zaten açıksa AndroMac’i kapatıp yeniden aç.\n• VPN açık mı? Eşleştirirken kapat.\n• Mac’te Sistem Ayarları → Ağ → Güvenlik Duvarı → Seçenekler: “Gelen tüm bağlantıları engelle” kapalı olmalı.</string>
     <string name="help_link_drops">Bağlantı kopuyor</string>
     <string name="help_link_drops_steps">• Sınırsız pil kullanımına izin ver (Ayarlar → İzinler).\n• Xiaomi, Redmi ya da POCO’da telefonun ayarlarından AndroMac için Otomatik başlatmayı aç.\n• Modeminde “AP izolasyonu” diye bir ayar varsa kapat.</string>
     <string name="help_notifications_missing">Bildirimler gelmiyor</string>
-    <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi?\n• O uygulama, Uygulama bildirimleri’nde Hiçbir şey olarak ayarlı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
+    <string name="help_notifications_missing_steps">• Bildirim erişimi verildi mi? Açıksa kapatıp yeniden aç.\n• O uygulama, Uygulama bildirimleri’nde Hiçbir şey olarak ayarlı olabilir.\n• Sessiz bildirimler varsayılan olarak gönderilmez.</string>
     <string name="help_notification_access">Bildirim erişimi gri görünüyor</string>
     <string name="help_notification_access_steps">Android 13+, dosyadan kurulan uygulamalarda bu anahtarı kilitler (\"güvenliğiniz için kullanılamıyor\"). Bir kez açmayı dene, sonra Ayarlar → Uygulamalar → AndroMac → ⋮ (sağ üst) → Kısıtlı ayarlara izin ver. Menü ögesi ancak denedikten sonra çıkar. Ardından anahtarı tekrar aç.</string>
     <string name="help_how_it_works">Telefonun ve Mac’in Wi-Fi ağında doğrudan bağlanır. Evden uzaktayken, açarsan internet üzerinden ya da Tailscale gibi kendi VPN’inle de bağlanabilir.\n\nEşleştirirken iki ekranda altı haneli bir kod görünür. Kodlar aynıysa telefon senin Mac’inle konuşuyordur. Telefon o Mac’i hatırlar, onun yerine başka bir cihaz yanıt verirse seni uyarır.\n\nBirbirlerine gönderdikleri her şey şifrelidir, yalnızca ikisi okuyabilir.</string>
@@ -253,6 +253,7 @@
     <string name="update_failed_conflict">Bu derleme kurulu uygulamanın yerine geçemez. Sürüm sayfasından kur.</string>
     <string name="update_failed_storage">Kurmak için yeterli depolama alanı yok.</string>
     <string name="update_failed_install">Android güncellemeyi kuramadı.</string>
+    <string name="update_failed_install_samsung">Android güncellemeyi kuramadı. Ayarlar → Güvenlik ve gizlilik içinden Otomatik Engelleyici’yi kapatıp yeniden dene.</string>
     <string name="language_system">Sistem</string>
 
     <string name="settings_files">Dosyalar</string>
@@ -302,7 +303,7 @@
     <string name="file_failed_send">Gönderilemedi</string>
     <string name="file_failed_receive">Alınamadı</string>
     <string name="file_not_connected">%1$s bağlı değil</string>
-    <string name="file_disabled">Dosya aktarımı ayarlardan kapalı</string>
+    <string name="file_disabled">Dosya aktarımı kapalı. Ayarlar → Dosyalar’dan aç</string>
     <string name="file_none_queued">Gönderilecek bir şey yok</string>
     <plurals name="file_queued">
         <item quantity="one">%d dosya Mac’e gönderiliyor</item>
@@ -440,7 +441,7 @@
     <string name="screen_setup_scan">Mac’teki kodu okut</string>
     <string name="screen_setup_scan_note">Kablosuz hata ayıklamada “Cihazı QR kodu ile eşle”ye dokunup telefonu Mac’e tut</string>
     <string name="screen_setup_after">Ekran Mac’te kendiliğinden açılır. Bir hafta kullanmazsan telefon kodu yeniden ister.</string>
-    <string name="screen_setup_samsung">Anahtar gri mi? Bunları yaparken Ayarlar → Güvenlik ve gizlilik içinden Otomatik Engelleyici’yi kapat.</string>
+    <string name="screen_setup_samsung">Anahtar gri mi? Ayarlar → Güvenlik ve gizlilik içinden Otomatik Engelleyici’yi kapat. 30 dakika sonra kendiliğinden yeniden açılabilir.</string>
     <string name="clip_sent">Mac’e gönderildi</string>
     <string name="clip_sent_from_clipboard">Pano Mac’e gönderildi</string>
     <string name="clip_pasted">Panoya kopyalandı</string>
