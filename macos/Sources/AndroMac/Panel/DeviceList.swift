@@ -574,10 +574,17 @@ struct MirrorStatus: View {
         }
     }
 
+    /// AndroMac on the phone may turn Wireless debugging on by itself.
+    private var switches: Bool { AppState.shared.devices.first { $0.id == deviceID }?.controls.system?.debuggingSwitch == true }
+
     private func message(_ phase: ScreenMirror.Phase) -> String? {
         switch phase {
         case .idle: return nil
         case .starting: return String(localized: "Connecting to \(name)…")
+        case .offersSwitch:
+            return String(localized: "\(name) turns Wireless debugging off when it restarts. Let AndroMac turn it on again when you open the phone here?")
+        case .needsDebugging where switches:
+            return String(localized: "Turning on Wireless debugging… If the phone asks, allow it there.")
         case .needsDebugging:
             return String(localized: "Turn on Wireless debugging on the phone, or connect it with a USB cable.")
         case .needsPairing:
@@ -620,6 +627,11 @@ struct MirrorStatus: View {
                 openOnPhone
                 QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
             }
+        case .offersSwitch:
+            QuietButton(String(localized: "Allow")) {
+                guard let phone = AppState.shared.devices.first(where: { $0.id == deviceID }) else { return }
+                Task { _ = await mirror.letTurnOnDebugging(true, on: phone) }
+            }
         case .needsApproval, .away, .failed:
             QuietButton(String(localized: "Try again")) { mirror.retry(deviceID) }
         case .needsUnlock:
@@ -635,7 +647,7 @@ struct MirrorStatus: View {
     private var openOnPhone: some View {
         if canOpenOnPhone {
             QuietButton(String(localized: "Open on phone")) {
-                Task { await Server.shared.send(["t": "system_control", "cmd": "open_debugging"], to: deviceID) }
+                Task { await ScreenMirror.openDebugging(on: deviceID) }
             }
         }
     }

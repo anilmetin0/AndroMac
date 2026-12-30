@@ -49,9 +49,11 @@ final class ScreenMirror: ObservableObject {
         case warning(String)
         /// Something to know about what is open.
         case note(String)
+        /// It opened over Wireless debugging, which this phone forgets when it restarts: may AndroMac turn it on there?
+        case offersSwitch
 
         var busy: Bool { self == .starting || self == .needsUnlock }
-        var isNote: Bool { if case .note = self { true } else { false } }
+        var isNote: Bool { if case .note = self { true } else { self == .offersSwitch } }
     }
 
     @Published private(set) var phases: [String: Phase] = [:] {
@@ -309,7 +311,7 @@ final class ScreenMirror: ObservableObject {
 
     /// The phone's whole screen, or with `app` that app in a window of its own. An app that is
     /// open already comes to the front instead.
-    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false, fromMenu: Bool = false, place: [String]? = nil) {
+    func start(deviceID: String, host: String?, title: String, app: PhoneApp? = nil, sound: Bool = false, fromMenu: Bool = false, place: [String]? = nil, again: Bool = false) {
         if app != nil, let process = processes[Self.key(deviceID, app)] {
             Task { await Self.bringForward(process.processIdentifier) }
             return
@@ -381,9 +383,19 @@ final class ScreenMirror: ObservableObject {
                 guard await isThisPhone(deviceID, serial: serial, adb: tools.adb) else { return end(Self.notSure) }
                 guard stops[deviceID] == before else { return end(nil) }
                 let taken = Set(sessions.values.filter { $0.app != nil }.map(\.slot))
+                if notes[deviceID] == nil, AdbOutput.isWireless(serial), !UserDefaults.standard.bool(forKey: Self.declined),
+                   AppState.shared.devices.first(where: { $0.id == deviceID })?.controls.system?.debuggingSwitch == false {
+                    notes[deviceID] = .offersSwitch
+                }
                 launch(Session(deviceID: deviceID, app: app, sound: sound, source: source, serial: serial,
                                title: app?.label ?? title, tools: tools, slot: (0...).first { !taken.contains($0) } ?? 0), geometry: place ?? [])
-            case .failure(let problem): end(problem.phase)
+            case .failure(let problem):
+                end(problem.phase)
+                // What "Open on phone" does. A window that comes back by itself bothers nobody at the phone.
+                if problem == .debugging, !again, let phone = AppState.shared.devices.first(where: { $0.id == deviceID }), phone.caps.contains("debugging"),
+                   place == nil || phone.controls.system?.debuggingSwitch == true {
+                    await Self.openDebugging(on: deviceID)
+                }
             }
         }
     }
@@ -588,12 +600,18 @@ final class ScreenMirror: ObservableObject {
     func retry(_ deviceID: String) {
         guard let request = requests[deviceID] else { return }
         phases[deviceID] = .idle
-        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app, sound: request.sound)
+        start(deviceID: deviceID, host: request.host, title: request.title, app: request.app, sound: request.sound, again: true)
+    }
+
+    /// The phone turns Wireless debugging on, or shows its user how.
+    static func openDebugging(on deviceID: String) async {
+        _ = await Server.shared.send(["t": "system_control", "cmd": "open_debugging"], to: deviceID)
     }
 
     func dismiss(_ deviceID: String) {
         guard phase(deviceID) != .starting else { return }
         if phase(deviceID) == .needsUnlock { stops[deviceID, default: 0] += 1 }
+        if phase(deviceID) == .offersSwitch { UserDefaults.standard.set(true, forKey: Self.declined) }
         phases[deviceID] = nil
     }
 
@@ -738,18 +756,32 @@ final class ScreenMirror: ObservableObject {
         return Data(base64Encoded: out.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
+    private static let declined = "debuggingSwitchDeclined"
+
     /// Lets AndroMac on the phone change where a call is heard, or takes that back. Android has no
     /// switch for it: only adb can set it. False when adb cannot reach the phone.
     func letChangeCallSound(_ allowed: Bool, on phone: AppState.DeviceState) async -> Bool {
+        guard await set(["cmd", "appops", "set", "dev.andromac", "MANAGE_ONGOING_CALLS", allowed ? "allow" : "default"], on: phone) else { return false }
+        // The phone answers with what holds now.
+        return await Server.shared.send(["t": "call_audio"], to: phone.id)
+    }
+
+    /// Lets AndroMac on the phone turn Wireless debugging on when this Mac opens the phone's screen, or takes that back,
+    /// at which Android restarts it there.
+    func letTurnOnDebugging(_ allowed: Bool, on phone: AppState.DeviceState) async -> Bool {
+        let done = await set(["pm", allowed ? "grant" : "revoke", "dev.andromac", "android.permission.WRITE_SECURE_SETTINGS"], on: phone)
+        if phase(phone.id) == .offersSwitch { phases[phone.id] = nil }
+        _ = await Server.shared.send(["t": "system_control", "cmd": "report"], to: phone.id)
+        return done
+    }
+
+    private func set(_ command: [String], on phone: AppState.DeviceState) async -> Bool {
         guard !phone.remote, let tools = await Tools.current() else { return false }
         await ensureServer(tools.adb)
         defer { releaseServer() }
         guard case .success(let serial) = await Self.resolve(host: phone.host, adb: tools.adb, asking: false),
               await isThisPhone(phone.id, serial: serial, adb: tools.adb) else { return false }
-        let (status, _) = await Self.run(tools.adb, ["-s", serial, "shell", "cmd", "appops", "set", "dev.andromac",
-                                                     "MANAGE_ONGOING_CALLS", allowed ? "allow" : "default"])
-        // The phone answers with what holds now.
-        return await Server.shared.send(["t": "call_audio"], to: phone.id) && status == 0
+        return await Self.run(tools.adb, ["-s", serial, "shell"] + command).status == 0
     }
 
     /// The way to the phone for a call's sound (`CallVoice`), which says when it no longer needs it.

@@ -6,6 +6,7 @@
 "%@ is connected" = "%@ is connected";
 "%@ left" = "%@ left";
 "%@ Notifications" = "%@ Notifications";
+"%@ turns Wireless debugging off when it restarts. Let AndroMac turn it on again when you open the phone here?" = "%@ turns Wireless debugging off when it restarts. Let AndroMac turn it on again when you open the phone here?";
 "%@ wants to pair too" = "%@ wants to pair too";
 "%@ wants to send you a file" = "%@ wants to send you a file";
 "%@ · Currently %@" = "%@ · Currently %@";
@@ -156,8 +157,8 @@
 "Clear the notification history?" = "Clear the notification history?";
 "Click + under the list and choose AndroMac under Recently Requested" = "Click + under the list and choose AndroMac under Recently Requested";
 "Click Allow System & App Protection Override and enter your password" = "Click Allow System & App Protection Override and enter your password";
-"Clipboard" = "Clipboard";
 "clipboard" = "clipboard";
+"Clipboard" = "Clipboard";
 "Clipboard and files" = "Clipboard and files";
 "Clipboard sync is off in AndroMac’s settings." = "Clipboard sync is off in AndroMac’s settings.";
 "Close AndroMac Windows" = "Close AndroMac Windows";
@@ -272,9 +273,9 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"Full" = "Full";
 "full" = "full";
 "Full in %@" = "Full in %@";
+"Full" = "Full";
 "Full screen" = "Full screen";
 "General" = "General";
 "Get Phone Battery" = "Get Phone Battery";
@@ -334,9 +335,9 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
 "Later" = "Later";
+"Last seen %@" = "Last seen %@";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
 "Layout" = "Layout";
@@ -359,9 +360,9 @@
 "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it." = "Makes the Android phone ring loudly so that you can find it, even when it is silent. Running it again while it rings stops it.";
 "Makes the Android phone ring, vibrate or stay silent for calls and notifications." = "Makes the Android phone ring, vibrate or stay silent for calls and notifications.";
 "Maximum resolution" = "Maximum resolution";
-"media" = "media";
 "Media" = "Media";
 "Menu bar panel" = "Menu bar panel";
+"media" = "media";
 "Messages" = "Messages";
 "Messages / hour" = "Messages / hour";
 "Messages is off on the phone" = "Messages is off on the phone";
@@ -756,6 +757,7 @@
 "The phone could not be paired. Scan the new code." = "The phone could not be paired. Scan the new code.";
 "The phone did not hand over the call’s sound. Continue the call on the phone." = "The phone did not hand over the call’s sound. Continue the call on the phone.";
 "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings." = "The phone has not sent its battery level. Its switch may be off in AndroMac’s settings.";
+"The phone forgets it when it restarts. AndroMac turns it on again there when you open its screen here." = "The phone forgets it when it restarts. AndroMac turns it on again there when you open its screen here.";
 "The phone is not connected to this Mac. Open AndroMac on the phone and try again." = "The phone is not connected to this Mac. Open AndroMac on the phone and try again.";
 "The phone is on another network. Its screen opens only on the same Wi-Fi." = "The phone is on another network. Its screen opens only on the same Wi-Fi.";
 "The phone runs AndroMac %@" = "The phone runs AndroMac %@";
@@ -812,10 +814,12 @@
 "Turn on Messages on your phone" = "Turn on Messages on your phone";
 "Turn on what you plan to use" = "Turn on what you plan to use";
 "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi." = "Turn on Wireless debugging on the phone to talk through this Mac. Both have to be on the same Wi-Fi.";
+"Turn on Wireless debugging by itself" = "Turn on Wireless debugging by itself";
 "Turn on Wireless debugging on the phone, or connect it with a USB cable." = "Turn on Wireless debugging on the phone, or connect it with a USB cable.";
 "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time." = "Turn Tailscale on here and on the phone, with the same account. Allow what macOS asks for the first time.";
 "Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s." = "Turn this on if letters such as ş, ğ or ı do not arrive. The phone’s physical keyboard layout must match this Mac’s.";
 "Two columns" = "Two columns";
+"Turning on Wireless debugging… If the phone asks, allow it there." = "Turning on Wireless debugging… If the phone asks, allow it there.";
 "Two columns put the notifications beside the phone." = "Two columns put the notifications beside the phone.";
 "Type with the phone’s keyboard layout" = "Type with the phone’s keyboard layout";
 "unknown" = "unknown";

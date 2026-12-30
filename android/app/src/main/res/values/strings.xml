@@ -446,7 +446,7 @@
     <string name="screen_setup_developer_note">Tap Build number 7 times and enter your screen lock</string>
     <string name="screen_setup_developer_samsung">Open Software information, tap Build number 7 times and enter your screen lock</string>
     <string name="screen_setup_developer_xiaomi">Tap OS version 7 times and enter your screen lock</string>
-    <string name="screen_setup_switch_note">Tick “Always allow on this network” and tap Allow</string>
+    <string name="screen_setup_switch_note">Turn it on, tick “Always allow on this network” and tap Allow</string>
     <string name="screen_setup_scan">Scan the code on the Mac</string>
     <string name="screen_setup_scan_note">In Wireless debugging, tap “Pair device with QR code” and point the phone at the Mac</string>
     <string name="screen_setup_after">The screen then opens on the Mac by itself. If you do not use it for a week, the phone asks for the code again.</string>

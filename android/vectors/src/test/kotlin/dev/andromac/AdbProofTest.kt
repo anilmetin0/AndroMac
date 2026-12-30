@@ -17,6 +17,15 @@ class AdbProofTest {
         assertTrue(Protocol.plainAdb(29, ""))           // Android 10 has no other wireless adb
     }
 
+    @Test fun noAppTurnsDebuggingOnWhereItLetsStrangersIn() {
+        assertTrue(Protocol.debuggingSwitch(33, "2024-01-05"))
+        assertTrue(Protocol.debuggingSwitch(36, "2026-05-01"))
+        assertFalse(Protocol.debuggingSwitch(34, "2026-04-05"))
+        assertFalse(Protocol.debuggingSwitch(36, ""))
+        assertFalse(Protocol.debuggingSwitch(29, "2026-12-01"))
+        assertFalse(Protocol.debuggingSwitch(37, "2026-12-01"))
+    }
+
     @Test fun theAnswerRepeatsTheProof() {
         val msg = Protocol.adbProof("ab", plain = true)
         assertEquals("adb_proof", msg.getString("t"))

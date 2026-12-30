@@ -337,6 +337,8 @@ object Protocol {
         val nextAlarm: Long? = null,
         /** Android's number for the home screen picture, another one after each change. */
         val wallpaper: Int? = null,
+        /** Whether this app may turn Wireless debugging on when the Mac asks; null where it never can or need not. */
+        val debuggingSwitch: Boolean? = null,
     ) {
         fun json() = JSONObject()
             .put("t", T_SYSTEM)
@@ -349,6 +351,7 @@ object Protocol {
             .put("dnd", dnd)
             .put("next_alarm", nextAlarm)
             .put("wallpaper", wallpaper)
+            .put("debugging_switch", debuggingSwitch)
             .apply {
                 if (streams.isNotEmpty()) put("streams", JSONObject().apply {
                     streams.forEach { (name, level) -> put(name, JSONArray().put(level.first).put(level.second)) }
@@ -619,6 +622,13 @@ object Protocol {
 
     /** Whether adb takes connections in the open here. Android 10 has no other wireless adb. [ports]: what adb's two properties for it say, null when they could not be read. */
     fun plainAdb(sdk: Int, ports: String?): Boolean = sdk < 30 || ports == null || ports.lines().any { (it.trim().toIntOrNull() ?: 0) > 0 }
+
+    /**
+     * Whether this Android leaves something to do for an app that may turn Wireless debugging on. Before version 11 there is no
+     * such switch, and 17 turns it on again by itself on a trusted network. CVE-2026-0073: 14 to 16 without the [patch] of
+     * May 2026 let anybody on the network in while it is on, so there only the user turns it on.
+     */
+    fun debuggingSwitch(sdk: Int, patch: String): Boolean = sdk in 30..33 || sdk in 34..36 && patch >= "2026-05-01"
 
     fun adbProof(proof: String, plain: Boolean) = JSONObject().put("t", T_ADB_PROOF).put("proof", proof).put("plain", plain)
 

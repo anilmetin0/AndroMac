@@ -4,11 +4,13 @@
 
 package dev.andromac.ui.setup
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.service.quicksettings.TileService
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,12 +49,12 @@ class ScreenSetupActivity : ComponentActivity() {
                         }
                         item {
                             StepRow(2, wireless, stringResource(R.string.mirror_debugging_title), stringResource(R.string.screen_setup_switch_note)) {
-                                val _ = openOutside(switchPage())
+                                val _ = openOutside(switchPage(this@ScreenSetupActivity))
                             }
                         }
                         item {
                             StepRow(3, false, stringResource(R.string.screen_setup_scan), stringResource(R.string.screen_setup_scan_note)) {
-                                val _ = openOutside(switchPage())
+                                val _ = openOutside(switchPage(this@ScreenSetupActivity))
                             }
                         }
                     }
@@ -82,9 +84,19 @@ class ScreenSetupActivity : ComponentActivity() {
             Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
         }.getOrDefault(false).takeIf { it || Build.VERSION.SDK_INT < 37 }
 
-        /** Android has no public page for that one switch: Developer options, scrolled to it, as Shizuku opens it. */
-        fun switchPage(): Intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-            .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
+        /**
+         * The page of Wireless debugging, which has no public link: what a long press on its Quick Settings tile opens.
+         * Where that is missing, Developer options, scrolled to it, as Shizuku opens it.
+         */
+        fun switchPage(context: Context): Intent {
+            val tile = if (Build.VERSION.SDK_INT >= 37) "AdbWirelessDebuggingDevelopmentTile" else "DevelopmentTiles\$WirelessDebugging"
+            val page = Intent(TileService.ACTION_QS_TILE_PREFERENCES).setPackage(SETTINGS)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(SETTINGS, "$SETTINGS.development.qstile.$tile"))
+            return page.takeIf { it.resolveActivity(context.packageManager) != null }
+                ?: Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
+        }
+
+        private const val SETTINGS = "com.android.settings"
 
         private fun aboutPhone() = Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
             .putExtra(":settings:fragment_args_key", "build_number")

@@ -125,6 +125,8 @@ final class AppState: ObservableObject {
         var nextAlarm: Date?
         /// Android's number for the home screen picture; nil from a phone that does not say.
         var wallpaper: Int?
+        /// Whether AndroMac there may turn Wireless debugging on by itself; nil where that cannot be or is not needed.
+        var debuggingSwitch: Bool?
 
         struct Level: Equatable {
             var value: Int

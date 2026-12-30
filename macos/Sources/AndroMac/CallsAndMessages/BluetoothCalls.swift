@@ -1063,31 +1063,41 @@ struct CallSoundControls: View {
 /// The switch that lets this Mac do that, for the phone in front.
 struct CallSoundSetting: View {
     @ObservedObject private var state = AppState.shared
-    @State private var asking = false
-    @State private var failed = false
 
     var body: some View {
         if let phone = state.focusedDevice, let sound = phone.callSound {
             Section {
-                Toggle(isOn: Binding { sound.allowed } set: { value in
-                    guard !DemoMode.isOn else { return }
-                    (asking, failed) = (true, false)
-                    Task {
-                        failed = !(await ScreenMirror.shared.letChangeCallSound(value, on: phone))
-                        asking = false
-                    }
-                }) {
-                    SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Speaker and mute"),
-                                 detail: String(localized: "During a call, choose the phone, its speaker or your headphones here, and mute yourself"))
-                }
-                .disabled(asking)
-                if failed {
-                    Text("This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.")
-                        .font(Theme.Font.label)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                PhoneGrant(label: SettingLabel(symbol: "speaker.wave.2", title: String(localized: "Speaker and mute"),
+                                               detail: String(localized: "During a call, choose the phone, its speaker or your headphones here, and mute yourself")),
+                           on: sound.allowed) { await ScreenMirror.shared.letChangeCallSound($0, on: phone) }
             }
+        }
+    }
+}
+
+/// A permission on the phone that only this Mac can give, over the debugging connection.
+struct PhoneGrant: View {
+    let label: SettingLabel
+    let on: Bool
+    let set: (Bool) async -> Bool
+    @State private var asking = false
+    @State private var failed = false
+
+    var body: some View {
+        Toggle(isOn: Binding { on } set: { value in
+            guard !DemoMode.isOn else { return }
+            (asking, failed) = (true, false)
+            Task {
+                failed = !(await set(value))
+                asking = false
+            }
+        }) { label }
+        .disabled(asking)
+        if failed {
+            Text("This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.")
+                .font(Theme.Font.label)
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -79,7 +79,8 @@
         Never granted by a dialog: only `adb shell pm grant dev.andromac
         android.permission.WRITE_SECURE_SETTINGS`. With it the app turns its own copy watcher off
         and on again when Android leaves it enabled but unbound (CopyWatcher.heal), which a
-        phone does after every force stop. It writes no other setting.
+        phone does after every force stop, and turns Wireless debugging on when the user opens the
+        phone's screen on the Mac (SystemBridge.openDebugging). It writes no other setting.
     -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />

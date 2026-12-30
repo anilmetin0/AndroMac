@@ -460,7 +460,8 @@ names. `dnd` (optional; phones before 2.0 leave it out) is true while Do Not Dis
 turned it on, except when Android only turned it on with a Silent this Mac set. With **Share Do Not Disturb** the Mac follows it. `next_alarm` (optional, Unix seconds) is the next alarm any
 app has set, sent again when it changes; the phone's page on the Mac shows it when it is less than 24 hours away. `unlocked` (optional, Unix seconds) is when the phone was last unlocked, sent on connect and
 at most once an hour after that. `wallpaper` (optional; phones before 2.1 leave it out) is Android's number for the home screen picture, another one after each change. The Mac opens the phone's screen without Touch ID only when both
-were unlocked lately. The message is sent only when one of these values changes.
+were unlocked lately. `debugging_switch` (optional, Android 11 to 16, from 14 on only with the security update of May 2026) says whether AndroMac on the phone may turn Wireless debugging on, which
+the Mac gives it over adb (`WRITE_SECURE_SETTINGS`) when the user asks for that; Android 17 turns it on again by itself on a trusted network. The message is sent only when one of these values changes.
 
 ### `system_control`, macOS → Android
 ```json
@@ -469,6 +470,7 @@ were unlocked lately. The message is sent only when one of these values changes.
 {"t":"system_control","cmd":"volume","level":3,"stream":"ring"}
 {"t":"system_control","cmd":"test_notification"}
 {"t":"system_control","cmd":"open_debugging"}
+{"t":"system_control","cmd":"report"}
 {"t":"system_control","cmd":"dnd","on":true}
 ```
 `ringer` and `volume` apply the change and answer with a fresh `system`, so the Mac always shows
@@ -477,9 +479,11 @@ the phone's own state instead of the last value it asked for. `volume` sets the 
 without Do Not Disturb access, and the fresh `system` then puts the Mac's slider back. `test_notification` posts a
 notification on the phone that travels back through the listener, which tests the whole
 mirroring chain end to end. `open_debugging` (phones with `debugging` in `caps`)
-opens the phone's own page with the steps for it. A phone whose screen was shown before gets Developer options at the
+turns Wireless debugging on where the phone may (`debugging_switch`). Elsewhere, or when it stays off, it
+opens the phone's own page with the steps for it. A phone whose screen was shown before gets the page of that
 switch instead. It starts the page directly with "Display over other apps" and posts a
-notification that opens it otherwise. `dnd` turns the phone's Do Not Disturb on or off and is ignored without
+notification that opens it otherwise. The Mac sends it once when the user opens the phone's screen and adb does not reach the phone.
+`report` asks for a fresh `system`. `dnd` turns the phone's Do Not Disturb on or off and is ignored without
 Do Not Disturb access. From Android 15 an app can only end what it turned on itself, so `"on":false` leaves
 the user's own Do Not Disturb and its schedules alone; the Mac sends it only to end what it started. It also
 sends it before it sleeps, quits or forgets the phone. `"on":true` does nothing while Do Not Disturb is already on,

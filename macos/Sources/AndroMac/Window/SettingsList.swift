@@ -1242,6 +1242,11 @@ struct MirrorOptions: View {
         Toggle(isOn: field(\.awake)) { label("powerplug", "Keep the phone awake while charging") }
         Toggle(isOn: field(\.onTop)) { label("pin", "Always on top") }
         if !compact {
+            if let phone = AppState.shared.devices.first(where: { $0.id == device }), let on = phone.controls.system?.debuggingSwitch {
+                PhoneGrant(label: SettingLabel(symbol: "arrow.clockwise", title: String(localized: "Turn on Wireless debugging by itself"),
+                                               detail: String(localized: "The phone forgets it when it restarts. AndroMac turns it on again there when you open its screen here.")),
+                           on: on) { await mirror.letTurnOnDebugging($0, on: phone) }
+            }
             Picker(selection: $check) {
                 Text("After a long break").tag(Scrcpy.Check.afterBreak)
                 Text("Every time").tag(Scrcpy.Check.always)

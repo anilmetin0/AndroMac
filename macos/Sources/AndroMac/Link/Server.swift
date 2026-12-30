@@ -1037,7 +1037,8 @@ actor Server {
                 unlocked: (msg["unlocked"] as? Double).map { Date(timeIntervalSince1970: $0) },
                 dnd: msg["dnd"] as? Bool,
                 nextAlarm: (msg["next_alarm"] as? Double).map { Date(timeIntervalSince1970: $0) },
-                wallpaper: msg["wallpaper"] as? Int
+                wallpaper: msg["wallpaper"] as? Int,
+                debuggingSwitch: msg["debugging_switch"] as? Bool
             )
             let systemName = Store.shared.device(id: deviceID)?.name ?? ""
             await MainActor.run {

@@ -327,7 +327,7 @@ Mac uygulamasıyla birlikte, adb ile beraber gelen [scrcpy](https://github.com/G
 yapar. Android'in hata ayıklama bağlantısını kullandığı için telefonda bir ayarı kendin açman
 gerekir:
 
-1. Mac panelinde telefonun kartındaki **Ekran** düğmesine, sonra **Telefonda aç**'a bas. Telefon sonraki
+1. Mac panelinde telefonun kartındaki **Ekran** düğmesine bas. Telefona gelen bildirim sonraki
    adımları gösterir, her birine dokununca doğru sayfa açılır.
 2. Geliştirici seçeneklerini aç: **Telefon hakkında** içindeki **Yapım numarası**na yedi kez dokun.
    Samsung'da **Yazılım bilgileri** altındadır; Xiaomi, Redmi ve POCO'da **OS sürümü**ne dokun.
@@ -340,7 +340,9 @@ Ardından telefonun ekranı bir pencerede açılır. Durdurmak için pencereyi k
 kablo da olur; Kablosuz hata ayıklaması olmayan Android 10'lu telefonda da kablo kullanılır.
 
 Bundan sonra düğme ekranı hemen açar. Android 17'de Kablosuz hata ayıklama, işaretlediğin ağda kendiliğinden
-yeniden açılır; daha eski sürümlerde yeniden başlatınca elle açman gerekebilir. Telefon, bir hafta bağlanmayan
+yeniden açılır. Daha eski sürümlerde telefon yeniden başlayınca kapalı kalır; Mac bir kez, telefonun ekranını açtığında
+AndroMac'in onu yeniden açıp açmayacağını sorar. Bunu sonra **Ayarlar → Ekran ve kontrol → Kablosuz hata ayıklamayı
+kendiliğinden aç**'tan değiştirebilirsin. Google Play sürümü bunu yapamaz. Telefon, bir hafta bağlanmayan
 bilgisayarı unutur ve Mac kodu yeniden gösterir. Samsung'da anahtar gri mi? Kurarken **Güvenlik ve gizlilik**
 altındaki **Otomatik Engelleyici**'yi kapat.
 
@@ -383,7 +385,7 @@ Kablosuz hata ayıklamayı kapatmaz.
 #### Telefonu Mac yanındayken açık tutma
 
 Masandayken telefonun kilidini daha az açmak için Android'in kendi **Extend Unlock** özelliğini kullan: telefonun
-ayarlarında bu adı ara, **Güvenilen cihazlar**'dan Mac'ini seç. Mac'in telefonla Bluetooth'tan eşleşmiş olmalı.
+ayarlarında bu adı ara, **Güvenilen cihazlar**'dan Mac'ini seç. Mac'in telefona Bluetooth'tan eşleşmiş ve bağlı olmalı.
 Telefonun kilidini bir kez açtıktan sonra Mac'in yanında dört saate kadar açık kalır. Android, kilitli bir telefonu
 hiçbir uygulamaya açtırmaz.
 

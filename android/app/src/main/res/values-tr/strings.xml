@@ -436,7 +436,7 @@
     <string name="screen_setup_developer_note">Yapım numarasına 7 kez dokun ve ekran kilidini gir</string>
     <string name="screen_setup_developer_samsung">Yazılım bilgilerini aç, Yapım numarasına 7 kez dokun ve ekran kilidini gir</string>
     <string name="screen_setup_developer_xiaomi">OS sürümüne 7 kez dokun ve ekran kilidini gir</string>
-    <string name="screen_setup_switch_note">“Bu ağda her zaman izin ver”i işaretleyip İzin ver’e dokun</string>
+    <string name="screen_setup_switch_note">Aç, “Bu ağda her zaman izin ver”i işaretleyip İzin ver’e dokun</string>
     <string name="screen_setup_scan">Mac’teki kodu okut</string>
     <string name="screen_setup_scan_note">Kablosuz hata ayıklamada “Cihazı QR kodu ile eşle”ye dokunup telefonu Mac’e tut</string>
     <string name="screen_setup_after">Ekran Mac’te kendiliğinden açılır. Bir hafta kullanmazsan telefon kodu yeniden ister.</string>

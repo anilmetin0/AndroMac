@@ -15,12 +15,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.provider.Settings
+import dev.andromac.BuildConfig
 import dev.andromac.core.Journal
 import dev.andromac.R
 import dev.andromac.core.Link
@@ -189,6 +192,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             dnd = doNotDisturb() && !store.silentFromMac,
             nextAlarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.let { it.triggerTime / 1000 },
             wallpaper = runCatching { WallpaperManager.getInstance(context).getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrNull()?.takeIf { it > 0 },
+            debuggingSwitch = maySwitchDebugging(),
         )
         if (state != lastSent && Link.send(state.json())) lastSent = state
     }
@@ -201,6 +205,7 @@ class SystemBridge(private val context: Context, private val store: Store) {
             "dnd" -> setDnd(msg.optBoolean("on"))
             "test_notification" -> testNotification()
             "open_debugging" -> openDebugging()
+            "report" -> { lastSent = null; report() }
         }
     }
 
@@ -278,13 +283,25 @@ class SystemBridge(private val context: Context, private val store: Store) {
     }
 
     /**
-     * The Mac asked to show the screen and Wireless debugging is off. Where it has shown it before, only
+     * The Mac asked to show the screen and Wireless debugging is off. With the user's leave this app turns it on. Where it has shown it before, only
      * the switch is missing; else (also when the phone wants to be paired again) the steps are explained ([ScreenSetupActivity]). Starting an activity from
      * the background needs "Display over other apps"; without it the same page rides a notification.
      */
     private fun openDebugging() {
+        if (maySwitchDebugging() != true || ScreenSetupActivity.wirelessDebugging(context)) return askForDebugging()
+        val _ = runCatching { Settings.Global.putInt(context.contentResolver, ADB_WIFI_ENABLED, 1) }
+        // Android turns it off again at once on a network the user has not trusted, and asks about that itself.
+        handler.postDelayed({ if (!ScreenSetupActivity.wirelessDebugging(context)) askForDebugging() }, 2_000)
+    }
+
+    /** Given over adb by the Mac, once its user has asked for that (see the manifest); null where it is not to be asked for. */
+    private fun maySwitchDebugging(): Boolean? =
+        if (BuildConfig.FROM_PLAY || !Protocol.debuggingSwitch(Build.VERSION.SDK_INT, Build.VERSION.SECURITY_PATCH)) null
+        else context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+
+    private fun askForDebugging() {
         val known = store.shownOnMac && !ScreenSetupActivity.wirelessDebugging(context) && ScreenSetupActivity.developerOptions(context) != false
-        val intent = (if (known) ScreenSetupActivity.switchPage() else Intent(context, ScreenSetupActivity::class.java))
+        val intent = (if (known) ScreenSetupActivity.switchPage(context) else Intent(context, ScreenSetupActivity::class.java))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         if (Settings.canDrawOverlays(context) &&

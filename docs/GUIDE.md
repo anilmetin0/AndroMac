@@ -332,7 +332,7 @@ through. This uses [scrcpy](https://github.com/Genymobile/scrcpy), which comes w
 with adb. It runs over Android's debugging connection, so you need to turn on one setting on the
 phone yourself:
 
-1. Press **Screen** on the phone's card in the Mac panel, then **Open on phone**. The phone shows the
+1. Press **Screen** on the phone's card in the Mac panel. The phone shows a notification that opens the
    next steps, and a tap on each opens the right page.
 2. Unlock Developer options: tap **Build number** seven times under **About phone**. On a Samsung it is
    under **Software information**; on a Xiaomi, Redmi or POCO tap **OS version** instead.
@@ -345,7 +345,9 @@ The phone's screen then opens in a window. Close the window to stop. A USB cable
 works too, and so does a phone with Android 10, which has no Wireless debugging.
 
 From then on the button opens the screen at once. On Android 17 Wireless debugging comes back by itself on a
-network you ticked; on older versions you may have to turn it on again after a restart. A computer that has not
+network you ticked. On older versions it stays off after a restart, so the Mac asks once whether AndroMac may turn it on
+again when you open the phone's screen; **Settings → Screen & control → Turn on Wireless debugging by itself** changes that
+later. The version from Google Play cannot do this. A computer that has not
 connected for a week is forgotten by the phone, and the Mac shows the code again. Is the switch gray on a
 Samsung? Turn off **Auto Blocker** under **Security and privacy** while you set it up.
 
@@ -386,7 +388,7 @@ people who share your Mac out of the phone's screen; it does not close Wireless 
 #### Keep the phone open near the Mac
 
 To unlock the phone less often at your desk, use Android's own **Extend Unlock**: search for it in the phone's
-settings, choose **Trusted devices** and pick your Mac, which has to be paired over Bluetooth. Once you have
+settings, choose **Trusted devices** and pick your Mac, which has to be paired and connected over Bluetooth. Once you have
 unlocked the phone it stays open near the Mac, for up to four hours. Android lets no app open a locked phone.
 
 #### When you are done
