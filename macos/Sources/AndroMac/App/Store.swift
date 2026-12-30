@@ -145,6 +145,34 @@ final class Store: @unchecked Sendable {
         return folder
     }()
 
+    // MARK: the other edition
+    //
+    // See `SettingsHandover`.
+
+#if APPSTORE
+    private static let edition = "appstore"
+#else
+    private static let edition = "github"
+#endif
+    private static let handover = folder.appending(path: "settings.plist")
+
+    /// At launch, before anything reads a setting.
+    static func takeOver() {
+        guard !DemoMode.isOn, let id = Bundle.main.bundleIdentifier else { return }
+        let now = UserDefaults.standard.persistentDomain(forName: id) ?? [:]
+        guard let settings = SettingsHandover.read(handover, for: edition, now: now) else { return }
+        UserDefaults.standard.setPersistentDomain(settings, forName: id)
+        Journal.note("took over the settings of the other edition")
+    }
+
+    /// When a phone comes or goes, and at quit.
+    static func handOver() {
+        guard !DemoMode.isOn, let id = Bundle.main.bundleIdentifier,
+              let settings = UserDefaults.standard.persistentDomain(forName: id) else { return }
+        if SettingsHandover.hasPhone(settings) { UserDefaults.standard.set(true, forKey: SettingsHandover.hadPhone) }
+        try? SettingsHandover.write(settings, edition: edition, to: handover)
+    }
+
     // MARK: writing
     //
     // Every setting goes out through these two. A demo instance (ANDROMAC_DEMO=1) shares this
@@ -180,13 +208,17 @@ final class Store: @unchecked Sendable {
             return devices
         }
         set {
-            lock.withLock { cachedDevices = newValue }
+            let others = lock.withLock {
+                defer { cachedDevices = newValue }
+                return cachedDevices?.map(\.id) != newValue.map(\.id)
+            }
             // Store is not an ObservableObject — it is read from the network actor as well as the
             // UI — so the views that show this list learn about a change through AppState. Without
             // this a per-device switch wrote its new value to disk and then redrew from the old
             // in-memory copy, which looked exactly like a switch that does not move.
             Task { @MainActor in
                 savePairedDevices()
+                if others { Self.handOver() }
                 AppState.shared.pairedDevicesChanged += 1
             }
         }

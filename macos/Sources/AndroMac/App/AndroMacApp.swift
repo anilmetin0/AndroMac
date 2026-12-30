@@ -29,6 +29,8 @@ struct AndroMacApp: App {
     init() {
         // Before any state exists: a second copy must not touch the Keychain or the network.
         if !DemoMode.isOn && !SingleInstance.claim() { exit(0) }
+        Store.takeOver()
+        Store.handOver()
     }
 
     var body: some Scene {
@@ -462,6 +464,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = done.wait(timeout: .now() + .milliseconds(200))
         // Now that closing the sessions has noted when each phone was last here.
         Store.shared.savePairedDevices()
+        Store.handOver()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

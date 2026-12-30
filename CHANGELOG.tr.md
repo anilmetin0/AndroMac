@@ -19,6 +19,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
 - Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
 - Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
+- Mac uygulamasının GitHub ve Mac App Store sürümleri artık eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor. Birinden öbürüne geçince yeniden eşleştirmen gerekmez.
 
 ## 2.0.0 - 2026-12-27
 

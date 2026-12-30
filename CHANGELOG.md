@@ -19,6 +19,7 @@ raised. Beta builds list their commits instead.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
 - The warning about unencrypted debugging says more plainly what is open and how to close it.
 - Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
+- The GitHub and Mac App Store versions of the Mac app now share your paired phones and settings, so switching between them no longer makes you pair again.
 
 ## 2.0.0 - 2026-12-27
 
