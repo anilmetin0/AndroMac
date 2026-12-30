@@ -82,6 +82,19 @@ import Testing
         }
     }
 
+    @Test func aCallTakesTheChosenDevicesWhileTheyAreThere() {
+        func pair(_ microphone: String?, _ speaker: String?, buds: Bool = true, mac: (UInt32, UInt32) = (1, 2)) -> [UInt32]? {
+            CallDevicePair(microphone: microphone, speaker: speaker, microphones: buds ? ["own": 1, "buds": 3] : ["own": 1],
+                           speakers: buds ? ["own": 2, "buds": 4] : ["own": 2], mac: (mac.0, mac.1)).map { [$0.microphone, $0.speaker] }
+        }
+        #expect(pair(nil, nil) == nil)
+        #expect(pair("buds", "buds") == [3, 4])
+        #expect(pair(nil, "buds") == [1, 4])
+        #expect(pair("own", nil, mac: (3, 4)) == [1, 4])        // the other side goes with the Mac
+        #expect(pair("buds", "own", buds: false) == [1, 2])     // unplugged: the Mac's own
+        #expect(pair("buds", "buds", buds: false) == nil)
+    }
+
     @Test func aLinkOnlyFillsInANumber() throws {
         for (link, number) in ["tel:+90-555-010-20-30": "+90-555-010-20-30", "TEL://112": "112", "tel:(0212)%20555.0102": "(0212) 555.0102",
                                "tel:+905550102030;ext=12": "+905550102030", "tel:*%2306%23": "*#06#", "tel:*#06#": "*#06#"] {

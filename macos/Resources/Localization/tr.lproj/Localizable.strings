@@ -1038,3 +1038,7 @@
 
 "AndroMac closed the unencrypted debugging connection. If your phone now asks about wireless debugging, choose to always allow it on this network, then try again." = "AndroMac şifresiz hata ayıklama bağlantısını kapattı. Telefonun şimdi kablosuz hata ayıklamayı soruyorsa Bu ağda her zaman izin ver’i seç, sonra yeniden dene.";
 "The connection to the phone was lost. Continue the call on the phone." = "Telefonla bağlantı koptu. Aramaya telefonda devam et.";
+
+"Microphone and speaker" = "Mikrofon ve hoparlör";
+"Use System Setting" = "Sistem Ayarını Kullan";
+"Mic Mode…" = "Mikrofon Modu…";

@@ -28,20 +28,22 @@ import java.lang.reflect.Method;
  * (CallVoice.swift), because Android lets the shell, and no app, near a call's sound. It keeps nothing:
  * the caller goes to stdout, and what comes in on stdin goes to the caller.
  *
- * Sound is 16 kHz, 16 bit, mono. stdin is frames of 641 bytes: 1 when the user is muted on the Mac, else
- * 0, then 20 ms of sound. The phone's own microphone is off all the while. Exits with 3 when there is no call;
+ * Sound is 16 kHz, 16 bit, mono. stdin is frames of 321 bytes: 1 when the user is muted on the Mac, else
+ * 0, then 10 ms of sound. The phone's own microphone is off all the while. Exits with 3 when there is no call;
  * with `answering` one was just answered, and it waits a moment for it.
  *
  * Built by scripts/build-call-line.sh into Resources/call-line.jar.
  */
 public class CallLine {
-    private static final int RATE = 16000, SOUND = 640;
+    private static final int RATE = 16000, SOUND = 320;
     private static final int CALL_ASSISTANT = 17;      // AudioAttributes.USAGE_CALL_ASSISTANT
     private static final int CALL = AudioManager.STREAM_VOICE_CALL;
     /** The phone's call volume before it was turned down, then whether the user is muted: for `restore`, also after this program was killed. */
     private static final File STATE = new File("/data/local/tmp/andromac-call-state");
 
-    /** When the Mac last sent a frame. It sends 50 a second, muted too. */
+    private static final boolean SAMSUNG = Build.MANUFACTURER.equalsIgnoreCase("samsung"), QUALCOMM = Build.HARDWARE.startsWith("qcom");
+
+    /** When the Mac last sent a frame. It sends 100 a second, muted too. */
     private static volatile long heard;
     /** Whether the user is muted on the Mac. */
     private static volatile boolean silent;
@@ -68,7 +70,18 @@ public class CallLine {
         return new AudioFormat.Builder().setSampleRate(RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(channel).build();
     }
 
-    private static final int WAITS = 4 * SOUND;        // 80 ms: more is a delay that stays
+    private static final int WAITS = 4 * SOUND;        // 40 ms, always full while the network keeps up
+    private static final int LATE = 16;                // 160 ms on top of it: a pause of the network and no jitter
+
+    /** Two frames as one: the end of the first fades into the second, so that 10 ms of delay go without a click. */
+    static void join(byte[] first, byte[] second) {
+        for (int i = 1; i < 1 + SOUND; i += 2) {
+            int a = (short) (first[i] & 255 | first[i + 1] << 8), b = (short) (second[i] & 255 | second[i + 1] << 8);
+            int both = (a * (SOUND - i) + b * i) / SOUND;
+            second[i] = (byte) both;
+            second[i + 1] = (byte) (both >> 8);
+        }
+    }
 
     /** Android's own way into a call first, then two ways that phones without it may still have. */
     private static AudioTrack toCaller(Context context, AudioDeviceInfo line) throws Exception {
@@ -103,14 +116,28 @@ public class CallLine {
         try (FileOutputStream out = new FileOutputStream(STATE)) { out.write(new byte[] {(byte) volume, (byte) (muted ? 1 : 0)}); }
     }
 
-    /** The caller is heard on the Mac alone. The lowest volume is still heard, so it is muted; as low as it goes where that fails. */
-    private static void silence(AudioManager audio) {
-        audio.adjustStreamVolume(CALL, AudioManager.ADJUST_MUTE, 0);
+    /**
+     * Samsung's earpiece plays on at volume 0. This is the switch of its sound hardware, which Android lets no app turn back.
+     * Without USB debugging Android ends this program together with the Wi-Fi, and the earpiece would stay off: then it is left on.
+     */
+    private static void earpiece(AudioManager audio, boolean on) throws ReflectiveOperationException {
+        if (!SAMSUNG) return;
+        Object usb = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, "persist.sys.usb.config");
+        if (on || ((String) usb).contains("adb")) audio.setParameters(QUALCOMM ? "device_mute=" + !on + ";direction=rx" : "l_voice_rx_control_mode=" + (on ? 0 : 1));
+    }
+
+    /**
+     * The caller is heard on the Mac alone. The lowest volume is still heard, so it is muted; as low as it goes where that fails,
+     * and with a Qualcomm chip, where a muted call may also silence what is played into it.
+     */
+    private static void silence(AudioManager audio) throws ReflectiveOperationException {
+        earpiece(audio, false);
+        if (!QUALCOMM) audio.adjustStreamVolume(CALL, AudioManager.ADJUST_MUTE, 0);
         if (!audio.isStreamMute(CALL)) audio.setStreamVolume(CALL, audio.getStreamMinVolume(CALL), 0);
     }
 
     /** The call is on the Mac, so the phone's own microphone and sound go off. */
-    private static int takeOver(AudioManager audio) throws IOException {
+    private static int takeOver(AudioManager audio) throws IOException, ReflectiveOperationException {
         // Left muted by a program that Android ended.
         if (audio.isStreamMute(CALL)) audio.adjustStreamVolume(CALL, AudioManager.ADJUST_UNMUTE, 0);
         int volume = audio.getStreamVolume(CALL);
@@ -128,7 +155,7 @@ public class CallLine {
      * dialled or picked up: off again, both. False when the phone has its own volume back: the app took the call back as its link
      * dropped. Off again then, all would stay off if Android now ends this program with adb.
      */
-    private static synchronized boolean hold(AudioManager audio, int volume) throws IOException {
+    private static synchronized boolean hold(AudioManager audio, int volume) throws IOException, ReflectiveOperationException {
         boolean open = !audio.isMicrophoneMute();
         boolean loud = !audio.isStreamMute(CALL) && audio.getStreamVolume(CALL) > audio.getStreamMinVolume(CALL);
         if (over || !open && !loud) return true;
@@ -142,6 +169,7 @@ public class CallLine {
     private static synchronized void restore(AudioManager audio) {
         over = true;
         if (!STATE.exists()) return;                           // nothing was changed, or it is all back
+        try { earpiece(audio, true); } catch (ReflectiveOperationException e) { System.err.println(e); }
         int volume = 0;
         boolean muted = false;
         try (FileInputStream in = new FileInputStream(STATE)) { volume = in.read(); muted = in.read() == 1; }
@@ -183,16 +211,24 @@ public class CallLine {
             watching.setDaemon(true);
             watching.start();
             Thread speaking = new Thread(() -> {
-                byte[] frame = new byte[1 + SOUND];
-                int muted = -1;
+                byte[] frame = new byte[1 + SOUND], held = new byte[1 + SOUND];
+                boolean holds = false;
+                int muted = -1, least = LATE, count = 0, spare = 0, span = 100;
                 try {
                     DataInputStream in = new DataInputStream(new BufferedInputStream(System.in, 1 << 16));
                     while (true) {
                         in.readFully(frame);
                         heard = System.nanoTime();
                         if (frame[0] != muted) { muted = frame[0]; silent = muted == 1; write(volume, muted == 1); }
-                        // After a pause of the network the late sound is dropped, so that the delay does not stay.
-                        if (in.available() > 4 * frame.length) continue;
+                        // After a pause of the network the late sound is dropped.
+                        int waiting = in.available() / frame.length;
+                        if (waiting > LATE) continue;
+                        // What waited all through the first second, and then ten, is a delay that would stay, also where the
+                        // Mac's clock runs faster.
+                        least = Math.min(least, waiting);
+                        if (++count == span) { spare = least; least = LATE; count = 0; span = 1000; }
+                        if (holds) { join(held, frame); holds = false; }
+                        else if (spare > 0) { spare--; holds = true; System.arraycopy(frame, 0, held, 0, frame.length); continue; }
                         track.write(frame, 1, SOUND);
                     }
                 } catch (IOException e) {                      // the Mac hung up its end
@@ -203,9 +239,9 @@ public class CallLine {
             speaking.setDaemon(true);
             speaking.start();
             FileOutputStream out = new FileOutputStream(FileDescriptor.out);
-            byte[] sound = new byte[SOUND];
+            byte[] sound = new byte[2 * SOUND];                // as much as phones hand over at a time
             for (int count = 1; ; count++) {
-                int read = record.read(sound, 0, SOUND);
+                int read = record.read(sound, 0, sound.length);
                 if (read <= 0) throw new IOException("read " + read);
                 out.write(sound, 0, read);
                 if (count % 25 != 0) continue;

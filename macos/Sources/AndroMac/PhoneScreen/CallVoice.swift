@@ -5,6 +5,7 @@
 import AndroMacKit
 import AppKit
 @preconcurrency import AVFoundation
+import os
 
 /// Talking on the phone's call through this Mac, over the debugging connection the phone's screen uses.
 /// macOS 26 and later hand no app a call's sound over Bluetooth, and Android hands it to no app at all, only
@@ -124,6 +125,9 @@ final class CallVoice: ObservableObject {
         Task { await tell(muted ? "muted" : "on") }
     }
 
+    /// Another microphone or speaker was chosen for calls, or one came or went.
+    func devicesChanged() { (line ?? warm)?.devicesChanged() }
+
     /// The user had muted themselves on the phone before the call came here.
     func wasMuted(on id: String) {
         guard deviceID == id, busy else { return }
@@ -154,8 +158,8 @@ final class CallVoice: ObservableObject {
 /// The program on the phone, this Mac's microphone and its speaker. Off the main thread throughout.
 private final class Line: @unchecked Sendable {
     private static let rate = 16_000.0
-    /// 20 ms of 16 bit sound.
-    private static let frame = 640
+    /// 10 ms of 16 bit sound.
+    private static let frame = 320
     private let process = Process()
     private let input = Pipe()
     private let output = Pipe()
@@ -165,7 +169,6 @@ private final class Line: @unchecked Sendable {
     // Under the lock.
     private var muted = false
     private var waiting = 0
-    private var queued = 0
     /// The loudest sample of this Mac's microphone and of the caller, for the problem report: which side was silent.
     private var loudest: (here: Int16, there: Int16) = (0, 0)
     // On `sending`.
@@ -173,9 +176,12 @@ private final class Line: @unchecked Sendable {
     // On `audio`.
     private var engine: AVAudioEngine?
     private var closed = false
+    private var devices: CallDevicePair?
     private var watch: NSObjectProtocol?
-    private let player = AVAudioPlayerNode()
-    private let caller = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false)!
+    /// Plays the caller a touch faster or slower, as their buffer asks.
+    private let pace = AVAudioUnitVarispeed()
+    /// The sound hardware takes from it: a lock that lends its holder the priority of who waits.
+    private let caller = OSAllocatedUnfairLock(initialState: CallBuffer())
 
     func open(adb: ScreenMirror.Adb, serial: String, answering: Bool, heard: @escaping @MainActor () -> Void,
               ended: @escaping @MainActor (Int32) -> Void) async -> Bool {
@@ -200,7 +206,8 @@ private final class Line: @unchecked Sendable {
         process.terminationHandler = { [self] process in
             stopSound()
             let (here, there) = lock.withLock { loudest }
-            Journal.note("calls: voice over Wi-Fi closed, loudest \(String(format: "%.1f %% here, %.1f %% there", Double(here) / 327.67, Double(there) / 327.67))")
+            let (gaps, piled) = caller.withLock { ($0.gaps, $0.piled) }
+            Journal.note("calls: voice over Wi-Fi closed, loudest \(String(format: "%.1f %% here, %.1f %% there", Double(here) / 327.67, Double(there) / 327.67)), \(gaps) gaps, \(piled) ms cut at the start")
             let status = process.terminationStatus
             Task { @MainActor in ended(status) }
         }
@@ -259,22 +266,42 @@ private final class Line: @unchecked Sendable {
             closed = true
             if let watch { NotificationCenter.default.removeObserver(watch) }
             watch = nil
-            engine?.stop()
-            engine = nil
+            endEngine()
         }
+    }
+
+    func devicesChanged() {
+        audio.async { [self] in if engine != nil, CallDevices.wanted() != devices { makeEngine() } }
+    }
+
+    /// With its echo cancelling left on, one in three of the engines made after it runs without a sound either way.
+    private func endEngine() {
+        engine?.stop()
+        try? engine?.inputNode.setVoiceProcessingEnabled(false)
+        engine?.detach(pace)
+        engine = nil
     }
 
     private func makeEngine() {
         guard !closed else { return }
-        engine?.stop()
-        engine?.detach(player)
-        lock.withLock { queued = 0 }
+        endEngine()
         let engine = AVAudioEngine()
         self.engine = engine
         // Without its echo cancelling the caller would hear themselves from this Mac's speaker.
         do { try engine.inputNode.setVoiceProcessingEnabled(true) } catch { Journal.note("calls: no echo cancelling, \(error.localizedDescription)") }
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: caller)
+        devices = CallDevices.use(in: engine)
+        // Not a player node: its play() ends the app when headphones take their time to start.
+        let sound = AVAudioFormat(standardFormatWithSampleRate: Self.rate, channels: 1)!
+        let speaker = AVAudioSourceNode(format: sound) { [caller] _, _, count, list in
+            guard let out = list.pointee.mBuffers.mData else { return noErr }
+            caller.withLockUnchecked { $0.take(.init(start: out.assumingMemoryBound(to: Float.self), count: Int(count))) }
+            return noErr
+        }
+        engine.attach(speaker)
+        engine.attach(pace)
+        pace.rate = 1
+        engine.connect(speaker, to: pace, format: sound)
+        engine.connect(pace, to: engine.mainMixerNode, format: sound)
         let from = engine.inputNode.outputFormat(forBus: 0)
         guard from.sampleRate > 0,
               let one = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: from.sampleRate, channels: 1, interleaved: false),
@@ -295,7 +322,15 @@ private final class Line: @unchecked Sendable {
         engine.attach(microphone)
         engine.connect(engine.inputNode, to: microphone, format: from)
         do { try engine.start() } catch { return Journal.note("calls: no sound, \(error.localizedDescription)") }
-        player.play()
+        // Nothing from while the engine started.
+        let fresh = CallBuffer()
+        caller.withLock { $0 = fresh }
+        // Now and then one still runs without a sound. Headphones may take a second or two to begin.
+        audio.asyncAfter(deadline: .now() + 3) { [weak self, weak engine] in
+            guard let self, let engine, engine === self.engine, !caller.withLock({ $0.asked }) else { return }
+            Journal.note("calls: the sound did not start, trying again")
+            makeEngine()
+        }
     }
 
     private func speak(_ sound: Data, _ one: AVAudioFormat, _ wire: AVAudioFormat, _ converter: AVAudioConverter) {
@@ -332,23 +367,11 @@ private final class Line: @unchecked Sendable {
     }
 
     private func play(_ sound: Data) {
-        let count = sound.count / 2
-        guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: caller, frameCapacity: UInt32(count)) else { return }
-        buffer.frameLength = UInt32(count)
-        let peak = sound.withUnsafeBytes { raw in
-            let samples = (0..<count).lazy.map { raw.loadUnaligned(fromByteOffset: $0 * 2, as: Int16.self) }
-            for (i, sample) in samples.enumerated() { buffer.floatChannelData![0][i] = Float(sample) / 32768 }
-            return Self.peak(samples)
-        }
+        let samples = sound.withUnsafeBytes { raw in (0..<raw.count / 2).map { raw.loadUnaligned(fromByteOffset: $0 * 2, as: Int16.self) } }
+        guard !samples.isEmpty else { return }
+        let peak = Self.peak(samples)
         lock.withLock { loudest.there = max(loudest.there, peak) }
-        nonisolated(unsafe) let ready = buffer
-        let came = ContinuousClock.now
-        audio.async { [self] in
-            // What waits is a delay that stays for the rest of the call: at most a tenth of a second, which bridges the
-            // gaps of the Wi-Fi, and nothing from while the engine started.
-            guard engine?.isRunning == true, came.duration(to: .now) < .milliseconds(40),
-                  lock.withLock({ guard queued < Int(Self.rate / 10) else { return false }; queued += count; return true }) else { return }
-            player.scheduleBuffer(ready) { [weak self] in self?.lock.withLock { self?.queued -= count } }
-        }
+        guard let rate = caller.withLock({ $0.add(samples) }) else { return }
+        audio.async { [self] in pace.rate = rate }
     }
 }

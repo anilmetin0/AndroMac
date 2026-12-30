@@ -1018,6 +1018,8 @@ struct CallControl: View {
     let on: Bool
     let help: Text
     let island: Bool
+    /// A press opens a menu.
+    var opensMenu = false
     let action: () -> Void
     @Environment(\.colorScheme) private var scheme
 
@@ -1025,7 +1027,11 @@ struct CallControl: View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)
         Button(action: action) {
             VStack(spacing: 3) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).frame(height: 18)
+                HStack(spacing: 3) {
+                    Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
+                    if opensMenu { Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)) }
+                }
+                .frame(height: 18)
                 title.font(Theme.Font.label).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 4)
@@ -1048,19 +1054,23 @@ struct CallControl: View {
     }
 }
 
-/// Moves the call to this Mac's microphone and speaker, and back.
+/// Moves the call to this Mac's microphone and speaker. While it is here, a menu of them, and the way back.
 struct CallVoiceButton: View {
     let phone: AppState.DeviceState?
     let island: Bool
     /// Beside the phone, its speaker and headphones there is room for one word.
     var short = false
     @ObservedObject private var voice = CallVoice.shared
+    @State private var anchor = MenuAnchor.Box()
 
     var body: some View {
         let on = voice.isOn(phone?.id)
         CallControl(symbol: MacShape.current.symbol, title: short ? Text(verbatim: "Mac") : Text("On this Mac"), on: on,
-                    help: Text(on ? "Use phone audio" : "Use Mac audio"), island: island) { voice.toggle(on: phone) }
-            .disabled(phone == nil)
+                    help: Text(on ? "Microphone and speaker" : "Use Mac audio"), island: island, opensMenu: on) {
+            if on { PanelMenu.show(CallDevices.menu { voice.stop() }, under: anchor.view) } else { voice.toggle(on: phone) }
+        }
+        .background(MenuAnchor(box: anchor))
+        .disabled(phone == nil)
     }
 }
 

@@ -373,7 +373,9 @@
 "Messages / hour" = "Messages / hour";
 "Messages is off on the phone" = "Messages is off on the phone";
 "Metrics" = "Metrics";
+"Mic Mode…" = "Mic Mode…";
 "Microphone" = "Microphone";
+"Microphone and speaker" = "Microphone and speaker";
 "mirror" = "mirror";
 "Mirror this phone’s screen" = "Mirror this phone’s screen";
 "Missed" = "Missed";
@@ -857,6 +859,7 @@
 "Use Downloads" = "Use Downloads";
 "Use Mac audio" = "Use Mac audio";
 "Use phone audio" = "Use phone audio";
+"Use System Setting" = "Use System Setting";
 "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate." = "Use the left ⌥ key. It also works with G for actual size, W to fit the window and R to rotate.";
 "Use the QR code" = "Use the QR code";
 "Use them with your mouse and keyboard, several side by side." = "Use them with your mouse and keyboard, several side by side.";

@@ -302,7 +302,13 @@ Aramayı Mac'ten duymak mikrofon izni ister. macOS 26 ve sonrasında sistem Blue
 uygulamalara vermiyor, bu yüzden **Bu Mac’te** sesi Wi-Fi üzerinden getirir: telefonda Android 13 veya üstü, aynı ağ ve
 [telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. O ekran bu Mac'te bir kez açıldıysa Mac'ten
 yanıtladığın aramalar bir iki saniye içinde kendiliğinden Mac'e geçer. Arama Mac'teyken telefonun kendi sesi
-ve mikrofonu kapanır, telefon bunu sessizde gösterir: karşı taraf Mac'in mikrofonunu duyar. Düğmeye yeniden basınca ya da arama bitince ikisi de geri gelir. AndroMac hiçbir şey
+ve mikrofonu kapanır, telefon bunu sessizde gösterir: karşı taraf Mac'in mikrofonunu duyar. Arama bitince ya da **Telefon sesini kullan**'ı seçince ikisi de geri gelir.
+
+Aramanın mikrofonunu ve hoparlörünü seçmek için arama sürerken **Bu Mac’te**'ye bas. Seçim yalnız aramalar içindir ve hatırlanır; seçmezsen
+Mac'in Ses ayarlarındaki aygıtlar kullanılır. Seçtiğin aygıtı çıkarırsan arama onlarla sürer. Aynı menüdeki **Mikrofon Modu…** Mac'in kendi
+panelini açar; oradaki Ses İzolasyonu çevrendeki gürültüyü keser. macOS 14 ve 15'te Bluetooth'tan gelen arama hep Ses ayarlarındaki aygıtları kullanır.
+
+AndroMac hiçbir şey
 kaydetmez. Her telefon bu sesi vermez; o zaman arama telefonda sürer. Shizuku'nun **TCP modu** şifresiz bir hata ayıklama
 bağlantısını açık tutarken de telefonda kalır, telefonun ekranı da açılmaz; **Shizuku'yu durdur ve devam et** onu Shizuku yeniden başlayana kadar kapatır. İkisini birlikte kullanmak için Shizuku'nun ayarlarından TCP modunu kapatıp telefonu yeniden başlat.
 

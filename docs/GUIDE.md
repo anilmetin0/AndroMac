@@ -306,7 +306,12 @@ Hearing the call through the Mac needs the microphone permission. On macOS 26 an
 hands a call's sound to apps over Bluetooth, so **On this Mac** brings it over Wi-Fi: the phone needs Android 13 or
 later, the same network and the debugging connection that [the phone's screen](#screen-mirroring) uses. Once that screen has opened on this Mac,
 the calls you answer here come over by themselves, a second or two after you pick up. While the call is on the Mac
-the phone's own sound and microphone are off, which the phone shows as muted: the other side hears the Mac's microphone. Both come back when you press the button again, or when the call ends.
+the phone's own sound and microphone are off, which the phone shows as muted: the other side hears the Mac's microphone. Both come back when the call ends or when you choose **Use phone audio**.
+
+Press **On this Mac** during the call to choose its microphone and speaker. The choice is for calls only and is remembered; without
+one, calls use the devices in the Mac's Sound settings. If you unplug a chosen device, the call goes on with those. **Mic Mode…** in the same menu
+opens the Mac's own panel, where Voice Isolation keeps the noise around you out. A call that comes over Bluetooth on macOS 14 and 15 always uses the devices in the Sound settings.
+
 AndroMac records nothing. Not every phone lets the sound through; the call then stays on the phone. It also stays there,
 and the phone's screen does not open, while Shizuku's **TCP mode** keeps an unencrypted debugging connection open. **Stop Shizuku and continue** closes it until Shizuku starts again; to use both, turn TCP mode off in Shizuku's settings and restart the phone.
 

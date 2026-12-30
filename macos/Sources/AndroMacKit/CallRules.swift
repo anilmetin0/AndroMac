@@ -44,6 +44,22 @@ public struct CallAudio: Equatable, Sendable {
     }
 }
 
+/// The two devices of a call that is talked on through this Mac, by Core Audio's numbers for them.
+public struct CallDevicePair: Equatable, Sendable {
+    public let microphone: UInt32
+    public let speaker: UInt32
+
+    /// `microphone` and `speaker` are the chosen ones, by the identifiers `microphones` and `speakers` list what is there
+    /// under. One that is not there, or not chosen, is the Mac's own. Nil when both are: there is nothing to set then.
+    public init?(microphone: String?, speaker: String?, microphones: [String: UInt32], speakers: [String: UInt32],
+                 mac: (microphone: UInt32, speaker: UInt32)) {
+        let chosen = (microphone.flatMap { microphones[$0] }, speaker.flatMap { speakers[$0] })
+        guard chosen.0 != nil || chosen.1 != nil else { return nil }
+        self.microphone = chosen.0 ?? mac.microphone
+        self.speaker = chosen.1 ?? mac.speaker
+    }
+}
+
 public enum CallPhone {
     /// Whether the phone `id` is the one connected for calls, which Bluetooth knows only by `name`. `phones` are all
     /// the paired ones: the one with the call may be away from AndroMac while another is here.

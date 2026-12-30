@@ -41,6 +41,7 @@ final class CallVoice: ObservableObject {
     func start(on phone: AppState.DeviceState?, stopsShizuku: Bool = false) {}
     func bring(from phone: AppState.DeviceState?, answering: Bool = false) {}
     func toggleMute() {}
+    func devicesChanged() {}
     func wasMuted(on id: String) {}
     func stop() {}
 }
