@@ -141,6 +141,8 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
      */
     fun sendCurrentClipIfNew(since: Long = 0): Boolean {
         if (!Link.isConnected || !store.syncClipboard) return false
+        // Put there by this app, from the Mac or from the history. [lastFromMac] does not survive a restart of the app.
+        if (cm.primaryClipDescription?.label == LABEL) return false
         // Asked first, on its own: the clip can be large, and taking it may show Android's paste toast.
         if (since > 0 && (cm.primaryClipDescription?.timestamp ?: 0) in 1..<since) return false
         val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return false
@@ -168,7 +170,7 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     fun copyHere(text: String) {
         // Marked as sent, so returning to the app does not send it by itself; a tap on Send still does.
         clipSent(text)
-        cm.setPrimaryClip(ClipData.newPlainText("AndroMac", text))
+        cm.setPrimaryClip(ClipData.newPlainText(LABEL, text))
         // Android 13+ confirms a copy itself; a toast on top would say it twice.
         if (android.os.Build.VERSION.SDK_INT < 33) android.widget.Toast.makeText(context, R.string.clip_pasted, android.widget.Toast.LENGTH_SHORT).show()
     }
@@ -238,11 +240,13 @@ class ClipboardBridge(private val context: Context, private val store: Store) {
     }
 
     companion object {
+        private const val LABEL = "AndroMac"
+
         /** `ClipDescription.EXTRA_IS_SENSITIVE`, spelled out so it can be read below API 33. */
         private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
         /** The Mac's text as a clip; with the mark, Android's own preview of a copy hides the text. */
-        fun clipFromMac(text: String, sensitive: Boolean): ClipData = ClipData.newPlainText("AndroMac", text).apply {
+        fun clipFromMac(text: String, sensitive: Boolean): ClipData = ClipData.newPlainText(LABEL, text).apply {
             if (sensitive) description.extras = PersistableBundle().apply { putBoolean(EXTRA_IS_SENSITIVE, true) }
         }
 
