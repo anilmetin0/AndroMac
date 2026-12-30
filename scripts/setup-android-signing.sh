@@ -54,6 +54,6 @@ printf '%s' "$PASS"  | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$REPO"
 base64 < "$PLAY_KS" | tr -d '\n' | gh secret set ANDROID_PLAY_KEYSTORE_BASE64 --repo "$REPO"
 gh secret set ANDROID_PLAY_KEYSTORE_PASSWORD --repo "$REPO" < "$PLAY_PASSFILE"
 
-echo "✓ 4 secrets set for $REPO. The next push to main is signed with the release key."
+echo "✓ 4 secrets set for $REPO. The next published build is signed with the release key."
 echo "  To build locally with the same key:"
 echo "  ANDROID_KEYSTORE_PATH=$KS ANDROID_KEYSTORE_PASSWORD=\$(cat $PASSFILE) ANDROID_KEY_ALIAS=$ALIAS ANDROID_KEY_PASSWORD=\$(cat $PASSFILE) ./gradlew :app:assembleRelease"

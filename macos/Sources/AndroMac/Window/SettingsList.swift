@@ -804,7 +804,7 @@ private struct UpdateSettings: View {
             }
             Toggle(isOn: $updateBeta) {
                 SettingLabel(symbol: "flask", title: String(localized: "Beta versions"),
-                             detail: String(localized: "New after every change, and may have bugs. Connected phones switch too."))
+                             detail: String(localized: "Come out before a release, and may have bugs. Connected phones switch too."))
             }
             .onChange(of: updateBeta) { _, v in
                 // Already stored: the phone moved its switch and this one followed.

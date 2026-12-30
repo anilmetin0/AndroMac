@@ -51,7 +51,7 @@ public struct Release: Equatable, Sendable {
     /// The CI run number that built the release, from the footer of its notes or a `beta-N-sha`
     /// tag. `nil` when neither says.
     public let build: Int?
-    /// A beta: published on every push, never marked latest.
+    /// A beta: a prerelease, never marked latest.
     public let prerelease: Bool
     /// The release body as published, cut at `maxNotes` characters. `notes(language:)` cleans it.
     public let body: String

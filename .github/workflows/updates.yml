@@ -1,7 +1,7 @@
 # Weekly: looks for new releases of the two things Dependabot cannot follow, scrcpy (which also brings
 # its adb) and iroh, and opens a pull request for each, made by scripts/bump-scrcpy.sh's and
 # scripts/bump-iroh.sh's own steps. The checks of a pull request opened with GITHUB_TOKEN wait for
-# "Approve workflows to run" on its page; merging it is a push to main, which runs the build and the beta.
+# "Approve workflows to run" on its page; merging it is a push to main, which runs them again and publishes nothing.
 name: Updates
 
 on:

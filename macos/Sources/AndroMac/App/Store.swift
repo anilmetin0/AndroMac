@@ -634,7 +634,7 @@ final class Store: @unchecked Sendable {
         set { write(newValue, "updateAutoInstall") }
     }
 
-    /// Follow every build pushed to main (the nightlies), not only stable ones. Off by default,
+    /// Follow the betas (the prereleases) too, not only stable releases. Off by default,
     /// on for a copy installed from the andromac@beta cask.
     var updateBeta: Bool {
         get { flag("updateBeta", default: UpdateCheck.fromBetaCask) }

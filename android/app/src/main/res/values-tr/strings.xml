@@ -239,7 +239,7 @@
     <string name="update_ready">Uygulamadan çıkınca kurulur</string>
     <string name="update_auto_ask">Uygulama yükleme iznini bir kez ister</string>
     <string name="update_beta">Beta sürümler</string>
-    <string name="update_beta_hint">Her değişiklikten sonra çıkan deneme sürümleri. Mac bağlıysa o da geçer</string>
+    <string name="update_beta_hint">Sürümden önceki deneme sürümleri. Mac bağlıysa o da geçer</string>
     <string name="update_done">AndroMac %1$s sürümüne güncellendi</string>
     <string name="update_confirm">Kurulmaya hazır</string>
     <string name="update_download_install">İndir ve kur</string>

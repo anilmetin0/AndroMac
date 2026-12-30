@@ -60,8 +60,8 @@ maintainer reads the change and merges it once CI is green. The pull request bec
 title as the message, so write the title as a Conventional Commit too. This is a spare-time project; if
 you hear nothing for two weeks, leave a comment.
 
-After the merge, the push to `main` publishes a beta build. A stable release is published only
-when `VERSION` is raised; [docs/RELEASING.md](RELEASING.md) describes the pipeline.
+A merge publishes nothing. Your change reaches users with the next beta or stable release, which the
+maintainer starts by hand; [docs/RELEASING.md](RELEASING.md) describes the pipeline.
 
 ## Scope
 
@@ -201,8 +201,8 @@ updates the percentages.
 
 - Keep the change small, with one subject per pull request.
 - In the template, say which devices and OS versions you tested on.
-- Do not bump the `VERSION` file in a feature pull request. Raising it publishes a stable
-  release, so it gets its own commit.
+- Do not bump the `VERSION` file in a feature pull request. It is raised for a release, in a
+  commit of its own.
 - Contributions are licensed under the project's license, GPL-3.0-or-later, with the
   additional terms in `NOTICE`. New Swift and Kotlin files start with the same license header.
 - By opening a pull request you confirm the [Developer Certificate of Origin](https://developercertificate.org):
@@ -228,7 +228,7 @@ after the release, through `scripts/pin-cask.sh`. Anything in `Casks/` must pass
 README.md, README.tr.md            the short front page
 CHANGELOG.md, CHANGELOG.tr.md      the changelog; the release job reads both
 LICENSE, NOTICE                    GNU GPL v3 from 2.0.0 on, the copyright and the terms added under section 7
-VERSION                            the released version; raising it publishes the next stable release
+VERSION                            the version the next stable release gets
 Casks/                             the Homebrew casks: andromac.rb the latest stable release, andromac@beta.rb the beta
 
 docs/
@@ -261,14 +261,14 @@ scripts/
   iroh-licenses.py                 writes licenses/THIRD-PARTY-IROH.txt
 
 .github/
-  workflows/build.yml              verify, test, build both apps, publish the release, on Google Play too
+  workflows/build.yml              verify, test, build both apps; started by hand it also publishes, on Google Play too
   workflows/codeql.yml             CodeQL on the workflow files
   workflows/updates.yml            weekly: opens a pull request when scrcpy or iroh has a new release
   workflows/dependabot.yml         merges a minor or patch update of the Android build once the owner approved it and every check passed
   workflows/dependencies.yml       tells GitHub which libraries the APK ships, for security alerts
   workflows/retry.yml              starts a build again when GitHub had no Mac for it
-  scripts/                         the Python behind bump-scrcpy.sh, and the tests of the merge gate
-                                   and of play.py
+  scripts/                         the Python behind bump-scrcpy.sh, and the tests of the merge gate,
+                                   of what may publish and of play.py
   dependabot.yml                   weekly updates for the actions and the Gradle plugins
   ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md
 

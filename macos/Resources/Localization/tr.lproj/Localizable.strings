@@ -350,7 +350,7 @@
 /* macOS settings */
 "Applies after restarting AndroMac." = "AndroMac yeniden açıldığında geçerli olur.";
 "Phones" = "Telefonlar";
-"New after every change, and may have bugs. Connected phones switch too." = "Her değişiklikten sonra çıkar, hata içerebilir. Bağlı telefonlar da geçer.";
+"Come out before a release, and may have bugs. Connected phones switch too." = "Sürümden önce çıkar, hata içerebilir. Bağlı telefonlar da geçer.";
 
 "Show more" = "Daha fazla";
 

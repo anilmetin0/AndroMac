@@ -1,6 +1,6 @@
 # Merge a same-repository Dependabot PR once the owner has approved exactly this commit: a minor or patch
 # update of the Android build whose checks all pass, with no reviewer asking for changes and no open review
-# thread. The beta that follows is signed, so no update reaches users before a person has looked at it.
+# thread. Merging publishes nothing: the update reaches users with the next release that is started by hand.
 # A major version, and anything under .github, is merged by hand: the actions run in the jobs that hold the
 # signing keys. No PR code is checked out or executed.
 name: dependabot
@@ -120,8 +120,8 @@ jobs:
             else
               gh pr merge "$number" --squash --delete-branch --match-head-commit "$sha"
               # GITHUB_TOKEN merges do not emit another push workflow run. Dispatch
-              # the normal verified build explicitly; signing stays in build.yml.
-              gh workflow run build.yml --ref main --field channel=beta
+              # the normal checks explicitly; they publish nothing.
+              gh workflow run build.yml --ref main --field channel=none
               gh workflow run dependencies.yml --ref main
             fi
             # Re-evaluate the remaining PRs against the updated base on the next run.

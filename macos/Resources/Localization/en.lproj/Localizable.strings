@@ -164,6 +164,7 @@
 "Close Window" = "Close Window";
 "Collapsed" = "Collapsed";
 "Color" = "Color";
+"Come out before a release, and may have bugs. Connected phones switch too." = "Come out before a release, and may have bugs. Connected phones switch too.";
 "Connect" = "Connect";
 "Connect a phone" = "Connect a phone";
 "Connect automatically" = "Connect automatically";
@@ -395,7 +396,6 @@
 "Never" = "Never";
 "Never checked" = "Never checked";
 "Never send sensitive content" = "Never send sensitive content";
-"New after every change, and may have bugs. Connected phones switch too." = "New after every change, and may have bugs. Connected phones switch too.";
 "New message" = "New message";
 "New notifications" = "New notifications";
 "Next" = "Next";

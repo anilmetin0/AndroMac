@@ -1,8 +1,8 @@
 # Releasing
 
 `.github/workflows/build.yml` does everything described here. A maintainer keeps the changelogs
-current and raises `VERSION` when a version is ready. The pipeline is the same on
-every push and pull request; only a push to `main` publishes at the end.
+current, raises `VERSION` when a version is ready and starts the run that publishes it. The checks and
+builds are the same on every push and pull request; only a run started for it publishes at the end.
 
 ## What every run does
 
@@ -23,32 +23,40 @@ every push and pull request; only a push to `main` publishes at the end.
    the `ZIZMOR` line in `.github/workflows/codeql.yml`, raised by hand. `.github/zizmor.yml` names what is
    there on purpose.
 
-A pull request, or a push to any other branch, stops there. A Dependabot branch is built once, by its
-pull request. A push to `main` continues to the
-release job, on one of two channels.
+A push, to `main` too, and a pull request stop there. A Dependabot branch is built once, by its
+pull request.
 
-## Two channels
+## Publishing
+
+Nothing is published until a maintainer starts a run on `main` for one of two channels, from a terminal or
+with **Run workflow** on the Actions tab:
+
+```bash
+gh workflow run build.yml -f channel=stable    # or channel=beta; without a channel it only checks
+```
+
+It runs every check above on the newest commit of `main`, then publishes on GitHub and Google Play. Later
+pushes neither stop it nor get into it. Two runs that publish take turns; a third one replaces the one that waits.
 
 | | Stable | Beta |
 |---|---|---|
-| When | The first push to `main` after `VERSION` changes, a push whose commit subject contains `[stable]`, or a manual run with channel `stable` | Every other app-changing push to `main` |
-| Tag | `v<VERSION>` | `beta`, moved to every new build |
+| Started with | `channel=stable` | `channel=beta` |
+| Tag | `v<VERSION>` | `beta`, moved to every new beta |
 | Title | `AndroMac <VERSION>` | `AndroMac <VERSION> Beta <build>` |
 | Marked | Latest | Pre-release, never latest |
 | Assets | `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same three, with `beta` for the version |
 | Notes | The downloads, the `## <VERSION>` section of both changelogs, then every feature and fix since the previous version, folded | The downloads, then every feature and fix since `v<VERSION>` |
 | Kept | Forever | Only the newest |
 
-Ordinary pushes never rebuild a stable release. A manual run with channel `stable`, or a push
-whose commit subject contains `[stable]`, re-publishes it from that commit and moves the
-`v<VERSION>` tag there.
+A stable run stops if `v<VERSION>` is already out, so a `VERSION` nobody raised never replaces a release.
+With `-f replace=true` it does: the release is published again from the newest commit of `main`, and the
+`v<VERSION>` tag moves there.
 
 A stable release is published as Latest right away: the beta versions are where a version is
-tested, so raising `VERSION` is the decision to ship it. `/releases/latest`, Obtainium's default
-settings, the Homebrew cask and the apps' stable channel all see it at once. The apps with
-**Beta versions** on (Settings → Updates) follow every push.
+tested. `/releases/latest`, Obtainium's default settings, the Homebrew cask and the apps' stable
+channel all see it at once. The apps with **Beta versions** on (Settings → Updates) follow the betas too.
 
-There is one beta release, re-created on every app change, and its file names never change, so
+There is one beta release, re-created for every beta, and its file names never change, so
 the `andromac@beta` cask has a single URL. A stable release leaves the beta as the last actual beta. The cask declares no
 version (`version :latest`); the app it installs follows the beta channel and updates itself.
 
@@ -81,19 +89,17 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
    each section with a short paragraph. It is also the version's text on Google Play, so it takes at most
    500 characters; `scripts/play.py check` tells, and CI fails without it.
 3. Write the version into `VERSION` (one line, no `v`).
-4. Commit as `chore(release): <version>` and push to `main`. That push publishes the stable
-   release as Latest; the pushes after it publish beta versions until the next version.
-   To try a big version first, end the subject with `[beta]`: the same version comes out as the
-   beta, for phones and Macs with **Beta versions** on. When it is good, publish that very commit:
-   `gh workflow run build.yml -f channel=stable`. Until then every push needs `[beta]` too.
-5. Watch the run with `gh run watch`, then check the release page. A newer push to `main` waits until it
-   has finished.
-6. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Cask-only commits
-   run checks without creating another beta release. Until then Homebrew installs the version before.
+4. Commit as `chore(release): <version>` and push to `main`. That publishes nothing yet.
+5. `gh workflow run build.yml -f channel=stable` publishes the release as Latest. To try a big version
+   first, start it with `channel=beta`: the same version comes out as the beta, for phones and Macs with
+   **Beta versions** on. When it is good, start the stable run.
+6. Watch the run with `gh run watch`, then check the release page.
+7. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Until then Homebrew
+   installs the version before.
+8. Send the [Mac App Store](#mac-app-store) edition, which that run leaves out.
 
-To rebuild a stable release in place, for example after a broken asset, put `[stable]` in the
-subject of the pushed commit, or run the workflow on `main` from the Actions tab with channel
-`stable`. The DMG changes with it, so run step 6 again.
+To rebuild a stable release in place, for example after a broken asset, add `-f replace=true` to step 5.
+The DMG changes with it, so run step 7 again.
 
 ## Homebrew and Obtainium
 
@@ -101,7 +107,7 @@ subject of the pushed commit, or run the workflow on `main` from the Actions tab
   `releases/download/v<VERSION>/AndroMac-<VERSION>-macOS-arm64.dmg`. `scripts/pin-cask.sh` moves it to a
   version that is out, with the checksum from the release's `SHA256SUMS.txt`, after checking it against
   the DMG the release serves. So it never names a file that is not there, and never installs one
-  unverified; CI fails otherwise. `andromac@beta` stays `:no_check`: its DMG changes on every push under one URL. The cask declares `auto_updates true`: the
+  unverified; CI fails otherwise. `andromac@beta` stays `:no_check`: its DMG changes with every beta under one URL. The cask declares `auto_updates true`: the
   app updates itself, through `brew upgrade` when Homebrew installed it.
 - Obtainium keys on the tag name, which changes once per version, so it sees each stable release
   without extra options. The beta release keeps one tag, so Obtainium may not notice a new
@@ -264,7 +270,8 @@ macos/scripts/make-pkg.sh                                 # the package for App 
 
 The first one writes `macos/build/appstore/AndroMac.app`. It has no widget data and asks for the Keychain,
 because only a provisioning profile grants those. `make-pkg.sh` names the certificates and the profile it
-needs. Nothing in CI builds or sends this edition.
+needs. CI neither builds nor sends this edition: those certificates stay on the maintainer's Mac, and the
+script builds the package there.
 
 ## If something goes wrong
 
@@ -308,8 +315,7 @@ The checks of a pull request that a workflow opened wait until you press **Appro
 its page. Do that before you merge; a new iroh version can change its functions. Only iroh's latest minor version
 gets security fixes.
 
-Merging any of these is a push to `main`, so the beta carries it; a stable release with it still takes
-a raised `VERSION`.
+Merging any of these publishes nothing; the next beta or stable run carries it.
 
 `main` refuses force-pushes and deletion (repository ruleset). Pull requests merge by squash only.
 
@@ -320,8 +326,8 @@ a raised `VERSION`.
 2. Write the fix on your own machine, not on a pushed branch, which everybody can read. GitHub's private
    fork for the advisory runs no checks, so run `scripts/verify-crypto.sh`, `scripts/verify-handshake.sh`
    and the unit tests yourself.
-3. Release it as a patch version with the steps above, the fix and `chore(release)` in one push: the fix is
-   public from that moment, and a beta alone does not reach most people.
+3. Release it as a patch version with the steps above, the fix and `chore(release)` in one push and the
+   stable run right after it: the fix is public from that push, and a beta alone does not reach most people.
 4. When the release is out, name the fixed version in the advisory and publish it. Ask for a CVE there if
    other projects need to refer to it.
 

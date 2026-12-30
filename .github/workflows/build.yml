@@ -6,17 +6,15 @@
 # signing keys (APK keystore, Mac certificate) are only ever decoded on main, for the build that
 # is published.
 #
-# Pushes to main also publish, on one of two channels:
-#   • stable: the first push after VERSION changes (the tag v<VERSION> does not exist yet; [beta] in
-#     its subject publishes it as a beta first, to try it before everybody gets it), a
-#     push whose subject has [stable], or a manual run with channel=stable. Tag v<VERSION>, title
-#     "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS-arm64.dmg, AndroMac-<VERSION>-android.apk,
-#     SHA256SUMS.txt, published as latest: the betas are where a version is tested, so raising VERSION is
-#     the decision to ship. The notes are the "## <VERSION>" section of CHANGELOG.md and CHANGELOG.tr.md, then
-#     every change since the previous version with its commit or pull request.
-#   • beta: every other app-changing push. One prerelease tagged beta, re-created on every push and
-#     titled "AndroMac <VERSION> Beta <build>", assets AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk,
-#     SHA256SUMS.txt; the notes list the features and fixes since v<VERSION>. The asset names never change, so the andromac@beta cask has one URL.
+# No push publishes anything. A run started by hand on main does, on the channel it was started with:
+#   • stable: tag v<VERSION>, title "AndroMac <VERSION>", assets AndroMac-<VERSION>-macOS-arm64.dmg,
+#     AndroMac-<VERSION>-android.apk, SHA256SUMS.txt, published as latest. The notes are the "## <VERSION>"
+#     section of CHANGELOG.md and CHANGELOG.tr.md, then every change since the previous version with its
+#     commit or pull request. A version that is already out is replaced only with replace=true.
+#   • beta: one prerelease tagged beta, re-created every time and titled "AndroMac <VERSION> Beta <build>",
+#     assets AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk, SHA256SUMS.txt; the notes list the
+#     features and fixes since v<VERSION>. The asset names never change, so the andromac@beta cask has one URL.
+#   • none, unless another one is chosen: the checks and builds alone.
 # Both also go to Google Play once the GitHub release is out, when the PLAY_* repository variables are
 # set: stable to the track PLAY_STABLE_TRACK names, a beta to PLAY_BETA_TRACK, the closed test without them.
 #
@@ -34,19 +32,25 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Publish channel for a run on main"
+        description: "What to publish, from main only; none runs the checks alone"
         type: choice
-        options: [beta, stable]
-        default: beta
+        options: [none, beta, stable]
+        default: none
+      replace:
+        description: "stable: replace the release of this version if it is already out"
+        type: boolean
+        default: false
 
 # Read-only by default; only the release job may write (tags, releases).
 permissions:
   contents: read
 
+# Only the newest commit of a branch or pull request needs its checks. Runs that publish have a group of their
+# own and take turns: one cancelled halfway would leave a release unfinished, and in a group with the pushes
+# the next push would cancel one that is still waiting.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # On main a newer push waits: a run cancelled halfway through a release would leave it unfinished.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (inputs.channel == 'beta' || inputs.channel == 'stable') && '-publish' || '' }}
+  cancel-in-progress: ${{ inputs.channel != 'beta' && inputs.channel != 'stable' }}
 
 env:
   JAVA_VERSION: "25"
@@ -106,16 +110,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # channel: stable on the first push of a new VERSION (or when asked for), beta otherwise,
-      # none off main. previous: where the notes' commit list starts. For stable, the previous
-      # version's tag; for beta, v<VERSION>.
+      # channel: what the run was started for, none on a push or a pull request, which have no inputs.
+      # previous: where the notes' commit list starts. For stable, the previous version's tag; for
+      # beta, v<VERSION>.
       - id: v
         env:
           REQUESTED: ${{ inputs.channel }}
-          # "[stable]" in the first line of the pushed commit's message re-publishes the stable release from
-          # it. Not further down, and not from a merged pull request, "(#12)": a contributor writes those.
-          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
-          ON_MAIN: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+          REPLACE: ${{ inputs.replace }}
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$version'"; exit 1; }
@@ -123,18 +124,14 @@ jobs:
           # has (472): Android refuses an older one. Never lower it.
           build="$((GITHUB_RUN_NUMBER + 200))"; commit="${GITHUB_SHA::7}"
           current="$(git rev-parse -q --verify "refs/tags/v$version^{commit}" 2>/dev/null || true)"
-          subject="${HEAD_MESSAGE%%$'\n'*}"
-          [[ "$subject" == *"(#"* || "$subject" == "Merge "* ]] && subject=""
-          if [[ "$ON_MAIN" != "true" ]]; then
-            channel=none
-          elif [[ "$subject" == "chore(cask):"* ]]; then
-            channel=none
-          elif [[ "$REQUESTED" == "stable" || "$subject" == *"[stable]"* ]]; then
-            channel=stable
-          elif [[ -z "$current" && "$REQUESTED" != "beta" && "$subject" != *"[beta]"* ]]; then
-            channel=stable
-          else
-            channel=beta
+          channel="${REQUESTED:-none}"
+          # An error, not a run without a release: whoever started it expects one.
+          if [[ "$channel" != "none" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Only main is published, and this run is on $GITHUB_REF"; exit 1
+          fi
+          # Publishing a version again deletes its release first. A VERSION nobody raised must not do that.
+          if [[ "$channel" == "stable" && -n "$current" && "$REPLACE" != "true" ]]; then
+            echo "::error::$version is already released. Raise VERSION, or set replace to publish it again from this commit"; exit 1
           fi
           # The previous version's tag, also on a re-publish: the notes list the whole version,
           # and this version's old target may no longer be an ancestor after a rewrite.
@@ -336,8 +333,8 @@ jobs:
           grep -q 'package="dev.andromac"' "$manifest"
           ! grep -E 'INSTALL_PACKAGES|WITHOUT_USER_ACTION|UPDATE_OWNERSHIP|SYSTEM_ALERT_WINDOW|WRITE_SECURE_SETTINGS|BIND_ACCESSIBILITY' "$manifest"
 
-      # Signed with the runner's debug key; what is published gets its own in the next job. A branch
-      # or pull request build can be installed, but not over a published one.
+      # Signed with the runner's debug key; what is published gets its own in the next job. Any other
+      # build can be installed, but not over a published one.
       - name: APK
         working-directory: android
         run: |
@@ -352,9 +349,9 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-  # The release keys, on a push to main only and away from Gradle: no plugin or library of the
-  # build ever runs next to them. Without the secrets the APK keeps the debug key: installable, but
-  # not upgradable (scripts/setup-android-signing.sh sets them once).
+  # The release keys, only for a build that is published and away from Gradle: no plugin or library
+  # of the build ever runs next to them. Without the secrets the APK keeps the debug key: installable,
+  # but not upgradable (scripts/setup-android-signing.sh sets them once).
   sign-android:
     name: Android · signature
     if: needs.version.outputs.channel != 'none'
@@ -462,7 +459,7 @@ jobs:
             git log --no-merges --abbrev=7 --format='%h %s' "${PREVIOUS:+$PREVIOUS..}HEAD" | awk '
               { sha = $1; s = substr($0, length(sha) + 2) }
               match(s, /^(feat|fix|perf)(\([^)]*\))?!?: /) {
-                s = substr(s, RLENGTH + 1); sub(/ *\[(stable|beta)\]/, "", s)
+                s = substr(s, RLENGTH + 1)
                 print "- " toupper(substr(s, 1, 1)) substr(s, 2) " " sha }'
           }
           all="$(commits)"
@@ -515,7 +512,7 @@ jobs:
             "dist/AndroMac-${VERSION}-android.apk" \
             dist/SHA256SUMS.txt
 
-      # Beta: one prerelease, never latest, re-created on every push.
+      # Beta: one prerelease, never latest, re-created every time.
       - name: Publish beta
         if: env.CHANNEL == 'beta'
         run: |

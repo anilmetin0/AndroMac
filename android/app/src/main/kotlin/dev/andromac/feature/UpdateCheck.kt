@@ -64,7 +64,7 @@ object UpdateCheck {
         val assets: List<Asset> = emptyList(),
         /** The CI run that built it, from the body's footer or a `beta-N-sha` tag; null if neither says. */
         val build: Int? = null,
-        /** A beta: published on every push, never marked latest. */
+        /** A beta: a prerelease, never marked latest. */
         val prerelease: Boolean = false,
         /** The release body, at most [MAX_NOTES] characters. [notes] cleans it for display. */
         val body: String = "",

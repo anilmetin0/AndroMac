@@ -336,7 +336,7 @@ var Context.autoInstallUpdates: Boolean
         if (!v) Updater.dropHeld()
     }
 
-/** Default OFF: follow every build pushed to main (the prereleases), not only stable ones. */
+/** Default OFF: follow the betas (the prereleases) too, not only stable releases. */
 var Context.betaUpdates: Boolean
     get() = updatePrefs().getBoolean("update_beta", false)
     set(v) {

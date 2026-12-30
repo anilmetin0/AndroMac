@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Anıl Metin and AndroMac contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additional terms under GPLv3 section 7: see NOTICE.
-"""Exercise the actual workflow shell with a fake gh; never contact GitHub or merge."""
+"""Exercise the actual workflow shell, the merge gate with a fake gh; never contact GitHub, merge or publish."""
 import copy
 import json
 import os
@@ -107,7 +107,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(bool(merges), expected)
         if merges:
             self.assertEqual(merges[0][-2:], ['--match-head-commit', SHA])
-            self.assertIn(['workflow', 'run', 'build.yml', '--ref', 'main', '--field', 'channel=beta'], calls)
+            self.assertIn(['workflow', 'run', 'build.yml', '--ref', 'main', '--field', 'channel=none'], calls)
         else:
             self.assertFalse(any(c[:2] == ['workflow', 'run'] for c in calls))
 
@@ -234,6 +234,53 @@ class Workflows(unittest.TestCase):
         self.assertIn(['workflow', 'run', 'dependencies.yml', '--ref', 'main'], calls)
         calls, _ = self.run_workflow('dependabot.yml', {'1': eligible()}, merge_fail=True)
         self.assertFalse(any(c[:2] == ['workflow', 'run'] for c in calls))
+
+
+class Channel(unittest.TestCase):
+    """The version job of build.yml: which run publishes. A push and a pull request have no inputs."""
+    def version(self, ref, requested='', replace='', released=False):
+        source = (ROOT / '.github/workflows/build.yml').read_text()
+        step = source.split('      - id: v\n')[1].split('\n\n')[0]
+        self.assertIn('REQUESTED: ${{ inputs.channel }}\n', step)
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp, 'output')
+            Path(tmp, 'VERSION').write_text('3.0.0\n')
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GITHUB_REF=ref, GITHUB_SHA=SHA, GITHUB_RUN_NUMBER='400',
+                       GITHUB_OUTPUT=str(output), REQUESTED=requested, REPLACE=replace)
+            tags = ['v2.0.0'] + ['v3.0.0'] * released
+            for command in [['init', '-q'], ['-c', 'user.name=x', '-c', 'user.email=x', 'commit', '-q', '--allow-empty', '-m', 'x'],
+                            *(['tag', tag] for tag in tags)]:
+                subprocess.run(['git', *command], cwd=tmp, env=env, check=True)
+            result = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', textwrap.dedent(step.split('        run: |\n')[1])],
+                                    cwd=tmp, env=env, capture_output=True, text=True, timeout=15)
+            if result.returncode:
+                self.assertIn('::error::', result.stdout)
+                return 'refused'
+            values = dict(line.split('=', 1) for line in output.read_text().splitlines())
+            self.assertEqual((values['version'], values['build']), ('3.0.0', '600'))
+            return values['channel'], values['name'], values['previous']
+
+    def test_a_push_or_pull_request_publishes_nothing(self):
+        for ref in ['refs/heads/main', 'refs/heads/fix', 'refs/pull/1/merge']:
+            for released in [False, True]:
+                with self.subTest(ref=ref, released=released):
+                    self.assertEqual(self.version(ref, released=released)[0], 'none')
+
+    def test_a_run_started_on_main_publishes_what_it_is_asked_for(self):
+        main = 'refs/heads/main'
+        self.assertEqual(self.version(main, 'none', 'false')[0], 'none')
+        self.assertEqual(self.version(main, 'beta', 'false'), ('beta', 'AndroMac-beta', 'v2.0.0'))
+        self.assertEqual(self.version(main, 'beta', 'false', released=True), ('beta', 'AndroMac-beta', 'v3.0.0'))
+        self.assertEqual(self.version(main, 'stable', 'false'), ('stable', 'AndroMac-3.0.0', 'v2.0.0'))
+
+    def test_a_released_version_is_replaced_only_on_request(self):
+        self.assertEqual(self.version('refs/heads/main', 'stable', 'false', released=True), 'refused')
+        self.assertEqual(self.version('refs/heads/main', 'stable', 'true', released=True), ('stable', 'AndroMac-3.0.0', 'v2.0.0'))
+
+    def test_only_main_is_published(self):
+        for channel in ['beta', 'stable']:
+            self.assertEqual(self.version('refs/heads/fix', channel, 'true'), 'refused')
+        self.assertEqual(self.version('refs/heads/fix', 'none', 'false')[0], 'none')
 
 
 if __name__ == '__main__':

@@ -67,4 +67,4 @@ fi
 REPO="${1:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
 base64 < "$P12" | tr -d '\n' | gh secret set MACOS_SIGNING_P12_BASE64 --repo "$REPO"
 printf '%s' "$PASS" | gh secret set MACOS_SIGNING_PASSWORD --repo "$REPO"
-echo "✓ 2 secrets set for $REPO. The next push to main signs the Mac app with \"$NAME\"."
+echo "✓ 2 secrets set for $REPO."

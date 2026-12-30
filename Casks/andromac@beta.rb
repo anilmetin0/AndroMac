@@ -1,6 +1,5 @@
-# The newest build there is: the beta release, which every push to main re-creates and every
-# stable release refreshes with its own build. The file name never changes, so there is no
-# version to follow; the app updates itself from the beta channel after the install.
+# The newest beta: one release, re-created for each of them. The file name never changes, so there
+# is no version to follow; the app updates itself from the beta channel after the install.
 #
 #   brew tap anilmetin0/andromac https://github.com/anilmetin0/AndroMac
 #   brew trust anilmetin0/andromac
