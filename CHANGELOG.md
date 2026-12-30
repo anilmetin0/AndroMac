@@ -7,7 +7,9 @@ The `## <version>` section matching the `VERSION` file is the notes of that stab
 New entries go under `## Unreleased`, which becomes the next version's section when `VERSION` is
 raised. Beta builds list their commits instead.
 
-## Unreleased
+## 2.1.0
+
+Talk on a call through the Mac over Wi-Fi, also on macOS 26 and later, and choose its microphone and speaker. Contacts come up as you type a name, and links open or copy with a right click. Showing the phone's screen takes fewer steps to set up. The Mac app also uses much less memory, and no longer quits when a text message arrives during a Bluetooth connection.
 
 - On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. Choosing **Bluetooth** in the phone's call screen does the same. Once the phone's screen has opened on the Mac, a call you answer or start there comes over by itself. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
 - While a call is on the Mac, the phone's call screen shows the Mac as its Bluetooth device, and choosing the phone or its speaker there takes the call back. For that, turn on Calls → Speaker and mute once.

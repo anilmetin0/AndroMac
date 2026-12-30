@@ -7,7 +7,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürüm numa
 `## Unreleased` altına yazılır; `VERSION` yükseltilince o bölüm yeni sürümün bölümü olur. Beta
 sürümler bunun yerine commit'lerini listeler.
 
-## Unreleased
+## 2.1.0
+
+Mac'ten Wi-Fi üzerinden telefon görüşmesi yap (macOS 26 ve sonrasında da), mikrofonunu ve hoparlörünü seç. Ad yazınca kişiler çıkar, bağlantılar sağ tıkla açılır ya da kopyalanır. Telefon ekranını Mac'te göstermek daha az adım ister. Mac uygulaması çok daha az bellek kullanır ve Bluetooth bağlıyken SMS gelince artık kapanmaz.
 
 - macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Telefonun ekranı Mac'te bir kez açıldıysa Mac'ten yanıtladığın ya da başlattığın arama kendiliğinden geçer. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
 - Arama Mac'teyken telefonun arama ekranı Mac'i Bluetooth aygıtı olarak gösterir; orada telefonu ya da hoparlörü seçince arama telefona döner. Bunun için Aramalar → Hoparlör ve sessiz'i bir kez aç.
