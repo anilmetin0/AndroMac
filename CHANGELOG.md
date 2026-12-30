@@ -22,6 +22,7 @@ raised. Beta builds list their commits instead.
 - When a notification says which button to tap, that button now shows on the Mac, such as the one that summarizes a call recording.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
+- With **Install updates automatically** on, new versions of scrcpy and its adb now go in by themselves too, and the Mac uses the newest adb it has.
 - The warning about unencrypted debugging says more plainly what is open and how to close it.
 - Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
 - The GitHub and Mac App Store versions of the Mac app now share your paired phones and settings, so switching between them no longer makes you pair again.

@@ -133,6 +133,21 @@ struct ScrcpyTests {
         #expect(Scrcpy.newer("5.10", than: "5.9.9"))
         #expect(!Scrcpy.newer("5.1", than: "5.1.0"))
         #expect(!Scrcpy.newer("../6.0", than: "5.1"))
+        #expect(Scrcpy.installsItself("5.3", over: "5.2", bundled: "5.1"))
+        #expect(!Scrcpy.installsItself("5.2", over: "5.2", bundled: "5.1"))
+        #expect(!Scrcpy.installsItself("6.0", over: "5.2", bundled: "5.1"))
+    }
+
+    /// Reads the script itself: the app reads the same one from the repository.
+    @Test func onlyTheDownloadTheRepositoryNamesGoesInByItself() throws {
+        let script = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../../scripts/fetch-scrcpy.sh"), encoding: .utf8)
+        let version = String(try #require(script.firstMatch(of: /\nVERSION="([0-9.]+)"\n/)).1)
+        let hash = String(try #require(script.firstMatch(of: /\nSHA256="([0-9a-f]{64})"\n/)).1)
+        #expect(Scrcpy.vouched(version, digest: "sha256:" + hash, by: script))
+        #expect(!Scrcpy.vouched("99.0", digest: "sha256:" + hash, by: script))
+        #expect(!Scrcpy.vouched(version, digest: "sha256:" + String(repeating: "0", count: 64), by: script))
+        #expect(!Scrcpy.vouched(version, digest: "sha256:" + hash, by: ""))
         #expect(Scrcpy.digest(Data("abc".utf8)) == "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
         #expect(throws: Scrcpy.Failure.self) {
             try Scrcpy.install(Data(), digest: "sha256:abc", folder: "v", version: "5.1", in: .temporaryDirectory) { _ in }
@@ -211,8 +226,11 @@ struct ScrcpyTests {
     }
 
     @Test func androidThatLetsStrangersIn() {
-        for said in ["adb-patch=[34 2026-04-05]", "x\nadb-patch=[36 2025-12-01]\ny"] { #expect(AdbOutput.letsStrangersIn(said)) }
-        for said in ["adb-patch=[36 2026-05-01]", "adb-patch=[33 2024-01-01]", "adb-patch=[37 2026-04-01]", "adb-patch=[ ]", ""] { #expect(!AdbOutput.letsStrangersIn(said)) }
+        func about(_ os: String, _ patch: String) -> Bool? {
+            PairedDevice.About(hello: ["device": ["model": "Pixel", "os": os, "patch": patch]])?.letsStrangersIn
+        }
+        for (os, patch) in [("14", "2026-04-05"), ("16", "2025-12-01"), ("16.1", "2026-04-30")] { #expect(about(os, patch) == true, "\(os) \(patch)") }
+        for (os, patch) in [("16", "2026-05-01"), ("13", "2024-01-01"), ("17", "2026-04-01"), ("16", ""), ("", "2025-01-01")] { #expect(about(os, patch) == false, "\(os) \(patch)") }
     }
 
     @Test func speedOfWhatArrived() throws {

@@ -41,6 +41,20 @@ public enum AdbOutput {
         }
     }
 
+    /// What `adb version` says: the protocol between adb and its server (1.0.41), and the release (37.0.4).
+    public struct Version: Equatable, Sendable {
+        let speaks: String
+        let release: AppVersion
+
+        public func isNewer(than other: Version) -> Bool { speaks == other.speaks && release > other.release }
+    }
+
+    public static func version(_ out: String) -> Version? {
+        guard let found = out.firstMatch(of: /version (\d+\.\d+\.\d+)\s+Version (\d+\.\d+\.\d+)/),
+              let release = AppVersion.find(in: String(found.2)) else { return nil }
+        return Version(speaks: String(found.1), release: release)
+    }
+
     /// The ready device at this address: `ip:port`, or the mDNS instance name adb uses for a phone
     /// it connected to by itself after pairing.
     public static func ready(_ devices: [Device], at host: String, services: [Service]) -> String? {

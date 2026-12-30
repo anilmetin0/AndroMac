@@ -308,7 +308,7 @@ release of each and opens a pull request:
 
 | | What the pull request changes | By hand |
 |---|---|---|
-| scrcpy, with its adb | the pinned version and hash in `macos/scripts/fetch-scrcpy.sh`, the versions in `licenses/THIRD-PARTY-NOTICES.md` | `scripts/bump-scrcpy.sh` |
+| scrcpy, with its adb (merged to `main`, it also goes into installed Mac apps by itself) | the pinned version and hash in `macos/scripts/fetch-scrcpy.sh`, the versions in `licenses/THIRD-PARTY-NOTICES.md` | `scripts/bump-scrcpy.sh` |
 | iroh, in both apps at once | the library, checksum and Swift file on the Mac, `iroh-android` on the phone, the license texts | `scripts/bump-iroh.sh` |
 
 The checks of a pull request that a workflow opened wait until you press **Approve workflows to run** on

@@ -61,6 +61,7 @@ final class UpdateCheck: ObservableObject {
     func checkIfDue(announce: Bool = false) {
         guard !DemoMode.isOn else { return }
         Updater.shared.installIfWaiting()
+        if announce { Task { await ScrcpyUpdate.shared.installIfIdle() } }
         guard Store.shared.updateCheck else { return }
         if let lastChecked, !Scrcpy.checkDue(last: lastChecked, now: Date(), interval: Self.interval) { return }
         Task {

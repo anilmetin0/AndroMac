@@ -4,6 +4,7 @@
 
 import AndroMacKit
 import AppKit
+import os
 import CoreWLAN
 import CryptoKit
 import Foundation
@@ -75,7 +76,7 @@ final class ScreenMirror: ObservableObject {
     /// The windows on screen, by `key`: the mirror of a phone's screen, and each app opened from it.
     @Published private(set) var open = Set<String>()
 
-    var inUse: Bool { !processes.isEmpty || phases.values.contains(where: \.busy) }
+    var inUse: Bool { !processes.isEmpty || CallVoice.shared.busy || phases.values.contains(where: \.busy) }
 
     func isMirroring(_ deviceID: String) -> Bool { open.contains(deviceID) }
     func isPlayingSound(of deviceID: String) -> Bool { open.contains(Self.key(deviceID, nil, sound: true)) }
@@ -270,8 +271,7 @@ final class ScreenMirror: ObservableObject {
                 ["-nP", "-a", "-c", "adb", "-iTCP@\(host)", "-sTCP:ESTABLISHED", "-Fn"], timeout: .seconds(3)).out)
         }
         guard let address = found else { return (serial, adb) }
-        // An adb before 36 on this Mac cannot do it at all; the one that came with AndroMac can.
-        let own = Adb(url: Bundle.main.url(forAuxiliaryExecutable: "adb") ?? adb.url, port: Adb.ownPort)
+        let own = Adb(url: adb.url, port: Adb.ownPort)
         await ensureServer(own)
         guard await Self.run(own, ["connect", address], timeout: .seconds(5)).out.contains("connected to") else { return (serial, adb) }
         return (address, own)
@@ -1260,10 +1260,36 @@ final class ScreenMirror: ObservableObject {
         /// Away from the main thread: Google's signature on adb takes 50 ms to check.
         @concurrent static func current() async -> Tools? { find(downloaded: await ScrcpyUpdate.downloaded()) }
 
-        /// Prefer a verified update, then the bundle, then Homebrew. adb is the one already on the machine
-        /// when there is one (Homebrew, the Android SDK), the bundled copy otherwise: two adb
-        /// clients of different versions each kill the other's server on port 5037, which would
+        private static let versions = OSAllocatedUnfairLock(initialState: [String: AdbOutput.Version]())
+
+        private static func version(_ adb: URL) -> AdbOutput.Version? {
+            let file = adb.resolvingSymlinksInPath()
+            let changed = (try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)?.timeIntervalSince1970
+            let key = "\(file.path) \(changed ?? 0)"
+            if let known = versions.withLock({ $0[key] }) { return known }
+            let process = Process(), pipe = Pipe()
+            process.executableURL = file
+            process.arguments = ["version"]
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            guard (try? process.run()) != nil else { return nil }
+            let said = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            guard let found = AdbOutput.version(said) else { return nil }
+            versions.withLock { $0[key] = found }
+            return found
+        }
+
+        /// The newer adb, this Mac's (Homebrew, the Android SDK) or the one that comes with scrcpy. This Mac's
+        /// when they speak different protocols: each would then end the other's server on port 5037, which would
         /// drop Android Studio's devices, or this mirror when Studio takes its server back.
+        private static func newest(_ system: URL?, _ own: URL) -> URL {
+            guard let system else { return own }
+            guard let theirs = version(system), let ours = version(own), ours.isNewer(than: theirs) else { return system }
+            return own
+        }
+
+        /// Prefer a verified update, then the bundle, then Homebrew.
         static func find(downloaded: URL? = nil) -> Tools? {
             let files = FileManager.default
             let home = files.homeDirectoryForCurrentUser.path
@@ -1276,13 +1302,13 @@ final class ScreenMirror: ObservableObject {
                 .map(URL.init(fileURLWithPath:)).first { files.isExecutableFile(atPath: $0.path) && isGoogles($0) }
             if let downloaded {
                 return Tools(scrcpy: downloaded.appendingPathComponent("scrcpy"),
-                             adb: Adb(url: systemAdb ?? downloaded.appendingPathComponent("adb")),
+                             adb: Adb(url: newest(systemAdb, downloaded.appendingPathComponent("adb"))),
                              server: downloaded.appendingPathComponent("scrcpy-server"))
             }
             if let scrcpy = Bundle.main.url(forAuxiliaryExecutable: "scrcpy"),
                let bundledAdb = Bundle.main.url(forAuxiliaryExecutable: "adb"),
                let server = Bundle.main.url(forResource: "scrcpy-server", withExtension: nil) {
-                return Tools(scrcpy: scrcpy, adb: Adb(url: systemAdb ?? bundledAdb), server: server)
+                return Tools(scrcpy: scrcpy, adb: Adb(url: newest(systemAdb, bundledAdb)), server: server)
             }
             guard let scrcpy = first(["/opt/homebrew/bin/scrcpy", "/usr/local/bin/scrcpy"]),
                   let adb = systemAdb

@@ -7,6 +7,17 @@ import Testing
 
 struct AdbOutputTests {
 
+    @Test func theNewerAdbIsTakenUnlessItSpeaksAnotherProtocol() throws {
+        func adb(_ speaks: String, _ release: String) throws -> AdbOutput.Version {
+            try #require(AdbOutput.version("Android Debug Bridge version \(speaks)\nVersion \(release)-17106620\nInstalled as /x/adb\n"))
+        }
+        #expect(try adb("1.0.41", "37.0.4").isNewer(than: adb("1.0.41", "37.0.3")))
+        #expect(try adb("1.0.41", "37.0.10").isNewer(than: adb("1.0.41", "37.0.9")))
+        #expect(try !adb("1.0.41", "37.0.3").isNewer(than: adb("1.0.41", "37.0.3")))
+        #expect(try !adb("1.0.42", "38.0.0").isNewer(than: adb("1.0.41", "37.0.3")))
+        #expect(AdbOutput.version("adb: error") == nil)
+    }
+
     @Test func parsesDevicesAndSkipsTheChatter() {
         let out = """
         * daemon not running; starting now at tcp:5037

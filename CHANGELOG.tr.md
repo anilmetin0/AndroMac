@@ -22,6 +22,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Bir bildirim hangi düğmeye dokunacağını söylüyorsa Mac'te o düğme çıkıyor, arama kaydını özetleyen düğme gibi.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
+- **Güncellemeleri otomatik kur** açıkken scrcpy ve onunla gelen adb de artık kendiliğinden güncelleniyor. Mac, elindeki en yeni adb'yi kullanıyor.
 - Şifresiz hata ayıklama uyarısı neyin açık kaldığını ve nasıl kapanacağını daha açık anlatıyor.
 - Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
 - Mac uygulamasının GitHub ve Mac App Store sürümleri artık eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor. Birinden öbürüne geçince yeniden eşleştirmen gerekmez.

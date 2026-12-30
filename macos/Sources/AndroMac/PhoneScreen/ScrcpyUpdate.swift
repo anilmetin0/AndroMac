@@ -24,6 +24,8 @@ final class ScrcpyUpdate: ObservableObject {
         let version: String
         let notes: String
         let digest: String
+        /// Named by AndroMac's repository too, so it may go in without a click.
+        var vouched: Bool?
         var folder: String {
             #if arch(arm64)
             "scrcpy-macos-aarch64-v" + version
@@ -36,7 +38,10 @@ final class ScrcpyUpdate: ObservableObject {
     @Published private(set) var current = bundled
     @Published private(set) var offer: Offer? = UserDefaults.standard.data(forKey: "scrcpyOffer")
         .flatMap { try? JSONDecoder().decode(Offer.self, from: $0) }
+    /// While the new files take their place, which a window that is about to open waits for. The download before it can take long.
     @Published private(set) var installation: Task<Void, Never>?
+    /// From the start of the download.
+    @Published private(set) var installing = false
     @Published private(set) var checking = false
     @Published private(set) var checkFailed = false
     @Published private(set) var failed = false
@@ -74,6 +79,14 @@ final class ScrcpyUpdate: ObservableObject {
         return Offer(version: version, notes: release.body ?? "", digest: digest)
     }
 
+    private nonisolated static func vouched(_ release: Offer) async -> Bool {
+        struct File: Decodable { let content: String }
+        guard let data = try? await UpdateCheck.api("anilmetin0/AndroMac/contents/macos/scripts/fetch-scrcpy.sh?ref=main"),
+              let file = try? JSONDecoder().decode(File.self, from: data),
+              let script = Data(base64Encoded: file.content, options: .ignoreUnknownCharacters) else { return false }
+        return Scrcpy.vouched(release.version, digest: release.digest, by: String(decoding: script, as: UTF8.self))
+    }
+
     func check(manual: Bool = false) async {
         guard !DemoMode.isOn, Self.bundled != nil, !checking else { return }
         let key = "scrcpyLastCheck"
@@ -85,9 +98,11 @@ final class ScrcpyUpdate: ObservableObject {
         checking = true
         defer { checking = false }
         do {
-            let release = try await Self.latest()
+            var release = try await Self.latest()
+            if let bundled = Self.bundled, Scrcpy.newer(release.version, than: bundled) { release.vouched = await Self.vouched(release) }
             offer = release
             checkFailed = false
+            failed = false
             UserDefaults.standard.set(Date(), forKey: key)
             UserDefaults.standard.set(try? JSONEncoder().encode(release), forKey: "scrcpyOffer")
         } catch {
@@ -95,11 +110,21 @@ final class ScrcpyUpdate: ObservableObject {
         }
     }
 
+    /// The hourly run with "Install updates automatically" on. Not at the check itself, which also runs when the
+    /// panel opens: the phone's screen may be what the user opened it for, and would wait for the download.
+    func installIfIdle() async {
+        await refresh()
+        guard Store.shared.updateCheck, Store.shared.updateAutoInstall, !failed, let offer, offer.vouched == true, let current, let bundled = Self.bundled,
+              Scrcpy.installsItself(offer.version, over: current, bundled: bundled) else { return }
+        install(offer)
+    }
+
     func install(_ release: Offer) {
-        guard installation == nil, !ScreenMirror.shared.inUse, !DemoMode.isOn else { return }
+        guard !installing, !ScreenMirror.shared.inUse, !DemoMode.isOn else { return }
         failed = false
-        installation = Task {
-            defer { installation = nil }
+        installing = true
+        Task {
+            defer { installing = false }
             do {
                 // Re-read the authoritative digest; the cached offer is only for display.
                 let fresh = try await Self.latest()
@@ -107,7 +132,9 @@ final class ScrcpyUpdate: ObservableObject {
                       let current, Scrcpy.newer(fresh.version, than: current) else { throw Scrcpy.Failure.invalid }
                 let path = "https://github.com/Genymobile/scrcpy/releases/download/v" + fresh.version + "/" + fresh.folder + ".tar.gz"
                 let data = try await Self.fetch(path)
-                Store.scrcpyReceipt = try await Task.detached {
+                // The phone's screen was opened meanwhile. It goes on with the scrcpy it has, and this one comes the next time.
+                guard !ScreenMirror.shared.inUse else { return }
+                let work = Task.detached {
                     try Scrcpy.install(data, digest: fresh.digest, folder: fresh.folder, version: fresh.version, in: Self.root) { dir in
                         for name in ["scrcpy", "adb"] {
                             let process = Process()
@@ -120,7 +147,10 @@ final class ScrcpyUpdate: ObservableObject {
                             guard process.terminationStatus == 0 else { throw Scrcpy.Failure.invalid }
                         }
                     }
-                }.value
+                }
+                installation = Task { _ = await work.result }
+                defer { installation = nil }
+                Store.scrcpyReceipt = try await work.value
                 self.current = fresh.version
             } catch { failed = true }
         }
@@ -154,10 +184,10 @@ struct ScrcpySettings: View {
             if let offer = update.offer, Scrcpy.newer(offer.version, than: current) {
                 LabeledContent {
                     Button("Install") { update.install(offer) }
-                        .disabled(mirror.inUse || update.installation != nil)
+                        .disabled(mirror.inUse || update.installing)
                 } label: {
                     SettingLabel(symbol: "arrow.down.circle", title: String(localized: "Screen mirroring update: scrcpy \(offer.version)"),
-                                 detail: update.installation != nil ? String(localized: "Installing…")
+                                 detail: update.installing ? String(localized: "Installing…")
                                      : mirror.inUse ? String(localized: "Stop mirroring to install.")
                                      : update.failed ? String(localized: "Installation failed. Check for updates and try again.") : nil)
                 }

@@ -203,6 +203,17 @@ public enum Scrcpy {
         return AppVersion.find(in: value + ".0")
     }
 
+    /// Whether an update may go in by itself. A new major version has changed the arguments AndroMac passes
+    /// before; it comes with a version of AndroMac made for it, or when the user presses Install.
+    public static func installsItself(_ candidate: String, over current: String, bundled: String) -> Bool {
+        newer(candidate, than: current) && version(candidate)?.major == version(bundled)?.major
+    }
+    /// Whether AndroMac's own repository names exactly this download: `script` is its `fetch-scrcpy.sh`, whose
+    /// version and hash change only when somebody there has looked at the release.
+    public static func vouched(_ version: String, digest: String, by script: String) -> Bool {
+        let lines = script.split(whereSeparator: \.isNewline)
+        return lines.contains("VERSION=\"\(version)\"") && lines.contains("SHA256=\"\(digest.replacing("sha256:", with: ""))\"")
+    }
     public static func newer(_ candidate: String, than current: String) -> Bool {
         guard let next = version(candidate), let base = version(current) else { return false }
         return next > base
