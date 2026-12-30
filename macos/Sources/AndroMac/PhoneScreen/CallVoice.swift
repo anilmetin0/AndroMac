@@ -94,6 +94,8 @@ final class CallVoice: ObservableObject {
             guard await line.open(adb: adb, serial: serial, answering: answering, heard: { [self] in
                 guard self.attempt == attempt, phase == .opening else { return }
                 phase = .on
+                // The phone's call screen shows the Mac from now on.
+                Task { await tell(muted ? "muted" : "on") }
                 Journal.note("calls: voice over Wi-Fi on after \(began.duration(to: .now).formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1))))")
             }, ended: { [self] status in
                 // 3: the call was already over. 4: it is an app's own.
@@ -134,6 +136,9 @@ final class CallVoice: ObservableObject {
         muted = true
         line?.mute(true)
     }
+
+    /// The phone or its speaker was chosen in the phone's call screen.
+    func wentBack(on id: String) { if deviceID == id { stop() } }
 
     /// The phone takes its microphone and volume back by itself when this Mac is lost.
     private func tell(_ how: String, starts: Bool = false) async {

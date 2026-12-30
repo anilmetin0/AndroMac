@@ -10,6 +10,7 @@ raised. Beta builds list their commits instead.
 ## Unreleased
 
 - On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. Choosing **Bluetooth** in the phone's call screen does the same. Once the phone's screen has opened on the Mac, a call you answer or start there comes over by itself. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
+- While a call is on the Mac, the phone's call screen shows the Mac as its Bluetooth device, and choosing the phone or its speaker there takes the call back. For that, turn on Calls → Speaker and mute once.
 - Choose the microphone and the speaker of a call right on its card: while the call is on the Mac, press **On this Mac**. The change takes about a second and the call goes on. The same menu opens the Mac's Mic Mode, for Voice Isolation, and **Use phone audio** gives the call back to the phone.
 - AndroMac no longer quits when a text message arrives on some phones while they are connected to the Mac for calls.
 - An incoming call opens its card under the menu bar by itself, with Answer and Decline, instead of a notification whose buttons are hidden.

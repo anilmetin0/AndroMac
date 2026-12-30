@@ -10,6 +10,7 @@ sürümler bunun yerine commit'lerini listeler.
 ## Unreleased
 
 - macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Telefonun ekranı Mac'te bir kez açıldıysa Mac'ten yanıtladığın ya da başlattığın arama kendiliğinden geçer. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
+- Arama Mac'teyken telefonun arama ekranı Mac'i Bluetooth aygıtı olarak gösterir; orada telefonu ya da hoparlörü seçince arama telefona döner. Bunun için Aramalar → Hoparlör ve sessiz'i bir kez aç.
 - Aramanın mikrofonunu ve hoparlörünü kartında seç: arama Mac'teyken **Bu Mac'te**'ye bas. Değişiklik bir saniye kadar sürer, arama kopmaz. Aynı menüden Mac'in Mikrofon Modu açılır (Ses İzolasyonu için), **Telefon sesini kullan** da aramayı telefona geri verir.
 - Telefon aramalar için Mac'e bağlıyken gelen bir SMS, bazı telefonlarda AndroMac'i kapatıyordu. Artık kapatmıyor.
 - Gelen arama, düğmeleri gizli bir bildirim yerine menü çubuğunun altında Yanıtla ve Reddet düğmeli bir kart olarak kendiliğinden açılıyor.

@@ -43,6 +43,7 @@ final class CallVoice: ObservableObject {
     func toggleMute() {}
     func devicesChanged() {}
     func wasMuted(on id: String) {}
+    func wentBack(on id: String) {}
     func stop() {}
 }
 

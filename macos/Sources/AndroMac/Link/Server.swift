@@ -1115,12 +1115,13 @@ actor Server {
             await MainActor.run { CallVoice.shared.wasMuted(on: deviceID) }
 
         case "call_audio":
-            let sound = CallSound(msg), wanted = msg["mac"] as? String == "wanted"
+            let sound = CallSound(msg), mac = msg["mac"] as? String
             await MainActor.run {
                 guard let paired = Store.shared.device(id: deviceID) else { return }
                 AppState.shared.update(deviceID: deviceID, name: paired.name) { $0.callSound = sound }
+                if mac == "phone" { CallVoice.shared.wentBack(on: deviceID) }
                 // Bluetooth pressed in the phone's call screen. Before macOS 26 the sound comes over Bluetooth itself.
-                if wanted, !BluetoothCalls.carriesSound, BluetoothCalls.shared.chosen(on: deviceID) {
+                if mac == "wanted", !BluetoothCalls.carriesSound, BluetoothCalls.shared.chosen(on: deviceID) {
                     Journal.note("calls: asked for on the phone")
                     CallVoice.shared.start(on: AppState.shared.devices.first { $0.id == deviceID && !$0.remote })
                 }

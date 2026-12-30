@@ -49,7 +49,36 @@ class CallAudio : InCallService() {
         super.onDestroy()
     }
 
-    override fun onCallAudioStateChanged(state: CallAudioState?) = report(this)
+    override fun onCallAudioStateChanged(state: CallAudioState?) {
+        val before = macChosen
+        macChosen = state != null && isMac(state)
+        // The user chose the phone or its speaker in the call screen, as they would to leave their headphones.
+        val left = before && !macChosen && lent != null && SystemClock.elapsedRealtime() - shown > 3_000
+        report(this, if (left) "phone" else null)
+    }
+
+    /** The call screen shows the Mac as the Bluetooth device in use. */
+    private var macChosen = false
+    /** When the Mac was put there: Android may take it away once more as it finds no sound coming from there. */
+    private var shown = 0L
+
+    @SuppressLint("MissingPermission")
+    private fun isMac(state: CallAudioState) = state.route == CallAudioState.ROUTE_BLUETOOTH &&
+        (state.activeBluetoothDevice ?: state.supportedBluetoothDevices.singleOrNull())?.address == mac()
+
+    private fun mac() = BluetoothPair.bondedMac(this, Store(this).activeMac?.name)
+
+    /** The call is on the Mac, and the call screen says so, as it would of headphones. */
+    private fun showMac() {
+        if (macChosen || lent == null) return
+        val mac = mac() ?: return
+        callAudioState?.supportedBluetoothDevices?.firstOrNull { it.address == mac }?.let {
+            shown = SystemClock.elapsedRealtime()
+            requestBluetoothAudio(it)
+        }
+    }
+
+    private fun showPhone() { if (macChosen) setAudioRoute(CallAudioState.ROUTE_WIRED_OR_EARPIECE) }
 
     private fun control(msg: JSONObject) {
         if (msg.has("muted")) return setMuted(msg.optBoolean("muted"))
@@ -90,11 +119,11 @@ class CallAudio : InCallService() {
         private fun allowed(context: Context): Boolean =
             context.getSystemService(TelecomManager::class.java)?.hasManageOngoingCallsPermission() == true
 
-        private fun report(context: Context, wanted: Boolean = false) {
+        private fun report(context: Context, mac: String? = null) {
             if (Build.VERSION.SDK_INT < 31) return
             val state = active?.callAudioState
             val message = Protocol.callAudio(allowed(context), state?.let { active?.routes(it) }.orEmpty(), state?.isMuted == true)
-            Link.send(if (wanted) message.put("mac", "wanted") else message)
+            Link.send(if (mac != null) message.put("mac", mac) else message)
         }
 
         /** When the link comes up: whether the Mac may, and the call under way. */
@@ -140,7 +169,7 @@ class CallAudio : InCallService() {
                 if (i.getIntExtra(BluetoothHeadset.EXTRA_STATE, 0) != BluetoothHeadset.STATE_AUDIO_CONNECTING) return
                 if (audio.mode != AudioManager.MODE_IN_CALL || SystemClock.elapsedRealtime() - since < 1_000 || lent != null) return
                 val device = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
-                if (device.address == BluetoothPair.bondedMac(context, Store(context).activeMac?.name)) report(context, wanted = true)
+                if (device.address == BluetoothPair.bondedMac(context, Store(context).activeMac?.name)) report(context, "wanted")
             }
         }
 
@@ -165,6 +194,7 @@ class CallAudio : InCallService() {
             // Later in the call it is the Mac's program that keeps this microphone off.
             val silenced = starts && audio.isMicrophoneMute
             lent = volume to (silenced || how == "muted")
+            if (!starts) active?.let { it.mainExecutor.execute { it.showMac() } }
             if (silenced) Link.send(JSONObject().put("t", Protocol.T_CALL_AUDIO).put("mac", "muted"))
         }
 
@@ -175,6 +205,7 @@ class CallAudio : InCallService() {
         fun takeBack(context: Context) {
             val (volume, muted) = lent ?: return
             lent = null
+            active?.let { it.mainExecutor.execute { it.showPhone() } }
             val audio = context.getSystemService(AudioManager::class.java)
             val call = AudioManager.STREAM_VOICE_CALL
             if (audio.isStreamMute(call) || audio.getStreamVolume(call) == audio.getStreamMinVolume(call)) audio.setStreamVolume(call, volume, 0)

@@ -671,10 +671,10 @@ The phone (Android 12 and later) says where its call is heard, on every change a
 leaves `routes` and `muted` out. `allowed` is Android's `MANAGE_ONGOING_CALLS`, which has no dialog: the Mac
 sets the app op over adb when the user asks for it, then sends the empty form to hear how things are. A route the
 phone does not have is ignored. `mac` says that the call's sound is on the Mac (`on`, or `muted` when the user is), and `off` that it
-no longer is. The program that carries the sound gives the phone's microphone and volume back itself; when it was ended with
+no longer is. At `on` without `start` the sound is there, and a phone with `allowed` shows the Mac as the Bluetooth device in its call screen. The program that carries the sound gives the phone's microphone and volume back itself; when it was ended with
 adb, the phone does so at `off` or when the session ends. With `start`, which the Mac
 sends as it takes the call, a phone on which the user is muted answers with `"mac":"muted"`, and the Mac starts muted. The phone adds
-`"mac":"wanted"` when the user chooses the Mac as the Bluetooth device in its call screen (Android 13 and later), and a Mac that has that call over Bluetooth takes it. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
+`"mac":"wanted"` when the user chooses the Mac as the Bluetooth device in its call screen (Android 13 and later), and a Mac that has that call over Bluetooth takes it. It adds `"mac":"phone"` when the user chooses the phone or its speaker there while the call is on the Mac, which then gives it back. The Mac takes 5 routes, ids ≤ 16 and names ≤ 64 characters.
 
 ### `report`, both ways
 ```json

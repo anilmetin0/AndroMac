@@ -307,6 +307,10 @@ hands a call's sound to apps over Bluetooth, so **On this Mac** brings it over W
 later, the same network and the debugging connection that [the phone's screen](#screen-mirroring) uses. Once that screen has opened on this Mac,
 the calls you answer here come over by themselves, a second or two after you pick up. While the call is on the Mac
 the phone's own sound and microphone are off, which the phone shows as muted: the other side hears the Mac's microphone. Both come back when the call ends or when you choose **Use phone audio**.
+On a Samsung keep **USB debugging** on as well: without it the earpiece plays on.
+
+With [**Speaker and mute**](#speaker-headphones-and-mute) on, the phone's call screen shows the Mac as its Bluetooth device while the call is here. Choose the
+phone or its speaker there to take the call back.
 
 Press **On this Mac** during the call to choose its microphone and speaker. The choice is for calls only and is remembered; without
 one, calls use the devices in the Mac's Sound settings. If you unplug a chosen device, the call goes on with those. **Mic Mode…** in the same menu

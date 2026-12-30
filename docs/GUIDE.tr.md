@@ -303,6 +303,10 @@ uygulamalara vermiyor, bu yüzden **Bu Mac’te** sesi Wi-Fi üzerinden getirir:
 [telefon ekranının](#ekran-yansıtma) kullandığı hata ayıklama bağlantısı gerekir. O ekran bu Mac'te bir kez açıldıysa Mac'ten
 yanıtladığın aramalar bir iki saniye içinde kendiliğinden Mac'e geçer. Arama Mac'teyken telefonun kendi sesi
 ve mikrofonu kapanır, telefon bunu sessizde gösterir: karşı taraf Mac'in mikrofonunu duyar. Arama bitince ya da **Telefon sesini kullan**'ı seçince ikisi de geri gelir.
+Samsung'da **USB hata ayıklama** da açık kalsın, yoksa ahizeden ses gelmeye devam eder.
+
+[**Hoparlör ve sessiz**](#hoparlör-kulaklık-ve-sessiz) açıksa arama buradayken telefonun arama ekranı Mac'i Bluetooth aygıtı olarak gösterir. Aramayı geri
+almak için orada telefonu ya da hoparlörü seç.
 
 Aramanın mikrofonunu ve hoparlörünü seçmek için arama sürerken **Bu Mac’te**'ye bas. Seçim yalnız aramalar içindir ve hatırlanır; seçmezsen
 Mac'in Ses ayarlarındaki aygıtlar kullanılır. Seçtiğin aygıtı çıkarırsan arama onlarla sürer. Aynı menüdeki **Mikrofon Modu…** Mac'in kendi
