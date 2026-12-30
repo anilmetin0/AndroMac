@@ -21,6 +21,16 @@ public enum WebLink {
         return first
     }
 
+    /// Every address in the text, each once.
+    public static func all(in text: String) -> [URL] {
+        var found: [URL] = []
+        each(in: text) { _, url in
+            if !found.contains(url) { found.append(url) }
+            return true
+        }
+        return found
+    }
+
     /// The text with every address in it as a link.
     public static func linked(_ text: String) -> AttributedString {
         var out = AttributedString(text)

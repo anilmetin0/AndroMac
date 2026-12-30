@@ -44,10 +44,11 @@ struct ClipboardList: View {
                         .swipeToRemove(pointer: false) { remove([entry]) }
                         .padding(EdgeInsets(top: Theme.Space.small, leading: Theme.pageInset, bottom: 0, trailing: Theme.pageInset))
                         .contextMenu {
-                            Button("Copy to clipboard", systemImage: "doc.on.doc") {
+                            Button("Copy", systemImage: "doc.on.doc") {
                                 Task { await ClipboardWatcher.shared.restore(entry.text) }
                             }
-                            Button("Send to phone", systemImage: "paperplane") {
+                            TextLinks(text: entry.text)
+                            Button("Send to Phone", systemImage: "paperplane") {
                                 Task { await ClipboardWatcher.shared.sendManually(entry.text) }
                             }
                             .disabled(!Store.shared.syncClipboard || !Store.shared.pairedDevices.contains { phone in phone.receivesClipboard && AppState.shared.devices.contains { $0.id == phone.id } })

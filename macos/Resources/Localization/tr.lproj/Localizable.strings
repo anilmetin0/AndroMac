@@ -25,7 +25,6 @@
 "Clipboard" = "Pano";
 "Connected" = "Bağlı";
 "Content hidden" = "İçerik gizli";
-"Copy to clipboard" = "Panoya al";
 "Could not reach GitHub · %@" = "GitHub’a ulaşılamadı · %@";
 "Decline" = "Reddet";
 "File received" = "Dosya alındı";
@@ -55,7 +54,8 @@
 "Notifications" = "Bildirimler";
 "Off" = "Kapalı";
 "Open at login" = "Girişte başlat";
-"Open clipboard history" = "Pano geçmişini aç";
+"Open Clipboard History" = "Pano Geçmişini Aç";
+"Send to Phone" = "Telefona Gönder";
 "Open Local Network settings" = "Yerel Ağ iznini aç";
 "Open the release page" = "Sürüm sayfasını aç";
 "Pair" = "Eşleştir";
@@ -104,7 +104,11 @@
 
 "%@’s battery is low" = "%@ cihazının pili azaldı";
 "Copy code %@" = "%@ kodunu kopyala";
-"Copy notification text" = "Bildirim metnini kopyala";
+"Copy Text" = "Metni Kopyala";
+"Open Link" = "Bağlantıyı Aç";
+"Copy Link" = "Bağlantıyı Kopyala";
+"Copy Code %@" = "%@ Kodunu Kopyala";
+"Fill Code" = "Kodu Doldur";
 "Copy this code to the Mac clipboard" = "Bu kodu Mac panosuna kopyala";
 "Offline" = "Çevrimdışı";
 "Ring this phone" = "Bu telefonu çaldır";

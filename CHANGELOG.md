@@ -26,6 +26,7 @@ raised. Beta builds list their commits instead.
 - A call you dial on the phone shows its number on the Mac, not the phone's name.
 - Type a name in a new message or on the keypad and your contacts come up, by name or number. A call you start on the Mac shows the contact's name at once, and Messages has a search.
 - The settings beside Calls, Notifications, Clipboard and Files fit their column again instead of running past the edge of the window.
+- A right click on a notification, a message or a copied text offers **Open Link**, **Copy Link** and **Copy Text**.
 - When a notification says which button to tap, that button now shows on the Mac, such as the one that summarizes a call recording.
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
 - A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.

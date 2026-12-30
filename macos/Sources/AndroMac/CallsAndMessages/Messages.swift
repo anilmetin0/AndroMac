@@ -784,6 +784,10 @@ private struct BubbleView: View {
                 .background(outgoing ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary.opacity(0.18)),
                             in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
                 .opacity(note != nil && !failed ? 0.7 : 1)
+                .contextMenu {
+                    TextLinks(text: text)
+                    Button("Copy Text", systemImage: "doc.on.doc") { Task { await ClipboardWatcher.shared.restore(text) } }
+                }
                 .frame(maxWidth: 440, alignment: outgoing ? .trailing : .leading)
                 .accessibilityLabel(label)
             if let note {

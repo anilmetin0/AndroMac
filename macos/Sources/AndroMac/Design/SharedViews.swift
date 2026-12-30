@@ -161,16 +161,41 @@ struct SelectableText: NSViewRepresentable {
             super.clicked(onLink: link, at: charIndex)
         }
 
-        /// The card's menu, but for words that are selected.
+        /// The card's menu, but for a link and for words that are selected.
         override func rightMouseDown(with event: NSEvent) {
-            if selectedRange().length > 0 { super.rightMouseDown(with: event) } else { nextResponder?.rightMouseDown(with: event) }
+            if selectedRange().length > 0 || link(under: event) != nil { super.rightMouseDown(with: event) } else { nextResponder?.rightMouseDown(with: event) }
         }
 
         override func menu(for event: NSEvent) -> NSMenu? {
             let menu = NSMenu()
-            menu.addItem(withTitle: String(localized: "Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+            menu.autoenablesItems = false
+            if let url = link(under: event) {
+                for (title, symbol, action) in [(String(localized: "Open Link"), "arrow.up.right.square", #selector(openLink)),
+                                                (String(localized: "Copy Link"), "link", #selector(copyLink))] {
+                    let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+                    item.target = self
+                    item.representedObject = url
+                    item.showSymbol(symbol)
+                }
+            }
+            if selectedRange().length > 0 {
+                let item = menu.addItem(withTitle: String(localized: "Copy"), action: #selector(copy(_:)), keyEquivalent: "")
+                item.target = self
+                item.showSymbol("doc.on.doc")
+            }
             return menu
         }
+
+        private func link(under event: NSEvent) -> URL? {
+            guard let layoutManager, let textContainer, let textStorage, textStorage.length > 0 else { return nil }
+            let point = convert(event.locationInWindow, from: nil)
+            let glyph = layoutManager.glyphIndex(for: point, in: textContainer)
+            guard layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: textContainer).contains(point) else { return nil }
+            return textStorage.attribute(.link, at: layoutManager.characterIndexForGlyph(at: glyph), effectiveRange: nil) as? URL
+        }
+
+        @objc private func openLink(_ item: NSMenuItem) { if let url = item.representedObject as? URL { NSWorkspace.shared.open(url) } }
+        @objc private func copyLink(_ item: NSMenuItem) { if let url = item.representedObject as? URL { Task { await ClipboardWatcher.shared.restore(url.absoluteString) } } }
 
         /// The panel has no Edit menu of its own while another app is in front.
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -222,6 +247,7 @@ private struct HandedText: View {
                         .onHover { hovered = $0 ? place.url : nil }
                         .onTapGesture { NSWorkspace.shared.open(place.url) }
                         .help(place.url.absoluteString)
+                        .contextMenu { LinkItems(url: place.url) }
                         .offset(x: place.frame.minX, y: place.frame.minY)
                 }
             }
@@ -255,6 +281,35 @@ struct OpenAppButton: View {
                 .help("Open \(entry.app) in a window")
         }
 #endif
+    }
+}
+
+/// What a right click offers for one web address. A copy stays on the Mac.
+struct LinkItems: View {
+    let url: URL
+
+    var body: some View {
+        Button("Open Link", systemImage: "arrow.up.right.square") { NSWorkspace.shared.open(url) }
+        Button("Copy Link", systemImage: "link") { Task { await ClipboardWatcher.shared.restore(url.absoluteString) } }
+    }
+}
+
+/// The same for every address in a text: with more than one, each under its own name.
+struct TextLinks: View {
+    let text: String
+
+    var body: some View {
+        let links = WebLink.all(in: text)
+        if links.count == 1 { LinkItems(url: links[0]) } else {
+            ForEach(links.prefix(8), id: \.self) { url in
+                Menu { LinkItems(url: url) } label: { Label(Self.name(url), systemImage: "link") }
+            }
+        }
+    }
+
+    private static func name(_ url: URL) -> String {
+        let name = url.absoluteString.replacing(#/^https?://(www\.)?/#, with: "")
+        return name.count > 48 ? name.prefix(47) + "…" : name
     }
 }
 

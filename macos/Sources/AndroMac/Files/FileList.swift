@@ -261,7 +261,7 @@ private struct FileRow: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.writeObjects([url as NSURL])
                 }
-                Button("Send to phone", systemImage: "paperplane") { FileSending.send([url]) }
+                Button("Send to Phone", systemImage: "paperplane") { FileSending.send([url]) }
                 Divider()
             }
             Button("Remove from List", systemImage: "xmark") {

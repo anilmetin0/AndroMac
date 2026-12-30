@@ -193,13 +193,14 @@
 "Copy %@" = "Copy %@";
 "Copy address" = "Copy address";
 "Copy code" = "Copy code";
+"Copy Code %@" = "Copy Code %@";
 "Copy code %@" = "Copy code %@";
-"Copy notification text" = "Copy notification text";
+"Copy Link" = "Copy Link";
 "Copy on one and paste on the other, or drag files to the menu bar" = "Copy on one and paste on the other, or drag files to the menu bar";
 "Copy Picture" = "Copy Picture";
+"Copy Text" = "Copy Text";
 "Copy text" = "Copy text";
 "Copy this code to the Mac clipboard" = "Copy this code to the Mac clipboard";
-"Copy to clipboard" = "Copy to clipboard";
 "Copy to the Mac clipboard" = "Copy to the Mac clipboard";
 "Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again." = "Could not connect calls. In your phone’s Bluetooth settings, tap this Mac, allow phone calls and try again.";
 "Could not open AndroMac. Open the app and try again." = "Could not open AndroMac. Open the app and try again.";
@@ -256,6 +257,7 @@
 "File Settings…" = "File Settings…";
 "Files" = "Files";
 "Files sent together with it come without another question." = "Files sent together with it come without another question.";
+"Fill Code" = "Fill Code";
 "Fill code" = "Fill code";
 "find" = "find";
 "Finds your phone on Wi-Fi" = "Finds your phone on Wi-Fi";
@@ -277,8 +279,8 @@
 "Frame rate" = "Frame rate";
 "From %@" = "From %@";
 "From every paired phone, without asking" = "From every paired phone, without asking";
-"Full" = "Full";
 "full" = "full";
+"Full" = "Full";
 "Full in %@" = "Full in %@";
 "Full screen" = "Full screen";
 "General" = "General";
@@ -339,8 +341,8 @@
 "Keypad" = "Keypad";
 "Language" = "Language";
 "Last seen" = "Last seen";
-"Last seen %@" = "Last seen %@";
 "last seen %@" = "last seen %@";
+"Last seen %@" = "Last seen %@";
 "Later" = "Later";
 "Latest notifications" = "Latest notifications";
 "launch" = "launch";
@@ -384,8 +386,8 @@
 "Moved or deleted" = "Moved or deleted";
 "Multicolor" = "Multicolor";
 "Music" = "Music";
-"mute" = "mute";
 "Mute" = "Mute";
+"mute" = "mute";
 "Mute all notifications" = "Mute all notifications";
 "Mute for 1 Hour" = "Mute for 1 Hour";
 "Mute for a while" = "Mute for a while";
@@ -487,10 +489,11 @@
 "Open App" = "Open App";
 "Open at login" = "Open at login";
 "Open calls" = "Open calls";
-"Open clipboard history" = "Open clipboard history";
+"Open Clipboard History" = "Open Clipboard History";
 "Open here" = "Open here";
 "Open in a Window" = "Open in a Window";
 "Open its settings" = "Open its settings";
+"Open Link" = "Open Link";
 "Open link" = "Open link";
 "Open links shared from the phone" = "Open links shared from the phone";
 "Open Local Network settings" = "Open Local Network settings";
@@ -652,6 +655,7 @@
 "Send Text to Phone" = "Send Text to Phone";
 "Send to Android" = "Send to Android";
 "Send to phone" = "Send to phone";
+"Send to Phone" = "Send to Phone";
 "Sender" = "Sender";
 "Sending…" = "Sending…";
 "Sends files or photos from this Mac to the Android phone." = "Sends files or photos from this Mac to the Android phone.";
@@ -781,8 +785,8 @@
 "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers." = "The two devices look for a direct way to each other. If there is none, the encrypted data passes through one of iroh’s servers.";
 "They go out when the phone connects." = "They go out when the phone connects.";
 "This app’s notifications stay on the phone" = "This app’s notifications stay on the phone";
-"this Mac" = "this Mac";
 "This Mac" = "This Mac";
+"this Mac" = "this Mac";
 "this Mac and the phone" = "this Mac and the phone";
 "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again." = "This Mac could not reach the phone’s debugging connection. Open the phone’s screen here once, then try again.";
 "This Mac has no local network" = "This Mac has no local network";
@@ -875,8 +879,8 @@
 "What the phone may change on this Mac" = "What the phone may change on this Mac";
 "What the phone’s player should do" = "What the phone’s player should do";
 "What you sync is encrypted. Only your phone and this Mac can read it." = "What you sync is encrypted. Only your phone and this Mac can read it.";
-"What’s New" = "What’s New";
 "What’s new" = "What’s new";
+"What’s New" = "What’s New";
 "What’s new in AndroMac" = "What’s new in AndroMac";
 "What’s new in AndroMac %@" = "What’s new in AndroMac %@";
 "When I copy" = "When I copy";

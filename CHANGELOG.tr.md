@@ -26,6 +26,7 @@ sürümler bunun yerine commit'lerini listeler.
 - Telefondan başlattığın aramada Mac'teki kart telefonun adını değil, aradığın numarayı gösteriyor.
 - Yeni mesajda ya da tuş takımında ad yazınca kişilerin çıkıyor, ada ya da numaraya göre. Mac'ten başlattığın aramada kişinin adı hemen görünüyor, Mesajlar'da da arama var.
 - Aramalar, Bildirimler, Pano ve Dosyalar sayfalarının yanındaki ayarlar artık pencerenin kenarından taşmıyor.
+- Bir bildirime, mesaja ya da kopyalanan metne sağ tıklayınca **Bağlantıyı Aç**, **Bağlantıyı Kopyala** ve **Metni Kopyala** çıkıyor.
 - Bir bildirim hangi düğmeye dokunacağını söylüyorsa Mac'te o düğme çıkıyor, arama kaydını özetleyen düğme gibi.
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
 - Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.

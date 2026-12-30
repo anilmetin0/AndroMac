@@ -926,7 +926,7 @@ struct NotificationRow: View {
     }
 
     /// Title and text as one, for Copy text.
-    private static func fullText(_ entry: NotificationHistory.Entry) -> String {
+    static func fullText(_ entry: NotificationHistory.Entry) -> String {
         [entry.title, entry.allText]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -1000,16 +1000,6 @@ struct NotificationRow: View {
             }
         }
         .contextMenu {
-            if let code {
-#if !APPSTORE
-                Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
-#endif
-                Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
-            }
-            if !summary.isEmpty {
-                Button("Copy notification text", systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
-            }
-            Divider()
             NotificationAppMenu(entry: entry, onClear: onRemove)
         }
         // The rest of a closed stack: the edges of the cards under this one, narrower each time.
@@ -1177,17 +1167,6 @@ struct NotificationRow: View {
     /// Notification Center's ⋯ on an opened card: what is done with the text itself.
     private var optionsMenu: some View {
         Menu {
-            if let code {
-#if !APPSTORE
-                Button("Fill code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
-#endif
-                Button(String(localized: "Copy code \(code)"), systemImage: "doc.on.doc") { put(code) }
-            }
-            Button(String(localized: "Copy text"), systemImage: "doc.on.doc") { put(Self.fullText(entry)) }
-            if let link = layout.link {
-                Button("Open link", systemImage: "arrow.up.right.square") { NSWorkspace.shared.open(link) }
-            }
-            Divider()
             NotificationAppMenu(entry: entry, onClear: onRemove)
         } label: {
             Image(systemName: "ellipsis")
@@ -1398,7 +1377,9 @@ struct ClipRow: View {
         .help(open ? "" : String(text.prefix(600)))
         .contextMenu {
             Button("Copy", systemImage: "doc.on.doc", action: onCopy)
-            Button("Open clipboard history", systemImage: "clock.arrow.circlepath", action: onOpenHistory)
+            TextLinks(text: trimmed)
+            Divider()
+            Button("Open Clipboard History", systemImage: "clock.arrow.circlepath", action: onOpenHistory)
             Divider()
             Button("Clear", systemImage: "trash", role: .destructive, action: onRemove)
         }
@@ -1491,6 +1472,16 @@ struct NotificationAppMenu: View {
     @ObservedObject private var modes = AppModes.shared
 
     var body: some View {
+        if let code = NotificationRow.code(entry) {
+#if !APPSTORE
+            Button("Fill Code", systemImage: "character.cursor.ibeam") { CodeTyper.fillFromPanel(code) }
+#endif
+            Button(String(localized: "Copy Code \(code)"), systemImage: "doc.on.doc") { Task { await ClipboardWatcher.shared.restore(code) } }
+        }
+        let text = NotificationRow.fullText(entry)
+        TextLinks(text: text)
+        if !text.isEmpty { Button("Copy Text", systemImage: "doc.on.doc") { Task { await ClipboardWatcher.shared.restore(text) } } }
+        Divider()
         if !entry.pkg.isEmpty {
             let pkg = entry.pkg
 #if !APPSTORE

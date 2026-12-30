@@ -8,6 +8,11 @@ import Testing
 
 struct WebLinkTests {
 
+    @Test func everyAddressOnce() {
+        let found = WebLink.all(in: "https://example.com/a, https://example.org/b and https://example.com/a again; https://example.net/cut…")
+        #expect(found.map(\.absoluteString) == ["https://example.com/a", "https://example.org/b"])
+    }
+
     @Test func findsTheFirstWebAddress() {
         #expect(WebLink.find(in: "See https://github.com/anilmetin0/AndroMac and https://example.com")?
             .absoluteString == "https://github.com/anilmetin0/AndroMac")
