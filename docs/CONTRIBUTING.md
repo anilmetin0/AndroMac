@@ -56,7 +56,8 @@ polling or a wakelock on the phone will not fit. To talk an idea through first, 
    so that nobody writes code that does not fit.
 
 What happens next: CI builds and tests both apps, CodeRabbit leaves an automatic review, and the
-maintainer reads the change and merges it once CI is green. The pull request becomes one commit with its
+maintainer reads the change and merges it once CI is green. The automatic review is advice: it can be
+wrong, and nothing waits for it. The pull request becomes one commit with its
 title as the message, so write the title as a Conventional Commit too. This is a spare-time project; if
 you hear nothing for two weeks, leave a comment.
 
@@ -153,8 +154,8 @@ implementations agree.
 
 Run both whenever you touch crypto, the handshake, framing or the message set. Passing one does
 not imply the other. During development the vectors passed while the handshake failed, because
-the `dh2` and `dh3` order was written the wrong way round on macOS. CI runs both on every push,
-on every branch.
+the `dh2` and `dh3` order was written the wrong way round on macOS. CI runs both on every
+pull request and on `main`.
 
 ## Rules
 
@@ -201,6 +202,9 @@ updates the percentages.
 
 - Keep the change small, with one subject per pull request.
 - In the template, say which devices and OS versions you tested on.
+- The maintainer's own changes go straight to `main`, after the checks above. Through a pull request, so that
+  CI and a second look come first, go changes to the encryption, the pairing, the message format, the
+  permissions, the updater, the signing and `.github/`.
 - Do not bump the `VERSION` file in a feature pull request. It is raised for a release, in a
   commit of its own.
 - Contributions are licensed under the project's license, GPL-3.0-or-later, with the

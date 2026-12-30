@@ -7,6 +7,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import textwrap
@@ -257,7 +258,7 @@ class Channel(unittest.TestCase):
                 self.assertIn('::error::', result.stdout)
                 return 'refused'
             values = dict(line.split('=', 1) for line in output.read_text().splitlines())
-            self.assertEqual((values['version'], values['build']), ('3.0.0', '600'))
+            self.assertEqual((values['version'], values['build']), ('3.0.0', '650'))
             return values['channel'], values['name'], values['previous']
 
     def test_a_push_or_pull_request_publishes_nothing(self):
@@ -270,12 +271,21 @@ class Channel(unittest.TestCase):
         main = 'refs/heads/main'
         self.assertEqual(self.version(main, 'none', 'false')[0], 'none')
         self.assertEqual(self.version(main, 'beta', 'false'), ('beta', 'AndroMac-beta', 'v2.0.0'))
-        self.assertEqual(self.version(main, 'beta', 'false', released=True), ('beta', 'AndroMac-beta', 'v3.0.0'))
         self.assertEqual(self.version(main, 'stable', 'false'), ('stable', 'AndroMac-3.0.0', 'v2.0.0'))
 
     def test_a_released_version_is_replaced_only_on_request(self):
         self.assertEqual(self.version('refs/heads/main', 'stable', 'false', released=True), 'refused')
         self.assertEqual(self.version('refs/heads/main', 'stable', 'true', released=True), ('stable', 'AndroMac-3.0.0', 'v2.0.0'))
+
+    def test_a_beta_comes_before_its_version(self):
+        self.assertEqual(self.version('refs/heads/main', 'beta', 'false', released=True), 'refused')
+
+    def test_the_keys_need_the_release_environment(self):
+        source = (ROOT / '.github/workflows/build.yml').read_text().split('\njobs:\n')[1]
+        jobs = [job for job in re.split(r'\n(?=  [a-z-]+:\n)', '\n' + source) if '${{ secrets.' in job]
+        self.assertEqual(len(jobs), 3)
+        for job in jobs:
+            self.assertRegex(job, r"\n    environment: (release|\$\{\{ needs\.version\.outputs\.channel != 'none' && 'release' \|\| '' \}\})\n")
 
     def test_only_main_is_published(self):
         for channel in ['beta', 'stable']:

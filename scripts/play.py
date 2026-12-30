@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "dev.andromac"
 API = os.environ.get("PLAY_API", "https://androidpublisher.googleapis.com")
 LIMIT = 500  # characters for each language, Play's own limit
-LANGUAGES = {"en-US": ("CHANGELOG.md", "Test build after {}."),
-             "tr-TR": ("CHANGELOG.tr.md", "{} sürümünden sonraki deneme sürümü.")}
+LANGUAGES = {"en-US": ("CHANGELOG.md", "Test build of {}."),
+             "tr-TR": ("CHANGELOG.tr.md", "{} deneme sürümü.")}
 
 
 class Refused(Exception):
@@ -51,7 +51,7 @@ def notes(channel, version, previous=""):
             continue
         text = head.format(version)
         # Commits are in English, so they are for that text only.
-        lines = [lead(file, "Unreleased")] if lead(file, "Unreleased") else \
+        lines = [lead(file, version)] if lead(file, version) else \
             commits(previous) if previous and language == "en-US" else []
         for line in lines:
             if len(text) + 1 + len(line) <= LIMIT:

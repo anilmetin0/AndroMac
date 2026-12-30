@@ -22,8 +22,8 @@ import javax.net.ssl.HttpsURLConnection
  * `releases?per_page=10` on the beta channel); the request carries the app version in the
  * User-Agent and nothing else.
  *
- * A stable release per version (tag `v1.0.0`, title `AndroMac 1.0.0`) is marked latest; every
- * other push publishes a beta (tag `beta`, re-created each time, title `AndroMac 2.0.0 Beta 570`), a
+ * A stable release per version (tag `v1.0.0`, title `AndroMac 1.0.0`) is marked latest. What
+ * comes before it is a beta (tag `beta`, re-created each time, title `AndroMac 2.0.0 Beta 570`), a
  * prerelease. Every body ends with the install line and a hidden `<!-- Build 212 · commit
  * fd7d47a -->`, which is where the build number is read. What "newer" means is [isNewer].
  *
@@ -71,7 +71,7 @@ object UpdateCheck {
     ) {
         /**
          * `1.0.0 (fd7d47a)`, `beta 212 (fd7d47a)`, or just `1.0.0` when no commit is known. A
-         * beta is built after its version, so the version is not part of its name.
+         * version has many betas, so their number is their name.
          */
         val label: String get() {
             val base = if (prerelease) "beta ${build ?: "?"}" else version.toString()
@@ -151,7 +151,7 @@ object UpdateCheck {
     /**
      * The release to offer when it [isNewer] than the running build, or null when up to date.
      * Stable reads `releases/latest`, which never returns a prerelease; beta reads the last ten
-     * releases and takes the highest build ([newestBuild]).
+     * releases and takes the newest ([newestBuild]).
      */
     fun newest(current: Version, currentBuild: Int, currentCommit: String?, beta: Boolean, fetch: Fetch): Release? {
         val release = if (beta) fetch.get("$API?per_page=10")?.let { newestBuild(parseList(it)) }
@@ -173,8 +173,12 @@ object UpdateCheck {
         return release.version > current || (release.version == current && theirs > currentBuild)
     }
 
-    /** The beta channel's pick: the highest build, beta or stable. */
-    fun newestBuild(releases: List<Release>): Release? = releases.filter { it.build != null }.maxByOrNull { it.build!! }
+    /**
+     * The beta channel's pick, beta or stable: the highest version and of that the highest build. A fix of the last
+     * version that is built after a beta of the next one does not hide it.
+     */
+    fun newestBuild(releases: List<Release>): Release? =
+        releases.filter { it.build != null }.maxWithOrNull(compareBy({ it.version }, { it.build }))
 
     /** One GitHub release object → [Release]; null when it carries no version or points elsewhere. */
     fun parse(json: String): Release? = parse(JSONObject(json))

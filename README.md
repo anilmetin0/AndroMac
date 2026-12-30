@@ -106,7 +106,7 @@ brew install --cask andromac
 
 The app updates itself. To update manually with Homebrew: `brew upgrade --cask andromac`.
 
-To get every new build, install `andromac@beta` instead. The app then follows the beta
+To try new versions early, install `andromac@beta` instead. The app then follows the beta
 builds. Installing one cask removes the other.
 
 ### Mac, without Homebrew

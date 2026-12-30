@@ -107,7 +107,7 @@ brew install --cask andromac
 
 Uygulama kendini günceller. Homebrew ile elle güncellemek için: `brew upgrade --cask andromac`.
 
-Her yeni derlemeyi almak istersen bunun yerine `andromac@beta` kur. Uygulama o zaman beta
+Yeni sürümleri erken denemek istersen bunun yerine `andromac@beta` kur. Uygulama o zaman beta
 sürümleri izler. Birini kurmak diğerini kaldırır.
 
 ### Mac, Homebrew olmadan

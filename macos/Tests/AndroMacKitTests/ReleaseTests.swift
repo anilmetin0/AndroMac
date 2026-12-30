@@ -84,6 +84,8 @@ struct ReleaseTests {
         let list = [release(v100, build: 20), release(v100, build: 23, beta: true), release(v100, build: nil),
                     release(v100, build: 21, beta: true)]
         #expect(Release.newestBuild(list)?.build == 23)
+        // A fix of the last version, built after the beta of the next one.
+        #expect(Release.newestBuild(list + [release(AppVersion(1, 1, 0), build: 22, beta: true)])?.build == 22)
         #expect(Release.newestBuild([release(v100, build: nil)]) == nil)
         #expect(Release.newestBuild([]) == nil)
     }

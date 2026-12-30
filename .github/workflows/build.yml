@@ -1,4 +1,4 @@
-# Every push and pull request: workflow and shell script lint, crypto + handshake verification,
+# Every push to main and pull request: workflow and shell script lint, crypto + handshake verification,
 # unit tests, localization check, Homebrew cask lint, Android lint, macOS .app and Android APK
 # builds.
 #
@@ -13,21 +13,20 @@
 #     commit or pull request. A version that is already out is replaced only with replace=true.
 #   • beta: one prerelease tagged beta, re-created every time and titled "AndroMac <VERSION> Beta <build>",
 #     assets AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk, SHA256SUMS.txt; the notes list the
-#     features and fixes since v<VERSION>. The asset names never change, so the andromac@beta cask has one URL.
+#     features and fixes since the previous version. It stops when v<VERSION> is out already. The asset names never change, so the andromac@beta cask has one URL.
 #   • none, unless another one is chosen: the checks and builds alone.
 # Both also go to Google Play once the GitHub release is out, when the PLAY_* repository variables are
 # set: stable to the track PLAY_STABLE_TRACK names, a beta to PLAY_BETA_TRACK, the closed test without them.
 #
-# The apps report version <VERSION>, build = run number + 200 (the Android versionCode), commit sha.
+# The apps report version <VERSION>, build = run number + 250 (the Android versionCode), commit sha.
 #
 # See docs/RELEASING.md for the whole picture.
 name: build
 
 on:
+  # A branch is built by its pull request, or by a run started for it: twice would take two of the scarce Mac runners.
   push:
-    # A Dependabot branch is built by its pull request; twice would take two of the scarce Mac runners.
-    branches: ["**", "!dependabot/**"]
-    tags-ignore: ["**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -120,9 +119,9 @@ jobs:
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$version'"; exit 1; }
-          # Ahead of the numbers the test builds of 2.0 were installed with and the Google Play upload
-          # has (472): Android refuses an older one. Never lower it.
-          build="$((GITHUB_RUN_NUMBER + 200))"; commit="${GITHUB_SHA::7}"
+          # Ahead of the numbers the test builds of 2.1 were installed with (594 and up): Android refuses an
+          # older one, and the app would not offer it. Never lower it.
+          build="$((GITHUB_RUN_NUMBER + 250))"; commit="${GITHUB_SHA::7}"
           current="$(git rev-parse -q --verify "refs/tags/v$version^{commit}" 2>/dev/null || true)"
           channel="${REQUESTED:-none}"
           # An error, not a run without a release: whoever started it expects one.
@@ -133,14 +132,15 @@ jobs:
           if [[ "$channel" == "stable" && -n "$current" && "$REPLACE" != "true" ]]; then
             echo "::error::$version is already released. Raise VERSION, or set replace to publish it again from this commit"; exit 1
           fi
+          # A beta comes before its version. Named after one that is out, nobody could tell which is newer.
+          if [[ "$channel" == "beta" && -n "$current" ]]; then
+            echo "::error::$version is already released. Raise VERSION to the version this beta is for"; exit 1
+          fi
           # The previous version's tag, also on a re-publish: the notes list the whole version,
           # and this version's old target may no longer be an ancestor after a rewrite.
           previous="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vx "v$version" | head -1 || true)"
           name="AndroMac-$version"
-          if [[ "$channel" == "beta" ]]; then
-            name="AndroMac-beta"
-            [[ -z "$current" ]] || previous="v$version"
-          fi
+          [[ "$channel" != "beta" ]] || name="AndroMac-beta"
           {
             echo "version=$version"
             echo "build=$build"
@@ -192,6 +192,9 @@ jobs:
   macos:
     name: macOS · verify + .app
     needs: version
+    # The keys are secrets of this environment, not of the repository: `main` only, and only after the
+    # owner has let the job in. An app that may write here, or a changed workflow, does not get them.
+    environment: ${{ needs.version.outputs.channel != 'none' && 'release' || '' }}
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -356,6 +359,7 @@ jobs:
     name: Android · signature
     if: needs.version.outputs.channel != 'none'
     needs: [version, android]
+    environment: release
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
@@ -567,6 +571,7 @@ jobs:
   play:
     name: Google Play
     needs: [version, release, play-bundle]
+    environment: release
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     continue-on-error: true

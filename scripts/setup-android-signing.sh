@@ -49,10 +49,10 @@ if [[ ! -f "$PLAY_KS" ]]; then
         -validity 10000 -dname "CN=AndroMac, O=AndroMac"
 fi
 
-base64 < "$KS" | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$REPO"
-printf '%s' "$PASS"  | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$REPO"
-base64 < "$PLAY_KS" | tr -d '\n' | gh secret set ANDROID_PLAY_KEYSTORE_BASE64 --repo "$REPO"
-gh secret set ANDROID_PLAY_KEYSTORE_PASSWORD --repo "$REPO" < "$PLAY_PASSFILE"
+base64 < "$KS" | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$REPO" --env release
+printf '%s' "$PASS"  | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$REPO" --env release
+base64 < "$PLAY_KS" | tr -d '\n' | gh secret set ANDROID_PLAY_KEYSTORE_BASE64 --repo "$REPO" --env release
+gh secret set ANDROID_PLAY_KEYSTORE_PASSWORD --repo "$REPO" --env release < "$PLAY_PASSFILE"
 
 echo "✓ 4 secrets set for $REPO. The next published build is signed with the release key."
 echo "  To build locally with the same key:"

@@ -23,8 +23,8 @@ public enum GitHubLimit {
 /// One GitHub release of AndroMac and the rules that decide whether it beats the running build.
 ///
 /// Two kinds of release. A stable one per version (tag `v1.0.0`, title `AndroMac 1.0.0`), marked
-/// latest, published when the version changes. A beta on every other push (tag `beta`, re-created each time,
-/// title `AndroMac Beta · 25 Sep 2026`), a prerelease that is never latest. Every body ends
+/// latest, published when the version changes. What comes before it is a beta (tag `beta`, re-created each time,
+/// title `AndroMac 2.1.0 Beta 640`), a prerelease that is never latest. Every body ends
 /// with the install line and a hidden `<!-- Build 212 · commit fd7d47a -->`, where the build number is read. Pure data,
 /// so it can be unit-tested; the network side lives in `UpdateCheck.swift` of the app.
 public struct Release: Equatable, Sendable {
@@ -76,7 +76,7 @@ public struct Release: Equatable, Sendable {
     public var checksums: Asset? { assets.first { $0.name == "SHA256SUMS.txt" } }
 
     /// `1.0.0 (fd7d47a)`, `beta 212 (fd7d47a)` for a beta, or just `1.0.0` when no commit is
-    /// known. A beta is built after its version, so the version is not part of its name.
+    /// known. A version has many betas, so their number is their name.
     public var label: String {
         let base = prerelease ? "beta \(build.map(String.init) ?? "?")" : version.description
         return commit.map { "\(base) (\($0))" } ?? base
@@ -222,9 +222,10 @@ public struct Release: Equatable, Sendable {
         return Int(bundleVersion) == build
     }
 
-    /// The beta channel's pick from `releases?per_page=10`: the highest build, beta or stable.
+    /// The beta channel's pick from `releases?per_page=10`, beta or stable: the highest version and of that the highest
+    /// build. A fix of the last version that is built after a beta of the next one does not hide it.
     public static func newestBuild(_ releases: [Release]) -> Release? {
-        releases.max { ($0.build ?? -1) < ($1.build ?? -1) }.flatMap { $0.build == nil ? nil : $0 }
+        releases.filter { $0.build != nil }.max { ($0.version, $0.build ?? 0) < ($1.version, $1.build ?? 0) }
     }
 
     // MARK: notes

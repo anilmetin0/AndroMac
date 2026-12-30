@@ -16,9 +16,15 @@ reviews:
     - path: "{macos/Resources/Localization,android/app/src/main/res}/**"
       instructions: |
         English and Turkish must both have the text and mean the same.
-  request_changes_workflow: true
-  allow_author_approval: false
-  fail_commit_status: true
+  # Advice for the maintainer, who decides: it neither approves nor blocks.
+  auto_approvals:
+    enabled: false
+  profile: quiet
+  sequence_diagrams: false
+  suggested_labels: false
+  suggested_reviewers: false
+  estimate_code_review_effort: false
+  in_progress_fortune: false
   auto_review:
     enabled: true
     auto_incremental_review: true

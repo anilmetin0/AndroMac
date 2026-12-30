@@ -2,7 +2,7 @@
 
 `.github/workflows/build.yml` does everything described here. A maintainer keeps the changelogs
 current, raises `VERSION` when a version is ready and starts the run that publishes it. The checks and
-builds are the same on every push and pull request; only a run started for it publishes at the end.
+builds are the same on every push to `main` and pull request; only a run started for it publishes at the end.
 
 ## What every run does
 
@@ -74,8 +74,8 @@ commits are left out.
 Every release body ends with a line that carries the build and the commit in an
 HTML comment the release page does not show: `<!-- Build <N> · commit <sha> · version <VERSION> -->`.
 The apps read the build number from it, and a beta's version. The build number is the
-workflow run number plus 200, which is also the Android `versionCode`, so a newer build always installs
-over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a beta after
+workflow run number plus 250, which is also the Android `versionCode`, so a newer build always installs
+over an older one. Inside the apps the version reads `<VERSION> (build · commit)`; a beta of
 1.2.0 reads `beta 67 (abc1234)` in the update offer. Local builds show build 1, commit `local`.
 
 A stable release fails, and publishes nothing, if either changelog lacks a `## <VERSION>`
@@ -85,14 +85,16 @@ section. The header may carry a date (`## 1.2.0 - 2026-10-01`); only the version
 
 1. Pick the version. Patch for fixes, minor for features, major for a new generation of the
    apps, or a protocol break that makes old and new builds refuse each other.
-2. Rename `## Unreleased` to `## <version> - <date>` in `CHANGELOG.md` and `CHANGELOG.tr.md`, and open
+2. Rename `## Unreleased` to `## <version>` in `CHANGELOG.md` and `CHANGELOG.tr.md`, and open
    each section with a short paragraph. It is also the version's text on Google Play, so it takes at most
    500 characters; `scripts/play.py check` tells, and CI fails without it.
 3. Write the version into `VERSION` (one line, no `v`).
 4. Commit as `chore(release): <version>` and push to `main`. That publishes nothing yet.
-5. `gh workflow run build.yml -f channel=stable` publishes the release as Latest. To try a big version
-   first, start it with `channel=beta`: the same version comes out as the beta, for phones and Macs with
-   **Beta versions** on. When it is good, start the stable run.
+5. For a version with new features, `gh workflow run build.yml -f channel=beta` first: it comes out as
+   "`<version>` Beta `<build>`" for phones and Macs with **Beta versions** on, as often as it takes. A beta
+   named after a version that is already out stops the run.
+   When it is good, add the date to both headings (`## <version> - <date>`), push, and start the run with
+   `channel=stable`, which publishes the release as Latest.
 6. Watch the run with `gh run watch`, then check the release page.
 7. Run `scripts/pin-cask.sh`, commit as `chore(cask): <version>` and push to `main`. Until then Homebrew
    installs the version before.
@@ -110,12 +112,12 @@ The DMG changes with it, so run step 7 again.
   unverified; CI fails otherwise. `andromac@beta` stays `:no_check`: its DMG changes with every beta under one URL. The cask declares `auto_updates true`: the
   app updates itself, through `brew upgrade` when Homebrew installed it.
 - Obtainium keys on the tag name, which changes once per version, so it sees each stable release
-  without extra options. The beta release keeps one tag, so Obtainium may not notice a new
-  beta; the app's own **Beta versions** setting follows them.
+  without extra options. The beta release keeps one tag, so for betas turn on **Include prereleases** and
+  **Use release title as version string** there, or use the app's own **Beta versions** setting.
 
 ## Signing
 
-- Android: the APK is signed with the two keystores in the `ANDROID_*` repository secrets, created
+- Android: the APK is signed with the two keystores in the `ANDROID_*` secrets, created
   by `scripts/setup-android-signing.sh`. `scripts/sign-apk.sh` puts both signatures on it, in a
   job of its own that runs no Gradle, so no build dependency ever sees the keys. Without
   the secrets the APK is signed with a debug key
@@ -138,9 +140,23 @@ The setup scripts keep their keys and passwords in `~/.andromac/` on the machine
 never in the repository. Back that directory up: a lost Android key closes the upgrade path, and
 a new Mac certificate means one more Keychain prompt for every user.
 
-### Repository secrets
+### The `release` environment
 
-`gh secret list` shows the names and when each was set, never the values. The workflow uses these:
+The keys are secrets of a GitHub environment, not of the repository. Only a job on `main` gets them, and
+only after the owner has approved it: a published build asks up to three times, under **Review deployments**
+on the run's page. That way neither an app with write access nor a changed workflow can read them. Set it up
+once, before the setup scripts:
+
+```sh
+ENVIRONMENT=repos/anilmetin0/AndroMac/environments/release
+gh api -X PUT "$ENVIRONMENT" --input - <<JSON
+{"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+gh api -X POST "$ENVIRONMENT/deployment-branch-policies" -f name=main
+```
+
+`gh secret list --env release` shows the names and when each was set, never the values. The workflow uses these:
 
 | Secret | What it is | Set by |
 | --- | --- | --- |
@@ -203,7 +219,7 @@ version, build number and key:
 | Build | Track | Text |
 |---|---|---|
 | stable | the closed test (`alpha`) now; production once `PLAY_STABLE_TRACK` says so | the opening paragraph of the version's section in both changelogs |
-| beta | the closed test (`alpha`) now; the open test once `PLAY_BETA_TRACK` says so | "Test build after `<VERSION>`" and the new features and fixes for the phone |
+| beta | the closed test (`alpha`) now; the open test once `PLAY_BETA_TRACK` says so | "Test build of `<VERSION>`" and the same paragraph |
 
 `play-bundle` builds the bundle without any key. `play` signs it (`scripts/sign-aab.sh`), asks Google for
 a token that lasts 15 minutes and publishes (`scripts/play.py`). Google's answer is in the run's summary.
@@ -225,7 +241,7 @@ Google opens both tracks only after the closed test, so until then both kinds of
 ### Setting it up once
 
 No Google key is stored on GitHub: Google trusts GitHub's word that the run belongs to this repository's
-`main` (Workload Identity Federation). Until `PLAY_SERVICE_ACCOUNT` is set, both jobs are skipped.
+`main` and to a job in its `release` environment (Workload Identity Federation). Until `PLAY_SERVICE_ACCOUNT` is set, both jobs are skipped.
 
 ```sh
 PROJECT=<project id>    # an own Google Cloud project; `gcloud projects create <id>` makes one
@@ -240,7 +256,7 @@ gcloud iam workload-identity-pools providers create-oidc andromac --project "$PR
   --location global --workload-identity-pool github \
   --issuer-uri https://token.actions.githubusercontent.com \
   --attribute-mapping "google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref" \
-  --attribute-condition "assertion.repository_id == '$REPO_ID' && assertion.ref == 'refs/heads/main'"
+  --attribute-condition "assertion.repository_id == '$REPO_ID' && assertion.ref == 'refs/heads/main' && assertion.environment == 'release'"
 POOL="$(gcloud iam workload-identity-pools describe github --project "$PROJECT" --location global --format 'value(name)')"
 gcloud iam service-accounts add-iam-policy-binding "$ACCOUNT" --project "$PROJECT" \
   --role roles/iam.workloadIdentityUser \

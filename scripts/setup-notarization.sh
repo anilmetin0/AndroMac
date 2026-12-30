@@ -39,9 +39,9 @@ echo "The certificate, its chain and the notary key are good."
 [[ "${1:-}" == "--check" ]] && exit 0
 
 REPO="${1:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
-base64 < "$TMP/developer-id.p12" | tr -d '\n' | gh secret set DEVELOPER_ID_P12_BASE64 --repo "$REPO"
-gh secret set DEVELOPER_ID_PASSWORD --repo "$REPO" < "$PASSFILE"
-base64 < "$DIR/developer-id.provisionprofile" | tr -d '\n' | gh secret set DEVELOPER_ID_PROFILE_BASE64 --repo "$REPO"
-base64 < "${keys[0]}" | tr -d '\n' | gh secret set NOTARY_KEY_BASE64 --repo "$REPO"
-printf '%s' "$KEY_ID" | gh secret set NOTARY_KEY_ID --repo "$REPO"
+base64 < "$TMP/developer-id.p12" | tr -d '\n' | gh secret set DEVELOPER_ID_P12_BASE64 --repo "$REPO" --env release
+gh secret set DEVELOPER_ID_PASSWORD --repo "$REPO" --env release < "$PASSFILE"
+base64 < "$DIR/developer-id.provisionprofile" | tr -d '\n' | gh secret set DEVELOPER_ID_PROFILE_BASE64 --repo "$REPO" --env release
+base64 < "${keys[0]}" | tr -d '\n' | gh secret set NOTARY_KEY_BASE64 --repo "$REPO" --env release
+printf '%s' "$KEY_ID" | gh secret set NOTARY_KEY_ID --repo "$REPO" --env release
 echo "✓ 5 secrets set for $REPO. The next published build has a notarized image."

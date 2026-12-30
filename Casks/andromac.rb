@@ -1,6 +1,5 @@
 # One stable release per version; the beta versions published in between are prereleases the cask never
-# sees. The version here must equal the VERSION file (CI checks it). Raising it sets the checksum
-# back to :no_check; scripts/pin-cask.sh pins the release's checksum once it is built, and again
+# sees. scripts/pin-cask.sh moves it to a version that is out, with the release's checksum, and again
 # after a re-publish. The app updates itself. Apple Silicon only: CI builds arm64 and there is no
 # Intel build.
 #

@@ -103,6 +103,8 @@ class UpdateCheckTest {
     fun betaChannelPicksTheHighestBuild() {
         val list = listOf(rel(v101, 20), rel(v101, 23, beta = true), rel(v101, null), rel(v101, 21, beta = true))
         assertEquals(23, UpdateCheck.newestBuild(list)?.build)
+        // A fix of the last version, built after the beta of the next one.
+        assertEquals(22, UpdateCheck.newestBuild(list + rel(Version(1, 1, 0), 22, beta = true))?.build)
         assertNull(UpdateCheck.newestBuild(listOf(rel(v101, null))))
     }
 
