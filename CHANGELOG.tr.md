@@ -11,35 +11,48 @@ sürümler bunun yerine commit'lerini listeler.
 
 Mac'ten Wi-Fi üzerinden telefon görüşmesi yap (macOS 26 ve sonrasında da), mikrofonunu ve hoparlörünü seç. Ad yazınca kişiler çıkar, bağlantılar sağ tıkla açılır ya da kopyalanır. Telefon ekranını Mac'te göstermek daha az adım ister. Mac uygulaması çok daha az bellek kullanır ve Bluetooth bağlıyken SMS gelince artık kapanmaz.
 
-- macOS 26 ve sonrasında da artık Mac'ten konuşabilirsin, ses Wi-Fi üzerinden gelir: telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas. Telefonun ekranı Mac'te bir kez açıldıysa Mac'ten yanıtladığın ya da başlattığın arama kendiliğinden geçer. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Yeni bir özellik, her telefonda çalışmayabilir.
-- Arama Mac'teyken telefonun arama ekranı Mac'i Bluetooth aygıtı olarak gösterir; orada telefonu ya da hoparlörü seçince arama telefona döner. Bunun için Aramalar → Hoparlör ve sessiz'i bir kez aç.
-- Aramanın mikrofonunu ve hoparlörünü kartında seç: arama Mac'teyken **Bu Mac'te**'ye bas. Değişiklik bir saniye kadar sürer, arama kopmaz. Aynı menüden Mac'in Mikrofon Modu açılır (Ses İzolasyonu için), **Telefon sesini kullan** da aramayı telefona geri verir.
-- Telefon aramalar için Mac'e bağlıyken gelen bir SMS, bazı telefonlarda AndroMac'i kapatıyordu. Artık kapatmıyor.
-- Gelen arama, düğmeleri gizli bir bildirim yerine menü çubuğunun altında Yanıtla ve Reddet düğmeli bir kart olarak kendiliğinden açılıyor.
-- Birden fazla telefon varken aramanın kendisi, süresi, zili ve sessize alması doğru telefona ait; telefonların adı aynı olsa da. Kartlar hangi telefondan geldiklerini yazıyor.
-- Bildirimleri Kapalı olan bir telefonun canlı etkinlikleri de artık Mac'te görünmüyor.
-- Şarkı çalarken, sayaç işlerken ve arama sürerken Mac daha az çalışıyor.
-- Arama sırasında sesi telefon, telefonun hoparlörü ve kulaklığın arasında Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır. Android 12 veya üstü.
-- Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor. Samsung telefonlarda bu pencere ve uygulamanın diğer soruları artık ekranın kenarlarına yapışmıyor.
+### Yeni
+
+- **Mac'ten Wi-Fi üzerinden telefon görüşmesi**, macOS 26 ve sonrasında da. Telefonda Kablosuz hata ayıklama açıkken arama kartında **Bu Mac'te**'ye bas ya da telefonun arama ekranında **Bluetooth**'u seç. Telefonun ekranı Mac'te bir kez açıldıysa Mac'ten yanıtladığın ya da başlattığın arama kendiliğinden geçer. Bu sırada telefonun kendi sesi kısılır, mikrofonu kapanır. Henüz her telefonda çalışmayabilir.
+- **Aramanın mikrofonunu ve hoparlörünü** kartında seç, Mac'in Mikrofon Modu da orada. **Telefon sesini kullan** aramayı telefona geri verir.
+- **Aramayı telefon, hoparlör ve kulaklık arasında** Mac'ten değiştir, mikrofonunu oradan kapat. Bir kez Aramalar → Hoparlör ve sessiz'den açılır; telefonun arama ekranı da Mac'i Bluetooth aygıtı olarak gösterir. Android 12 veya üstü.
+- **Yazdıkça kişiler çıkıyor**: yeni mesajda ya da tuş takımında ad veya numara yaz. Mesajlar'da da arama var.
+- **Bağlantıyı Aç, Bağlantıyı Kopyala ve Metni Kopyala**: bildirime, mesaja ya da kopyalanan metne sağ tıkla.
+
+### Değişen
+
+- Gelen arama, menü çubuğunun altında Yanıtla ve Reddet düğmeli kartıyla kendiliğinden açılıyor.
+- Telefonun ekranını Mac'te göstermek daha az adım istiyor: telefon adımları gösteriyor ve Kablosuz hata ayıklama sayfasını açıyor. Android 11-16'da telefon yeniden başlayınca kapanan bu ayarı, izin verirsen AndroMac yeniden açıyor.
+- Aynı kişiden art arda gelen mesajlar Mac'te tek bildirimde birlikte görünüyor.
+- Paylaş menüsünden Mac'e gönderirken her dosya küçük resmi ve boyutuyla görünüyor.
+- **Güncellemeleri otomatik kur** açıkken scrcpy ve onunla gelen adb de kendiliğinden güncelleniyor.
+- Mac uygulamasının GitHub ve Mac App Store sürümleri eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor.
+- **Sorun bildir** daha fazlasını içeriyor: yeniden açınca silinmeyen günlük, son çökmeler, ayarlar ve bağlı telefonun bölümü. İsim, numara ve adres yine girmiyor.
 - Telefon uygulamasının alt çubuğundaki cam her dokunuşta yükselip esniyor.
-- Biri art arda birkaç mesaj yazınca Mac'teki bildirim yalnız sonuncuyu değil, okunmamışların hepsini birlikte gösteriyor.
-- Bluetooth aramaları, telefonun arama hizmetini macOS 26 ve sonrasının yanıtladığı yoldan soruyor ve telefon ilk bağlantıyı geri çevirirse denemeyi sürdürüyor. Bağlanamazsa çıkan uyarı, telefonda hangi ayara bakılacağını söylüyor.
-- Telefonun ekranını Mac'te göstermek için gereken kurulum kısaldı: telefon adımları kendiliğinden gösteriyor ve Kablosuz hata ayıklama sayfasını doğrudan açıyor. Android 11-16'da telefon yeniden başlayınca kapanan bu ayarı, izin verirsen AndroMac yeniden açıyor.
-- Telefon pencereleri Durdur deyince görüntü sabitken de hemen kapanıyor.
-- Pano kapalıyken telefonda kopyalanan hiçbir şey artık Mac'e geçmiyor. Telefonun sesi Mac'te çalarken ya da uygulamaları ekran kapalıyken açıkken geçebiliyordu.
-- Telefondan başlattığın aramada Mac'teki kart telefonun adını değil, aradığın numarayı gösteriyor.
-- Yeni mesajda ya da tuş takımında ad yazınca kişilerin çıkıyor, ada ya da numaraya göre. Mac'ten başlattığın aramada kişinin adı hemen görünüyor, Mesajlar'da da arama var.
-- Aramalar, Bildirimler, Pano ve Dosyalar sayfalarının yanındaki ayarlar artık pencerenin kenarından taşmıyor.
-- Bir bildirime, mesaja ya da kopyalanan metne sağ tıklayınca **Bağlantıyı Aç**, **Bağlantıyı Kopyala** ve **Metni Kopyala** çıkıyor.
-- Bir bildirim hangi düğmeye dokunacağını söylüyorsa Mac'te o düğme çıkıyor, arama kaydını özetleyen düğme gibi.
+
+### Hızlanan
+
 - Mac uygulaması paneli ve penceresi kapalıyken artık belleği doldurmuyor. Denememizde 50 bildirim eskiden yaklaşık 220 MB eklerken şimdi 1 MB ekliyor.
-- Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor. Samsung telefonlarda eskisi günlerce kalabiliyordu.
-- **Güncellemeleri otomatik kur** açıkken scrcpy ve onunla gelen adb de artık kendiliğinden güncelleniyor. Mac, elindeki en yeni adb'yi kullanıyor.
-- Telefonda şifresiz bir hata ayıklama bağlantısı (`adb tcpip`) açıkken telefonun ekranı ve arama sesi artık Wi-Fi üzerinden gelmiyor, çünkü aynı ağdaki biri oradan telefona girebilir. AndroMac bu bağlantıyı yapabiliyorsa önce kendisi kapatıyor, yapamıyorsa ne yapman gerektiğini söylüyor. Android 10'lu telefonun ekranı için kablo gerekiyor.
+- Mac boştayken, şarkı çalarken, sayaç işlerken ve arama sürerken daha az çalışıyor.
+
+### Güvenlik
+
+- Telefonda şifresiz bir hata ayıklama bağlantısı (`adb tcpip`) açıkken telefonun ekranı ve arama sesi artık Wi-Fi üzerinden gelmiyor. AndroMac bu bağlantıyı yapabiliyorsa önce kendisi kapatıyor, Shizuku duracaksa soruyor, yapamıyorsa ne yapman gerektiğini söylüyor. Android 10'lu telefonun ekranı için kablo gerekiyor.
+- Pano kapalıyken, telefonun sesi Mac'te çalarken ya da uygulamaları ekran kapalıyken açıkken de kopyalanan hiçbir şey Mac'e geçmiyor.
+
+### Düzeltilen
+
+- Telefon aramalar için Mac'e bağlıyken gelen SMS, bazı telefonlarda AndroMac'i artık kapatmıyor.
+- Bluetooth aramaları macOS 26 ve sonrasında da bağlanıyor, telefon ilk bağlantıyı geri çevirirse yeniden deneniyor.
+- Birden fazla telefon varken arama, süresi, zili ve sessize alması doğru telefona ait; kartlar hangi telefondan geldiklerini yazıyor.
+- Telefondan başlattığın aramada Mac telefonun adını değil, aradığın numarayı gösteriyor.
+- Bildirimleri Kapalı olan bir telefonun canlı etkinlikleri artık Mac'te görünmüyor.
+- Bir bildirim hangi düğmeye dokunacağını söylüyorsa o düğme Mac'te de çıkıyor.
+- Telefonda iki müzik uygulaması açıkken Mac çalanı gösteriyor.
+- Telefon pencereleri Durdur deyince görüntü sabitken de hemen kapanıyor.
+- Telefonda değişen duvar kâğıdı Mac'te hemen görünüyor.
+- Aramalar, Bildirimler, Pano ve Dosyalar'ın yanındaki ayarlar sütununa sığıyor; Samsung telefonlarda uygulamanın soruları artık ekranın kenarlarına yapışmıyor.
 - Telefon, yerel ağa izin veren bir VPN kullanırken de eşleştirme çalışıyor.
-- Sorun bildir artık çok daha fazlasını içeriyor: yeniden açınca silinmeyen bir günlük, son çökmeler, ayarlar ve Bluetooth bağlantısının adımları. Mac'te kaydedilen rapor bağlı telefonun bölümünü de içeriyor. İsim, numara ve adres yine girmiyor.
-- Mac uygulamasının GitHub ve Mac App Store sürümleri artık eşleştirdiğin telefonları ve ayarlarını ortak kullanıyor. Birinden öbürüne geçince yeniden eşleştirmen gerekmez.
-- Telefonda iki müzik uygulaması açıkken Mac çalanı gösteriyor; şarkı başlamadan önce açılmış bir uygulama da artık kaçmıyor.
 
 ## 2.0.0 - 2026-12-27
 

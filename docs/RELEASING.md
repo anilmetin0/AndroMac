@@ -45,7 +45,7 @@ pushes neither stop it nor get into it. Two runs that publish take turns; a thir
 | Title | `AndroMac <VERSION>` | `AndroMac <VERSION> Beta <build>` |
 | Marked | Latest | Pre-release, never latest |
 | Assets | `AndroMac-<VERSION>-macOS-arm64.dmg`, `AndroMac-<VERSION>-android.apk`, `SHA256SUMS.txt` | The same three, with `beta` for the version |
-| Notes | The downloads, the `## <VERSION>` section of both changelogs, then every feature and fix since the previous version, folded | The downloads, then every feature and fix since `v<VERSION>` |
+| Notes | The downloads, the `## <VERSION>` section of both changelogs, then every feature and fix since the previous version, folded | The same, from `## Unreleased` while the version has no section yet |
 | Kept | Forever | Only the newest |
 
 A stable run stops if `v<VERSION>` is already out, so a `VERSION` nobody raised never replaces a release.

@@ -12,8 +12,8 @@
 #     section of CHANGELOG.md and CHANGELOG.tr.md, then every change since the previous version with its
 #     commit or pull request. A version that is already out is replaced only with replace=true.
 #   • beta: one prerelease tagged beta, re-created every time and titled "AndroMac <VERSION> Beta <build>",
-#     assets AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk, SHA256SUMS.txt; the notes list the
-#     features and fixes since the previous version. It stops when v<VERSION> is out already. The asset names never change, so the andromac@beta cask has one URL.
+#     assets AndroMac-beta-macOS-arm64.dmg, AndroMac-beta-android.apk, SHA256SUMS.txt; the notes are
+#     the same section, or "## Unreleased". It stops when v<VERSION> is out already. The asset names never change, so the andromac@beta cask has one URL.
 #   • none, unless another one is chosen: the checks and builds alone.
 # Both also go to Google Play once the GitHub release is out, when the PLAY_* repository variables are
 # set: stable to the track PLAY_STABLE_TRACK names, a beta to PLAY_BETA_TRACK, the closed test without them.
@@ -469,14 +469,15 @@ jobs:
           subject-checksums: dist/SHA256SUMS.txt
 
       # Stable: the "## <version>" section of both changelogs, then every feature and fix since the
-      # previous version. Beta: that list alone, in English.
+      # previous version. Beta: the same, from "## Unreleased" while the version has no section yet.
       - name: Release notes
         run: |
           section() { awk -v v="$2" '/^## /{p = ($2 == v)} p && !/^## /' "$1" | sed -e '1{/^$/d;}'; }
           # Release notes render every newline as a line break, so the 100-column wrapping of
           # the changelog is joined back into one line per paragraph and list item.
           # Pictures go in <sub>, whose lines the update windows of 1.x leave out, at this version's own files.
-          pictures() { sed -E "s#^(!\[.*/AndroMac/)main(/.*\))\$#<sub>\1v${VERSION}\2</sub>#"; }
+          if [ "$CHANNEL" = "stable" ]; then ref="v$VERSION"; else ref="$GITHUB_SHA"; fi
+          pictures() { sed -E "s#^(!\[.*/AndroMac/)main(/.*\))\$#<sub>\1${ref}\2</sub>#"; }
           unwrap() { awk '
             { q = ""; b = $0; if (b ~ /^>/) { q = ">"; sub(/^> ?/, "", b) } }
             b ~ /^```/ { fence = !fence }
@@ -485,23 +486,33 @@ jobs:
               sub(/^ +/, "", b); line[n] = line[n] " " b; next }
             { line[++n] = $0; pq = q; pb = b }
             END { for (i = 1; i <= n; i++) print line[i] }'; }
-          # One list for both apps, the newest first: "- What changed abc1234". GitHub links the commit, and the
+          # New, faster and fixed apart, the newest first: "- What changed abc1234". GitHub links the commit, and the
           # "(#12)" of a merged pull request. Docs, CI and other housekeeping commits are left out.
           commits() {
             git log --no-merges --abbrev=7 --format='%h %s' "${PREVIOUS:+$PREVIOUS..}HEAD" | awk '
               { sha = $1; s = substr($0, length(sha) + 2) }
               match(s, /^(feat|fix|perf)(\([^)]*\))?!?: /) {
-                s = substr(s, RLENGTH + 1)
-                print "- " toupper(substr(s, 1, 1)) substr(s, 2) " " sha }'
+                kind = substr(s, 1, 2); s = substr(s, RLENGTH + 1)
+                list[kind] = list[kind] "- " toupper(substr(s, 1, 1)) substr(s, 2) " " sha "\n" }
+              END {
+                if (list["fe"]) print "### New\n\n" list["fe"]
+                if (list["pe"]) print "### Faster\n\n" list["pe"]
+                if (list["fi"]) print "### Fixed\n\n" list["fi"] }'
           }
           all="$(commits)"
-          count="$(grep -c . <<<"$all" || true)"
+          count="$(grep -c '^- ' <<<"$all" || true)"
           folded() { echo "<details><summary>All ${count} changes</summary>"; echo; echo "$all"; echo; echo "</details>"; echo; }
           if [ "$CHANNEL" = "stable" ]; then
             en="$(section CHANGELOG.md "$VERSION" | unwrap | pictures)"
             [ -n "$en" ] || { echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1; }
             tr="$(section CHANGELOG.tr.md "$VERSION" | unwrap | pictures)"
             [ -n "$tr" ] || { echo "::error::CHANGELOG.tr.md has no '## $VERSION' section"; exit 1; }
+          else
+            for name in "$VERSION" Unreleased; do
+              en="$(section CHANGELOG.md "$name" | unwrap | pictures)"
+              tr="$(section CHANGELOG.tr.md "$name" | unwrap | pictures)"
+              [ -z "$en" ] || break
+            done
           fi
           {
             if [ "$CHANNEL" = "stable" ]; then
@@ -520,7 +531,10 @@ jobs:
               echo "<sub>For trying what comes next, so it may have bugs. For everyday use take the [latest release](https://github.com/${GITHUB_REPOSITORY}/releases/latest).</sub>"; echo
               echo "## What's new"; echo
               if [ "$count" = 0 ]; then echo "No change in the apps since ${PREVIOUS#v}."; echo
-              elif [ "$count" -gt 40 ]; then head -n 20 <<<"$all"; echo; folded
+              elif [ -n "$en" ]; then
+                echo "$en"; echo
+                [ -z "$tr" ] || { echo "<details><summary>Türkçe</summary>"; echo; echo "$tr"; echo; echo "</details>"; echo; }
+                folded
               else echo "$all"; echo; fi
               [ -z "$PREVIOUS" ] || { echo "[Compare with ${PREVIOUS#v}](https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...${GITHUB_SHA})"; echo; }
             fi

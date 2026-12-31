@@ -11,35 +11,48 @@ raised. Beta builds list their commits instead.
 
 Talk on a call through the Mac over Wi-Fi, also on macOS 26 and later, and choose its microphone and speaker. Contacts come up as you type a name, and links open or copy with a right click. Showing the phone's screen takes fewer steps to set up. The Mac app also uses much less memory, and no longer quits when a text message arrives during a Bluetooth connection.
 
-- On macOS 26 and later you can talk on a call through the Mac again, over Wi-Fi: press **On this Mac** on the call's card while the phone's Wireless debugging is on. Choosing **Bluetooth** in the phone's call screen does the same. Once the phone's screen has opened on the Mac, a call you answer or start there comes over by itself. The phone's own sound and microphone go quiet meanwhile. New, and it may not work on every phone.
-- While a call is on the Mac, the phone's call screen shows the Mac as its Bluetooth device, and choosing the phone or its speaker there takes the call back. For that, turn on Calls → Speaker and mute once.
-- Choose the microphone and the speaker of a call right on its card: while the call is on the Mac, press **On this Mac**. The change takes about a second and the call goes on. The same menu opens the Mac's Mic Mode, for Voice Isolation, and **Use phone audio** gives the call back to the phone.
-- AndroMac no longer quits when a text message arrives on some phones while they are connected to the Mac for calls.
-- An incoming call opens its card under the menu bar by itself, with Answer and Decline, instead of a notification whose buttons are hidden.
-- With more than one phone, a call, its time, ring and mute belong to the right phone, also when two phones share a name, and cards say which phone they are from.
-- A phone whose notifications are set to Off no longer shows its live activities on the Mac either.
-- The Mac does less work while a song plays, a timer runs or a call is on.
-- During a call, switch between the phone, its speaker and your headphones from the Mac, and mute yourself there. Turn it on once under Calls → Speaker and mute. Android 12 or later.
-- Sending to the Mac from the share menu shows each file with its picture and size. On Samsung phones this and every other question of the app no longer touches the edges of the screen.
+### New
+
+- **Talk on a call through the Mac over Wi-Fi**, also on macOS 26 and later. Press **On this Mac** on the call's card while the phone's Wireless debugging is on, or choose **Bluetooth** in the phone's call screen. Once the phone's screen has opened on the Mac, a call you answer or start there comes over by itself. The phone's own sound and microphone go quiet meanwhile. It may not work on every phone yet.
+- **Choose a call's microphone and speaker** on its card, with the Mac's Mic Mode. **Use phone audio** gives the call back to the phone.
+- **Switch a call between the phone, its speaker and your headphones** from the Mac, and mute yourself there. Turn it on once under Calls → Speaker and mute; the phone's call screen then also shows the Mac as its Bluetooth device. Android 12 or later.
+- **Contacts come up as you type** a name or number in a new message or on the keypad, and Messages has a search.
+- **Open Link, Copy Link and Copy Text** with a right click on a notification, a message or a copied text.
+
+### Changed
+
+- An incoming call opens its card under the menu bar by itself, with Answer and Decline.
+- Showing the phone's screen takes fewer steps to set up: the phone shows them and opens the Wireless debugging page. On Android 11 to 16 AndroMac can also turn Wireless debugging on again after a restart, once you allow it.
+- Several messages in a row from one person show together in one notification on the Mac.
+- Sending to the Mac from the share menu shows each file with its picture and size.
+- With **Install updates automatically** on, scrcpy and its adb update by themselves too.
+- The GitHub and Mac App Store versions of the Mac app share your paired phones and settings.
+- **Report a problem** holds more: a log that survives a restart, recent crashes, the settings and the connected phone's part. Names, numbers and addresses stay out, as before.
 - The glass in the phone app's bottom bar rises and stretches on every tap.
-- When someone sends several messages in a row, the notification on the Mac shows the unread ones together, not only the last.
-- Calls over Bluetooth look up the phone's call service in a way macOS 26 and later answer, and keep trying when the phone refuses the first connection. The message after a failure says which setting to check on the phone.
-- Showing the phone's screen takes fewer steps to set up: the phone shows them by itself and opens the Wireless debugging page directly. On Android 11 to 16 AndroMac can also turn Wireless debugging on again after a restart, once you allow it.
-- A window of the phone closes at once with Stop, also while its picture stands still.
-- With Clipboard off, nothing copied on the phone reaches the Mac any more while its sound plays there or its apps are open with the screen off.
-- A call you dial on the phone shows its number on the Mac, not the phone's name.
-- Type a name in a new message or on the keypad and your contacts come up, by name or number. A call you start on the Mac shows the contact's name at once, and Messages has a search.
-- The settings beside Calls, Notifications, Clipboard and Files fit their column again instead of running past the edge of the window.
-- A right click on a notification, a message or a copied text offers **Open Link**, **Copy Link** and **Copy Text**.
-- When a notification says which button to tap, that button now shows on the Mac, such as the one that summarizes a call recording.
+
+### Faster
+
 - The Mac app no longer fills memory while its panel and window are closed. In our test, 50 notifications used to add about 220 MB and now add 1 MB.
-- A new wallpaper on the phone shows on the Mac at once, also on Samsung phones, where the old one could stay for days.
-- With **Install updates automatically** on, new versions of scrcpy and its adb now go in by themselves too, and the Mac uses the newest adb it has.
-- The phone's screen and a call's sound no longer go over Wi-Fi while an unencrypted debugging connection (`adb tcpip`) is open on the phone, through which somebody on the same network could get in. AndroMac closes it first where it can, after asking when that stops Shizuku, and otherwise says what to do. A phone with Android 10 needs a cable for its screen.
+- The Mac does less work at rest, and while a song plays, a timer runs or a call is on.
+
+### Security
+
+- The phone's screen and a call's sound no longer go over Wi-Fi while an unencrypted debugging connection (`adb tcpip`) is open on the phone. AndroMac closes it first where it can, after asking when that stops Shizuku, and otherwise says what to do. A phone with Android 10 needs a cable for its screen.
+- With Clipboard off, nothing copied on the phone reaches the Mac any more while its sound plays there or its apps are open with the screen off.
+
+### Fixed
+
+- AndroMac no longer quits when a text message arrives on some phones while they are connected to the Mac for calls.
+- Calls over Bluetooth connect on macOS 26 and later, and keep trying when the phone refuses the first time.
+- With more than one phone, a call, its time, ring and mute belong to the right phone, and cards say which phone they are from.
+- A call you dial on the phone shows its number on the Mac, not the phone's name.
+- A phone whose notifications are set to Off no longer shows its live activities on the Mac.
+- When a notification says which button to tap, that button now shows on the Mac.
+- With two players open on the phone, the Mac follows the one that plays.
+- A window of the phone closes at once with Stop, also while its picture stands still.
+- A new wallpaper on the phone shows on the Mac at once.
+- The settings beside Calls, Notifications, Clipboard and Files fit their column, and on Samsung phones the app's questions no longer touch the edges of the screen.
 - Pairing also works while the phone uses a VPN that lets it reach the local network.
-- Report a problem holds much more: a log that survives a restart, recent crashes, the settings and the steps of the Bluetooth connection. Saved on the Mac, it has the connected phone's part too. Names, numbers and addresses stay out, as before.
-- The GitHub and Mac App Store versions of the Mac app now share your paired phones and settings, so switching between them no longer makes you pair again.
-- With two players open on the phone, the Mac follows the one that plays, and a player that was opened before it had a song is no longer missed.
 
 ## 2.0.0 - 2026-12-27
 
