@@ -1,6 +1,6 @@
 # Every push to main and pull request: workflow and shell script lint, crypto + handshake verification,
 # unit tests, localization check, Homebrew cask lint, Android lint, macOS .app and Android APK
-# builds.
+# builds. A change to the documents alone runs the lint only.
 #
 # Actions are pinned by commit SHA (Dependabot bumps them with the tag in the comment). The
 # signing keys (APK keystore, Mac certificate) are only ever decoded on main, for the build that
@@ -60,6 +60,7 @@ jobs:
   # shellcheck on every tracked *.sh, at warning level.
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,6 +98,10 @@ jobs:
 
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the last commit whose build passed
     outputs:
       version: ${{ steps.v.outputs.version }}
       build: ${{ steps.v.outputs.build }}
@@ -104,6 +109,7 @@ jobs:
       previous: ${{ steps.v.outputs.previous }}
       channel: ${{ steps.v.outputs.channel }}
       name: ${{ steps.v.outputs.name }}
+      apps: ${{ steps.apps.outputs.apps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,11 +157,31 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Version $version, build $build, commit $commit, channel $channel, notes from ${previous:-the start}"
 
+      # A change to the documents alone builds no app: Mac runners are scarce. On main it is measured from the
+      # last commit that passed, not the last push, whose build this run may have cancelled.
+      - id: apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) base="$(git rev-parse HEAD^1)" ;;
+            push) base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty' || true)" ;;
+            *) base="" ;;
+          esac
+          apps=true
+          if [[ -n "$base" ]] && changed="$(git diff --no-renames --name-only "$base" HEAD)" \
+            && ! grep -qvE '^(docs/.*|[^/]+\.md)$' <<< "${changed:-docs/}"; then
+            apps=false
+          fi
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          echo "Build the apps: $apps, compared with ${base:-nothing}"
+
   # On a runner of its own: Gradle runs code of its plugins and libraries, and the job below holds
   # the signing keys.
   crypto:
     name: macOS · crypto
     needs: version
+    if: needs.version.outputs.apps == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -192,6 +218,7 @@ jobs:
   macos:
     name: macOS · verify + .app
     needs: version
+    if: needs.version.outputs.apps == 'true'
     # The keys are secrets of this environment, not of the repository: `main` only, and only after the
     # owner has let the job in. An app that may write here, or a changed workflow, does not get them.
     environment: ${{ needs.version.outputs.channel != 'none' && 'release' || '' }}
@@ -300,6 +327,7 @@ jobs:
   android:
     name: Android · APK
     needs: version
+    if: needs.version.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

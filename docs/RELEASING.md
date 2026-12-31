@@ -308,7 +308,7 @@ the Android build, and one for each major version. None is merged without
 you. Read the release notes, then:
 
 - **A minor or patch update of the Android build:** approve it (`gh pr review <number> --approve`).
-  `.github/workflows/dependabot.yml` merges it within half an hour if every check passed. A new commit in the
+  `.github/workflows/dependabot.yml` merges it within three hours if every check passed. A new commit in the
   pull request needs a new approval.
 - **A major version, or an update of the workflow actions:** `gh pr merge <number> --squash`. The actions
   run in the jobs that hold the signing keys.
