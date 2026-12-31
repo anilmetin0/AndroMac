@@ -209,6 +209,9 @@ updates the percentages.
   commit of its own.
 - Contributions are licensed under the project's license, GPL-3.0-or-later, with the
   additional terms in `NOTICE`. New Swift and Kotlin files start with the same license header.
+- You keep the copyright to your change. By opening a pull request you also allow the maintainer, Anıl Metin,
+  to distribute it as part of AndroMac through app stores, such as the Mac App Store and Google Play, under
+  the terms those stores require. The source code stays available under the GPL.
 - By opening a pull request you confirm the [Developer Certificate of Origin](https://developercertificate.org):
   you wrote the change, or have the right to submit it under this license. Name the source and the
   license of anything you copied.
