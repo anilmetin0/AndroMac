@@ -58,7 +58,7 @@ Every design decision was made against the question "who wakes up, and how often
   exist, and its side of the contract is the same whether the Mac has one paired device or
   several.
 - The Mac polls the clipboard. macOS posts no notification for a pasteboard change, so polling
-  `NSPasteboard.changeCount` is the only way (every 150 ms for three seconds after a key press or a click, not after scrolling or moving the pointer, since a copy follows one, and every 500 ms otherwise, with timer tolerance so
+  `NSPasteboard.changeCount` is the only way (every 150 ms for three seconds after a modifier key or a click, since a copy follows one, every 500 ms while the Mac is in use, and every 2 s once it is untouched for 10 s, with timer tolerance so
   macOS can coalesce it). The poll is a Mach call that touches no disk, network or radio. It runs
   only while at least one phone is connected, automatic sending is on, and the display is awake
   and unlocked, so a MacBook on battery is not woken for a clipboard nobody can change. One

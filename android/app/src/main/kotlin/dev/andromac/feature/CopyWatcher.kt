@@ -195,8 +195,7 @@ class CopyWatcher : AccessibilityService() {
         // Still on in Settings means Android dropped it, not the user: on a phone (Android
         // 17) it unbound this and another sideloaded app's service at once, with no update.
         val app = applicationContext
-        if (isEnabled(app)) Handler(Looper.getMainLooper()).postDelayed({ warnIfStuck(app) }, 10_000)
-        else Store(app).copyWatcherOn = false
+        if (isEnabled(app)) checkSoon(app, 10_000) else Store(app).copyWatcherOn = false
         handler.removeCallbacks(read)
         Link.removeListener(onLink)
         super.onDestroy()
@@ -236,12 +235,20 @@ class CopyWatcher : AccessibilityService() {
          */
         fun isStuck(ctx: Context): Boolean = isEnabled(ctx) && !running
 
+        private val later = Handler(Looper.getMainLooper())
+
+        /** One check at a time: Android can drop and bind the service again many times a minute. */
+        fun checkSoon(ctx: Context, delay: Long) {
+            later.removeCallbacksAndMessages(null)
+            later.postDelayed({ warnIfStuck(ctx) }, delay)
+        }
+
         /**
          * Tell the user, after giving Android time to bind it again on its own. Once also when it is gone from
          * Settings: a force stop takes it off that list and kills the process, so [onDestroy] never ran, and
          * copies then reached the Mac only when its panel was opened.
          */
-        fun warnIfStuck(ctx: Context) {
+        private fun warnIfStuck(ctx: Context) {
             val store = Store(ctx)
             if (!isEnabled(ctx) && store.copyWatcherOn) {
                 store.copyWatcherOn = false
@@ -249,7 +256,7 @@ class CopyWatcher : AccessibilityService() {
             }
             if (!isStuck(ctx)) return
             if (heal(ctx)) {
-                Handler(Looper.getMainLooper()).postDelayed({ if (isStuck(ctx)) notifyStuck(ctx) }, 5_000)
+                later.postDelayed({ if (isStuck(ctx)) notifyStuck(ctx) }, 5_000)
                 return
             }
             notifyStuck(ctx)

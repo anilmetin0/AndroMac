@@ -17,8 +17,8 @@ import Foundation
 /// battery should not be woken twice a second for nothing. The sleep carries a tolerance so
 /// the system can fold these wake-ups into others.
 ///
-/// A copy follows a key or a click, so for a few seconds after either the poll runs faster and a copy
-/// leaves almost at once; an untouched Mac keeps the slow one.
+/// A copy follows ⌘ or a click, so for a few seconds after either the poll runs faster and a copy
+/// leaves almost at once; an untouched Mac is looked at every two seconds.
 actor ClipboardWatcher {
 
     static let shared = ClipboardWatcher()
@@ -75,8 +75,8 @@ actor ClipboardWatcher {
             if !keepingCopies { lastChangeCount = NSPasteboard.general.changeCount }
             task = Task { [weak self] in
                 while !Task.isCancelled {
-                    let inUse = Self.copying.contains { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) < 3 }
-                    try? await Task.sleep(for: .milliseconds(inUse ? 150 : 500), tolerance: .milliseconds(inUse ? 30 : 150))
+                    let wait = Self.wait
+                    try? await Task.sleep(for: .milliseconds(wait), tolerance: .milliseconds(wait / 4))
                     await self?.poll()
                 }
             }
@@ -86,8 +86,17 @@ actor ClipboardWatcher {
         }
     }
 
-    /// What a copy ends in. Scrolling and moving the pointer copy nothing.
-    private static let copying: [CGEventType] = [.keyDown, .leftMouseUp, .rightMouseUp]
+    /// Milliseconds to the next look.
+    private static var wait: Int {
+        func since(_ type: CGEventType) -> TimeInterval { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: type) }
+        if copying.contains(where: { since($0) < 3 }) { return 150 }
+        return since(anyInput) < 10 ? 500 : 2_000
+    }
+
+    /// What a copy begins or ends with: ⌘, or a click. Typing, scrolling and moving the pointer copy nothing.
+    private static let copying: [CGEventType] = [.flagsChanged, .leftMouseUp, .rightMouseUp]
+    /// `kCGAnyInputEventType`, which Swift does not import.
+    private static let anyInput = CGEventType(rawValue: ~0)!
 
     private var wanted = false
     private var displayAsleep = false
@@ -211,10 +220,10 @@ actor ClipboardWatcher {
     private static let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
 
     private func poll() async {
-        guard !Task.isCancelled, Store.shared.syncClipboard, Store.shared.clipboardAutoSend else { return }
         let pb = NSPasteboard.general
         let current = pb.changeCount
-        guard current != lastChangeCount else { return }
+        // The settings are read only after a copy: reading them cost more than the look itself.
+        guard current != lastChangeCount, !Task.isCancelled, Store.shared.syncClipboard, Store.shared.clipboardAutoSend else { return }
 
         // `changeCount` INCREASES on the `clearContents()` call — the content may not be written
         // yet. If we advanced the counter here we would miss that clipboard forever: on the next

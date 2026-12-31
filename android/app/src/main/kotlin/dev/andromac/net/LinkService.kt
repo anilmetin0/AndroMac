@@ -158,7 +158,7 @@ class LinkService : Service() {
             refused = true
             return
         }
-        android.os.Handler(mainLooper).postDelayed({ CopyWatcher.warnIfStuck(this) }, 20_000)
+        CopyWatcher.checkSoon(applicationContext, 20_000)
         // A process death during the 30 s alarm leaves the alarm stream pinned at maximum.
         FindPhone.restoreAlarmVolume(this)
         registerNetworkCallback()
