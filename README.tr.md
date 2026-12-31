@@ -84,7 +84,7 @@ Eşleştirdiğin cihazlar aynı Wi-Fi ağında birbirine otomatik bağlanır, ar
 ## İki cihazı da yormaz
 
 İki uygulama da yereldir: Mac’te Swift, telefonda Kotlin. Telefon uygulaması yaklaşık 8 MB. Bir şey
-olmazken ikisi de işlemciyi hissedilir biçimde kullanmaz, AndroMac bütün gün açık kalabilir. Cihazları nelerin
+olmazken ikisi de işlemcinin yaklaşık %0,1’ini kullanır, AndroMac bütün gün açık kalabilir. Cihazları nelerin
 uyandırabileceği [pil kurallarında](docs/ENERGY.md) yazıyor (İngilizce).
 
 ## Kurulum

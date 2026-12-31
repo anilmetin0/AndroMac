@@ -84,7 +84,7 @@ home they can reconnect too, once you turn it on.
 ## Light on both devices
 
 Both apps are native, Swift on the Mac and Kotlin on the phone. The phone app is about 8 MB, and
-neither uses noticeable processor time while nothing happens, so AndroMac can stay on all day.
+each uses about 0.1% of the processor while nothing happens, so AndroMac can stay on all day.
 [The battery rules](docs/ENERGY.md) name everything that may wake either device.
 
 ## Install

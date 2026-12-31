@@ -150,7 +150,8 @@ once, before the setup scripts:
 ```sh
 ENVIRONMENT=repos/anilmetin0/AndroMac/environments/release
 gh api -X PUT "$ENVIRONMENT" --input - <<JSON
-{"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
+{"can_admins_bypass": false,
+ "reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
 JSON
 gh api -X POST "$ENVIRONMENT/deployment-branch-policies" -f name=main
@@ -166,6 +167,9 @@ gh api -X POST "$ENVIRONMENT/deployment-branch-policies" -f name=main
 | `NOTARY_KEY_BASE64`, `NOTARY_KEY_ID` | the App Store Connect key for notarization | `scripts/setup-notarization.sh` |
 
 `GITHUB_TOKEN` comes with each run. A pull request from a fork sees none of the table.
+
+Only GitHub's own actions and the three others the workflows use may run. A workflow that needs a new one
+fails until it is added under **Settings → Actions → General**.
 
 ## Google Play
 

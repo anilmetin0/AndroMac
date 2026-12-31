@@ -269,7 +269,7 @@ scripts/
 
 .github/
   workflows/build.yml              verify, test, build both apps; started by hand it also publishes, on Google Play too
-  workflows/codeql.yml             CodeQL on the workflow files
+  workflows/codeql.yml             CodeQL and zizmor on the workflow files
   workflows/updates.yml            weekly: opens a pull request when scrcpy or iroh has a new release
   workflows/dependabot.yml         merges a minor or patch update of the Android build once the owner approved it and every check passed
   workflows/dependencies.yml       tells GitHub which libraries the APK ships, for security alerts
@@ -293,14 +293,15 @@ android/                           minSdk 29; Compose, Material 3, iroh and Boun
     ui/                            the home screen, sharing, the clipboard history and the remote
       setup/, settings/            first launch, pairing and permissions; the settings pages
       main/, components/, theme/   the home screen's parts, the shared ones, colors and shapes
+  app/src/play/                    what the Google Play edition takes out of the manifest
   app/src/main/res/                values/ is English, the base language; values-<code>/ is a translation
   vectors/                         runs Crypto, Session and Protocol on a plain JVM for the scripts
     src/test/                      JVM unit tests
 
-macos/                             Swift package, swift-tools 6.2, macOS 14+, iroh is the only dependency
+macos/                             Swift package, swift-tools 6.4, macOS 14+, iroh is the only dependency
   build.sh                         builds and packages the .app, sets the version, signs it
-  scripts/                         fetch-scrcpy.sh, update-strings.sh, make-dmg.sh, and the two that
-                                   measure the panel and the text code (PERF.md)
+  scripts/                         fetch-scrcpy.sh, update-strings.sh, build-call-line.sh, make-dmg.sh, make-pkg.sh
+                                   for the App Store, and the two that measure the panel and the text code (PERF.md)
   Sources/AndroMacKit/             platform-free: Crypto, Session, Wire, Version, SealedFile, SMS,
                                    Scrcpy, VerificationCode, LiveActivity and the other rules with tests
   Sources/AndroMac/                the app, one folder for each area:
@@ -310,11 +311,13 @@ macos/                             Swift package, swift-tools 6.2, macOS 14+, ir
                                    what comes from the phone, and the Mac under the phone's control
     Panel/, Window/                the menu bar panel and live activities; the window and its settings
     Updates/, Design/              the updater; colors, spacing, motion and shared views
+    AppStore/                      stands in for what the App Store edition leaves out
   Sources/IrohLib/                 iroh's generated Swift file, unmodified
   Sources/SelfTest/                the vector printer and handshake responder the scripts use
+  CallLine/                        the small Java program that carries a call's sound; built into Resources/call-line.jar
   ShareExtension/                  Send to Android in Finder's Share menu
   BannerHelper/                    shows a phone app's notifications under that app's own name
   WidgetExtension/                 the battery widget; only in builds signed with a Developer ID
-  Resources/                       Info.plist, en.lproj and tr.lproj, make-icon.swift
+  Resources/                       Info.plist, entitlements, the icon, Localization/ with one .lproj for each language
   Tests/                           Swift Testing unit tests, and recorded GitHub release JSON
 ```
