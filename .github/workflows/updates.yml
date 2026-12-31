@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   scrcpy:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
@@ -54,7 +54,7 @@ jobs:
   # Two jobs: the first runs cargo in iroh's own source tree, which may bring settings that start programs
   # of its choice. So it has no token that can write, and hands over nothing but a patch.
   iroh:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       changed: ${{ steps.bump.outputs.changed }}
@@ -80,7 +80,7 @@ jobs:
   iroh-pull-request:
     needs: iroh
     if: needs.iroh.outputs.changed == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write

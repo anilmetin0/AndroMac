@@ -59,7 +59,7 @@ jobs:
   # The workflows and every shell script: actionlint (with shellcheck on each run: block) and
   # shellcheck on every tracked *.sh, at warning level.
   lint:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,7 +96,7 @@ jobs:
           python3 .github/scripts/test-play.py
 
   version:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
       build: ${{ steps.v.outputs.build }}
@@ -300,7 +300,7 @@ jobs:
   android:
     name: Android · APK
     needs: version
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -360,7 +360,7 @@ jobs:
     if: needs.version.outputs.channel != 'none'
     needs: [version, android]
     environment: release
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       APK: dist/${{ needs.version.outputs.name }}-android.apk
@@ -404,7 +404,7 @@ jobs:
     name: GitHub Release
     if: needs.version.outputs.channel != 'none'
     needs: [version, lint, crypto, macos, sign-android]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
@@ -538,7 +538,7 @@ jobs:
     name: Google Play · bundle
     if: needs.version.outputs.channel != 'none' && vars.PLAY_SERVICE_ACCOUNT != ''
     needs: version
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
     steps:
@@ -572,7 +572,7 @@ jobs:
     name: Google Play
     needs: [version, release, play-bundle]
     environment: release
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
     permissions:

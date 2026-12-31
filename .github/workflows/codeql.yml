@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   analyze:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -35,7 +35,7 @@ jobs:
   # GitHub raises no alert for an action pinned by commit, and here all of them are. zizmor looks each one
   # up in GitHub's advisories and checks that the commit is really that action's.
   zizmor:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
