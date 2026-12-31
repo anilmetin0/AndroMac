@@ -142,16 +142,13 @@ a new Mac certificate means one more Keychain prompt for every user.
 
 ### The `release` environment
 
-The keys are secrets of a GitHub environment, not of the repository. Only a job on `main` gets them, and
-only after the owner has approved it: a published build asks up to three times, under **Review deployments**
-on the run's page. That way neither an app with write access nor a changed workflow can read them. Set it up
-once, before the setup scripts:
+The keys are secrets of a GitHub environment, not of the repository. Only a job on `main` gets them.
+Set it up once, before the setup scripts:
 
 ```sh
 ENVIRONMENT=repos/anilmetin0/AndroMac/environments/release
-gh api -X PUT "$ENVIRONMENT" --input - <<JSON
+gh api -X PUT "$ENVIRONMENT" --input - <<'JSON'
 {"can_admins_bypass": false,
- "reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
 JSON
 gh api -X POST "$ENVIRONMENT/deployment-branch-policies" -f name=main
